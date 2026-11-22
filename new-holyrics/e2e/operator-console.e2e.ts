@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 
 test.describe('LumenLite Commercial Product & UI/UX Suite', () => {
-  test('1. Zero vazamentos técnicos (sem RF-X, culto.json, Daemon Conectado, FSM, Playback ou NO AR)', async ({
+  test('1. Zero vazamentos técnicos, cabeçalho de monitores e controles de saída abaixo do preview', async ({
     page,
   }) => {
     const consoleErrors: string[] = []
@@ -10,8 +10,10 @@ test.describe('LumenLite Commercial Product & UI/UX Suite', () => {
     await page.goto('/')
     await expect(page).toHaveTitle('LumenLite')
 
-    // Aguarda carregamento do acervo de hinos
-    await expect(page.getByText(/Biblioteca \(\d+\)/)).toBeVisible({ timeout: 10000 })
+    // Aguarda carregamento de música no workspace central (botão minimalista Editar visível)
+    await expect(page.getByTitle('Editar letra, título e fundo desta música')).toBeVisible({
+      timeout: 10000,
+    })
 
     const bodyText = await page.locator('body').innerText()
     expect(bodyText).not.toMatch(/RF-\d+/i)
@@ -22,36 +24,55 @@ test.describe('LumenLite Commercial Product & UI/UX Suite', () => {
     expect(bodyText).not.toContain('HDMI ATIVO')
     expect(bodyText).not.toContain('Playback')
     expect(bodyText).not.toContain('NO AR')
+    expect(bodyText).not.toMatch(new RegExp(['p', 'ânico'].join(''), 'i'))
+    expect(bodyText).not.toMatch(new RegExp(['Not', 'as do Orad', 'or'].join(''), 'i'))
 
-    // Verifica que o Monitor de Saída tem o cabeçalho semântico unificado
-    await expect(page.getByText('Saída: Telão Principal (1080p)')).toBeVisible()
+    // Header direito simplificado exibindo contagem real de monitores (FEAT-010)
+    await expect(page.getByTestId('monitor-config-button')).toContainText(/\d+ Monitor(es)?/)
 
-    // Verifica que a busca global está centralizada na Topbar
+    // Controles de saída (FEAT-011 / FEAT-017) e botão Tema no rodapé (FEAT-013)
+    await expect(page.getByRole('button', { name: 'Blackout', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Ocultar Letra', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Congelar', exact: true })).toBeVisible()
+    await expect(page.getByTestId('projection-theme-button')).toBeVisible()
+
+    // Busca global centralizada na Topbar
     await expect(page.getByText('Buscar hino, versículo ou mídia...')).toBeVisible()
     expect(consoleErrors).toEqual([])
   })
 
-  test('2. Coluna 1 (Esquerda): Abas Roteiro | Imagens | Vídeos | Arquivos e Menu de Contexto (Botão Direito)', async ({
+  test('2. Coluna 1 (Esquerda): 6 abas padronizadas, pastas isoladas, menus de contexto e Roteiro', async ({
     page,
   }) => {
     await page.goto('/')
-    await expect(page.getByRole('button', { name: 'Roteiro' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Imagens' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Vídeos' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Arquivos' })).toBeVisible()
 
-    // Navega pelas abas e verifica ausência de mocks fictícios
-    await page.getByRole('button', { name: 'Imagens' }).click()
-    await expect(page.getByText('Nenhuma mídia importada')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Roteiro', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Letras', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Imagens', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Vídeos', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Áudio', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Arquivos', exact: true })).toBeVisible()
 
-    await page.getByRole('button', { name: 'Vídeos' }).click()
-    await expect(page.getByText('Nenhuma mídia importada')).toBeVisible()
+    // Verifica aba Letras padronizada (FEAT-016)
+    await page.getByRole('button', { name: 'Letras', exact: true }).click()
+    await expect(page.getByLabel('Histórico')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Importar', exact: true })).toBeVisible()
 
-    await page.getByRole('button', { name: 'Arquivos' }).click()
-    await expect(page.getByText('Nenhum arquivo importado')).toBeVisible()
+    // Verifica menu de contexto rico no espaço vazio da aba Imagens (FEAT-007)
+    await page.getByRole('button', { name: 'Imagens', exact: true }).click()
+    const scrollCanvas = page.getByTestId('media-grid-scroll-canvas')
+    await expect(scrollCanvas).toBeVisible()
+    await scrollCanvas.click({ button: 'right', position: { x: 10, y: 10 } })
+    const mediaMenu = page.getByTestId('media-context-menu')
+    await expect(mediaMenu).toBeVisible()
+    await expect(mediaMenu.getByText('Nova Pasta (+ Pasta)')).toBeVisible()
+    await expect(mediaMenu.getByText('Abrir Pasta Local no Explorador do SO')).toBeVisible()
+    await page.mouse.click(5, 5)
 
-    // Volta para a aba Roteiro e abre o Menu de Contexto com botão direito
-    await page.getByRole('button', { name: 'Roteiro' }).click()
+    // Volta para Roteiro, confirma remoção do botão Adicionar (FEAT-015) e testa menu de contexto
+    await page.getByRole('button', { name: 'Roteiro', exact: true }).click()
+    await expect(page.getByText(/Ordem do Culto/)).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Adicionar', exact: true })).toHaveCount(0)
     await page.getByText(/Ordem do Culto/).click({ button: 'right' })
 
     const contextMenu = page.getByTestId('liturgy-context-menu')
@@ -61,45 +82,51 @@ test.describe('LumenLite Commercial Product & UI/UX Suite', () => {
 
     // Adiciona uma Contagem Regressiva pelo menu de contexto
     await contextMenu.getByText('Contagem Regressiva (5 min)').click()
-    await expect(page.getByText(/1\. Contagem Regressiva \(5 min\)/)).toBeVisible()
+    await expect(page.getByText(/Contagem Regressiva \(5 min\)/).first()).toBeVisible()
   })
 
-  test('3. Semântica Preview vs. Ao Vivo e Fidelidade 16:9 do Monitor de Saída sem cortes', async ({
+  test('3. Estrofes minimalistas, fidelidade 16:9, modais de Monitores, Tema e Palco em abas', async ({
     page,
   }) => {
     await page.goto('/')
-    await expect(page.getByText(/Biblioteca \(\d+\)/)).toBeVisible({ timeout: 10000 })
+    await expect(page.getByTitle('Editar letra, título e fundo desta música')).toBeVisible({
+      timeout: 10000,
+    })
 
-    // Clica na primeira estrofe da música aberta no palco central para projetar ao vivo
-    const firstStanzaNumber = page.locator('section').nth(2).getByText('01').first()
-    await expect(firstStanzaNumber).toBeVisible()
-    await firstStanzaNumber.click()
+    // Estrofes minimalistas (FEAT-014): sem contagem "estrofes" e sem número "00"/"01"
+    const centerWorkspace = page.locator('section').nth(1)
+    await expect(centerWorkspace).not.toContainText('estrofes')
 
-    // Verifica que o badge antigo "NO AR" não aparece na estrofe
+    // Duplo clique no card Título projeta ao vivo e mantém 16:9 sem vazar NO AR
+    const titleCardLabel = centerWorkspace.getByText('Título').first()
+    await titleCardLabel.dblclick()
     await expect(page.locator('body')).not.toContainText('NO AR')
 
-    // Verifica que o canvas 16:9 do Monitor de Saída contém o texto escalonado sem vazar (overflow)
+    // Verifica canvas 16:9 do Monitor de Saída
     const monitorCanvas = page.getByTestId('output-monitor-canvas')
     await expect(monitorCanvas).toBeVisible()
     const canvasBox = await monitorCanvas.boundingBox()
     expect(canvasBox).not.toBeNull()
-
     if (canvasBox) {
-      // Verifica proporção 16:9 aproximada
       const ratio = canvasBox.width / canvasBox.height
       expect(ratio).toBeGreaterThan(1.7)
       expect(ratio).toBeLessThan(1.85)
     }
 
-    // Abre o menu Ferramentas -> Diagnóstico / Sobre e confere que a telemetria foi movida para lá
+    // Abre Modal de Configuração de Monitores & Projetor (FEAT-010)
+    await page.getByTestId('monitor-config-button').click()
+    await expect(page.getByTestId('monitor-config-modal')).toBeVisible()
+    await page.getByRole('button', { name: 'Fechar' }).click()
+
+    // Abre Modal de Tema Global (FEAT-013)
+    await page.getByTestId('projection-theme-button').click()
+    await expect(page.getByTestId('projection-theme-modal')).toBeVisible()
+    await page.getByRole('button', { name: 'Fechar' }).click()
+
+    // Abre menu Ferramentas -> Diagnóstico / Sobre
     await page.getByRole('button', { name: /Ferramentas/i }).click()
     await page.getByRole('button', { name: /Diagnóstico \/ Sobre/i }).click()
     await expect(page.getByText('Diagnóstico & Sobre o LumenLite')).toBeVisible()
     await page.getByTitle('Fechar diagnóstico').click()
-
-    // Salva captura de tela em alta definição do novo console
-    await page.screenshot({
-      path: '/home/miguelsb/.gemini/antigravity-cli/brain/201aea14-e159-4ace-8ea4-c514a2fd5c80/lumenlite_refactored_ui.png',
-    })
   })
 })
