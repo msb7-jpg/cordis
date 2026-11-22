@@ -5,15 +5,17 @@
 
 import { useRef, useEffect, useState } from 'react'
 import type { ScreenState } from '@lumen/core'
-import type { LowerThirdAlert } from '@slices/stage/contracts/stage-contracts'
+import type { LiveStageState, LowerThirdAlert } from '@slices/stage/contracts/stage-contracts'
 import { LowerThirdOverlay } from '@slices/stage/ui/components/LowerThirdOverlay'
 import { BackgroundVideoLoop } from './BackgroundVideoLoop'
 import { ForegroundTextDisplay } from './ForegroundTextDisplay'
+import { CountdownOverlayDisplay } from './CountdownOverlayDisplay'
 import type { ProjectorDisplayConfig } from '../../contracts/projector-contracts'
 import { DEFAULT_PROJECTOR_CONFIG } from '../../contracts/projector-contracts'
 
 export interface ProjectorScreenProps {
   state: ScreenState
+  stageState?: LiveStageState | null
   activeAlert?: LowerThirdAlert | null
   config?: ProjectorDisplayConfig
   isPreview?: boolean
@@ -24,6 +26,7 @@ export interface ProjectorScreenProps {
  *
  * @param props - Propriedades contendo o estado da tela, alertas e configurações.
  * @param props.state - Estado atômico da projeção.
+ * @param props.stageState - Estado sincronizado de palco, cronômetro e alertas.
  * @param props.activeAlert - Alerta Lower Third ativo opcional.
  * @param props.config - Configurações tipográficas e de margem.
  * @param props.isPreview - Indica se está renderizado na miniatura da Coluna 4.
@@ -31,6 +34,7 @@ export interface ProjectorScreenProps {
  */
 export function ProjectorScreen({
   state,
+  stageState = null,
   activeAlert = null,
   config = DEFAULT_PROJECTOR_CONFIG,
   isPreview = false,
@@ -65,6 +69,7 @@ export function ProjectorScreen({
 
   const effectiveState = state.outputControl.freeze ? frozenStateRef.current : state
   const { outputControl, background, foreground, mode } = effectiveState
+  const resolvedAlert = activeAlert ?? stageState?.activeAlert ?? null
 
   // 1. Blackout Total
   if (outputControl.blackout) {
@@ -107,16 +112,25 @@ export function ProjectorScreen({
             <div className="absolute inset-0 bg-black" />
           )}
 
-          {!outputControl.clearText && mode !== 'MEDIA' && (
-            <ForegroundTextDisplay
+          {!outputControl.clearText && mode === 'COUNTDOWN' ? (
+            <CountdownOverlayDisplay
+              timer={stageState?.timer}
               foreground={foreground}
-              mode={mode}
               config={config}
-              isPreview={false}
             />
+          ) : (
+            !outputControl.clearText &&
+            mode !== 'MEDIA' && (
+              <ForegroundTextDisplay
+                foreground={foreground}
+                mode={mode}
+                config={config}
+                isPreview={false}
+              />
+            )
           )}
 
-          <LowerThirdOverlay alert={activeAlert} />
+          <LowerThirdOverlay alert={resolvedAlert} />
         </div>
 
         {outputControl.freeze && (
@@ -140,18 +154,27 @@ export function ProjectorScreen({
         <div className="absolute inset-0 bg-black" />
       )}
 
-      {/* Camada 2: Foreground Text Display (suporta single e Dual Version) */}
-      {!outputControl.clearText && mode !== 'MEDIA' && (
-        <ForegroundTextDisplay
+      {/* Camada 2: Foreground Text Display ou Contagem Regressiva ao vivo */}
+      {!outputControl.clearText && mode === 'COUNTDOWN' ? (
+        <CountdownOverlayDisplay
+          timer={stageState?.timer}
           foreground={foreground}
-          mode={mode}
           config={config}
-          isPreview={false}
         />
+      ) : (
+        !outputControl.clearText &&
+        mode !== 'MEDIA' && (
+          <ForegroundTextDisplay
+            foreground={foreground}
+            mode={mode}
+            config={config}
+            isPreview={false}
+          />
+        )
       )}
 
       {/* Camada 3: Alertas Instantâneos & Lower Thirds */}
-      <LowerThirdOverlay alert={activeAlert} />
+      <LowerThirdOverlay alert={resolvedAlert} />
     </div>
   )
 }

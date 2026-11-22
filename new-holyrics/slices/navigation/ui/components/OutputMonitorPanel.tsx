@@ -6,6 +6,7 @@
 import { useState, useEffect } from 'react'
 import { ExternalLink, Music, Film, Monitor, Clock } from 'lucide-react'
 import type { ScreenState, BackgroundLayer } from '@lumen/core'
+import type { LiveStageState } from '@slices/stage/contracts/stage-contracts'
 import { ProjectorScreen } from './ProjectorScreen'
 import { AudioPlayerPanel } from '@slices/media/ui/components/AudioPlayerPanel'
 import type { MediaItem } from '@slices/media/contracts/media-contracts'
@@ -14,6 +15,7 @@ import { ResizableSplitPane } from '@ui/components/ui/ResizableSplitPane'
 
 export interface OutputMonitorPanelProps {
   state: ScreenState
+  stageState?: LiveStageState
   onSelectBackground?: (background: BackgroundLayer) => void
   onProjectMedia?: (item: MediaItem) => void
 }
@@ -40,6 +42,7 @@ function formatElapsedProjection(seconds: number): string {
 
 export function OutputMonitorPanel({
   state,
+  stageState,
   onSelectBackground,
   onProjectMedia,
 }: OutputMonitorPanelProps) {
@@ -116,7 +119,7 @@ export function OutputMonitorPanel({
             data-testid="output-monitor-canvas"
             className="relative aspect-video w-full rounded-lg bg-black overflow-hidden border border-zinc-800/80 transition"
           >
-            <ProjectorScreen state={state} isPreview={true} />
+            <ProjectorScreen state={state} stageState={stageState} isPreview={true} />
           </div>
         </div>
 

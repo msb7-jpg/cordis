@@ -73,4 +73,14 @@ export const stageService = {
   ): Promise<PastorMessage | null> {
     return httpClient.post('/api/stage/pastor-message', { message, level })
   },
+
+  /**
+   * Alterna a exibição em caixa alta no monitor de retorno de palco.
+   *
+   * @param enabled - Se as letras do palco devem ser exibidas em maiúsculas.
+   * @returns Estado atualizado do palco.
+   */
+  async setUppercaseMode(enabled: boolean): Promise<LiveStageState> {
+    return httpClient.post('/api/stage/uppercase', { enabled })
+  },
 }

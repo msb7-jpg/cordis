@@ -53,6 +53,7 @@ export function ProjectorView({ state, stageState, dispatch }: ProjectorViewProp
     <div className="h-screen w-screen bg-black overflow-hidden cursor-none select-none">
       <ProjectorScreen
         state={state}
+        stageState={stageState}
         activeAlert={stageState?.activeAlert ?? null}
         isPreview={false}
       />

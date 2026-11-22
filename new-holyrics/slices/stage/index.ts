@@ -37,6 +37,8 @@ export {
   PastorMessageSchema,
   LiveStageStateSchema,
   INITIAL_LIVE_STAGE_STATE,
+  normalizeTargetTime,
+  computeRemainingSeconds,
 } from './contracts/stage-contracts'
 
 export {
@@ -50,3 +52,4 @@ export { stageService } from './ui/services/stage-service'
 export { LowerThirdOverlay } from './ui/components/LowerThirdOverlay'
 export { StageView } from './ui/components/StageView'
 export { StageControlModal } from './ui/components/StageControlModal'
+export type { StageModalTab } from './ui/components/StageControlModal'

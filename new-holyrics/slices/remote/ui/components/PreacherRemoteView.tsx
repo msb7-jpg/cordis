@@ -8,7 +8,7 @@
 import { useState, useEffect } from 'react'
 import { ChevronLeft, ChevronRight, Timer, FileText, ArrowRight, AlertCircle } from 'lucide-react'
 import type { ActionCommand, ScreenState } from '@lumen/core'
-import type { LiveStageState } from '@slices/stage/contracts/stage-contracts'
+import { computeRemainingSeconds, type LiveStageState } from '@slices/stage/contracts/stage-contracts'
 import { Button } from '@ui/components/ui/button'
 
 export interface PreacherRemoteViewProps {
@@ -41,20 +41,16 @@ function formatPreacherTimer(rawSeconds: number): string {
  * @returns Elemento JSX responsivo para tablet e smartphone no púlpito.
  */
 export function PreacherRemoteView({ state, stageState, dispatch }: PreacherRemoteViewProps) {
-  const [remainingSeconds, setRemainingSeconds] = useState<number>(
-    stageState.timer.pausedRemainingSeconds ?? stageState.timer.durationSeconds,
+  const [remainingSeconds, setRemainingSeconds] = useState<number>(() =>
+    computeRemainingSeconds(stageState.timer),
   )
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      if (stageState.timer.isRunning && stageState.timer.endTime) {
-        setRemainingSeconds(Math.round((stageState.timer.endTime - Date.now()) / 1000))
-      } else {
-        setRemainingSeconds(
-          stageState.timer.pausedRemainingSeconds ?? stageState.timer.durationSeconds,
-        )
-      }
-    }, 300)
+    const syncTimer = () => {
+      setRemainingSeconds(computeRemainingSeconds(stageState.timer))
+    }
+    syncTimer()
+    const interval = setInterval(syncTimer, 250)
     return () => clearInterval(interval)
   }, [stageState.timer])
 

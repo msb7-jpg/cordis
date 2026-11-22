@@ -8,7 +8,7 @@
 import { useState, useEffect } from 'react'
 import { Clock, Timer, FileText, ArrowRight, AlertCircle } from 'lucide-react'
 import type { ScreenState } from '@lumen/core'
-import type { LiveStageState } from '../../contracts/stage-contracts'
+import { computeRemainingSeconds, type LiveStageState } from '../../contracts/stage-contracts'
 import { Badge } from '@ui/components/ui/badge'
 
 export interface StageViewProps {
@@ -52,26 +52,21 @@ export function StageView({ state, stageState }: StageViewProps) {
     const now = new Date()
     return now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
   })
-  const [remainingSeconds, setRemainingSeconds] = useState<number>(
-    stageState.timer.pausedRemainingSeconds ?? stageState.timer.durationSeconds,
+  const [remainingSeconds, setRemainingSeconds] = useState<number>(() =>
+    computeRemainingSeconds(stageState.timer),
   )
 
   useEffect(() => {
-    const interval = setInterval(() => {
+    const syncClock = () => {
       const now = new Date()
       setClockText(
         now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
       )
+      setRemainingSeconds(computeRemainingSeconds(stageState.timer, now.getTime()))
+    }
 
-      if (stageState.timer.isRunning && stageState.timer.endTime) {
-        const diff = Math.round((stageState.timer.endTime - Date.now()) / 1000)
-        setRemainingSeconds(diff)
-      } else {
-        setRemainingSeconds(
-          stageState.timer.pausedRemainingSeconds ?? stageState.timer.durationSeconds,
-        )
-      }
-    }, 250)
+    syncClock()
+    const interval = setInterval(syncClock, 250)
 
     return () => clearInterval(interval)
   }, [stageState.timer])
