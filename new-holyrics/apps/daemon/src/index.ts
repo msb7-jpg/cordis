@@ -96,7 +96,7 @@ const apiRouter = createApiRouter({
   pptxRepo,
   obsClient,
 })
-const wsHandler = createWebSocketHandler({ fsm, stageEngine, logger })
+const wsHandler = createWebSocketHandler({ fsm, stageEngine, displayRepo, logger })
 
 // 3. Servidor Bun Thin Shell
 logger.info({ port: PORT }, 'Inicializando Daemon LumenLite...')

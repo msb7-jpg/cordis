@@ -5,6 +5,7 @@
 
 import type { Server, ServerWebSocket } from 'bun'
 import type { ActionCommand, FsmEngine, ScreenState } from '@lumen/core'
+import type { DisplayRepository } from '@slices/navigation'
 import type { StageEngine, LiveStageState } from '@slices/stage'
 import type { Logger } from 'pino'
 
@@ -22,17 +23,18 @@ export interface WebSocketData {
 export interface WebSocketHandlerParams {
   fsm: FsmEngine
   stageEngine?: StageEngine
+  displayRepo?: DisplayRepository
   logger: Logger
 }
 
 /**
  * Cria a estrutura de handlers para conexões WebSocket gerenciadas pelo Bun.
  *
- * @param params - Instâncias da máquina de estados, motor de palco e do logger Pino.
+ * @param params - Instâncias da máquina de estados, motor de palco, display e logger Pino.
  * @returns Manipuladores de eventos de socket e função de vinculação à FSM.
  */
 export function createWebSocketHandler(params: WebSocketHandlerParams) {
-  const { fsm, stageEngine, logger } = params
+  const { fsm, stageEngine, displayRepo, logger } = params
 
   return {
     websocket: {
@@ -44,12 +46,14 @@ export function createWebSocketHandler(params: WebSocketHandlerParams) {
       open(socket: ServerWebSocket<WebSocketData>) {
         socket.subscribe('screen-state')
         logger.info({ clientType: socket.data.clientType, id: socket.data.id }, 'Cliente WebSocket conectado')
-        // Envia snapshot do estado atual da FSM e do Stage imediatamente na conexão
+        // Envia snapshot do estado atual da FSM, palco e configurações de exibição na conexão
         socket.send(
           JSON.stringify({
             type: 'SYNC_STATE',
             state: fsm.getState(),
             stageState: stageEngine?.getState(),
+            projectorConfig: displayRepo?.getProjectorConfig(),
+            globalTheme: displayRepo?.getGlobalTheme(),
           }),
         )
       },
@@ -89,7 +93,7 @@ export function createWebSocketHandler(params: WebSocketHandlerParams) {
     },
 
     /**
-     * Vincula a emissão de novos estados da FSM e do StageEngine ao canal de pub/sub do servidor Bun.
+     * Vincula a emissão de novos estados da FSM, StageEngine e DisplayRepository ao pub/sub do Bun.
      *
      * @param serverInstance - Instância ativa do servidor Bun.
      */
@@ -112,6 +116,19 @@ export function createWebSocketHandler(params: WebSocketHandlerParams) {
             JSON.stringify({
               type: 'STAGE_STATE_CHANGED',
               stageState: newStageState,
+            }),
+          )
+        })
+      }
+
+      if (displayRepo) {
+        displayRepo.subscribe((snapshot) => {
+          serverInstance.publish(
+            'screen-state',
+            JSON.stringify({
+              type: 'DISPLAY_CONFIG_CHANGED',
+              projectorConfig: snapshot.projectorConfig,
+              globalTheme: snapshot.globalTheme,
             }),
           )
         })

@@ -50,21 +50,49 @@ export async function handleDisplayRoutes(
 
   if (pathname.startsWith('/api/navigation')) {
     if (request.method === 'GET' && pathname === '/api/navigation/broadcast-settings') {
-        const settings = context.displayRepo.getBroadcastSettings();
-        return jsonResponse({ ok: true, data: settings });
-    }
-    
-    if (request.method === 'POST' && pathname === '/api/navigation/broadcast-settings') {
-        try {
-            const body = await request.json();
-            context.displayRepo.saveBroadcastSettings(body);
-            return jsonResponse({ ok: true, message: 'Configurações de broadcast salvas.' });
-        } catch {
-            return jsonResponse({ ok: false, error: 'Payload inválido.' }, 400);
-        }
+      const settings = context.displayRepo.getBroadcastSettings()
+      return jsonResponse({ ok: true, data: settings })
     }
 
-    return jsonResponse({ ok: false, error: 'Rota de navegação não encontrada' }, 404);
+    if (request.method === 'POST' && pathname === '/api/navigation/broadcast-settings') {
+      try {
+        const body = await request.json()
+        context.displayRepo.saveBroadcastSettings(body)
+        return jsonResponse({ ok: true, message: 'Configurações de broadcast salvas.' })
+      } catch {
+        return jsonResponse({ ok: false, error: 'Payload inválido.' }, 400)
+      }
+    }
+
+    if (request.method === 'GET' && pathname === '/api/navigation/projector-settings') {
+      return jsonResponse({ ok: true, data: context.displayRepo.getProjectorConfig() })
+    }
+
+    if (request.method === 'POST' && pathname === '/api/navigation/projector-settings') {
+      try {
+        const body = await request.json()
+        const saved = context.displayRepo.saveProjectorConfig(body)
+        return jsonResponse({ ok: true, data: saved })
+      } catch {
+        return jsonResponse({ ok: false, error: 'Configuração de projetor inválida.' }, 400)
+      }
+    }
+
+    if (request.method === 'GET' && pathname === '/api/navigation/theme-settings') {
+      return jsonResponse({ ok: true, data: context.displayRepo.getGlobalTheme() })
+    }
+
+    if (request.method === 'POST' && pathname === '/api/navigation/theme-settings') {
+      try {
+        const body = await request.json()
+        const saved = context.displayRepo.saveGlobalTheme(body)
+        return jsonResponse({ ok: true, data: saved })
+      } catch {
+        return jsonResponse({ ok: false, error: 'Configuração de tema global inválida.' }, 400)
+      }
+    }
+
+    return jsonResponse({ ok: false, error: 'Rota de navegação não encontrada' }, 404)
   }
 
   if (pathname === '/broadcast') {

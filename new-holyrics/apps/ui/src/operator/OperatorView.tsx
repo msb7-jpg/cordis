@@ -34,6 +34,10 @@ import { OperatorTopBar } from '@slices/navigation/ui/components/OperatorTopBar'
 import { OutputMonitorPanel } from '@slices/navigation/ui/components/OutputMonitorPanel'
 import { DiagnosticsModal } from '@slices/navigation/ui/components/DiagnosticsModal'
 import { SlidePreviewCard } from '@slices/navigation/ui/components/SlidePreviewCard'
+import type {
+  GlobalThemeConfig,
+  ProjectorDisplayConfig,
+} from '@slices/navigation/contracts/projector-contracts'
 import { LiturgyScheduleColumn } from '@slices/liturgy/ui/components/LiturgyScheduleColumn'
 import {
   useCurrentLiturgyQuery,
@@ -52,6 +56,8 @@ import { useOperatorController } from './hooks/useOperatorController'
 export interface OperatorViewProps {
   state: ScreenState
   stageState?: LiveStageState
+  projectorConfig?: ProjectorDisplayConfig
+  globalTheme?: GlobalThemeConfig
   connected: boolean
   dispatch: (cmd: ActionCommand) => void
 }
@@ -62,6 +68,8 @@ export interface OperatorViewProps {
  * @param props - Propriedades do componente.
  * @param props.state - Estado atômico da projeção e controles de saída.
  * @param props.stageState - Estado sincronizado de alertas e cronômetros de palco.
+ * @param props.projectorConfig - Configurações e calibração sincronizadas do projetor.
+ * @param props.globalTheme - Tema global padrão sincronizado.
  * @param props.connected - Flag indicando se o WebSocket está conectado.
  * @param props.dispatch - Despachante tipado de comandos para a FSM.
  * @returns Elemento JSX com o console de controle do operador.
@@ -69,6 +77,8 @@ export interface OperatorViewProps {
 export function OperatorView({
   state,
   stageState = INITIAL_LIVE_STAGE_STATE,
+  projectorConfig,
+  globalTheme,
   connected,
   dispatch,
 }: OperatorViewProps) {
@@ -507,6 +517,8 @@ export function OperatorView({
           <OutputMonitorPanel
             state={state}
             stageState={stageState}
+            projectorConfig={projectorConfig}
+            globalTheme={globalTheme}
             onToggleOutputControl={(target) => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target })}
           />
         </ResizableSplitPane>

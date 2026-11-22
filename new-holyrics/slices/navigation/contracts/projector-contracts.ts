@@ -1,14 +1,10 @@
 /**
  * @module @slices/navigation/contracts/projector-contracts
- * @description Contratos e tipos para a renderização na saída HDMI e janela do projetor (/projector).
- *
- * ## Responsabilidades:
- * - Tipificar configurações de exibição (resolução, proporção, margens seguras e alinhamento).
- * - Definir contratos de limpeza de letras de hinos (remoção de marcadores legados [V1], [CORO], etc).
- * - Tipificar estado do buffer duplo de vídeo para seamless loop sem flash preto.
+ * @description Contratos e tipos para renderização HDMI, calibração física do projetor e tema global de projeção (FEAT-010, FEAT-013).
  */
 
 import { z } from 'zod'
+import type { BackgroundLayer, MasterMode } from '@lumen/core'
 
 /**
  * Esquema de proporção de tela suportada.
@@ -26,18 +22,47 @@ export const TextAlignmentSchema = z.object({
 export type TextAlignment = z.infer<typeof TextAlignmentSchema>
 
 /**
- * Configuração visual da janela de projeção do telão HDMI.
+ * Calibração física de deslocamento (nudge) e escala na tela do projetor.
+ */
+export const ProjectorCalibrationSchema = z.object({
+  offsetX: z.number().min(-400).max(400).default(0),
+  offsetY: z.number().min(-400).max(400).default(0),
+  scaleX: z.number().min(0.5).max(1.5).default(1),
+  scaleY: z.number().min(0.5).max(1.5).default(1),
+})
+export type ProjectorCalibration = z.infer<typeof ProjectorCalibrationSchema>
+
+/**
+ * Resolução configurada de saída da janela de projeção.
+ */
+export const ProjectorResolutionSchema = z.object({
+  width: z.number().int().min(640).max(7680).default(1920),
+  height: z.number().int().min(480).max(4320).default(1080),
+})
+export type ProjectorResolution = z.infer<typeof ProjectorResolutionSchema>
+
+/**
+ * Configuração visual da janela de projeção do telão HDMI e atributos físicos por saída.
  */
 export const ProjectorDisplayConfigSchema = z.object({
+  targetMonitorId: z.string().default('primary-display'),
   aspectRatio: AspectRatioSchema.default('16:9'),
+  resolution: ProjectorResolutionSchema.default({ width: 1920, height: 1080 }),
   safeAreaMarginPercent: z.number().min(0).max(30).default(6),
   alignment: TextAlignmentSchema.default({ vertical: 'center', horizontal: 'center' }),
   fontFamily: z.string().default('Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'),
+  fontSizeScale: z.number().min(0.5).max(2.0).default(1),
   textColor: z.string().default('#FFFFFF'),
   textShadow: z.string().default('0 2px 10px rgba(0, 0, 0, 0.85)'),
   letterSpacing: z.string().default('0.02em'),
   maxLinesPerSlide: z.number().int().min(1).max(10).default(4),
   videoCrossfadeDurationMs: z.number().int().min(50).max(1000).default(200),
+  calibration: ProjectorCalibrationSchema.default({
+    offsetX: 0,
+    offsetY: 0,
+    scaleX: 1,
+    scaleY: 1,
+  }),
 })
 
 export type ProjectorDisplayConfig = z.infer<typeof ProjectorDisplayConfigSchema>
@@ -46,13 +71,148 @@ export type ProjectorDisplayConfig = z.infer<typeof ProjectorDisplayConfigSchema
  * Configurações padrão ideais para auditório e telões de projeção (Slate Pro Studio).
  */
 export const DEFAULT_PROJECTOR_CONFIG: ProjectorDisplayConfig = {
+  targetMonitorId: 'primary-display',
   aspectRatio: '16:9',
+  resolution: { width: 1920, height: 1080 },
   safeAreaMarginPercent: 6,
   alignment: { vertical: 'center', horizontal: 'center' },
   fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+  fontSizeScale: 1,
   textColor: '#FFFFFF',
   textShadow: '0 2px 10px rgba(0, 0, 0, 0.85)',
   letterSpacing: '0.02em',
   maxLinesPerSlide: 4,
   videoCrossfadeDurationMs: 200,
+  calibration: {
+    offsetX: 0,
+    offsetY: 0,
+    scaleX: 1,
+    scaleY: 1,
+  },
+}
+
+/**
+ * Camada de fundo configurável para o Tema Global de projeção (inclui estado `none` para herança/preto padrão).
+ */
+export const ThemeBackgroundLayerSchema = z.object({
+  type: z.enum(['none', 'color', 'image', 'video']).default('none'),
+  source: z.string().default(''),
+  muted: z.boolean().optional().default(true),
+  loop: z.boolean().optional().default(false),
+})
+export type ThemeBackgroundLayer = z.infer<typeof ThemeBackgroundLayerSchema>
+
+/**
+ * Tema Global padrão para músicas sem fundo definido, leituras bíblicas e tipografia de projeção (FEAT-013).
+ */
+export const GlobalThemeConfigSchema = z.object({
+  defaultBackground: ThemeBackgroundLayerSchema.default({
+    type: 'none',
+    source: '',
+    muted: true,
+    loop: false,
+  }),
+  bibleBackground: ThemeBackgroundLayerSchema.optional(),
+  fontFamily: z.string().default(DEFAULT_PROJECTOR_CONFIG.fontFamily),
+  textColor: z.string().default('#FFFFFF'),
+  textShadow: z.string().default('0 2px 10px rgba(0, 0, 0, 0.85)'),
+  alignment: TextAlignmentSchema.default({ vertical: 'center', horizontal: 'center' }),
+  safeAreaMarginPercent: z.number().min(0).max(30).default(6),
+})
+export type GlobalThemeConfig = z.infer<typeof GlobalThemeConfigSchema>
+
+/**
+ * Valores iniciais do Tema Global da projeção.
+ */
+export const DEFAULT_GLOBAL_THEME: GlobalThemeConfig = {
+  defaultBackground: {
+    type: 'none',
+    source: '',
+    muted: true,
+    loop: false,
+  },
+  fontFamily: DEFAULT_PROJECTOR_CONFIG.fontFamily,
+  textColor: '#FFFFFF',
+  textShadow: '0 2px 10px rgba(0, 0, 0, 0.85)',
+  alignment: { vertical: 'center', horizontal: 'center' },
+  safeAreaMarginPercent: 6,
+}
+
+/**
+ * Combina configuração específica da saída/projetor com os padrões definidos no Tema Global.
+ *
+ * @param projectorConfig - Configuração da saída de vídeo/projetor.
+ * @param globalTheme - Tema global opcional.
+ * @returns Configuração visual unificada aplicada pelo telão HDMI.
+ */
+export function mergeProjectorWithTheme(
+  projectorConfig: ProjectorDisplayConfig,
+  globalTheme?: GlobalThemeConfig | null,
+): ProjectorDisplayConfig {
+  if (!globalTheme) return projectorConfig
+
+  const isDefaultFont = projectorConfig.fontFamily === DEFAULT_PROJECTOR_CONFIG.fontFamily
+  const isDefaultColor = projectorConfig.textColor === DEFAULT_PROJECTOR_CONFIG.textColor
+  const isDefaultShadow = projectorConfig.textShadow === DEFAULT_PROJECTOR_CONFIG.textShadow
+  const isDefaultSafeArea =
+    projectorConfig.safeAreaMarginPercent === DEFAULT_PROJECTOR_CONFIG.safeAreaMarginPercent
+  const isDefaultAlignment =
+    projectorConfig.alignment.vertical === DEFAULT_PROJECTOR_CONFIG.alignment.vertical &&
+    projectorConfig.alignment.horizontal === DEFAULT_PROJECTOR_CONFIG.alignment.horizontal
+
+  return {
+    ...projectorConfig,
+    fontFamily: isDefaultFont ? globalTheme.fontFamily : projectorConfig.fontFamily,
+    textColor: isDefaultColor ? globalTheme.textColor : projectorConfig.textColor,
+    textShadow: isDefaultShadow ? globalTheme.textShadow : projectorConfig.textShadow,
+    safeAreaMarginPercent: isDefaultSafeArea
+      ? globalTheme.safeAreaMarginPercent
+      : projectorConfig.safeAreaMarginPercent,
+    alignment: isDefaultAlignment ? globalTheme.alignment : projectorConfig.alignment,
+  }
+}
+
+/**
+ * Resolve o background efetivo a renderizar no telão considerando mídias em tela cheia, Bíblia e Tema Global.
+ *
+ * @param stateBackground - Camada de fundo vinda da FSM de tela.
+ * @param mode - Modo mestre atual da projeção.
+ * @param globalTheme - Tema global configurado opcionalmente.
+ * @returns Camada `BackgroundLayer` pronta para o `BackgroundVideoLoop`.
+ */
+export function resolveEffectiveProjectionBackground(
+  stateBackground: BackgroundLayer,
+  mode: MasterMode,
+  globalTheme?: GlobalThemeConfig | null,
+): BackgroundLayer {
+  if (mode === 'MEDIA' || !globalTheme) {
+    return stateBackground
+  }
+
+  if (mode === 'BIBLE' && globalTheme.bibleBackground && globalTheme.bibleBackground.type !== 'none') {
+    return {
+      type: globalTheme.bibleBackground.type,
+      source: globalTheme.bibleBackground.source,
+      loop: globalTheme.bibleBackground.loop,
+      muted: globalTheme.bibleBackground.muted,
+    }
+  }
+
+  const isInitialSlateBg =
+    stateBackground.type === 'color' && stateBackground.source.toUpperCase() === '#0F172A'
+
+  if (!isInitialSlateBg) {
+    return stateBackground
+  }
+
+  if (globalTheme.defaultBackground && globalTheme.defaultBackground.type !== 'none') {
+    return {
+      type: globalTheme.defaultBackground.type,
+      source: globalTheme.defaultBackground.source,
+      loop: globalTheme.defaultBackground.loop,
+      muted: globalTheme.defaultBackground.muted,
+    }
+  }
+
+  return stateBackground
 }

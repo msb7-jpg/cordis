@@ -5,6 +5,10 @@
 
 import { useSyncExternalStore, useCallback } from 'react'
 import type { ActionCommand, ScreenState } from '@lumen/core'
+import type {
+  GlobalThemeConfig,
+  ProjectorDisplayConfig,
+} from '@slices/navigation/contracts/projector-contracts'
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts'
 import { wsStore } from './ws-client'
 
@@ -24,6 +28,27 @@ export function useScreenState(): ScreenState {
  */
 export function useStageState(): LiveStageState {
   return useSyncExternalStore(wsStore.subscribeStageState, wsStore.getStageSnapshot)
+}
+
+/**
+ * Retorna a configuração sincronizada de saída e calibração física do projetor.
+ *
+ * @returns Configuração do projetor HDMI.
+ */
+export function useProjectorConfig(): ProjectorDisplayConfig {
+  return useSyncExternalStore(
+    wsStore.subscribeProjectorConfig,
+    wsStore.getProjectorConfigSnapshot,
+  )
+}
+
+/**
+ * Retorna o Tema Global de projeção sincronizado em tempo real.
+ *
+ * @returns Tema Global de projeção.
+ */
+export function useGlobalTheme(): GlobalThemeConfig {
+  return useSyncExternalStore(wsStore.subscribeGlobalTheme, wsStore.getGlobalThemeSnapshot)
 }
 
 /**
