@@ -14,13 +14,13 @@ import { LowerThirdOverlay } from '@slices/stage/ui/components/LowerThirdOverlay
 export function BroadcastView() {
   const { state, stageState, isConnected } = useBroadcastConnector()
 
-  if (!isConnected || state.panic.blackout) {
+  if (!isConnected || state.outputControl.blackout) {
     return <div className="fixed inset-0 pointer-events-none bg-transparent" />
   }
 
   const { foreground } = state
   const hasSlideContent =
-    !state.panic.clearText &&
+    !state.outputControl.clearText &&
     state.mode !== 'EMPTY' &&
     foreground.content &&
     foreground.content.length > 0

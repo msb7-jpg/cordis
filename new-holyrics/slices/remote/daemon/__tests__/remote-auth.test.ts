@@ -22,7 +22,7 @@ describe('RemoteAuthManager (RF-26A, RF-26B)', () => {
     ).toBe(true)
     expect(
       manager.authorizeCommand(info.preacherToken, {
-        type: 'TOGGLE_PANIC',
+        type: 'TOGGLE_OUTPUT_CONTROL',
         target: 'blackout',
       }).authorized,
     ).toBe(false)
@@ -31,7 +31,7 @@ describe('RemoteAuthManager (RF-26A, RF-26B)', () => {
     expect(manager.authorizeCommand(info.operatorToken, { type: 'NAV_NEXT' }).authorized).toBe(true)
     expect(
       manager.authorizeCommand(info.operatorToken, {
-        type: 'TOGGLE_PANIC',
+        type: 'TOGGLE_OUTPUT_CONTROL',
         target: 'blackout',
       }).authorized,
     ).toBe(true)

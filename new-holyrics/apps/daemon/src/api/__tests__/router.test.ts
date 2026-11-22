@@ -233,14 +233,14 @@ describe('Daemon API Router', () => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        command: { type: 'TOGGLE_PANIC', target: 'blackout' },
+        command: { type: 'TOGGLE_OUTPUT_CONTROL', target: 'blackout' },
       }),
     })
     const postRes = await router.handle(postReq, mockServer)
     expect(postRes?.status).toBe(200)
     const postJson = await postRes?.json()
     expect(postJson.ok).toBe(true)
-    expect(postJson.data.panic.blackout).toBe(true)
+    expect(postJson.data.outputControl.blackout).toBe(true)
 
     // Consulta estado
     const getReq = new Request('http://localhost:4040/api/fsm/state', { method: 'GET' })
@@ -248,7 +248,7 @@ describe('Daemon API Router', () => {
     expect(getRes?.status).toBe(200)
     const getJson = await getRes?.json()
     expect(getJson.ok).toBe(true)
-    expect(getJson.data.panic.blackout).toBe(true)
+    expect(getJson.data.outputControl.blackout).toBe(true)
   })
 
   it('deve consultar e restaurar atalhos via GET e POST /api/keymap', async () => {

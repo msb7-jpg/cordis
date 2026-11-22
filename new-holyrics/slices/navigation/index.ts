@@ -1,18 +1,18 @@
 /**
  * @module @slices/navigation
- * @description Fatia de Navegação, Controle de Telão HDMI, Transições e Máscaras de Pânico.
+ * @description Fatia de Navegação, Controle de Telão HDMI, Transições e Controles de Saída.
  *
  * ## Responsabilidades:
  * - Renderização completa do projetor HDMI na janela dedicada `/projector`.
  * - Auto-fit dinâmico de texto para evitar quebras ou overflow no telão.
  * - Double-buffering de background com seamless video loop livre de flash preto.
- * - Tratamento instantâneo de máscaras de pânico (blackout, clearText, clearBg, freeze).
+ * - Tratamento instantâneo de controles de saída (blackout, clearText, clearBg, freeze).
  * - Monitor e preview na Coluna 4 do console do operador.
  *
  * ## Comunicação e Fronteiras:
- * - **Dispara:** Comandos de navegação (NAV_NEXT, NAV_PREV, TOGGLE_PANIC) para a FSM.
+ * - **Dispara:** Comandos de navegação (NAV_NEXT, NAV_PREV, TOGGLE_OUTPUT_CONTROL) para a FSM.
  * - **Consome:** ScreenState atualizado via WebSocket (`ws-handler`).
- * - **Exporta para UI:** Telão do projetor (`ProjectorScreen`), barras de pânico e preview de saída.
+ * - **Exporta para UI:** Telão do projetor (`ProjectorScreen`), controles de saída e preview de saída.
  */
 
 export const SLICE_NAME = 'navigation'
@@ -44,7 +44,7 @@ export { ForegroundTextDisplay } from './ui/components/ForegroundTextDisplay'
 export { ProjectorScreen } from './ui/components/ProjectorScreen'
 export { OutputMonitorPanel } from './ui/components/OutputMonitorPanel'
 export { OperatorTopBar } from './ui/components/OperatorTopBar'
-export { PanicToolbar } from './ui/components/PanicToolbar'
+export { OutputControlsToolbar } from './ui/components/OutputControlsToolbar'
 
 // Broadcast, Stage & Remote
 export type {

@@ -197,7 +197,7 @@ export function StageControlModal({ isOpen, stageState, onClose }: StageControlM
                 </Button>
                 {stageState.activeAlert && (
                   <Button
-                    variant="panic"
+                    variant="danger"
                     onClick={() => stageService.dismissAlert(true)}
                     title="Ocultar alerta imediatamente"
                   >

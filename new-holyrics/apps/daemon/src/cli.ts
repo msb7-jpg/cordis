@@ -5,7 +5,7 @@
  *
  * ## Responsabilidades:
  * - Operação pura via terminal para integração nativa com Stream Deck, scripts de shell e Bitfocus Companion.
- * - Despacho de comandos de projeção, máscaras de pânico, consulta musical, versículos bíblicos e roteiro litúrgico.
+ * - Despacho de comandos de projeção, controles de saída, consulta musical, versículos bíblicos e roteiro litúrgico.
  * - Suporte à saída formatada em JSON (`--json`) e parâmetros de rede (`--url`).
  */
 
@@ -52,12 +52,12 @@ function printHelp(): void {
     lumen nav goto <índice>      Navega para slide específico
     lumen nav clear              Limpa o conteúdo do telão
 
-  \x1b[33mpanic\x1b[0m
-    lumen panic blackout         Alterna tela preta total
-    lumen panic clear-text       Alterna ocultação de texto
-    lumen panic clear-bg         Alterna fundo preto sólido
-    lumen panic freeze           Alterna congelamento de tela
-    lumen panic clear            Desativa todas as máscaras de pânico ativas
+  \x1b[33moutput\x1b[0m
+    lumen output blackout        Alterna tela preta total
+    lumen output clear-text      Alterna ocultação de texto
+    lumen output clear-bg        Alterna fundo preto sólido
+    lumen output freeze          Alterna congelamento de tela
+    lumen output clear           Desativa todos os controles de saída ativos
 
   \x1b[33msong\x1b[0m
     lumen song search <termo>    Busca músicas no banco offline FTS5
@@ -195,35 +195,35 @@ if (primary === 'goto' || (primary === 'nav' && secondary === 'goto')) {
   process.exit(0)
 }
 
-// 2. Comandos de Pânico (Blackout, Clear-Text, Clear-Bg, Freeze)
-if (primary === 'blackout' || (primary === 'panic' && secondary === 'blackout')) {
-  await dispatchFsm({ type: 'TOGGLE_PANIC', target: 'blackout' })
+// 2. Comandos de Controle de Saída (Blackout, Clear-Text, Clear-Bg, Freeze)
+if (primary === 'blackout' || (primary === 'output' && secondary === 'blackout')) {
+  await dispatchFsm({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'blackout' })
   process.exit(0)
 }
 
-if (primary === 'clear-text' || (primary === 'panic' && secondary === 'clear-text')) {
-  await dispatchFsm({ type: 'TOGGLE_PANIC', target: 'clearText' })
+if (primary === 'clear-text' || (primary === 'output' && secondary === 'clear-text')) {
+  await dispatchFsm({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'clearText' })
   process.exit(0)
 }
 
-if (primary === 'clear-bg' || (primary === 'panic' && secondary === 'clear-bg')) {
-  await dispatchFsm({ type: 'TOGGLE_PANIC', target: 'clearBg' })
+if (primary === 'clear-bg' || (primary === 'output' && secondary === 'clear-bg')) {
+  await dispatchFsm({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'clearBg' })
   process.exit(0)
 }
 
-if (primary === 'freeze' || (primary === 'panic' && secondary === 'freeze')) {
-  await dispatchFsm({ type: 'TOGGLE_PANIC', target: 'freeze' })
+if (primary === 'freeze' || (primary === 'output' && secondary === 'freeze')) {
+  await dispatchFsm({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'freeze' })
   process.exit(0)
 }
 
-if (primary === 'panic' && secondary === 'clear') {
-  await dispatchFsm({ type: 'CLEAR_PANIC' })
+if (primary === 'output' && secondary === 'clear') {
+  await dispatchFsm({ type: 'CLEAR_OUTPUT_CONTROL' })
   process.exit(0)
 }
 
 // 3. Status e Telemetria
 if (primary === 'status') {
-  const result = await requestApi<{ ok: boolean; state: { mode: string; panic: Record<string, boolean> }; clients: number; songsCount: number }>('/api/status')
+  const result = await requestApi<{ ok: boolean; state: { mode: string; outputControl: Record<string, boolean> }; clients: number; songsCount: number }>('/api/status')
   if (isJson) {
     console.log(JSON.stringify(result, null, 2))
   } else {
@@ -231,9 +231,9 @@ if (primary === 'status') {
     console.log(`Modo Master:       \x1b[36m${result.state.mode}\x1b[0m`)
     console.log(`Clientes WS:       \x1b[32m${result.clients}\x1b[0m`)
     console.log(`Acervo de Hinos:   \x1b[33m${result.songsCount}\x1b[0m`)
-    console.log(`Pânico Blackout:   ${result.state.panic.blackout ? '\x1b[31mATIVO\x1b[0m' : 'Inativo'}`)
-    console.log(`Pânico ClearText:  ${result.state.panic.clearText ? '\x1b[31mATIVO\x1b[0m' : 'Inativo'}`)
-    console.log(`Pânico Freeze:     ${result.state.panic.freeze ? '\x1b[31mATIVO\x1b[0m' : 'Inativo'}\n`)
+    console.log(`Saída Blackout:    ${result.state.outputControl.blackout ? '\x1b[31mATIVO\x1b[0m' : 'Inativo'}`)
+    console.log(`Saída ClearText:   ${result.state.outputControl.clearText ? '\x1b[31mATIVO\x1b[0m' : 'Inativo'}`)
+    console.log(`Saída Freeze:      ${result.state.outputControl.freeze ? '\x1b[31mATIVO\x1b[0m' : 'Inativo'}\n`)
   }
   process.exit(0)
 }

@@ -11,8 +11,8 @@ export const buttonVariants = cva(
         secondary: 'bg-zinc-900 text-zinc-200 hover:bg-zinc-800 border border-zinc-800',
         outline: 'border border-zinc-800 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100',
         ghost: 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60',
-        panic: 'bg-red-500/15 text-red-400 hover:bg-red-500/25 border border-red-500/30',
-        activePanic: 'bg-red-600 text-white hover:bg-red-500 border border-red-500',
+        danger: 'bg-red-500/15 text-red-400 hover:bg-red-500/25 border border-red-500/30',
+        activeDanger: 'bg-red-600 text-white hover:bg-red-500 border border-red-500',
         activeInfo: 'bg-zinc-800 text-zinc-100 border border-zinc-700',
       },
       size: {

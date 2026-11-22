@@ -1,8 +1,8 @@
 import { z } from 'zod'
 
-export type MasterMode = 'SONG' | 'BIBLE' | 'PPTX' | 'MEDIA' | 'EMPTY'
+export type MasterMode = 'SONG' | 'BIBLE' | 'PPTX' | 'MEDIA' | 'COUNTDOWN' | 'EMPTY'
 
-export interface PanicMask {
+export interface OutputControlMask {
   blackout: boolean
   clearText: boolean
   clearBg: boolean
@@ -65,8 +65,9 @@ export interface ScreenState {
   timestamp: number
   projectedAt?: number | null
   mode: MasterMode
-  panic: PanicMask
+  outputControl: OutputControlMask
   background: BackgroundLayer
+  worshipBackground: BackgroundLayer
   foreground: ForegroundLayer
   activeItemId: string | null
 }
@@ -76,13 +77,17 @@ export const INITIAL_SCREEN_STATE: ScreenState = {
   timestamp: Date.now(),
   projectedAt: null,
   mode: 'EMPTY',
-  panic: {
+  outputControl: {
     blackout: false,
     clearText: false,
     clearBg: false,
     freeze: false,
   },
   background: {
+    type: 'color',
+    source: '#0F172A', // Slate 900
+  },
+  worshipBackground: {
     type: 'color',
     source: '#0F172A', // Slate 900
   },

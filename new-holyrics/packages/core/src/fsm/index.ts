@@ -1,6 +1,6 @@
 export type {
   MasterMode,
-  PanicMask,
+  OutputControlMask,
   BackgroundLayer,
   ForegroundLayer,
   SlideItem,

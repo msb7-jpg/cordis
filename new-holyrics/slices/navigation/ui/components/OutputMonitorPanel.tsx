@@ -45,7 +45,7 @@ export function OutputMonitorPanel({
 }: OutputMonitorPanelProps) {
   const [activeTab, setActiveTab] = useState<'AUDIO' | 'MEDIA'>('AUDIO')
   const [nowMs, setNowMs] = useState(() => Date.now())
-  const isOutputLive = state.mode !== 'EMPTY' && !state.panic.blackout
+  const isOutputLive = state.mode !== 'EMPTY' && !state.outputControl.blackout
 
   useEffect(() => {
     if (!state.projectedAt || state.mode === 'EMPTY') return
@@ -76,7 +76,7 @@ export function OutputMonitorPanel({
             <div className="flex items-center gap-1.5 min-w-0">
               <span
                 className={`h-1.5 w-1.5 rounded-full shrink-0 ${
-                  state.panic.blackout
+                  state.outputControl.blackout
                     ? 'bg-red-500'
                     : isOutputLive
                       ? 'bg-emerald-500 animate-pulse'

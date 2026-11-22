@@ -65,10 +65,18 @@ export class DagRunner {
     this.fsmDispatch = fsmDispatch
   }
 
+  /**
+   * Retorna o histórico recente de execuções do motor DAG.
+   *
+   * @returns Lista de entradas de histórico de execução.
+   */
   public getHistory(): ExecutionHistoryEntry[] {
     return [...this.history]
   }
 
+  /**
+   * Limpa o histórico de execuções armazenado em memória.
+   */
   public clearHistory(): void {
     this.history = []
   }
@@ -106,7 +114,7 @@ export class DagRunner {
     }
 
     const disabledFlowIds = new Set(
-      (graph.flows || []).filter((f) => !f.enabled).map((f) => f.id),
+      (graph.flows || []).filter((flow) => !flow.enabled).map((flow) => flow.id),
     )
 
     // Localiza todos os nós de gatilho correspondentes
@@ -161,6 +169,9 @@ export class DagRunner {
    * @param nodeId - Identificador do nó atual.
    * @param graph - Grafo completo de automação.
    * @param context - Contexto de execução.
+   * @param trace - Contadores opcionais de execução e erro.
+   * @param trace.executed - Total de nós executados no fluxo.
+   * @param trace.errors - Total de erros capturados no fluxo.
    */
   private async executeFromNode(
     nodeId: string,
@@ -237,13 +248,13 @@ export class DagRunner {
       actualValue = String(context.state.foreground.slideIndex)
     } else if (config.field === 'tag' || config.field === 'content') {
       actualValue = context.state.foreground.content.join(' ')
-    } else if (config.field === 'panic') {
-      const isAnyPanic =
-        context.state.panic.blackout ||
-        context.state.panic.clearText ||
-        context.state.panic.clearBg ||
-        context.state.panic.freeze
-      actualValue = String(isAnyPanic)
+    } else if (config.field === 'outputControl') {
+      const isAnyOutputControlActive =
+        context.state.outputControl.blackout ||
+        context.state.outputControl.clearText ||
+        context.state.outputControl.clearBg ||
+        context.state.outputControl.freeze
+      actualValue = String(isAnyOutputControlActive)
     }
 
     const expectedValue = config.value
@@ -346,10 +357,10 @@ export class DagRunner {
     const config = node.actionFsmConfig
     if (!config) return
 
-    if (config.commandType === 'TOGGLE_PANIC' && config.panicTarget) {
+    if (config.commandType === 'TOGGLE_OUTPUT_CONTROL' && config.outputControlTarget) {
       this.fsmDispatch({
-        type: 'TOGGLE_PANIC',
-        target: config.panicTarget,
+        type: 'TOGGLE_OUTPUT_CONTROL',
+        target: config.outputControlTarget,
       })
     } else if (config.commandType === 'NAV_NEXT') {
       this.fsmDispatch({ type: 'NAV_NEXT' })

@@ -1,6 +1,6 @@
 /**
  * @module @slices/navigation/ui/components/ProjectorScreen
- * @description Telão completo de projeção HDMI integrando background em loop, texto auto-fit, Lower Thirds e máscaras de pânico.
+ * @description Telão completo de projeção HDMI integrando background em loop, texto auto-fit, Lower Thirds e controles de saída.
  */
 
 import { useRef, useEffect, useState } from 'react'
@@ -40,7 +40,7 @@ export function ProjectorScreen({
   const [previewScale, setPreviewScale] = useState(0.2)
 
   useEffect(() => {
-    if (!state.panic.freeze) {
+    if (!state.outputControl.freeze) {
       frozenStateRef.current = state
     }
   }, [state])
@@ -63,11 +63,11 @@ export function ProjectorScreen({
     return () => observer.disconnect()
   }, [isPreview])
 
-  const effectiveState = state.panic.freeze ? frozenStateRef.current : state
-  const { panic, background, foreground, mode } = effectiveState
+  const effectiveState = state.outputControl.freeze ? frozenStateRef.current : state
+  const { outputControl, background, foreground, mode } = effectiveState
 
   // 1. Blackout Total
-  if (panic.blackout) {
+  if (outputControl.blackout) {
     return (
       <div
         ref={previewWrapperRef}
@@ -97,7 +97,7 @@ export function ProjectorScreen({
           }}
           className="relative bg-black overflow-hidden"
         >
-          {!panic.clearBg && mode !== 'PPTX' ? (
+          {!outputControl.clearBg && mode !== 'PPTX' ? (
             <BackgroundVideoLoop
               background={background}
               crossfadeDurationMs={config.videoCrossfadeDurationMs}
@@ -107,7 +107,7 @@ export function ProjectorScreen({
             <div className="absolute inset-0 bg-black" />
           )}
 
-          {!panic.clearText && mode !== 'MEDIA' && (
+          {!outputControl.clearText && mode !== 'MEDIA' && (
             <ForegroundTextDisplay
               foreground={foreground}
               mode={mode}
@@ -119,7 +119,7 @@ export function ProjectorScreen({
           <LowerThirdOverlay alert={activeAlert} />
         </div>
 
-        {panic.freeze && (
+        {outputControl.freeze && (
           <div className="absolute top-2 right-2 z-40 rounded bg-cyan-500/20 px-1.5 py-0.5 text-[9px] font-mono text-cyan-300 border border-cyan-500/30">
             CONGELADO
           </div>
@@ -131,7 +131,7 @@ export function ProjectorScreen({
   return (
     <div className="relative h-full w-full bg-black overflow-hidden select-none">
       {/* Camada 1: Background com Seamless Double-Buffer (suprimido em apresentações PPTX/PDF) */}
-      {!panic.clearBg && mode !== 'PPTX' ? (
+      {!outputControl.clearBg && mode !== 'PPTX' ? (
         <BackgroundVideoLoop
           background={background}
           crossfadeDurationMs={config.videoCrossfadeDurationMs}
@@ -141,7 +141,7 @@ export function ProjectorScreen({
       )}
 
       {/* Camada 2: Foreground Text Display (suporta single e Dual Version) */}
-      {!panic.clearText && mode !== 'MEDIA' && (
+      {!outputControl.clearText && mode !== 'MEDIA' && (
         <ForegroundTextDisplay
           foreground={foreground}
           mode={mode}

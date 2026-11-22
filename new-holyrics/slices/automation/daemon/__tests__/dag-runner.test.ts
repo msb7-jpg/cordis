@@ -148,11 +148,11 @@ describe('DagRunner (slices/automation/daemon)', () => {
       obsConnection: { host: 'localhost', port: 4455, autoReconnect: false },
       nodes: [
         {
-          id: 'trig-panic',
+          id: 'trig-output-control',
           kind: 'TRIGGER',
-          label: 'Trigger Panic',
+          label: 'Trigger Output Control',
           position: { x: 0, y: 0 },
-          triggerConfig: { type: 'ON_PANIC' },
+          triggerConfig: { type: 'ON_OUTPUT_CONTROL' },
         },
         {
           id: 'act-unreachable',
@@ -166,7 +166,9 @@ describe('DagRunner (slices/automation/daemon)', () => {
           },
         },
       ],
-      edges: [{ id: 'e1', source: 'trig-panic', target: 'act-unreachable', conditionOutcome: 'always' }],
+      edges: [
+        { id: 'e1', source: 'trig-output-control', target: 'act-unreachable', conditionOutcome: 'always' },
+      ],
     }
 
     repository.save(testGraph)
@@ -174,8 +176,8 @@ describe('DagRunner (slices/automation/daemon)', () => {
 
     // Deve resolver sem estourar exceção não tratada
     await expect(
-      runner.executeTrigger('ON_PANIC', {
-        triggerType: 'ON_PANIC',
+      runner.executeTrigger('ON_OUTPUT_CONTROL', {
+        triggerType: 'ON_OUTPUT_CONTROL',
         state: INITIAL_SCREEN_STATE,
       }),
     ).resolves.toBeUndefined()

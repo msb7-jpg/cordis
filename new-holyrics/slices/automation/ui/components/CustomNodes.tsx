@@ -33,8 +33,8 @@ export function TriggerNode({ data }: { data: AutomationNode }) {
     ? 'Troca de Slide'
     : data.triggerConfig?.type === 'ON_ITEM_SELECT'
     ? 'Seleção de Item'
-    : data.triggerConfig?.type === 'ON_PANIC'
-    ? 'Ação de Pânico'
+    : data.triggerConfig?.type === 'ON_OUTPUT_CONTROL'
+    ? 'Controle de Saída'
     : 'Webhook HTTP'
 
   return (

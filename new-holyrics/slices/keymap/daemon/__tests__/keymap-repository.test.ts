@@ -31,7 +31,7 @@ describe('KeymapRepository (slices/keymap/daemon)', () => {
         ...current.bindings,
         {
           id: 'custom-blackout-b',
-          action: 'PANIC_BLACKOUT' as const,
+          action: 'OUTPUT_BLACKOUT' as const,
           combo: 'b',
           scope: 'global' as const,
           description: 'Custom Blackout B key',

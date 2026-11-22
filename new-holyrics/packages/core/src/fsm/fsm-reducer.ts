@@ -37,7 +37,7 @@ function resolveForegroundSlide(foreground: ForegroundLayer, targetIndex: number
  * Reducer puro da Máquina de Estados Finita (FSM).
  * Determinístico, imutável e sem efeitos colaterais.
  *
- * @param state - Estado atual completo da tela (camadas, modo e máscaras de pânico).
+ * @param state - Estado atual completo da tela (camadas, modo e controles de saída).
  * @param action - Comando de ação despachado pelo operador, teclado ou rede.
  * @returns Novo estado imutável da tela após a aplicação do comando.
  */
@@ -90,36 +90,36 @@ export function fsmReducer(state: ScreenState, action: ActionCommand): ScreenSta
       }
     }
 
-    case 'TOGGLE_PANIC': {
+    case 'TOGGLE_OUTPUT_CONTROL': {
       return {
         ...state,
         version,
         timestamp,
-        panic: {
-          ...state.panic,
-          [action.target]: !state.panic[action.target],
+        outputControl: {
+          ...state.outputControl,
+          [action.target]: !state.outputControl[action.target],
         },
       }
     }
 
-    case 'SET_PANIC': {
+    case 'SET_OUTPUT_CONTROL': {
       return {
         ...state,
         version,
         timestamp,
-        panic: {
-          ...state.panic,
+        outputControl: {
+          ...state.outputControl,
           ...action.mask,
         },
       }
     }
 
-    case 'CLEAR_PANIC': {
+    case 'CLEAR_OUTPUT_CONTROL': {
       return {
         ...state,
         version,
         timestamp,
-        panic: {
+        outputControl: {
           blackout: false,
           clearText: false,
           clearBg: false,
@@ -145,8 +145,8 @@ export function fsmReducer(state: ScreenState, action: ActionCommand): ScreenSta
             totalSlides: 0,
           },
           background: action.background ?? state.background,
-          panic: {
-            ...state.panic,
+          outputControl: {
+            ...state.outputControl,
             blackout: false,
             clearText: false,
           },
@@ -165,9 +165,9 @@ export function fsmReducer(state: ScreenState, action: ActionCommand): ScreenSta
         mode: action.mode,
         activeItemId: action.itemId,
         foreground: normalizedForeground,
-        background: action.background ?? state.background,
-        panic: {
-          ...state.panic,
+        background: action.background ?? state.worshipBackground,
+        outputControl: {
+          ...state.outputControl,
           blackout: false,
           clearText: false,
         },
@@ -180,6 +180,7 @@ export function fsmReducer(state: ScreenState, action: ActionCommand): ScreenSta
         version,
         timestamp,
         background: action.background,
+        worshipBackground: action.background,
       }
     }
 
@@ -191,6 +192,7 @@ export function fsmReducer(state: ScreenState, action: ActionCommand): ScreenSta
         projectedAt: null,
         mode: 'EMPTY',
         activeItemId: null,
+        background: state.mode === 'MEDIA' ? state.worshipBackground : state.background,
         foreground: {
           content: [],
           slideIndex: 0,

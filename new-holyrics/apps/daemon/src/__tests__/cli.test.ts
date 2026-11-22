@@ -17,7 +17,7 @@ describe('LumenLite Headless CLI (apps/daemon/src/cli.ts)', () => {
         if (url.pathname === '/api/status') {
           return Response.json({
             ok: true,
-            state: { mode: 'SONG', panic: { blackout: false, clearText: false, freeze: false } },
+            state: { mode: 'SONG', outputControl: { blackout: false, clearText: false, freeze: false } },
             clients: 1,
             songsCount: 42,
           })
@@ -109,7 +109,7 @@ describe('LumenLite Headless CLI (apps/daemon/src/cli.ts)', () => {
     expect(code).toBe(0)
     const json = JSON.parse(stdout)
     expect(json.ok).toBe(true)
-    expect(dispatchedTypes).toContain('TOGGLE_PANIC')
+    expect(dispatchedTypes).toContain('TOGGLE_OUTPUT_CONTROL')
   })
 
   it('consulta telemetria com lumen status --json', async () => {

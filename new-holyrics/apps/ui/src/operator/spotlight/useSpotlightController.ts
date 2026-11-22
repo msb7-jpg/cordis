@@ -25,7 +25,7 @@ export interface UseSpotlightControllerOptions {
   onClose: () => void
   onSelectSong: (songId: string) => void
   onSelectBible: (lookup: BibleLookupResponse) => void
-  onTogglePanic?: (target: 'blackout' | 'clearText' | 'freeze') => void
+  onToggleOutputControl?: (target: 'blackout' | 'clearText' | 'freeze') => void
 }
 
 /**
@@ -36,7 +36,7 @@ export interface UseSpotlightControllerOptions {
  * @param options.onClose - Callback disparado para fechar o diálogo.
  * @param options.onSelectSong - Callback acionado ao selecionar música.
  * @param options.onSelectBible - Callback acionado ao selecionar passagem bíblica.
- * @param options.onTogglePanic - Callback opcional para disparar ação de pânico.
+ * @param options.onToggleOutputControl - Callback opcional para disparar controle de saída.
  * @returns Estado da busca, listas filtradas e manipuladores de ação.
  */
 export function useSpotlightController({
@@ -44,7 +44,7 @@ export function useSpotlightController({
   onClose,
   onSelectSong,
   onSelectBible,
-  onTogglePanic,
+  onToggleOutputControl,
 }: UseSpotlightControllerOptions) {
   const [searchTerm, setSearchTerm] = useState('')
   const debouncedSearch = useDebounceValue(searchTerm, 120)
@@ -100,9 +100,9 @@ export function useSpotlightController({
     }
   }
 
-  const handleExecutePanic = (target: 'blackout' | 'clearText' | 'freeze') => {
-    if (onTogglePanic) {
-      onTogglePanic(target)
+  const handleExecuteOutputControl = (target: 'blackout' | 'clearText' | 'freeze') => {
+    if (onToggleOutputControl) {
+      onToggleOutputControl(target)
     }
     onClose()
   }
@@ -117,6 +117,6 @@ export function useSpotlightController({
     handleExecuteBibleLookup,
     handleSelectSongItem,
     handleSelectBibleSearchItem,
-    handleExecutePanic,
+    handleExecuteOutputControl,
   }
 }

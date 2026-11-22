@@ -19,7 +19,7 @@ import { z } from 'zod'
 export const TriggerTypeSchema = z.enum([
   'ON_SLIDE_CHANGE',
   'ON_ITEM_SELECT',
-  'ON_PANIC',
+  'ON_OUTPUT_CONTROL',
   'ON_HTTP_WEBHOOK',
 ])
 export type TriggerType = z.infer<typeof TriggerTypeSchema>
@@ -89,8 +89,14 @@ export const ActionHttpPayloadSchema = z.object({
 export type ActionHttpPayload = z.infer<typeof ActionHttpPayloadSchema>
 
 export const ActionFsmPayloadSchema = z.object({
-  commandType: z.enum(['NAV_NEXT', 'NAV_PREV', 'CLEAR_SCREEN', 'TOGGLE_PANIC', 'SET_BACKGROUND']),
-  panicTarget: z.enum(['blackout', 'clearText', 'clearBg', 'freeze']).optional(),
+  commandType: z.enum([
+    'NAV_NEXT',
+    'NAV_PREV',
+    'CLEAR_SCREEN',
+    'TOGGLE_OUTPUT_CONTROL',
+    'SET_BACKGROUND',
+  ]),
+  outputControlTarget: z.enum(['blackout', 'clearText', 'clearBg', 'freeze']).optional(),
   backgroundSource: z.string().optional(),
 })
 export type ActionFsmPayload = z.infer<typeof ActionFsmPayloadSchema>

@@ -55,7 +55,7 @@ export interface OperatorViewProps {
  * Layout de 4 colunas verticais do console do operador.
  *
  * @param props - Propriedades do componente.
- * @param props.state - Estado atômico da projeção e pânico.
+ * @param props.state - Estado atômico da projeção e controles de saída.
  * @param props.stageState - Estado sincronizado de alertas e cronômetros de palco.
  * @param props.connected - Flag indicando se o WebSocket está conectado.
  * @param props.dispatch - Despachante tipado de comandos para a FSM.
@@ -263,13 +263,13 @@ export function OperatorView({
       {/* 1. Barra Superior Redesenha (Esquerda: Evento Editável | Centro: Busca Global | Direita: Saída + Ferramentas) */}
       <OperatorTopBar
         isConnected={connected}
-        panic={state.panic}
+        outputControl={state.outputControl}
         eventTitle={currentLiturgy?.title || 'Culto de Celebração'}
         onChangeEventTitle={(nextTitle) => updateLiturgyTitle(nextTitle)}
         onExportLiturgy={handleExportLiturgy}
         onImportLiturgy={handleImportLiturgy}
         onNewLiturgy={handleNewLiturgy}
-        onTogglePanic={(target) => dispatch({ type: 'TOGGLE_PANIC', target })}
+        onToggleOutputControl={(target) => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target })}
         onOpenSpotlight={() => setIsSpotlightOpen(true)}
         onOpenAutomation={() => setIsAutomationOpen(true)}
         onOpenKeymap={() => setIsKeymapOpen(true)}
@@ -488,7 +488,7 @@ export function OperatorView({
         onClose={() => setIsSpotlightOpen(false)}
         onSelectSong={handleSelectSong}
         onSelectBible={handleSelectBible}
-        onTogglePanic={(target) => dispatch({ type: 'TOGGLE_PANIC', target })}
+        onToggleOutputControl={(target) => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target })}
       />
       <AutomationModal isOpen={isAutomationOpen} onClose={() => setIsAutomationOpen(false)} />
       <KeymapModal isOpen={isKeymapOpen} onClose={() => setIsKeymapOpen(false)} />
