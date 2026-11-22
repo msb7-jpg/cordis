@@ -1,6 +1,6 @@
 /**
  * @module @slices/navigation/ui/components/ProjectorScreen
- * @description Telão completo de projeção HDMI integrando background em loop, texto auto-fit, Lower Thirds e controles de saída.
+ * @description Telão completo de projeção HDMI integrando background em loop, Tema Global, calibração física, texto auto-fit e controles de saída.
  */
 
 import { useRef, useEffect, useState } from 'react'
@@ -10,26 +10,27 @@ import { LowerThirdOverlay } from '@slices/stage/ui/components/LowerThirdOverlay
 import { BackgroundVideoLoop } from './BackgroundVideoLoop'
 import { ForegroundTextDisplay } from './ForegroundTextDisplay'
 import { CountdownOverlayDisplay } from './CountdownOverlayDisplay'
-import type { ProjectorDisplayConfig } from '../../contracts/projector-contracts'
-import { DEFAULT_PROJECTOR_CONFIG } from '../../contracts/projector-contracts'
+import {
+  DEFAULT_PROJECTOR_CONFIG,
+  mergeProjectorWithTheme,
+  resolveEffectiveProjectionBackground,
+  type GlobalThemeConfig,
+  type ProjectorDisplayConfig,
+} from '../../contracts/projector-contracts'
 
 export interface ProjectorScreenProps {
   state: ScreenState
   stageState?: LiveStageState | null
   activeAlert?: LowerThirdAlert | null
   config?: ProjectorDisplayConfig
+  globalTheme?: GlobalThemeConfig | null
   isPreview?: boolean
 }
 
 /**
- * Componente do telão HDMI com suporte integral à FSM, Lower Thirds e escalonamento proporcional 16:9 no modo preview.
+ * Componente do telão HDMI com suporte integral à FSM, Tema Global, calibração de projetor e escalonamento proporcional 16:9 no modo preview.
  *
- * @param props - Propriedades contendo o estado da tela, alertas e configurações.
- * @param props.state - Estado atômico da projeção.
- * @param props.stageState - Estado sincronizado de palco, cronômetro e alertas.
- * @param props.activeAlert - Alerta Lower Third ativo opcional.
- * @param props.config - Configurações tipográficas e de margem.
- * @param props.isPreview - Indica se está renderizado na miniatura da Coluna 4.
+ * @param props - Propriedades contendo estado da tela, alertas, configuração da saída e tema global.
  * @returns Elemento JSX com a composição visual completa da projeção.
  */
 export function ProjectorScreen({
@@ -37,6 +38,7 @@ export function ProjectorScreen({
   stageState = null,
   activeAlert = null,
   config = DEFAULT_PROJECTOR_CONFIG,
+  globalTheme = null,
   isPreview = false,
 }: ProjectorScreenProps) {
   const frozenStateRef = useRef<ScreenState>(state)
@@ -70,6 +72,10 @@ export function ProjectorScreen({
   const effectiveState = state.outputControl.freeze ? frozenStateRef.current : state
   const { outputControl, background, foreground, mode } = effectiveState
   const resolvedAlert = activeAlert ?? stageState?.activeAlert ?? null
+  const effectiveConfig = mergeProjectorWithTheme(config, globalTheme)
+  const effectiveBackground = resolveEffectiveProjectionBackground(background, mode, globalTheme)
+  const calibration = effectiveConfig.calibration
+  const calibrationTransform = `translate(${calibration.offsetX}px, ${calibration.offsetY}px) scale(${calibration.scaleX}, ${calibration.scaleY})`
 
   // 1. Blackout Total
   if (outputControl.blackout) {
@@ -87,6 +93,41 @@ export function ProjectorScreen({
     )
   }
 
+  const stageLayers = (
+    <>
+      {!outputControl.clearBg && mode !== 'PPTX' ? (
+        <BackgroundVideoLoop
+          background={effectiveBackground}
+          crossfadeDurationMs={effectiveConfig.videoCrossfadeDurationMs}
+          isPreview={isPreview}
+          isFullscreenMedia={mode === 'MEDIA'}
+        />
+      ) : (
+        <div className="absolute inset-0 bg-black" />
+      )}
+
+      {!outputControl.clearText && mode === 'COUNTDOWN' ? (
+        <CountdownOverlayDisplay
+          timer={stageState?.timer}
+          foreground={foreground}
+          config={effectiveConfig}
+        />
+      ) : (
+        !outputControl.clearText &&
+        mode !== 'MEDIA' && (
+          <ForegroundTextDisplay
+            foreground={foreground}
+            mode={mode}
+            config={effectiveConfig}
+            isPreview={false}
+          />
+        )
+      )}
+
+      <LowerThirdOverlay alert={resolvedAlert} />
+    </>
+  )
+
   if (isPreview) {
     return (
       <div
@@ -102,36 +143,15 @@ export function ProjectorScreen({
           }}
           className="relative bg-black overflow-hidden"
         >
-          {!outputControl.clearBg && mode !== 'PPTX' ? (
-            <BackgroundVideoLoop
-              background={background}
-              crossfadeDurationMs={config.videoCrossfadeDurationMs}
-              isPreview={true}
-              isFullscreenMedia={mode === 'MEDIA'}
-            />
-          ) : (
-            <div className="absolute inset-0 bg-black" />
-          )}
-
-          {!outputControl.clearText && mode === 'COUNTDOWN' ? (
-            <CountdownOverlayDisplay
-              timer={stageState?.timer}
-              foreground={foreground}
-              config={config}
-            />
-          ) : (
-            !outputControl.clearText &&
-            mode !== 'MEDIA' && (
-              <ForegroundTextDisplay
-                foreground={foreground}
-                mode={mode}
-                config={config}
-                isPreview={false}
-              />
-            )
-          )}
-
-          <LowerThirdOverlay alert={resolvedAlert} />
+          <div
+            style={{
+              transform: calibrationTransform,
+              transformOrigin: 'center center',
+            }}
+            className="relative h-full w-full"
+          >
+            {stageLayers}
+          </div>
         </div>
 
         {outputControl.freeze && (
@@ -145,38 +165,15 @@ export function ProjectorScreen({
 
   return (
     <div className="relative h-full w-full bg-black overflow-hidden select-none">
-      {/* Camada 1: Background com Seamless Double-Buffer (suprimido em apresentações PPTX/PDF) */}
-      {!outputControl.clearBg && mode !== 'PPTX' ? (
-        <BackgroundVideoLoop
-          background={background}
-          crossfadeDurationMs={config.videoCrossfadeDurationMs}
-          isFullscreenMedia={mode === 'MEDIA'}
-        />
-      ) : (
-        <div className="absolute inset-0 bg-black" />
-      )}
-
-      {/* Camada 2: Foreground Text Display ou Contagem Regressiva ao vivo */}
-      {!outputControl.clearText && mode === 'COUNTDOWN' ? (
-        <CountdownOverlayDisplay
-          timer={stageState?.timer}
-          foreground={foreground}
-          config={config}
-        />
-      ) : (
-        !outputControl.clearText &&
-        mode !== 'MEDIA' && (
-          <ForegroundTextDisplay
-            foreground={foreground}
-            mode={mode}
-            config={config}
-            isPreview={false}
-          />
-        )
-      )}
-
-      {/* Camada 3: Alertas Instantâneos & Lower Thirds */}
-      <LowerThirdOverlay alert={resolvedAlert} />
+      <div
+        style={{
+          transform: calibrationTransform,
+          transformOrigin: 'center center',
+        }}
+        className="relative h-full w-full"
+      >
+        {stageLayers}
+      </div>
     </div>
   )
 }

@@ -57,6 +57,25 @@ export function ForegroundTextDisplay({
     lineHeightMultiplier: isSongCover ? 1.2 : 1.3,
   })
 
+  const scaledFontSize = Math.max(
+    isPreview ? 8 : 16,
+    Math.round(fontSize * (config.fontSizeScale ?? 1)),
+  )
+
+  const verticalAlignClass =
+    config.alignment.vertical === 'top'
+      ? 'justify-start'
+      : config.alignment.vertical === 'bottom'
+        ? 'justify-end'
+        : 'justify-center'
+
+  const horizontalAlignClass =
+    config.alignment.horizontal === 'left'
+      ? 'items-start text-left'
+      : config.alignment.horizontal === 'right'
+        ? 'items-end text-right'
+        : 'items-center text-center'
+
   if (foreground.imageUrl) {
     return (
       <div className="relative z-30 flex h-full w-full items-center justify-center bg-black select-none">
@@ -77,18 +96,20 @@ export function ForegroundTextDisplay({
     return (
       <div
         ref={containerRef}
-        className="relative z-30 flex h-full w-full flex-col justify-center items-center text-center select-none"
+        className={`relative z-30 flex h-full w-full flex-col ${verticalAlignClass} ${horizontalAlignClass} select-none`}
         style={{
           padding: `${config.safeAreaMarginPercent}%`,
           fontFamily: config.fontFamily,
+          color: config.textColor,
         }}
       >
         <div className="flex max-w-5xl flex-col items-center justify-center px-4">
           <h1
-            className="font-extrabold tracking-tight text-white transition-all duration-150"
+            className="font-extrabold tracking-tight transition-all duration-150"
             style={{
-              fontSize: `${fontSize}px`,
+              fontSize: `${scaledFontSize}px`,
               lineHeight: 1.2,
+              color: config.textColor,
               textShadow: config.textShadow,
               letterSpacing: config.letterSpacing,
               wordBreak: 'break-word',
@@ -124,10 +145,11 @@ export function ForegroundTextDisplay({
   return (
     <div
       ref={containerRef}
-      className="relative z-30 flex h-full w-full flex-col justify-center items-center select-none"
+      className={`relative z-30 flex h-full w-full flex-col ${verticalAlignClass} ${horizontalAlignClass} select-none`}
       style={{
         padding: `${config.safeAreaMarginPercent}%`,
         fontFamily: config.fontFamily,
+        color: config.textColor,
       }}
     >
       {isDualBible ? (
@@ -141,10 +163,11 @@ export function ForegroundTextDisplay({
               </div>
             )}
             <div
-              className="w-full font-bold tracking-tight text-white transition-all duration-150"
+              className="w-full font-bold tracking-tight transition-all duration-150"
               style={{
-                fontSize: `${Math.max(20, Math.round(fontSize * 0.82))}px`,
+                fontSize: `${Math.max(20, Math.round(scaledFontSize * 0.82))}px`,
                 lineHeight: 1.3,
+                color: config.textColor,
                 textShadow: config.textShadow,
                 letterSpacing: config.letterSpacing,
                 whiteSpace: 'pre-wrap',
@@ -169,8 +192,9 @@ export function ForegroundTextDisplay({
             <div
               className="w-full font-bold tracking-tight text-slate-100 transition-all duration-150"
               style={{
-                fontSize: `${Math.max(20, Math.round(fontSize * 0.82))}px`,
+                fontSize: `${Math.max(20, Math.round(scaledFontSize * 0.82))}px`,
                 lineHeight: 1.3,
+                color: config.textColor,
                 textShadow: config.textShadow,
                 letterSpacing: config.letterSpacing,
                 whiteSpace: 'pre-wrap',
@@ -195,10 +219,12 @@ export function ForegroundTextDisplay({
           )}
 
           <div
-            className="w-full text-center font-bold tracking-tight text-white transition-all duration-150"
+            className="w-full font-bold tracking-tight transition-all duration-150"
             style={{
-              fontSize: `${fontSize}px`,
+              fontSize: `${scaledFontSize}px`,
               lineHeight: 1.3,
+              color: config.textColor,
+              textAlign: config.alignment.horizontal,
               textShadow: config.textShadow,
               letterSpacing: config.letterSpacing,
               whiteSpace: 'pre-wrap',

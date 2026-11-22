@@ -10,11 +10,19 @@
  */
 
 import { INITIAL_SCREEN_STATE, type ActionCommand, type ScreenState } from '@lumen/core'
+import {
+  DEFAULT_GLOBAL_THEME,
+  DEFAULT_PROJECTOR_CONFIG,
+  type GlobalThemeConfig,
+  type ProjectorDisplayConfig,
+} from '@slices/navigation/contracts/projector-contracts'
 import { INITIAL_LIVE_STAGE_STATE, type LiveStageState } from '@slices/stage/contracts/stage-contracts'
 
 export type ConnectionListener = (connected: boolean) => void
 export type StateListener = (state: ScreenState) => void
 export type StageStateListener = (stageState: LiveStageState) => void
+export type ProjectorConfigListener = (config: ProjectorDisplayConfig) => void
+export type GlobalThemeListener = (theme: GlobalThemeConfig) => void
 
 export interface MediaPlaybackCommand {
   action: 'play' | 'pause' | 'seek' | 'setVolume' | 'setMuted' | 'setLoop'
@@ -45,6 +53,8 @@ export class LumenWebSocketStore {
   private socket: WebSocket | null = null
   private screenState: ScreenState = INITIAL_SCREEN_STATE
   private stageState: LiveStageState = INITIAL_LIVE_STAGE_STATE
+  private projectorConfig: ProjectorDisplayConfig = DEFAULT_PROJECTOR_CONFIG
+  private globalTheme: GlobalThemeConfig = DEFAULT_GLOBAL_THEME
   private isConnected = false
   private retryDelayMs = 1500
   private maxRetryDelayMs = 10000
@@ -53,6 +63,8 @@ export class LumenWebSocketStore {
 
   private stateListeners = new Set<StateListener>()
   private stageListeners = new Set<StageStateListener>()
+  private projectorConfigListeners = new Set<ProjectorConfigListener>()
+  private globalThemeListeners = new Set<GlobalThemeListener>()
   private connectionListeners = new Set<ConnectionListener>()
   private mediaCommandListeners = new Set<MediaCommandListener>()
   private mediaStatusListeners = new Set<MediaStatusListener>()
@@ -95,9 +107,26 @@ export class LumenWebSocketStore {
               this.stageState = payload.stageState as LiveStageState
               this.notifyStageState(this.stageState)
             }
+            if (payload.projectorConfig) {
+              this.projectorConfig = payload.projectorConfig as ProjectorDisplayConfig
+              this.notifyProjectorConfig(this.projectorConfig)
+            }
+            if (payload.globalTheme) {
+              this.globalTheme = payload.globalTheme as GlobalThemeConfig
+              this.notifyGlobalTheme(this.globalTheme)
+            }
           } else if (payload.type === 'STAGE_STATE_CHANGED' && payload.stageState) {
             this.stageState = payload.stageState as LiveStageState
             this.notifyStageState(this.stageState)
+          } else if (payload.type === 'DISPLAY_CONFIG_CHANGED') {
+            if (payload.projectorConfig) {
+              this.projectorConfig = payload.projectorConfig as ProjectorDisplayConfig
+              this.notifyProjectorConfig(this.projectorConfig)
+            }
+            if (payload.globalTheme) {
+              this.globalTheme = payload.globalTheme as GlobalThemeConfig
+              this.notifyGlobalTheme(this.globalTheme)
+            }
           } else if (payload.type === 'MEDIA_PLAYBACK_COMMAND' && payload.command) {
             for (const listener of this.mediaCommandListeners) {
               listener(payload.command as MediaPlaybackCommand)
@@ -182,6 +211,24 @@ export class LumenWebSocketStore {
   }
 
   /**
+   * Retorna o snapshot atual das configurações e calibração do projetor.
+   *
+   * @returns Configuração de projeção sincronizada.
+   */
+  public getProjectorConfigSnapshot = (): ProjectorDisplayConfig => {
+    return this.projectorConfig
+  }
+
+  /**
+   * Retorna o snapshot atual do Tema Global de projeção.
+   *
+   * @returns Tema Global sincronizado.
+   */
+  public getGlobalThemeSnapshot = (): GlobalThemeConfig => {
+    return this.globalTheme
+  }
+
+  /**
    * Retorna o estado booleano de conexão para useSyncExternalStore.
    *
    * @returns Verdadeiro se o socket estiver conectado.
@@ -213,6 +260,32 @@ export class LumenWebSocketStore {
     this.stageListeners.add(listener)
     return () => {
       this.stageListeners.delete(listener)
+    }
+  }
+
+  /**
+   * Inscreve um ouvinte para alterações de calibração e configuração do projetor.
+   *
+   * @param listener - Callback disparado quando o projetor é reconfigurado.
+   * @returns Função de cancelamento da inscrição.
+   */
+  public subscribeProjectorConfig = (listener: ProjectorConfigListener): (() => void) => {
+    this.projectorConfigListeners.add(listener)
+    return () => {
+      this.projectorConfigListeners.delete(listener)
+    }
+  }
+
+  /**
+   * Inscreve um ouvinte para alterações no Tema Global da projeção.
+   *
+   * @param listener - Callback disparado quando o tema global é salvo.
+   * @returns Função de cancelamento da inscrição.
+   */
+  public subscribeGlobalTheme = (listener: GlobalThemeListener): (() => void) => {
+    this.globalThemeListeners.add(listener)
+    return () => {
+      this.globalThemeListeners.delete(listener)
     }
   }
 
@@ -295,6 +368,18 @@ export class LumenWebSocketStore {
   private notifyStageState(stageState: LiveStageState): void {
     for (const listener of this.stageListeners) {
       listener(stageState)
+    }
+  }
+
+  private notifyProjectorConfig(config: ProjectorDisplayConfig): void {
+    for (const listener of this.projectorConfigListeners) {
+      listener(config)
+    }
+  }
+
+  private notifyGlobalTheme(theme: GlobalThemeConfig): void {
+    for (const listener of this.globalThemeListeners) {
+      listener(theme)
     }
   }
 

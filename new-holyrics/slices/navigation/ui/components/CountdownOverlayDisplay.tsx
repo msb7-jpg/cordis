@@ -79,16 +79,20 @@ export function CountdownOverlayDisplay({
 
       {isFinished && textAfter ? (
         <p
-          className="text-7xl font-extrabold tracking-tight text-white"
-          style={{ textShadow: config.textShadow }}
+          className="text-7xl font-extrabold tracking-tight"
+          style={{ textShadow: config.textShadow, color: config.textColor }}
         >
           {textAfter}
         </p>
       ) : (
         <div
           data-testid="projector-countdown-value"
-          className="font-mono text-[180px] font-bold leading-none tracking-tight text-white tabular-nums"
-          style={{ textShadow: config.textShadow }}
+          className="font-mono text-[180px] font-bold leading-none tracking-tight tabular-nums"
+          style={{
+            textShadow: config.textShadow,
+            color: config.textColor,
+            fontSize: `${Math.round(180 * (config.fontSizeScale ?? 1))}px`,
+          }}
         >
           {formattedTime}
         </div>

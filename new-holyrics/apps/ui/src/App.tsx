@@ -4,6 +4,8 @@ import type { ActionCommand } from '@lumen/core'
 import {
   useScreenState,
   useStageState,
+  useProjectorConfig,
+  useGlobalTheme,
   useWsConnected,
   useCommandDispatch,
 } from './core/sync/ws-hooks'
@@ -124,16 +126,28 @@ function RemoteTokenGate({
 
 /**
  * Componente raiz da aplicação cliente React 19.
+ *
+ * @returns Elemento JSX roteado conforme o caminho da janela (`/projector`, `/stage`, `/remote/*` ou operador).
  */
 export function App() {
   const state = useScreenState()
   const stageState = useStageState()
+  const projectorConfig = useProjectorConfig()
+  const globalTheme = useGlobalTheme()
   const connected = useWsConnected()
   const dispatch = useCommandDispatch()
   const path = window.location.pathname
 
   if (path === '/projector') {
-    return <ProjectorView state={state} stageState={stageState} dispatch={dispatch} />
+    return (
+      <ProjectorView
+        state={state}
+        stageState={stageState}
+        projectorConfig={projectorConfig}
+        globalTheme={globalTheme}
+        dispatch={dispatch}
+      />
+    )
   }
 
   if (path === '/stage') {
@@ -163,6 +177,8 @@ export function App() {
     <OperatorView
       state={state}
       stageState={stageState}
+      projectorConfig={projectorConfig}
+      globalTheme={globalTheme}
       connected={connected}
       dispatch={dispatch}
     />

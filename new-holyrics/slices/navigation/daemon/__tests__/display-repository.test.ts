@@ -1,29 +1,27 @@
 import { describe, it, expect, afterAll } from 'bun:test'
 import { join } from 'node:path'
-import { existsSync, unlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { DisplayRepository, DEFAULT_BROADCAST_SETTINGS } from '../display-repository'
+import { DEFAULT_GLOBAL_THEME, DEFAULT_PROJECTOR_CONFIG } from '../../contracts/projector-contracts'
 
 describe('DisplayRepository', () => {
-  const testConfigPath = join(process.cwd(), 'test-broadcast-settings.json')
+  const tempDir = join(process.cwd(), 'slices/navigation/daemon/__tests__/test-display-dir')
+  const testConfigPath = join(tempDir, 'test-broadcast-settings.json')
 
   afterAll(() => {
-    // Garante que o arquivo de teste seja limpo após a execução
-    if (existsSync(testConfigPath)) {
-      unlinkSync(testConfigPath)
-    }
-    const tempPath = `${testConfigPath}.tmp`
-    if (existsSync(tempPath)) {
-      unlinkSync(tempPath)
+    if (existsSync(tempDir)) {
+      rmSync(tempDir, { recursive: true, force: true })
     }
   })
 
   it('deve carregar as configurações padrão se o arquivo não existir', () => {
     const repo = new DisplayRepository(testConfigPath)
-    const settings = repo.getBroadcastSettings()
-    expect(settings).toEqual(DEFAULT_BROADCAST_SETTINGS)
+    expect(repo.getBroadcastSettings()).toEqual(DEFAULT_BROADCAST_SETTINGS)
+    expect(repo.getProjectorConfig()).toEqual(DEFAULT_PROJECTOR_CONFIG)
+    expect(repo.getGlobalTheme()).toEqual(DEFAULT_GLOBAL_THEME)
   })
 
-  it('deve salvar e persistir as configurações de forma atômica', () => {
+  it('deve salvar e persistir as configurações de broadcast de forma atômica', () => {
     const repo = new DisplayRepository(testConfigPath)
     const newSettings = {
       lowerThirdStyle: 'banner' as const,
@@ -34,24 +32,59 @@ describe('DisplayRepository', () => {
     }
 
     repo.saveBroadcastSettings(newSettings)
-
-    // Verifica se o arquivo foi criado
     expect(existsSync(testConfigPath)).toBe(true)
 
-    // Cria uma nova instância para forçar a leitura do disco
     const reloadedRepo = new DisplayRepository(testConfigPath)
-    const loadedSettings = reloadedRepo.getBroadcastSettings()
-
-    expect(loadedSettings).toEqual(newSettings)
+    expect(reloadedRepo.getBroadcastSettings()).toEqual(newSettings)
   })
 
-  it('deve retornar as configurações padrão se o arquivo JSON for inválido', () => {
-    // Simula um arquivo corrompido
-    writeFileSync(testConfigPath, '{"fontSize": 200, }') // JSON inválido com vírgula extra
+  it('deve retornar as configurações padrão se o arquivo JSON de broadcast for inválido', () => {
+    if (!existsSync(tempDir)) {
+      mkdirSync(tempDir, { recursive: true })
+    }
+    writeFileSync(testConfigPath, '{"fontSize": 200, }')
 
     const repo = new DisplayRepository(testConfigPath)
-    const settings = repo.loadBroadcastSettings()
+    expect(repo.loadBroadcastSettings()).toEqual(DEFAULT_BROADCAST_SETTINGS)
+  })
 
-    expect(settings).toEqual(DEFAULT_BROADCAST_SETTINGS)
+  it('deve salvar e recarregar configurações de calibração do projetor e Tema Global e notificar ouvintes', () => {
+    const repo = new DisplayRepository(testConfigPath)
+    let notifiedSnapshots = 0
+    const unsubscribe = repo.subscribe(() => {
+      notifiedSnapshots += 1
+    })
+
+    const savedProjector = repo.saveProjectorConfig({
+      ...DEFAULT_PROJECTOR_CONFIG,
+      targetMonitorId: 'hdmi-2',
+      fontSizeScale: 1.25,
+      resolution: { width: 1280, height: 720 },
+      calibration: { offsetX: 25, offsetY: -40, scaleX: 0.95, scaleY: 0.95 },
+    })
+
+    const savedTheme = repo.saveGlobalTheme({
+      ...DEFAULT_GLOBAL_THEME,
+      defaultBackground: {
+        type: 'image',
+        source: '/api/media/stream/bg-cross',
+        loop: false,
+        muted: true,
+      },
+      bibleBackground: {
+        type: 'color',
+        source: '#111827',
+        loop: false,
+        muted: true,
+      },
+      textColor: '#FDE047',
+    })
+
+    unsubscribe()
+    expect(notifiedSnapshots).toBe(2)
+
+    const reloaded = new DisplayRepository(testConfigPath)
+    expect(reloaded.getProjectorConfig()).toEqual(savedProjector)
+    expect(reloaded.getGlobalTheme()).toEqual(savedTheme)
   })
 })
