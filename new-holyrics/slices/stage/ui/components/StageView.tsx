@@ -2,11 +2,11 @@
  * @module @slices/stage/ui/components/StageView
  * @description Monitor de Retorno de Palco (`/stage` - RF-02, RF-25).
  * Tela dedicada de alto contraste para púlpito e músicos: exibe slide atual, próximo slide em destaque,
- * relógio de cabeçalho tabular, cronômetro de pregação sincronizado e notas do orador.
+ * relógio de cabeçalho tabular e cronômetro de pregação sincronizado.
  */
 
 import { useState, useEffect } from 'react'
-import { Clock, Timer, FileText, ArrowRight, AlertCircle } from 'lucide-react'
+import { Clock, Timer, ArrowRight, AlertCircle } from 'lucide-react'
 import type { ScreenState } from '@lumen/core'
 import { computeRemainingSeconds, type LiveStageState } from '../../contracts/stage-contracts'
 import { Badge } from '@ui/components/ui/badge'
@@ -158,7 +158,7 @@ export function StageView({ state, stageState }: StageViewProps) {
         </div>
       )}
 
-      {/* Área Principal: Slide Atual (Esquerda 62%) + Próximo Slide e Notas do Orador (Direita 38%) */}
+      {/* Área Principal: Slide Atual (Esquerda) + Próximo Slide em Destaque (Direita) */}
       <main className="grid flex-1 grid-cols-12 gap-6 p-6 overflow-hidden">
         {/* Slide Atual em Destaque */}
         <section className="col-span-7 flex flex-col justify-between rounded-2xl border border-white/10 bg-slate-900/90 p-8 shadow-xl overflow-hidden">
@@ -196,9 +196,9 @@ export function StageView({ state, stageState }: StageViewProps) {
           </div>
         </section>
 
-        {/* Coluna Direita: Próximo Slide em Destaque + Notas do Orador */}
+        {/* Coluna Direita: Próximo Slide em Destaque */}
         <section className="col-span-5 flex flex-col gap-6 overflow-hidden">
-          {/* Próximo Slide (inspirado em StageViewUtils.java) */}
+          {/* Próximo Slide */}
           <div className="flex flex-1 flex-col rounded-2xl border border-white/10 bg-slate-900/60 p-6 overflow-y-auto">
             <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
               <div className="flex items-center gap-2 text-amber-400">
@@ -230,26 +230,6 @@ export function StageView({ state, stageState }: StageViewProps) {
                 <p className="text-base text-slate-500 italic">
                   Aguardando próximo slide...
                 </p>
-              )}
-            </div>
-          </div>
-
-          {/* Notas do Orador (Speaker Notes - RF-02 / RF-21) */}
-          <div className="flex flex-1 flex-col rounded-2xl border border-white/10 bg-slate-900/60 p-6 overflow-y-auto">
-            <div className="mb-3 flex items-center gap-2 border-b border-white/10 pb-3 text-slate-300">
-              <FileText className="h-4 w-4 text-sky-400" />
-              <span className="font-mono text-xs font-bold tracking-widest uppercase">
-                ANOTAÇÕES DO ORADOR / PÚLPITO
-              </span>
-            </div>
-
-            <div className="text-lg leading-relaxed text-slate-200 whitespace-pre-wrap">
-              {foreground.speakerNotes ? (
-                foreground.speakerNotes
-              ) : (
-                <span className="text-sm text-slate-500 italic">
-                  Nenhuma anotação vinculada a este slide.
-                </span>
               )}
             </div>
           </div>

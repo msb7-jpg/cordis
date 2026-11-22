@@ -27,7 +27,6 @@ function resolveForegroundSlide(foreground: ForegroundLayer, targetIndex: number
     secondaryContent: currentSlide.secondaryContent,
     reference: currentSlide.reference ?? foreground.reference,
     secondaryReference: currentSlide.secondaryReference ?? foreground.secondaryReference,
-    speakerNotes: currentSlide.speakerNotes ?? foreground.speakerNotes,
     imageUrl: currentSlide.imageUrl,
     nextSlideContent: nextSlide ? nextSlide.content : undefined,
   }

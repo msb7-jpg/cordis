@@ -6,13 +6,12 @@
 import { z } from 'zod'
 
 /**
- * Representa uma lâmina (slide) extraída de uma apresentação PPTX ou PDF, incluindo anotações do orador.
+ * Representa uma lâmina (slide) extraída de uma apresentação PPTX ou PDF.
  */
 export const PptxSlideSchema = z.object({
   index: z.number().int().min(0),
   title: z.string(),
   textLines: z.array(z.string()),
-  speakerNotes: z.string().default(''),
   imageUrl: z.string().optional(),
 })
 

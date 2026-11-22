@@ -1,7 +1,6 @@
 /**
  * @module @slices/pptx/ui/components/PptxDeckModal
  * @description Modal de Ingestão Nativa e Projeção de Apresentações PowerPoint (`.pptx`) e PDF (RF-21).
- * Exibe as lâminas extraídas e as notas do orador (`speakerNotes`), sincronizando-as automaticamente com `/stage` e `/remote/preacher`.
  */
 
 import { useState, useEffect } from 'react'
@@ -11,7 +10,7 @@ import { Button } from '@ui/components/ui/button'
 import { Input } from '@ui/components/ui/input'
 import { SlidePreviewCard } from '@slices/navigation/ui/components/SlidePreviewCard'
 import type { PptxPresentation } from '../../contracts/pptx-contracts'
-import { pptxService } from '../services/pptx-service'
+import { pptxService, encodeFileToBase64 } from '../services/pptx-service'
 import { renderPdfFileToPresentation } from '../utils/pdf-renderer'
 
 export interface PptxDeckModalProps {
@@ -22,7 +21,7 @@ export interface PptxDeckModalProps {
 }
 
 /**
- * Modal de gerenciamento e projeção de apresentações PPTX/PDF com notas do orador (RF-21).
+ * Modal de gerenciamento e projeção de apresentações PPTX/PDF (RF-21).
  *
  * @param props - Propriedades do modal.
  * @param props.isOpen - Indica se o modal está visível.
@@ -56,28 +55,17 @@ export function PptxDeckModal({ isOpen, state, onClose, dispatch }: PptxDeckModa
 
     setIsUploading(true)
     try {
+      const base64Data = await encodeFileToBase64(file)
       let created: PptxPresentation
       if (file.name.toLowerCase().endsWith('.pdf')) {
         try {
           const rendered = await renderPdfFileToPresentation(file)
-          created = await pptxService.ingestPresentation(rendered)
+          created = await pptxService.ingestPresentation(rendered, base64Data)
         } catch {
-          const arrayBuf = await file.arrayBuffer()
-          const bytes = new Uint8Array(arrayBuf)
-          let binaryStr = ''
-          for (let idx = 0; idx < bytes.length; idx++) {
-            binaryStr += String.fromCharCode(bytes[idx])
-          }
-          created = await pptxService.ingestFile(file.name, btoa(binaryStr))
+          created = await pptxService.ingestFile(file.name, base64Data)
         }
       } else {
-        const arrayBuf = await file.arrayBuffer()
-        const bytes = new Uint8Array(arrayBuf)
-        let binaryStr = ''
-        for (let idx = 0; idx < bytes.length; idx++) {
-          binaryStr += String.fromCharCode(bytes[idx])
-        }
-        created = await pptxService.ingestFile(file.name, btoa(binaryStr))
+        created = await pptxService.ingestFile(file.name, base64Data)
       }
       setDecks((prev) => [created, ...prev])
       setSelectedDeck(created)
@@ -89,7 +77,6 @@ export function PptxDeckModal({ isOpen, state, onClose, dispatch }: PptxDeckModa
   const handleProjectSlide = (deck: PptxPresentation, slideIndex: number, closeAfter = false) => {
     const slides = deck.slides.map((slide) => ({
       content: slide.textLines,
-      speakerNotes: slide.speakerNotes,
       imageUrl: slide.imageUrl,
       reference: `${deck.title} (${slide.index + 1}/${deck.slides.length})`,
     }))
@@ -103,7 +90,6 @@ export function PptxDeckModal({ isOpen, state, onClose, dispatch }: PptxDeckModa
         title: deck.title,
         reference: targetSlide.reference,
         content: targetSlide.content,
-        speakerNotes: targetSlide.speakerNotes,
         imageUrl: targetSlide.imageUrl,
         slides,
         slideIndex,
@@ -131,7 +117,7 @@ export function PptxDeckModal({ isOpen, state, onClose, dispatch }: PptxDeckModa
           <div className="flex items-center gap-2">
             <Presentation className="h-4 w-4 text-zinc-400" />
             <h2 className="text-sm font-semibold text-white">
-              Apresentações PowerPoint (.pptx) & PDF com Notas do Orador
+              Apresentações PowerPoint (.pptx) & PDF
             </h2>
           </div>
           <Button variant="ghost" size="icon" onClick={onClose}>
@@ -187,7 +173,7 @@ export function PptxDeckModal({ isOpen, state, onClose, dispatch }: PptxDeckModa
             </div>
           </aside>
 
-          {/* Painel Principal: Lâminas e Notas do Orador */}
+          {/* Painel Principal: Lâminas */}
           <section className="col-span-8 flex flex-col gap-3 p-4 overflow-y-auto">
             {selectedDeck ? (
               <>
@@ -221,7 +207,6 @@ export function PptxDeckModal({ isOpen, state, onClose, dispatch }: PptxDeckModa
                         slideNumber={idx + 1}
                         lines={slide.textLines}
                         imageUrl={slide.imageUrl}
-                        speakerNotes={slide.speakerNotes}
                         isLive={isLiveSlide}
                         onClick={() => handleProjectSlide(selectedDeck, idx)}
                       />

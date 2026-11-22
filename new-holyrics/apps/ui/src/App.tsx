@@ -158,7 +158,13 @@ export function App() {
     return (
       <RemoteTokenGate requiredRole="preacher">
         {(remoteDispatch) => (
-          <PreacherRemoteView state={state} stageState={stageState} dispatch={remoteDispatch} />
+          <PreacherRemoteView
+            state={state}
+            stageState={stageState}
+            projectorConfig={projectorConfig}
+            globalTheme={globalTheme}
+            dispatch={remoteDispatch}
+          />
         )}
       </RemoteTokenGate>
     )
@@ -167,7 +173,15 @@ export function App() {
   if (path === '/remote/operator') {
     return (
       <RemoteTokenGate requiredRole="operator">
-        {(remoteDispatch) => <OperatorRemoteView state={state} dispatch={remoteDispatch} />}
+        {(remoteDispatch) => (
+          <OperatorRemoteView
+            state={state}
+            stageState={stageState}
+            projectorConfig={projectorConfig}
+            globalTheme={globalTheme}
+            dispatch={remoteDispatch}
+          />
+        )}
       </RemoteTokenGate>
     )
   }

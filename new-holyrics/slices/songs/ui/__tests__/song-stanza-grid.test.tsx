@@ -1,6 +1,6 @@
 /**
  * @module @slices/songs/ui/__tests__/song-stanza-grid.test
- * @description Testes unitários para SongStanzaGrid com Slide 0 de Capa e botão de edição.
+ * @description Testes unitários para SongStanzaGrid minimalista (FEAT-014).
  */
 
 import { describe, expect, it } from 'bun:test'
@@ -27,43 +27,50 @@ const mockSong: Song = {
 }
 
 describe('SongStanzaGrid', () => {
-  it('deve renderizar o card 00 de Capa/Título com título e artista', () => {
+  it('deve renderizar a capa minimalista sem numeração 00 ou contagem de estrofes', () => {
     const html = renderToString(<SongStanzaGrid song={mockSong} />)
 
     expect(html).toContain('Título')
     expect(html).toContain('Maranata')
     expect(html).toContain('Ministério Avivah')
-    expect(html).toContain('00')
+    expect(html).not.toContain('>00<')
+    expect(html).not.toContain('estrofes')
   })
 
-  it('deve renderizar as estrofes com numeração 01 e 02', () => {
+  it('deve renderizar o texto das estrofes sem numeração 01 e 02', () => {
     const html = renderToString(<SongStanzaGrid song={mockSong} />)
 
-    expect(html).toContain('01')
     expect(html).toContain('Tu és a minha luz')
-    expect(html).toContain('02')
     expect(html).toContain('Maranata, vem, Senhor Jesus')
+    expect(html).not.toContain('>01<')
+    expect(html).not.toContain('>02<')
   })
 
-  it('deve renderizar o botão de Editar com texto e título corretos', () => {
+  it('deve destacar a estrofe focada apenas com fundo cinza semitransparente', () => {
+    const html = renderToString(<SongStanzaGrid song={mockSong} focusedIndex={1} />)
+
+    expect(html).toContain('bg-zinc-500/15')
+  })
+
+  it('deve renderizar o botão minimalista de Editar com texto e título corretos', () => {
     const html = renderToString(<SongStanzaGrid song={mockSong} />)
 
     expect(html).toContain('Editar')
     expect(html).toContain('Editar letra, título e fundo desta música')
   })
 
-  it('deve exibir indicador de live no card 00 quando activeSlideIndex for 0 e isLiveOnScreen for true', () => {
+  it('deve exibir indicador de live no card da capa quando activeSlideIndex for 0 e isLiveOnScreen for true', () => {
     const html = renderToString(
-      <SongStanzaGrid song={mockSong} activeSlideIndex={0} isLiveOnScreen={true} />
+      <SongStanzaGrid song={mockSong} activeSlideIndex={0} isLiveOnScreen={true} />,
     )
 
     expect(html).toContain('data-testid="live-indicator"')
     expect(html).toContain('aria-label="Ao vivo"')
   })
 
-  it('deve exibir indicador de live na estrofe 01 quando activeSlideIndex for 1 e isLiveOnScreen for true', () => {
+  it('deve exibir indicador de live na estrofe quando activeSlideIndex for 1 e isLiveOnScreen for true', () => {
     const html = renderToString(
-      <SongStanzaGrid song={mockSong} activeSlideIndex={1} isLiveOnScreen={true} />
+      <SongStanzaGrid song={mockSong} activeSlideIndex={1} isLiveOnScreen={true} />,
     )
 
     expect(html).toContain('data-testid="live-indicator"')

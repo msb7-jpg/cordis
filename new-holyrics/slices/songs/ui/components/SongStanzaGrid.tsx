@@ -1,11 +1,6 @@
 /**
  * @module @slices/songs/ui/components/SongStanzaGrid
- * @description Grid central de estrofes de uma música selecionada (Coluna 3 do Operador).
- *
- * ## Responsabilidades:
- * - Exibir as estrofes de forma limpa, sem badges intrusivos ("NO AR" ou "[CORO]").
- * - Aplicar hierarquia de superfície (#192334 sem bordas externas) e semântica de estado (Esmeralda #10B981 quando ao vivo).
- * - Tipografia legível de cabine (15px, line-height 1.5, alto contraste #F8FAFC no ar vs #94A3B8 inativo).
+ * @description Grid central minimalista de estrofes da música selecionada na Coluna Central do Operador (FEAT-014).
  */
 
 import { Pencil } from 'lucide-react'
@@ -23,16 +18,10 @@ export interface SongStanzaGridProps {
 }
 
 /**
- * Grid de estrofes da música no painel central do operador.
+ * Grid minimalista de estrofes da música no painel central do operador.
  *
  * @param props - Propriedades do componente.
- * @param props.song - Objeto da música selecionada.
- * @param props.activeSlideIndex - Índice da estrofe atualmente projetada.
- * @param props.isLiveOnScreen - Se esta música é o item efetivamente ao vivo no telão.
- * @param props.focusedIndex - Índice da estrofe com foco local no workspace.
- * @param props.onSelectStanza - Callback disparado ao selecionar/focar uma estrofe (1 clique).
- * @param props.onProjectStanza - Callback disparado ao projetar uma estrofe para o telão (2 cliques).
- * @returns Elemento JSX com os cartões de estrofes.
+ * @returns Elemento JSX com os cartões minimalistas de título e estrofes.
  */
 export function SongStanzaGrid({
   song,
@@ -47,59 +36,42 @@ export function SongStanzaGrid({
   const isCoverFocused = !isCoverLive && focusedIndex === 0
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="mb-1.5 flex items-center justify-between text-xs font-semibold">
+    <div className="flex flex-col gap-1.5">
+      <div className="mb-1 flex items-center justify-between text-xs">
         <div className="flex items-center gap-2 truncate">
-          <span className="uppercase tracking-wide text-zinc-100 truncate">
+          <span className="font-semibold uppercase tracking-wide text-zinc-100 truncate">
             {song.title} <span className="text-zinc-400 font-normal">— {song.artist}</span>
           </span>
         </div>
-        <div className="flex items-center gap-2 shrink-0 ml-2">
-          <button
-            type="button"
-            onClick={() => onEditSong?.(song)}
-            className="flex items-center gap-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-zinc-200 px-3 py-1.5 text-xs font-medium border border-zinc-800 transition"
-            title="Editar letra, título e fundo desta música"
-          >
-            <Pencil className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />
-            <span>Editar</span>
-          </button>
-          <span className="text-[11px] text-zinc-500 font-mono tabular-nums">
-            {song.sections.length} {song.sections.length === 1 ? 'estrofe' : 'estrofes'}
-          </span>
-        </div>
+        <button
+          type="button"
+          onClick={() => onEditSong?.(song)}
+          className="flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100 transition shrink-0 ml-2"
+          title="Editar letra, título e fundo desta música"
+        >
+          <Pencil className="h-3 w-3" strokeWidth={1.75} />
+          <span>Editar</span>
+        </button>
       </div>
 
       {/* Slide 0: Capa da Música (Título & Artista) */}
       <div
         onClick={() => onSelectStanza?.(0)}
         onDoubleClick={() => onProjectStanza?.(0)}
-        className={`group relative flex cursor-pointer rounded-xl p-4 transition select-none ${
+        className={`group relative flex cursor-pointer rounded-lg px-3.5 py-3 transition select-none ${
           isCoverLive
-            ? 'bg-zinc-900 border border-zinc-300 ring-1 ring-zinc-200'
+            ? 'bg-zinc-500/20 border border-zinc-400/50'
             : isCoverFocused
-              ? 'bg-zinc-900/90 border border-zinc-700'
-              : 'bg-zinc-900/40 hover:bg-zinc-900/80 border border-zinc-800/60 hover:border-zinc-700'
+              ? 'bg-zinc-500/15 border border-zinc-700/40'
+              : 'bg-transparent hover:bg-zinc-500/10 border border-transparent'
         }`}
       >
         {isCoverLive && (
           <LiveIndicator variant="icon" className="absolute top-3 right-3" />
         )}
 
-        <span
-          className={`mr-3.5 tabular-nums font-mono text-xs pt-0.5 select-none ${
-            isCoverLive
-              ? 'text-zinc-200 font-medium'
-              : isCoverFocused
-                ? 'text-zinc-300'
-                : 'text-zinc-500 group-hover:text-zinc-400'
-          }`}
-        >
-          00
-        </span>
-
         <div className="flex-1 min-w-0 pr-7">
-          <span className="text-[10px] tabular-nums font-mono font-medium uppercase tracking-wider text-zinc-500 block mb-0.5">
+          <span className="text-[10px] font-medium uppercase tracking-wider text-zinc-500 block mb-0.5">
             Título
           </span>
           <p
@@ -131,29 +103,17 @@ export function SongStanzaGrid({
             key={section.id}
             onClick={() => onSelectStanza?.(slideIndex)}
             onDoubleClick={() => onProjectStanza?.(slideIndex)}
-            className={`group relative flex cursor-pointer rounded-xl p-4 transition select-none ${
+            className={`group relative flex cursor-pointer rounded-lg px-3.5 py-3 transition select-none ${
               isCurrentLive
-                ? 'bg-zinc-900 border border-zinc-300 ring-1 ring-zinc-200'
+                ? 'bg-zinc-500/20 border border-zinc-400/50'
                 : isFocused
-                  ? 'bg-zinc-900/90 border border-zinc-700'
-                  : 'bg-zinc-900/40 hover:bg-zinc-900/80 border border-zinc-800/60 hover:border-zinc-700'
+                  ? 'bg-zinc-500/15 border border-zinc-700/40'
+                  : 'bg-transparent hover:bg-zinc-500/10 border border-transparent'
             }`}
           >
             {isCurrentLive && (
               <LiveIndicator variant="icon" className="absolute top-3 right-3" />
             )}
-
-            <span
-              className={`mr-3.5 tabular-nums font-mono text-xs pt-0.5 select-none ${
-                isCurrentLive
-                  ? 'text-zinc-200 font-medium'
-                  : isFocused
-                    ? 'text-zinc-300'
-                    : 'text-zinc-500 group-hover:text-zinc-400'
-              }`}
-            >
-              {String(slideIndex).padStart(2, '0')}
-            </span>
 
             <p
               className={`flex-1 whitespace-pre-line font-sans text-[14px] leading-relaxed pr-7 transition-colors ${
