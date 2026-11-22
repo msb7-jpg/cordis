@@ -24,6 +24,7 @@ import {
   type StageModalTab,
 } from '@slices/stage/ui/components/StageControlModal'
 import { stageService } from '@slices/stage/ui/services/stage-service'
+import { mediaPlaybackStore } from '@slices/media/ui/store/media-playback-store'
 import { RemotePairingModal } from '@slices/remote/ui/components/RemotePairingModal'
 import { PptxDeckModal } from '@slices/pptx/ui/components/PptxDeckModal'
 import { SongHistoryModal } from '@slices/songs/ui/components/SongHistoryModal'
@@ -174,6 +175,17 @@ export function OperatorView({
   const handleSelectItemFromRoteiro = (item: LiturgyItem) => {
     setSelectedLiturgyItemId(item.id)
     if (item.type === 'MEDIA') {
+      if (item.mediaType === 'AUDIO') {
+        mediaPlaybackStore.loadAndPlayAudio({
+          id: item.id,
+          name: item.title,
+          path: item.mediaSrc,
+          type: 'AUDIO',
+          sizeBytes: 0,
+          mimeType: 'audio/mpeg',
+          tags: ['roteiro'],
+        })
+      }
       return
     }
     if (item.type === 'PPTX') {
@@ -187,6 +199,18 @@ export function OperatorView({
   const handleProjectItemFromRoteiro = (item: LiturgyItem) => {
     setSelectedLiturgyItemId(item.id)
     if (item.type === 'MEDIA') {
+      if (item.mediaType === 'AUDIO') {
+        mediaPlaybackStore.loadAndPlayAudio({
+          id: item.id,
+          name: item.title,
+          path: item.mediaSrc,
+          type: 'AUDIO',
+          sizeBytes: 0,
+          mimeType: 'audio/mpeg',
+          tags: ['roteiro'],
+        })
+        return
+      }
       handleProjectMediaFullscreen({
         id: item.id,
         title: item.title,
@@ -265,7 +289,6 @@ export function OperatorView({
       {/* 1. Barra Superior Redesenha (Esquerda: Evento Editável | Centro: Busca Global | Direita: Saída + Ferramentas) */}
       <OperatorTopBar
         isConnected={connected}
-        outputControl={state.outputControl}
         hasActivePastorMessage={Boolean(stageState.pastorMessage)}
         hasRunningTimer={stageState.timer.isRunning}
         hasActiveAlert={Boolean(stageState.activeAlert)}
@@ -274,7 +297,6 @@ export function OperatorView({
         onExportLiturgy={handleExportLiturgy}
         onImportLiturgy={handleImportLiturgy}
         onNewLiturgy={handleNewLiturgy}
-        onToggleOutputControl={(target) => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target })}
         onOpenSpotlight={() => setIsSpotlightOpen(true)}
         onOpenAutomation={() => setIsAutomationOpen(true)}
         onOpenKeymap={() => setIsKeymapOpen(true)}
@@ -481,12 +503,11 @@ export function OperatorView({
             )}
           </section>
 
-          {/* Coluna 3 (Direita): Monitor de Saída 16:9 & Áudio Ambiente */}
+          {/* Coluna 3 (Direita): Monitor de Saída 16:9, Controles de Saída & Player Unificado */}
           <OutputMonitorPanel
             state={state}
             stageState={stageState}
-            onSelectBackground={(background) => dispatch({ type: 'SET_BACKGROUND', background })}
-            onProjectMedia={handleProjectMediaFullscreen}
+            onToggleOutputControl={(target) => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target })}
           />
         </ResizableSplitPane>
       </main>

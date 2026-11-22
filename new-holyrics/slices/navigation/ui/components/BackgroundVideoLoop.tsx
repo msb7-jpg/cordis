@@ -10,35 +10,136 @@
 
 import { useState, useRef, useEffect } from 'react'
 import type { BackgroundLayer } from '@lumen/core'
+import { wsStore, type MediaPlaybackCommand } from '@ui/core/sync/ws-client'
 
 export interface BackgroundVideoLoopProps {
   background: BackgroundLayer
   crossfadeDurationMs?: number
   isPreview?: boolean
+  isFullscreenMedia?: boolean
 }
 
 /**
- * Renderizador de fundo com double buffering de vídeo no telão e decodificação otimizada em previews.
+ * Renderizador de fundo com double buffering de vídeo no telão, reprodução sincronizada de mídia e modo leve em previews.
  *
- * @param props - Propriedades de camada de fundo, tempo de transição e flag de preview.
+ * @param props - Propriedades de camada de fundo, tempo de transição e flags de exibição.
  * @returns Elemento JSX contendo a camada de fundo do telão.
  */
 export function BackgroundVideoLoop({
   background,
   crossfadeDurationMs = 200,
   isPreview = false,
+  isFullscreenMedia = false,
 }: BackgroundVideoLoopProps) {
   const [activeBuffer, setActiveBuffer] = useState<'A' | 'B'>('A')
   const activeBufferRef = useRef<'A' | 'B'>('A')
   const containerRef = useRef<HTMLDivElement>(null)
   const previewVideoRef = useRef<HTMLVideoElement>(null)
+  const fullscreenVideoRef = useRef<HTMLVideoElement>(null)
   const videoRefA = useRef<HTMLVideoElement>(null)
   const videoRefB = useRef<HTMLVideoElement>(null)
   const isVisibleRef = useRef(true)
 
+  // Controle sincronizado para vídeo projetado em tela cheia (mode === 'MEDIA') no projetor real
+  useEffect(() => {
+    if (isPreview || !isFullscreenMedia || background.type !== 'video' || !background.source) {
+      return
+    }
+
+    const video = fullscreenVideoRef.current
+    if (!video) return
+
+    video.muted = Boolean(background.muted)
+    video.loop = Boolean(background.loop)
+
+    const publishStatus = () => {
+      wsStore.sendMediaPlaybackStatus({
+        source: background.source,
+        isPlaying: !video.paused && !video.ended,
+        currentTime: Number.isFinite(video.currentTime) ? video.currentTime : 0,
+        duration: Number.isFinite(video.duration) ? video.duration : 0,
+        volume: video.volume,
+        muted: video.muted,
+        loop: video.loop,
+      })
+    }
+
+    let lastSentAt = 0
+    const handleTimeUpdate = () => {
+      const now = Date.now()
+      if (now - lastSentAt >= 200) {
+        lastSentAt = now
+        publishStatus()
+      }
+    }
+
+    video.addEventListener('timeupdate', handleTimeUpdate)
+    video.addEventListener('loadedmetadata', publishStatus)
+    video.addEventListener('play', publishStatus)
+    video.addEventListener('pause', publishStatus)
+    video.addEventListener('ended', publishStatus)
+    video.addEventListener('volumechange', publishStatus)
+
+    video.play().catch(() => {
+      // Fallback caso política de autoplay bloqueie áudio inicial sem interação no /projector
+      video.muted = true
+      video.play().catch(() => {})
+      publishStatus()
+    })
+
+    const unsubscribe = wsStore.subscribeMediaCommands((command: MediaPlaybackCommand) => {
+      if (command.source && command.source !== background.source) return
+      switch (command.action) {
+        case 'play':
+          video.play().catch(() => {})
+          break
+        case 'pause':
+          video.pause()
+          break
+        case 'seek':
+          if (typeof command.time === 'number' && Number.isFinite(command.time)) {
+            video.currentTime = Math.max(0, command.time)
+            publishStatus()
+          }
+          break
+        case 'setVolume':
+          if (typeof command.volume === 'number') {
+            video.volume = Math.max(0, Math.min(1, command.volume))
+            if (video.volume > 0 && video.muted) {
+              video.muted = false
+            }
+            publishStatus()
+          }
+          break
+        case 'setMuted':
+          if (typeof command.muted === 'boolean') {
+            video.muted = command.muted
+            publishStatus()
+          }
+          break
+        case 'setLoop':
+          if (typeof command.loop === 'boolean') {
+            video.loop = command.loop
+            publishStatus()
+          }
+          break
+      }
+    })
+
+    return () => {
+      unsubscribe()
+      video.removeEventListener('timeupdate', handleTimeUpdate)
+      video.removeEventListener('loadedmetadata', publishStatus)
+      video.removeEventListener('play', publishStatus)
+      video.removeEventListener('pause', publishStatus)
+      video.removeEventListener('ended', publishStatus)
+      video.removeEventListener('volumechange', publishStatus)
+    }
+  }, [background.loop, background.muted, background.source, background.type, isFullscreenMedia, isPreview])
+
   // Controle de visibilidade (IntersectionObserver + visibilitychange) para poupar CPU/GPU quando oculto
   useEffect(() => {
-    if (background.type !== 'video') return
+    if (background.type !== 'video' || (isFullscreenMedia && !isPreview)) return
     const container = containerRef.current
     if (!container) return
 
@@ -87,9 +188,9 @@ export function BackgroundVideoLoop({
     }
   }, [background.type, background.source, isPreview])
 
-  // Se o fundo for vídeo no telão principal, controla o double-buffering sem recriar listeners a cada troca
+  // Se o fundo for vídeo de louvor no telão principal, controla o double-buffering sem recriar listeners a cada troca
   useEffect(() => {
-    if (isPreview || background.type !== 'video' || !background.source) return
+    if (isPreview || isFullscreenMedia || background.type !== 'video' || !background.source) return
 
     const videoA = videoRefA.current
     const videoB = videoRefB.current
@@ -150,7 +251,7 @@ export function BackgroundVideoLoop({
       videoA.removeEventListener('timeupdate', handleTimeUpdate)
       videoB.removeEventListener('timeupdate', handleTimeUpdate)
     }
-  }, [background.type, background.source, crossfadeDurationMs, isPreview])
+  }, [background.type, background.source, crossfadeDurationMs, isFullscreenMedia, isPreview])
 
   if (background.type === 'color') {
     return (
@@ -187,9 +288,27 @@ export function BackgroundVideoLoop({
           muted
           playsInline
           preload="metadata"
-          className="absolute inset-0 h-full w-full object-cover"
+          className={`absolute inset-0 h-full w-full ${isFullscreenMedia ? 'object-contain' : 'object-cover'}`}
         />
-        <div className="absolute inset-0 bg-black/30 z-20 pointer-events-none" />
+        {!isFullscreenMedia && <div className="absolute inset-0 bg-black/30 z-20 pointer-events-none" />}
+      </div>
+    )
+  }
+
+  if (isFullscreenMedia) {
+    return (
+      <div
+        ref={containerRef}
+        className="absolute inset-0 overflow-hidden bg-black pointer-events-none"
+      >
+        <video
+          ref={fullscreenVideoRef}
+          src={background.source}
+          autoPlay
+          playsInline
+          preload="auto"
+          className="absolute inset-0 h-full w-full object-contain"
+        />
       </div>
     )
   }

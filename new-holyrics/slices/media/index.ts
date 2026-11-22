@@ -44,11 +44,14 @@ export { handleMediaRoutes } from './daemon/routes/media-router'
 export { useAudioEngine } from './ui/hooks/useAudioEngine'
 export type { AudioEngineHookResult } from './ui/hooks/useAudioEngine'
 
-export { AudioSpectrumVisualizer } from './ui/components/AudioSpectrumVisualizer'
-export type { AudioSpectrumVisualizerProps } from './ui/components/AudioSpectrumVisualizer'
+export { WaveformProgressBar } from './ui/components/WaveformProgressBar'
+export type { WaveformProgressBarProps } from './ui/components/WaveformProgressBar'
 
-export { AudioPlayerPanel } from './ui/components/AudioPlayerPanel'
-export type { AudioPlayerPanelProps } from './ui/components/AudioPlayerPanel'
+export { UnifiedMediaPlayerPanel } from './ui/components/UnifiedMediaPlayerPanel'
+export type { UnifiedMediaPlayerPanelProps } from './ui/components/UnifiedMediaPlayerPanel'
+
+export { MediaPlaybackStore, mediaPlaybackStore } from './ui/store/media-playback-store'
+export type { MediaPlaybackSnapshot } from './ui/store/media-playback-store'
 
 export { MediaGridPanel } from './ui/components/MediaGridPanel'
 export type { MediaGridPanelProps } from './ui/components/MediaGridPanel'

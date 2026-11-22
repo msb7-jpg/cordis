@@ -4,20 +4,18 @@
  */
 
 import { useState, useEffect } from 'react'
-import { ExternalLink, Music, Film, Monitor, Clock } from 'lucide-react'
-import type { ScreenState, BackgroundLayer } from '@lumen/core'
+import { ExternalLink, Monitor, Clock } from 'lucide-react'
+import type { ScreenState } from '@lumen/core'
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts'
 import { ProjectorScreen } from './ProjectorScreen'
-import { AudioPlayerPanel } from '@slices/media/ui/components/AudioPlayerPanel'
-import type { MediaItem } from '@slices/media/contracts/media-contracts'
-import { MediaGridPanel } from '@slices/media/ui/components/MediaGridPanel'
+import { OutputControlsToolbar } from './OutputControlsToolbar'
+import { UnifiedMediaPlayerPanel } from '@slices/media/ui/components/UnifiedMediaPlayerPanel'
 import { ResizableSplitPane } from '@ui/components/ui/ResizableSplitPane'
 
 export interface OutputMonitorPanelProps {
   state: ScreenState
   stageState?: LiveStageState
-  onSelectBackground?: (background: BackgroundLayer) => void
-  onProjectMedia?: (item: MediaItem) => void
+  onToggleOutputControl: (target: 'blackout' | 'clearText' | 'freeze') => void
 }
 
 /**
@@ -43,10 +41,8 @@ function formatElapsedProjection(seconds: number): string {
 export function OutputMonitorPanel({
   state,
   stageState,
-  onSelectBackground,
-  onProjectMedia,
+  onToggleOutputControl,
 }: OutputMonitorPanelProps) {
-  const [activeTab, setActiveTab] = useState<'AUDIO' | 'MEDIA'>('AUDIO')
   const [nowMs, setNowMs] = useState(() => Date.now())
   const isOutputLive = state.mode !== 'EMPTY' && !state.outputControl.blackout
 
@@ -121,53 +117,20 @@ export function OutputMonitorPanel({
           >
             <ProjectorScreen state={state} stageState={stageState} isPreview={true} />
           </div>
+
+          {/* Controles de Saída (Blackout, Ocultar Letra, Congelar) alinhados à esquerda abaixo do preview */}
+          <div className="flex items-center justify-start pt-0.5">
+            <OutputControlsToolbar
+              outputControl={state.outputControl}
+              onToggleOutputControl={onToggleOutputControl}
+            />
+          </div>
         </div>
 
         <div className="flex h-full flex-col gap-2 overflow-hidden pt-1">
-          {/* Alternador de Abas: Áudio Ambiente vs Fundos de Mídia */}
-          <div className="flex rounded-lg bg-zinc-900 p-1 border border-zinc-800/80 text-xs shrink-0">
-            <button
-              type="button"
-              onClick={() => setActiveTab('AUDIO')}
-              className={`flex flex-1 items-center justify-center gap-1.5 py-1 text-[11px] font-medium rounded-md transition ${
-                activeTab === 'AUDIO'
-                  ? 'bg-zinc-800 text-zinc-100 shadow-sm'
-                  : 'text-zinc-400 hover:text-zinc-200'
-              }`}
-            >
-              <Music className="h-3.5 w-3.5" strokeWidth={1.75} />
-              <span>Áudio Ambiente</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('MEDIA')}
-              className={`flex flex-1 items-center justify-center gap-1.5 py-1 text-[11px] font-medium rounded-md transition ${
-                activeTab === 'MEDIA'
-                  ? 'bg-zinc-800 text-zinc-100 shadow-sm'
-                  : 'text-zinc-400 hover:text-zinc-200'
-              }`}
-            >
-              <Film className="h-3.5 w-3.5" strokeWidth={1.75} />
-              <span>Fundos & Loops</span>
-            </button>
-          </div>
-
-          {/* Painel Ativo */}
+          {/* Player Unificado de Áudio & Vídeo */}
           <div className="flex-1 min-h-0 overflow-y-auto">
-            {activeTab === 'AUDIO' ? (
-              <AudioPlayerPanel />
-            ) : (
-              <MediaGridPanel
-                filterType="VISUAL"
-                activeBackground={state.background}
-                onProjectMedia={onProjectMedia}
-                onSelectBackground={(background) => {
-                  if (onSelectBackground) {
-                    onSelectBackground(background)
-                  }
-                }}
-              />
-            )}
+            <UnifiedMediaPlayerPanel state={state} />
           </div>
         </div>
       </ResizableSplitPane>

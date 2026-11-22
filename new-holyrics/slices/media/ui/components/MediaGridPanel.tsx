@@ -3,7 +3,7 @@
  * @description Catálogo visual de mídias, áudio, pastas, preview ampliado (Lightbox) e gerenciamento em disco.
  */
 
-import { useState, useEffect, useMemo, useRef, memo } from 'react'
+import { useState, useEffect, useMemo, useRef, memo, useSyncExternalStore } from 'react'
 import {
   Film,
   Image as ImageIcon,
@@ -24,6 +24,7 @@ import {
 } from 'lucide-react'
 import type { MediaItem, MediaType } from '../../contracts/media-contracts'
 import type { BackgroundLayer } from '@lumen/core'
+import { mediaPlaybackStore } from '../store/media-playback-store'
 
 export interface MediaGridPanelProps {
   activeBackground?: BackgroundLayer
@@ -88,6 +89,10 @@ export const MediaGridPanel = memo(function MediaGridPanel({
   const [previewItem, setPreviewItem] = useState<MediaItem | null>(null)
   const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
+  const playbackSnapshot = useSyncExternalStore(
+    mediaPlaybackStore.subscribe,
+    mediaPlaybackStore.getSnapshot,
+  )
 
   useEffect(() => {
     setSelectedType(filterType)
@@ -165,7 +170,8 @@ export const MediaGridPanel = memo(function MediaGridPanel({
 
   const handleApplyBackground = (item: MediaItem) => {
     if (item.type === 'AUDIO') {
-      setPreviewItem(item)
+      const siblingAudios = filteredMedia.filter((entry) => entry.type === 'AUDIO')
+      mediaPlaybackStore.loadAndPlayAudio(item, siblingAudios)
       return
     }
     const isVideo = item.type === 'VIDEO'
@@ -456,8 +462,12 @@ export const MediaGridPanel = memo(function MediaGridPanel({
             <div className="grid grid-cols-2 gap-2">
             {filteredMedia.map((item) => {
               const streamUrl = `/api/media/stream/${encodeURIComponent(item.id)}`
+              const isAudioActive =
+                item.type === 'AUDIO' && playbackSnapshot.currentTrack?.id === item.id
               const isCurrentlyActive =
-                activeBackground?.source === item.path || activeBackground?.source === streamUrl
+                isAudioActive ||
+                activeBackground?.source === item.path ||
+                activeBackground?.source === streamUrl
               return (
                 <div
                   key={item.id}

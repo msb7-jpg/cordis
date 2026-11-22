@@ -57,16 +57,21 @@ export function createWebSocketHandler(params: WebSocketHandlerParams) {
       /**
        * Invocado na recepção de mensagens de comando ou sincronização.
        *
-       * @param _socket - Socket do emissor da mensagem.
+       * @param socket - Socket do emissor da mensagem.
        * @param message - Conteúdo bruto recebido via rede.
        */
-      message(_socket: ServerWebSocket<WebSocketData>, message: string | Buffer) {
+      message(socket: ServerWebSocket<WebSocketData>, message: string | Buffer) {
         try {
           const rawMessage = typeof message === 'string' ? message : new TextDecoder().decode(message)
           const parsedData = JSON.parse(rawMessage)
 
           if (parsedData.type === 'DISPATCH' && parsedData.command) {
             fsm.dispatch(parsedData.command as ActionCommand)
+          } else if (
+            parsedData.type === 'MEDIA_PLAYBACK_COMMAND' ||
+            parsedData.type === 'MEDIA_PLAYBACK_STATUS'
+          ) {
+            socket.publish('screen-state', rawMessage)
           }
         } catch (error) {
           logger.error({ error }, 'Erro ao processar mensagem WebSocket')

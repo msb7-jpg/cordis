@@ -16,6 +16,28 @@ export type ConnectionListener = (connected: boolean) => void
 export type StateListener = (state: ScreenState) => void
 export type StageStateListener = (stageState: LiveStageState) => void
 
+export interface MediaPlaybackCommand {
+  action: 'play' | 'pause' | 'seek' | 'setVolume' | 'setMuted' | 'setLoop'
+  source?: string
+  time?: number
+  volume?: number
+  muted?: boolean
+  loop?: boolean
+}
+
+export interface MediaPlaybackStatus {
+  source: string
+  isPlaying: boolean
+  currentTime: number
+  duration: number
+  volume: number
+  muted: boolean
+  loop: boolean
+}
+
+export type MediaCommandListener = (command: MediaPlaybackCommand) => void
+export type MediaStatusListener = (status: MediaPlaybackStatus) => void
+
 /**
  * Store external singleton para controle e sincronização de eventos WebSocket.
  */
@@ -32,6 +54,8 @@ export class LumenWebSocketStore {
   private stateListeners = new Set<StateListener>()
   private stageListeners = new Set<StageStateListener>()
   private connectionListeners = new Set<ConnectionListener>()
+  private mediaCommandListeners = new Set<MediaCommandListener>()
+  private mediaStatusListeners = new Set<MediaStatusListener>()
 
   /**
    * Constrói a instância do WebSocket store com a URL do servidor local.
@@ -74,6 +98,14 @@ export class LumenWebSocketStore {
           } else if (payload.type === 'STAGE_STATE_CHANGED' && payload.stageState) {
             this.stageState = payload.stageState as LiveStageState
             this.notifyStageState(this.stageState)
+          } else if (payload.type === 'MEDIA_PLAYBACK_COMMAND' && payload.command) {
+            for (const listener of this.mediaCommandListeners) {
+              listener(payload.command as MediaPlaybackCommand)
+            }
+          } else if (payload.type === 'MEDIA_PLAYBACK_STATUS' && payload.status) {
+            for (const listener of this.mediaStatusListeners) {
+              listener(payload.status as MediaPlaybackStatus)
+            }
           }
         } catch {
           // Ignora mensagens malformadas
@@ -194,6 +226,54 @@ export class LumenWebSocketStore {
     this.connectionListeners.add(listener)
     return () => {
       this.connectionListeners.delete(listener)
+    }
+  }
+
+  /**
+   * Envia comando de controle de reprodução de vídeo do operador para o projetor.
+   *
+   * @param command - Comando de mídia (play, pause, seek, volume, mute, loop).
+   */
+  public sendMediaPlaybackCommand = (command: MediaPlaybackCommand): void => {
+    if (this.socket && this.socket.readyState === WebSocket.OPEN) {
+      this.socket.send(JSON.stringify({ type: 'MEDIA_PLAYBACK_COMMAND', command }))
+    }
+  }
+
+  /**
+   * Envia telemetria atual da reprodução do vídeo no projetor para o console do operador.
+   *
+   * @param status - Telemetria atual do vídeo em execução.
+   */
+  public sendMediaPlaybackStatus = (status: MediaPlaybackStatus): void => {
+    if (this.socket && this.socket.readyState === WebSocket.OPEN) {
+      this.socket.send(JSON.stringify({ type: 'MEDIA_PLAYBACK_STATUS', status }))
+    }
+  }
+
+  /**
+   * Inscreve ouvinte para comandos de controle de vídeo recebidos no projetor.
+   *
+   * @param listener - Callback disparado ao receber comando remoto de vídeo.
+   * @returns Função de cancelamento da inscrição.
+   */
+  public subscribeMediaCommands = (listener: MediaCommandListener): (() => void) => {
+    this.mediaCommandListeners.add(listener)
+    return () => {
+      this.mediaCommandListeners.delete(listener)
+    }
+  }
+
+  /**
+   * Inscreve ouvinte para telemetria do vídeo em execução no projetor.
+   *
+   * @param listener - Callback disparado ao receber atualização de tempo/estado do vídeo.
+   * @returns Função de cancelamento da inscrição.
+   */
+  public subscribeMediaStatus = (listener: MediaStatusListener): (() => void) => {
+    this.mediaStatusListeners.add(listener)
+    return () => {
+      this.mediaStatusListeners.delete(listener)
     }
   }
 
