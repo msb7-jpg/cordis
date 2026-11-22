@@ -22,6 +22,7 @@ import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contract
 import type { LiturgyItem } from '@slices/liturgy/contracts/liturgy-schema'
 import type { Song } from '@slices/songs/contracts/song-contracts'
 import type { PptxPresentation } from '@slices/pptx/contracts/pptx-contracts'
+import { mediaPlaybackStore } from '@slices/media/ui/store/media-playback-store'
 
 export type WorkspaceItem =
   | { type: 'SONG'; songId: string }
@@ -245,6 +246,10 @@ export function useOperatorController({ state: _state, dispatch }: UseOperatorCo
   // Dispara mídia (imagem ou vídeo) em tela cheia para o telão (Live)
   const handleProjectMediaFullscreen = useCallback(
     (media: MediaProjectInput) => {
+      const isAudio =
+        ('mediaType' in media && media.mediaType === 'AUDIO') || media.type === 'AUDIO'
+      if (isAudio) return
+
       const isVideo =
         ('mediaType' in media && media.mediaType === 'VIDEO') || media.type === 'VIDEO'
       const streamUrl =
@@ -254,6 +259,10 @@ export function useOperatorController({ state: _state, dispatch }: UseOperatorCo
       const title =
         ('name' in media && media.name) || ('title' in media && media.title) || 'Mídia'
 
+      if (isVideo) {
+        mediaPlaybackStore.pauseAudio()
+      }
+
       dispatch({
         type: 'PRESENT_ITEM',
         itemId: media.id,
@@ -261,8 +270,8 @@ export function useOperatorController({ state: _state, dispatch }: UseOperatorCo
         background: {
           type: isVideo ? 'video' : 'image',
           source: streamUrl,
-          loop: isVideo,
-          muted: true,
+          loop: false,
+          muted: false,
         },
         foreground: {
           title,

@@ -25,13 +25,10 @@ import {
   FilePlus2,
 } from 'lucide-react'
 import { Button } from '@ui/components/ui/button'
-import { OutputControlsToolbar } from './OutputControlsToolbar'
-import type { OutputControlMask } from '@lumen/core'
 import type { StageModalTab } from '@slices/stage/ui/components/StageControlModal'
 
 export interface OperatorTopBarProps {
   isConnected: boolean
-  outputControl: OutputControlMask
   hasActivePastorMessage?: boolean
   hasRunningTimer?: boolean
   hasActiveAlert?: boolean
@@ -40,7 +37,6 @@ export interface OperatorTopBarProps {
   onExportLiturgy?: () => void
   onImportLiturgy?: (file: File) => void
   onNewLiturgy?: () => void
-  onToggleOutputControl: (target: 'blackout' | 'clearText' | 'freeze') => void
   onOpenSpotlight: () => void
   onOpenKeymap?: () => void
   onOpenAutomation?: () => void
@@ -59,7 +55,6 @@ export interface OperatorTopBarProps {
  */
 export function OperatorTopBar({
   isConnected,
-  outputControl,
   hasActivePastorMessage = false,
   hasRunningTimer = false,
   hasActiveAlert = false,
@@ -68,7 +63,6 @@ export function OperatorTopBar({
   onExportLiturgy,
   onImportLiturgy,
   onNewLiturgy,
-  onToggleOutputControl,
   onOpenSpotlight,
   onOpenKeymap,
   onOpenAutomation,
@@ -259,15 +253,8 @@ export function OperatorTopBar({
         </button>
       </div>
 
-      {/* Direita: Controles Críticos de Saída + Menu de Ferramentas */}
+      {/* Direita: Menu de Ferramentas */}
       <div className="flex items-center gap-2 shrink-0">
-        <OutputControlsToolbar
-          outputControl={outputControl}
-          onToggleOutputControl={onToggleOutputControl}
-        />
-
-        <div className="h-4 w-px bg-zinc-800 mx-0.5" />
-
         {/* Menu Gaveta de Ferramentas Secundárias */}
         <div className="relative" ref={toolsMenuRef}>
           <Button

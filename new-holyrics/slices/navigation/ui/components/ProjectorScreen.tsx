@@ -107,6 +107,7 @@ export function ProjectorScreen({
               background={background}
               crossfadeDurationMs={config.videoCrossfadeDurationMs}
               isPreview={true}
+              isFullscreenMedia={mode === 'MEDIA'}
             />
           ) : (
             <div className="absolute inset-0 bg-black" />
@@ -149,6 +150,7 @@ export function ProjectorScreen({
         <BackgroundVideoLoop
           background={background}
           crossfadeDurationMs={config.videoCrossfadeDurationMs}
+          isFullscreenMedia={mode === 'MEDIA'}
         />
       ) : (
         <div className="absolute inset-0 bg-black" />

@@ -186,19 +186,25 @@ export function useAudioEngine(initialPlaylists: AudioPlaylist[] = DEFAULT_AUDIO
     setCurrentTrack(nextTrackItem)
   }, [currentPlaylist, currentTrack?.id, repeatMode, shuffle])
 
-  // Atualiza a faixa no elemento de áudio quando currentTrack muda
+  const loadedUrlRef = useRef<string | null>(null)
+  const isPlayingRef = useRef(isPlaying)
+  isPlayingRef.current = isPlaying
+
+  // Atualiza a faixa no elemento de áudio apenas quando currentTrack muda (sem recarregar ao pausar/retomar)
   useEffect(() => {
     if (!currentTrack || !audioElementRef.current) return
+    if (loadedUrlRef.current === currentTrack.url) return
 
+    loadedUrlRef.current = currentTrack.url
     audioElementRef.current.src = currentTrack.url
     audioElementRef.current.load()
 
-    if (isPlaying) {
+    if (isPlayingRef.current) {
       audioElementRef.current.play().catch(() => {
         setIsPlaying(false)
       })
     }
-  }, [currentTrack, isPlaying])
+  }, [currentTrack])
 
   /**
    * Inicia ou retoma a reprodução com ramp up suave de volume.
