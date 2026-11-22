@@ -14,6 +14,7 @@
     "@lumen/core": "workspace:*",
     "@siberiacancode/reactuse": "^1.0.17",
     "@tanstack/react-query": "^5.105.0",
+    "@tanstack/react-virtual": "^3.14.28",
     "@tauri-apps/api": "^2.12.4",
     "@xyflow/react": "^12.12.1",
     "class-variance-authority": "^0.7.1",

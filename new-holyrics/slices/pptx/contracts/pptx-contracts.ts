@@ -26,6 +26,7 @@ export const PptxPresentationSchema = z.object({
   title: z.string(),
   filename: z.string(),
   folder: z.string().optional(),
+  filePath: z.string().optional(),
   format: z.enum(['PPTX', 'PDF']).default('PPTX'),
   slides: z.array(PptxSlideSchema),
   createdAt: z.number(),

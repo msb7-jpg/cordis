@@ -8,16 +8,41 @@
  * - Streaming de arquivos locais com suporte a cabeçalhos `Range` para reprodução suave (`GET /api/media/stream/:id`).
  */
 
+import { spawn } from 'node:child_process'
 import { existsSync, statSync, createReadStream, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { spawn } from 'node:child_process'
 import { jsonResponse } from '../../../../apps/daemon/src/api/context'
 import type { ApiContext } from '../../../../apps/daemon/src/api/context'
-import { AudioPlaylistSchema, AudioTrackSchema, MediaTypeSchema } from '../../contracts/media-contracts'
+import { openFolderInOs, revealFileInOs } from '../../../../apps/daemon/src/utils/os-explorer'
+import {
+  AudioPlaylistSchema,
+  AudioTrackSchema,
+  MediaTypeSchema,
+  type MediaType,
+} from '../../contracts/media-contracts'
+
+/**
+ * Normaliza e valida um parâmetro de categoria de mídia.
+ *
+ * @param rawValue - Valor textual recebido por query string ou payload JSON.
+ * @returns Categoria tipada ou undefined quando ausente ou inválida.
+ */
+function parseCategory(rawValue: unknown): MediaType | undefined {
+  if (typeof rawValue !== 'string' || !rawValue.trim()) return undefined
+  const parsed = MediaTypeSchema.safeParse(rawValue.toUpperCase())
+  return parsed.success ? parsed.data : undefined
+}
 
 const THUMB_CACHE_DIR = join(process.cwd(), '.lumen-cache', 'thumbs')
 const inflightThumbJobs = new Map<string, Promise<boolean>>()
 
+/**
+ * Executa ferramenta externa para geração assíncrona de miniatura em cache.
+ *
+ * @param cmd - Nome do binário (`convert` ou `ffmpeg`).
+ * @param args - Argumentos CLI da geração.
+ * @returns Verdadeiro quando o processo termina com código zero.
+ */
 function runThumbCommand(cmd: string, args: string[]): Promise<boolean> {
   return new Promise((resolve) => {
     try {
@@ -30,6 +55,14 @@ function runThumbCommand(cmd: string, args: string[]): Promise<boolean> {
   })
 }
 
+/**
+ * Gera ou reaproveita miniatura JPEG em cache para imagens e vídeos locais.
+ *
+ * @param mediaId - Identificador do item de mídia.
+ * @param sourcePath - Caminho absoluto do arquivo original.
+ * @param mediaType - Categoria da mídia (`IMAGE` ou `VIDEO`).
+ * @returns Caminho da miniatura em cache ou null caso não seja possível gerar.
+ */
 async function ensureThumbnail(mediaId: string, sourcePath: string, mediaType: string): Promise<string | null> {
   if (!existsSync(THUMB_CACHE_DIR)) {
     mkdirSync(THUMB_CACHE_DIR, { recursive: true })
@@ -87,8 +120,8 @@ async function ensureThumbnail(mediaId: string, sourcePath: string, mediaType: s
     inflightThumbJobs.set(safeId, job)
   }
 
-  const ok = await job
-  return ok && existsSync(thumbPath) ? thumbPath : null
+  const succeeded = await job
+  return succeeded && existsSync(thumbPath) ? thumbPath : null
 }
 
 /**
@@ -259,19 +292,34 @@ export async function handleMediaRoutes(
     try {
       const contentType = request.headers.get('content-type') || ''
       const queryFolder = targetUrl.searchParams.get('folder') || ''
+      const queryType = parseCategory(targetUrl.searchParams.get('type'))
       if (contentType.includes('multipart/form-data')) {
         const formData = await request.formData()
         const uploadedFile = formData.get('file')
-        const formFolder = typeof formData.get('folder') === 'string' ? (formData.get('folder') as string) : queryFolder
+        const formFolder =
+          typeof formData.get('folder') === 'string'
+            ? (formData.get('folder') as string)
+            : queryFolder
+        const formCategory = parseCategory(formData.get('type')) ?? queryType
         if (!uploadedFile || typeof uploadedFile === 'string') {
           return jsonResponse({ ok: false, error: 'Arquivo não fornecido no formulário' }, 400)
         }
         const arrayBuffer = await uploadedFile.arrayBuffer()
-        const savedItem = context.mediaRepo.saveUploadedMedia(uploadedFile.name, new Uint8Array(arrayBuffer), formFolder)
+        const savedItem = context.mediaRepo.saveUploadedMedia(
+          uploadedFile.name,
+          new Uint8Array(arrayBuffer),
+          formFolder,
+          formCategory,
+        )
         return jsonResponse({ ok: true, data: savedItem })
       }
 
-      const payload = (await request.json()) as { filename?: string; base64Data?: string; folder?: string }
+      const payload = (await request.json()) as {
+        filename?: string
+        base64Data?: string
+        folder?: string
+        type?: string
+      }
       if (!payload.filename || !payload.base64Data) {
         return jsonResponse({ ok: false, error: 'Campos filename e base64Data são obrigatórios' }, 400)
       }
@@ -283,6 +331,7 @@ export async function handleMediaRoutes(
         payload.filename,
         new Uint8Array(binaryBuffer),
         payload.folder ?? queryFolder,
+        parseCategory(payload.type) ?? queryType,
       )
       return jsonResponse({ ok: true, data: savedItem })
     } catch (error: unknown) {
@@ -293,19 +342,21 @@ export async function handleMediaRoutes(
     }
   }
 
-  // 5b. GET /api/media/folders - Lista subpastas de mídia
+  // 5b. GET /api/media/folders - Lista subpastas de mídia isoladas por tipo
   if (pathname === '/api/media/folders' && request.method === 'GET') {
-    return jsonResponse({ ok: true, data: context.mediaRepo.listFolders() })
+    const category = parseCategory(targetUrl.searchParams.get('type'))
+    return jsonResponse({ ok: true, data: context.mediaRepo.listFolders(category) })
   }
 
-  // 5c. POST /api/media/folders - Cria nova subpasta de mídia
+  // 5c. POST /api/media/folders - Cria nova subpasta de mídia isolada por tipo
   if (pathname === '/api/media/folders' && request.method === 'POST') {
     try {
-      const body = (await request.json()) as { path?: string }
+      const body = (await request.json()) as { path?: string; type?: string }
       if (!body.path) {
         return jsonResponse({ ok: false, error: 'Caminho da pasta obrigatório' }, 400)
       }
-      const created = context.mediaRepo.createFolder(body.path)
+      const category = parseCategory(body.type) ?? 'IMAGE'
+      const created = context.mediaRepo.createFolder(body.path, category)
       return jsonResponse({ ok: true, data: { path: created } })
     } catch (error: unknown) {
       return jsonResponse(
@@ -315,12 +366,13 @@ export async function handleMediaRoutes(
     }
   }
 
-  // 5d. DELETE /api/media/folders - Remove uma subpasta de mídia
+  // 5d. DELETE /api/media/folders - Remove uma subpasta de mídia isolada por tipo
   if (pathname === '/api/media/folders' && request.method === 'DELETE') {
     try {
       const folderPath = targetUrl.searchParams.get('path') || ''
-      const deleted = context.mediaRepo.deleteFolder(folderPath)
-      return jsonResponse({ ok: deleted, path: folderPath }, deleted ? 200 : 404)
+      const category = parseCategory(targetUrl.searchParams.get('type')) ?? 'IMAGE'
+      const deleted = context.mediaRepo.deleteFolder(folderPath, category)
+      return jsonResponse({ ok: deleted, data: { path: folderPath } }, deleted ? 200 : 404)
     } catch (error: unknown) {
       return jsonResponse(
         { ok: false, error: error instanceof Error ? error.message : 'Falha ao remover pasta' },
@@ -332,7 +384,12 @@ export async function handleMediaRoutes(
   // 5e. POST /api/media/rename - Renomeia arquivo ou pasta
   if (pathname === '/api/media/rename' && request.method === 'POST') {
     try {
-      const body = (await request.json()) as { itemId?: string; folderPath?: string; newName?: string }
+      const body = (await request.json()) as {
+        itemId?: string
+        folderPath?: string
+        newName?: string
+        type?: string
+      }
       if (!body.newName) {
         return jsonResponse({ ok: false, error: 'Novo nome obrigatório' }, 400)
       }
@@ -342,7 +399,8 @@ export async function handleMediaRoutes(
         return jsonResponse({ ok: true, data: updated })
       }
       if (body.folderPath) {
-        const renamedPath = context.mediaRepo.renameFolder(body.folderPath, body.newName)
+        const category = parseCategory(body.type) ?? 'IMAGE'
+        const renamedPath = context.mediaRepo.renameFolder(body.folderPath, body.newName, category)
         return jsonResponse({ ok: true, data: { path: renamedPath } })
       }
       return jsonResponse({ ok: false, error: 'Informe itemId ou folderPath' }, 400)
@@ -354,30 +412,85 @@ export async function handleMediaRoutes(
     }
   }
 
-  // 5f. POST /api/media/rescan - Reescaneia diretório de mídias
+  // 5f. POST /api/media/rescan - Reescaneia diretórios de mídias
   if (pathname === '/api/media/rescan' && request.method === 'POST') {
+    const body = (await request.json().catch(() => ({}))) as { type?: string }
+    const category = parseCategory(body.type ?? targetUrl.searchParams.get('type'))
     context.mediaRepo.scanMediaDirectory(true)
     return jsonResponse({
       ok: true,
-      data: context.mediaRepo.listMedia(),
-      folders: context.mediaRepo.listFolders(),
+      data: {
+        items: context.mediaRepo.listMedia(category ? { type: category } : undefined),
+        folders: context.mediaRepo.listFolders(category),
+      },
     })
   }
 
-  // 5g. POST /api/media/open-folder - Abre pasta local de mídias no explorador do SO
+  // 5g. POST /api/media/open-folder - Abre pasta local isolada de mídias no explorador do SO
   if (pathname === '/api/media/open-folder' && request.method === 'POST') {
     try {
-      const body = (await request.json().catch(() => ({}))) as { folder?: string }
-      const baseDir = context.mediaRepo.getMediaDirectory()
+      const body = (await request.json().catch(() => ({}))) as { folder?: string; type?: string }
+      const category = parseCategory(body.type)
+      const baseDir = context.mediaRepo.getMediaDirectory(category)
       const targetDir = body.folder ? join(baseDir, body.folder) : baseDir
-      const cmd = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'explorer' : 'xdg-open'
-      const child = spawn(cmd, [targetDir], { detached: true, stdio: 'ignore' })
-      child.unref()
-      return jsonResponse({ ok: true, path: targetDir })
+      openFolderInOs(targetDir)
+      return jsonResponse({ ok: true, data: { path: targetDir } })
     } catch (error: unknown) {
       return jsonResponse(
         { ok: false, error: error instanceof Error ? error.message : 'Falha ao abrir pasta local' },
         500,
+      )
+    }
+  }
+
+  // 5h. POST /api/media/reveal-file - Revela arquivo específico no explorador do SO
+  if (pathname === '/api/media/reveal-file' && request.method === 'POST') {
+    try {
+      const body = (await request.json()) as { itemId?: string }
+      const item = body.itemId ? context.mediaRepo.getMediaById(body.itemId) : undefined
+      if (!item) {
+        return jsonResponse({ ok: false, error: 'Item de mídia não encontrado' }, 404)
+      }
+      revealFileInOs(item.path)
+      return jsonResponse({ ok: true, data: { path: item.path } })
+    } catch (error: unknown) {
+      return jsonResponse(
+        { ok: false, error: error instanceof Error ? error.message : 'Falha ao revelar arquivo' },
+        500,
+      )
+    }
+  }
+
+  // 5i. POST /api/media/move - Move múltiplos itens de mídia para outra pasta
+  if (pathname === '/api/media/move' && request.method === 'POST') {
+    try {
+      const body = (await request.json()) as { itemIds?: string[]; targetFolder?: string }
+      if (!Array.isArray(body.itemIds) || body.itemIds.length === 0) {
+        return jsonResponse({ ok: false, error: 'itemIds obrigatório' }, 400)
+      }
+      const items = context.mediaRepo.moveMediaItems(body.itemIds, body.targetFolder ?? '')
+      return jsonResponse({ ok: true, data: items })
+    } catch (error: unknown) {
+      return jsonResponse(
+        { ok: false, error: error instanceof Error ? error.message : 'Falha ao mover itens' },
+        400,
+      )
+    }
+  }
+
+  // 5j. POST /api/media/delete-batch - Remove múltiplos itens de mídia em lote
+  if (pathname === '/api/media/delete-batch' && request.method === 'POST') {
+    try {
+      const body = (await request.json()) as { itemIds?: string[] }
+      if (!Array.isArray(body.itemIds) || body.itemIds.length === 0) {
+        return jsonResponse({ ok: false, error: 'itemIds obrigatório' }, 400)
+      }
+      const deletedCount = context.mediaRepo.deleteMediaItems(body.itemIds)
+      return jsonResponse({ ok: true, data: { deletedCount } })
+    } catch (error: unknown) {
+      return jsonResponse(
+        { ok: false, error: error instanceof Error ? error.message : 'Falha na exclusão em lote' },
+        400,
       )
     }
   }
@@ -389,7 +502,7 @@ export async function handleMediaRoutes(
     if (!deleted) {
       return jsonResponse({ ok: false, error: 'Item de mídia não encontrado' }, 404)
     }
-    return jsonResponse({ ok: true, deletedId: mediaId })
+    return jsonResponse({ ok: true, data: { deletedId: mediaId } })
   }
 
   // 7. GET /api/media/:id - Detalhes de uma mídia específica

@@ -1,13 +1,11 @@
 /**
  * @module @slices/pptx/daemon/routes/pptx-router
- * @description Roteador REST para ingestão e consulta de apresentações PowerPoint (`.pptx`) e PDF (`/api/pptx/*` - RF-21).
+ * @description Roteador REST para ingestão, pastas isoladas em `assets/media/files/` e consulta de apresentações PPTX/PDF (`/api/pptx/*`).
  */
 
-import { existsSync, mkdirSync } from 'node:fs'
-import { resolve } from 'node:path'
-import { spawn } from 'node:child_process'
 import { jsonResponse } from '../../../../apps/daemon/src/api/context'
 import type { ApiContext } from '../../../../apps/daemon/src/api/context'
+import { openFolderInOs, revealFileInOs } from '../../../../apps/daemon/src/utils/os-explorer'
 import { extractPdfFromBuffer, extractPptxFromBuffer } from '../pptx-extractor'
 import { PptxPresentationSchema } from '../../contracts/pptx-contracts'
 
@@ -43,34 +41,44 @@ export async function handlePptxRoutes(
     })
   }
 
-  // 2. POST /api/pptx/ingest - Ingere um arquivo .pptx ou .pdf em memória (RF-21)
+  // 2. POST /api/pptx/ingest - Ingere um arquivo .pptx ou .pdf em memória e grava cópia em assets/media/files/
   if (pathname === '/api/pptx/ingest' && request.method === 'POST') {
     try {
       const body = (await request.json()) as {
         filename?: string
         fileBase64?: string
+        folder?: string
         presentation?: unknown
       }
 
+      const rawBytes = body.fileBase64
+        ? new Uint8Array(Buffer.from(body.fileBase64, 'base64'))
+        : undefined
+
       if (body.presentation) {
         const parsed = PptxPresentationSchema.parse(body.presentation)
-        const saved = pptxRepo.savePresentation(parsed)
+        if (body.folder && !parsed.folder) {
+          parsed.folder = body.folder
+        }
+        const saved = pptxRepo.savePresentation(parsed, rawBytes)
         return jsonResponse({ ok: true, data: saved }, 201)
       }
 
-      if (!body.fileBase64) {
+      if (!rawBytes) {
         return jsonResponse({ ok: false, error: 'fileBase64 ou presentation obrigatório' }, 400)
       }
 
       const filename = body.filename || 'Apresentacao.pptx'
-      const rawBytes = new Uint8Array(Buffer.from(body.fileBase64, 'base64'))
       const isPdf = filename.toLowerCase().endsWith('.pdf')
 
       const extracted = isPdf
         ? extractPdfFromBuffer(rawBytes, filename)
         : extractPptxFromBuffer(rawBytes, filename)
+      if (body.folder) {
+        extracted.folder = body.folder
+      }
 
-      const saved = pptxRepo.savePresentation(extracted)
+      const saved = pptxRepo.savePresentation(extracted, rawBytes)
       return jsonResponse({ ok: true, data: saved }, 201)
     } catch (error: unknown) {
       return jsonResponse(
@@ -83,10 +91,22 @@ export async function handlePptxRoutes(
     }
   }
 
-  // 2b. POST /api/pptx/rename - Renomeia uma apresentação
+  // 2b. POST /api/pptx/rename - Renomeia uma apresentação ou pasta
   if (pathname === '/api/pptx/rename' && request.method === 'POST') {
     try {
-      const body = (await request.json()) as { id?: string; newTitle?: string }
+      const body = (await request.json()) as {
+        id?: string
+        newTitle?: string
+        folderPath?: string
+        newName?: string
+      }
+      if (body.folderPath && (body.newName || body.newTitle)) {
+        const nextPath = pptxRepo.renameFolder(
+          body.folderPath,
+          body.newName || body.newTitle || '',
+        )
+        return jsonResponse({ ok: true, data: { path: nextPath } })
+      }
       if (!body.id || !body.newTitle) {
         return jsonResponse({ ok: false, error: 'id e newTitle são obrigatórios' }, 400)
       }
@@ -97,26 +117,124 @@ export async function handlePptxRoutes(
       return jsonResponse({ ok: true, data: updated })
     } catch (error: unknown) {
       return jsonResponse(
-        { ok: false, error: error instanceof Error ? error.message : 'Falha ao renomear apresentação' },
+        { ok: false, error: error instanceof Error ? error.message : 'Falha ao renomear' },
         400,
       )
     }
   }
 
-  // 2c. POST /api/pptx/open-folder - Abre pasta de dados de apresentações no SO
+  // 2c. GET/POST/DELETE /api/pptx/folders - Gerenciamento de pastas reais em assets/media/files/
+  if (pathname === '/api/pptx/folders' && request.method === 'GET') {
+    return jsonResponse({ ok: true, data: pptxRepo.listFolders() })
+  }
+
+  if (pathname === '/api/pptx/folders' && request.method === 'POST') {
+    try {
+      const body = (await request.json()) as { path?: string }
+      if (!body.path) {
+        return jsonResponse({ ok: false, error: 'Caminho da pasta obrigatório' }, 400)
+      }
+      const created = pptxRepo.createFolder(body.path)
+      return jsonResponse({ ok: true, data: { path: created } })
+    } catch (error: unknown) {
+      return jsonResponse(
+        { ok: false, error: error instanceof Error ? error.message : 'Falha ao criar pasta' },
+        400,
+      )
+    }
+  }
+
+  if (pathname === '/api/pptx/folders' && request.method === 'DELETE') {
+    try {
+      const folderPath = targetUrl.searchParams.get('path') || ''
+      const deleted = pptxRepo.deleteFolder(folderPath)
+      return jsonResponse({ ok: deleted, data: { path: folderPath } }, deleted ? 200 : 404)
+    } catch (error: unknown) {
+      return jsonResponse(
+        { ok: false, error: error instanceof Error ? error.message : 'Falha ao remover pasta' },
+        400,
+      )
+    }
+  }
+
+  // 2d. POST /api/pptx/move - Move apresentações selecionadas para outra pasta
+  if (pathname === '/api/pptx/move' && request.method === 'POST') {
+    try {
+      const body = (await request.json()) as { ids?: string[]; targetFolder?: string }
+      if (!Array.isArray(body.ids) || body.ids.length === 0) {
+        return jsonResponse({ ok: false, error: 'ids obrigatório' }, 400)
+      }
+      const updated = pptxRepo.movePresentations(body.ids, body.targetFolder ?? '')
+      return jsonResponse({ ok: true, data: updated })
+    } catch (error: unknown) {
+      return jsonResponse(
+        { ok: false, error: error instanceof Error ? error.message : 'Falha ao mover arquivos' },
+        400,
+      )
+    }
+  }
+
+  // 2e. POST /api/pptx/delete-batch - Remove apresentações em lote
+  if (pathname === '/api/pptx/delete-batch' && request.method === 'POST') {
+    try {
+      const body = (await request.json()) as { ids?: string[] }
+      if (!Array.isArray(body.ids) || body.ids.length === 0) {
+        return jsonResponse({ ok: false, error: 'ids obrigatório' }, 400)
+      }
+      const remaining = pptxRepo.deletePresentations(body.ids)
+      return jsonResponse({ ok: true, data: remaining })
+    } catch (error: unknown) {
+      return jsonResponse(
+        { ok: false, error: error instanceof Error ? error.message : 'Falha na exclusão em lote' },
+        400,
+      )
+    }
+  }
+
+  // 2f. POST /api/pptx/rescan - Atualiza lista e pastas do repositório de arquivos
+  if (pathname === '/api/pptx/rescan' && request.method === 'POST') {
+    return jsonResponse({
+      ok: true,
+      data: {
+        decks: pptxRepo.listAll(),
+        folders: pptxRepo.listFolders(),
+      },
+    })
+  }
+
+  // 2g. POST /api/pptx/open-folder - Abre pasta de arquivos no explorador do SO
   if (pathname === '/api/pptx/open-folder' && request.method === 'POST') {
     try {
-      const dir = resolve(process.cwd(), 'data')
-      if (!existsSync(dir)) {
-        mkdirSync(dir, { recursive: true })
-      }
-      const cmd = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'explorer' : 'xdg-open'
-      const child = spawn(cmd, [dir], { detached: true, stdio: 'ignore' })
-      child.unref()
-      return jsonResponse({ ok: true, path: dir })
+      const body = (await request.json().catch(() => ({}))) as { folder?: string }
+      const targetDir = pptxRepo.getFilesDirectory(body.folder)
+      openFolderInOs(targetDir)
+      return jsonResponse({ ok: true, data: { path: targetDir } })
     } catch (error: unknown) {
       return jsonResponse(
         { ok: false, error: error instanceof Error ? error.message : 'Falha ao abrir pasta local' },
+        500,
+      )
+    }
+  }
+
+  // 2h. POST /api/pptx/reveal-file - Revela o arquivo físico no explorador do SO
+  if (pathname === '/api/pptx/reveal-file' && request.method === 'POST') {
+    try {
+      const body = (await request.json()) as { id?: string }
+      const deck = body.id ? pptxRepo.getById(body.id) : null
+      if (!deck) {
+        return jsonResponse({ ok: false, error: 'Apresentação não encontrada' }, 404)
+      }
+      if (deck.filePath) {
+        revealFileInOs(deck.filePath)
+        return jsonResponse({ ok: true, data: { path: deck.filePath } })
+      }
+      const fallbackDir = pptxRepo.getFilesDirectory(deck.folder)
+      openFolderInOs(fallbackDir)
+      return jsonResponse({ ok: true, data: { path: fallbackDir } })
+    } catch (error: unknown) {
+      return jsonResponse(
+        { ok: false, error: error instanceof Error ? error.message : 'Falha ao revelar arquivo' },
         500,
       )
     }

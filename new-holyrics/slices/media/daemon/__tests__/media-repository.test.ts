@@ -12,7 +12,7 @@ describe('MediaRepository (slices/media/daemon)', () => {
     if (!existsSync(testMediaDir)) {
       mkdirSync(testMediaDir, { recursive: true })
     }
-    // Cria arquivos mock para testar a varredura
+    // Cria arquivos legados na raiz para validar migração automática para images/, videos/, audios/
     writeFileSync(join(testMediaDir, 'background_loop.mp4'), 'mock-video-binary')
     writeFileSync(join(testMediaDir, 'cross_vector.png'), 'mock-image-binary')
     writeFileSync(join(testMediaDir, 'ambient_organ.mp3'), 'mock-audio-binary')
@@ -27,12 +27,17 @@ describe('MediaRepository (slices/media/daemon)', () => {
     }
   })
 
-  it('carrega mídias reais do diretório e gera media-playlists.json vazio se inexistente', () => {
+  it('migra arquivos legados da raiz para subpastas isoladas e carrega mídias reais', () => {
     const repo = new MediaRepository(testPlaylistsPath, testMediaDir)
     const playlists = repo.listPlaylists()
 
     expect(playlists.length).toBe(DEFAULT_AUDIO_PLAYLISTS.length)
     expect(existsSync(testPlaylistsPath)).toBe(true)
+
+    expect(existsSync(join(testMediaDir, 'background_loop.mp4'))).toBe(false)
+    expect(existsSync(join(testMediaDir, 'videos', 'background_loop.mp4'))).toBe(true)
+    expect(existsSync(join(testMediaDir, 'images', 'cross_vector.png'))).toBe(true)
+    expect(existsSync(join(testMediaDir, 'audios', 'ambient_organ.mp3'))).toBe(true)
 
     const allMedia = repo.listMedia()
     expect(allMedia.length).toBe(3)
@@ -56,6 +61,33 @@ describe('MediaRepository (slices/media/daemon)', () => {
 
     expect(searchResults.length).toBe(1)
     expect(searchResults[0].id).toBe('media-cross_vector')
+  })
+
+  it('isola pastas por categoria (images/, videos/, audios/) e suporta movimentação e exclusão em lote', () => {
+    const repo = new MediaRepository(testPlaylistsPath, testMediaDir)
+    repo.createFolder('Avisos Novembro', 'IMAGE')
+
+    expect(repo.listFolders('IMAGE')).toContain('Avisos Novembro')
+    expect(repo.listFolders('VIDEO')).not.toContain('Avisos Novembro')
+    expect(repo.listFolders('AUDIO')).not.toContain('Avisos Novembro')
+
+    const uploadedOne = repo.saveUploadedMedia('temp-one.png', new Uint8Array([1, 2, 3]), '', 'IMAGE')
+    const uploadedTwo = repo.saveUploadedMedia('temp-two.png', new Uint8Array([4, 5, 6]), '', 'IMAGE')
+
+    repo.moveMediaItems([uploadedOne.id, uploadedTwo.id], 'Avisos Novembro')
+    const movedOne = repo.getMediaById(uploadedOne.id)
+    const movedTwo = repo.getMediaById(uploadedTwo.id)
+    expect(movedOne?.folder).toBe('Avisos Novembro')
+    expect(movedTwo?.folder).toBe('Avisos Novembro')
+    expect(existsSync(join(testMediaDir, 'images', 'Avisos Novembro', 'temp-one.png'))).toBe(true)
+
+    const deletedCount = repo.deleteMediaItems([uploadedOne.id, uploadedTwo.id])
+    expect(deletedCount).toBe(2)
+    expect(repo.getMediaById(uploadedOne.id)).toBeUndefined()
+    expect(repo.getMediaById(uploadedTwo.id)).toBeUndefined()
+
+    expect(repo.deleteFolder('Avisos Novembro', 'IMAGE')).toBe(true)
+    expect(repo.listFolders('IMAGE')).not.toContain('Avisos Novembro')
   })
 
   it('adiciona faixa a uma playlist existente com persistência atômica', () => {
@@ -87,3 +119,4 @@ describe('MediaRepository (slices/media/daemon)', () => {
     expect(reloadedPlaylist?.tracks.some((track) => track.id === 'custom-track-cello')).toBe(true)
   })
 })
+
