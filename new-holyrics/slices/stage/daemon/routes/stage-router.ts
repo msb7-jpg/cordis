@@ -5,7 +5,6 @@
 
 import { jsonResponse } from '../../../../apps/daemon/src/api/context'
 import type { ApiContext } from '../../../../apps/daemon/src/api/context'
-import { formatCountdownTime } from '../stage-engine'
 
 /**
  * Processa requisições HTTP direcionadas à fatia Stage (`/api/stage/*`).
@@ -97,20 +96,15 @@ export async function handleStageRoutes(
         projectOnScreen: Boolean(body.projectOnScreen),
       })
 
-      // Se solicitado, projeta também como slide de contagem regressiva no telão público
+      // Se solicitado, projeta a contagem regressiva ao vivo no telão público
       if (body.projectOnScreen && timerState.endTime) {
-        const remainingSec = Math.max(0, Math.round((timerState.endTime - Date.now()) / 1000))
         context.fsm.dispatch({
           type: 'PRESENT_ITEM',
-          itemId: `countdown_${Date.now()}`,
-          mode: 'EMPTY',
+          itemId: 'stage_countdown',
+          mode: 'COUNTDOWN',
           foreground: {
             title: timerState.label,
-            content: [
-              timerState.textBefore,
-              formatCountdownTime(remainingSec, timerState.zeroFill),
-              timerState.textAfter,
-            ].filter(Boolean),
+            content: [timerState.textBefore, timerState.textAfter].filter(Boolean),
             slideIndex: 0,
             totalSlides: 1,
           },
@@ -152,6 +146,26 @@ export async function handleStageRoutes(
         {
           ok: false,
           error: error instanceof Error ? error.message : 'Falha ao atualizar recado pastoral',
+        },
+        400,
+      )
+    }
+  }
+
+  // 6. POST /api/stage/uppercase - Alterna caixa alta no monitor de retorno de palco
+  if (request.method === 'POST' && pathname === '/api/stage/uppercase') {
+    try {
+      const body = (await request.json()) as { enabled?: boolean }
+      stageEngine.setUppercaseMode(Boolean(body.enabled))
+      return jsonResponse({
+        ok: true,
+        data: stageEngine.getState(),
+      })
+    } catch (error: unknown) {
+      return jsonResponse(
+        {
+          ok: false,
+          error: error instanceof Error ? error.message : 'Falha ao alternar modo maiúsculas do palco',
         },
         400,
       )

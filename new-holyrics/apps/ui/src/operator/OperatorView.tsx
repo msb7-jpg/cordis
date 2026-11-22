@@ -19,7 +19,11 @@ import {
   INITIAL_LIVE_STAGE_STATE,
   type LiveStageState,
 } from '@slices/stage/contracts/stage-contracts'
-import { StageControlModal } from '@slices/stage/ui/components/StageControlModal'
+import {
+  StageControlModal,
+  type StageModalTab,
+} from '@slices/stage/ui/components/StageControlModal'
+import { stageService } from '@slices/stage/ui/services/stage-service'
 import { RemotePairingModal } from '@slices/remote/ui/components/RemotePairingModal'
 import { PptxDeckModal } from '@slices/pptx/ui/components/PptxDeckModal'
 import { SongHistoryModal } from '@slices/songs/ui/components/SongHistoryModal'
@@ -139,6 +143,7 @@ export function OperatorView({
   const [isAutomationOpen, setIsAutomationOpen] = useState(false)
   const [isKeymapOpen, setIsKeymapOpen] = useState(false)
   const [isStageControlOpen, setIsStageControlOpen] = useState(false)
+  const [stageControlTab, setStageControlTab] = useState<StageModalTab>('stage')
   const [isRemotePairingOpen, setIsRemotePairingOpen] = useState(false)
   const [isPptxOpen, setIsPptxOpen] = useState(false)
   const [isBibleDownloadsOpen, setIsBibleDownloadsOpen] = useState(false)
@@ -228,16 +233,13 @@ export function OperatorView({
       return
     }
     if (item.type === 'COUNTDOWN') {
-      dispatch({
-        type: 'PRESENT_ITEM',
-        itemId: item.id,
-        mode: 'EMPTY',
-        foreground: {
-          title: item.title,
-          content: [`Início em ${Math.round((item.targetDurationSeconds || 300) / 60)} minutos`],
-          slideIndex: 0,
-          totalSlides: 1,
-        },
+      void stageService.controlTimer({
+        action: 'start',
+        mode: 'DURATION',
+        durationSeconds: item.targetDurationSeconds || 300,
+        label: item.title,
+        textBefore: item.description || 'Início em',
+        projectOnScreen: true,
       })
       return
     }
@@ -264,6 +266,9 @@ export function OperatorView({
       <OperatorTopBar
         isConnected={connected}
         outputControl={state.outputControl}
+        hasActivePastorMessage={Boolean(stageState.pastorMessage)}
+        hasRunningTimer={stageState.timer.isRunning}
+        hasActiveAlert={Boolean(stageState.activeAlert)}
         eventTitle={currentLiturgy?.title || 'Culto de Celebração'}
         onChangeEventTitle={(nextTitle) => updateLiturgyTitle(nextTitle)}
         onExportLiturgy={handleExportLiturgy}
@@ -273,7 +278,10 @@ export function OperatorView({
         onOpenSpotlight={() => setIsSpotlightOpen(true)}
         onOpenAutomation={() => setIsAutomationOpen(true)}
         onOpenKeymap={() => setIsKeymapOpen(true)}
-        onOpenStageControl={() => setIsStageControlOpen(true)}
+        onOpenStageControl={(tab = 'stage') => {
+          setStageControlTab(tab)
+          setIsStageControlOpen(true)
+        }}
         onOpenRemotePairing={() => setIsRemotePairingOpen(true)}
         onOpenPptxModal={() => setIsPptxOpen(true)}
         onOpenBibleDownloads={() => setIsBibleDownloadsOpen(true)}
@@ -476,6 +484,7 @@ export function OperatorView({
           {/* Coluna 3 (Direita): Monitor de Saída 16:9 & Áudio Ambiente */}
           <OutputMonitorPanel
             state={state}
+            stageState={stageState}
             onSelectBackground={(background) => dispatch({ type: 'SET_BACKGROUND', background })}
             onProjectMedia={handleProjectMediaFullscreen}
           />
@@ -494,6 +503,7 @@ export function OperatorView({
       <KeymapModal isOpen={isKeymapOpen} onClose={() => setIsKeymapOpen(false)} />
       <StageControlModal
         isOpen={isStageControlOpen}
+        initialTab={stageControlTab}
         stageState={stageState}
         onClose={() => setIsStageControlOpen(false)}
       />

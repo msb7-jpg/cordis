@@ -20,23 +20,32 @@ import {
   CreateAlertInputSchema,
   INITIAL_LIVE_STAGE_STATE,
   TimerActionInputSchema,
+  computeRemainingSeconds,
+  normalizeTargetTime,
 } from '../contracts/stage-contracts'
 
 export type StageStateListener = (state: LiveStageState) => void
 
 /**
- * Calcula os segundos restantes até um horário específico "HH:mm" (espelhando `CountdownUtils.getSecondsExact` do Holyrics).
+ * Calcula os segundos restantes até um horário específico "H:mm" / "HH:mm" / "HH:mm:ss"
+ * (espelhando `CountdownUtils.getSecondsExact` do Holyrics).
  *
- * @param targetTime - Horário alvo no formato "HH:mm".
+ * @param targetTime - Horário alvo no formato "H:mm", "HH:mm" ou "HH:mm:ss".
  * @param nowDate - Data de referência (padrão: `new Date()`).
  * @returns Total de segundos até o horário alvo.
  */
 export function calculateSecondsUntilTargetTime(targetTime: string, nowDate: Date = new Date()): number {
-  const parts = targetTime.split(':')
+  const normalized = normalizeTargetTime(targetTime)
+  if (!normalized) {
+    throw new Error('Horário alvo inválido. Use o formato H:mm ou HH:mm (ex: 7:30).')
+  }
+
+  const parts = normalized.split(':')
   const targetHour = parseInt(parts[0] || '0', 10)
   const targetMinute = parseInt(parts[1] || '0', 10)
+  const targetSecond = parseInt(parts[2] || '0', 10)
 
-  const targetTotalSeconds = targetHour * 3600 + targetMinute * 60
+  const targetTotalSeconds = targetHour * 3600 + targetMinute * 60 + targetSecond
   const currentTotalSeconds =
     nowDate.getHours() * 3600 + nowDate.getMinutes() * 60 + nowDate.getSeconds()
 
@@ -194,16 +203,24 @@ export class StageEngine {
     const textBefore = parsed.textBefore ?? currentTimer.textBefore
     const textAfter = parsed.textAfter ?? currentTimer.textAfter
 
+    const rawTargetTime = parsed.targetTime ?? currentTimer.targetTime
+    const normalizedTargetTime = rawTargetTime ? normalizeTargetTime(rawTargetTime) ?? undefined : undefined
+
     let durationSeconds = parsed.durationSeconds ?? currentTimer.durationSeconds
-    if (mode === 'TARGET_TIME' && parsed.targetTime) {
-      durationSeconds = calculateSecondsUntilTargetTime(parsed.targetTime)
+    if (mode === 'TARGET_TIME') {
+      if (!normalizedTargetTime) {
+        throw new Error('Informe um horário alvo válido no formato H:mm ou HH:mm (ex: 7:30).')
+      }
+      durationSeconds = calculateSecondsUntilTargetTime(normalizedTargetTime, new Date(now))
     }
 
     if (parsed.action === 'start') {
       const baseSeconds =
-        parsed.durationSeconds !== undefined || parsed.targetTime !== undefined
+        mode === 'TARGET_TIME'
           ? durationSeconds
-          : (currentTimer.pausedRemainingSeconds ?? durationSeconds)
+          : parsed.durationSeconds !== undefined
+            ? durationSeconds
+            : (currentTimer.pausedRemainingSeconds ?? durationSeconds)
 
       this.state = {
         ...this.state,
@@ -213,7 +230,7 @@ export class StageEngine {
           mode,
           label,
           durationSeconds,
-          targetTime: parsed.targetTime ?? currentTimer.targetTime,
+          targetTime: normalizedTargetTime,
           startedAt: now,
           endTime: now + baseSeconds * 1000,
           pausedRemainingSeconds: null,
@@ -222,10 +239,7 @@ export class StageEngine {
         },
       }
     } else if (parsed.action === 'pause') {
-      const remainingSeconds =
-        currentTimer.isRunning && currentTimer.endTime
-          ? Math.round((currentTimer.endTime - now) / 1000)
-          : (currentTimer.pausedRemainingSeconds ?? currentTimer.durationSeconds)
+      const remainingSeconds = computeRemainingSeconds(currentTimer, now)
 
       this.state = {
         ...this.state,
@@ -245,7 +259,7 @@ export class StageEngine {
           mode,
           label,
           durationSeconds,
-          targetTime: parsed.targetTime ?? currentTimer.targetTime,
+          targetTime: normalizedTargetTime,
           startedAt: null,
           endTime: null,
           pausedRemainingSeconds: durationSeconds,

@@ -4,6 +4,10 @@ import {
   formatCountdownTime,
   StageEngine,
 } from '../stage-engine'
+import {
+  computeRemainingSeconds,
+  normalizeTargetTime,
+} from '../../contracts/stage-contracts'
 
 describe('StageEngine & Countdown Utilities (RF-24, RF-25)', () => {
   it('formats countdown remaining seconds into MM:SS or HH:MM:SS including negative overflow', () => {
@@ -75,6 +79,61 @@ describe('StageEngine & Countdown Utilities (RF-24, RF-25)', () => {
 
     const refDate = new Date(2026, 10, 14, 19, 0, 0)
     expect(calculateSecondsUntilTargetTime('19:30', refDate)).toBe(1800)
+    expect(calculateSecondsUntilTargetTime('7:30', new Date(2026, 10, 14, 7, 0, 0))).toBe(1800)
+    expect(calculateSecondsUntilTargetTime('7:30', new Date(2026, 10, 14, 8, 0, 0))).toBe(84600)
+  })
+
+  it('normalizes H:mm and HH:mm target times and starts/resets TARGET_TIME mode cleanly', () => {
+    expect(normalizeTargetTime('7:30')).toBe('07:30')
+    expect(normalizeTargetTime('19:05')).toBe('19:05')
+    expect(normalizeTargetTime('7:30:15')).toBe('07:30:15')
+    expect(normalizeTargetTime('25:99')).toBeNull()
+
+    const engine = new StageEngine()
+    const targetStarted = engine.controlTimer({
+      action: 'start',
+      mode: 'TARGET_TIME',
+      targetTime: '7:30',
+      label: 'Início até 7:30',
+    })
+
+    expect(targetStarted.isRunning).toBe(true)
+    expect(targetStarted.mode).toBe('TARGET_TIME')
+    expect(targetStarted.targetTime).toBe('07:30')
+    expect(targetStarted.durationSeconds).toBeGreaterThan(0)
+    expect(targetStarted.endTime).toBeGreaterThan(Date.now())
+
+    const targetReset = engine.controlTimer({
+      action: 'reset',
+      mode: 'TARGET_TIME',
+      targetTime: '7:30',
+    })
+    expect(targetReset.isRunning).toBe(false)
+    expect(targetReset.targetTime).toBe('07:30')
+    expect(targetReset.pausedRemainingSeconds).toBe(targetReset.durationSeconds)
+  })
+
+  it('computes decrementing remaining seconds cleanly every second and into overtime', () => {
+    const baseNow = 1_700_000_000_000
+    const timer = {
+      isRunning: true,
+      mode: 'DURATION' as const,
+      label: 'Pregação',
+      durationSeconds: 300,
+      startedAt: baseNow,
+      endTime: baseNow + 300_000,
+      pausedRemainingSeconds: null,
+      textBefore: 'Início em',
+      textAfter: 'Bem-vindos',
+      zeroFill: true,
+    }
+
+    expect(computeRemainingSeconds(timer, baseNow)).toBe(300)
+    expect(computeRemainingSeconds(timer, baseNow + 1000)).toBe(299)
+    expect(computeRemainingSeconds(timer, baseNow + 1250)).toBe(299)
+    expect(computeRemainingSeconds(timer, baseNow + 299_000)).toBe(1)
+    expect(computeRemainingSeconds(timer, baseNow + 300_000)).toBe(0)
+    expect(computeRemainingSeconds(timer, baseNow + 301_000)).toBe(-1)
   })
 
   it('sets and clears private Pastor Stage messages and uppercase mode', () => {

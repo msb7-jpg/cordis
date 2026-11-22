@@ -9,6 +9,8 @@ import {
   Keyboard,
   Workflow,
   Timer,
+  Tv,
+  Bell,
   QrCode,
   BookOpen,
   Presentation,
@@ -25,10 +27,14 @@ import {
 import { Button } from '@ui/components/ui/button'
 import { OutputControlsToolbar } from './OutputControlsToolbar'
 import type { OutputControlMask } from '@lumen/core'
+import type { StageModalTab } from '@slices/stage/ui/components/StageControlModal'
 
 export interface OperatorTopBarProps {
   isConnected: boolean
   outputControl: OutputControlMask
+  hasActivePastorMessage?: boolean
+  hasRunningTimer?: boolean
+  hasActiveAlert?: boolean
   eventTitle?: string
   onChangeEventTitle?: (nextTitle: string) => void
   onExportLiturgy?: () => void
@@ -38,7 +44,7 @@ export interface OperatorTopBarProps {
   onOpenSpotlight: () => void
   onOpenKeymap?: () => void
   onOpenAutomation?: () => void
-  onOpenStageControl?: () => void
+  onOpenStageControl?: (tab?: StageModalTab) => void
   onOpenRemotePairing?: () => void
   onOpenBibleDownloads?: () => void
   onOpenPptxModal?: () => void
@@ -54,6 +60,9 @@ export interface OperatorTopBarProps {
 export function OperatorTopBar({
   isConnected,
   outputControl,
+  hasActivePastorMessage = false,
+  hasRunningTimer = false,
+  hasActiveAlert = false,
   eventTitle = 'Culto de Celebração',
   onChangeEventTitle,
   onExportLiturgy,
@@ -278,17 +287,56 @@ export function OperatorTopBar({
               </div>
 
               {onOpenStageControl && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsToolsMenuOpen(false)
-                    onOpenStageControl()
-                  }}
-                  className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left hover:bg-zinc-800 transition"
-                >
-                  <Timer className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />
-                  <span>Palco, Cronômetros & Alertas</span>
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsToolsMenuOpen(false)
+                      onOpenStageControl('stage')
+                    }}
+                    className="flex w-full items-center justify-between gap-2.5 rounded-md px-2.5 py-2 text-left hover:bg-zinc-800 transition"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <Tv className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />
+                      <span>Palco & Recados</span>
+                    </span>
+                    {hasActivePastorMessage && (
+                      <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsToolsMenuOpen(false)
+                      onOpenStageControl('timer')
+                    }}
+                    className="flex w-full items-center justify-between gap-2.5 rounded-md px-2.5 py-2 text-left hover:bg-zinc-800 transition"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <Timer className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />
+                      <span>Cronômetros & Contagem</span>
+                    </span>
+                    {hasRunningTimer && (
+                      <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsToolsMenuOpen(false)
+                      onOpenStageControl('alerts')
+                    }}
+                    className="flex w-full items-center justify-between gap-2.5 rounded-md px-2.5 py-2 text-left hover:bg-zinc-800 transition"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <Bell className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />
+                      <span>Alertas Lower Third</span>
+                    </span>
+                    {hasActiveAlert && (
+                      <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                    )}
+                  </button>
+                </>
               )}
 
               {onOpenPptxModal && (
