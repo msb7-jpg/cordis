@@ -1,18 +1,25 @@
 /**
  * @module @slices/media/daemon/media-repository
- * @description Repositório em disco e memória para indexação de mídias e gerenciamento de playlists litúrgicas de áudio.
+ * @description Repositório em disco e memória para indexação isolada de mídias (`images/`, `videos/`, `audios/`) e playlists litúrgicas.
  *
  * ## Responsabilidades:
  * - Persistência atômica e leitura de playlists em `media-playlists.json`.
- * - Consulta e filtragem do catálogo de mídias visuais (loops de vídeo e imagens de fundo).
- * - Varredura de diretórios locais de assets com detecção de extensão e mimeType.
- * - Fornecimento de metadados para streaming com suporte a HTTP Range requests.
- *
- * ## Comunicação e Fronteiras:
- * - Consumido pelo `handleMediaRoutes` em `/api/media/*` e pelo daemon LumenLite.
+ * - Isolamento físico de diretórios por categoria (`images/`, `videos/`, `audios/`).
+ * - Migração automática de arquivos legados da raiz de `assets/media/` para suas subpastas tipadas.
+ * - Varredura, upload, movimentação, renomeação e exclusão em lote com proteção contra path traversal.
  */
 
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, unlinkSync, writeFileSync, readdirSync, statSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  unlinkSync,
+  writeFileSync,
+  readdirSync,
+  statSync,
+} from 'node:fs'
 import { join, extname, basename, dirname, relative, resolve, sep } from 'node:path'
 import { createLogger } from '@lumen/core'
 import {
@@ -20,6 +27,7 @@ import {
   type AudioPlaylist,
   type AudioTrack,
   type MediaType,
+  MEDIA_CATEGORY_DIRS,
   DEFAULT_MEDIA_ITEMS,
   DEFAULT_AUDIO_PLAYLISTS,
   AudioPlaylistSchema,
@@ -33,7 +41,7 @@ export interface MediaFilterOptions {
 }
 
 /**
- * Repositório atômico e indexador de mídias do ecossistema LumenLite.
+ * Repositório atômico e indexador isolado de mídias do ecossistema LumenLite.
  */
 export class MediaRepository {
   private mediaItems: MediaItem[] = []
@@ -42,15 +50,17 @@ export class MediaRepository {
   private mediaDirectory: string
 
   /**
-   * Inicializa o repositório de mídias e playlists.
+   * Inicializa o repositório de mídias, garantindo subdiretórios isolados e migrando arquivos da raiz.
    *
    * @param customPlaylistsPath - Caminho opcional do arquivo `media-playlists.json`.
-   * @param customMediaDirectory - Caminho opcional do diretório de assets de mídia.
+   * @param customMediaDirectory - Caminho opcional do diretório raiz de mídias (`assets/media`).
    */
   constructor(customPlaylistsPath?: string, customMediaDirectory?: string) {
     this.playlistsFilePath = customPlaylistsPath ?? join(process.cwd(), 'media-playlists.json')
     this.mediaDirectory = customMediaDirectory ?? join(process.cwd(), 'assets', 'media')
     this.mediaItems = [...DEFAULT_MEDIA_ITEMS]
+    this.ensureCategoryDirectories()
+    this.migrateLegacyRootFiles()
     this.loadPlaylists()
     this.scanMediaDirectory()
   }
@@ -73,7 +83,10 @@ export class MediaRepository {
       this.playlists = parsedJson.map((entry) => AudioPlaylistSchema.parse(entry))
       return this.playlists
     } catch (error) {
-      logger.error({ error, path: this.playlistsFilePath }, 'Falha ao carregar media-playlists.json. Restaurando padrões.')
+      logger.error(
+        { error, path: this.playlistsFilePath },
+        'Falha ao carregar media-playlists.json. Restaurando padrões.',
+      )
       this.playlists = [...DEFAULT_AUDIO_PLAYLISTS]
       return this.playlists
     }
@@ -103,10 +116,72 @@ export class MediaRepository {
   }
 
   /**
-   * Resolve um caminho relativo dentro de `mediaDirectory` com proteção contra path traversal.
+   * Retorna o diretório raiz absoluto da biblioteca de mídias ou da categoria especificada.
+   *
+   * @param category - Tipo de mídia opcional (`IMAGE`, `VIDEO`, `AUDIO`).
+   * @returns Caminho absoluto no disco.
    */
-  private resolveSafeMediaPath(relativePath: string): string {
-    const baseDir = resolve(this.mediaDirectory)
+  public getMediaDirectory(category?: MediaType): string {
+    if (!existsSync(this.mediaDirectory)) {
+      mkdirSync(this.mediaDirectory, { recursive: true })
+    }
+    if (!category) {
+      return this.mediaDirectory
+    }
+    const categoryDir = join(this.mediaDirectory, MEDIA_CATEGORY_DIRS[category])
+    if (!existsSync(categoryDir)) {
+      mkdirSync(categoryDir, { recursive: true })
+    }
+    return categoryDir
+  }
+
+  /**
+   * Garante a existência das raízes isoladas (`images/`, `videos/`, `audios/`).
+   */
+  private ensureCategoryDirectories(): void {
+    this.getMediaDirectory()
+    for (const category of Object.keys(MEDIA_CATEGORY_DIRS) as MediaType[]) {
+      this.getMediaDirectory(category)
+    }
+  }
+
+  /**
+   * Move arquivos soltos na raiz legada `assets/media/` para suas subpastas isoladas por tipo.
+   */
+  private migrateLegacyRootFiles(): void {
+    if (!existsSync(this.mediaDirectory)) return
+    try {
+      const entries = readdirSync(this.mediaDirectory, { withFileTypes: true })
+      for (const entry of entries) {
+        if (!entry.isFile()) continue
+        const fileExt = extname(entry.name).toLowerCase()
+        const mediaType = this.resolveMediaType(fileExt)
+        if (!mediaType) continue
+
+        const sourcePath = join(this.mediaDirectory, entry.name)
+        const targetDir = this.getMediaDirectory(mediaType)
+        let targetPath = join(targetDir, entry.name)
+        if (existsSync(targetPath)) {
+          const base = basename(entry.name, fileExt)
+          targetPath = join(targetDir, `${base}-${Date.now()}${fileExt}`)
+        }
+        renameSync(sourcePath, targetPath)
+        logger.info({ from: sourcePath, to: targetPath }, 'Arquivo de mídia migrado para pasta isolada')
+      }
+    } catch (error) {
+      logger.warn({ error }, 'Falha ao migrar arquivos legados da raiz de mídias')
+    }
+  }
+
+  /**
+   * Resolve um caminho relativo dentro da raiz da categoria com proteção contra path traversal.
+   *
+   * @param relativePath - Subcaminho relativo dentro da raiz.
+   * @param category - Categoria isolada opcional.
+   * @returns Caminho absoluto validado.
+   */
+  private resolveSafeMediaPath(relativePath: string, category?: MediaType): string {
+    const baseDir = resolve(this.getMediaDirectory(category))
     const cleaned = relativePath.replace(/^[/\\]+/, '')
     const target = resolve(baseDir, cleaned)
     if (target !== baseDir && !target.startsWith(baseDir + sep)) {
@@ -115,68 +190,87 @@ export class MediaRepository {
     return target
   }
 
-  public getMediaDirectory(): string {
-    if (!existsSync(this.mediaDirectory)) {
-      mkdirSync(this.mediaDirectory, { recursive: true })
-    }
-    return this.mediaDirectory
-  }
-
   /**
-   * Realiza a varredura da pasta de mídias locais e indexa arquivos compatíveis.
+   * Realiza a varredura isolada de `images/`, `videos/` e `audios/` e indexa os arquivos.
    *
-   * @param reset - Se verdadeiro, reindexa do zero preservando apenas defaults virtuais inexistentes no disco.
+   * @param reset - Se verdadeiro, limpa a lista em memória antes de reindexar.
    */
   public scanMediaDirectory(reset = false): void {
     if (reset) {
       this.mediaItems = [...DEFAULT_MEDIA_ITEMS]
     }
-    if (!existsSync(this.mediaDirectory)) {
-      return
-    }
+    this.ensureCategoryDirectories()
 
     try {
-      const files = readdirSync(this.mediaDirectory, { recursive: true, withFileTypes: true })
-      for (const entry of files) {
-        if (!entry.isFile()) continue
+      for (const category of Object.keys(MEDIA_CATEGORY_DIRS) as MediaType[]) {
+        const categoryRoot = this.getMediaDirectory(category)
+        if (!existsSync(categoryRoot)) continue
 
-        const filePath = join(entry.parentPath ?? this.mediaDirectory, entry.name)
-        const fileExt = extname(entry.name).toLowerCase()
-        const mediaType = this.resolveMediaType(fileExt)
+        const entries = readdirSync(categoryRoot, { recursive: true, withFileTypes: true })
+        for (const entry of entries) {
+          if (!entry.isFile()) continue
 
-        if (!mediaType) continue
+          const filePath = join(entry.parentPath ?? categoryRoot, entry.name)
+          const fileExt = extname(entry.name).toLowerCase()
+          const resolvedType = this.resolveMediaType(fileExt)
+          if (!resolvedType) continue
 
-        const stats = statSync(filePath)
-        const fileBaseName = basename(entry.name, fileExt)
-        const relDir = relative(this.mediaDirectory, dirname(filePath)).split(sep).join('/')
-        const folder = relDir === '.' ? '' : relDir
-        const mediaId = `media-${(folder ? `${folder}-` : '')}${fileBaseName}`
-          .toLowerCase()
-          .replace(/[^a-z0-9_-]/g, '-')
+          const stats = statSync(filePath)
+          const fileBaseName = basename(entry.name, fileExt)
+          const relDir = relative(categoryRoot, dirname(filePath)).split(sep).join('/')
+          const folder = relDir === '.' ? '' : relDir
 
-        // Evita duplicatas se já estiver cadastrado
-        if (!this.mediaItems.some((item) => item.path === filePath || item.id === mediaId)) {
+          const baseId = `media-${folder ? `${folder}-` : ''}${fileBaseName}`
+            .toLowerCase()
+            .replace(/[^a-z0-9_-]/g, '-')
+
+          const alreadyIndexed = this.mediaItems.some((item) => item.path === filePath)
+          if (alreadyIndexed) continue
+
+          const mediaId = this.mediaItems.some((item) => item.id === baseId)
+            ? `${baseId}-${category.toLowerCase()}`
+            : baseId
+
           this.mediaItems.push({
             id: mediaId,
             name: fileBaseName.replace(/[-_]/g, ' '),
             path: filePath,
             folder,
-            type: mediaType,
+            type: category,
             sizeBytes: stats.size,
             mimeType: this.resolveMimeType(fileExt),
-            resolution: mediaType === 'AUDIO' ? undefined : '1920x1080',
-            tags: [mediaType.toLowerCase(), fileExt.replace('.', '')],
+            resolution: category === 'AUDIO' ? undefined : '1920x1080',
+            tags: [category.toLowerCase(), fileExt.replace('.', '')],
           })
         }
       }
-      logger.info({ totalMedia: this.mediaItems.length }, 'Varredura de mídias locais concluída')
+      logger.info({ totalMedia: this.mediaItems.length }, 'Varredura de mídias isoladas concluída')
     } catch (error) {
-      logger.warn({ error, dir: this.mediaDirectory }, 'Varredura de diretório de mídias não pôde ser completada')
+      logger.warn(
+        { error, dir: this.mediaDirectory },
+        'Varredura de diretório de mídias não pôde ser completada',
+      )
     }
   }
 
-  public listFolders(): string[] {
-    const root = this.getMediaDirectory()
+  /**
+   * Lista subpastas existentes exclusivamente na raiz isolada da categoria informada.
+   *
+   * @param category - Categoria de mídia (`IMAGE`, `VIDEO`, `AUDIO`).
+   * @returns Lista ordenada de caminhos relativos de subpastas.
+   */
+  public listFolders(category?: MediaType): string[] {
+    if (!category) {
+      const combined = new Set<string>()
+      for (const cat of Object.keys(MEDIA_CATEGORY_DIRS) as MediaType[]) {
+        for (const folder of this.listFolders(cat)) {
+          combined.add(folder)
+        }
+      }
+      return Array.from(combined).sort()
+    }
+
+    const root = this.getMediaDirectory(category)
     const folders: string[] = []
     const walk = (dir: string) => {
       const entries = readdirSync(dir, { withFileTypes: true })
@@ -192,7 +286,14 @@ export class MediaRepository {
     return folders.sort()
   }
 
-  public createFolder(folderPath: string): string {
+  /**
+   * Cria uma nova subpasta isolada dentro da categoria de mídia especificada.
+   *
+   * @param folderPath - Caminho relativo da nova pasta.
+   * @param category - Categoria isolada de destino.
+   * @returns Caminho relativo sanitizado da pasta criada.
+   */
+  public createFolder(folderPath: string, category: MediaType = 'IMAGE'): string {
     const safeName = folderPath
       .split('/')
       .map((seg) => seg.trim().replace(/[<>:"|?*\\]/g, '_'))
@@ -201,11 +302,18 @@ export class MediaRepository {
     if (!safeName) {
       throw new Error('Nome de pasta inválido')
     }
-    const target = this.resolveSafeMediaPath(safeName)
+    const target = this.resolveSafeMediaPath(safeName, category)
     mkdirSync(target, { recursive: true })
     return safeName
   }
 
+  /**
+   * Renomeia um item de mídia no disco e atualiza seu título no catálogo.
+   *
+   * @param itemId - Identificador do item.
+   * @param newName - Novo nome desejado.
+   * @returns Item atualizado ou null caso não exista.
+   */
   public renameMediaItem(itemId: string, newName: string): MediaItem | null {
     const item = this.getMediaById(itemId)
     if (!item) return null
@@ -223,8 +331,17 @@ export class MediaRepository {
     return item
   }
 
-  public renameFolder(folderPath: string, newName: string): string {
-    const source = this.resolveSafeMediaPath(folderPath)
+  /**
+   * Renomeia uma subpasta existente dentro da categoria informada.
+   *
+   * @param folderPath - Caminho relativo atual da pasta.
+   * @param newName - Novo nome da pasta.
+   * @param category - Categoria isolada proprietária da pasta.
+   * @returns Novo caminho relativo após a renomeação.
+   */
+  public renameFolder(folderPath: string, newName: string, category: MediaType = 'IMAGE'): string {
+    const categoryRoot = this.getMediaDirectory(category)
+    const source = this.resolveSafeMediaPath(folderPath, category)
     if (!existsSync(source)) {
       throw new Error('Pasta não encontrada')
     }
@@ -233,17 +350,82 @@ export class MediaRepository {
     const target = join(dirname(source), cleanName)
     renameSync(source, target)
     this.scanMediaDirectory(true)
-    return relative(this.mediaDirectory, target).split(sep).join('/')
+    return relative(categoryRoot, target).split(sep).join('/')
   }
 
-  public deleteFolder(folderPath: string): boolean {
-    const target = this.resolveSafeMediaPath(folderPath)
-    if (!existsSync(target) || target === resolve(this.mediaDirectory)) {
+  /**
+   * Remove uma subpasta e todo o seu conteúdo dentro da categoria especificada.
+   *
+   * @param folderPath - Caminho relativo da pasta.
+   * @param category - Categoria isolada proprietária da pasta.
+   * @returns Verdadeiro se a pasta foi removida.
+   */
+  public deleteFolder(folderPath: string, category: MediaType = 'IMAGE'): boolean {
+    const categoryRoot = resolve(this.getMediaDirectory(category))
+    const target = this.resolveSafeMediaPath(folderPath, category)
+    if (!existsSync(target) || target === categoryRoot) {
       return false
     }
     rmSync(target, { recursive: true, force: true })
     this.scanMediaDirectory(true)
     return true
+  }
+
+  /**
+   * Move um ou mais itens de mídia para outra subpasta dentro da sua respectiva categoria.
+   *
+   * @param itemIds - Lista de IDs de mídia a mover.
+   * @param targetFolder - Pasta de destino (`''` para raiz da categoria).
+   * @returns Lista completa atualizada de itens após reindexação.
+   */
+  public moveMediaItems(itemIds: string[], targetFolder: string): MediaItem[] {
+    const cleanFolder = targetFolder
+      .split('/')
+      .map((seg) => seg.trim().replace(/[<>:"|?*\\]/g, '_'))
+      .filter(Boolean)
+      .join('/')
+
+    for (const itemId of itemIds) {
+      const item = this.getMediaById(itemId)
+      if (!item || !existsSync(item.path)) continue
+
+      const destDir = cleanFolder
+        ? this.resolveSafeMediaPath(cleanFolder, item.type)
+        : this.getMediaDirectory(item.type)
+      if (!existsSync(destDir)) {
+        mkdirSync(destDir, { recursive: true })
+      }
+
+      const fileName = basename(item.path)
+      let destPath = join(destDir, fileName)
+      if (destPath === item.path) continue
+      if (existsSync(destPath)) {
+        const ext = extname(fileName)
+        const base = basename(fileName, ext)
+        destPath = join(destDir, `${base}-${Date.now()}${ext}`)
+      }
+      renameSync(item.path, destPath)
+      item.path = destPath
+      item.folder = cleanFolder
+    }
+
+    return this.listMedia()
+  }
+
+  /**
+   * Remove em lote múltiplos itens de mídia do catálogo e do disco.
+   *
+   * @param itemIds - IDs dos itens a remover.
+   * @returns Quantidade de itens removidos.
+   */
+  public deleteMediaItems(itemIds: string[]): number {
+    let removedCount = 0
+    for (const itemId of itemIds) {
+      if (this.deleteMediaItem(itemId)) {
+        removedCount += 1
+      }
+    }
+    return removedCount
   }
 
   /**
@@ -296,24 +478,34 @@ export class MediaRepository {
   }
 
   /**
-   * Salva um arquivo binário enviado pelo operador no diretório de mídias e indexa no catálogo.
+   * Salva um arquivo binário enviado pelo operador no diretório isolado da categoria e indexa no catálogo.
    *
    * @param fileName - Nome original do arquivo enviado.
    * @param contentBuffer - Bytes do arquivo de mídia.
+   * @param subFolder - Subpasta relativa dentro da categoria.
+   * @param category - Categoria explícita de destino (opcional; inferida pela extensão se omitida).
    * @returns O item de mídia indexado e pronto para uso.
    */
-  public saveUploadedMedia(fileName: string, contentBuffer: Uint8Array, subFolder = ''): MediaItem {
-    const targetDir = subFolder ? this.resolveSafeMediaPath(subFolder) : this.getMediaDirectory()
+  public saveUploadedMedia(
+    fileName: string,
+    contentBuffer: Uint8Array,
+    subFolder = '',
+    category?: MediaType,
+  ): MediaItem {
+    const sanitizedFileName = fileName.replace(/[^a-zA-Z0-9._-]/g, '_')
+    const fileExt = extname(sanitizedFileName).toLowerCase()
+    const mediaType = category ?? this.resolveMediaType(fileExt) ?? 'IMAGE'
+    const targetDir = subFolder
+      ? this.resolveSafeMediaPath(subFolder, mediaType)
+      : this.getMediaDirectory(mediaType)
+
     if (!existsSync(targetDir)) {
       mkdirSync(targetDir, { recursive: true })
     }
 
-    const sanitizedFileName = fileName.replace(/[^a-zA-Z0-9._-]/g, '_')
-    const fileExt = extname(sanitizedFileName).toLowerCase()
-    const mediaType = this.resolveMediaType(fileExt) ?? 'IMAGE'
     const filePath = join(targetDir, sanitizedFileName)
-
     writeFileSync(filePath, contentBuffer)
+
     const fileBaseName = basename(sanitizedFileName, fileExt)
     const mediaId = `media-${fileBaseName.toLowerCase().replace(/[^a-z0-9_-]/g, '-')}-${Date.now()}`
 

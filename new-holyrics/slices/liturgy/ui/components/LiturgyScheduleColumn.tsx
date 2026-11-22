@@ -23,10 +23,11 @@ import { SongSearchList } from '@slices/songs/ui/components/SongSearchList'
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts'
 import { BibleQuickLookupCard } from '@slices/bible/ui/components/BibleQuickLookupCard'
 import type { PptxPresentation } from '@slices/pptx/contracts/pptx-contracts'
-import { pptxService } from '@slices/pptx/ui/services/pptx-service'
+import { pptxService, encodeFileToBase64 } from '@slices/pptx/ui/services/pptx-service'
 import { renderPdfFileToPresentation } from '@slices/pptx/ui/utils/pdf-renderer'
 import { PptxFilesPanel } from '@slices/pptx/ui/components/PptxFilesPanel'
 import { MediaGridPanel } from '@slices/media/ui/components/MediaGridPanel'
+import { mediaService } from '@slices/media/ui/services/media-service'
 import type { MediaItem } from '@slices/media/contracts/media-contracts'
 import { Input } from '@ui/components/ui/input'
 import { Button } from '@ui/components/ui/button'
@@ -147,28 +148,17 @@ export function LiturgyScheduleColumn({
     for (const file of Array.from(files)) {
       const lowerName = file.name.toLowerCase()
       if (lowerName.endsWith('.pptx') || lowerName.endsWith('.pdf')) {
+        const base64Data = await encodeFileToBase64(file)
         let created: PptxPresentation
         if (lowerName.endsWith('.pdf')) {
           try {
             const rendered = await renderPdfFileToPresentation(file)
-            created = await pptxService.ingestPresentation(rendered)
+            created = await pptxService.ingestPresentation(rendered, base64Data)
           } catch {
-            const arrayBuf = await file.arrayBuffer()
-            const bytes = new Uint8Array(arrayBuf)
-            let binaryStr = ''
-            for (let index = 0; index < bytes.length; index++) {
-              binaryStr += String.fromCharCode(bytes[index])
-            }
-            created = await pptxService.ingestFile(file.name, btoa(binaryStr))
+            created = await pptxService.ingestFile(file.name, base64Data)
           }
         } else {
-          const arrayBuf = await file.arrayBuffer()
-          const bytes = new Uint8Array(arrayBuf)
-          let binaryStr = ''
-          for (let index = 0; index < bytes.length; index++) {
-            binaryStr += String.fromCharCode(bytes[index])
-          }
-          created = await pptxService.ingestFile(file.name, btoa(binaryStr))
+          created = await pptxService.ingestFile(file.name, base64Data)
         }
         handleAddCustomItem({
           id: `item-pptx-${Date.now()}`,
@@ -178,24 +168,18 @@ export function LiturgyScheduleColumn({
           slidesCount: created.slides.length,
         })
       } else {
-        const formData = new FormData()
-        formData.append('file', file)
-        const res = await fetch('/api/media/upload', { method: 'POST', body: formData })
-        const json = (await res.json()) as { ok: boolean; data?: MediaItem }
-        if (json.ok && json.data) {
-          const streamUrl = `/api/media/stream/${encodeURIComponent(json.data.id)}`
+        try {
+          const uploaded = await mediaService.uploadFile(file)
+          const streamUrl = `/api/media/stream/${encodeURIComponent(uploaded.id)}`
           handleAddCustomItem({
             id: `item-media-${Date.now()}`,
             type: 'MEDIA',
-            title: json.data.name,
+            title: uploaded.name,
             mediaSrc: streamUrl,
-            mediaType:
-              json.data.type === 'VIDEO'
-                ? 'VIDEO'
-                : json.data.type === 'AUDIO'
-                  ? 'AUDIO'
-                  : 'IMAGE',
+            mediaType: uploaded.type,
           })
+        } catch {
+          // Ignora falha de upload individual
         }
       }
     }

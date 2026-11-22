@@ -20,6 +20,21 @@ export const MediaTypeSchema = z.enum(['IMAGE', 'VIDEO', 'AUDIO'])
 export type MediaType = z.infer<typeof MediaTypeSchema>
 
 /**
+ * Mapeamento canônico de diretórios isolados por tipo de mídia em `assets/media/`.
+ */
+export const MEDIA_CATEGORY_DIRS: Record<MediaType, string> = {
+  IMAGE: 'images',
+  VIDEO: 'videos',
+  AUDIO: 'audios',
+}
+
+/**
+ * Recomendação técnica de codificação para loops de vídeo com decodificação por hardware (GPU).
+ */
+export const RECOMMENDED_VIDEO_FORMAT_HINT =
+  'Padrão recomendado: MP4 H.264 (YUV 4:2:0) 720p @ 24–30fps para decodificação GPU.'
+
+/**
  * Item atômico de mídia indexado no acervo local.
  */
 export const MediaItemSchema = z.object({

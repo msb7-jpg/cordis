@@ -8,10 +8,68 @@ import {
   useCurrentLiturgyQuery,
   useReorderLiturgyMutation,
   useAddLiturgyItemMutation,
+  useSaveLiturgyMutation,
   useRemoveLiturgyItemMutation,
   useUpdateLiturgyTitleMutation,
 } from '../queries/liturgy-queries'
 import type { LiturgyItem } from '../../contracts/liturgy-schema'
+
+/**
+ * Converte um payload serializado em item tipado de liturgia preservando categorias de áudio, vídeo e imagem.
+ *
+ * @param parsed - Dicionário JSON extraído de DataTransfer.
+ * @param uniqueSuffix - Sufixo exclusivo para evitar colisão de IDs em inserções em lote.
+ * @returns Item litúrgico validado ou null caso o payload seja desconhecido.
+ */
+function buildLiturgyItemFromRecord(
+  parsed: Record<string, unknown>,
+  uniqueSuffix: string,
+): LiturgyItem | null {
+  const itemId = `item-${String(parsed.type || 'custom').toLowerCase()}-${uniqueSuffix}`
+  if (parsed.type === 'SONG' && typeof parsed.songId === 'string') {
+    return {
+      id: itemId,
+      type: 'SONG',
+      title: String(parsed.title || 'Louvor'),
+      songId: parsed.songId,
+      artist: typeof parsed.artist === 'string' ? parsed.artist : undefined,
+    }
+  }
+  if (parsed.type === 'BIBLE' && typeof parsed.reference === 'string') {
+    return {
+      id: itemId,
+      type: 'BIBLE',
+      title: String(parsed.title || `Leitura: ${parsed.reference}`),
+      reference: parsed.reference,
+      version: typeof parsed.version === 'string' ? parsed.version : 'ACF',
+    }
+  }
+  if (parsed.type === 'MEDIA' && typeof parsed.mediaSrc === 'string') {
+    const resolvedMediaType =
+      parsed.mediaType === 'VIDEO'
+        ? 'VIDEO'
+        : parsed.mediaType === 'AUDIO'
+          ? 'AUDIO'
+          : 'IMAGE'
+    return {
+      id: itemId,
+      type: 'MEDIA',
+      title: String(parsed.title || 'Mídia'),
+      mediaSrc: parsed.mediaSrc,
+      mediaType: resolvedMediaType,
+    }
+  }
+  if (parsed.type === 'PPTX' && typeof parsed.fileSrc === 'string') {
+    return {
+      id: itemId,
+      type: 'PPTX',
+      title: String(parsed.title || 'Apresentação'),
+      fileSrc: parsed.fileSrc,
+      slidesCount: typeof parsed.slidesCount === 'number' ? parsed.slidesCount : undefined,
+    }
+  }
+  return null
+}
 
 /**
  * Hook orquestrador do roteiro litúrgico na UI com Drag & Drop universal e menu de contexto.
@@ -22,6 +80,7 @@ export function useLiturgyController() {
   const { data: liturgy, isLoading } = useCurrentLiturgyQuery()
   const { mutate: reorderLiturgy } = useReorderLiturgyMutation()
   const { mutate: addItem } = useAddLiturgyItemMutation()
+  const { mutate: saveLiturgy } = useSaveLiturgyMutation()
   const { mutate: removeItem } = useRemoveLiturgyItemMutation()
   const { mutate: updateTitle } = useUpdateLiturgyTitleMutation()
 
@@ -53,44 +112,7 @@ export function useLiturgyController() {
   const parseDroppedLumenItem = (rawPayload: string): LiturgyItem | null => {
     try {
       const parsed = JSON.parse(rawPayload) as Record<string, unknown>
-      const itemId = `item-${String(parsed.type || 'custom').toLowerCase()}-${Date.now()}`
-      if (parsed.type === 'SONG' && typeof parsed.songId === 'string') {
-        return {
-          id: itemId,
-          type: 'SONG',
-          title: String(parsed.title || 'Louvor'),
-          songId: parsed.songId,
-          artist: typeof parsed.artist === 'string' ? parsed.artist : undefined,
-        }
-      }
-      if (parsed.type === 'BIBLE' && typeof parsed.reference === 'string') {
-        return {
-          id: itemId,
-          type: 'BIBLE',
-          title: String(parsed.title || `Leitura: ${parsed.reference}`),
-          reference: parsed.reference,
-          version: typeof parsed.version === 'string' ? parsed.version : 'ACF',
-        }
-      }
-      if (parsed.type === 'MEDIA' && typeof parsed.mediaSrc === 'string') {
-        return {
-          id: itemId,
-          type: 'MEDIA',
-          title: String(parsed.title || 'Mídia'),
-          mediaSrc: parsed.mediaSrc,
-          mediaType: parsed.mediaType === 'VIDEO' ? 'VIDEO' : 'IMAGE',
-        }
-      }
-      if (parsed.type === 'PPTX' && typeof parsed.fileSrc === 'string') {
-        return {
-          id: itemId,
-          type: 'PPTX',
-          title: String(parsed.title || 'Apresentação'),
-          fileSrc: parsed.fileSrc,
-          slidesCount: typeof parsed.slidesCount === 'number' ? parsed.slidesCount : undefined,
-        }
-      }
-      return null
+      return buildLiturgyItemFromRecord(parsed, String(Date.now()))
     } catch {
       return null
     }
@@ -98,6 +120,41 @@ export function useLiturgyController() {
 
   const handleDrop = (event: React.DragEvent, dropIndex?: number) => {
     event.preventDefault()
+
+    const batchPayload = event.dataTransfer.getData('application/lumen-items')
+    if (batchPayload) {
+      try {
+        const parsedList = JSON.parse(batchPayload) as unknown
+        if (Array.isArray(parsedList)) {
+          const timestamp = Date.now()
+          const newItems = parsedList
+            .map((entry, idx) =>
+              entry && typeof entry === 'object'
+                ? buildLiturgyItemFromRecord(entry as Record<string, unknown>, `${timestamp}-${idx}`)
+                : null,
+            )
+            .filter((entry): entry is LiturgyItem => entry !== null)
+
+          if (newItems.length > 0) {
+            if (liturgy) {
+              const nextItems = [...liturgy.items]
+              const targetIndex =
+                typeof dropIndex === 'number' && dropIndex >= 0 && dropIndex <= nextItems.length
+                  ? dropIndex
+                  : nextItems.length
+              nextItems.splice(targetIndex, 0, ...newItems)
+              saveLiturgy({ ...liturgy, items: nextItems })
+            } else {
+              addItem({ item: newItems[0], insertIndex: dropIndex })
+            }
+            setDraggedIndex(null)
+            return
+          }
+        }
+      } catch {
+        // Segue para fallback unitário
+      }
+    }
 
     const customPayload = event.dataTransfer.getData('application/lumen-item')
     if (customPayload) {
