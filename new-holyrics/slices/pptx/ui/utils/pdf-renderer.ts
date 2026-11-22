@@ -49,7 +49,11 @@ export async function renderPdfFileToPresentation(
     try {
       const textContent = await page.getTextContent()
       const extracted = textContent.items
-        .map((item) => ('str' in item ? item.str : ''))
+        .map((item: unknown) =>
+          typeof item === 'object' && item !== null && 'str' in item && typeof (item as { str: unknown }).str === 'string'
+            ? (item as { str: string }).str
+            : '',
+        )
         .join(' ')
         .trim()
       if (extracted) {

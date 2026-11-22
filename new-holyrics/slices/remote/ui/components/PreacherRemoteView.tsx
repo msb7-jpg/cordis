@@ -10,7 +10,6 @@ import { ChevronLeft, ChevronRight, Timer, FileText, ArrowRight, AlertCircle } f
 import type { ActionCommand, ScreenState } from '@lumen/core'
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts'
 import { Button } from '@ui/components/ui/button'
-import { Badge } from '@ui/components/ui/badge'
 
 export interface PreacherRemoteViewProps {
   state: ScreenState

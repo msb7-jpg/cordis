@@ -5,11 +5,10 @@
  */
 
 import { useState, useEffect } from 'react'
-import { X, Presentation, Upload, FileText, Play, Trash2 } from 'lucide-react'
+import { X, Presentation, Upload, Play, Trash2 } from 'lucide-react'
 import type { ActionCommand, ScreenState } from '@lumen/core'
 import { Button } from '@ui/components/ui/button'
 import { Input } from '@ui/components/ui/input'
-import { Badge } from '@ui/components/ui/badge'
 import { SlidePreviewCard } from '@slices/navigation/ui/components/SlidePreviewCard'
 import type { PptxPresentation } from '../../contracts/pptx-contracts'
 import { pptxService } from '../services/pptx-service'
