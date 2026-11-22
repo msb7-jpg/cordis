@@ -21,7 +21,6 @@ import {
 import type { ActionCommand, ScreenState } from '@lumen/core'
 import { Button } from '@ui/components/ui/button'
 import { Input } from '@ui/components/ui/input'
-import { Badge } from '@ui/components/ui/badge'
 import { ProjectorScreen } from '@slices/navigation/ui/components/ProjectorScreen'
 import { useCurrentLiturgyQuery } from '@slices/liturgy/ui/queries/liturgy-queries'
 import { bibleService } from '@slices/bible/ui/services/bible-service'

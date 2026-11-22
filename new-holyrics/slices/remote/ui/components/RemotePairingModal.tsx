@@ -149,8 +149,8 @@ export function RemotePairingModal({ isOpen, onClose }: RemotePairingModalProps)
                 <span
                   className={`inline-block h-3.5 w-3.5 rounded-full transition-transform ${
                     serverConfig.autoStart
-                      ? 'tranzinc-x-5 bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.6)]'
-                      : 'tranzinc-x-1 bg-zinc-400'
+                      ? 'translate-x-5 bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.6)]'
+                      : 'translate-x-1 bg-zinc-400'
                   }`}
                 />
               </button>
@@ -214,8 +214,8 @@ export function RemotePairingModal({ isOpen, onClose }: RemotePairingModalProps)
               viewBox={`0 0 ${qrSize} ${qrSize}`}
               shapeRendering="crispEdges"
             >
-              {qrMatrix.map((row, rowIdx) =>
-                row.map((cell, colIdx) =>
+              {qrMatrix.map((row: boolean[], rowIdx: number) =>
+                row.map((cell: boolean, colIdx: number) =>
                   cell ? (
                     <rect
                       key={`${rowIdx}-${colIdx}`}
