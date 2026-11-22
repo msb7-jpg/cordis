@@ -1,8 +1,7 @@
 /**
  * @module @slices/pptx/daemon/pptx-extractor
  * @description Extrator nativo de arquivos PowerPoint (`.pptx`) e PDF sem dependência do Microsoft Office (RF-21).
- * Utiliza `fflate` para descompactação ZIP em memória e `fast-xml-parser` para leitura de `ppt/slides/slide*.xml`
- * e `ppt/notesSlides/notesSlide*.xml`.
+ * Utiliza `fflate` para descompactação ZIP em memória e `fast-xml-parser` para leitura de `ppt/slides/slide*.xml`.
  */
 
 import { unzipSync, strFromU8 } from 'fflate'
@@ -83,7 +82,7 @@ export function collectXmlParagraphLines(node: unknown): string[] {
 }
 
 /**
- * Extrai todos os slides e anotações do orador (`notesSlides`) de um buffer `.pptx` em memória.
+ * Extrai todos os slides de um buffer `.pptx` em memória.
  *
  * @param zipBytes - Bytes do arquivo `.pptx`.
  * @param filename - Nome original do arquivo.
@@ -113,19 +112,6 @@ export function extractPptxFromBuffer(
     const rawSlideXml = strFromU8(files[entry.path])
     const parsedSlide = xmlParser.parse(rawSlideXml)
     const textLines = collectXmlParagraphLines(parsedSlide)
-
-    // Verifica se existe notesSlide correspondente em ppt/notesSlides/notesSlideN.xml
-    const notesPath = `ppt/notesSlides/notesSlide${entry.slideNumber}.xml`
-    let speakerNotes = ''
-    if (files[notesPath]) {
-      const rawNotesXml = strFromU8(files[notesPath])
-      const parsedNotes = xmlParser.parse(rawNotesXml)
-      const noteLines = collectXmlParagraphLines(parsedNotes).filter(
-        (line) => !/^\d+$/.test(line.trim()),
-      )
-      speakerNotes = noteLines.join('\n')
-    }
-
     const slideTitle = textLines[0] || `Slide ${idx + 1}`
 
     // Tenta extrair imagem associada ao slide via .rels quando disponível
@@ -135,12 +121,16 @@ export function extractPptxFromBuffer(
       try {
         const relsXml = strFromU8(files[relsPath])
         const parsedRels = xmlParser.parse(relsXml) as {
-          Relationships?: { Relationship?: Array<{ Target?: string; Type?: string }> | { Target?: string; Type?: string } }
+          Relationships?: {
+            Relationship?:
+              | Array<{ Target?: string; Type?: string }>
+              | { Target?: string; Type?: string }
+          }
         }
         const relsRaw = parsedRels.Relationships?.Relationship
         const relList = Array.isArray(relsRaw) ? relsRaw : relsRaw ? [relsRaw] : []
         const imgRel = relList.find(
-          (r) => typeof r.Target === 'string' && /\.(png|jpe?g|webp|gif)$/i.test(r.Target),
+          (rel) => typeof rel.Target === 'string' && /\.(png|jpe?g|webp|gif)$/i.test(rel.Target),
         )
         if (imgRel?.Target) {
           const mediaPath = imgRel.Target.replace(/^\.\.\//, 'ppt/')
@@ -160,7 +150,6 @@ export function extractPptxFromBuffer(
       index: idx,
       title: slideTitle,
       textLines: textLines.length > 0 ? textLines : [`Slide ${idx + 1}`],
-      speakerNotes,
       imageUrl,
     }
   })
@@ -180,7 +169,6 @@ export function extractPptxFromBuffer(
               index: 0,
               title: cleanTitle,
               textLines: [cleanTitle],
-              speakerNotes: '',
             },
           ],
     createdAt: Date.now(),
@@ -210,14 +198,12 @@ export function extractPdfFromBuffer(
           index: idx,
           title: `${cleanTitle} - Pág. ${idx + 1}`,
           textLines: [line],
-          speakerNotes: '',
         }))
       : [
           {
             index: 0,
             title: cleanTitle,
             textLines: [cleanTitle],
-            speakerNotes: '',
           },
         ]
 

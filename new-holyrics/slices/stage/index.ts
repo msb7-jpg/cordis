@@ -4,7 +4,7 @@
  *
  * ## Responsabilidades:
  * - Renderização da rota de alto contraste `/stage` para TVs e tablets no púlpito (RF-02).
- * - Exibição do slide atual, próximo slide em destaque e notas do orador.
+ * - Exibição do slide atual e próximo slide em destaque.
  * - Motor de cronômetro de pregação e contagem regressiva pré-culto sincronizados via WebSocket (RF-25).
  * - Fila e exibição de alertas de emergência (pais ao berçário, veículos bloqueando garagem - RF-24).
  *

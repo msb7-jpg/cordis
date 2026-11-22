@@ -18,7 +18,7 @@ describe('PPTX Native Extractor & Repository (RF-21)', () => {
     }
   })
 
-  it('extracts slides and speaker notes from an in-memory .pptx OpenXML archive', () => {
+  it('extracts slides from an in-memory .pptx OpenXML archive', () => {
     const slide1Xml = `<?xml version="1.0" encoding="UTF-8"?>
       <p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
         <p:cSld>
@@ -33,22 +33,8 @@ describe('PPTX Native Extractor & Repository (RF-21)', () => {
         </p:cSld>
       </p:sld>`
 
-    const notes1Xml = `<?xml version="1.0" encoding="UTF-8"?>
-      <p:notes xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
-        <p:cSld>
-          <p:spTree>
-            <p:sp>
-              <p:txBody>
-                <a:p><a:r><a:t>Lembrar de citar a reforma protestante.</a:t></a:r></a:p>
-              </p:txBody>
-            </p:sp>
-          </p:spTree>
-        </p:cSld>
-      </p:notes>`
-
     const pptxBuffer = zipSync({
       'ppt/slides/slide1.xml': strToU8(slide1Xml),
-      'ppt/notesSlides/notesSlide1.xml': strToU8(notes1Xml),
     })
 
     const deck = extractPptxFromBuffer(pptxBuffer, 'Sermao_Domingo.pptx')
@@ -56,7 +42,6 @@ describe('PPTX Native Extractor & Repository (RF-21)', () => {
     expect(deck.slides.length).toBe(1)
     expect(deck.slides[0]?.textLines).toContain('Sermão: A Graça Soberana')
     expect(deck.slides[0]?.textLines).toContain('Efésios 2:8-9')
-    expect(deck.slides[0]?.speakerNotes).toContain('Lembrar de citar a reforma protestante.')
 
     const repository = new PptxRepository(TEST_PPTX_JSON, TEST_PPTX_FILES_DIR)
     const saved = repository.savePresentation(deck, pptxBuffer)
@@ -65,7 +50,7 @@ describe('PPTX Native Extractor & Repository (RF-21)', () => {
 
     const loaded = repository.getById(saved.id)
     expect(loaded?.slides.length).toBe(1)
-    expect(loaded?.slides[0]?.speakerNotes).toContain('reforma protestante')
+    expect(loaded?.slides[0]?.textLines).toContain('Efésios 2:8-9')
   })
 
   it('gerencia pastas isoladas em files/, move e exclui apresentações em lote', () => {
@@ -79,7 +64,7 @@ describe('PPTX Native Extractor & Repository (RF-21)', () => {
         title: 'Estudo A',
         filename: 'estudo_a.pdf',
         format: 'PDF',
-        slides: [{ index: 0, title: 'Slide 1', textLines: ['Introdução'], speakerNotes: '' }],
+        slides: [{ index: 0, title: 'Slide 1', textLines: ['Introdução'] }],
         createdAt: Date.now(),
       },
       new Uint8Array([10, 20, 30]),
@@ -90,7 +75,7 @@ describe('PPTX Native Extractor & Repository (RF-21)', () => {
         title: 'Estudo B',
         filename: 'estudo_b.pdf',
         format: 'PDF',
-        slides: [{ index: 0, title: 'Slide 1', textLines: ['Conclusão'], speakerNotes: '' }],
+        slides: [{ index: 0, title: 'Slide 1', textLines: ['Conclusão'] }],
         createdAt: Date.now(),
       },
       new Uint8Array([40, 50, 60]),
@@ -111,4 +96,3 @@ describe('PPTX Native Extractor & Repository (RF-21)', () => {
     expect(repository.deleteFolder('EBD Adultos')).toBe(true)
   })
 })
-

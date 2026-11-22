@@ -24,7 +24,6 @@ export const SlideItemSchema = z.object({
   secondaryContent: z.array(z.string()).optional(),
   reference: z.string().optional(),
   secondaryReference: z.string().optional(),
-  speakerNotes: z.string().optional(),
   imageUrl: z.string().optional(),
 })
 
@@ -37,7 +36,6 @@ export const ForegroundLayerSchema = z.object({
   content: z.array(z.string()),
   secondaryContent: z.array(z.string()).optional(),
   nextSlideContent: z.array(z.string()).optional(),
-  speakerNotes: z.string().optional(),
   imageUrl: z.string().optional(),
   slides: z.array(SlideItemSchema).optional(),
   activeLineIndex: z.number().optional(),
@@ -52,7 +50,6 @@ export interface ForegroundLayer extends z.infer<typeof ForegroundLayerSchema> {
   content: string[]
   secondaryContent?: string[]
   nextSlideContent?: string[]
-  speakerNotes?: string
   imageUrl?: string
   slides?: SlideItem[]
   activeLineIndex?: number

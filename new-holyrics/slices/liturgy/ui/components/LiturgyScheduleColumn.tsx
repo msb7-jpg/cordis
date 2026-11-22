@@ -6,7 +6,6 @@
 import { useState, useRef } from 'react'
 import {
   Calendar,
-  Plus,
   Loader2,
   Image as ImageIcon,
   Film,
@@ -29,8 +28,6 @@ import { PptxFilesPanel } from '@slices/pptx/ui/components/PptxFilesPanel'
 import { MediaGridPanel } from '@slices/media/ui/components/MediaGridPanel'
 import { mediaService } from '@slices/media/ui/services/media-service'
 import type { MediaItem } from '@slices/media/contracts/media-contracts'
-import { Input } from '@ui/components/ui/input'
-import { Button } from '@ui/components/ui/button'
 import type { LiturgyItem } from '../../contracts/liturgy-schema'
 import { LiturgyItemCard } from './LiturgyItemCard'
 import { LiturgyContextMenu } from './LiturgyContextMenu'
@@ -189,7 +186,7 @@ export function LiturgyScheduleColumn({
 
   return (
     <section
-      className="flex flex-col bg-zinc-950 p-3 border-r border-zinc-800/80 overflow-y-auto relative select-none"
+      className="flex flex-col bg-zinc-950 p-3 border-r border-zinc-800/80 overflow-hidden relative select-none"
       onContextMenu={(event) => {
         if (activeTab === 'ROTEIRO') {
           handleOpenContextMenu(event, null)
@@ -320,32 +317,21 @@ export function LiturgyScheduleColumn({
       {/* ABA 1: ROTEIRO DO CULTO */}
       {activeTab === 'ROTEIRO' && (
         <div
-          className="flex flex-1 flex-col"
+          className="flex flex-1 min-h-0 flex-col overflow-y-auto"
           onDragOver={(event) => handleDragOver(event)}
           onDrop={(event) => {
             if (event.dataTransfer.files && event.dataTransfer.files.length > 0) {
               event.preventDefault()
-              handleOsFilesDropOnRoteiro(event.dataTransfer.files)
+              void handleOsFilesDropOnRoteiro(event.dataTransfer.files)
               return
             }
             handleDrop(event)
           }}
         >
-          <div className="mb-2.5 flex items-center justify-between text-xs font-semibold text-zinc-300">
+          <div className="mb-2.5 flex items-center justify-between text-xs font-semibold text-zinc-300 shrink-0">
             <span className="text-[11px] uppercase tracking-wider text-zinc-400">
               Ordem do Culto ({items.length})
             </span>
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setIsQuickTextOpen(true)}
-                title="Exibir aviso rápido ou adicionar texto ao roteiro"
-                className="flex items-center gap-1 rounded-md bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-200 transition"
-              >
-                <Plus className="h-3 w-3 text-zinc-400" strokeWidth={1.75} />
-                <span>Adicionar</span>
-              </button>
-            </div>
           </div>
 
           <div className="flex flex-1 flex-col gap-1 text-xs">
@@ -389,49 +375,47 @@ export function LiturgyScheduleColumn({
         </div>
       )}
 
-      {/* ABA 1B: LETRAS & BÍBLIA RÁPIDA (Unificada na Coluna Esquerda) */}
+      {/* ABA 1B: LETRAS & BÍBLIA RÁPIDA (Padronizada com barras de Mídias/Arquivos - FEAT-016) */}
       {activeTab === 'LETRAS' && (
-        <div className="flex flex-1 flex-col overflow-hidden">
-          <div className="mb-2 flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-              Letras ({songs.length})
-            </span>
-            <div className="flex items-center gap-1">
-              <Button
-                variant="secondary"
-                size="sm"
+        <div className="flex flex-1 min-h-0 flex-col rounded-md bg-zinc-950 text-zinc-200 overflow-hidden">
+          <div className="flex items-center justify-between gap-1.5 border-b border-zinc-800/80 bg-zinc-950 p-2 shrink-0">
+            <div className="relative flex-1 min-w-[90px]">
+              <Search className="absolute left-2 top-1.5 h-3 w-3 text-zinc-400" />
+              <input
+                type="text"
+                placeholder="Filtrar hino ou versículo (ex: jo 3 16)..."
+                value={songQuery}
+                onChange={(event) => onChangeSongQuery?.(event.target.value)}
+                className="w-full rounded-md bg-zinc-900 border border-zinc-800 pl-6 pr-6 py-1 text-[11px] text-zinc-200 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-600"
+              />
+              {isLoadingSongs && (
+                <Loader2 className="absolute right-2 top-1.5 h-3 w-3 animate-spin text-zinc-400" />
+              )}
+            </div>
+
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={onOpenSongHistory}
+                title="Histórico e músicas mais cantadas"
+                aria-label="Histórico"
+                className="rounded-md bg-zinc-900 border border-zinc-800 p-1 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100 transition"
+              >
+                <History className="h-3.5 w-3.5" strokeWidth={1.75} />
+              </button>
+              <button
+                type="button"
                 onClick={onOpenSongImporter}
                 title="Importar ou cadastrar música"
+                className="flex items-center gap-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 px-2.5 py-1 text-[11px] font-medium text-zinc-200 transition shrink-0"
               >
                 <Upload className="h-3 w-3 text-zinc-400" strokeWidth={1.75} />
                 <span>Importar</span>
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={onOpenSongHistory}
-                title="Consultar histórico e músicas mais cantadas"
-              >
-                <History className="h-3 w-3 text-zinc-400" strokeWidth={1.75} />
-                <span>Histórico</span>
-              </Button>
+              </button>
             </div>
           </div>
 
-          <div className="relative mb-2.5">
-            <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-zinc-400" />
-            <Input
-              placeholder="Filtrar hino ou versículo (ex: jo 3 16)..."
-              value={songQuery}
-              onChange={(event) => onChangeSongQuery?.(event.target.value)}
-              className="pl-8 pr-8 bg-zinc-900 border-zinc-800"
-            />
-            {isLoadingSongs && (
-              <Loader2 className="absolute right-2.5 top-2.5 h-3.5 w-3.5 animate-spin text-zinc-400" />
-            )}
-          </div>
-
-          <div className="flex flex-1 flex-col gap-1.5 overflow-y-auto text-xs pr-0.5">
+          <div className="flex flex-1 min-h-0 flex-col gap-1.5 overflow-y-auto p-2.5 text-xs">
             {bibleLookupResult && onSelectBible && (
               <BibleQuickLookupCard lookup={bibleLookupResult} onProject={onSelectBible} />
             )}
@@ -449,11 +433,7 @@ export function LiturgyScheduleColumn({
 
       {/* ABA 2: IMAGENS */}
       {activeTab === 'IMAGENS' && (
-        <div className="flex flex-1 flex-col gap-2">
-          <div className="flex items-center justify-between text-[11px] text-zinc-400">
-            <span className="font-semibold uppercase tracking-wider">Imagens</span>
-            <span className="text-[10px] text-zinc-500">Arraste para o Roteiro</span>
-          </div>
+        <div className="flex flex-1 min-h-0 flex-col overflow-hidden">
           <MediaGridPanel
             filterType="IMAGE"
             activeBackground={state.background}
@@ -465,11 +445,7 @@ export function LiturgyScheduleColumn({
 
       {/* ABA 3: VÍDEOS */}
       {activeTab === 'VIDEOS' && (
-        <div className="flex flex-1 flex-col gap-2">
-          <div className="flex items-center justify-between text-[11px] text-zinc-400">
-            <span className="font-semibold uppercase tracking-wider">Vídeos & Loops</span>
-            <span className="text-[10px] text-zinc-500">Arraste para o Roteiro</span>
-          </div>
+        <div className="flex flex-1 min-h-0 flex-col overflow-hidden">
           <MediaGridPanel
             filterType="VIDEO"
             activeBackground={state.background}
@@ -481,11 +457,7 @@ export function LiturgyScheduleColumn({
 
       {/* ABA 3B: ÁUDIO */}
       {activeTab === 'AUDIO' && (
-        <div className="flex flex-1 flex-col gap-2 overflow-hidden">
-          <div className="flex items-center justify-between text-[11px] text-zinc-400">
-            <span className="font-semibold uppercase tracking-wider">Biblioteca de Áudio</span>
-            <span className="text-[10px] text-zinc-500">Arraste para o Roteiro</span>
-          </div>
+        <div className="flex flex-1 min-h-0 flex-col overflow-hidden">
           <MediaGridPanel
             filterType="AUDIO"
             activeBackground={state.background}
@@ -497,11 +469,7 @@ export function LiturgyScheduleColumn({
 
       {/* ABA 4: ARQUIVOS (PPTX / PDF) */}
       {activeTab === 'ARQUIVOS' && (
-        <div className="flex flex-1 flex-col gap-2 overflow-hidden">
-          <div className="flex items-center justify-between text-[11px] text-zinc-400">
-            <span className="font-semibold uppercase tracking-wider">Apresentações & PDFs</span>
-            <span className="text-[10px] text-zinc-500">Arraste para o Roteiro</span>
-          </div>
+        <div className="flex flex-1 min-h-0 flex-col overflow-hidden">
           <PptxFilesPanel
             onSelectDeck={onSelectPptxDeck}
             onAddToLiturgy={(deck) => {

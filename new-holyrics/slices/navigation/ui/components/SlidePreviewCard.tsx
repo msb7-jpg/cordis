@@ -8,7 +8,6 @@
  * - Renderizar fundos via thumbnail estática (<img> com loading="lazy" e decoding="async"), evitando decodificadores <video> em grades.
  */
 
-import { StickyNote } from 'lucide-react'
 import { LiveIndicator } from '@ui/components/ui/live-indicator'
 
 export interface SlidePreviewCardProps {
@@ -20,13 +19,11 @@ export interface SlidePreviewCardProps {
   imageUrl?: string
   /** URL da thumbnail de fundo (imagem ou poster de vídeo). */
   backgroundThumbUrl?: string
-  /** Notas do orador (exibidas na variante detailed). */
-  speakerNotes?: string
   /** Indica se este slide está ao vivo no telão. */
   isLive?: boolean
   /** Indica se este slide está focado no workspace. */
   isFocused?: boolean
-  /** Variante visual: compact (grades 2 colunas) ou detailed (lista com notas). */
+  /** Variante visual: compact (grades 2 colunas) ou detailed (lista ampliada). */
   variant?: 'compact' | 'detailed'
   /** Callback de clique simples. */
   onClick?: () => void
@@ -47,7 +44,6 @@ export function SlidePreviewCard({
   lines = [],
   imageUrl,
   backgroundThumbUrl,
-  speakerNotes,
   isLive = false,
   isFocused = false,
   variant = 'compact',
@@ -112,13 +108,6 @@ export function SlidePreviewCard({
                 <p key={lineIdx}>{line}</p>
               ))}
             </div>
-          </div>
-        )}
-
-        {speakerNotes && (
-          <div className="flex items-start gap-2 rounded-lg border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-            <StickyNote className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
-            <p className="whitespace-pre-wrap leading-relaxed">{speakerNotes}</p>
           </div>
         )}
       </div>

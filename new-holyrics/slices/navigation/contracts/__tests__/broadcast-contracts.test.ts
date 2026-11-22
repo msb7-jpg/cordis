@@ -54,7 +54,6 @@ describe('Broadcast & Stage Contracts', () => {
 
   it('valida o estado do púlpito do pregador', () => {
     const validState = {
-      notes: 'Lembrar da ilustração sobre a ovelha perdida.',
       timer: null,
       clock: '19:45',
     }

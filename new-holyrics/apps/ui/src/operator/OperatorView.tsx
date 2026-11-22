@@ -447,7 +447,6 @@ export function OperatorView({
                                     title: workspaceItem.title || 'Apresentação',
                                     reference: targetSlide?.reference,
                                     content: targetSlide?.content || [],
-                                    speakerNotes: targetSlide?.speakerNotes,
                                     imageUrl: targetSlide?.imageUrl,
                                     slides: workspaceItem.slides,
                                     slideIndex: slideIdx,

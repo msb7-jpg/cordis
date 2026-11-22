@@ -67,7 +67,6 @@ export async function renderPdfFileToPresentation(
       index: pageNum - 1,
       title: `${cleanTitle} - Pág. ${pageNum}`,
       textLines,
-      speakerNotes: '',
       imageUrl,
     })
   }

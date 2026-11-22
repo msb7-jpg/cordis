@@ -19,6 +19,11 @@ import {
   MonitorOff,
 } from 'lucide-react'
 import type { ActionCommand, ScreenState } from '@lumen/core'
+import type {
+  GlobalThemeConfig,
+  ProjectorDisplayConfig,
+} from '@slices/navigation/contracts/projector-contracts'
+import type { LiveStageState } from '@slices/stage/contracts/stage-contracts'
 import { Button } from '@ui/components/ui/button'
 import { Input } from '@ui/components/ui/input'
 import { ProjectorScreen } from '@slices/navigation/ui/components/ProjectorScreen'
@@ -28,6 +33,9 @@ import { stageService } from '@slices/stage/ui/services/stage-service'
 
 export interface OperatorRemoteViewProps {
   state: ScreenState
+  stageState?: LiveStageState
+  projectorConfig?: ProjectorDisplayConfig
+  globalTheme?: GlobalThemeConfig
   dispatch: (command: ActionCommand) => void
 }
 
@@ -36,10 +44,19 @@ export interface OperatorRemoteViewProps {
  *
  * @param props - Propriedades do console móvel.
  * @param props.state - Estado atômico atual do telão.
+ * @param props.stageState - Estado sincronizado de alertas e cronômetros.
+ * @param props.projectorConfig - Configuração visual sincronizada do projetor.
+ * @param props.globalTheme - Tema global sincronizado.
  * @param props.dispatch - Despachante de comandos para a FSM.
  * @returns Elemento JSX responsivo para operação volante via smartphone.
  */
-export function OperatorRemoteView({ state, dispatch }: OperatorRemoteViewProps) {
+export function OperatorRemoteView({
+  state,
+  stageState,
+  projectorConfig,
+  globalTheme,
+  dispatch,
+}: OperatorRemoteViewProps) {
   const [activeTab, setActiveTab] = useState<'control' | 'liturgy' | 'bible' | 'alerts'>('control')
   const [bibleRefInput, setBibleRefInput] = useState('jo 3 16')
   const [bibleFeedback, setBibleFeedback] = useState<string | null>(null)
@@ -167,7 +184,13 @@ export function OperatorRemoteView({ state, dispatch }: OperatorRemoteViewProps)
                 </div>
               </div>
               <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-zinc-800 bg-black shadow-2xl shadow-black/90">
-                <ProjectorScreen state={state} isPreview={true} />
+                <ProjectorScreen
+                  state={state}
+                  stageState={stageState}
+                  config={projectorConfig}
+                  globalTheme={globalTheme}
+                  isPreview={true}
+                />
               </div>
             </div>
 
@@ -300,7 +323,13 @@ export function OperatorRemoteView({ state, dispatch }: OperatorRemoteViewProps)
         )}
 
         {activeTab === 'bible' && (
-          <div className="flex flex-col gap-3 rounded-xl border border-zinc-800 bg-zinc-900 p-4">
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              void handleQuickBibleProject()
+            }}
+            className="flex flex-col gap-3 rounded-xl border border-zinc-800 bg-zinc-900 p-4"
+          >
             <span className="text-xs font-semibold text-zinc-400 uppercase">
               Busca Bíblica Rápida (Quick Jump)
             </span>
@@ -309,14 +338,14 @@ export function OperatorRemoteView({ state, dispatch }: OperatorRemoteViewProps)
               onChange={(event) => setBibleRefInput(event.target.value)}
               placeholder="Ex: jo 3 16, sl 23 1-6..."
             />
-            <Button onClick={handleQuickBibleProject}>
+            <Button type="submit">
               <BookOpen className="h-4 w-4" />
               <span>Projetar Passagem</span>
             </Button>
             {bibleFeedback && (
               <span className="text-xs text-emerald-400">{bibleFeedback}</span>
             )}
-          </div>
+          </form>
         )}
 
         {activeTab === 'alerts' && (

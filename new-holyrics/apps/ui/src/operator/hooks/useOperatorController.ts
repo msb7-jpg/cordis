@@ -132,12 +132,10 @@ export function useOperatorController({ state: _state, dispatch }: UseOperatorCo
       if (deck.slides.length > 0 && 'textLines' in deck.slides[0]) {
         const pptxSlides = deck.slides as unknown as Array<{
           textLines?: string[]
-          speakerNotes?: string
           imageUrl?: string
         }>
         convertedSlides = pptxSlides.map((slide, slideIdx) => ({
           content: slide.textLines || [],
-          speakerNotes: slide.speakerNotes,
           imageUrl: slide.imageUrl,
           reference: `${deck.title || 'Apresentação'} (${slideIdx + 1}/${deck.slides.length})`,
         }))
@@ -309,7 +307,6 @@ export function useOperatorController({ state: _state, dispatch }: UseOperatorCo
           title: workspaceItem.title || 'Apresentação',
           reference: targetSlide?.reference,
           content: targetSlide?.content || [],
-          speakerNotes: targetSlide?.speakerNotes,
           imageUrl: targetSlide?.imageUrl,
           slides: workspaceItem.slides,
           slideIndex: targetIndex,

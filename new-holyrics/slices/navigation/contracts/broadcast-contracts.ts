@@ -5,7 +5,7 @@
  * ## Responsabilidades:
  * - Tipar o estado completo do monitor de palco (`/stage`), incluindo slides, relógio e cronômetros.
  * - Validar as configurações do overlay de broadcast (`/broadcast`), como estilos de terços inferiores.
- * - Estruturar os dados para o púlpito do pregador (`/remote/preacher`), como notas e timers.
+ * - Estruturar os dados para o púlpito do pregador (`/remote/preacher`), como timer e relógio.
  *
  * ## Comunicação e Fronteiras:
  * - Consumido pelo WebSocket e roteadores que servem as interfaces de `/stage`, `/broadcast` e `/remote`.
@@ -48,7 +48,6 @@ export type StageMonitorState = z.infer<typeof StageMonitorStateSchema>
  * Define o estado para o púlpito do pregador (`/remote/preacher`).
  */
 export const PreacherRemoteStateSchema = z.object({
-  notes: z.string().default(''),
   timer: StageMonitorStateSchema.shape.timer,
   clock: StageMonitorStateSchema.shape.clock,
 })
