@@ -4,7 +4,7 @@
  */
 
 import { useState, useEffect, useMemo } from 'react'
-import { Timer, Play, Pause, RotateCcw, Monitor } from 'lucide-react'
+import { Timer, Play, Pause, RotateCcw } from 'lucide-react'
 import { Button } from '@ui/components/ui/button'
 import { Input } from '@ui/components/ui/input'
 import { Badge } from '@ui/components/ui/badge'
@@ -280,13 +280,12 @@ export function TimerTabPanel({ stageState }: TimerTabPanelProps) {
         {timerError && <p className="text-[11px] font-medium text-rose-400">{timerError}</p>}
 
         <div className="flex flex-wrap items-center gap-2 pt-1">
-          <Button onClick={() => void handleStartTimer(false)}>
+          <Button
+            className="shrink-0 whitespace-nowrap px-4"
+            onClick={() => void handleStartTimer(true)}
+          >
             <Play className="h-3.5 w-3.5" />
-            <span>Iniciar no Palco</span>
-          </Button>
-          <Button variant="secondary" onClick={() => void handleStartTimer(true)}>
-            <Monitor className="h-3.5 w-3.5 text-zinc-400" />
-            <span>Projetar no Telão</span>
+            <span>Projetar</span>
           </Button>
           <Button
             variant="outline"

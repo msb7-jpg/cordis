@@ -4,7 +4,7 @@
  */
 
 import { useState, useEffect } from 'react'
-import { ExternalLink, MessageSquare, CheckCircle2, EyeOff } from 'lucide-react'
+import { ExternalLink, MessageSquare, CheckCircle2, EyeOff, Play } from 'lucide-react'
 import { Button } from '@ui/components/ui/button'
 import { Input } from '@ui/components/ui/input'
 import { Badge } from '@ui/components/ui/badge'
@@ -152,8 +152,9 @@ export function StageTabPanel({ stageState }: StageTabPanelProps) {
           ))}
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex items-center gap-2">
           <Input
+            className="flex-1 min-w-0"
             value={pastorNote}
             onChange={(event) => setPastorNote(event.target.value)}
             onKeyDown={(event) => {
@@ -164,10 +165,12 @@ export function StageTabPanel({ stageState }: StageTabPanelProps) {
             placeholder="Digite um recado visível apenas no palco e púlpito..."
           />
           <Button
+            className="shrink-0 whitespace-nowrap px-4"
             disabled={isSending}
             onClick={() => void handleSendPastorMessage()}
           >
-            {activeMessage ? 'Atualizar' : 'Exibir no Palco'}
+            <Play className="h-3.5 w-3.5" />
+            <span>Projetar</span>
           </Button>
         </div>
       </div>

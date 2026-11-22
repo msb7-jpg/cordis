@@ -4,7 +4,7 @@
  */
 
 import { useState } from 'react'
-import { Bell, Trash2, CheckCircle2 } from 'lucide-react'
+import { Bell, Trash2, CheckCircle2, Play } from 'lucide-react'
 import { Button } from '@ui/components/ui/button'
 import { Input } from '@ui/components/ui/input'
 import { Badge } from '@ui/components/ui/badge'
@@ -145,35 +145,37 @@ export function AlertsTabPanel({ stageState }: AlertsTabPanelProps) {
           </div>
         </div>
 
-        <div className="mt-2 flex items-center gap-2">
-          <Button className="flex-1" onClick={() => void handleTriggerAlert()}>
-            <Bell className="h-3.5 w-3.5" />
-            <span>Disparar Alerta</span>
-          </Button>
-        </div>
-
-        {/* Atalhos Rápidos de Igreja */}
-        <div className="mt-2 flex flex-wrap gap-1 border-t border-zinc-800 pt-2">
+        {/* Barra de Ação e Atalhos Rápidos */}
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800 pt-3">
+          <div className="flex flex-wrap gap-1">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setAlertLabel('BERÇÁRIO')
+                setAlertMessage('Solicitamos a presença dos pais de ')
+              }}
+            >
+              + Berçário
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setAlertLabel('ESTACIONAMENTO')
+                setAlertStyle('urgent')
+                setAlertMessage('Proprietário do veículo placa ')
+              }}
+            >
+              + Veículo
+            </Button>
+          </div>
           <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              setAlertLabel('BERÇÁRIO')
-              setAlertMessage('Solicitamos a presença dos pais de ')
-            }}
+            className="shrink-0 whitespace-nowrap px-4"
+            onClick={() => void handleTriggerAlert()}
           >
-            + Berçário
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              setAlertLabel('ESTACIONAMENTO')
-              setAlertStyle('urgent')
-              setAlertMessage('Proprietário do veículo placa ')
-            }}
-          >
-            + Veículo
+            <Play className="h-3.5 w-3.5" />
+            <span>Projetar</span>
           </Button>
         </div>
       </div>
