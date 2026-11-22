@@ -2,7 +2,7 @@
  * @module @slices/remote/ui/components/OperatorRemoteView
  * @description Console Web Móvel do Operador via QR Code (`/remote/operator` - RF-26B).
  * Permite controle volante das principais funções da cabine pelo celular/tablet:
- * Pânico (Blackout, Clear Text, Clear Bg, Freeze), Navegação do Culto, Bíblia Rápida e Alertas.
+ * Controles de Saída (Blackout, Ocultar Letra, Limpar Fundo, Congelar), Navegação do Culto, Bíblia Rápida e Alertas.
  */
 
 import { useState, useRef } from 'react'
@@ -16,7 +16,7 @@ import {
   BookOpen,
   Bell,
   ListMusic,
-  ShieldAlert,
+  MonitorOff,
 } from 'lucide-react'
 import type { ActionCommand, ScreenState } from '@lumen/core'
 import { Button } from '@ui/components/ui/button'
@@ -110,8 +110,8 @@ export function OperatorRemoteView({ state, dispatch }: OperatorRemoteViewProps)
           variant={activeTab === 'control' ? 'activeInfo' : 'ghost'}
           onClick={() => setActiveTab('control')}
         >
-          <ShieldAlert className="h-3.5 w-3.5" />
-          <span>Pânico</span>
+          <MonitorOff className="h-3.5 w-3.5" />
+          <span>Saída</span>
         </Button>
         <Button
           size="sm"
@@ -222,36 +222,36 @@ export function OperatorRemoteView({ state, dispatch }: OperatorRemoteViewProps)
 
             <div className="grid grid-cols-2 gap-3">
               <Button
-                variant={state.panic.blackout ? 'activePanic' : 'panic'}
+                variant={state.outputControl.blackout ? 'activeDanger' : 'danger'}
                 className="h-14 text-sm font-semibold"
-                onClick={() => dispatch({ type: 'TOGGLE_PANIC', target: 'blackout' })}
+                onClick={() => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'blackout' })}
               >
                 <EyeOff className="h-4 w-4" />
                 <span>Blackout (F1)</span>
               </Button>
 
               <Button
-                variant={state.panic.clearText ? 'activeInfo' : 'secondary'}
+                variant={state.outputControl.clearText ? 'activeInfo' : 'secondary'}
                 className="h-14 text-sm font-semibold"
-                onClick={() => dispatch({ type: 'TOGGLE_PANIC', target: 'clearText' })}
+                onClick={() => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'clearText' })}
               >
                 <FileText className="h-4 w-4" />
                 <span>Ocultar Letra</span>
               </Button>
 
               <Button
-                variant={state.panic.clearBg ? 'activeInfo' : 'secondary'}
+                variant={state.outputControl.clearBg ? 'activeInfo' : 'secondary'}
                 className="h-14 text-sm font-semibold"
-                onClick={() => dispatch({ type: 'TOGGLE_PANIC', target: 'clearBg' })}
+                onClick={() => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'clearBg' })}
               >
                 <ImageOff className="h-4 w-4" />
                 <span>Limpar Fundo</span>
               </Button>
 
               <Button
-                variant={state.panic.freeze ? 'activeInfo' : 'secondary'}
+                variant={state.outputControl.freeze ? 'activeInfo' : 'secondary'}
                 className="h-14 text-sm font-semibold"
-                onClick={() => dispatch({ type: 'TOGGLE_PANIC', target: 'freeze' })}
+                onClick={() => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'freeze' })}
               >
                 <Snowflake className="h-4 w-4" />
                 <span>Congelar</span>
@@ -334,7 +334,7 @@ export function OperatorRemoteView({ state, dispatch }: OperatorRemoteViewProps)
                 <Bell className="h-4 w-4" />
                 <span>Enviar Alerta</span>
               </Button>
-              <Button variant="panic" onClick={() => stageService.dismissAlert(true)}>
+              <Button variant="danger" onClick={() => stageService.dismissAlert(true)}>
                 Limpar
               </Button>
             </div>

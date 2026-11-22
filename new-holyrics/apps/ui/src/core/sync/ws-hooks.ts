@@ -11,7 +11,7 @@ import { wsStore } from './ws-client'
 /**
  * Retorna o ScreenState atual da FSM de projeção sincronizado em tempo real.
  *
- * @returns Estado da projeção (background, foreground, pânico, modo).
+ * @returns Estado da projeção (background, foreground, controles de saída, modo).
  */
 export function useScreenState(): ScreenState {
   return useSyncExternalStore(wsStore.subscribeState, wsStore.getSnapshot)

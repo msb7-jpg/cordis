@@ -4,7 +4,7 @@
  *
  * ## Responsabilidades:
  * - Servir a interface web móvel do pregador (`/remote/preacher`) com foco nas anotações e troca de slides.
- * - Servir o console web móvel do operador volante (`/remote/operator`) com botões de pânico e bíblia rápida.
+ * - Servir o console web móvel do operador volante (`/remote/operator`) com controles de saída e bíblia rápida.
  * - Pareamento instantâneo via QR Code na tela sem necessidade de instalar apps de lojas móveis.
  * - Controle de acesso por papéis (RBAC leve) com tokens temporários de segurança.
  *

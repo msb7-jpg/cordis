@@ -9,7 +9,7 @@ export const badgeVariants = cva(
       variant: {
         default: 'border-zinc-800 bg-zinc-900 text-zinc-300',
         live: 'border-emerald-500/20 bg-emerald-500/10 text-emerald-400',
-        panic: 'border-red-500/30 bg-red-500/15 text-red-400',
+        danger: 'border-red-500/30 bg-red-500/15 text-red-400',
         success: 'border-emerald-500/20 bg-emerald-500/10 text-emerald-400',
         bible: 'border-zinc-700 bg-zinc-800 text-zinc-200',
       },

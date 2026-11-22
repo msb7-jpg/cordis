@@ -1,20 +1,20 @@
-import type { PanicMask } from '@lumen/core'
+import type { OutputControlMask } from '@lumen/core'
 
 export interface NavigationStatePayload {
   activeSlide: number
   totalSlides: number
   canNext: boolean
   canPrev: boolean
-  panic: PanicMask
+  outputControl: OutputControlMask
 }
 
 export type KeyAction =
   | 'nav next'
   | 'nav prev'
   | 'nav return'
-  | 'panic blackout'
-  | 'panic clear-text'
-  | 'panic logo'
-  | 'panic freeze'
+  | 'output blackout'
+  | 'output clear-text'
+  | 'output logo'
+  | 'output freeze'
   | 'quick bible'
   | 'quick song'

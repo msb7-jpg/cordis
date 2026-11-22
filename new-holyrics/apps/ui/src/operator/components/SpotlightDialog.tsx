@@ -23,7 +23,7 @@ export interface SpotlightDialogProps {
   onClose: () => void
   onSelectSong: (songId: string) => void
   onSelectBible: (lookup: BibleLookupResponse) => void
-  onTogglePanic?: (target: 'blackout' | 'clearText' | 'freeze') => void
+  onToggleOutputControl?: (target: 'blackout' | 'clearText' | 'freeze') => void
 }
 
 /**
@@ -34,7 +34,7 @@ export interface SpotlightDialogProps {
  * @param props.onClose - Callback de fechamento do diálogo.
  * @param props.onSelectSong - Callback acionado ao selecionar uma canção.
  * @param props.onSelectBible - Callback acionado ao projetar leitura bíblica.
- * @param props.onTogglePanic - Callback opcional para disparar comandos de emergência.
+ * @param props.onToggleOutputControl - Callback opcional para disparar controles de saída.
  * @returns Elemento JSX com a Command Palette do cmdk.
  */
 export function SpotlightDialog({
@@ -42,7 +42,7 @@ export function SpotlightDialog({
   onClose,
   onSelectSong,
   onSelectBible,
-  onTogglePanic,
+  onToggleOutputControl,
 }: SpotlightDialogProps) {
   const {
     searchTerm,
@@ -54,13 +54,13 @@ export function SpotlightDialog({
     handleExecuteBibleLookup,
     handleSelectSongItem,
     handleSelectBibleSearchItem,
-    handleExecutePanic,
+    handleExecuteOutputControl,
   } = useSpotlightController({
     isOpen,
     onClose,
     onSelectSong,
     onSelectBible,
-    onTogglePanic,
+    onToggleOutputControl,
   })
 
   useEffect(() => {
@@ -119,7 +119,7 @@ export function SpotlightDialog({
           </Command.Empty>
 
           {isQuickActionsVisible && (
-            <SpotlightQuickActions onExecutePanic={handleExecutePanic} />
+            <SpotlightQuickActions onExecuteOutputControl={handleExecuteOutputControl} />
           )}
 
           <SpotlightBibleResults

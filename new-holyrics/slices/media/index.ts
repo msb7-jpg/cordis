@@ -10,7 +10,7 @@
  *
  * ## Comunicação e Fronteiras:
  * - **Dispara:** Comandos de troca de fundo de projeção (`SET_BACKGROUND`) e fades de áudio.
- * - **Consome:** Eventos de pânico e transições de tela da FSM.
+ * - **Consome:** Eventos de controles de saída e transições de tela da FSM.
  * - **Exporta:** Contratos, repositório, roteador REST, hooks de áudio e componentes de visualização.
  */
 

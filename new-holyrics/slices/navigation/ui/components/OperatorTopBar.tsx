@@ -23,18 +23,18 @@ import {
   FilePlus2,
 } from 'lucide-react'
 import { Button } from '@ui/components/ui/button'
-import { PanicToolbar } from './PanicToolbar'
-import type { PanicMask } from '@lumen/core'
+import { OutputControlsToolbar } from './OutputControlsToolbar'
+import type { OutputControlMask } from '@lumen/core'
 
 export interface OperatorTopBarProps {
   isConnected: boolean
-  panic: PanicMask
+  outputControl: OutputControlMask
   eventTitle?: string
   onChangeEventTitle?: (nextTitle: string) => void
   onExportLiturgy?: () => void
   onImportLiturgy?: (file: File) => void
   onNewLiturgy?: () => void
-  onTogglePanic: (target: 'blackout' | 'clearText' | 'freeze') => void
+  onToggleOutputControl: (target: 'blackout' | 'clearText' | 'freeze') => void
   onOpenSpotlight: () => void
   onOpenKeymap?: () => void
   onOpenAutomation?: () => void
@@ -53,13 +53,13 @@ export interface OperatorTopBarProps {
  */
 export function OperatorTopBar({
   isConnected,
-  panic,
+  outputControl,
   eventTitle = 'Culto de Celebração',
   onChangeEventTitle,
   onExportLiturgy,
   onImportLiturgy,
   onNewLiturgy,
-  onTogglePanic,
+  onToggleOutputControl,
   onOpenSpotlight,
   onOpenKeymap,
   onOpenAutomation,
@@ -252,7 +252,10 @@ export function OperatorTopBar({
 
       {/* Direita: Controles Críticos de Saída + Menu de Ferramentas */}
       <div className="flex items-center gap-2 shrink-0">
-        <PanicToolbar panic={panic} onTogglePanic={onTogglePanic} />
+        <OutputControlsToolbar
+          outputControl={outputControl}
+          onToggleOutputControl={onToggleOutputControl}
+        />
 
         <div className="h-4 w-px bg-zinc-800 mx-0.5" />
 

@@ -76,7 +76,7 @@ export function StageView({ state, stageState }: StageViewProps) {
     return () => clearInterval(interval)
   }, [stageState.timer])
 
-  const { foreground, panic, mode } = state
+  const { foreground, outputControl, mode } = state
   const isOvertime = stageState.timer.isRunning && remainingSeconds < 0
   const currentLines = foreground.content || []
   const nextLines =
@@ -106,8 +106,8 @@ export function StageView({ state, stageState }: StageViewProps) {
               {foreground.reference}
             </span>
           )}
-          {panic.blackout && <Badge variant="panic">TELÃO EM BLACKOUT</Badge>}
-          {panic.clearText && <Badge variant="panic">TEXTO OCULTO NO TELÃO</Badge>}
+          {outputControl.blackout && <Badge variant="danger">TELÃO EM BLACKOUT</Badge>}
+          {outputControl.clearText && <Badge variant="danger">TEXTO OCULTO NO TELÃO</Badge>}
         </div>
 
         <div className="flex items-center gap-8">

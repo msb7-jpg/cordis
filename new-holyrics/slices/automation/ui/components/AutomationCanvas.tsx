@@ -511,7 +511,7 @@ export function AutomationCanvas({
                   >
                     <option value="ON_SLIDE_CHANGE">Troca de Slide</option>
                     <option value="ON_ITEM_SELECT">Seleção de Item</option>
-                    <option value="ON_PANIC">Botão de Pânico</option>
+                    <option value="ON_OUTPUT_CONTROL">Controle de Saída</option>
                     <option value="ON_HTTP_WEBHOOK">Webhook Externo</option>
                   </select>
                 </div>

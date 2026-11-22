@@ -4,8 +4,8 @@
  *
  * ## Responsabilidades:
  * - Renderização em tela cheia sem barras de navegação ou cursor do mouse.
- * - Integração do ProjectorScreen com auto-fit, seamless loop, Lower Thirds e máscaras de pânico.
- * - Suporte a atalhos de emergência diretamente da janela do projetor (F1 = Blackout, F2 = Clear Text).
+ * - Integração do ProjectorScreen com auto-fit, seamless loop, Lower Thirds e controles de saída.
+ * - Suporte a atalhos imediatos diretamente da janela do projetor (F1 = Blackout, F2 = Ocultar Letra).
  */
 
 import { useEffect } from 'react'
@@ -25,7 +25,7 @@ export interface ProjectorViewProps {
  * @param props - Propriedades com o estado da tela, alertas de palco e despachante opcional.
  * @param props.state - Estado da tela compartilhado da FSM.
  * @param props.stageState - Estado sincronizado de alertas Lower Thirds.
- * @param props.dispatch - Função de despacho de comandos de pânico/navegação.
+ * @param props.dispatch - Função de despacho de comandos de controle de saída e navegação.
  * @returns Elemento JSX em tela cheia.
  */
 export function ProjectorView({ state, stageState, dispatch }: ProjectorViewProps) {
@@ -35,10 +35,10 @@ export function ProjectorView({ state, stageState, dispatch }: ProjectorViewProp
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'F1' && dispatch) {
         event.preventDefault()
-        dispatch({ type: 'TOGGLE_PANIC', target: 'blackout' })
+        dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'blackout' })
       } else if (event.key === 'F2' && dispatch) {
         event.preventDefault()
-        dispatch({ type: 'TOGGLE_PANIC', target: 'clearText' })
+        dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'clearText' })
       }
     }
 

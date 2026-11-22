@@ -6,15 +6,15 @@ import { FsmEngine } from '../fsm-engine'
 describe('FSM Reducer', () => {
   it('inicializa no estado EMPTY', () => {
     expect(INITIAL_SCREEN_STATE.mode).toBe('EMPTY')
-    expect(INITIAL_SCREEN_STATE.panic.blackout).toBe(false)
+    expect(INITIAL_SCREEN_STATE.outputControl.blackout).toBe(false)
   })
 
-  it('alterna o modo blackout corretamente via TOGGLE_PANIC', () => {
-    const s1 = fsmReducer(INITIAL_SCREEN_STATE, { type: 'TOGGLE_PANIC', target: 'blackout' })
-    expect(s1.panic.blackout).toBe(true)
+  it('alterna o modo blackout corretamente via TOGGLE_OUTPUT_CONTROL', () => {
+    const s1 = fsmReducer(INITIAL_SCREEN_STATE, { type: 'TOGGLE_OUTPUT_CONTROL', target: 'blackout' })
+    expect(s1.outputControl.blackout).toBe(true)
 
-    const s2 = fsmReducer(s1, { type: 'TOGGLE_PANIC', target: 'blackout' })
-    expect(s2.panic.blackout).toBe(false)
+    const s2 = fsmReducer(s1, { type: 'TOGGLE_OUTPUT_CONTROL', target: 'blackout' })
+    expect(s2.outputControl.blackout).toBe(false)
   })
 
   it('navega entre slides dentro dos limites', () => {
@@ -86,6 +86,22 @@ describe('FSM Reducer', () => {
     expect(stateWithMedia.foreground.title).toBe('Vídeo Institucional')
     expect(stateWithMedia.background?.type).toBe('video')
     expect(stateWithMedia.background?.source).toBe('/api/media/stream/video-1')
+
+    // Ao voltar para música sem background explícito, restaura worshipBackground (exclusividade de stream principal)
+    const backToSong = fsmReducer(stateWithMedia, {
+      type: 'PRESENT_ITEM',
+      itemId: 'song-2',
+      mode: 'SONG',
+      foreground: {
+        title: 'Música 2',
+        content: ['Santo, Santo'],
+        slides: [{ content: ['Santo, Santo'] }],
+        slideIndex: 0,
+        totalSlides: 1,
+      },
+    })
+    expect(backToSong.mode).toBe('SONG')
+    expect(backToSong.background).toEqual(INITIAL_SCREEN_STATE.worshipBackground)
   })
 })
 

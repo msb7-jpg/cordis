@@ -143,18 +143,18 @@ fsm.subscribe((nextState, previousState) => {
     }).catch((err) => logger.error({ err }, 'Erro assíncrono ao processar trigger ON_ITEM_SELECT'))
   }
 
-  const isPanicChanged =
-    nextState.panic.blackout !== previousState.panic.blackout ||
-    nextState.panic.clearText !== previousState.panic.clearText ||
-    nextState.panic.clearBg !== previousState.panic.clearBg ||
-    nextState.panic.freeze !== previousState.panic.freeze
+  const isOutputControlChanged =
+    nextState.outputControl.blackout !== previousState.outputControl.blackout ||
+    nextState.outputControl.clearText !== previousState.outputControl.clearText ||
+    nextState.outputControl.clearBg !== previousState.outputControl.clearBg ||
+    nextState.outputControl.freeze !== previousState.outputControl.freeze
 
-  if (isPanicChanged) {
-    dagRunner.executeTrigger('ON_PANIC', {
-      triggerType: 'ON_PANIC',
+  if (isOutputControlChanged) {
+    dagRunner.executeTrigger('ON_OUTPUT_CONTROL', {
+      triggerType: 'ON_OUTPUT_CONTROL',
       state: nextState,
       previousState,
-    }).catch((err) => logger.error({ err }, 'Erro assíncrono ao processar trigger ON_PANIC'))
+    }).catch((err) => logger.error({ err }, 'Erro assíncrono ao processar trigger ON_OUTPUT_CONTROL'))
   }
 })
 

@@ -68,7 +68,7 @@ function buildBibleSlides(lookup: BibleLookupResponse): SlideItem[] {
  * Hook orquestrador do console do operador com Workspace e Live desacoplados.
  *
  * @param options - Opções de configuração do controlador.
- * @param options.state - Estado atômico da projeção e pânico.
+ * @param options.state - Estado atômico da projeção e controles de saída.
  * @param options.dispatch - Despachante tipado de comandos para a FSM.
  * @returns Estados e manipuladores de seleção, projeção e navegação.
  */
@@ -386,9 +386,9 @@ export function useOperatorController({ state: _state, dispatch }: UseOperatorCo
     onToggleSpotlight: () => setIsSpotlightOpen((prev) => !prev),
     onNavNext: () => dispatch({ type: 'NAV_NEXT' }),
     onNavPrev: () => dispatch({ type: 'NAV_PREV' }),
-    onPanicBlackout: () => dispatch({ type: 'TOGGLE_PANIC', target: 'blackout' }),
-    onPanicClearText: () => dispatch({ type: 'TOGGLE_PANIC', target: 'clearText' }),
-    onPanicFreeze: () => dispatch({ type: 'TOGGLE_PANIC', target: 'freeze' }),
+    onOutputBlackout: () => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'blackout' }),
+    onOutputClearText: () => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'clearText' }),
+    onOutputFreeze: () => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'freeze' }),
   })
 
   return {

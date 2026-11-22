@@ -15,10 +15,10 @@ export interface OperatorShortcutsOptions {
   onToggleSpotlight: () => void
   onNavNext: () => void
   onNavPrev: () => void
-  onPanicBlackout?: () => void
-  onPanicClearText?: () => void
-  onPanicClearBg?: () => void
-  onPanicFreeze?: () => void
+  onOutputBlackout?: () => void
+  onOutputClearText?: () => void
+  onOutputClearBg?: () => void
+  onOutputFreeze?: () => void
   onOpenAutomation?: () => void
   onOpenKeymap?: () => void
 }
@@ -31,10 +31,10 @@ export interface OperatorShortcutsOptions {
  * @param options.onToggleSpotlight - Ação de alternar visibilidade do Spotlight.
  * @param options.onNavNext - Ação de avançar para o próximo slide.
  * @param options.onNavPrev - Ação de retornar ao slide anterior.
- * @param options.onPanicBlackout - Ação de alternar blackout (F1).
- * @param options.onPanicClearText - Ação de alternar ocultar letra (F2).
- * @param options.onPanicClearBg - Ação de alternar ocultar fundo (F3).
- * @param options.onPanicFreeze - Ação de alternar congelar telão (F4).
+ * @param options.onOutputBlackout - Ação de alternar blackout (F1).
+ * @param options.onOutputClearText - Ação de alternar ocultar letra (F2).
+ * @param options.onOutputClearBg - Ação de alternar ocultar fundo (F3).
+ * @param options.onOutputFreeze - Ação de alternar congelar telão (F4).
  * @param options.onOpenAutomation - Ação de abrir editor de automação.
  * @param options.onOpenKeymap - Ação de abrir tabela de atalhos.
  */
@@ -43,10 +43,10 @@ export function useOperatorShortcuts({
   onToggleSpotlight,
   onNavNext,
   onNavPrev,
-  onPanicBlackout,
-  onPanicClearText,
-  onPanicClearBg,
-  onPanicFreeze,
+  onOutputBlackout,
+  onOutputClearText,
+  onOutputClearBg,
+  onOutputFreeze,
   onOpenAutomation,
   onOpenKeymap,
 }: OperatorShortcutsOptions): void {
@@ -58,17 +58,17 @@ export function useOperatorShortcuts({
       case 'NAV_PREV':
         onNavPrev()
         break
-      case 'PANIC_BLACKOUT':
-        onPanicBlackout?.()
+      case 'OUTPUT_BLACKOUT':
+        onOutputBlackout?.()
         break
-      case 'PANIC_CLEAR_TEXT':
-        onPanicClearText?.()
+      case 'OUTPUT_CLEAR_TEXT':
+        onOutputClearText?.()
         break
-      case 'PANIC_CLEAR_BG':
-        onPanicClearBg?.()
+      case 'OUTPUT_CLEAR_BG':
+        onOutputClearBg?.()
         break
-      case 'PANIC_FREEZE':
-        onPanicFreeze?.()
+      case 'OUTPUT_FREEZE':
+        onOutputFreeze?.()
         break
       case 'OPEN_SPOTLIGHT':
         onToggleSpotlight()
