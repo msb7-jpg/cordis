@@ -1,0 +1,22 @@
+{
+  "defaultBackground": {
+    "type": "color",
+    "source": "#0d4fe7",
+    "muted": true,
+    "loop": false
+  },
+  "bibleBackground": {
+    "type": "color",
+    "source": "#1f290f",
+    "muted": true,
+    "loop": false
+  },
+  "fontFamily": "Inter, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+  "textColor": "#FFFFFF",
+  "textShadow": "0 2px 10px rgba(0, 0, 0, 0.85)",
+  "alignment": {
+    "vertical": "center",
+    "horizontal": "center"
+  },
+  "safeAreaMarginPercent": 6
+}
