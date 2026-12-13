@@ -1,0 +1,144 @@
+# Business Rules & Domain Invariants — LumenLite (`new-holyrics`)
+
+> Canonical specification of enforced business rules, state transitions, validation bounds, and operational invariants for `new-holyrics/`.
+> All `file:line` citations are relative to `new-holyrics/`. Known implementation gaps flagged during the Stage 01 audit are marked explicitly with **`[AUDIT GAP]`**.
+
+---
+
+## 1. Projection State Machine (FSM) & Output Control
+
+### BR-FSM-01: Single Primary Visual Stream Exclusivity
+- Only **one** primary visual mode (`MasterMode`) may occupy the projection output at a time: `EMPTY`, `SONG`, `BIBLE`, `PPTX`, `MEDIA`, or `COUNTDOWN` (`packages/core/src/fsm/screen-state.ts:5-12`).
+- Audio playback is the only media type allowed to run concurrently with lyrics, Bible verses, slides, or countdowns (`slices/media/ui/store/media-playback-store.ts:79-99`).
+
+### BR-FSM-02: Deterministic Slide Navigation & Clamping
+- `NAV_NEXT` and `NAV_PREV` are no-ops when `foreground.totalSlides <= 0` or when already at the boundary (`packages/core/src/fsm/fsm-reducer.ts:48-75`).
+- `NAV_GOTO` clamps `slideIndex` to `[0, Math.max(0, totalSlides - 1)]` and is a no-op if the clamped index equals the current `slideIndex` (`fsm-reducer.ts:77-90`).
+- Every state-changing transition increments `version` by 1 and updates `timestamp = Date.now()` (`fsm-reducer.ts:44-45`).
+
+### BR-FSM-03: `PRESENT_ITEM` Output Reset & Background Policy
+- Projecting any item via `PRESENT_ITEM` sets `projectedAt = timestamp`, `mode`, and `activeItemId`, and **automatically clears `outputControl.blackout = false` and `outputControl.clearText = false`** while preserving `clearBg` and `freeze` (`fsm-reducer.ts:130-174`).
+- When `mode === 'MEDIA'`, foreground text/slides are cleared (`content: []`, `slides: []`, `totalSlides: 0`) and `background` uses `action.background ?? state.background` (`fsm-reducer.ts:131-153`).
+- For all other modes, `background` uses `action.background ?? state.worshipBackground` (`fsm-reducer.ts:155-173`).
+
+### BR-FSM-04: `CLEAR_SCREEN` & Worship Background Restoration
+- `CLEAR_SCREEN` resets `mode = 'EMPTY'`, `activeItemId = null`, `projectedAt = null`, and clears `foreground`.
+- If the previous mode was `'MEDIA'`, `background` is restored to `worshipBackground`; otherwise `background` is preserved. `outputControl` flags are not altered (`fsm-reducer.ts:186-201`).
+- `SET_BACKGROUND` updates both `background` and `worshipBackground` (`fsm-reducer.ts:176-184`).
+
+### BR-FSM-05: Output Layer Precedence (Projector & Broadcast)
+- Projector rendering (`slices/navigation/ui/components/ProjectorScreen.tsx:48-52, 72-129`) enforces strict precedence:
+  1. **`freeze`**: Displays the last non-frozen `ScreenState` snapshot (`frozenStateRef`), ignoring live updates until unfrozen.
+  2. **`blackout`**: Overrides every layer (including `LowerThirdOverlay`) with solid black.
+  3. **`clearBg` or `mode === 'PPTX'`**: Hides `BackgroundVideoLoop` and renders a black background.
+  4. **`clearText`**: Hides `CountdownOverlayDisplay` and `ForegroundTextDisplay`.
+  5. **`mode === 'MEDIA'`**: Suppresses `ForegroundTextDisplay`.
+  6. **`LowerThirdOverlay`**: Visible on all modes whenever `!blackout`.
+- Broadcast overlay (`apps/broadcast/src/BroadcastView.tsx:17-26`) renders transparent/empty when `!isConnected || outputControl.blackout`, and hides slide text when `clearText || mode === 'EMPTY' || content.length === 0`.
+
+### BR-FSM-06: FSM Payload Validation
+- **Rule:** Commands dispatched to `POST /api/fsm/dispatch` (`apps/daemon/src/api/routes/fsm-router.ts:45-47`) require `body.command.type`.
+- **`[AUDIT GAP]`:** `ForegroundLayerSchema` (`packages/core/src/fsm/screen-state.ts:32-44`) is not yet enforced at runtime in `fsm-router.ts` or `ws-handler.ts`, and `cli.ts:279-287` (`song play`) omits `totalSlides`/`slides`/`title`.
+
+---
+
+## 2. Operator Workspace vs. Live Projection
+
+### BR-OPS-01: Workspace Isolation (Prepare vs. Project)
+- Single-clicking an item in `LiturgyScheduleColumn`, `SongStanzaGrid`, `BibleVerseGrid`, or `PptxFilesPanel` loads/focuses it in the central **Workspace** (`workspaceItem`, `workspaceFocusedIndex`) without altering the live projector (`apps/ui/src/operator/OperatorView.tsx:185-206`).
+- Double-clicking an item/stanza/verse/slide or pressing global `Enter` (outside `INPUT`/`TEXTAREA`/`contentEditable`) dispatches `PRESENT_ITEM` or `NAV_GOTO` to the live projector (`OperatorView.tsx:168-182, 209-280, 435-502`).
+- Exception: Single-clicking an `AUDIO` item in `LiturgyScheduleColumn` or `MediaGridPanel` starts audio playback immediately (`useOperatorController.ts:375-380`, `MediaGridPanel.tsx:232-246`).
+- **`[AUDIT GAP]`:** `SpotlightDialog` labels say `"Projetar"`, but selecting a result only loads it into the Workspace (`useSpotlightController.ts:80-101`).
+
+### BR-OPS-02: Song Cover Slide Generation
+- When projecting a song from the operator UI, a cover slide (`slideIndex: 0`, `reference: 'CAPA'`, title + optional artist) is prepended before `song.sections` (`useOperatorController.ts:158-195`).
+
+### BR-OPS-03: Theme & Calibration Merge Rules
+- `mergeProjectorWithTheme` (`slices/navigation/contracts/projector-contracts.ts:148-173`) inherits `globalTheme` properties only where `projectorConfig` still equals `DEFAULT_PROJECTOR_CONFIG`.
+- `resolveEffectiveBackground` (`projector-contracts.ts:183-218`) ignores theme overrides for `mode === 'MEDIA'`, applies `bibleBackground` for `mode === 'BIBLE'`, and applies `defaultBackground` only when `state.background` is the default `#0F172A`.
+- Calibration & layout bounds (`projector-contracts.ts:27-66, 108-121`; `broadcast-contracts.ts:60-66`):
+  - `offsetX`, `offsetY` ∈ `[-400, 400]`
+  - `scaleX`, `scaleY` ∈ `[0.5, 1.5]`
+  - `width` ∈ `[640, 7680]`, `height` ∈ `[480, 4320]`
+  - `safeAreaMarginPercent` ∈ `[0, 30]`
+  - `fontSizeScale` ∈ `[0.5, 2.0]`
+  - `maxLinesPerSlide` ∈ `[1, 10]`
+  - `videoCrossfadeDurationMs` ∈ `[50, 1000]`
+  - Broadcast `fontSize` ∈ `[12, 120]`, `backgroundOpacity` ∈ `[0, 1]`
+
+---
+
+## 3. Songs, Bible & Liturgy
+
+### BR-SONG-01: Song Validation, FTS5 Indexing & Tag Cleaning
+- Songs require `id`, `title`, and `sections` (`index > 0`) (`slices/songs/contracts/song-contracts.ts:19-28`); editor requires non-empty title and at least 1 slide block (`SongImporterModal.tsx:130-136`).
+- Upserts atomically update both `songs` and `songs_fts` (`unicode61 remove_diacritics 2`); FTS5 syntax errors fall back to `LIKE` (`song-repository.ts:68-210`).
+- Legacy Holyrics imports strip formatting tags (`<c>`, `<t>`, `<b>`, `##...`), map 0-based `order` indices, and skip songs with empty title or zero sections (`tag-cleaner.ts:19-117`, `holyrics-importer.ts:89-92`).
+- Slide text sanitizer strips standalone and leading section tags (`[V1]`, `[CORO]`, `[REFRÃO]`, `[PONTE]`, etc.) (`slices/navigation/daemon/text-sanitizer.ts:15-55`).
+
+### BR-SONG-02: Song Play History Deduplication
+- When the FSM enters or updates `mode === 'SONG'` with an `activeItemId`, `songHistoryRepo.recordPlay` records a play in `song_history` (`apps/daemon/src/index.ts:117-124`).
+- Plays for the same `songId` within **30 minutes** (`HISTORY_DEDUP_WINDOW_MS = 1_800_000`) are deduplicated (`song-history-repository.ts:15, 71-73`).
+
+### BR-BIBLE-01: Reference Parsing & Minimum Installed Version Guard
+- `parseVerseReference` (`slices/bible/daemon/verse-parser.ts:185-215`) validates against all 66 canonical Portuguese books and requires `chapter > 0`, `verseStart > 0`, and `verseEnd >= verseStart`.
+- `BibleRepository.removeVersion` (`bible-repository.ts:358-363`) **forbids removing the last remaining Bible version** (`totalVersions <= 1` returns `false`).
+- `.bib` files are decrypted via AES-128-CBC (SHA-256 derived key of `'$%#@keyOBJ*&¨bib'`, IV `'AAAAAAAAAAAAAAAA'`) + `zlib.inflateSync` (`bib-extractor.ts:20-98`).
+- **`[AUDIT GAP]`:** `BibleDownloader.installVersion` (`bible-downloader.ts:111-120`) currently falls back to `pt_acrf.bib` when no buffer is supplied, seeding ACF text under other version IDs; `GET /api/bible/lookup` (`bible-router.ts:54-60`) clones primary verses when `dualVersion` is not installed.
+
+### BR-LIT-01: Liturgy Persistence & Preflight Validation
+- `culto.json` must conform to `LiturgyFileSchema` (`liturgy-schema.ts:29-37`), where items conform to the 6-variant `HItemSchema` union (`SONG`, `BIBLE`, `MEDIA`, `PPTX`, `TEXT`, `COUNTDOWN` — `hitem-contracts.ts:16-117`).
+- `POST /api/liturgy/save` validates via `validateLiturgy` before writing (`liturgy-router.ts:50-71`).
+- `reorderItems` preserves any existing items omitted from `itemIds` by appending them (`liturgy-repository.ts:138-140`).
+- `POST /api/liturgy/quick-text` requires non-empty `text` and immediately dispatches `PRESENT_ITEM` (`mode: 'EMPTY'`) (`liturgy-router.ts:133-158`).
+- **`[AUDIT GAP]`:** `category` and `broadcastOnly` fields in `QuickTextPayloadSchema` are currently ignored on dispatch, and `LiturgyRepository` lacks concurrency locking for parallel multi-file drops.
+
+---
+
+## 4. Media, Audio/Video Playback, PPTX & Keymap
+
+### BR-MEDIA-01: Category Isolation & Filesystem Security
+- Media files are segregated into `assets/media/images/`, `videos/`, and `audios/`; legacy root files are auto-migrated on daemon startup (`media-repository.ts:141-174`).
+- Supported extensions: Video (`.mp4/.webm/.mov/.mkv`), Image (`.png/.jpg/.jpeg/.webp/.svg`), Audio (`.mp3/.wav/.ogg/.flac/.m4a/.aac`).
+- Path operations must stay inside `assets/media` (`resolveSafeMediaPath`, `:183-191`); category root directories cannot be deleted (`:366`).
+- **`[AUDIT GAP]`:** `POST /api/media/open-folder` (`media-router.ts:435`) currently bypasses `resolveSafeMediaPath`, and `POST /api/media/rescan` reassigns IDs of uploaded items (`media-repository.ts:223-232, 510`).
+
+### BR-MEDIA-02: Audio/Video Mutual Exclusion & Clamping
+- Starting unmuted fullscreen video (`mode === 'MEDIA'` with video background, or `sendVideoCommand('play')`) **automatically pauses** background audio (`media-playback-store.ts:79-99, 382-384`; `useOperatorController.ts:260-262`).
+- Audio volume is clamped to `[0, 1]`, seek time `>= 0`, and 3-band EQ (`120Hz`, `1kHz`, `6kHz`) to `[-12, 12]` dB (`media-playback-store.ts:288-322`).
+- Track end follows `repeatMode`: `'one'` loops current track; `'all'` wraps queue; `'off'` stops at end; `shuffle` picks random next index (`:466-497`).
+
+### BR-PPTX-01: Deck Extraction & Storage
+- `.pptx` slides are sorted numerically (`slide1.xml`, `slide2.xml`, ...) and stored with metadata in `data/pptx-decks.json` and binaries in `assets/media/files/` (`pptx-extractor.ts:98-109`, `pptx-repository.ts:34-35`).
+- Client PDF ingestion renders pages at scale `[1.0, 2.0]` to JPEG (`0.85`) (`pdf-renderer.ts:21-83`).
+- Root `files/` directory cannot be deleted (`pptx-repository.ts:267`).
+
+### BR-KEY-01: Keybinding Focus & Modal Guards
+- Global shortcuts (`useKeybindings.ts:38-70`) are suppressed when focus is inside `INPUT`, `TEXTAREA`, or `contentEditable`, **except** `NAV_CLEAR` (`Escape`).
+- When `isModalOpen === true`, `NAV_NEXT` and `NAV_PREV` are suppressed.
+- **`[AUDIT GAP]`:** `useOperatorShortcuts.ts:92-96` currently passes no custom bindings to `useKeybindings`, so `keybindings.json` edits are ignored at runtime.
+
+---
+
+## 5. Automation, Stage & Remote Control
+
+### BR-AUTO-01: Acyclic DAG Enforcement & Resilient Execution
+- Automation graphs must be strictly acyclic with valid `source`/`target` nodes and no self-loops (`validateGraphAcyclic`, 3-color DFS — `automation-contracts.ts:194-256`).
+- `AutomationRepository.save()` rejects cyclic or invalid graphs; `load()` falls back to `DEFAULT_AUTOMATION_GRAPH` on corruption (`automation-repository.ts:46-98`).
+- Disabled graphs or disabled flows are skipped; per-node execution errors are caught and logged in `history` (capped at 50 entries) without aborting sibling nodes (`dag-runner.ts:106-207`).
+- HTTP actions enforce `timeoutMs ∈ [50, 10000]` (default `500ms`); Delay actions enforce `durationMs ∈ [1, 60000]`; OBS requests enforce `1000ms` timeout (`automation-contracts.ts:82-106`, `obs-client.ts:210-242`).
+- **`[AUDIT GAP]`:** `AutomationModal` has a stale `flows` closure that reverts flow CRUD saves (`AutomationModal.tsx:84-140`), and `regex` condition operator is unimplemented in `DagRunner.evaluateCondition`.
+
+### BR-STAGE-01: Alert Queue, Timer & Pastor Messages
+- **Alerts:** `message` must be non-empty, `durationSeconds ∈ [3, 600]` (`stage-contracts.ts:38-44`). Active alerts auto-dismiss via `setTimeout` and advance the FIFO `alertQueue` (`stage-engine.ts:107-171`).
+- **Timers:** `durationSeconds ∈ [1, 86400]`; `TARGET_TIME` (`HH:mm[:ss]`) wraps to next day (`+86400s`) if `<= now` (`stage-engine.ts:37-56`). `start` resumes `pausedRemainingSeconds` unless `TARGET_TIME` or explicit `durationSeconds` is provided (`:217-240`). When `projectOnScreen && endTime`, `POST /api/stage/timer` dispatches `PRESENT_ITEM` (`mode: 'COUNTDOWN'`) (`stage-router.ts:100-112`).
+- **Pastor Messages:** Empty/whitespace-only messages clear `pastorMessage` to `null` (`stage-engine.ts:283-309`).
+
+### BR-REM-01: Remote Access & Role-Based Command Authorization
+- If `remote-config.json` has `autoStart === false`, remote access boots with `enabled: false` (`remote-auth.ts:117`).
+- When `enabled === false`, `verifyToken` rejects all tokens (`remote-auth.ts:190-200`).
+- **RBAC (`remote-auth.ts:18-22, 229-251`):**
+  - `'preacher'` role is strictly limited to `NAV_NEXT`, `NAV_PREV`, and `NAV_GOTO`.
+  - `'operator'` role is permitted all `ActionCommand` types.
+- Rotating tokens (`POST /api/remote/rotate`) immediately invalidates previously issued tokens on subsequent verify/dispatch calls.
+- **`[AUDIT GAP]`:** `/api/remote/info|rotate|config` and `/api/stage/alert` (called by `OperatorRemoteView`) are currently unauthenticated, and `http-client.ts`/`ws-client.ts` hardcode `localhost:4040`.
