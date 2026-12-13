@@ -1,36 +1,53 @@
 /**
- * @module @slices/bible/ui/components/BibleVerseGrid
+ * @module slices/bible/ui/components/BibleVerseGrid
  * @description Grid de versículos bíblicos de uma passagem selecionada com suporte a Tela Dividida (Dual Version).
  */
 
-import { BookOpen, Columns2 } from 'lucide-react'
-import { Button } from '@ui/components/ui/button'
-import { LiveIndicator } from '@ui/components/ui/live-indicator'
-import type { BibleLookupResponse } from '../../contracts/bible-contracts'
+import { BookOpen, Columns2 } from 'lucide-react';
+import { Button } from '@ui/components/ui/button';
+import { LiveIndicator } from '@ui/components/ui/live-indicator';
+import type { BibleLookupResponse } from '../../contracts/bible-contracts';
 
-export interface BibleVerseGridProps {
-  activeBible: BibleLookupResponse
-  activeSlideIndex?: number
-  isLiveOnScreen?: boolean
-  focusedIndex?: number
-  dualVersion?: string | null
-  onChangeDualVersion?: (dualVersion: string | null) => void
-  onSelectVerse?: (index: number) => void
-  onProjectVerse?: (index: number) => void
+/**
+ * Propriedades do grid de versículos bíblicos.
+ */
+interface BibleVerseGridProps {
+  activeBible: BibleLookupResponse;
+  activeSlideIndex?: number;
+  isLiveOnScreen?: boolean;
+  focusedIndex?: number;
+  dualVersion?: string | null;
+  onChangeDualVersion?: (dualVersion: string | null) => void;
+  onSelectVerse?: (index: number) => void;
+  onProjectVerse?: (index: number) => void;
+}
+
+function getVerseStyles(isCurrentLive: boolean, isFocused: boolean) {
+  if (isCurrentLive) {
+    return {
+      container: 'bg-zinc-900 border border-zinc-300 ring-1 ring-zinc-200',
+      number: 'text-zinc-200 font-medium',
+      text: 'text-zinc-50 font-medium',
+    };
+  }
+  if (isFocused) {
+    return {
+      container: 'bg-zinc-900/90 border border-zinc-700',
+      number: 'text-zinc-300',
+      text: 'text-zinc-100',
+    };
+  }
+  return {
+    container: 'bg-zinc-900/40 hover:bg-zinc-900/80 border border-zinc-800/60 hover:border-zinc-700',
+    number: 'text-zinc-500 group-hover:text-zinc-400',
+    text: 'text-zinc-300 group-hover:text-zinc-100',
+  };
 }
 
 /**
  * Grid de versículos de uma leitura bíblica no painel central do operador.
  *
- * @param props - Propriedades do componente.
- * @param props.activeBible - Dados da leitura bíblica ativa.
- * @param props.activeSlideIndex - Índice do versículo atualmente no ar.
- * @param props.isLiveOnScreen - Se o modo atual no telão é BIBLE.
- * @param props.focusedIndex - Índice do versículo focado no workspace.
- * @param props.dualVersion - Sigla da 2ª versão ativa (se houver).
- * @param props.onChangeDualVersion - Callback para ativar/desativar segunda versão.
- * @param props.onSelectVerse - Callback disparado ao focar/selecionar versículo (1 clique).
- * @param props.onProjectVerse - Callback disparado ao projetar versículo (duplo clique).
+ * @param props - Propriedades do grid contendo a leitura ativa, estado de foco/projeção e callbacks.
  * @returns Elemento JSX com os versículos listados.
  */
 export function BibleVerseGrid({
@@ -67,56 +84,32 @@ export function BibleVerseGrid({
             </Button>
           )}
           <span className="text-[11px] text-zinc-500 tabular-nums font-mono">
-            {activeBible.verses.length}{' '}
-            {activeBible.verses.length === 1 ? 'versículo' : 'versículos'}
+            {activeBible.verses.length} {activeBible.verses.length === 1 ? 'versículo' : 'versículos'}
           </span>
         </div>
       </div>
 
       {activeBible.verses.map((verseItem, index) => {
-        const isCurrentLive = Boolean(isLiveOnScreen && activeSlideIndex === index)
-        const isFocused = !isCurrentLive && focusedIndex === index
-        const secondaryVerse = activeBible.secondaryVerses?.[index]
+        const isCurrentLive = Boolean(isLiveOnScreen && activeSlideIndex === index);
+        const isFocused = !isCurrentLive && focusedIndex === index;
+        const secondaryVerse = activeBible.secondaryVerses?.[index];
+        const styles = getVerseStyles(isCurrentLive, isFocused);
 
         return (
           <div
             key={verseItem.id}
             onClick={() => onSelectVerse?.(index)}
             onDoubleClick={() => onProjectVerse?.(index)}
-            className={`group relative flex cursor-pointer rounded-xl p-4 transition select-none ${
-              isCurrentLive
-                ? 'bg-zinc-900 border border-zinc-300 ring-1 ring-zinc-200'
-                : isFocused
-                  ? 'bg-zinc-900/90 border border-zinc-700'
-                  : 'bg-zinc-900/40 hover:bg-zinc-900/80 border border-zinc-800/60 hover:border-zinc-700'
-            }`}
+            className={`group relative flex cursor-pointer rounded-xl p-4 transition select-none ${styles.container}`}
           >
-            {isCurrentLive && (
-              <LiveIndicator variant="icon" className="absolute top-3 right-3" />
-            )}
+            {isCurrentLive && <LiveIndicator variant="icon" className="absolute top-3 right-3" />}
 
-            <span
-              className={`mr-3.5 tabular-nums font-mono text-xs pt-0.5 select-none ${
-                isCurrentLive
-                  ? 'text-zinc-200 font-medium'
-                  : isFocused
-                    ? 'text-zinc-300'
-                    : 'text-zinc-500 group-hover:text-zinc-400'
-              }`}
-            >
+            <span className={`mr-3.5 tabular-nums font-mono text-xs pt-0.5 select-none ${styles.number}`}>
               {String(verseItem.verse).padStart(2, '0')}
             </span>
 
             <div className="flex-1 flex flex-col gap-1.5 pr-7">
-              <p
-                className={`font-sans text-[14px] leading-relaxed transition-colors ${
-                  isCurrentLive
-                    ? 'text-zinc-50 font-medium'
-                    : isFocused
-                      ? 'text-zinc-100'
-                      : 'text-zinc-300 group-hover:text-zinc-100'
-                }`}
-              >
+              <p className={`font-sans text-[14px] leading-relaxed transition-colors ${styles.text}`}>
                 {verseItem.text}
               </p>
 
@@ -130,8 +123,8 @@ export function BibleVerseGrid({
               )}
             </div>
           </div>
-        )
+        );
       })}
     </div>
-  )
+  );
 }

@@ -1,73 +1,68 @@
 /**
- * @module @slices/bible/ui/components/BibleDownloadModal
+ * @module slices/bible/ui/components/BibleDownloadModal
  * @description Modal do Gerenciador de Downloads e Traduções Bíblicas (RF-17).
  * Permite instalar e remover traduções (ACF, NVI, ARA, NAA, NVT, ARC, KJV) em tempo de execução sem reiniciar.
  */
 
-import { useState, useEffect } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
-import { X, Download, Check, Trash2, BookOpen } from 'lucide-react'
-import { Button } from '@ui/components/ui/button'
-import { Badge } from '@ui/components/ui/badge'
-import type { AvailableBibleDownloadItem } from '../../contracts/bible-contracts'
-import { bibleService } from '../services/bible-service'
-import { bibleKeys } from '../queries/bible-query-keys'
+import { useSignal } from '@preact/signals-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { X, Download, Check, Trash2, BookOpen } from 'lucide-react';
+import { Button } from '@ui/components/ui/button';
+import { Badge } from '@ui/components/ui/badge';
+import type { AvailableBibleDownloadItem } from '../../contracts/bible-contracts';
+import { bibleService } from '../services/bible-service';
+import { bibleKeys } from '../queries/bible-query-keys';
 
-export interface BibleDownloadModalProps {
-  isOpen: boolean
-  onClose: () => void
+/**
+ * Propriedades do modal de gerenciamento de traduções bíblicas offline.
+ */
+interface BibleDownloadModalProps {
+  isOpen: boolean;
+  onClose: () => void;
 }
 
 /**
  * Modal de gerenciamento e instalação de traduções bíblicas (RF-17).
  *
- * @param props - Propriedades do modal.
- * @param props.isOpen - Indica se o modal está visível.
- * @param props.onClose - Callback de fechamento.
+ * @param props - Propriedades do modal contendo `isOpen` e `onClose`.
  * @returns Elemento JSX do gerenciador de traduções ou null.
  */
 export function BibleDownloadModal({ isOpen, onClose }: BibleDownloadModalProps) {
-  const queryClient = useQueryClient()
-  const [items, setItems] = useState<AvailableBibleDownloadItem[]>([])
-  const [loadingId, setLoadingId] = useState<string | null>(null)
-  const installedCount = items.filter((entry) => entry.installed).length
+  const queryClient = useQueryClient();
+  const loadingId = useSignal<string | null>(null);
 
-  const refreshCatalog = () => {
-    bibleService
-      .listAvailableDownloads()
-      .then(setItems)
-      .catch(() => setItems([]))
-  }
+  const downloadsQuery = useQuery({
+    queryKey: [...bibleKeys.all, 'downloads'] as const,
+    queryFn: ({ signal }) => bibleService.listAvailableDownloads(signal),
+    enabled: isOpen,
+  });
 
-  useEffect(() => {
-    if (isOpen) {
-      refreshCatalog()
-    }
-  }, [isOpen])
+  const items = downloadsQuery.data ?? [];
+  const installedCount = items.filter(entry => entry.installed).length;
 
-  if (!isOpen) return null
+  if (!isOpen) return null;
 
   const handleInstall = async (item: AvailableBibleDownloadItem) => {
-    setLoadingId(item.id)
+    loadingId.value = item.id;
     try {
-      await bibleService.installVersion(item.id, item.name)
-      void queryClient.invalidateQueries({ queryKey: bibleKeys.versions() })
-      refreshCatalog()
+      await bibleService.installVersion(item.id, item.name);
+      await queryClient.invalidateQueries({ queryKey: bibleKeys.versions() });
+      await downloadsQuery.refetch();
     } finally {
-      setLoadingId(null)
+      loadingId.value = null;
     }
-  }
+  };
 
   const handleRemove = async (versionId: string) => {
-    setLoadingId(versionId)
+    loadingId.value = versionId;
     try {
-      const updated = await bibleService.removeVersion(versionId)
-      setItems(updated)
-      void queryClient.invalidateQueries({ queryKey: bibleKeys.versions() })
+      const updated = await bibleService.removeVersion(versionId);
+      queryClient.setQueryData([...bibleKeys.all, 'downloads'], updated);
+      await queryClient.invalidateQueries({ queryKey: bibleKeys.versions() });
     } finally {
-      setLoadingId(null)
+      loadingId.value = null;
     }
-  }
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
@@ -75,9 +70,7 @@ export function BibleDownloadModal({ isOpen, onClose }: BibleDownloadModalProps)
         <div className="flex items-center justify-between border-b border-zinc-800 bg-zinc-900 px-5 py-3.5">
           <div className="flex items-center gap-2">
             <BookOpen className="h-4 w-4 text-zinc-400" />
-            <h2 className="text-sm font-semibold text-white">
-              Gerenciador de Traduções Bíblicas Offline
-            </h2>
+            <h2 className="text-sm font-semibold text-white">Gerenciador de Traduções Bíblicas Offline</h2>
           </div>
           <Button variant="ghost" size="icon" onClick={onClose}>
             <X className="h-4 w-4" />
@@ -86,7 +79,7 @@ export function BibleDownloadModal({ isOpen, onClose }: BibleDownloadModalProps)
 
         <div className="flex-1 overflow-y-auto p-4">
           <div className="flex flex-col gap-2">
-            {items.map((item) => (
+            {items.map(item => (
               <div
                 key={item.id}
                 className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900 hover:bg-zinc-800 px-4 py-3 transition"
@@ -113,7 +106,7 @@ export function BibleDownloadModal({ isOpen, onClose }: BibleDownloadModalProps)
                         <Button
                           size="icon"
                           variant="ghost"
-                          disabled={loadingId === item.id}
+                          disabled={loadingId.value === item.id}
                           onClick={() => handleRemove(item.id)}
                           title="Remover tradução"
                         >
@@ -122,13 +115,9 @@ export function BibleDownloadModal({ isOpen, onClose }: BibleDownloadModalProps)
                       )}
                     </>
                   ) : (
-                    <Button
-                      size="sm"
-                      disabled={loadingId === item.id}
-                      onClick={() => handleInstall(item)}
-                    >
+                    <Button size="sm" disabled={loadingId.value === item.id} onClick={() => handleInstall(item)}>
                       <Download className="h-3.5 w-3.5" />
-                      <span>{loadingId === item.id ? 'Instalando...' : 'Instalar'}</span>
+                      <span>{loadingId.value === item.id ? 'Instalando...' : 'Instalar'}</span>
                     </Button>
                   )}
                 </div>
@@ -138,5 +127,5 @@ export function BibleDownloadModal({ isOpen, onClose }: BibleDownloadModalProps)
         </div>
       </div>
     </div>
-  )
+  );
 }

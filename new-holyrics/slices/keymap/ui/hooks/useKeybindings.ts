@@ -1,5 +1,5 @@
 /**
- * @module @slices/keymap/ui/hooks/useKeybindings
+ * @module slices/keymap/ui/hooks/useKeybindings
  * @description Hook reativo que escuta e despacha atalhos de teclado configurados em `keybindings.json`.
  *
  * ## Responsabilidades:
@@ -9,63 +9,57 @@
  * - Invocar os manipuladores de ação informados.
  */
 
-import { useEffect } from 'react'
-import type { KeyActionId, Keybinding } from '../../contracts/keymap-contracts'
-import { matchesKeyCombo, DEFAULT_KEYBINDINGS } from '../../contracts/keymap-contracts'
+import { useEffect } from 'react';
+import type { KeyActionId, Keybinding } from '../../contracts/keymap-contracts';
+import { matchesKeyCombo, DEFAULT_KEYBINDINGS } from '../../contracts/keymap-contracts';
 
-export interface UseKeybindingsOptions {
-  bindings?: Keybinding[]
-  enabled?: boolean
-  isModalOpen?: boolean
-  onAction: (actionId: KeyActionId) => void
+const EDITABLE_TAG_NAMES: ReadonlySet<string> = new Set(['INPUT', 'TEXTAREA']);
+
+/**
+ * Opções de configuração para a escuta declarativa de atalhos de teclado.
+ */
+interface UseKeybindingsOptions {
+  bindings?: Keybinding[];
+  enabled?: boolean;
+  isModalOpen?: boolean;
+  onAction: (actionId: KeyActionId) => void;
+}
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  const element = target as HTMLElement | null;
+  if (!element) return false;
+  return EDITABLE_TAG_NAMES.has(element.tagName) || Boolean(element.isContentEditable);
+}
+
+function shouldSkipBinding(action: KeyActionId, isInputFocused: boolean, isModalOpen: boolean): boolean {
+  if (isInputFocused && action !== 'NAV_CLEAR') return true;
+  if (isModalOpen && (action === 'NAV_NEXT' || action === 'NAV_PREV')) return true;
+  return false;
 }
 
 /**
  * Escuta atalhos de teclado no window de forma declarativa e determinística.
  *
  * @param options - Opções de configuração e callback de ação.
- * @param options.bindings - Lista de atalhos ativos (padrão: DEFAULT_KEYBINDINGS).
- * @param options.enabled - Se a escuta de atalhos está ativa.
- * @param options.isModalOpen - Se há algum diálogo modal aberto (como Spotlight).
- * @param options.onAction - Callback invocado com o ID da ação disparada.
  */
-export function useKeybindings({
-  bindings = DEFAULT_KEYBINDINGS,
-  enabled = true,
-  isModalOpen = false,
-  onAction,
-}: UseKeybindingsOptions): void {
+export function useKeybindings(options: UseKeybindingsOptions): void {
+  const { bindings = DEFAULT_KEYBINDINGS, enabled = true, isModalOpen = false, onAction } = options;
   useEffect(() => {
-    if (!enabled) return
+    if (!enabled) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      const targetElement = event.target as HTMLElement | null
-      const isInputFocused =
-        targetElement?.tagName === 'INPUT' ||
-        targetElement?.tagName === 'TEXTAREA' ||
-        targetElement?.isContentEditable
+      const isInputFocused = isEditableTarget(event.target);
+      const matched = bindings.find(
+        binding =>
+          matchesKeyCombo(event, binding.combo) && !shouldSkipBinding(binding.action, isInputFocused, isModalOpen),
+      );
+      if (!matched) return;
 
-      // Procura atalhos globais que devam funcionar mesmo em inputs (ex: Escape para fechar)
-      for (const binding of bindings) {
-        if (matchesKeyCombo(event, binding.combo)) {
-          // Se o foco está em campo de texto, só permite teclas especiais como Escape
-          if (isInputFocused && binding.action !== 'NAV_CLEAR') {
-            continue
-          }
+      event.preventDefault();
+      onAction(matched.action);
+    };
 
-          // Se um modal está aberto, restringe navegações de slide normais
-          if (isModalOpen && (binding.action === 'NAV_NEXT' || binding.action === 'NAV_PREV')) {
-            continue
-          }
-
-          event.preventDefault()
-          onAction(binding.action)
-          return
-        }
-      }
-    }
-
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [bindings, enabled, isModalOpen, onAction])
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [bindings, enabled, isModalOpen, onAction]);
 }

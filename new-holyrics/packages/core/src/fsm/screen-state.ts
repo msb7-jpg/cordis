@@ -1,19 +1,28 @@
-import { z } from 'zod'
+import { z } from 'zod';
 
-export type MasterMode = 'SONG' | 'BIBLE' | 'PPTX' | 'MEDIA' | 'COUNTDOWN' | 'TEXT' | 'EMPTY'
+/**
+ * Modo mestre ativo na projeção principal.
+ */
+export type MasterMode = 'SONG' | 'BIBLE' | 'PPTX' | 'MEDIA' | 'COUNTDOWN' | 'TEXT' | 'EMPTY';
 
+/**
+ * Máscara booleana de controles de emergência da saída de projeção.
+ */
 export interface OutputControlMask {
-  blackout: boolean
-  clearText: boolean
-  clearBg: boolean
-  freeze: boolean
+  blackout: boolean;
+  clearText: boolean;
+  clearBg: boolean;
+  freeze: boolean;
 }
 
+/**
+ * Camada visual de fundo (cor sólida, imagem ou vídeo em loop).
+ */
 export interface BackgroundLayer {
-  type: 'color' | 'image' | 'video'
-  source: string
-  muted?: boolean
-  loop?: boolean
+  type: 'color' | 'image' | 'video';
+  source: string;
+  muted?: boolean;
+  loop?: boolean;
 }
 
 /**
@@ -25,9 +34,12 @@ export const SlideItemSchema = z.object({
   reference: z.string().optional(),
   secondaryReference: z.string().optional(),
   imageUrl: z.string().optional(),
-})
+});
 
-export type SlideItem = z.infer<typeof SlideItemSchema>
+/**
+ * Tipo inferido de um slide individual na camada de foreground.
+ */
+export type SlideItem = z.infer<typeof SlideItemSchema>;
 
 export const ForegroundLayerSchema = z.object({
   title: z.string().optional(),
@@ -41,32 +53,38 @@ export const ForegroundLayerSchema = z.object({
   activeLineIndex: z.number().optional(),
   slideIndex: z.number(),
   totalSlides: z.number(),
-})
+});
 
+/**
+ * Camada de texto e slides sobrepostos à projeção.
+ */
 export interface ForegroundLayer extends z.infer<typeof ForegroundLayerSchema> {
-  title?: string
-  reference?: string
-  secondaryReference?: string
-  content: string[]
-  secondaryContent?: string[]
-  nextSlideContent?: string[]
-  imageUrl?: string
-  slides?: SlideItem[]
-  activeLineIndex?: number
-  slideIndex: number
-  totalSlides: number
+  title?: string;
+  reference?: string;
+  secondaryReference?: string;
+  content: string[];
+  secondaryContent?: string[];
+  nextSlideContent?: string[];
+  imageUrl?: string;
+  slides?: SlideItem[];
+  activeLineIndex?: number;
+  slideIndex: number;
+  totalSlides: number;
 }
 
+/**
+ * Snapshot imutável completo do estado da tela de projeção.
+ */
 export interface ScreenState {
-  version: number
-  timestamp: number
-  projectedAt?: number | null
-  mode: MasterMode
-  outputControl: OutputControlMask
-  background: BackgroundLayer
-  worshipBackground: BackgroundLayer
-  foreground: ForegroundLayer
-  activeItemId: string | null
+  version: number;
+  timestamp: number;
+  projectedAt?: number | null;
+  mode: MasterMode;
+  outputControl: OutputControlMask;
+  background: BackgroundLayer;
+  worshipBackground: BackgroundLayer;
+  foreground: ForegroundLayer;
+  activeItemId: string | null;
 }
 
 export const INITIAL_SCREEN_STATE: ScreenState = {
@@ -94,4 +112,4 @@ export const INITIAL_SCREEN_STATE: ScreenState = {
     totalSlides: 0,
   },
   activeItemId: null,
-}
+};

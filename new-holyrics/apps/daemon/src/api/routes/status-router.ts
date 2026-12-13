@@ -1,11 +1,11 @@
 /**
- * @module @lumen/daemon/api/routes/status
+ * @module lumen/daemon/api/routes/status
  * @description Handler do endpoint de status e telemetria do daemon.
  */
 
-import type { Server } from 'bun'
-import { jsonResponse } from '../context'
-import type { ApiContext } from '../context'
+import type { Server } from 'bun';
+import { jsonResponse } from '../context';
+import type { ApiContext } from '../context';
 
 /**
  * Processa a requisição GET /api/status reportando integridade, estado da FSM e contadores.
@@ -20,5 +20,5 @@ export function handleStatusRoute(context: ApiContext, serverInstance: Server<un
     state: context.fsm.getState(),
     clients: serverInstance.subscriberCount('screen-state'),
     songsCount: context.songRepo.count(),
-  })
+  });
 }

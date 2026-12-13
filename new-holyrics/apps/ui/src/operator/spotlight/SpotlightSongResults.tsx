@@ -1,34 +1,29 @@
 /**
- * @module @ui/operator/spotlight/SpotlightSongResults
+ * @module ui/operator/spotlight/SpotlightSongResults
  * @description Grupo de louvores e canções para a Command Palette.
  */
 
-import { Music } from 'lucide-react'
-import { Command } from 'cmdk'
-import type { SongSearchResult } from '@slices/songs/contracts/song-contracts'
+import { Music } from 'lucide-react';
+import { Command } from 'cmdk';
+import type { SongSearchResult } from '@slices/songs/contracts/song-contracts';
 
-export interface SpotlightSongResultsProps {
-  songs?: SongSearchResult[]
-  onSelectSong: (songId: string) => void
+/**
+ * Propriedades do grupo de resultados musicais no Spotlight.
+ */
+interface SpotlightSongResultsProps {
+  songs?: SongSearchResult[];
+  onSelectSong: (songId: string) => void;
 }
 
 /**
  * Renderiza o grupo de músicas encontradas dentro do cmdk.
- *
- * @param props - Propriedades com a lista de canções.
- * @param props.songs - Lista de resultados de músicas.
- * @param props.onSelectSong - Callback acionado ao selecionar música.
- * @returns Elemento JSX com a lista de músicas.
  */
-export function SpotlightSongResults({
-  songs = [],
-  onSelectSong,
-}: SpotlightSongResultsProps) {
-  if (songs.length === 0) return null
+export function SpotlightSongResults({ songs = [], onSelectSong }: SpotlightSongResultsProps) {
+  if (songs.length === 0) return null;
 
   return (
     <Command.Group heading="Acervo de Louvores">
-      {songs.map((song) => (
+      {songs.map(song => (
         <Command.Item
           key={song.id}
           value={`song_${song.id}`}
@@ -51,5 +46,5 @@ export function SpotlightSongResults({
         </Command.Item>
       ))}
     </Command.Group>
-  )
+  );
 }

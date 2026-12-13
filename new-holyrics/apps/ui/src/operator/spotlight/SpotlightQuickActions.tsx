@@ -1,26 +1,23 @@
 /**
- * @module @ui/operator/spotlight/SpotlightQuickActions
+ * @module ui/operator/spotlight/SpotlightQuickActions
  * @description Grupo de comandos de corte rápido de emergência para o Spotlight.
  */
 
-import { EyeOff, FileText, Snowflake } from 'lucide-react'
-import { Command } from 'cmdk'
-import { Kbd } from '@ui/components/ui/kbd'
+import { EyeOff, FileText, Snowflake } from 'lucide-react';
+import { Command } from 'cmdk';
+import { Kbd } from '@ui/components/ui/kbd';
 
-export interface SpotlightQuickActionsProps {
-  onExecuteOutputControl: (target: 'blackout' | 'clearText' | 'freeze') => void
+/**
+ * Propriedades do grupo de ações rápidas de saída no Spotlight.
+ */
+interface SpotlightQuickActionsProps {
+  onExecuteOutputControl: (target: 'blackout' | 'clearText' | 'freeze') => void;
 }
 
 /**
  * Renderiza o grupo de controles rápidos de saída dentro da Command Palette.
- *
- * @param props - Propriedades com callback de execução.
- * @param props.onExecuteOutputControl - Callback disparado com o alvo de controle de saída.
- * @returns Elemento JSX com os itens cmdk.
  */
-export function SpotlightQuickActions({
-  onExecuteOutputControl,
-}: SpotlightQuickActionsProps) {
+export function SpotlightQuickActions({ onExecuteOutputControl }: SpotlightQuickActionsProps) {
   return (
     <Command.Group heading="Ações Rápidas">
       <Command.Item
@@ -59,5 +56,5 @@ export function SpotlightQuickActions({
         <Kbd>F4</Kbd>
       </Command.Item>
     </Command.Group>
-  )
+  );
 }

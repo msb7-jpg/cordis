@@ -3,8 +3,8 @@
 @source "../src";
 
 @theme {
-  --font-sans: 'Geist Variable', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+  --font-sans: "Geist Variable", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
 }
 
 @layer base {

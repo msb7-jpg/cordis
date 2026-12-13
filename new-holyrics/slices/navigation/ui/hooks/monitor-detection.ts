@@ -1,0 +1,143 @@
+/**
+ * @module slices/navigation/ui/hooks/monitor-detection
+ * @description Utilitários de detecção de monitores físicos (Tauri nativo e Window Management API).
+ */
+
+/**
+ * Metadados de um monitor físico detectado para projeção HDMI ou retorno.
+ */
+export interface MonitorDeviceInfo {
+  id: string;
+  label: string;
+  width: number;
+  height: number;
+  isPrimary: boolean;
+  posX?: number;
+  posY?: number;
+}
+
+interface ScreenDetailedLike {
+  label?: string;
+  width: number;
+  height: number;
+  left?: number;
+  top?: number;
+  isPrimary?: boolean;
+}
+
+interface WindowManagementDetails {
+  screens: ScreenDetailedLike[];
+}
+
+/**
+ * Verifica se a aplicação está rodando dentro do runtime nativo Tauri.
+ *
+ * @returns Verdadeiro quando `__TAURI_INTERNALS__` está presente na janela.
+ */
+export function isTauriRuntime(): boolean {
+  return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+}
+
+/**
+ * Constrói um monitor primário de fallback a partir de `window.screen`.
+ *
+ * @returns Lista contendo apenas o monitor primário atual.
+ */
+export function buildPrimaryMonitorFallback(): MonitorDeviceInfo[] {
+  const width = typeof window !== 'undefined' ? window.screen.width || 1920 : 1920;
+  const height = typeof window !== 'undefined' ? window.screen.height || 1080 : 1080;
+  return [
+    {
+      id: 'primary-display',
+      label: `Monitor 1 (${width}×${height})`,
+      width,
+      height,
+      isPrimary: true,
+      posX: 0,
+      posY: 0,
+    },
+  ];
+}
+
+function formatNativeMonitorLabel(name: string | null, idx: number): string {
+  if (idx === 0) {
+    return `Monitor 1 (${name || 'Principal'})`;
+  }
+  return `Saída ${idx + 1} (${name || 'HDMI'})`;
+}
+
+function formatBrowserScreenLabel(screenItem: ScreenDetailedLike, idx: number): string {
+  if (screenItem.label) return screenItem.label;
+  if (screenItem.isPrimary) return `Monitor ${idx + 1} (Principal)`;
+  return `Saída ${idx + 1} (${screenItem.width}×${screenItem.height})`;
+}
+
+async function detectTauriMonitors(): Promise<MonitorDeviceInfo[]> {
+  try {
+    const { availableMonitors } = await import('@tauri-apps/api/window');
+    const nativeList = await availableMonitors();
+    if (nativeList.length === 0) {
+      return buildPrimaryMonitorFallback();
+    }
+    return nativeList.map((monitorItem, idx) => ({
+      id: monitorItem.name || `display-${idx}`,
+      label: formatNativeMonitorLabel(monitorItem.name, idx),
+      width: monitorItem.size.width,
+      height: monitorItem.size.height,
+      isPrimary: idx === 0,
+      posX: monitorItem.position.x,
+      posY: monitorItem.position.y,
+    }));
+  } catch {
+    return buildPrimaryMonitorFallback();
+  }
+}
+
+async function detectBrowserMonitors(): Promise<MonitorDeviceInfo[]> {
+  if (typeof window === 'undefined') {
+    return buildPrimaryMonitorFallback();
+  }
+
+  const winWithScreenApi = window as unknown as {
+    getScreenDetails?: () => Promise<WindowManagementDetails>;
+  };
+  if (typeof winWithScreenApi.getScreenDetails !== 'function' || !navigator.permissions?.query) {
+    return buildPrimaryMonitorFallback();
+  }
+
+  try {
+    const perm = await navigator.permissions.query({
+      name: 'window-management' as PermissionName,
+    });
+    if (perm.state !== 'granted') {
+      return buildPrimaryMonitorFallback();
+    }
+    const details = await winWithScreenApi.getScreenDetails();
+    if (!Array.isArray(details.screens) || details.screens.length === 0) {
+      return buildPrimaryMonitorFallback();
+    }
+    return details.screens.map((screenItem, idx) => ({
+      id: `screen-${idx}-${screenItem.width}x${screenItem.height}`,
+      label: formatBrowserScreenLabel(screenItem, idx),
+      width: screenItem.width,
+      height: screenItem.height,
+      isPrimary: Boolean(screenItem.isPrimary ?? idx === 0),
+      posX: screenItem.left ?? 0,
+      posY: screenItem.top ?? 0,
+    }));
+  } catch {
+    return buildPrimaryMonitorFallback();
+  }
+}
+
+/**
+ * Consulta os monitores conectados via API nativa Tauri ou Window Management API do navegador.
+ *
+ * @returns Lista de monitores detectados ou fallback primário.
+ */
+export async function detectAvailableMonitors(): Promise<MonitorDeviceInfo[]> {
+  if (isTauriRuntime()) {
+    return detectTauriMonitors();
+  }
+  return detectBrowserMonitors();
+}

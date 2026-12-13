@@ -1,114 +1,31 @@
 /**
- * @module @slices/pptx/ui/components/PptxDeckModal
+ * @module slices/pptx/ui/components/PptxDeckModal
  * @description Modal de Ingestão Nativa e Projeção de Apresentações PowerPoint (`.pptx`) e PDF (RF-21).
  */
 
-import { useState, useEffect } from 'react'
-import { X, Presentation, Upload, Play, Trash2 } from 'lucide-react'
-import type { ActionCommand, ScreenState } from '@lumen/core'
-import { Button } from '@ui/components/ui/button'
-import { Input } from '@ui/components/ui/input'
-import { SlidePreviewCard } from '@slices/navigation/ui/components/SlidePreviewCard'
-import type { PptxPresentation } from '../../contracts/pptx-contracts'
-import { pptxService, encodeFileToBase64 } from '../services/pptx-service'
-import { renderPdfFileToPresentation } from '../utils/pdf-renderer'
+import { X, Presentation, Upload, Play, Trash2 } from 'lucide-react';
+import type { ActionCommand, ScreenState } from '@lumen/core';
+import { Button } from '@ui/components/ui/button';
+import { Input } from '@ui/components/ui/input';
+import { SlidePreviewCard } from '@slices/navigation/ui/components/SlidePreviewCard';
+import { usePptxDeckModal } from '../hooks/usePptxDeckModal';
 
-export interface PptxDeckModalProps {
-  isOpen: boolean
-  state?: ScreenState
-  onClose: () => void
-  dispatch: (command: ActionCommand) => void
+/** Propriedades do modal de apresentações PPTX e PDF. */
+interface PptxDeckModalProps {
+  isOpen: boolean;
+  state?: ScreenState;
+  onClose: () => void;
+  dispatch: (command: ActionCommand) => void;
 }
 
 /**
  * Modal de gerenciamento e projeção de apresentações PPTX/PDF (RF-21).
- *
- * @param props - Propriedades do modal.
- * @param props.isOpen - Indica se o modal está visível.
- * @param props.onClose - Callback de fechamento.
- * @param props.dispatch - Despachante de comandos da FSM.
- * @returns Elemento JSX do modal ou null.
  */
 export function PptxDeckModal({ isOpen, state, onClose, dispatch }: PptxDeckModalProps) {
-  const [decks, setDecks] = useState<PptxPresentation[]>([])
-  const [selectedDeck, setSelectedDeck] = useState<PptxPresentation | null>(null)
-  const [isUploading, setIsUploading] = useState(false)
+  const { decks, selectedDeck, isUploading, selectDeck, handleFileChange, handleProjectSlide, handleDeleteDeck } =
+    usePptxDeckModal(isOpen, onClose, dispatch);
 
-  useEffect(() => {
-    if (!isOpen) return
-    pptxService
-      .listAll()
-      .then((loaded) => {
-        setDecks(loaded)
-        if (loaded.length > 0 && !selectedDeck) {
-          setSelectedDeck(loaded[0])
-        }
-      })
-      .catch(() => setDecks([]))
-  }, [isOpen, selectedDeck])
-
-  if (!isOpen) return null
-
-  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    if (!file) return
-
-    setIsUploading(true)
-    try {
-      const base64Data = await encodeFileToBase64(file)
-      let created: PptxPresentation
-      if (file.name.toLowerCase().endsWith('.pdf')) {
-        try {
-          const rendered = await renderPdfFileToPresentation(file)
-          created = await pptxService.ingestPresentation(rendered, base64Data)
-        } catch {
-          created = await pptxService.ingestFile(file.name, base64Data)
-        }
-      } else {
-        created = await pptxService.ingestFile(file.name, base64Data)
-      }
-      setDecks((prev) => [created, ...prev])
-      setSelectedDeck(created)
-    } finally {
-      setIsUploading(false)
-    }
-  }
-
-  const handleProjectSlide = (deck: PptxPresentation, slideIndex: number, closeAfter = false) => {
-    const slides = deck.slides.map((slide) => ({
-      content: slide.textLines,
-      imageUrl: slide.imageUrl,
-      reference: `${deck.title} (${slide.index + 1}/${deck.slides.length})`,
-    }))
-    const targetSlide = slides[slideIndex] || slides[0]
-
-    dispatch({
-      type: 'PRESENT_ITEM',
-      itemId: deck.id,
-      mode: 'PPTX',
-      foreground: {
-        title: deck.title,
-        reference: targetSlide.reference,
-        content: targetSlide.content,
-        imageUrl: targetSlide.imageUrl,
-        slides,
-        slideIndex,
-        totalSlides: slides.length,
-      },
-    })
-
-    if (closeAfter) {
-      onClose()
-    }
-  }
-
-  const handleDeleteDeck = async (id: string) => {
-    const remaining = await pptxService.deletePresentation(id)
-    setDecks(remaining)
-    if (selectedDeck?.id === id) {
-      setSelectedDeck(remaining[0] || null)
-    }
-  }
+  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
@@ -116,9 +33,7 @@ export function PptxDeckModal({ isOpen, state, onClose, dispatch }: PptxDeckModa
         <div className="flex items-center justify-between border-b border-zinc-800 bg-zinc-900 px-5 py-3.5">
           <div className="flex items-center gap-2">
             <Presentation className="h-4 w-4 text-zinc-400" />
-            <h2 className="text-sm font-semibold text-white">
-              Apresentações PowerPoint (.pptx) & PDF
-            </h2>
+            <h2 className="text-sm font-semibold text-white">Apresentações PowerPoint (.pptx) & PDF</h2>
           </div>
           <Button variant="ghost" size="icon" onClick={onClose}>
             <X className="h-4 w-4" />
@@ -126,26 +41,20 @@ export function PptxDeckModal({ isOpen, state, onClose, dispatch }: PptxDeckModa
         </div>
 
         <div className="grid flex-1 grid-cols-12 overflow-hidden">
-          {/* Sidebar: Lista de Apresentações + Upload */}
           <aside className="col-span-4 flex flex-col gap-3 border-r border-zinc-800 bg-zinc-950/70 p-4 overflow-y-auto">
             <div className="flex flex-col gap-2 rounded-lg border border-dashed border-zinc-800 bg-zinc-900 p-3 text-xs">
               <span className="flex items-center gap-1.5 font-semibold text-zinc-400">
                 <Upload className="h-3.5 w-3.5" />
                 <span>Importar .pptx ou .pdf</span>
               </span>
-              <Input
-                type="file"
-                accept=".pptx,.pdf"
-                disabled={isUploading}
-                onChange={handleFileChange}
-              />
+              <Input type="file" accept=".pptx,.pdf" disabled={isUploading} onChange={handleFileChange} />
             </div>
 
             <div className="flex flex-col gap-1.5">
-              {decks.map((deck) => (
+              {decks.map(deck => (
                 <div
                   key={deck.id}
-                  onClick={() => setSelectedDeck(deck)}
+                  onClick={() => selectDeck(deck)}
                   className={`flex cursor-pointer items-center justify-between rounded-lg border p-2.5 text-xs transition ${
                     selectedDeck?.id === deck.id
                       ? 'border-zinc-700 bg-zinc-800 ring-1 ring-zinc-600 text-white'
@@ -161,9 +70,9 @@ export function PptxDeckModal({ isOpen, state, onClose, dispatch }: PptxDeckModa
                   <Button
                     size="icon"
                     variant="ghost"
-                    onClick={(event) => {
-                      event.stopPropagation()
-                      handleDeleteDeck(deck.id)
+                    onClick={event => {
+                      event.stopPropagation();
+                      void handleDeleteDeck(deck.id);
                     }}
                   >
                     <Trash2 className="h-3.5 w-3.5 text-zinc-500" />
@@ -173,16 +82,13 @@ export function PptxDeckModal({ isOpen, state, onClose, dispatch }: PptxDeckModa
             </div>
           </aside>
 
-          {/* Painel Principal: Lâminas */}
           <section className="col-span-8 flex flex-col gap-3 p-4 overflow-y-auto">
             {selectedDeck ? (
               <>
                 <div className="flex items-center justify-between gap-3 border-b border-zinc-800 pb-3">
                   <div>
                     <h3 className="text-sm font-bold text-white">{selectedDeck.title}</h3>
-                    <p className="text-xs text-zinc-400">
-                      Clique em qualquer slide para projetar no telão
-                    </p>
+                    <p className="text-xs text-zinc-400">Clique em qualquer slide para projetar no telão</p>
                   </div>
                   <Button
                     size="sm"
@@ -199,7 +105,7 @@ export function PptxDeckModal({ isOpen, state, onClose, dispatch }: PptxDeckModa
                     const isLiveSlide =
                       state?.mode === 'PPTX' &&
                       state.activeItemId === selectedDeck.id &&
-                      state.foreground.slideIndex === idx
+                      state.foreground.slideIndex === idx;
                     return (
                       <SlidePreviewCard
                         key={slide.index}
@@ -210,7 +116,7 @@ export function PptxDeckModal({ isOpen, state, onClose, dispatch }: PptxDeckModa
                         isLive={isLiveSlide}
                         onClick={() => handleProjectSlide(selectedDeck, idx)}
                       />
-                    )
+                    );
                   })}
                 </div>
               </>
@@ -223,5 +129,5 @@ export function PptxDeckModal({ isOpen, state, onClose, dispatch }: PptxDeckModa
         </div>
       </div>
     </div>
-  )
+  );
 }

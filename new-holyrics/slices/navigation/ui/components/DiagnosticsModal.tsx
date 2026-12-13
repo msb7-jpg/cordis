@@ -1,32 +1,27 @@
 /**
- * @module @slices/navigation/ui/components/DiagnosticsModal
+ * @module slices/navigation/ui/components/DiagnosticsModal
  * @description Modal de Diagnóstico e Informações Técnicas do Sistema (telemetria da FSM, IPC e conexões).
  */
 
-import { X, Activity, Cpu, Wifi, Monitor } from 'lucide-react'
-import { Button } from '@ui/components/ui/button'
-import type { ScreenState } from '@lumen/core'
+import { X, Activity, Cpu, Wifi, Monitor } from 'lucide-react';
+import { Button } from '@ui/components/ui/button';
+import type { ScreenState } from '@lumen/core';
 
-export interface DiagnosticsModalProps {
-  isOpen: boolean
-  isConnected: boolean
-  state: ScreenState
-  onClose: () => void
+/**
+ * Propriedades do modal de diagnóstico técnico do sistema.
+ */
+interface DiagnosticsModalProps {
+  isOpen: boolean;
+  isConnected: boolean;
+  state: ScreenState;
+  onClose: () => void;
 }
 
 /**
  * Modal de diagnóstico técnico e status de infraestrutura do LumenLite.
- *
- * @param props - Propriedades do modal de diagnóstico.
- * @returns Elemento JSX do modal ou null se fechado.
  */
-export function DiagnosticsModal({
-  isOpen,
-  isConnected,
-  state,
-  onClose,
-}: DiagnosticsModalProps) {
-  if (!isOpen) return null
+export function DiagnosticsModal({ isOpen, isConnected, state, onClose }: DiagnosticsModalProps) {
+  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
@@ -70,8 +65,7 @@ export function DiagnosticsModal({
               Modo de Saída Atual
             </span>
             <span className="tabular-nums font-mono text-xs text-zinc-200">
-              Modo: {state.mode} | Slide: {state.foreground.slideIndex + 1}/
-              {Math.max(state.foreground.totalSlides, 1)}
+              Modo: {state.mode} | Slide: {state.foreground.slideIndex + 1}/{Math.max(state.foreground.totalSlides, 1)}
             </span>
           </div>
 
@@ -82,5 +76,5 @@ export function DiagnosticsModal({
         </div>
       </div>
     </div>
-  )
+  );
 }

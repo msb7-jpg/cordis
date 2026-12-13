@@ -1,34 +1,34 @@
-import { describe, it, expect } from 'bun:test'
-import { FsmEngine } from '@lumen/core'
-import { LiturgyRepository } from '../liturgy-repository'
-import { handleLiturgyRoutes } from '../routes/liturgy-router'
-import { existsSync, unlinkSync } from 'node:fs'
-import { resolve } from 'node:path'
-import type { ApiContext } from '../../../../apps/daemon/src/api/context'
+import { describe, it, expect } from 'bun:test';
+import { FsmEngine } from '@lumen/core';
+import { LiturgyRepository } from '../liturgy-repository';
+import { handleLiturgyRoutes } from '../routes/liturgy-router';
+import { existsSync, unlinkSync } from 'node:fs';
+import { resolve } from 'node:path';
+import type { ApiContext } from '../../../../apps/daemon/src/api/context';
 
 describe('Liturgy Router (daemon)', () => {
-  const testFilePath = resolve(import.meta.dir, 'router-test-culto.json')
-  const fsm = new FsmEngine()
-  const liturgyRepo = new LiturgyRepository(testFilePath)
+  const testFilePath = resolve(import.meta.dir, 'router-test-culto.json');
+  const fsm = new FsmEngine();
+  const liturgyRepo = new LiturgyRepository(testFilePath);
 
   const fakeContext = {
     fsm,
     liturgyRepo,
-  } as unknown as ApiContext
+  } as unknown as ApiContext;
 
   it('GET /api/liturgy/current retorna o roteiro ativo', async () => {
-    const request = new Request('http://localhost:4040/api/liturgy/current')
-    const url = new URL(request.url)
-    const response = await handleLiturgyRoutes(request, url, fakeContext)
+    const request = new Request('http://localhost:4040/api/liturgy/current');
+    const url = new URL(request.url);
+    const response = await handleLiturgyRoutes(request, url, fakeContext);
 
-    expect(response).toBeDefined()
-    expect(response?.status).toBe(200)
+    expect(response).toBeDefined();
+    expect(response?.status).toBe(200);
 
-    const payload = (await response?.json()) as { ok: boolean; data: { title: string; items: unknown[] } }
-    expect(payload.ok).toBe(true)
-    expect(payload.data.title).toBeDefined()
-    expect(Array.isArray(payload.data.items)).toBe(true)
-  })
+    const payload = (await response?.json()) as { ok: boolean; data: { title: string; items: unknown[] } };
+    expect(payload.ok).toBe(true);
+    expect(payload.data.title).toBeDefined();
+    expect(Array.isArray(payload.data.items)).toBe(true);
+  });
 
   it('POST /api/liturgy/quick-text dispara texto avulso na FSM', async () => {
     const request = new Request('http://localhost:4040/api/liturgy/quick-text', {
@@ -39,19 +39,19 @@ describe('Liturgy Router (daemon)', () => {
         text: 'Atenção pais das crianças da salinha 2.',
         category: 'ALERT',
       }),
-    })
-    const url = new URL(request.url)
-    const response = await handleLiturgyRoutes(request, url, fakeContext)
+    });
+    const url = new URL(request.url);
+    const response = await handleLiturgyRoutes(request, url, fakeContext);
 
-    expect(response?.status).toBe(200)
-    const payload = (await response?.json()) as { ok: boolean; data: { lines: string[] } }
-    expect(payload.ok).toBe(true)
-    expect(payload.data.lines).toContain('Atenção pais das crianças da salinha 2.')
+    expect(response?.status).toBe(200);
+    const payload = (await response?.json()) as { ok: boolean; data: { lines: string[] } };
+    expect(payload.ok).toBe(true);
+    expect(payload.data.lines).toContain('Atenção pais das crianças da salinha 2.');
 
-    const screenState = fsm.getState()
-    expect(screenState.foreground.title).toBe('Recado Pastoral')
-    expect(screenState.foreground.content).toContain('Atenção pais das crianças da salinha 2.')
-  })
+    const screenState = fsm.getState();
+    expect(screenState.foreground.title).toBe('Recado Pastoral');
+    expect(screenState.foreground.content).toContain('Atenção pais das crianças da salinha 2.');
+  });
 
   it('POST /api/liturgy/item adiciona novo item e DELETE remove pelo ID', async () => {
     // 1. Adicionar item
@@ -61,42 +61,42 @@ describe('Liturgy Router (daemon)', () => {
       title: 'Momento de Intercessão',
       content: ['Oremos pelos enfermos e missionários.'],
       category: 'PASTORAL_NOTE',
-    }
+    };
 
     const addRequest = new Request('http://localhost:4040/api/liturgy/item', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ item: newItem }),
-    })
-    const addUrl = new URL(addRequest.url)
-    const addResponse = await handleLiturgyRoutes(addRequest, addUrl, fakeContext)
+    });
+    const addUrl = new URL(addRequest.url);
+    const addResponse = await handleLiturgyRoutes(addRequest, addUrl, fakeContext);
 
-    expect(addResponse?.status).toBe(200)
+    expect(addResponse?.status).toBe(200);
 
     // 2. Remover item
     const delRequest = new Request('http://localhost:4040/api/liturgy/item/test-hitem-custom', {
       method: 'DELETE',
-    })
-    const delUrl = new URL(delRequest.url)
-    const delResponse = await handleLiturgyRoutes(delRequest, delUrl, fakeContext)
+    });
+    const delUrl = new URL(delRequest.url);
+    const delResponse = await handleLiturgyRoutes(delRequest, delUrl, fakeContext);
 
-    expect(delResponse?.status).toBe(200)
+    expect(delResponse?.status).toBe(200);
 
     if (existsSync(testFilePath)) {
-      unlinkSync(testFilePath)
+      unlinkSync(testFilePath);
     }
-  })
+  });
 
   it('POST /api/liturgy/quick-text despacha mode TEXT para exibição no projetor e broadcast', async () => {
-    const dispatchedCommands: Array<{ type: string; mode?: string }> = []
+    const dispatchedCommands: Array<{ type: string; mode?: string }> = [];
     const fakeContext = {
       liturgyRepo: new LiturgyRepository(testFilePath),
       fsm: {
         dispatch: (command: { type: string; mode?: string }) => {
-          dispatchedCommands.push(command)
+          dispatchedCommands.push(command);
         },
       },
-    } as unknown as ApiContext
+    } as unknown as ApiContext;
 
     const quickRequest = new Request('http://localhost:4040/api/liturgy/quick-text', {
       method: 'POST',
@@ -105,17 +105,17 @@ describe('Liturgy Router (daemon)', () => {
         title: 'Aviso Urgente',
         text: 'Placa ABC-1234 favor mover o veículo',
       }),
-    })
-    const quickUrl = new URL(quickRequest.url)
-    const quickResponse = await handleLiturgyRoutes(quickRequest, quickUrl, fakeContext)
+    });
+    const quickUrl = new URL(quickRequest.url);
+    const quickResponse = await handleLiturgyRoutes(quickRequest, quickUrl, fakeContext);
 
-    expect(quickResponse?.status).toBe(200)
-    expect(dispatchedCommands.length).toBe(1)
-    expect(dispatchedCommands[0]?.type).toBe('PRESENT_ITEM')
-    expect(dispatchedCommands[0]?.mode).toBe('TEXT')
+    expect(quickResponse?.status).toBe(200);
+    expect(dispatchedCommands.length).toBe(1);
+    expect(dispatchedCommands[0]?.type).toBe('PRESENT_ITEM');
+    expect(dispatchedCommands[0]?.mode).toBe('TEXT');
 
     if (existsSync(testFilePath)) {
-      unlinkSync(testFilePath)
+      unlinkSync(testFilePath);
     }
-  })
-})
+  });
+});

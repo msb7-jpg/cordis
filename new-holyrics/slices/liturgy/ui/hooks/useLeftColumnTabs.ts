@@ -1,0 +1,104 @@
+/**
+ * @module slices/liturgy/ui/hooks/useLeftColumnTabs
+ * @description Hook de estado das abas da coluna esquerda e ingestão de arquivos arrastados do sistema operacional.
+ */
+
+import { useRef } from 'react';
+import { useSignal } from '@preact/signals-react';
+import type { PptxPresentation } from '@slices/pptx/contracts/pptx-contracts';
+import { pptxService, encodeFileToBase64 } from '@slices/pptx/ui/services/pptx-service';
+import { renderPdfFileToPresentation } from '@slices/pptx/ui/utils/pdf-renderer';
+import { mediaService } from '@slices/media/ui/services/media-service';
+import type { LiturgyItem } from '../../contracts/liturgy-schema';
+
+/**
+ * Identificador das abas disponíveis na Coluna 1 do operador.
+ */
+export type LeftColumnTab = 'ROTEIRO' | 'LETRAS' | 'IMAGENS' | 'VIDEOS' | 'AUDIO' | 'ARQUIVOS';
+
+async function ingestDocumentFile(file: File): Promise<PptxPresentation> {
+  const base64Data = await encodeFileToBase64(file);
+  if (file.name.toLowerCase().endsWith('.pdf')) {
+    try {
+      const rendered = await renderPdfFileToPresentation(file);
+      return await pptxService.ingestPresentation(rendered, base64Data);
+    } catch {
+      return pptxService.ingestFile(file.name, base64Data);
+    }
+  }
+  return pptxService.ingestFile(file.name, base64Data);
+}
+
+/**
+ * Controla a aba ativa da coluna esquerda, hover de drag sobre a aba Roteiro e drop de arquivos locais.
+ *
+ * @param onAddCustomItem - Callback para adicionar itens convertidos diretamente ao roteiro.
+ * @returns Estado reativo das abas e manipuladores de drag-and-drop de arquivos.
+ */
+export function useLeftColumnTabs(onAddCustomItem: (item: LiturgyItem) => void) {
+  const activeTab = useSignal<LeftColumnTab>('ROTEIRO');
+  const isRoteiroDropHover = useSignal(false);
+  const roteiroHoverTimerRef = useRef<number | null>(null);
+
+  const clearHoverTimer = () => {
+    if (roteiroHoverTimerRef.current !== null) {
+      window.clearTimeout(roteiroHoverTimerRef.current);
+      roteiroHoverTimerRef.current = null;
+    }
+  };
+
+  const handleRoteiroTabDragOver = (event: React.DragEvent) => {
+    event.preventDefault();
+    isRoteiroDropHover.value = true;
+    if (activeTab.value !== 'ROTEIRO' && roteiroHoverTimerRef.current === null) {
+      roteiroHoverTimerRef.current = window.setTimeout(() => {
+        activeTab.value = 'ROTEIRO';
+        roteiroHoverTimerRef.current = null;
+      }, 350);
+    }
+  };
+
+  const handleRoteiroTabDragLeave = () => {
+    isRoteiroDropHover.value = false;
+    clearHoverTimer();
+  };
+
+  const handleOsFilesDropOnRoteiro = async (files: FileList) => {
+    for (const file of Array.from(files)) {
+      const lowerName = file.name.toLowerCase();
+      if (lowerName.endsWith('.pptx') || lowerName.endsWith('.pdf')) {
+        const created = await ingestDocumentFile(file);
+        onAddCustomItem({
+          id: `item-pptx-${Date.now()}`,
+          type: 'PPTX',
+          title: created.title,
+          fileSrc: created.id,
+          slidesCount: created.slides.length,
+        });
+      } else {
+        try {
+          const uploaded = await mediaService.uploadFile(file);
+          const streamUrl = `/api/media/stream/${encodeURIComponent(uploaded.id)}`;
+          onAddCustomItem({
+            id: `item-media-${Date.now()}`,
+            type: 'MEDIA',
+            title: uploaded.name,
+            mediaSrc: streamUrl,
+            mediaType: uploaded.type,
+          });
+        } catch {
+          // Ignora falha de upload individual
+        }
+      }
+    }
+  };
+
+  return {
+    activeTab,
+    isRoteiroDropHover,
+    clearHoverTimer,
+    handleRoteiroTabDragOver,
+    handleRoteiroTabDragLeave,
+    handleOsFilesDropOnRoteiro,
+  };
+}

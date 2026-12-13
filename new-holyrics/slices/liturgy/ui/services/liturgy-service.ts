@@ -1,15 +1,15 @@
 /**
- * @module @slices/liturgy/ui/services/liturgy-service
+ * @module slices/liturgy/ui/services/liturgy-service
  * @description Serviço assíncrono para operações de rede do roteiro de culto.
  */
 
-import { httpClient } from '@ui/core/network/http-client'
+import { httpClient } from '@ui/core/network/http-client';
 import {
   LiturgyFileSchema,
   type LiturgyFile,
   type LiturgyItem,
   type QuickTextPayload,
-} from '../../contracts/liturgy-schema'
+} from '../../contracts/liturgy-schema';
 
 export const liturgyService = {
   /**
@@ -22,7 +22,7 @@ export const liturgyService = {
     return httpClient.get<LiturgyFile>('/api/liturgy/current', {
       signal,
       schema: LiturgyFileSchema,
-    })
+    });
   },
 
   /**
@@ -36,7 +36,7 @@ export const liturgyService = {
     return httpClient.post<LiturgyFile>('/api/liturgy/save', liturgy, {
       signal,
       schema: LiturgyFileSchema,
-    })
+    });
   },
 
   /**
@@ -54,7 +54,7 @@ export const liturgyService = {
         signal,
         schema: LiturgyFileSchema,
       },
-    )
+    );
   },
 
   /**
@@ -72,7 +72,7 @@ export const liturgyService = {
         signal,
         schema: LiturgyFileSchema,
       },
-    )
+    );
   },
 
   /**
@@ -91,7 +91,7 @@ export const liturgyService = {
         signal,
         schema: LiturgyFileSchema,
       },
-    )
+    );
   },
 
   /**
@@ -105,7 +105,7 @@ export const liturgyService = {
     return httpClient.delete<LiturgyFile>(`/api/liturgy/item/${encodeURIComponent(itemId)}`, {
       signal,
       schema: LiturgyFileSchema,
-    })
+    });
   },
 
   /**
@@ -118,6 +118,6 @@ export const liturgyService = {
   async presentQuickText(payload: QuickTextPayload, signal?: AbortSignal): Promise<{ dispatched: boolean }> {
     return httpClient.post<{ dispatched: boolean }>('/api/liturgy/quick-text', payload, {
       signal,
-    })
+    });
   },
-}
+};

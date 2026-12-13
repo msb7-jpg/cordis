@@ -1,5 +1,5 @@
 /**
- * @module @slices/bible/ui/queries/bible-query-keys
+ * @module slices/bible/ui/queries/bible-query-keys
  * @description Fábrica de chaves de consulta para o motor bíblico no TanStack Query v5.
  */
 
@@ -9,7 +9,6 @@ export const bibleKeys = {
   lookup: (ref: string, version = 'ACF', dualVersion?: string) =>
     [...bibleKeys.lookups(), { ref, version, dualVersion }] as const,
   searches: () => [...bibleKeys.all, 'search'] as const,
-  search: (query: string, limit = 25, version = 'ACF') =>
-    [...bibleKeys.searches(), { query, limit, version }] as const,
+  search: (query: string, limit = 25, version = 'ACF') => [...bibleKeys.searches(), { query, limit, version }] as const,
   versions: () => [...bibleKeys.all, 'versions'] as const,
-}
+};

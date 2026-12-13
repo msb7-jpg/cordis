@@ -1,16 +1,13 @@
 /**
- * @module @ui/core/sync/ws-hooks
+ * @module ui/core/sync/ws-hooks
  * @description Hooks reativos do React 19 conectados ao store WebSocket via useSyncExternalStore.
  */
 
-import { useSyncExternalStore, useCallback } from 'react'
-import type { ActionCommand, ScreenState } from '@lumen/core'
-import type {
-  GlobalThemeConfig,
-  ProjectorDisplayConfig,
-} from '@slices/navigation/contracts/projector-contracts'
-import type { LiveStageState } from '@slices/stage/contracts/stage-contracts'
-import { wsStore } from './ws-client'
+import { useSyncExternalStore, useCallback } from 'react';
+import type { ActionCommand, ScreenState } from '@lumen/core';
+import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigation/contracts/projector-contracts';
+import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
+import { wsStore } from './ws-client';
 
 /**
  * Retorna o ScreenState atual da FSM de projeção sincronizado em tempo real.
@@ -18,7 +15,7 @@ import { wsStore } from './ws-client'
  * @returns Estado da projeção (background, foreground, controles de saída, modo).
  */
 export function useScreenState(): ScreenState {
-  return useSyncExternalStore(wsStore.subscribeState, wsStore.getSnapshot)
+  return useSyncExternalStore(wsStore.subscribeState, wsStore.getSnapshot);
 }
 
 /**
@@ -27,7 +24,7 @@ export function useScreenState(): ScreenState {
  * @returns Estado de palco e alertas em tempo real.
  */
 export function useStageState(): LiveStageState {
-  return useSyncExternalStore(wsStore.subscribeStageState, wsStore.getStageSnapshot)
+  return useSyncExternalStore(wsStore.subscribeStageState, wsStore.getStageSnapshot);
 }
 
 /**
@@ -36,10 +33,7 @@ export function useStageState(): LiveStageState {
  * @returns Configuração do projetor HDMI.
  */
 export function useProjectorConfig(): ProjectorDisplayConfig {
-  return useSyncExternalStore(
-    wsStore.subscribeProjectorConfig,
-    wsStore.getProjectorConfigSnapshot,
-  )
+  return useSyncExternalStore(wsStore.subscribeProjectorConfig, wsStore.getProjectorConfigSnapshot);
 }
 
 /**
@@ -48,7 +42,7 @@ export function useProjectorConfig(): ProjectorDisplayConfig {
  * @returns Tema Global de projeção.
  */
 export function useGlobalTheme(): GlobalThemeConfig {
-  return useSyncExternalStore(wsStore.subscribeGlobalTheme, wsStore.getGlobalThemeSnapshot)
+  return useSyncExternalStore(wsStore.subscribeGlobalTheme, wsStore.getGlobalThemeSnapshot);
 }
 
 /**
@@ -57,7 +51,7 @@ export function useGlobalTheme(): GlobalThemeConfig {
  * @returns Booleano indicando integridade da conexão WebSocket.
  */
 export function useWsConnected(): boolean {
-  return useSyncExternalStore(wsStore.subscribeConnection, wsStore.getConnectionSnapshot)
+  return useSyncExternalStore(wsStore.subscribeConnection, wsStore.getConnectionSnapshot);
 }
 
 /**
@@ -67,6 +61,6 @@ export function useWsConnected(): boolean {
  */
 export function useCommandDispatch(): (command: ActionCommand) => void {
   return useCallback((command: ActionCommand) => {
-    wsStore.dispatch(command)
-  }, [])
+    wsStore.dispatch(command);
+  }, []);
 }

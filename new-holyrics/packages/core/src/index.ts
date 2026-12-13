@@ -1,5 +1,5 @@
 /**
- * @module @lumen/core
+ * @module lumen/core
  * @description Núcleo Imutável da Máquina de Estados Finita (FSM) e Barramento de Eventos do LumenLite.
  *
  * ## Responsabilidades:
@@ -23,12 +23,12 @@ export type {
   ScreenState,
   ActionCommand,
   StateListener,
-} from './fsm'
+} from './fsm';
 
 export type {
   EventBusListener,
   StateTransitionEvent,
-} from './events'
+} from './events';
 
 export {
   INITIAL_SCREEN_STATE,
@@ -37,15 +37,14 @@ export {
   FsmEngine,
   ForegroundLayerSchema,
   SlideItemSchema,
-} from './fsm'
+} from './fsm';
 
 export {
   LumenEventBus,
   globalEventBus,
-} from './events'
+} from './events';
 
 export {
   createLogger,
   defaultLogger,
-} from './logger'
-
+} from './logger';

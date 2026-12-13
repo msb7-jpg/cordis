@@ -1,30 +1,34 @@
 /**
- * @module @lumen/daemon/ws/ws-handler
+ * @module lumen/daemon/ws/ws-handler
  * @description Manipulador de ciclo de vida das conexões WebSocket e sincronização reativa com a FSM e StageEngine.
  */
 
-import type { Server, ServerWebSocket } from 'bun'
-import type { ActionCommand, FsmEngine, ScreenState } from '@lumen/core'
-import type { DisplayRepository } from '@slices/navigation'
-import type { StageEngine, LiveStageState } from '@slices/stage'
-import type { Logger } from 'pino'
+import type { ActionCommand, FsmEngine, ScreenState } from '@lumen/core';
+import type { DisplayRepository } from '@slices/navigation';
+import type { LiveStageState, StageEngine } from '@slices/stage';
+import type { Server, ServerWebSocket } from 'bun';
+import type { Logger } from 'pino';
 
 /**
  * Metadados vinculados a cada conexão WebSocket ativa.
  */
 export interface WebSocketData {
-  id: string
-  clientType: 'operator' | 'projector' | 'stage' | 'broadcast'
+  id: string;
+  clientType: 'operator' | 'projector' | 'stage' | 'broadcast';
 }
 
-/**
- * Parâmetros de inicialização do manipulador de WebSocket.
- */
-export interface WebSocketHandlerParams {
-  fsm: FsmEngine
-  stageEngine?: StageEngine
-  displayRepo?: DisplayRepository
-  logger: Logger
+interface WebSocketHandlerParams {
+  fsm: FsmEngine;
+  stageEngine?: StageEngine;
+  displayRepo?: DisplayRepository;
+  logger: Logger;
+}
+
+type IncomingWsMessageType = 'DISPATCH' | 'MEDIA_PLAYBACK_COMMAND' | 'MEDIA_PLAYBACK_STATUS';
+
+interface IncomingWsMessage {
+  type?: IncomingWsMessageType;
+  command?: ActionCommand;
 }
 
 /**
@@ -34,7 +38,7 @@ export interface WebSocketHandlerParams {
  * @returns Manipuladores de eventos de socket e função de vinculação à FSM.
  */
 export function createWebSocketHandler(params: WebSocketHandlerParams) {
-  const { fsm, stageEngine, displayRepo, logger } = params
+  const { fsm, stageEngine, displayRepo, logger } = params;
 
   return {
     websocket: {
@@ -44,9 +48,8 @@ export function createWebSocketHandler(params: WebSocketHandlerParams) {
        * @param socket - Socket do cliente conectado.
        */
       open(socket: ServerWebSocket<WebSocketData>) {
-        socket.subscribe('screen-state')
-        logger.info({ clientType: socket.data.clientType, id: socket.data.id }, 'Cliente WebSocket conectado')
-        // Envia snapshot do estado atual da FSM, palco e configurações de exibição na conexão
+        socket.subscribe('screen-state');
+        logger.info({ clientType: socket.data.clientType, id: socket.data.id }, 'Cliente WebSocket conectado');
         socket.send(
           JSON.stringify({
             type: 'SYNC_STATE',
@@ -55,7 +58,7 @@ export function createWebSocketHandler(params: WebSocketHandlerParams) {
             projectorConfig: displayRepo?.getProjectorConfig(),
             globalTheme: displayRepo?.getGlobalTheme(),
           }),
-        )
+        );
       },
 
       /**
@@ -66,19 +69,16 @@ export function createWebSocketHandler(params: WebSocketHandlerParams) {
        */
       message(socket: ServerWebSocket<WebSocketData>, message: string | Buffer) {
         try {
-          const rawMessage = typeof message === 'string' ? message : new TextDecoder().decode(message)
-          const parsedData = JSON.parse(rawMessage)
+          const rawMessage = typeof message === 'string' ? message : new TextDecoder().decode(message);
+          const parsedData = JSON.parse(rawMessage) as IncomingWsMessage;
 
           if (parsedData.type === 'DISPATCH' && parsedData.command) {
-            fsm.dispatch(parsedData.command as ActionCommand)
-          } else if (
-            parsedData.type === 'MEDIA_PLAYBACK_COMMAND' ||
-            parsedData.type === 'MEDIA_PLAYBACK_STATUS'
-          ) {
-            socket.publish('screen-state', rawMessage)
+            fsm.dispatch(parsedData.command);
+          } else if (parsedData.type === 'MEDIA_PLAYBACK_COMMAND' || parsedData.type === 'MEDIA_PLAYBACK_STATUS') {
+            socket.publish('screen-state', rawMessage);
           }
         } catch (error) {
-          logger.error({ error }, 'Erro ao processar mensagem WebSocket')
+          logger.error({ error }, 'Erro ao processar mensagem WebSocket');
         }
       },
 
@@ -88,7 +88,7 @@ export function createWebSocketHandler(params: WebSocketHandlerParams) {
        * @param socket - Socket do cliente que desconectou.
        */
       close(socket: ServerWebSocket<WebSocketData>) {
-        logger.info({ clientType: socket.data.clientType, id: socket.data.id }, 'Cliente WebSocket desconectado')
+        logger.info({ clientType: socket.data.clientType, id: socket.data.id }, 'Cliente WebSocket desconectado');
       },
     },
 
@@ -106,8 +106,8 @@ export function createWebSocketHandler(params: WebSocketHandlerParams) {
             state: newState,
             stageState: stageEngine?.getState(),
           }),
-        )
-      })
+        );
+      });
 
       if (stageEngine) {
         stageEngine.subscribe((newStageState: LiveStageState) => {
@@ -117,12 +117,12 @@ export function createWebSocketHandler(params: WebSocketHandlerParams) {
               type: 'STAGE_STATE_CHANGED',
               stageState: newStageState,
             }),
-          )
-        })
+          );
+        });
       }
 
       if (displayRepo) {
-        displayRepo.subscribe((snapshot) => {
+        displayRepo.subscribe(snapshot => {
           serverInstance.publish(
             'screen-state',
             JSON.stringify({
@@ -130,9 +130,9 @@ export function createWebSocketHandler(params: WebSocketHandlerParams) {
               projectorConfig: snapshot.projectorConfig,
               globalTheme: snapshot.globalTheme,
             }),
-          )
-        })
+          );
+        });
       }
     },
-  }
+  };
 }

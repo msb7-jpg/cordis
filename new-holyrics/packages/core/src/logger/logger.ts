@@ -1,4 +1,8 @@
-import pino from 'pino'
+import pino from 'pino';
+
+const NodeEnv = {
+  PRODUCTION: 'production',
+} as const;
 
 /**
  * Cria uma instância configurada do logger estruturado Pino.
@@ -11,16 +15,16 @@ import pino from 'pino'
  * @returns Instância do Logger Pino.
  */
 export function createLogger(name: string) {
-  const isBrowser = typeof window !== 'undefined' || typeof process === 'undefined'
+  const isBrowser = typeof window !== 'undefined' || typeof process === 'undefined';
   if (isBrowser) {
     return pino({
       name,
       level: 'info',
       browser: { asObject: false },
-    })
+    });
   }
 
-  const isProduction = process.env.NODE_ENV === 'production'
+  const isProduction = process.env.NODE_ENV === NodeEnv.PRODUCTION;
 
   return pino({
     name,
@@ -35,7 +39,7 @@ export function createLogger(name: string) {
             translateTime: 'SYS:HH:MM:ss.l',
           },
         },
-  })
+  });
 }
 
-export const defaultLogger = createLogger('lumen')
+export const defaultLogger = createLogger('lumen');

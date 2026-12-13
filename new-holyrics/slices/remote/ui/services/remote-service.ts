@@ -1,12 +1,12 @@
 /**
- * @module @slices/remote/ui/services/remote-service
+ * @module slices/remote/ui/services/remote-service
  * @description Serviço cliente HTTP para pareamento via QR Code e despacho autenticado de comandos móveis.
  */
 
-import { httpClient } from '@ui/core/network/http-client'
-import type { ActionCommand, ScreenState } from '@lumen/core'
-import type { RemotePairingInfo, RemoteRole, RemoteServerConfig } from '../../contracts/remote-contracts'
-import { RemotePairingInfoSchema } from '../../contracts/remote-contracts'
+import { httpClient } from '@ui/core/network/http-client';
+import type { ActionCommand, ScreenState } from '@lumen/core';
+import type { RemotePairingInfo, RemoteRole, RemoteServerConfig } from '../../contracts/remote-contracts';
+import { RemotePairingInfoSchema } from '../../contracts/remote-contracts';
 
 export const remoteService = {
   /**
@@ -19,7 +19,7 @@ export const remoteService = {
     return httpClient.get('/api/remote/info', {
       signal,
       schema: RemotePairingInfoSchema,
-    })
+    });
   },
 
   /**
@@ -28,17 +28,17 @@ export const remoteService = {
    * @returns Novas URLs e tokens gerados.
    */
   async rotateTokens(): Promise<RemotePairingInfo> {
-    return httpClient.post('/api/remote/rotate', {}, { schema: RemotePairingInfoSchema })
+    return httpClient.post('/api/remote/rotate', {}, { schema: RemotePairingInfoSchema });
   },
 
   async verifyToken(
     token: string,
   ): Promise<{ valid: boolean; role: RemoteRole | null; enabled: boolean; reason?: string }> {
-    const res = await fetch(`/api/remote/verify?token=${encodeURIComponent(token)}`)
+    const res = await fetch(`/api/remote/verify?token=${encodeURIComponent(token)}`);
     const json = (await res.json()) as {
-      ok: boolean
-      data?: { valid: boolean; role: RemoteRole | null; enabled: boolean; reason?: string }
-    }
+      ok: boolean;
+      data?: { valid: boolean; role: RemoteRole | null; enabled: boolean; reason?: string };
+    };
     return (
       json.data ?? {
         valid: false,
@@ -46,11 +46,11 @@ export const remoteService = {
         enabled: true,
         reason: 'Token inválido',
       }
-    )
+    );
   },
 
   async updateConfig(partial: Partial<RemoteServerConfig>): Promise<RemotePairingInfo> {
-    return httpClient.post('/api/remote/config', partial, { schema: RemotePairingInfoSchema })
+    return httpClient.post('/api/remote/config', partial, { schema: RemotePairingInfoSchema });
   },
 
   /**
@@ -61,6 +61,6 @@ export const remoteService = {
    * @returns Novo estado da projeção.
    */
   async dispatchRemoteCommand(token: string, command: ActionCommand): Promise<ScreenState> {
-    return httpClient.post('/api/remote/dispatch', { token, command })
+    return httpClient.post('/api/remote/dispatch', { token, command });
   },
-}
+};

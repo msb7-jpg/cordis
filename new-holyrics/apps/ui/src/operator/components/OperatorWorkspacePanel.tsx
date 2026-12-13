@@ -1,0 +1,150 @@
+/**
+ * @module ui/operator/components/OperatorWorkspacePanel
+ * @description Coluna central do console do operador exibindo preview de PPTX, Bíblia ou Música.
+ */
+
+import { Loader2 } from 'lucide-react';
+import type { ActionCommand, ScreenState } from '@lumen/core';
+import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
+import { BibleVerseGrid } from '@slices/bible/ui/components/BibleVerseGrid';
+import type { Song } from '@slices/songs/contracts/song-contracts';
+import { SongStanzaGrid } from '@slices/songs/ui/components/SongStanzaGrid';
+import type { WorkspaceItem } from '../hooks/operator-projection-helpers';
+import { PptxWorkspacePanel } from './PptxWorkspacePanel';
+
+interface OperatorWorkspacePanelProps {
+  state: ScreenState;
+  workspaceItem: WorkspaceItem | null;
+  workspaceFocusedIndex: number;
+  setWorkspaceFocusedIndex: (updater: number | ((prev: number) => number)) => void;
+  activeBible: BibleLookupResponse | null;
+  dualBibleVersion: string | null;
+  currentSong: Song | null | undefined;
+  isLoadingSongDetail: boolean;
+  dispatch: (cmd: ActionCommand) => void;
+  onChangeDualVersion: (nextDualVersion: string | null) => Promise<void>;
+  onProjectBibleVerse: (lookup: BibleLookupResponse, verseIndex: number) => void;
+  onProjectSongStanza: (song: Song, stanzaIndex: number) => void;
+  onEditSong: (song: Song) => void;
+}
+
+function isWorkspaceItemLive(workspaceItem: WorkspaceItem | null, state: ScreenState): boolean {
+  if (!workspaceItem) return state.mode !== 'EMPTY';
+  switch (workspaceItem.type) {
+    case 'SONG':
+      return state.mode === 'SONG' && state.activeItemId === workspaceItem.songId;
+    case 'BIBLE':
+      return state.mode === 'BIBLE' && state.activeItemId === `bible_${workspaceItem.lookup.reference}`;
+    case 'PPTX':
+      return state.mode === 'PPTX' && (!workspaceItem.deckId || state.activeItemId === workspaceItem.deckId);
+  }
+}
+
+function resolvePptxData(workspaceItem: WorkspaceItem | null, state: ScreenState) {
+  if (workspaceItem?.type === 'PPTX') {
+    return {
+      slides: workspaceItem.slides,
+      deckTitle: workspaceItem.title || 'Apresentação',
+      pptxItem: workspaceItem,
+    };
+  }
+  if (!workspaceItem && state.mode === 'PPTX' && state.foreground.slides?.length) {
+    return {
+      slides: state.foreground.slides,
+      deckTitle: state.foreground.title || 'Apresentação',
+      pptxItem: null,
+    };
+  }
+  return null;
+}
+
+function resolveTargetBible(
+  workspaceItem: WorkspaceItem | null,
+  activeBible: BibleLookupResponse | null,
+): BibleLookupResponse | null {
+  if (workspaceItem?.type === 'BIBLE') return workspaceItem.lookup;
+  return workspaceItem ? null : activeBible;
+}
+
+/**
+ * Renderiza o conteúdo ativo no Workspace central (PPTX, Bíblia ou Música).
+ */
+export function OperatorWorkspacePanel({
+  state,
+  workspaceItem,
+  workspaceFocusedIndex,
+  setWorkspaceFocusedIndex,
+  activeBible,
+  dualBibleVersion,
+  currentSong,
+  isLoadingSongDetail,
+  dispatch,
+  onChangeDualVersion,
+  onProjectBibleVerse,
+  onProjectSongStanza,
+  onEditSong,
+}: OperatorWorkspacePanelProps) {
+  const pptxData = resolvePptxData(workspaceItem, state);
+  if (pptxData) {
+    return (
+      <PptxWorkspacePanel
+        slides={pptxData.slides}
+        deckTitle={pptxData.deckTitle}
+        pptxItem={pptxData.pptxItem}
+        liveSlideIndex={state.foreground.slideIndex}
+        isLive={isWorkspaceItemLive(workspaceItem, state)}
+        workspaceFocusedIndex={workspaceFocusedIndex}
+        setWorkspaceFocusedIndex={setWorkspaceFocusedIndex}
+        dispatch={dispatch}
+      />
+    );
+  }
+
+  const targetBible = resolveTargetBible(workspaceItem, activeBible);
+  if (targetBible) {
+    return (
+      <section className="flex h-full flex-col bg-zinc-950 p-4 overflow-y-auto">
+        <BibleVerseGrid
+          activeBible={targetBible}
+          activeSlideIndex={state.foreground.slideIndex}
+          isLiveOnScreen={state.mode === 'BIBLE' && state.activeItemId === `bible_${targetBible.reference}`}
+          focusedIndex={workspaceFocusedIndex}
+          dualVersion={dualBibleVersion}
+          onChangeDualVersion={onChangeDualVersion}
+          onSelectVerse={verseIdx => setWorkspaceFocusedIndex(verseIdx)}
+          onProjectVerse={verseIdx => {
+            setWorkspaceFocusedIndex(verseIdx);
+            onProjectBibleVerse(targetBible, verseIdx);
+          }}
+        />
+      </section>
+    );
+  }
+
+  return (
+    <section className="flex h-full flex-col bg-zinc-950 p-4 overflow-y-auto">
+      {isLoadingSongDetail ? (
+        <div className="flex flex-1 items-center justify-center">
+          <Loader2 className="h-6 w-6 animate-spin text-zinc-400" />
+        </div>
+      ) : currentSong ? (
+        <SongStanzaGrid
+          song={currentSong}
+          activeSlideIndex={state.foreground.slideIndex}
+          isLiveOnScreen={state.mode === 'SONG' && state.activeItemId === currentSong.id}
+          focusedIndex={workspaceFocusedIndex}
+          onSelectStanza={stanzaIdx => setWorkspaceFocusedIndex(stanzaIdx)}
+          onProjectStanza={stanzaIdx => {
+            setWorkspaceFocusedIndex(stanzaIdx);
+            onProjectSongStanza(currentSong, stanzaIdx);
+          }}
+          onEditSong={onEditSong}
+        />
+      ) : (
+        <div className="flex flex-1 items-center justify-center text-xs text-zinc-400">
+          Selecione uma música, passagem bíblica ou apresentação para preparar no workspace
+        </div>
+      )}
+    </section>
+  );
+}

@@ -1,11 +1,11 @@
 /**
- * @module @slices/media/ui/services/media-service
+ * @module slices/media/ui/services/media-service
  * @description Serviço cliente HTTP tipado (Ky + Zod v4) para catálogo isolado de mídias, pastas e ações no SO.
  */
 
-import { z } from 'zod'
-import { httpClient, rawKy } from '@ui/core/network/http-client'
-import { MediaItemSchema, type MediaItem, type MediaType } from '../../contracts/media-contracts'
+import { z } from 'zod';
+import { httpClient, rawKy } from '@ui/core/network/http-client';
+import { MediaItemSchema, type MediaItem, type MediaType } from '../../contracts/media-contracts';
 
 export const mediaService = {
   /**
@@ -20,7 +20,7 @@ export const mediaService = {
       searchParams: type ? { type } : undefined,
       signal,
       schema: z.array(MediaItemSchema),
-    })
+    });
   },
 
   /**
@@ -35,7 +35,7 @@ export const mediaService = {
       searchParams: type ? { type } : undefined,
       signal,
       schema: z.array(z.string()),
-    })
+    });
   },
 
   /**
@@ -47,20 +47,20 @@ export const mediaService = {
    * @returns Item de mídia recém-criado.
    */
   async uploadFile(file: File, folder = '', type?: MediaType): Promise<MediaItem> {
-    const formData = new FormData()
-    formData.append('file', file)
-    if (folder) formData.append('folder', folder)
-    if (type) formData.append('type', type)
+    const formData = new FormData();
+    formData.append('file', file);
+    if (folder) formData.append('folder', folder);
+    if (type) formData.append('type', type);
 
     const response = await rawKy.post('api/media/upload', {
       body: formData,
       throwHttpErrors: false,
-    })
-    const payload = (await response.json()) as { ok: boolean; data?: MediaItem; error?: string }
+    });
+    const payload = (await response.json()) as { ok: boolean; data?: MediaItem; error?: string };
     if (!response.ok || !payload.ok || !payload.data) {
-      throw new Error(payload.error || 'Falha ao enviar arquivo de mídia')
+      throw new Error(payload.error || 'Falha ao enviar arquivo de mídia');
     }
-    return MediaItemSchema.parse(payload.data)
+    return MediaItemSchema.parse(payload.data);
   },
 
   /**
@@ -71,7 +71,7 @@ export const mediaService = {
    * @returns Objeto contendo o caminho criado.
    */
   async createFolder(path: string, type: MediaType): Promise<{ path: string }> {
-    return httpClient.post('/api/media/folders', { path, type })
+    return httpClient.post('/api/media/folders', { path, type });
   },
 
   /**
@@ -82,12 +82,8 @@ export const mediaService = {
    * @param type - Categoria proprietária.
    * @returns Novo caminho relativo.
    */
-  async renameFolder(
-    folderPath: string,
-    newName: string,
-    type: MediaType,
-  ): Promise<{ path: string }> {
-    return httpClient.post('/api/media/rename', { folderPath, newName, type })
+  async renameFolder(folderPath: string, newName: string, type: MediaType): Promise<{ path: string }> {
+    return httpClient.post('/api/media/rename', { folderPath, newName, type });
   },
 
   /**
@@ -100,7 +96,7 @@ export const mediaService = {
   async deleteFolder(folderPath: string, type: MediaType): Promise<{ path: string }> {
     return httpClient.delete('/api/media/folders', {
       searchParams: { path: folderPath, type },
-    })
+    });
   },
 
   /**
@@ -111,11 +107,7 @@ export const mediaService = {
    * @returns Item atualizado.
    */
   async renameItem(itemId: string, newName: string): Promise<MediaItem> {
-    return httpClient.post(
-      '/api/media/rename',
-      { itemId, newName },
-      { schema: MediaItemSchema },
-    )
+    return httpClient.post('/api/media/rename', { itemId, newName }, { schema: MediaItemSchema });
   },
 
   /**
@@ -126,11 +118,7 @@ export const mediaService = {
    * @returns Catálogo atualizado após movimentação.
    */
   async moveItems(itemIds: string[], targetFolder: string): Promise<MediaItem[]> {
-    return httpClient.post(
-      '/api/media/move',
-      { itemIds, targetFolder },
-      { schema: z.array(MediaItemSchema) },
-    )
+    return httpClient.post('/api/media/move', { itemIds, targetFolder }, { schema: z.array(MediaItemSchema) });
   },
 
   /**
@@ -140,7 +128,7 @@ export const mediaService = {
    * @returns ID removido.
    */
   async deleteItem(itemId: string): Promise<{ deletedId: string }> {
-    return httpClient.delete(`/api/media/${encodeURIComponent(itemId)}`)
+    return httpClient.delete(`/api/media/${encodeURIComponent(itemId)}`);
   },
 
   /**
@@ -150,7 +138,7 @@ export const mediaService = {
    * @returns Total removido.
    */
   async deleteBatch(itemIds: string[]): Promise<{ deletedCount: number }> {
-    return httpClient.post('/api/media/delete-batch', { itemIds })
+    return httpClient.post('/api/media/delete-batch', { itemIds });
   },
 
   /**
@@ -160,7 +148,7 @@ export const mediaService = {
    * @returns Lista de itens e pastas atualizadas.
    */
   async rescan(type?: MediaType): Promise<{ items: MediaItem[]; folders: string[] }> {
-    return httpClient.post('/api/media/rescan', { type })
+    return httpClient.post('/api/media/rescan', { type });
   },
 
   /**
@@ -171,7 +159,7 @@ export const mediaService = {
    * @returns Caminho absoluto aberto.
    */
   async openLocalFolder(folder?: string, type?: MediaType): Promise<{ path: string }> {
-    return httpClient.post('/api/media/open-folder', { folder: folder || undefined, type })
+    return httpClient.post('/api/media/open-folder', { folder: folder || undefined, type });
   },
 
   /**
@@ -181,6 +169,6 @@ export const mediaService = {
    * @returns Caminho do arquivo revelado.
    */
   async revealFile(itemId: string): Promise<{ path: string }> {
-    return httpClient.post('/api/media/reveal-file', { itemId })
+    return httpClient.post('/api/media/reveal-file', { itemId });
   },
-}
+};

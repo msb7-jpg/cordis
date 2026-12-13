@@ -1,62 +1,69 @@
 /**
- * @module @slices/stage/ui/components/AlertsTabPanel
+ * @module slices/stage/ui/components/AlertsTabPanel
  * @description Aba de disparo e gerenciamento de Alertas Lower Third no telão e broadcast.
  */
 
-import { useState } from 'react'
-import { Bell, Trash2, CheckCircle2, Play } from 'lucide-react'
-import { Button } from '@ui/components/ui/button'
-import { Input } from '@ui/components/ui/input'
-import { Badge } from '@ui/components/ui/badge'
-import type { AlertStyle, LiveStageState } from '../../contracts/stage-contracts'
-import { stageService } from '../services/stage-service'
+import { useSignal } from '@preact/signals-react';
+import { Bell, Trash2, CheckCircle2, Play } from 'lucide-react';
+import { Button } from '@ui/components/ui/button';
+import { Input } from '@ui/components/ui/input';
+import { Badge } from '@ui/components/ui/badge';
+import type { AlertStyle, LiveStageState } from '../../contracts/stage-contracts';
+import { stageService } from '../services/stage-service';
 
-export interface AlertsTabPanelProps {
-  stageState: LiveStageState
+/**
+ * Propriedades do painel de alertas Lower Third.
+ */
+interface AlertsTabPanelProps {
+  stageState: LiveStageState;
 }
+
+const ALERT_STYLE_OPTIONS = [
+  { id: 'classic', label: 'Clássico' },
+  { id: 'urgent', label: 'Urgente' },
+  { id: 'minimal', label: 'Discreto' },
+] as const;
 
 /**
  * Painel dedicado ao disparo e controle de fila de alertas Lower Third.
- *
- * @param props - Propriedades da aba de alertas.
- * @param props.stageState - Estado sincronizado atual de alertas ativos e fila.
- * @returns Elemento JSX com formulário e status ativo dos alertas.
  */
 export function AlertsTabPanel({ stageState }: AlertsTabPanelProps) {
-  const [alertLabel, setAlertLabel] = useState('BERÇÁRIO / AVISO')
-  const [alertMessage, setAlertMessage] = useState('')
-  const [alertStyle, setAlertStyle] = useState<AlertStyle>('classic')
-  const [alertDuration, setAlertDuration] = useState(15)
-  const [alertError, setAlertError] = useState<string | null>(null)
-  const [alertSuccess, setAlertSuccess] = useState(false)
+  const alertLabel = useSignal('BERÇÁRIO / AVISO');
+  const alertMessage = useSignal('');
+  const alertStyle = useSignal<AlertStyle>('classic');
+  const alertDuration = useSignal(15);
+  const alertError = useSignal<string | null>(null);
+  const alertSuccess = useSignal(false);
 
   const handleTriggerAlert = async () => {
-    if (!alertMessage.trim()) {
-      setAlertError('Digite a mensagem do alerta para disparar.')
-      setAlertSuccess(false)
-      return
+    if (!alertMessage.value.trim()) {
+      alertError.value = 'Digite a mensagem do alerta para disparar.';
+      alertSuccess.value = false;
+      return;
     }
-    if (!Number.isFinite(alertDuration) || alertDuration < 3 || alertDuration > 600) {
-      setAlertError('A duração do alerta deve estar entre 3 e 600 segundos.')
-      setAlertSuccess(false)
-      return
+    if (!Number.isFinite(alertDuration.value) || alertDuration.value < 3 || alertDuration.value > 600) {
+      alertError.value = 'A duração do alerta deve estar entre 3 e 600 segundos.';
+      alertSuccess.value = false;
+      return;
     }
-    setAlertError(null)
+    alertError.value = null;
     try {
       await stageService.triggerAlert({
-        label: alertLabel,
-        message: alertMessage.trim(),
-        style: alertStyle,
-        durationSeconds: alertDuration,
-      })
-      setAlertMessage('')
-      setAlertSuccess(true)
-      setTimeout(() => setAlertSuccess(false), 2500)
+        label: alertLabel.value,
+        message: alertMessage.value.trim(),
+        style: alertStyle.value,
+        durationSeconds: alertDuration.value,
+      });
+      alertMessage.value = '';
+      alertSuccess.value = true;
+      setTimeout(() => {
+        alertSuccess.value = false;
+      }, 2500);
     } catch (error) {
-      setAlertSuccess(false)
-      setAlertError(error instanceof Error ? error.message : 'Falha ao projetar alerta.')
+      alertSuccess.value = false;
+      alertError.value = error instanceof Error ? error.message : 'Falha ao projetar alerta.';
     }
-  }
+  };
 
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-zinc-800 bg-zinc-900 p-4 text-xs">
@@ -83,9 +90,7 @@ export function AlertsTabPanel({ stageState }: AlertsTabPanelProps) {
               <p className="text-[10px] font-mono uppercase tracking-wider text-emerald-300">
                 {stageState.activeAlert.label}
               </p>
-              <p className="truncate text-xs font-medium text-zinc-100">
-                {stageState.activeAlert.message}
-              </p>
+              <p className="truncate text-xs font-medium text-zinc-100">{stageState.activeAlert.message}</p>
             </div>
           </div>
           <Button
@@ -103,42 +108,38 @@ export function AlertsTabPanel({ stageState }: AlertsTabPanelProps) {
       <div className="flex flex-col gap-2">
         <label className="text-zinc-400">Categoria / Rótulo</label>
         <Input
-          value={alertLabel}
-          onChange={(event) => setAlertLabel(event.target.value)}
+          value={alertLabel.value}
+          onChange={event => {
+            alertLabel.value = event.target.value;
+          }}
           placeholder="Ex: BERÇÁRIO, ESTACIONAMENTO..."
         />
 
         <label className="text-zinc-400">Mensagem de Alerta</label>
         <Input
-          value={alertMessage}
-          onChange={(event) => {
-            setAlertMessage(event.target.value)
-            if (alertError) setAlertError(null)
+          value={alertMessage.value}
+          onChange={event => {
+            alertMessage.value = event.target.value;
+            if (alertError.value) alertError.value = null;
           }}
           placeholder="Ex: Pais do pequeno Davi, comparecer ao berçário"
-          className={alertError ? 'border-rose-500/80 focus-visible:ring-rose-500/40' : undefined}
+          className={alertError.value ? 'border-rose-500/80 focus-visible:ring-rose-500/40' : undefined}
         />
-        {alertError && <p className="text-[11px] font-medium text-rose-400">{alertError}</p>}
-        {alertSuccess && (
-          <p className="text-[11px] font-medium text-emerald-400">Alerta disparado no telão.</p>
-        )}
+        {alertError.value && <p className="text-[11px] font-medium text-rose-400">{alertError.value}</p>}
+        {alertSuccess.value && <p className="text-[11px] font-medium text-emerald-400">Alerta disparado no telão.</p>}
 
         <div className="flex flex-wrap items-end justify-between gap-3 pt-1">
           <div>
             <label className="mb-1 block text-zinc-400">Estilo</label>
             <div className="flex flex-wrap gap-1.5">
-              {(
-                [
-                  { id: 'classic', label: 'Clássico' },
-                  { id: 'urgent', label: 'Urgente' },
-                  { id: 'minimal', label: 'Discreto' },
-                ] as const
-              ).map((styleOption) => (
+              {ALERT_STYLE_OPTIONS.map(styleOption => (
                 <Button
                   key={styleOption.id}
                   size="sm"
-                  variant={alertStyle === styleOption.id ? 'activeInfo' : 'secondary'}
-                  onClick={() => setAlertStyle(styleOption.id)}
+                  variant={alertStyle.value === styleOption.id ? 'activeInfo' : 'secondary'}
+                  onClick={() => {
+                    alertStyle.value = styleOption.id;
+                  }}
                 >
                   {styleOption.label}
                 </Button>
@@ -149,21 +150,22 @@ export function AlertsTabPanel({ stageState }: AlertsTabPanelProps) {
             <label className="mb-1 block text-zinc-400">Duração (seg)</label>
             <Input
               type="number"
-              value={String(alertDuration)}
-              onChange={(event) => setAlertDuration(Number(event.target.value) || 15)}
+              value={String(alertDuration.value)}
+              onChange={event => {
+                alertDuration.value = Number(event.target.value) || 15;
+              }}
             />
           </div>
         </div>
 
-        {/* Barra de Ação e Atalhos Rápidos */}
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800 pt-3">
           <div className="flex flex-wrap gap-1">
             <Button
               variant="ghost"
               size="sm"
               onClick={() => {
-                setAlertLabel('BERÇÁRIO')
-                setAlertMessage('Solicitamos a presença dos pais de ')
+                alertLabel.value = 'BERÇÁRIO';
+                alertMessage.value = 'Solicitamos a presença dos pais de ';
               }}
             >
               + Berçário
@@ -172,23 +174,20 @@ export function AlertsTabPanel({ stageState }: AlertsTabPanelProps) {
               variant="ghost"
               size="sm"
               onClick={() => {
-                setAlertLabel('ESTACIONAMENTO')
-                setAlertStyle('urgent')
-                setAlertMessage('Proprietário do veículo placa ')
+                alertLabel.value = 'ESTACIONAMENTO';
+                alertStyle.value = 'urgent';
+                alertMessage.value = 'Proprietário do veículo placa ';
               }}
             >
               + Veículo
             </Button>
           </div>
-          <Button
-            className="shrink-0 whitespace-nowrap px-4"
-            onClick={() => void handleTriggerAlert()}
-          >
+          <Button className="shrink-0 whitespace-nowrap px-4" onClick={() => void handleTriggerAlert()}>
             <Play className="h-3.5 w-3.5" />
             <span>Projetar</span>
           </Button>
         </div>
       </div>
     </div>
-  )
+  );
 }

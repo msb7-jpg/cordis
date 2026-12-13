@@ -1,5 +1,5 @@
 /**
- * @module @slices/navigation/daemon/routes/display-router
+ * @module slices/navigation/daemon/routes/display-router
  * @description Roteador REST para os renderizadores de Broadcast, Stage e Remote.
  *
  * ## Responsabilidades:
@@ -8,11 +8,14 @@
  * - Servir o HTML base para o púlpito do pregador (`/remote/preacher`).
  */
 
-import { jsonResponse } from '../../../../apps/daemon/src/api/context'
-import type { ApiContext } from '../../../../apps/daemon/src/api/context'
+import { jsonResponse } from '../../../../apps/daemon/src/api/context';
+import type { ApiContext } from '../../../../apps/daemon/src/api/context';
 
-const serveStaticHtml = (title: string) => {
-  return new Response(`
+type DisplayApiHandler = (request: Request, context: ApiContext) => Promise<Response>;
+
+const serveStaticHtml = (title: string): Response => {
+  return new Response(
+    `
     <!DOCTYPE html>
     <html lang="en">
       <head>
@@ -28,17 +31,65 @@ const serveStaticHtml = (title: string) => {
         <script type="module" src="/src/main.tsx"></script>
       </body>
     </html>
-  `, {
-    headers: { 'Content-Type': 'text/html' },
-  });
+  `,
+    {
+      headers: { 'Content-Type': 'text/html' },
+    },
+  );
+};
+
+const DISPLAY_API_ROUTES: Record<string, DisplayApiHandler> = {
+  'GET /api/navigation/broadcast-settings': async (_request, context) => {
+    const settings = context.displayRepo.getBroadcastSettings();
+    return jsonResponse({ ok: true, data: settings });
+  },
+  'POST /api/navigation/broadcast-settings': async (request, context) => {
+    try {
+      const body = await request.json();
+      context.displayRepo.saveBroadcastSettings(body);
+      return jsonResponse({ ok: true, message: 'Configurações de broadcast salvas.' });
+    } catch {
+      return jsonResponse({ ok: false, error: 'Payload inválido.' }, 400);
+    }
+  },
+  'GET /api/navigation/projector-settings': async (_request, context) => {
+    return jsonResponse({ ok: true, data: context.displayRepo.getProjectorConfig() });
+  },
+  'POST /api/navigation/projector-settings': async (request, context) => {
+    try {
+      const body = await request.json();
+      const saved = context.displayRepo.saveProjectorConfig(body);
+      return jsonResponse({ ok: true, data: saved });
+    } catch {
+      return jsonResponse({ ok: false, error: 'Configuração de projetor inválida.' }, 400);
+    }
+  },
+  'GET /api/navigation/theme-settings': async (_request, context) => {
+    return jsonResponse({ ok: true, data: context.displayRepo.getGlobalTheme() });
+  },
+  'POST /api/navigation/theme-settings': async (request, context) => {
+    try {
+      const body = await request.json();
+      const saved = context.displayRepo.saveGlobalTheme(body);
+      return jsonResponse({ ok: true, data: saved });
+    } catch {
+      return jsonResponse({ ok: false, error: 'Configuração de tema global inválida.' }, 400);
+    }
+  },
+};
+
+const STATIC_DISPLAY_PAGES: Record<string, string> = {
+  '/broadcast': 'LumenLite Broadcast',
+  '/stage': 'LumenLite Stage Monitor',
+  '/remote/preacher': 'LumenLite Preacher Remote',
 };
 
 /**
  * Processa requisições HTTP para os renderizadores de display.
  *
- * @param request A requisição HTTP de entrada.
- * @param targetUrl O objeto URL da requisição.
- * @param context O contexto da API com repositórios injetados.
+ * @param request - A requisição HTTP de entrada.
+ * @param targetUrl - O objeto URL da requisição.
+ * @param context - O contexto da API com repositórios injetados.
  * @returns Uma resposta HTTP ou nulo se nenhuma rota corresponder.
  */
 export async function handleDisplayRoutes(
@@ -46,66 +97,20 @@ export async function handleDisplayRoutes(
   targetUrl: URL,
   context: ApiContext,
 ): Promise<Response | null> {
-  const pathname = targetUrl.pathname
+  const pathname = targetUrl.pathname;
 
   if (pathname.startsWith('/api/navigation')) {
-    if (request.method === 'GET' && pathname === '/api/navigation/broadcast-settings') {
-      const settings = context.displayRepo.getBroadcastSettings()
-      return jsonResponse({ ok: true, data: settings })
+    const handler = DISPLAY_API_ROUTES[`${request.method} ${pathname}`];
+    if (handler) {
+      return handler(request, context);
     }
-
-    if (request.method === 'POST' && pathname === '/api/navigation/broadcast-settings') {
-      try {
-        const body = await request.json()
-        context.displayRepo.saveBroadcastSettings(body)
-        return jsonResponse({ ok: true, message: 'Configurações de broadcast salvas.' })
-      } catch {
-        return jsonResponse({ ok: false, error: 'Payload inválido.' }, 400)
-      }
-    }
-
-    if (request.method === 'GET' && pathname === '/api/navigation/projector-settings') {
-      return jsonResponse({ ok: true, data: context.displayRepo.getProjectorConfig() })
-    }
-
-    if (request.method === 'POST' && pathname === '/api/navigation/projector-settings') {
-      try {
-        const body = await request.json()
-        const saved = context.displayRepo.saveProjectorConfig(body)
-        return jsonResponse({ ok: true, data: saved })
-      } catch {
-        return jsonResponse({ ok: false, error: 'Configuração de projetor inválida.' }, 400)
-      }
-    }
-
-    if (request.method === 'GET' && pathname === '/api/navigation/theme-settings') {
-      return jsonResponse({ ok: true, data: context.displayRepo.getGlobalTheme() })
-    }
-
-    if (request.method === 'POST' && pathname === '/api/navigation/theme-settings') {
-      try {
-        const body = await request.json()
-        const saved = context.displayRepo.saveGlobalTheme(body)
-        return jsonResponse({ ok: true, data: saved })
-      } catch {
-        return jsonResponse({ ok: false, error: 'Configuração de tema global inválida.' }, 400)
-      }
-    }
-
-    return jsonResponse({ ok: false, error: 'Rota de navegação não encontrada' }, 404)
+    return jsonResponse({ ok: false, error: 'Rota de navegação não encontrada' }, 404);
   }
 
-  if (pathname === '/broadcast') {
-    return serveStaticHtml('LumenLite Broadcast');
+  const pageTitle = STATIC_DISPLAY_PAGES[pathname];
+  if (pageTitle) {
+    return serveStaticHtml(pageTitle);
   }
 
-  if (pathname === '/stage') {
-    return serveStaticHtml('LumenLite Stage Monitor');
-  }
-
-  if (pathname === '/remote/preacher') {
-    return serveStaticHtml('LumenLite Preacher Remote');
-  }
-
-  return null
+  return null;
 }

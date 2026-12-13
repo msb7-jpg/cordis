@@ -1,0 +1,115 @@
+/**
+ * @module ui/core/sync/ws-types
+ * @description Tipos de assinatura, payloads de telemetria de mídia e resolução de URL WebSocket.
+ */
+
+import type { ScreenState } from '@lumen/core';
+import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigation/contracts/projector-contracts';
+import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
+
+/**
+ * Callback notificado em mudanças de conectividade do WebSocket.
+ */
+export type ConnectionListener = (connected: boolean) => void;
+
+/**
+ * Callback notificado em atualizações do estado principal da projeção.
+ */
+export type StateListener = (state: ScreenState) => void;
+
+/**
+ * Callback notificado em atualizações do estado de palco (alertas e cronômetro).
+ */
+export type StageStateListener = (stageState: LiveStageState) => void;
+
+/**
+ * Callback notificado em atualizações de calibração/configuração do projetor.
+ */
+export type ProjectorConfigListener = (config: ProjectorDisplayConfig) => void;
+
+/**
+ * Callback notificado em atualizações do Tema Global de projeção.
+ */
+export type GlobalThemeListener = (theme: GlobalThemeConfig) => void;
+
+/**
+ * Comando remoto de controle de reprodução de mídia enviado ao projetor.
+ */
+export interface MediaPlaybackCommand {
+  action: 'play' | 'pause' | 'seek' | 'setVolume' | 'setMuted' | 'setLoop';
+  source?: string;
+  time?: number;
+  volume?: number;
+  muted?: boolean;
+  loop?: boolean;
+}
+
+/**
+ * Telemetria atual da reprodução de vídeo reportada pelo projetor.
+ */
+export interface MediaPlaybackStatus {
+  source: string;
+  isPlaying: boolean;
+  currentTime: number;
+  duration: number;
+  volume: number;
+  muted: boolean;
+  loop: boolean;
+}
+
+/**
+ * Callback notificado ao receber comando remoto de mídia no projetor.
+ */
+export type MediaCommandListener = (command: MediaPlaybackCommand) => void;
+
+/**
+ * Callback notificado ao receber telemetria de mídia do projetor.
+ */
+export type MediaStatusListener = (status: MediaPlaybackStatus) => void;
+
+/**
+ * Envelope de mensagem recebida do servidor WebSocket do daemon.
+ */
+export type WsServerMessage =
+  | {
+      type: 'SYNC_STATE' | 'STATE_CHANGED';
+      state?: ScreenState;
+      stageState?: LiveStageState;
+      projectorConfig?: ProjectorDisplayConfig;
+      globalTheme?: GlobalThemeConfig;
+    }
+  | {
+      type: 'STAGE_STATE_CHANGED';
+      stageState?: LiveStageState;
+    }
+  | {
+      type: 'DISPLAY_CONFIG_CHANGED';
+      projectorConfig?: ProjectorDisplayConfig;
+      globalTheme?: GlobalThemeConfig;
+    }
+  | {
+      type: 'MEDIA_PLAYBACK_COMMAND';
+      command?: MediaPlaybackCommand;
+    }
+  | {
+      type: 'MEDIA_PLAYBACK_STATUS';
+      status?: MediaPlaybackStatus;
+    };
+
+const HTTPS_PROTOCOL = 'https:' as const;
+const VITE_DEV_PORTS: ReadonlySet<string> = new Set(['3000', '3001', '5173']);
+
+/**
+ * Resolve a URL WebSocket dinamicamente com base no host atual para suportar clientes LAN.
+ *
+ * @param clientType - Tipo do cliente conectado ao daemon.
+ * @returns Endereço WebSocket completo.
+ */
+export function resolveWsUrl(clientType: 'operator' | 'broadcast' = 'operator'): string {
+  if (typeof window !== 'undefined' && window.location?.hostname) {
+    const protocol = window.location.protocol === HTTPS_PROTOCOL ? 'wss:' : 'ws:';
+    const host = VITE_DEV_PORTS.has(window.location.port) ? `${window.location.hostname}:4040` : window.location.host;
+    return `${protocol}//${host}/ws?type=${clientType}`;
+  }
+  return `ws://localhost:4040/ws?type=${clientType}`;
+}

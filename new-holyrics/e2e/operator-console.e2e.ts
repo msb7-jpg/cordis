@@ -1,132 +1,130 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from '@playwright/test';
 
 test.describe('LumenLite Commercial Product & UI/UX Suite', () => {
   test('1. Zero vazamentos técnicos, cabeçalho de monitores e controles de saída abaixo do preview', async ({
     page,
   }) => {
-    const consoleErrors: string[] = []
-    page.on('pageerror', (err) => consoleErrors.push(err.message))
+    const consoleErrors: string[] = [];
+    page.on('pageerror', err => consoleErrors.push(err.message));
 
-    await page.goto('/')
-    await expect(page).toHaveTitle('LumenLite')
+    await page.goto('/');
+    await expect(page).toHaveTitle('LumenLite');
 
     // Aguarda carregamento de música no workspace central (botão minimalista Editar visível)
     await expect(page.getByTitle('Editar letra, título e fundo desta música')).toBeVisible({
       timeout: 10000,
-    })
+    });
 
-    const bodyText = await page.locator('body').innerText()
-    expect(bodyText).not.toMatch(/RF-\d+/i)
-    expect(bodyText).not.toContain('culto.json')
-    expect(bodyText).not.toContain('Daemon Conectado')
-    expect(bodyText).not.toContain('Versão FSM')
-    expect(bodyText).not.toContain('Latência IPC')
-    expect(bodyText).not.toContain('HDMI ATIVO')
-    expect(bodyText).not.toContain('Playback')
-    expect(bodyText).not.toContain('NO AR')
-    expect(bodyText).not.toMatch(new RegExp(['p', 'ânico'].join(''), 'i'))
-    expect(bodyText).not.toMatch(new RegExp(['Not', 'as do Orad', 'or'].join(''), 'i'))
+    const bodyText = await page.locator('body').innerText();
+    expect(bodyText).not.toMatch(/RF-\d+/i);
+    expect(bodyText).not.toContain('culto.json');
+    expect(bodyText).not.toContain('Daemon Conectado');
+    expect(bodyText).not.toContain('Versão FSM');
+    expect(bodyText).not.toContain('Latência IPC');
+    expect(bodyText).not.toContain('HDMI ATIVO');
+    expect(bodyText).not.toContain('Playback');
+    expect(bodyText).not.toContain('NO AR');
+    expect(bodyText).not.toMatch(new RegExp(['p', 'ânico'].join(''), 'i'));
+    expect(bodyText).not.toMatch(new RegExp(['Not', 'as do Orad', 'or'].join(''), 'i'));
 
     // Header direito simplificado exibindo contagem real de monitores (FEAT-010)
-    await expect(page.getByTestId('monitor-config-button')).toContainText(/\d+ Monitor(es)?/)
+    await expect(page.getByTestId('monitor-config-button')).toContainText(/\d+ Monitor(es)?/);
 
     // Controles de saída (FEAT-011 / FEAT-017) e botão Tema no rodapé (FEAT-013)
-    await expect(page.getByRole('button', { name: 'Blackout', exact: true })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Ocultar Letra', exact: true })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Congelar', exact: true })).toBeVisible()
-    await expect(page.getByTestId('projection-theme-button')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Blackout', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Ocultar Letra', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Congelar', exact: true })).toBeVisible();
+    await expect(page.getByTestId('projection-theme-button')).toBeVisible();
 
     // Busca global centralizada na Topbar
-    await expect(page.getByText('Buscar hino, versículo ou mídia...')).toBeVisible()
-    expect(consoleErrors).toEqual([])
-  })
+    await expect(page.getByText('Buscar hino, versículo ou mídia...')).toBeVisible();
+    expect(consoleErrors).toEqual([]);
+  });
 
   test('2. Coluna 1 (Esquerda): 6 abas padronizadas, pastas isoladas, menus de contexto e Roteiro', async ({
     page,
   }) => {
-    await page.goto('/')
+    await page.goto('/');
 
-    await expect(page.getByRole('button', { name: 'Roteiro', exact: true })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Letras', exact: true })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Imagens', exact: true })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Vídeos', exact: true })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Áudio', exact: true })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Arquivos', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Roteiro', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Letras', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Imagens', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Vídeos', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Áudio', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Arquivos', exact: true })).toBeVisible();
 
     // Verifica aba Letras padronizada (FEAT-016)
-    await page.getByRole('button', { name: 'Letras', exact: true }).click()
-    await expect(page.getByLabel('Histórico')).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Importar', exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'Letras', exact: true }).click();
+    await expect(page.getByLabel('Histórico')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Importar', exact: true })).toBeVisible();
 
     // Verifica menu de contexto rico no espaço vazio da aba Imagens (FEAT-007)
-    await page.getByRole('button', { name: 'Imagens', exact: true }).click()
-    const scrollCanvas = page.getByTestId('media-grid-scroll-canvas')
-    await expect(scrollCanvas).toBeVisible()
-    await scrollCanvas.click({ button: 'right', position: { x: 10, y: 10 } })
-    const mediaMenu = page.getByTestId('media-context-menu')
-    await expect(mediaMenu).toBeVisible()
-    await expect(mediaMenu.getByText('Nova Pasta (+ Pasta)')).toBeVisible()
-    await expect(mediaMenu.getByText('Abrir Pasta Local no Explorador do SO')).toBeVisible()
-    await page.mouse.click(5, 5)
+    await page.getByRole('button', { name: 'Imagens', exact: true }).click();
+    const scrollCanvas = page.getByTestId('media-grid-scroll-canvas');
+    await expect(scrollCanvas).toBeVisible();
+    await scrollCanvas.click({ button: 'right', position: { x: 10, y: 10 } });
+    const mediaMenu = page.getByTestId('media-context-menu');
+    await expect(mediaMenu).toBeVisible();
+    await expect(mediaMenu.getByText('Nova Pasta (+ Pasta)')).toBeVisible();
+    await expect(mediaMenu.getByText('Abrir Pasta Local no Explorador do SO')).toBeVisible();
+    await page.mouse.click(5, 5);
 
     // Volta para Roteiro, confirma remoção do botão Adicionar (FEAT-015) e testa menu de contexto
-    await page.getByRole('button', { name: 'Roteiro', exact: true }).click()
-    await expect(page.getByText(/Ordem do Culto/)).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Adicionar', exact: true })).toHaveCount(0)
-    await page.getByText(/Ordem do Culto/).click({ button: 'right' })
+    await page.getByRole('button', { name: 'Roteiro', exact: true }).click();
+    await expect(page.getByText(/Ordem do Culto/)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Adicionar', exact: true })).toHaveCount(0);
+    await page.getByText(/Ordem do Culto/).click({ button: 'right' });
 
-    const contextMenu = page.getByTestId('liturgy-context-menu')
-    await expect(contextMenu).toBeVisible()
-    await expect(contextMenu.getByText('Contagem Regressiva (5 min)')).toBeVisible()
-    await expect(contextMenu.getByText('Anotação de Culto')).toBeVisible()
+    const contextMenu = page.getByTestId('liturgy-context-menu');
+    await expect(contextMenu).toBeVisible();
+    await expect(contextMenu.getByText('Contagem Regressiva (5 min)')).toBeVisible();
+    await expect(contextMenu.getByText('Anotação de Culto')).toBeVisible();
 
     // Adiciona uma Contagem Regressiva pelo menu de contexto
-    await contextMenu.getByText('Contagem Regressiva (5 min)').click()
-    await expect(page.getByText(/Contagem Regressiva \(5 min\)/).first()).toBeVisible()
-  })
+    await contextMenu.getByText('Contagem Regressiva (5 min)').click();
+    await expect(page.getByText(/Contagem Regressiva \(5 min\)/).first()).toBeVisible();
+  });
 
-  test('3. Estrofes minimalistas, fidelidade 16:9, modais de Monitores, Tema e Palco em abas', async ({
-    page,
-  }) => {
-    await page.goto('/')
+  test('3. Estrofes minimalistas, fidelidade 16:9, modais de Monitores, Tema e Palco em abas', async ({ page }) => {
+    await page.goto('/');
     await expect(page.getByTitle('Editar letra, título e fundo desta música')).toBeVisible({
       timeout: 10000,
-    })
+    });
 
     // Estrofes minimalistas (FEAT-014): sem contagem "estrofes" e sem número "00"/"01"
-    const centerWorkspace = page.locator('section').nth(1)
-    await expect(centerWorkspace).not.toContainText('estrofes')
+    const centerWorkspace = page.locator('section').nth(1);
+    await expect(centerWorkspace).not.toContainText('estrofes');
 
     // Duplo clique no card Título projeta ao vivo e mantém 16:9 sem vazar NO AR
-    const titleCardLabel = centerWorkspace.getByText('Título').first()
-    await titleCardLabel.dblclick()
-    await expect(page.locator('body')).not.toContainText('NO AR')
+    const titleCardLabel = centerWorkspace.getByText('Título').first();
+    await titleCardLabel.dblclick();
+    await expect(page.locator('body')).not.toContainText('NO AR');
 
     // Verifica canvas 16:9 do Monitor de Saída
-    const monitorCanvas = page.getByTestId('output-monitor-canvas')
-    await expect(monitorCanvas).toBeVisible()
-    const canvasBox = await monitorCanvas.boundingBox()
-    expect(canvasBox).not.toBeNull()
+    const monitorCanvas = page.getByTestId('output-monitor-canvas');
+    await expect(monitorCanvas).toBeVisible();
+    const canvasBox = await monitorCanvas.boundingBox();
+    expect(canvasBox).not.toBeNull();
     if (canvasBox) {
-      const ratio = canvasBox.width / canvasBox.height
-      expect(ratio).toBeGreaterThan(1.7)
-      expect(ratio).toBeLessThan(1.85)
+      const ratio = canvasBox.width / canvasBox.height;
+      expect(ratio).toBeGreaterThan(1.7);
+      expect(ratio).toBeLessThan(1.85);
     }
 
     // Abre Modal de Configuração de Monitores & Projetor (FEAT-010)
-    await page.getByTestId('monitor-config-button').click()
-    await expect(page.getByTestId('monitor-config-modal')).toBeVisible()
-    await page.getByRole('button', { name: 'Fechar' }).click()
+    await page.getByTestId('monitor-config-button').click();
+    await expect(page.getByTestId('monitor-config-modal')).toBeVisible();
+    await page.getByRole('button', { name: 'Fechar' }).click();
 
     // Abre Modal de Tema Global (FEAT-013)
-    await page.getByTestId('projection-theme-button').click()
-    await expect(page.getByTestId('projection-theme-modal')).toBeVisible()
-    await page.getByRole('button', { name: 'Fechar' }).click()
+    await page.getByTestId('projection-theme-button').click();
+    await expect(page.getByTestId('projection-theme-modal')).toBeVisible();
+    await page.getByRole('button', { name: 'Fechar' }).click();
 
     // Abre menu Ferramentas -> Diagnóstico / Sobre
-    await page.getByRole('button', { name: /Ferramentas/i }).click()
-    await page.getByRole('button', { name: /Diagnóstico \/ Sobre/i }).click()
-    await expect(page.getByText('Diagnóstico & Sobre o LumenLite')).toBeVisible()
-    await page.getByTitle('Fechar diagnóstico').click()
-  })
-})
+    await page.getByRole('button', { name: /Ferramentas/i }).click();
+    await page.getByRole('button', { name: /Diagnóstico \/ Sobre/i }).click();
+    await expect(page.getByText('Diagnóstico & Sobre o LumenLite')).toBeVisible();
+    await page.getByTitle('Fechar diagnóstico').click();
+  });
+});

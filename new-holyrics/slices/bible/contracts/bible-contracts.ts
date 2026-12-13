@@ -1,31 +1,24 @@
 /**
- * @module @slices/bible/contracts
+ * @module slices/bible/contracts
  * @description Contratos de dados e schemas Zod v4 para o motor bíblico, Dual Version (RF-14) e Gerenciador de Downloads (RF-17).
  */
 
-import { z } from 'zod'
+import { z } from 'zod';
 
-export const BibleReferenceSchema = z.object({
-  book: z.string(),
-  bookCode: z.string().optional(),
-  chapter: z.number().int().positive(),
-  verseStart: z.number().int().positive(),
-  verseEnd: z.number().int().positive().optional(),
-})
-
-export type BibleReference = z.infer<typeof BibleReferenceSchema>
-
+/**
+ * Referência bíblica estruturada retornada pelo micro-parser léxico.
+ */
 export interface ParsedVerseRef {
-  raw: string
-  normalized: string
-  book: string
-  bookNumber?: number
-  chapter: number
-  verseStart: number
-  verseEnd?: number
+  raw: string;
+  normalized: string;
+  book: string;
+  bookNumber?: number;
+  chapter: number;
+  verseStart: number;
+  verseEnd?: number;
 }
 
-export const BibleVerseSchema = z.object({
+const BibleVerseSchema = z.object({
   id: z.string(),
   bibleId: z.string(),
   bookNumber: z.number().int().positive(),
@@ -34,9 +27,12 @@ export const BibleVerseSchema = z.object({
   chapter: z.number().int().positive(),
   verse: z.number().int().positive(),
   text: z.string(),
-})
+});
 
-export type BibleVerse = z.infer<typeof BibleVerseSchema>
+/**
+ * Versículo bíblico persistido no repositório SQLite.
+ */
+export type BibleVerse = z.infer<typeof BibleVerseSchema>;
 
 export const BibleSearchResultSchema = z.object({
   id: z.string(),
@@ -47,9 +43,12 @@ export const BibleSearchResultSchema = z.object({
   verse: z.number().int().positive(),
   text: z.string(),
   snippet: z.string().optional(),
-})
+});
 
-export type BibleSearchResult = z.infer<typeof BibleSearchResultSchema>
+/**
+ * Resultado de busca textual FTS5 na Bíblia.
+ */
+export type BibleSearchResult = z.infer<typeof BibleSearchResultSchema>;
 
 export const BibleVersionSummarySchema = z.object({
   id: z.string(),
@@ -57,9 +56,12 @@ export const BibleVersionSummarySchema = z.object({
   abbrev: z.string(),
   language: z.string(),
   verseCount: z.number().int(),
-})
+});
 
-export type BibleVersionSummary = z.infer<typeof BibleVersionSummarySchema>
+/**
+ * Resumo de uma tradução bíblica instalada.
+ */
+export type BibleVersionSummary = z.infer<typeof BibleVersionSummarySchema>;
 
 export const BibleLookupResponseSchema = z.object({
   reference: z.string(),
@@ -71,9 +73,12 @@ export const BibleLookupResponseSchema = z.object({
   verses: z.array(BibleVerseSchema),
   dualVersion: z.string().optional(),
   secondaryVerses: z.array(BibleVerseSchema).optional(),
-})
+});
 
-export type BibleLookupResponse = z.infer<typeof BibleLookupResponseSchema>
+/**
+ * Resposta de consulta por referência bíblica, incluindo suporte a Dual Version.
+ */
+export type BibleLookupResponse = z.infer<typeof BibleLookupResponseSchema>;
 
 /**
  * Item do catálogo de traduções bíblicas disponíveis para download/instalação (baseado em `AvailableDownloads.java` - RF-17).
@@ -85,28 +90,40 @@ export const AvailableBibleDownloadItemSchema = z.object({
   language: z.string(),
   installed: z.boolean(),
   verseCount: z.number().int(),
-})
+});
 
-export type AvailableBibleDownloadItem = z.infer<typeof AvailableBibleDownloadItemSchema>
+/**
+ * Item do catálogo de downloads de traduções bíblicas.
+ */
+export type AvailableBibleDownloadItem = z.infer<typeof AvailableBibleDownloadItemSchema>;
 
+/**
+ * Metadados de um livro extraído de um arquivo `.bib` legado.
+ */
 export interface ExtractedBibleBook {
-  number: number
-  name: string
-  abbreviation: string
-  testament: string
-  testamentAbbreviation: string
+  number: number;
+  name: string;
+  abbreviation: string;
+  testament: string;
+  testamentAbbreviation: string;
 }
 
+/**
+ * Versículo bruto extraído de um arquivo `.bib` legado.
+ */
 export interface ExtractedBibleVerse {
-  bookNumber: number
-  chapter: number
-  verse: number
-  text: string
+  bookNumber: number;
+  chapter: number;
+  verse: number;
+  text: string;
 }
 
+/**
+ * Estrutura completa extraída de um arquivo `.bib` legado do Holyrics.
+ */
 export interface ExtractedBibleData {
-  language: string
-  version: string
-  books: ExtractedBibleBook[]
-  verses: ExtractedBibleVerse[]
+  language: string;
+  version: string;
+  books: ExtractedBibleBook[];
+  verses: ExtractedBibleVerse[];
 }

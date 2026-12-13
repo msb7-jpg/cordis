@@ -1,9 +1,12 @@
-import { LiturgyFileSchema } from '../contracts/liturgy-schema'
+import { LiturgyFileSchema } from '../contracts/liturgy-schema';
 
-export interface PreflightResult {
-  valid: boolean
-  errors: string[]
-  itemCount: number
+/**
+ * Resultado da validação estrutural de pré-voo de um roteiro litúrgico.
+ */
+interface PreflightResult {
+  valid: boolean;
+  errors: string[];
+  itemCount: number;
 }
 
 /**
@@ -14,20 +17,18 @@ export interface PreflightResult {
  * @returns Resultado detalhado contendo status de validação, contagem de itens e lista de erros.
  */
 export function validateLiturgy(data: unknown): PreflightResult {
-  const parsed = LiturgyFileSchema.safeParse(data)
+  const parsed = LiturgyFileSchema.safeParse(data);
   if (!parsed.success) {
     return {
       valid: false,
-      errors: parsed.error.issues.map(
-        (issue) => `${issue.path.join('.') || 'root'}: ${issue.message}`
-      ),
+      errors: parsed.error.issues.map(issue => `${issue.path.join('.') || 'root'}: ${issue.message}`),
       itemCount: 0,
-    }
+    };
   }
 
   return {
     valid: true,
     errors: [],
     itemCount: parsed.data.items.length,
-  }
+  };
 }

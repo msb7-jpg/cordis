@@ -1,5 +1,5 @@
 /**
- * @module @slices/stage
+ * @module slices/stage
  * @description Fatia do Monitor de Retorno para Púlpito (Stage View), Cronômetros e Alertas Lower Thirds.
  *
  * ## Responsabilidades:
@@ -14,42 +14,6 @@
  * - **Exporta para UI:** Rota web `/stage`, `LowerThirdOverlay` e `StageControlModal`.
  */
 
-export const SLICE_NAME = 'stage'
-
-export type {
-  AlertStyle,
-  LowerThirdAlert,
-  CreateAlertInput,
-  StageTimerMode,
-  StageTimerState,
-  TimerActionInput,
-  PastorMessage,
-  LiveStageState,
-} from './contracts/stage-contracts'
-
-export {
-  AlertStyleSchema,
-  LowerThirdAlertSchema,
-  CreateAlertInputSchema,
-  StageTimerModeSchema,
-  StageTimerStateSchema,
-  TimerActionInputSchema,
-  PastorMessageSchema,
-  LiveStageStateSchema,
-  INITIAL_LIVE_STAGE_STATE,
-  normalizeTargetTime,
-  computeRemainingSeconds,
-} from './contracts/stage-contracts'
-
-export {
-  StageEngine,
-  calculateSecondsUntilTargetTime,
-  formatCountdownTime,
-} from './daemon/stage-engine'
-
-export { handleStageRoutes } from './daemon/routes/stage-router'
-export { stageService } from './ui/services/stage-service'
-export { LowerThirdOverlay } from './ui/components/LowerThirdOverlay'
-export { StageView } from './ui/components/StageView'
-export { StageControlModal } from './ui/components/StageControlModal'
-export type { StageModalTab } from './ui/components/StageControlModal'
+export type { LiveStageState } from './contracts/stage-contracts';
+export { StageEngine } from './daemon/stage-engine';
+export { handleStageRoutes } from './daemon/routes/stage-router';

@@ -1,60 +1,113 @@
 /**
- * @module @slices/songs/ui/components/SongImporterModal
+ * @module slices/songs/ui/components/SongImporterModal
  * @description Editor Visual de Músicas (estilo MusicView.java) com preview 16:9 em tempo real, fundo associado, busca online sem API key e importação .zip.
  */
 
-import { useState, useEffect, useMemo } from 'react'
-import {
-  X,
-  Upload,
-  CheckCircle2,
-  AlertCircle,
-  FileArchive,
-  Globe,
-  Search,
-  Loader2,
-  Music,
-  Image as ImageIcon,
-  Save,
-} from 'lucide-react'
-import { Button } from '@ui/components/ui/button'
-import { Input } from '@ui/components/ui/input'
-import { Textarea } from '@ui/components/ui/textarea'
-import { SlidePreviewCard } from '@slices/navigation/ui/components/SlidePreviewCard'
-import type { MediaItem } from '@slices/media/contracts/media-contracts'
-import type { Song } from '../../contracts/song-contracts'
-import { songsService } from '../services/songs-service'
-
-export interface SongImporterModalProps {
-  isOpen: boolean
-  onClose: () => void
-  onImported?: () => void
-  songToEdit?: Song | null
-}
-
-type ModalTab = 'EDITOR' | 'ONLINE' | 'BACKUP'
-
-interface OnlineSearchResult {
-  id: string
-  title: string
-  band: string
-  url: string
-  source?: string
-}
+import { X, CheckCircle2, AlertCircle, FileArchive, Globe, Music } from 'lucide-react';
+import { Button } from '@ui/components/ui/button';
+import { Input } from '@ui/components/ui/input';
+import type { Song } from '../../contracts/song-contracts';
+import { useSongImporterController, type SongImporterTab } from '../hooks/useSongImporterController';
+import { SongEditorTab } from './SongEditorTab';
+import { SongOnlineSearchTab } from './SongOnlineSearchTab';
 
 /**
- * Quebra texto bruto em blocos/slides por linha em branco (Enter duplo).
+ * Propriedades do modal unificado de edição, busca online e importação de músicas.
  */
-function parseLyricsToBlocks(rawText: string): string[][] {
-  return rawText
-    .split(/\n\s*\n/)
-    .map((block) =>
-      block
-        .split('\n')
-        .map((line) => line.trim())
-        .filter(Boolean),
-    )
-    .filter((lines) => lines.length > 0)
+interface SongImporterModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onImported?: () => void;
+  songToEdit?: Song | null;
+}
+
+const IMPORTER_TABS: Array<{ id: SongImporterTab; label: string; icon?: typeof Globe }> = [
+  { id: 'EDITOR', label: 'Editor / Nova Música' },
+  { id: 'ONLINE', label: 'Buscar na Internet', icon: Globe },
+  { id: 'BACKUP', label: 'Importar Backup (.zip)', icon: FileArchive },
+];
+
+function renderImporterTabBody(
+  activeTab: SongImporterTab,
+  controller: ReturnType<typeof useSongImporterController>,
+  songToEdit?: Song | null,
+) {
+  if (activeTab === 'EDITOR') {
+    return (
+      <SongEditorTab
+        title={controller.title.value}
+        artist={controller.artist.value}
+        rawLyrics={controller.rawLyrics.value}
+        selectedBgId={controller.selectedBgId.value}
+        mediaItems={controller.mediaItems.value}
+        liveSlides={controller.liveSlides.value}
+        selectedMediaBg={controller.selectedMediaBg.value}
+        isSaving={controller.isSaving.value}
+        isEditing={Boolean(songToEdit)}
+        onChangeTitle={value => {
+          controller.title.value = value;
+        }}
+        onChangeArtist={value => {
+          controller.artist.value = value;
+        }}
+        onChangeLyrics={value => {
+          controller.rawLyrics.value = value;
+        }}
+        onChangeSelectedBgId={value => {
+          controller.selectedBgId.value = value;
+        }}
+        onSave={() => void controller.handleSaveEditorSong()}
+      />
+    );
+  }
+
+  if (activeTab === 'ONLINE') {
+    return (
+      <SongOnlineSearchTab
+        query={controller.onlineQuery.value}
+        results={controller.onlineResults.value}
+        isSearching={controller.isSearchingOnline.value}
+        isFetchingLyrics={controller.isFetchingLyrics.value}
+        isSaving={controller.isSaving.value}
+        previewSong={controller.previewOnlineSong.value}
+        onChangeQuery={value => {
+          controller.onlineQuery.value = value;
+        }}
+        onSearch={event => void controller.handleSearchOnline(event)}
+        onSelectResult={musId => void controller.handleFetchOnlineSong(musId)}
+        onLoadIntoEditor={controller.handleLoadOnlineIntoEditor}
+        onSaveDirect={song => void controller.handleSaveOnlineDirect(song)}
+      />
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-3 rounded-xl border border-dashed border-zinc-800 bg-zinc-950/50 p-6">
+      <span className="font-semibold text-zinc-400 text-sm">Importar Backup Completo do Holyrics (.zip)</span>
+      <p className="text-zinc-400">
+        Selecione um arquivo de backup (.zip) exportado do Holyrics para importar todas as músicas automaticamente para
+        o acervo.
+      </p>
+      <Input type="file" accept=".zip" onChange={controller.handleZipFileSelect} disabled={controller.isSaving.value} />
+    </div>
+  );
+}
+
+function renderStatusBanner(status: { type: 'success' | 'error'; text: string } | null) {
+  if (!status) return null;
+  const isError = status.type === 'error';
+  return (
+    <div
+      className={`mt-4 flex items-center gap-2 rounded-lg border px-3 py-2 ${
+        isError
+          ? 'border-rose-500/30 bg-rose-500/10 text-rose-300'
+          : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+      }`}
+    >
+      {isError ? <AlertCircle className="h-4 w-4 shrink-0" /> : <CheckCircle2 className="h-4 w-4 shrink-0" />}
+      <span>{status.text}</span>
+    </div>
+  );
 }
 
 /**
@@ -63,304 +116,47 @@ function parseLyricsToBlocks(rawText: string): string[][] {
  * @param props - Propriedades do modal.
  * @returns Elemento JSX do modal ou null.
  */
-export function SongImporterModal({
-  isOpen,
-  onClose,
-  onImported,
-  songToEdit,
-}: SongImporterModalProps) {
-  const [activeTab, setActiveTab] = useState<ModalTab>('EDITOR')
+export function SongImporterModal({ isOpen, onClose, onImported, songToEdit }: SongImporterModalProps) {
+  const controller = useSongImporterController(isOpen, songToEdit, onImported);
 
-  // Estado do Editor Lado a Lado (BUG-10)
-  const [title, setTitle] = useState('')
-  const [artist, setArtist] = useState('')
-  const [rawLyrics, setRawLyrics] = useState('')
-  const [selectedBgId, setSelectedBgId] = useState<string>('')
-  const [mediaItems, setMediaItems] = useState<MediaItem[]>([])
+  if (!isOpen) return null;
 
-  // Estado da Busca Online (BUG-11)
-  const [onlineQuery, setOnlineQuery] = useState('')
-  const [onlineResults, setOnlineResults] = useState<OnlineSearchResult[]>([])
-  const [isSearchingOnline, setIsSearchingOnline] = useState(false)
-  const [isFetchingLyrics, setIsFetchingLyrics] = useState(false)
-  const [previewOnlineSong, setPreviewOnlineSong] = useState<Song | null>(null)
-
-  // Feedback estruturado (BUG-09)
-  const [status, setStatus] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
-  const [isSaving, setIsSaving] = useState(false)
-
-  useEffect(() => {
-    if (!isOpen) return
-    if (songToEdit) {
-      setTitle(songToEdit.title)
-      setArtist(songToEdit.artist || '')
-      setRawLyrics(songToEdit.sections.map((section) => section.lines.join('\n')).join('\n\n'))
-      setSelectedBgId('')
-      setActiveTab('EDITOR')
-    } else {
-      setTitle('')
-      setArtist('')
-      setRawLyrics('')
-      setSelectedBgId('')
-    }
-    setStatus(null)
-  }, [isOpen, songToEdit])
-
-  useEffect(() => {
-    if (!isOpen) return
-    fetch('/api/media')
-      .then((res) => res.json())
-      .then((json: { ok: boolean; data?: MediaItem[] }) => {
-        if (json.ok && Array.isArray(json.data)) {
-          setMediaItems(json.data.filter((item) => item.type === 'IMAGE' || item.type === 'VIDEO'))
-        }
-      })
-      .catch(() => setMediaItems([]))
-  }, [isOpen])
-
-  const liveSlides = useMemo(() => parseLyricsToBlocks(rawLyrics), [rawLyrics])
-
-  const selectedMediaBg = useMemo(
-    () => mediaItems.find((item) => item.id === selectedBgId) ?? null,
-    [mediaItems, selectedBgId],
-  )
-
-  if (!isOpen) return null
-
-  const handleSaveEditorSong = async () => {
-    if (!title.trim() || liveSlides.length === 0) {
-      setStatus({
-        type: 'error',
-        text: 'Preencha o título e pelo menos uma estrofe para salvar a música.',
-      })
-      return
-    }
-
-    setIsSaving(true)
-    setStatus(null)
-
-    try {
-      const sections = liveSlides.map((lines, idx) => ({
-        id: `sec-${idx + 1}`,
-        index: idx + 1,
-        lines,
-      }))
-
-      const songId = songToEdit
-        ? songToEdit.id
-        : `song-${title
-            .trim()
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, '-')}-${Date.now()}`
-
-      const defaultBackground = selectedMediaBg
-        ? {
-            type: selectedMediaBg.type === 'VIDEO' ? ('video' as const) : ('image' as const),
-            source: `/api/media/stream/${encodeURIComponent(selectedMediaBg.id)}`,
-            loop: selectedMediaBg.type === 'VIDEO',
-            muted: true,
-          }
-        : songToEdit?.defaultBackground
-
-      const payload: Song = {
-        id: songId,
-        title: title.trim(),
-        artist: artist.trim() || undefined,
-        sections,
-        defaultArrangement: sections.map((sec) => sec.id),
-        defaultBackground,
-      }
-
-      await songsService.upsert(payload)
-
-      setStatus({
-        type: 'success',
-        text: songToEdit
-          ? `Música "${title.trim()}" atualizada com sucesso!`
-          : `Música "${title.trim()}" salva no acervo com sucesso!`,
-      })
-      if (!songToEdit) {
-        setTitle('')
-        setArtist('')
-        setRawLyrics('')
-        setSelectedBgId('')
-      }
-      onImported?.()
-    } catch (error) {
-      setStatus({
-        type: 'error',
-        text: error instanceof Error ? error.message : 'Erro ao salvar a música no acervo.',
-      })
-    } finally {
-      setIsSaving(false)
-    }
-  }
-
-  const handleSearchOnline = async (event?: React.FormEvent) => {
-    event?.preventDefault()
-    if (!onlineQuery.trim()) return
-
-    setIsSearchingOnline(true)
-    setStatus(null)
-    setPreviewOnlineSong(null)
-
-    try {
-      const res = await fetch(`/api/vagalume/search?q=${encodeURIComponent(onlineQuery.trim())}`)
-      const json = (await res.json()) as { ok: boolean; data?: OnlineSearchResult[]; error?: string }
-      if (!res.ok || !json.ok) {
-        throw new Error(json.error || 'Falha ao buscar letras online.')
-      }
-      setOnlineResults(json.data || [])
-      if ((json.data || []).length === 0) {
-        setStatus({ type: 'error', text: 'Nenhuma letra encontrada para essa busca.' })
-      }
-    } catch (error) {
-      setStatus({
-        type: 'error',
-        text: error instanceof Error ? error.message : 'Erro ao consultar busca online.',
-      })
-    } finally {
-      setIsSearchingOnline(false)
-    }
-  }
-
-  const handleFetchOnlineSong = async (musId: string) => {
-    setIsFetchingLyrics(true)
-    setStatus(null)
-    try {
-      const res = await fetch(`/api/vagalume/fetch?musId=${encodeURIComponent(musId)}`)
-      const json = (await res.json()) as { ok: boolean; data?: Song; error?: string }
-      if (!res.ok || !json.ok || !json.data) {
-        throw new Error(json.error || 'Não foi possível carregar a letra desta música.')
-      }
-      setPreviewOnlineSong(json.data)
-    } catch (error) {
-      setStatus({
-        type: 'error',
-        text: error instanceof Error ? error.message : 'Erro ao baixar letra selecionada.',
-      })
-    } finally {
-      setIsFetchingLyrics(false)
-    }
-  }
-
-  const handleLoadOnlineIntoEditor = (song: Song) => {
-    setTitle(song.title)
-    setArtist(song.artist || '')
-    setRawLyrics(song.sections.map((s) => s.lines.join('\n')).join('\n\n'))
-    setActiveTab('EDITOR')
-    setStatus({ type: 'success', text: `Letra "${song.title}" carregada no editor!` })
-  }
-
-  const handleSaveOnlineDirect = async (song: Song) => {
-    setIsSaving(true)
-    setStatus(null)
-    try {
-      const res = await fetch('/api/songs', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(song),
-      })
-      const json = (await res.json()) as { ok: boolean; error?: string }
-      if (!res.ok || !json.ok) throw new Error(json.error || 'Falha ao salvar')
-      setStatus({ type: 'success', text: `"${song.title}" importada para o acervo!` })
-      onImported?.()
-    } catch {
-      setStatus({ type: 'error', text: 'Erro ao salvar música no acervo.' })
-    } finally {
-      setIsSaving(false)
-    }
-  }
-
-  const handleZipFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    if (!file) return
-
-    setIsSaving(true)
-    setStatus(null)
-
-    try {
-      const arrayBuf = await file.arrayBuffer()
-      const bytes = new Uint8Array(arrayBuf)
-      let binaryStr = ''
-      for (let idx = 0; idx < bytes.length; idx++) {
-        binaryStr += String.fromCharCode(bytes[idx])
-      }
-      const zipBase64 = btoa(binaryStr)
-      const report = await songsService.importHolyrics({ zipBase64 })
-      setStatus({
-        type: 'success',
-        text: `${report.importedCount} música(s) importada(s) do pacote ZIP com sucesso!`,
-      })
-      onImported?.()
-    } catch {
-      setStatus({
-        type: 'error',
-        text: 'Falha ao importar pacote ZIP. Verifique se o arquivo é um backup válido.',
-      })
-    } finally {
-      setIsSaving(false)
-    }
-  }
+  const activeTab = controller.activeTab.value;
+  const selectTab = (tab: SongImporterTab) => {
+    controller.activeTab.value = tab;
+    controller.status.value = null;
+  };
+  const modalTitle = songToEdit
+    ? `Editar Música: ${controller.title.value || songToEdit.title}`
+    : 'Acervo & Editor de Músicas';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
       <div className="flex max-h-[90vh] w-full max-w-5xl flex-col rounded-xl border border-zinc-800 bg-zinc-950 text-zinc-100 shadow-2xl overflow-hidden">
-        {/* Cabeçalho + Abas */}
         <div className="flex items-center justify-between border-b border-zinc-800 bg-zinc-900 px-5 py-3">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
               <Music className="h-4 w-4 text-zinc-400" />
-              <h2 className="text-sm font-semibold text-white">
-                {songToEdit ? `Editar Música: ${title || songToEdit.title}` : 'Acervo & Editor de Músicas'}
-              </h2>
+              <h2 className="text-sm font-semibold text-white">{modalTitle}</h2>
             </div>
 
             <div className="flex items-center gap-0.5 rounded-lg bg-zinc-950/80 p-0.5 border border-zinc-800 text-xs">
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab('EDITOR')
-                  setStatus(null)
-                }}
-                className={`rounded-md px-3 py-1 font-medium transition ${
-                  activeTab === 'EDITOR'
-                    ? 'bg-sky-500 text-zinc-950'
-                    : 'text-zinc-400 hover:text-zinc-200'
-                }`}
-              >
-                Editor / Nova Música
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab('ONLINE')
-                  setStatus(null)
-                }}
-                className={`flex items-center gap-1.5 rounded-md px-3 py-1 font-medium transition ${
-                  activeTab === 'ONLINE'
-                    ? 'bg-sky-500 text-zinc-950'
-                    : 'text-zinc-400 hover:text-zinc-200'
-                }`}
-              >
-                <Globe className="h-3.5 w-3.5" />
-                <span>Buscar na Internet</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab('BACKUP')
-                  setStatus(null)
-                }}
-                className={`flex items-center gap-1.5 rounded-md px-3 py-1 font-medium transition ${
-                  activeTab === 'BACKUP'
-                    ? 'bg-sky-500 text-zinc-950'
-                    : 'text-zinc-400 hover:text-zinc-200'
-                }`}
-              >
-                <FileArchive className="h-3.5 w-3.5" />
-                <span>Importar Backup (.zip)</span>
-              </button>
+              {IMPORTER_TABS.map(tab => {
+                const Icon = tab.icon;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => selectTab(tab.id)}
+                    className={`flex items-center gap-1.5 rounded-md px-3 py-1 font-medium transition ${
+                      activeTab === tab.id ? 'bg-sky-500 text-zinc-950' : 'text-zinc-400 hover:text-zinc-200'
+                    }`}
+                  >
+                    {Icon && <Icon className="h-3.5 w-3.5" />}
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -369,251 +165,11 @@ export function SongImporterModal({
           </Button>
         </div>
 
-        {/* Conteúdo */}
         <div className="flex-1 overflow-y-auto p-5 text-xs">
-          {/* ABA 1: EDITOR LADO A LADO COM PREVIEW 16:9 AO VIVO */}
-          {activeTab === 'EDITOR' && (
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-              {/* Esquerda: Campos e Letra */}
-              <div className="flex flex-col gap-3">
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="mb-1 block text-zinc-400">Título do Louvor</label>
-                    <Input
-                      value={title}
-                      onChange={(event) => setTitle(event.target.value)}
-                      placeholder="Ex: Bondade de Deus"
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-zinc-400">Artista / Ministério</label>
-                    <Input
-                      value={artist}
-                      onChange={(event) => setArtist(event.target.value)}
-                      placeholder="Ex: Isaías Saad"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="mb-1 flex items-center gap-1.5 text-zinc-400">
-                    <ImageIcon className="h-3.5 w-3.5 text-zinc-400" />
-                    <span>Fundo Associado à Música (Opcional)</span>
-                  </label>
-                  <select
-                    value={selectedBgId}
-                    onChange={(event) => setSelectedBgId(event.target.value)}
-                    className="w-full rounded-md border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:ring-1 focus:ring-zinc-600"
-                  >
-                    <option value="">Nenhum (manter fundo atual do telão)</option>
-                    {mediaItems.map((media) => (
-                      <option key={media.id} value={media.id}>
-                        [{media.type === 'VIDEO' ? 'Vídeo' : 'Imagem'}] {media.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="flex flex-1 flex-col">
-                  <label className="mb-1 flex items-center justify-between text-zinc-400">
-                    <span>Letra da Música</span>
-                    <span className="text-[10px] text-zinc-500">
-                      Linha em branco (Enter duplo) = novo slide
-                    </span>
-                  </label>
-                  <Textarea
-                    rows={12}
-                    value={rawLyrics}
-                    onChange={(event) => setRawLyrics(event.target.value)}
-                    placeholder={`Te amo, ó Deus\nTua graça nunca falha\n\nMinha vida está em Tuas mãos`}
-                    className="flex-1 font-mono text-xs leading-relaxed"
-                  />
-                </div>
-
-                <Button
-                  disabled={isSaving || !title.trim() || liveSlides.length === 0}
-                  onClick={handleSaveEditorSong}
-                >
-                  <Save className="h-3.5 w-3.5" />
-                  <span>
-                    {isSaving
-                      ? 'Salvando...'
-                      : songToEdit
-                        ? 'Salvar Alterações'
-                        : 'Salvar Música no Acervo'}
-                  </span>
-                </Button>
-              </div>
-
-              {/* Direita: Grade de Preview 16:9 em Tempo Real */}
-              <div className="flex flex-col rounded-xl border border-zinc-800 bg-zinc-950/60 p-3">
-                <div className="mb-2.5 flex items-center justify-between">
-                  <span className="font-semibold text-zinc-300">
-                    Pré-visualização dos Slides ({liveSlides.length})
-                  </span>
-                  <span className="text-[10px] text-zinc-500">Proporção 16:9</span>
-                </div>
-
-                {liveSlides.length === 0 ? (
-                  <div className="flex flex-1 flex-col items-center justify-center py-16 text-center text-zinc-500">
-                    <Music className="h-7 w-7 mb-2 opacity-40" />
-                    <p>Digite ou cole a letra à esquerda para visualizar os slides ao vivo.</p>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-2 auto-rows-max content-start gap-3 overflow-y-auto max-h-[420px] pr-1.5">
-                    {liveSlides.map((lines, idx) => (
-                      <SlidePreviewCard
-                        key={idx}
-                        slideNumber={idx + 1}
-                        lines={lines}
-                        backgroundThumbUrl={
-                          selectedMediaBg && selectedMediaBg.type !== 'AUDIO'
-                            ? `/api/media/thumb/${encodeURIComponent(selectedMediaBg.id)}`
-                            : undefined
-                        }
-                      />
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* ABA 2: BUSCA ONLINE 100% SEM API KEY */}
-          {activeTab === 'ONLINE' && (
-            <div className="flex flex-col gap-4">
-              <form onSubmit={handleSearchOnline} className="flex gap-2">
-                <div className="relative flex-1">
-                  <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-zinc-400" />
-                  <Input
-                    value={onlineQuery}
-                    onChange={(event) => setOnlineQuery(event.target.value)}
-                    placeholder="Buscar música ou artista na internet (ex: Porque Ele Vive, Bondade de Deus)..."
-                    className="pl-9"
-                  />
-                </div>
-                <Button type="submit" disabled={isSearchingOnline || !onlineQuery.trim()}>
-                  {isSearchingOnline ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Search className="h-3.5 w-3.5" />
-                  )}
-                  <span>Buscar</span>
-                </Button>
-              </form>
-
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                {/* Resultados */}
-                <div className="flex flex-col gap-1.5 max-h-[360px] overflow-y-auto rounded-xl border border-zinc-800 bg-zinc-950/50 p-3">
-                  <span className="mb-1 text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
-                    Resultados ({onlineResults.length})
-                  </span>
-                  {onlineResults.length === 0 ? (
-                    <p className="py-10 text-center text-zinc-500">
-                      Digite o nome da música acima para buscar online gratuitamente.
-                    </p>
-                  ) : (
-                    onlineResults.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => handleFetchOnlineSong(item.id)}
-                        className="flex items-center justify-between rounded-md bg-zinc-900 hover:bg-zinc-800 px-3 py-2 text-left transition"
-                      >
-                        <div className="min-w-0 pr-2">
-                          <p className="font-semibold text-zinc-100 truncate">{item.title}</p>
-                          <p className="text-[11px] text-zinc-400 truncate">{item.band}</p>
-                        </div>
-                        {item.source && (
-                          <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-[9px] font-semibold text-zinc-200 shrink-0">
-                            {item.source}
-                          </span>
-                        )}
-                      </button>
-                    ))
-                  )}
-                </div>
-
-                {/* Preview da letra selecionada */}
-                <div className="flex flex-col justify-between rounded-xl border border-zinc-800 bg-zinc-950/50 p-3 max-h-[360px]">
-                  {isFetchingLyrics ? (
-                    <div className="flex flex-1 items-center justify-center py-12">
-                      <Loader2 className="h-6 w-6 animate-spin text-zinc-400" />
-                    </div>
-                  ) : previewOnlineSong ? (
-                    <>
-                      <div className="mb-2 border-b border-zinc-800 pb-2">
-                        <h3 className="text-sm font-semibold text-white">{previewOnlineSong.title}</h3>
-                        <p className="text-[11px] text-zinc-400">{previewOnlineSong.artist}</p>
-                      </div>
-                      <div className="flex-1 overflow-y-auto space-y-2.5 pr-1 text-zinc-200">
-                        {previewOnlineSong.sections.map((sec) => (
-                          <div key={sec.id} className="rounded bg-zinc-900 p-2">
-                            {sec.lines.map((line, i) => (
-                              <p key={i}>{line}</p>
-                            ))}
-                          </div>
-                        ))}
-                      </div>
-                      <div className="mt-3 flex gap-2 pt-2 border-t border-zinc-800">
-                        <Button
-                          variant="secondary"
-                          className="flex-1"
-                          onClick={() => handleLoadOnlineIntoEditor(previewOnlineSong)}
-                        >
-                          Editar / Associar Fundo
-                        </Button>
-                        <Button
-                          className="flex-1"
-                          disabled={isSaving}
-                          onClick={() => handleSaveOnlineDirect(previewOnlineSong)}
-                        >
-                          <Upload className="h-3.5 w-3.5" />
-                          <span>Importar Direto</span>
-                        </Button>
-                      </div>
-                    </>
-                  ) : (
-                    <div className="flex flex-1 items-center justify-center py-12 text-zinc-500">
-                      Selecione um resultado à esquerda para visualizar a letra.
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* ABA 3: IMPORTAR BACKUP (.ZIP) */}
-          {activeTab === 'BACKUP' && (
-            <div className="flex flex-col gap-3 rounded-xl border border-dashed border-zinc-800 bg-zinc-950/50 p-6">
-              <span className="font-semibold text-zinc-400 text-sm">
-                Importar Backup Completo do Holyrics (.zip)
-              </span>
-              <p className="text-zinc-400">
-                Selecione um arquivo de backup (.zip) exportado do Holyrics para importar todas as músicas automaticamente para o acervo.
-              </p>
-              <Input type="file" accept=".zip" onChange={handleZipFileSelect} disabled={isSaving} />
-            </div>
-          )}
-
-          {status && (
-            <div
-              className={`mt-4 flex items-center gap-2 rounded-lg border px-3 py-2 ${
-                status.type === 'error'
-                  ? 'border-rose-500/30 bg-rose-500/10 text-rose-300'
-                  : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-              }`}
-            >
-              {status.type === 'error' ? (
-                <AlertCircle className="h-4 w-4 shrink-0" />
-              ) : (
-                <CheckCircle2 className="h-4 w-4 shrink-0" />
-              )}
-              <span>{status.text}</span>
-            </div>
-          )}
+          {renderImporterTabBody(activeTab, controller, songToEdit)}
+          {renderStatusBanner(controller.status.value)}
         </div>
       </div>
     </div>
-  )
+  );
 }

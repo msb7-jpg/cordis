@@ -1,0 +1,152 @@
+/**
+ * @module lumen/daemon/cli/content-commands
+ * @description Comandos CLI para domínio musical (`song`), bíblico (`bible`) e litúrgico (`liturgy`).
+ */
+
+import type { CliCommandHandler, CliContext } from './client';
+import { dispatchFsm, requestApi } from './client';
+
+const SONG_SUBCOMMANDS: Record<string, CliCommandHandler> = {
+  search: async context => {
+    const query = context.positionals.slice(2).join(' ');
+    if (!query) {
+      console.error('Uso: lumen song search <termo>');
+      process.exit(1);
+    }
+    const result = await requestApi<{ ok: boolean; data: Array<{ id: string; title: string; artist: string }> }>(
+      context,
+      `/api/songs?q=${encodeURIComponent(query)}`,
+    );
+    if (context.isJson) {
+      console.log(JSON.stringify(result));
+    } else {
+      console.log(`\n\x1b[1mHinos encontrados para "${query}":\x1b[0m`);
+      for (const song of result.data) {
+        console.log(`  [\x1b[33m${song.id}\x1b[0m] \x1b[1m${song.title}\x1b[0m - ${song.artist}`);
+      }
+      console.log();
+    }
+    return true;
+  },
+  play: async context => {
+    const songId = context.positionals[2];
+    const slideIdx = parseInt(context.positionals[3] || '0', 10);
+    if (!songId) {
+      console.error('Uso: lumen song play <songId> [slideIndex]');
+      process.exit(1);
+    }
+
+    const songData = await requestApi<{
+      ok: boolean;
+      data: { id: string; title: string; sections: Array<{ lines: string[] }> };
+    }>(context, `/api/songs/${encodeURIComponent(songId)}`);
+
+    const sections = songData.data.sections;
+    const initialLines = sections[slideIdx]?.lines || sections[0]?.lines || [];
+
+    await dispatchFsm(context, {
+      type: 'PRESENT_ITEM',
+      itemId: songData.data.id,
+      mode: 'SONG',
+      foreground: {
+        content: initialLines,
+        slideIndex: slideIdx,
+      },
+    });
+    return true;
+  },
+};
+
+const BIBLE_SUBCOMMANDS: Record<string, CliCommandHandler> = {
+  quick: async context => {
+    const reference = context.positionals.slice(2).join(' ');
+    if (!reference) {
+      console.error('Uso: lumen bible quick <referência> (ex: lumen bible quick jo 3 16)');
+      process.exit(1);
+    }
+    const result = await requestApi<{ ok: boolean; data: { reference: string; text: string } }>(
+      context,
+      `/api/bible/quick?ref=${encodeURIComponent(reference)}`,
+    );
+    if (context.isJson) {
+      console.log(JSON.stringify(result));
+    } else {
+      console.log(`\n\x1b[1m\x1b[36m${result.data.reference}\x1b[0m`);
+      console.log(`"${result.data.text}"\n`);
+    }
+    return true;
+  },
+  search: async context => {
+    const query = context.positionals.slice(2).join(' ');
+    if (!query) {
+      console.error('Uso: lumen bible search <termo>');
+      process.exit(1);
+    }
+    const result = await requestApi<{
+      ok: boolean;
+      data: Array<{ bookName: string; chapter: number; verse: number; text: string }>;
+    }>(context, `/api/bible/search?q=${encodeURIComponent(query)}`);
+    if (context.isJson) {
+      console.log(JSON.stringify(result));
+    } else {
+      console.log(`\n\x1b[1mVersículos encontrados para "${query}":\x1b[0m`);
+      for (const verse of result.data.slice(0, 5)) {
+        console.log(`  \x1b[33m${verse.bookName} ${verse.chapter}:${verse.verse}\x1b[0m - ${verse.text}`);
+      }
+      console.log();
+    }
+    return true;
+  },
+};
+
+const LITURGY_SUBCOMMANDS: Record<string, CliCommandHandler> = {
+  show: async context => {
+    const result = await requestApi<{
+      ok: boolean;
+      data: { id: string; title: string; items: Array<{ id: string; type: string; title: string }> };
+    }>(context, '/api/liturgy/current');
+    if (context.isJson) {
+      console.log(JSON.stringify(result, null, 2));
+    } else {
+      console.log(`\n\x1b[1mRoteiro de Culto:\x1b[0m \x1b[36m${result.data.title}\x1b[0m (${result.data.id})`);
+      result.data.items.forEach((item, index) => {
+        console.log(`  ${index + 1}. [\x1b[33m${item.type}\x1b[0m] ${item.title} (ID: ${item.id})`);
+      });
+      console.log();
+    }
+    return true;
+  },
+  'quick-text': async context => {
+    const text = context.positionals.slice(2).join(' ');
+    if (!text) {
+      console.error('Uso: lumen liturgy quick-text "<texto de emergência>"');
+      process.exit(1);
+    }
+    const result = await requestApi<{ ok: boolean; message: string }>(context, '/api/liturgy/quick-text', {
+      method: 'POST',
+      body: JSON.stringify({ text }),
+    });
+    if (context.isJson) {
+      console.log(JSON.stringify(result));
+    } else {
+      console.log(`\x1b[32m✔\x1b[0m Texto de emergência projetado com sucesso: "${text}"`);
+    }
+    return true;
+  },
+};
+
+function createSubcommandDispatcher(subcommands: Record<string, CliCommandHandler>): CliCommandHandler {
+  return async (context: CliContext) => {
+    const handler = subcommands[context.secondary];
+    return handler ? handler(context) : false;
+  };
+}
+
+/**
+ * Mapa de comandos CLI de conteúdo litúrgico (músicas, bíblia e liturgia).
+ */
+export const CONTENT_COMMANDS: Record<string, CliCommandHandler> = {
+  song: createSubcommandDispatcher(SONG_SUBCOMMANDS),
+  bible: createSubcommandDispatcher(BIBLE_SUBCOMMANDS),
+  liturgy: createSubcommandDispatcher(LITURGY_SUBCOMMANDS),
+};

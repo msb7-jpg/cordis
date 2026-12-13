@@ -1,5 +1,5 @@
 /**
- * @module @slices/bible/daemon/bible-repository
+ * @module slices/bible/daemon/bible-repository
  * @description Repositório SQLite WAL e motor de busca FTS5 para Escrituras Sagradas do LumenLite.
  *
  * ## Responsabilidades:
@@ -13,24 +13,29 @@
  * - Expõe consultas rápidas consumidas pelo roteador `apps/daemon/src/api/routes/bible-router.ts`.
  */
 
-import type { Database } from 'bun:sqlite'
-import { createLogger } from '@lumen/core/logger'
+import type { Database } from 'bun:sqlite';
+import { createLogger } from '@lumen/core/logger';
 import type {
   BibleVerse,
   BibleSearchResult,
   BibleVersionSummary,
   ParsedVerseRef,
   ExtractedBibleData,
-} from '../contracts/bible-contracts'
-import { extractHolyricsBibFile } from './bib-extractor'
+} from '../contracts/bible-contracts';
+import { extractHolyricsBibFile } from './bib-extractor';
 
-const logger = createLogger('bible-repository')
+const logger = createLogger('bible-repository');
+
+interface BibleSearchOptions {
+  versionId?: string;
+  limit?: number;
+}
 
 /**
  * Repositório SQLite em modo WAL e índice FTS5 para armazenamento e busca bíblica de alta velocidade.
  */
 export class BibleRepository {
-  private database: Database
+  private database: Database;
 
   /**
    * Construtor do repositório bíblico.
@@ -38,8 +43,8 @@ export class BibleRepository {
    * @param database - Instância aberta do Database SQLite WAL.
    */
   constructor(database: Database) {
-    this.database = database
-    this.initTables()
+    this.database = database;
+    this.initTables();
   }
 
   /**
@@ -54,7 +59,7 @@ export class BibleRepository {
         language TEXT NOT NULL,
         copyright TEXT
       );
-    `)
+    `);
 
     this.database.run(`
       CREATE TABLE IF NOT EXISTS bible_books (
@@ -65,7 +70,7 @@ export class BibleRepository {
         abbrev TEXT NOT NULL,
         testament TEXT NOT NULL
       );
-    `)
+    `);
 
     this.database.run(`
       CREATE TABLE IF NOT EXISTS bible_verses (
@@ -78,12 +83,12 @@ export class BibleRepository {
         verse INTEGER NOT NULL,
         text TEXT NOT NULL
       );
-    `)
+    `);
 
     this.database.run(`
       CREATE INDEX IF NOT EXISTS idx_bible_lookup 
       ON bible_verses (bible_id, book_number, chapter, verse);
-    `)
+    `);
 
     this.database.run(`
       CREATE VIRTUAL TABLE IF NOT EXISTS bible_verses_fts USING fts5(
@@ -97,7 +102,7 @@ export class BibleRepository {
         text,
         tokenize='unicode61 remove_diacritics 2'
       );
-    `)
+    `);
   }
 
   /**
@@ -108,9 +113,9 @@ export class BibleRepository {
    * @param customVersionName - Nome legível opcional (ex: 'Almeida Corrigida e Fiel').
    */
   seedFromBibFile(bibFilePath: string, customVersionId?: string, customVersionName?: string): void {
-    logger.info({ bibFilePath }, 'Extraindo arquivo .bib legado...')
-    const extractedData = extractHolyricsBibFile(bibFilePath)
-    this.seedFromExtractedData(extractedData, customVersionId, customVersionName)
+    logger.info({ bibFilePath }, 'Extraindo arquivo .bib legado...');
+    const extractedData = extractHolyricsBibFile(bibFilePath);
+    this.seedFromExtractedData(extractedData, customVersionId, customVersionName);
   }
 
   /**
@@ -120,52 +125,48 @@ export class BibleRepository {
    * @param customVersionId - ID da versão para identificação no sistema.
    * @param customVersionName - Nome completo da versão bíblica.
    */
-  seedFromExtractedData(
-    extracted: ExtractedBibleData,
-    customVersionId = 'ACF',
-    customVersionName?: string,
-  ): void {
-    const versionId = customVersionId.toUpperCase()
-    const versionName = customVersionName || extracted.version
+  seedFromExtractedData(extracted: ExtractedBibleData, customVersionId = 'ACF', customVersionName?: string): void {
+    const versionId = customVersionId.toUpperCase();
+    const versionName = customVersionName || extracted.version;
 
     const existingCount = this.database
       .query<{ count: number }, [string]>('SELECT count(*) as count FROM bibles WHERE id = ?')
-      .get(versionId)
+      .get(versionId);
 
     if (existingCount && existingCount.count > 0) {
-      logger.info({ versionId }, 'Versão bíblica já instalada no banco. Ignorando seed.')
-      return
+      logger.info({ versionId }, 'Versão bíblica já instalada no banco. Ignorando seed.');
+      return;
     }
 
-    logger.info({ versionId, totalVerses: extracted.verses.length }, 'Persistindo Bíblia no SQLite WAL...')
+    logger.info({ versionId, totalVerses: extracted.verses.length }, 'Persistindo Bíblia no SQLite WAL...');
 
     const insertVersionStmt = this.database.prepare(`
       INSERT INTO bibles (id, version, name, language, copyright)
       VALUES (?, ?, ?, ?, ?)
-    `)
+    `);
 
     const insertBookStmt = this.database.prepare(`
       INSERT INTO bible_books (id, bible_id, number, name, abbrev, testament)
       VALUES (?, ?, ?, ?, ?, ?)
-    `)
+    `);
 
     const insertVerseStmt = this.database.prepare(`
       INSERT INTO bible_verses (id, bible_id, book_number, book_name, book_abbrev, chapter, verse, text)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `)
+    `);
 
     const insertFtsStmt = this.database.prepare(`
       INSERT INTO bible_verses_fts (verse_id, bible_id, book_number, chapter, verse, book_name, book_abbrev, text)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `)
+    `);
 
     // Mapeamento de abreviações dos livros por número
-    const bookLookup = new Map<number, { name: string; abbreviation: string }>()
+    const bookLookup = new Map<number, { name: string; abbreviation: string }>();
     for (const bookItem of extracted.books) {
       bookLookup.set(bookItem.number, {
         name: bookItem.name,
         abbreviation: bookItem.abbreviation,
-      })
+      });
     }
 
     const transactionRunner = this.database.transaction(() => {
@@ -175,7 +176,7 @@ export class BibleRepository {
         versionName,
         extracted.language,
         'Domínio Público / Holyrics Database',
-      )
+      );
 
       for (const bookItem of extracted.books) {
         insertBookStmt.run(
@@ -185,14 +186,14 @@ export class BibleRepository {
           bookItem.name,
           bookItem.abbreviation,
           bookItem.testament,
-        )
+        );
       }
 
       for (const verseItem of extracted.verses) {
-        const bookInfo = bookLookup.get(verseItem.bookNumber)
-        const bookName = bookInfo ? bookInfo.name : `Livro ${verseItem.bookNumber}`
-        const bookAbbrev = bookInfo ? bookInfo.abbreviation : `L${verseItem.bookNumber}`
-        const verseId = `${versionId}_${verseItem.bookNumber}_${verseItem.chapter}_${verseItem.verse}`
+        const bookInfo = bookLookup.get(verseItem.bookNumber);
+        const bookName = bookInfo ? bookInfo.name : `Livro ${verseItem.bookNumber}`;
+        const bookAbbrev = bookInfo ? bookInfo.abbreviation : `L${verseItem.bookNumber}`;
+        const verseId = `${versionId}_${verseItem.bookNumber}_${verseItem.chapter}_${verseItem.verse}`;
 
         insertVerseStmt.run(
           verseId,
@@ -203,7 +204,7 @@ export class BibleRepository {
           verseItem.chapter,
           verseItem.verse,
           verseItem.text,
-        )
+        );
 
         insertFtsStmt.run(
           verseId,
@@ -214,12 +215,12 @@ export class BibleRepository {
           bookName,
           bookAbbrev,
           verseItem.text,
-        )
+        );
       }
-    })
+    });
 
-    transactionRunner()
-    logger.info({ versionId, versesCount: this.count(versionId) }, 'Bíblia persistida com sucesso no SQLite FTS5')
+    transactionRunner();
+    logger.info({ versionId, versesCount: this.count(versionId) }, 'Bíblia persistida com sucesso no SQLite FTS5');
   }
 
   /**
@@ -230,55 +231,50 @@ export class BibleRepository {
    * @returns Lista ordenada de versículos encontrados para a referência.
    */
   lookupReference(reference: ParsedVerseRef, versionId = 'ACF'): BibleVerse[] {
-    const endVerse = reference.verseEnd ?? reference.verseStart
+    const endVerse = reference.verseEnd ?? reference.verseStart;
 
     let querySql = `
       SELECT id, bible_id as bibleId, book_number as bookNumber, book_name as bookName,
              book_abbrev as bookAbbrev, chapter, verse, text
       FROM bible_verses
       WHERE bible_id = ?
-    `
-    const parameters: (string | number)[] = [versionId]
+    `;
+    const parameters: (string | number)[] = [versionId];
 
     if (reference.bookNumber) {
-      querySql += ' AND book_number = ?'
-      parameters.push(reference.bookNumber)
+      querySql += ' AND book_number = ?';
+      parameters.push(reference.bookNumber);
     } else {
-      querySql += ' AND lower(book_name) = lower(?)'
-      parameters.push(reference.book)
+      querySql += ' AND lower(book_name) = lower(?)';
+      parameters.push(reference.book);
     }
 
-    querySql += ' AND chapter = ? AND verse >= ? AND verse <= ? ORDER BY verse ASC'
-    parameters.push(reference.chapter, reference.verseStart, endVerse)
+    querySql += ' AND chapter = ? AND verse >= ? AND verse <= ? ORDER BY verse ASC';
+    parameters.push(reference.chapter, reference.verseStart, endVerse);
 
-    return this.database.query<BibleVerse, (string | number)[]>(querySql).all(...parameters)
+    return this.database.query<BibleVerse, (string | number)[]>(querySql).all(...parameters);
   }
 
   /**
    * Busca textual instantânea por palavras ou termos em toda a Bíblia via FTS5.
    *
    * @param searchTerm - Termo ou frase a ser pesquisada.
-   * @param options - Parâmetros opcionais de paginação e versão.
-   * @param options.versionId - Identificador opcional da versão bíblica (padrão ACF).
-   * @param options.limit - Limite máximo de registros retornados (padrão 25).
+   * @param options - Parâmetros opcionais contendo `versionId` (padrão ACF) e `limit` (padrão 25).
    * @returns Resultados ranqueados com trechos em destaque.
    */
-  search(
-    searchTerm: string,
-    options: { versionId?: string; limit?: number } = {},
-  ): BibleSearchResult[] {
-    const limit = options.limit || 25
-    const versionId = (options.versionId || 'ACF').toUpperCase()
+  search(searchTerm: string, options: BibleSearchOptions = {}): BibleSearchResult[] {
+    const limit = options.limit || 25;
+    const versionId = (options.versionId || 'ACF').toUpperCase();
 
     const cleanTerm = searchTerm
       .replace(/["*]/g, '')
       .trim()
       .split(/\s+/)
-      .filter((termWord) => termWord.length > 0)
-      .map((termWord) => `"${termWord}"*`)
-      .join(' AND ')
+      .filter(termWord => termWord.length > 0)
+      .map(termWord => `"${termWord}"*`)
+      .join(' AND ');
 
-    if (!cleanTerm) return []
+    if (!cleanTerm) return [];
 
     const querySql = `
       SELECT 
@@ -294,11 +290,9 @@ export class BibleRepository {
       WHERE bible_verses_fts MATCH ? AND bible_id = ?
       ORDER BY bm25(bible_verses_fts)
       LIMIT ?
-    `
+    `;
 
-    return this.database
-      .query<BibleSearchResult, [string, string, number]>(querySql)
-      .all(cleanTerm, versionId, limit)
+    return this.database.query<BibleSearchResult, [string, string, number]>(querySql).all(cleanTerm, versionId, limit);
   }
 
   /**
@@ -311,13 +305,11 @@ export class BibleRepository {
     if (versionId) {
       const result = this.database
         .query<{ count: number }, [string]>('SELECT count(*) as count FROM bible_verses WHERE bible_id = ?')
-        .get(versionId)
-      return result?.count || 0
+        .get(versionId);
+      return result?.count || 0;
     }
-    const result = this.database
-      .query<{ count: number }, []>('SELECT count(*) as count FROM bible_verses')
-      .get()
-    return result?.count || 0
+    const result = this.database.query<{ count: number }, []>('SELECT count(*) as count FROM bible_verses').get();
+    return result?.count || 0;
   }
 
   /**
@@ -331,8 +323,8 @@ export class BibleRepository {
       FROM bibles b
       LEFT JOIN bible_verses v ON b.id = v.bible_id
       GROUP BY b.id
-    `
-    return this.database.query<BibleVersionSummary, []>(querySql).all()
+    `;
+    return this.database.query<BibleVersionSummary, []>(querySql).all();
   }
 
   /**
@@ -341,10 +333,8 @@ export class BibleRepository {
    * @returns Booleano indicando presença de versões bíblicas.
    */
   hasBibles(): boolean {
-    const result = this.database
-      .query<{ count: number }, []>('SELECT count(*) as count FROM bibles')
-      .get()
-    return (result?.count || 0) > 0
+    const result = this.database.query<{ count: number }, []>('SELECT count(*) as count FROM bibles').get();
+    return (result?.count || 0) > 0;
   }
 
   /**
@@ -354,22 +344,20 @@ export class BibleRepository {
    * @returns Verdadeiro se foi removida com sucesso.
    */
   removeVersion(versionId: string): boolean {
-    const targetId = versionId.trim().toUpperCase()
-    const totalVersions = this.database
-      .query<{ count: number }, []>('SELECT count(*) as count FROM bibles')
-      .get()
+    const targetId = versionId.trim().toUpperCase();
+    const totalVersions = this.database.query<{ count: number }, []>('SELECT count(*) as count FROM bibles').get();
     if ((totalVersions?.count || 0) <= 1) {
-      return false
+      return false;
     }
 
     const transaction = this.database.transaction(() => {
-      this.database.prepare('DELETE FROM bible_verses_fts WHERE bible_id = ?').run(targetId)
-      this.database.prepare('DELETE FROM bible_verses WHERE bible_id = ?').run(targetId)
-      this.database.prepare('DELETE FROM bible_books WHERE bible_id = ?').run(targetId)
-      this.database.prepare('DELETE FROM bibles WHERE id = ?').run(targetId)
-    })
+      this.database.prepare('DELETE FROM bible_verses_fts WHERE bible_id = ?').run(targetId);
+      this.database.prepare('DELETE FROM bible_verses WHERE bible_id = ?').run(targetId);
+      this.database.prepare('DELETE FROM bible_books WHERE bible_id = ?').run(targetId);
+      this.database.prepare('DELETE FROM bibles WHERE id = ?').run(targetId);
+    });
 
-    transaction()
-    return true
+    transaction();
+    return true;
   }
 }

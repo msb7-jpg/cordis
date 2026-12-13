@@ -1,5 +1,5 @@
 /**
- * @module @slices/songs/daemon/song-history-repository
+ * @module slices/songs/daemon/song-history-repository
  * @description Repositório SQLite para gravação automática e relatório de execução de músicas no culto (RF-12).
  *
  * ## Referência no Código Original:
@@ -8,17 +8,17 @@
  *   para evitar registros repetidos quando o operador alterna estrofes da mesma música no culto.
  */
 
-import type { Database } from 'bun:sqlite'
-import type { SongHistoryEntry, SongUsageStat } from '../contracts/song-contracts'
+import type { Database } from 'bun:sqlite';
+import type { SongHistoryEntry, SongUsageStat } from '../contracts/song-contracts';
 
 /** Janela de deduplicação padrão de 30 minutos em milissegundos (idêntica a `History.java`). */
-export const HISTORY_DEDUP_WINDOW_MS = 30 * 60 * 1000
+const HISTORY_DEDUP_WINDOW_MS = 30 * 60 * 1000;
 
 /**
  * Repositório SQLite para histórico cronológico e estatísticas de frequência de hinos.
  */
 export class SongHistoryRepository {
-  private database: Database
+  private database: Database;
 
   /**
    * Inicializa a tabela `song_history` e índices de consulta rápida.
@@ -26,8 +26,8 @@ export class SongHistoryRepository {
    * @param database - Conexão ativa do `bun:sqlite`.
    */
   constructor(database: Database) {
-    this.database = database
-    this.initTables()
+    this.database = database;
+    this.initTables();
   }
 
   private initTables(): void {
@@ -39,12 +39,12 @@ export class SongHistoryRepository {
         artist TEXT,
         played_at INTEGER NOT NULL
       );
-    `)
+    `);
 
     this.database.run(`
       CREATE INDEX IF NOT EXISTS idx_song_history_lookup
       ON song_history (song_id, played_at DESC);
-    `)
+    `);
   }
 
   /**
@@ -56,28 +56,21 @@ export class SongHistoryRepository {
    * @param playedAt - Timestamp de execução (padrão `Date.now()`).
    * @returns Registro criado ou null caso tenha sido ignorado pela janela de deduplicação.
    */
-  recordPlay(
-    songId: string,
-    title: string,
-    artist?: string,
-    playedAt: number = Date.now(),
-  ): SongHistoryEntry | null {
+  recordPlay(songId: string, title: string, artist?: string, playedAt: number = Date.now()): SongHistoryEntry | null {
     const lastEntry = this.database
       .query<{ played_at: number }, [string]>(
         'SELECT played_at FROM song_history WHERE song_id = ? ORDER BY played_at DESC LIMIT 1',
       )
-      .get(songId)
+      .get(songId);
 
     if (lastEntry && Math.abs(playedAt - lastEntry.played_at) <= HISTORY_DEDUP_WINDOW_MS) {
-      return null
+      return null;
     }
 
-    const entryId = `hist_${playedAt}_${Math.random().toString(36).slice(2, 7)}`
+    const entryId = `hist_${playedAt}_${Math.random().toString(36).slice(2, 7)}`;
     this.database
-      .prepare(
-        'INSERT INTO song_history (id, song_id, title, artist, played_at) VALUES (?, ?, ?, ?, ?)',
-      )
-      .run(entryId, songId, title, artist ?? null, playedAt)
+      .prepare('INSERT INTO song_history (id, song_id, title, artist, played_at) VALUES (?, ?, ?, ?, ?)')
+      .run(entryId, songId, title, artist ?? null, playedAt);
 
     return {
       id: entryId,
@@ -85,7 +78,7 @@ export class SongHistoryRepository {
       title,
       artist,
       playedAt,
-    }
+    };
   }
 
   /**
@@ -96,19 +89,18 @@ export class SongHistoryRepository {
    */
   listRecent(limit = 50): SongHistoryEntry[] {
     const rows = this.database
-      .query<
-        { id: string; song_id: string; title: string; artist: string | null; played_at: number },
-        [number]
-      >('SELECT id, song_id, title, artist, played_at FROM song_history ORDER BY played_at DESC LIMIT ?')
-      .all(limit)
+      .query<{ id: string; song_id: string; title: string; artist: string | null; played_at: number }, [number]>(
+        'SELECT id, song_id, title, artist, played_at FROM song_history ORDER BY played_at DESC LIMIT ?',
+      )
+      .all(limit);
 
-    return rows.map((row) => ({
+    return rows.map(row => ({
       id: row.id,
       songId: row.song_id,
       title: row.title,
       artist: row.artist ?? undefined,
       playedAt: row.played_at,
-    }))
+    }));
   }
 
   /**
@@ -121,11 +113,11 @@ export class SongHistoryRepository {
     const rows = this.database
       .query<
         {
-          song_id: string
-          title: string
-          artist: string | null
-          play_count: number
-          last_played_at: number
+          song_id: string;
+          title: string;
+          artist: string | null;
+          play_count: number;
+          last_played_at: number;
         },
         [number]
       >(
@@ -140,14 +132,14 @@ export class SongHistoryRepository {
         ORDER BY play_count DESC, last_played_at DESC
         LIMIT ?`,
       )
-      .all(limit)
+      .all(limit);
 
-    return rows.map((row) => ({
+    return rows.map(row => ({
       songId: row.song_id,
       title: row.title,
       artist: row.artist ?? undefined,
       playCount: row.play_count,
       lastPlayedAt: row.last_played_at,
-    }))
+    }));
   }
 }

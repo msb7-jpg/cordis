@@ -1,5 +1,5 @@
 /**
- * @module @slices/pptx/daemon/pptx-repository
+ * @module slices/pptx/daemon/pptx-repository
  * @description Repositório atômico para apresentações PPTX/PDF e gerenciamento isolado de pastas na raiz `assets/media/files/`.
  */
 
@@ -12,17 +12,17 @@ import {
   rmSync,
   unlinkSync,
   writeFileSync,
-} from 'node:fs'
-import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path'
-import { z } from 'zod'
-import { PptxPresentationSchema, type PptxPresentation } from '../contracts/pptx-contracts'
+} from 'node:fs';
+import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
+import { z } from 'zod';
+import { PptxPresentationSchema, type PptxPresentation } from '../contracts/pptx-contracts';
 
 /**
  * Repositório de apresentações `.pptx` e `.pdf` com persistência em JSON atômico e arquivos em `assets/media/files/`.
  */
 export class PptxRepository {
-  private readonly filePath: string
-  private readonly filesDirectory: string
+  private readonly filePath: string;
+  private readonly filesDirectory: string;
 
   /**
    * Inicializa o repositório apontando para `pptx-decks.json` e a raiz isolada `assets/media/files/`.
@@ -31,9 +31,9 @@ export class PptxRepository {
    * @param customFilesDirectory - Caminho opcional da pasta física para arquivos `.pptx`/`.pdf`.
    */
   constructor(customFilePath?: string, customFilesDirectory?: string) {
-    this.filePath = customFilePath || resolve(process.cwd(), 'data/pptx-decks.json')
-    this.filesDirectory = customFilesDirectory || resolve(process.cwd(), 'assets/media/files')
-    this.ensureSeed()
+    this.filePath = customFilePath || resolve(process.cwd(), 'data/pptx-decks.json');
+    this.filesDirectory = customFilesDirectory || resolve(process.cwd(), 'assets/media/files');
+    this.ensureSeed();
   }
 
   /**
@@ -44,12 +44,12 @@ export class PptxRepository {
    */
   public getFilesDirectory(subFolder?: string): string {
     if (!existsSync(this.filesDirectory)) {
-      mkdirSync(this.filesDirectory, { recursive: true })
+      mkdirSync(this.filesDirectory, { recursive: true });
     }
     if (!subFolder || !subFolder.trim()) {
-      return this.filesDirectory
+      return this.filesDirectory;
     }
-    return this.resolveSafePath(subFolder)
+    return this.resolveSafePath(subFolder);
   }
 
   /**
@@ -60,13 +60,13 @@ export class PptxRepository {
   public listAll(): PptxPresentation[] {
     try {
       if (!existsSync(this.filePath)) {
-        return []
+        return [];
       }
-      const rawContent = readFileSync(this.filePath, 'utf-8')
-      const parsed = z.array(PptxPresentationSchema).safeParse(JSON.parse(rawContent))
-      return parsed.success ? parsed.data : []
+      const rawContent = readFileSync(this.filePath, 'utf-8');
+      const parsed = z.array(PptxPresentationSchema).safeParse(JSON.parse(rawContent));
+      return parsed.success ? parsed.data : [];
     } catch {
-      return []
+      return [];
     }
   }
 
@@ -77,8 +77,8 @@ export class PptxRepository {
    * @returns Apresentação encontrada ou null.
    */
   public getById(id: string): PptxPresentation | null {
-    const allDecks = this.listAll()
-    return allDecks.find((deck) => deck.id === id) || null
+    const allDecks = this.listAll();
+    return allDecks.find(deck => deck.id === id) || null;
   }
 
   /**
@@ -89,55 +89,34 @@ export class PptxRepository {
    * @returns A apresentação salva.
    */
   public savePresentation(presentation: PptxPresentation, rawBytes?: Uint8Array): PptxPresentation {
-    const folder = this.sanitizeFolderPath(presentation.folder || '')
-    let resolvedFilePath = presentation.filePath
+    const folder = this.sanitizeFolderPath(presentation.folder || '');
+    let resolvedFilePath = presentation.filePath;
 
     if (rawBytes && rawBytes.byteLength > 0) {
-      const targetDir = folder ? this.resolveSafePath(folder) : this.getFilesDirectory()
+      const targetDir = folder ? this.resolveSafePath(folder) : this.getFilesDirectory();
       if (!existsSync(targetDir)) {
-        mkdirSync(targetDir, { recursive: true })
+        mkdirSync(targetDir, { recursive: true });
       }
-      const safeFilename = presentation.filename.replace(/[^a-zA-Z0-9._-]/g, '_')
-      let diskPath = join(targetDir, safeFilename)
+      const safeFilename = presentation.filename.replace(/[^a-zA-Z0-9._-]/g, '_');
+      let diskPath = join(targetDir, safeFilename);
       if (existsSync(diskPath)) {
-        const ext = extname(safeFilename)
-        const base = basename(safeFilename, ext)
-        diskPath = join(targetDir, `${base}-${Date.now()}${ext}`)
+        const ext = extname(safeFilename);
+        const base = basename(safeFilename, ext);
+        diskPath = join(targetDir, `${base}-${Date.now()}${ext}`);
       }
-      writeFileSync(diskPath, rawBytes)
-      resolvedFilePath = diskPath
+      writeFileSync(diskPath, rawBytes);
+      resolvedFilePath = diskPath;
     }
 
     const validated = PptxPresentationSchema.parse({
       ...presentation,
       folder: folder || undefined,
       filePath: resolvedFilePath,
-    })
-    const allDecks = this.listAll().filter((item) => item.id !== validated.id)
-    const updatedList = [validated, ...allDecks]
-    this.writeAtomic(updatedList)
-    return validated
-  }
-
-  /**
-   * Remove uma apresentação pelo seu ID e exclui o arquivo físico associado se existir.
-   *
-   * @param id - ID da apresentação a excluir.
-   * @returns Lista atualizada de apresentações.
-   */
-  public deletePresentation(id: string): PptxPresentation[] {
-    const current = this.listAll()
-    const target = current.find((item) => item.id === id)
-    if (target?.filePath && existsSync(target.filePath)) {
-      try {
-        unlinkSync(target.filePath)
-      } catch {
-        // Ignora erro ao remover arquivo físico
-      }
-    }
-    const filtered = current.filter((item) => item.id !== id)
-    this.writeAtomic(filtered)
-    return filtered
+    });
+    const allDecks = this.listAll().filter(item => item.id !== validated.id);
+    const updatedList = [validated, ...allDecks];
+    this.writeAtomic(updatedList);
+    return validated;
   }
 
   /**
@@ -147,20 +126,20 @@ export class PptxRepository {
    * @returns Lista atualizada de apresentações restantes.
    */
   public deletePresentations(ids: string[]): PptxPresentation[] {
-    const idSet = new Set(ids)
-    const current = this.listAll()
+    const idSet = new Set(ids);
+    const current = this.listAll();
     for (const item of current) {
       if (idSet.has(item.id) && item.filePath && existsSync(item.filePath)) {
         try {
-          unlinkSync(item.filePath)
+          unlinkSync(item.filePath);
         } catch {
           // Ignora falha de remoção física
         }
       }
     }
-    const remaining = current.filter((item) => !idSet.has(item.id))
-    this.writeAtomic(remaining)
-    return remaining
+    const remaining = current.filter(item => !idSet.has(item.id));
+    this.writeAtomic(remaining);
+    return remaining;
   }
 
   /**
@@ -171,12 +150,12 @@ export class PptxRepository {
    * @returns Apresentação atualizada ou null caso não encontrada.
    */
   public renamePresentation(id: string, newTitle: string): PptxPresentation | null {
-    const allDecks = this.listAll()
-    const target = allDecks.find((item) => item.id === id)
-    if (!target) return null
-    target.title = newTitle.trim() || target.title
-    this.writeAtomic(allDecks)
-    return target
+    const allDecks = this.listAll();
+    const target = allDecks.find(item => item.id === id);
+    if (!target) return null;
+    target.title = newTitle.trim() || target.title;
+    this.writeAtomic(allDecks);
+    return target;
   }
 
   /**
@@ -185,20 +164,20 @@ export class PptxRepository {
    * @returns Lista ordenada de caminhos relativos de subpastas.
    */
   public listFolders(): string[] {
-    const root = this.getFilesDirectory()
-    const folders: string[] = []
+    const root = this.getFilesDirectory();
+    const folders: string[] = [];
     const walk = (dir: string) => {
-      const entries = readdirSync(dir, { withFileTypes: true })
+      const entries = readdirSync(dir, { withFileTypes: true });
       for (const entry of entries) {
-        if (!entry.isDirectory()) continue
-        const full = join(dir, entry.name)
-        const rel = relative(root, full).split(sep).join('/')
-        folders.push(rel)
-        walk(full)
+        if (!entry.isDirectory()) continue;
+        const full = join(dir, entry.name);
+        const rel = relative(root, full).split(sep).join('/');
+        folders.push(rel);
+        walk(full);
       }
-    }
-    walk(root)
-    return folders.sort()
+    };
+    walk(root);
+    return folders.sort();
   }
 
   /**
@@ -208,13 +187,13 @@ export class PptxRepository {
    * @returns Caminho sanitizado criado.
    */
   public createFolder(folderPath: string): string {
-    const safeName = this.sanitizeFolderPath(folderPath)
+    const safeName = this.sanitizeFolderPath(folderPath);
     if (!safeName) {
-      throw new Error('Nome de pasta inválido')
+      throw new Error('Nome de pasta inválido');
     }
-    const target = this.resolveSafePath(safeName)
-    mkdirSync(target, { recursive: true })
-    return safeName
+    const target = this.resolveSafePath(safeName);
+    mkdirSync(target, { recursive: true });
+    return safeName;
   }
 
   /**
@@ -225,34 +204,32 @@ export class PptxRepository {
    * @returns Novo caminho relativo após a renomeação.
    */
   public renameFolder(folderPath: string, newName: string): string {
-    const cleanSource = this.sanitizeFolderPath(folderPath)
-    const source = this.resolveSafePath(cleanSource)
+    const cleanSource = this.sanitizeFolderPath(folderPath);
+    const source = this.resolveSafePath(cleanSource);
     if (!existsSync(source)) {
-      throw new Error('Pasta não encontrada')
+      throw new Error('Pasta não encontrada');
     }
-    const cleanName = newName.trim().replace(/[<>:"/\\|?*]/g, '_')
-    if (!cleanName) throw new Error('Nome de pasta inválido')
+    const cleanName = newName.trim().replace(/[<>:"/\\|?*]/g, '_');
+    if (!cleanName) throw new Error('Nome de pasta inválido');
 
-    const target = join(dirname(source), cleanName)
-    renameSync(source, target)
-    const nextFolderRel = relative(this.filesDirectory, target).split(sep).join('/')
+    const target = join(dirname(source), cleanName);
+    renameSync(source, target);
+    const nextFolderRel = relative(this.filesDirectory, target).split(sep).join('/');
 
-    const decks = this.listAll().map((deck) => {
-      if (!deck.folder) return deck
+    const decks = this.listAll().map(deck => {
+      if (!deck.folder) return deck;
       if (deck.folder === cleanSource || deck.folder.startsWith(`${cleanSource}/`)) {
         const updatedFolder =
-          deck.folder === cleanSource
-            ? nextFolderRel
-            : `${nextFolderRel}${deck.folder.slice(cleanSource.length)}`
+          deck.folder === cleanSource ? nextFolderRel : `${nextFolderRel}${deck.folder.slice(cleanSource.length)}`;
         const updatedPath = deck.filePath
           ? join(this.filesDirectory, updatedFolder, basename(deck.filePath))
-          : deck.filePath
-        return { ...deck, folder: updatedFolder, filePath: updatedPath }
+          : deck.filePath;
+        return { ...deck, folder: updatedFolder, filePath: updatedPath };
       }
-      return deck
-    })
-    this.writeAtomic(decks)
-    return nextFolderRel
+      return deck;
+    });
+    this.writeAtomic(decks);
+    return nextFolderRel;
   }
 
   /**
@@ -262,18 +239,17 @@ export class PptxRepository {
    * @returns Verdadeiro se removida com sucesso.
    */
   public deleteFolder(folderPath: string): boolean {
-    const cleanSource = this.sanitizeFolderPath(folderPath)
-    const target = this.resolveSafePath(cleanSource)
+    const cleanSource = this.sanitizeFolderPath(folderPath);
+    const target = this.resolveSafePath(cleanSource);
     if (!existsSync(target) || target === resolve(this.filesDirectory)) {
-      return false
+      return false;
     }
-    rmSync(target, { recursive: true, force: true })
+    rmSync(target, { recursive: true, force: true });
     const remaining = this.listAll().filter(
-      (deck) =>
-        deck.folder !== cleanSource && !(deck.folder && deck.folder.startsWith(`${cleanSource}/`)),
-    )
-    this.writeAtomic(remaining)
-    return true
+      deck => deck.folder !== cleanSource && !(deck.folder && deck.folder.startsWith(`${cleanSource}/`)),
+    );
+    this.writeAtomic(remaining);
+    return true;
   }
 
   /**
@@ -284,71 +260,71 @@ export class PptxRepository {
    * @returns Lista completa de apresentações atualizada.
    */
   public movePresentations(ids: string[], targetFolder: string): PptxPresentation[] {
-    const cleanFolder = this.sanitizeFolderPath(targetFolder)
-    const destDir = cleanFolder ? this.resolveSafePath(cleanFolder) : this.getFilesDirectory()
+    const cleanFolder = this.sanitizeFolderPath(targetFolder);
+    const destDir = cleanFolder ? this.resolveSafePath(cleanFolder) : this.getFilesDirectory();
     if (!existsSync(destDir)) {
-      mkdirSync(destDir, { recursive: true })
+      mkdirSync(destDir, { recursive: true });
     }
 
-    const idSet = new Set(ids)
-    const updated = this.listAll().map((deck) => {
-      if (!idSet.has(deck.id)) return deck
-      let nextFilePath = deck.filePath
+    const idSet = new Set(ids);
+    const updated = this.listAll().map(deck => {
+      if (!idSet.has(deck.id)) return deck;
+      let nextFilePath = deck.filePath;
       if (deck.filePath && existsSync(deck.filePath)) {
-        const fileName = basename(deck.filePath)
-        let candidate = join(destDir, fileName)
+        const fileName = basename(deck.filePath);
+        let candidate = join(destDir, fileName);
         if (candidate !== deck.filePath) {
           if (existsSync(candidate)) {
-            const ext = extname(fileName)
-            const base = basename(fileName, ext)
-            candidate = join(destDir, `${base}-${Date.now()}${ext}`)
+            const ext = extname(fileName);
+            const base = basename(fileName, ext);
+            candidate = join(destDir, `${base}-${Date.now()}${ext}`);
           }
-          renameSync(deck.filePath, candidate)
-          nextFilePath = candidate
+          renameSync(deck.filePath, candidate);
+          nextFilePath = candidate;
         }
       }
       return {
         ...deck,
         folder: cleanFolder || undefined,
         filePath: nextFilePath,
-      }
-    })
-    this.writeAtomic(updated)
-    return updated
+      };
+    });
+    this.writeAtomic(updated);
+    return updated;
   }
 
   private sanitizeFolderPath(folderPath: string): string {
     return folderPath
       .split('/')
-      .map((seg) => seg.trim().replace(/[<>:"|?*\\]/g, '_'))
+      .map(seg => seg.trim().replace(/[<>:"|?*\\]/g, '_'))
       .filter(Boolean)
-      .join('/')
+      .join('/');
   }
 
   private resolveSafePath(relativePath: string): string {
-    const baseDir = resolve(this.getFilesDirectory())
-    const cleaned = relativePath.replace(/^[/\\]+/, '')
-    const target = resolve(baseDir, cleaned)
+    const baseDir = resolve(this.getFilesDirectory());
+    const cleaned = relativePath.replace(/^[/\\]+/, '');
+    const target = resolve(baseDir, cleaned);
     if (target !== baseDir && !target.startsWith(baseDir + sep)) {
-      throw new Error('Caminho inválido fora do diretório de arquivos')
+      throw new Error('Caminho inválido fora do diretório de arquivos');
     }
-    return target
+    return target;
   }
 
   private ensureSeed(): void {
-    this.getFilesDirectory()
+    this.getFilesDirectory();
     if (!existsSync(this.filePath)) {
-      this.writeAtomic([])
+      this.writeAtomic([]);
     }
   }
 
   private writeAtomic(decks: PptxPresentation[]): void {
-    const dir = dirname(this.filePath)
+    const dir = dirname(this.filePath);
     if (!existsSync(dir)) {
-      mkdirSync(dir, { recursive: true })
+      mkdirSync(dir, { recursive: true });
     }
-    const tempPath = `${this.filePath}.tmp`
-    writeFileSync(tempPath, JSON.stringify(decks, null, 2), 'utf-8')
-    renameSync(tempPath, this.filePath)
+    const tempPath = `${this.filePath}.tmp`;
+    writeFileSync(tempPath, JSON.stringify(decks, null, 2), 'utf-8');
+    renameSync(tempPath, this.filePath);
   }
 }

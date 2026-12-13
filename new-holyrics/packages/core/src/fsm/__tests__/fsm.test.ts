@@ -1,21 +1,21 @@
-import { describe, it, expect } from 'bun:test'
-import { INITIAL_SCREEN_STATE } from '../screen-state'
-import { fsmReducer } from '../fsm-reducer'
-import { FsmEngine } from '../fsm-engine'
+import { describe, it, expect } from 'bun:test';
+import { INITIAL_SCREEN_STATE } from '../screen-state';
+import { fsmReducer } from '../fsm-reducer';
+import { FsmEngine } from '../fsm-engine';
 
 describe('FSM Reducer', () => {
   it('inicializa no estado EMPTY', () => {
-    expect(INITIAL_SCREEN_STATE.mode).toBe('EMPTY')
-    expect(INITIAL_SCREEN_STATE.outputControl.blackout).toBe(false)
-  })
+    expect(INITIAL_SCREEN_STATE.mode).toBe('EMPTY');
+    expect(INITIAL_SCREEN_STATE.outputControl.blackout).toBe(false);
+  });
 
   it('alterna o modo blackout corretamente via TOGGLE_OUTPUT_CONTROL', () => {
-    const s1 = fsmReducer(INITIAL_SCREEN_STATE, { type: 'TOGGLE_OUTPUT_CONTROL', target: 'blackout' })
-    expect(s1.outputControl.blackout).toBe(true)
+    const s1 = fsmReducer(INITIAL_SCREEN_STATE, { type: 'TOGGLE_OUTPUT_CONTROL', target: 'blackout' });
+    expect(s1.outputControl.blackout).toBe(true);
 
-    const s2 = fsmReducer(s1, { type: 'TOGGLE_OUTPUT_CONTROL', target: 'blackout' })
-    expect(s2.outputControl.blackout).toBe(false)
-  })
+    const s2 = fsmReducer(s1, { type: 'TOGGLE_OUTPUT_CONTROL', target: 'blackout' });
+    expect(s2.outputControl.blackout).toBe(false);
+  });
 
   it('navega entre slides dentro dos limites', () => {
     const presenting = fsmReducer(INITIAL_SCREEN_STATE, {
@@ -28,20 +28,20 @@ describe('FSM Reducer', () => {
         slideIndex: 0,
         totalSlides: 2,
       },
-    })
+    });
 
-    expect(presenting.foreground.slideIndex).toBe(0)
+    expect(presenting.foreground.slideIndex).toBe(0);
 
-    const next = fsmReducer(presenting, { type: 'NAV_NEXT' })
-    expect(next.foreground.slideIndex).toBe(1)
+    const next = fsmReducer(presenting, { type: 'NAV_NEXT' });
+    expect(next.foreground.slideIndex).toBe(1);
 
     // Não deve ultrapassar totalSlides - 1
-    const beyond = fsmReducer(next, { type: 'NAV_NEXT' })
-    expect(beyond.foreground.slideIndex).toBe(1)
+    const beyond = fsmReducer(next, { type: 'NAV_NEXT' });
+    expect(beyond.foreground.slideIndex).toBe(1);
 
-    const prev = fsmReducer(beyond, { type: 'NAV_PREV' })
-    expect(prev.foreground.slideIndex).toBe(0)
-  })
+    const prev = fsmReducer(beyond, { type: 'NAV_PREV' });
+    expect(prev.foreground.slideIndex).toBe(0);
+  });
 
   it('limpa texto e slides de foreground quando PRESENT_ITEM possui mode MEDIA', () => {
     // Projeta uma música anteriormente
@@ -56,7 +56,7 @@ describe('FSM Reducer', () => {
         slideIndex: 0,
         totalSlides: 2,
       },
-    })
+    });
 
     // Agora projeta uma mídia em tela cheia
     const stateWithMedia = fsmReducer(stateWithSong, {
@@ -76,16 +76,16 @@ describe('FSM Reducer', () => {
         slideIndex: 0,
         totalSlides: 1,
       },
-    })
+    });
 
-    expect(stateWithMedia.mode).toBe('MEDIA')
-    expect(stateWithMedia.activeItemId).toBe('media-video-1')
-    expect(stateWithMedia.foreground.content).toEqual([])
-    expect(stateWithMedia.foreground.slides).toEqual([])
-    expect(stateWithMedia.foreground.totalSlides).toBe(0)
-    expect(stateWithMedia.foreground.title).toBe('Vídeo Institucional')
-    expect(stateWithMedia.background?.type).toBe('video')
-    expect(stateWithMedia.background?.source).toBe('/api/media/stream/video-1')
+    expect(stateWithMedia.mode).toBe('MEDIA');
+    expect(stateWithMedia.activeItemId).toBe('media-video-1');
+    expect(stateWithMedia.foreground.content).toEqual([]);
+    expect(stateWithMedia.foreground.slides).toEqual([]);
+    expect(stateWithMedia.foreground.totalSlides).toBe(0);
+    expect(stateWithMedia.foreground.title).toBe('Vídeo Institucional');
+    expect(stateWithMedia.background?.type).toBe('video');
+    expect(stateWithMedia.background?.source).toBe('/api/media/stream/video-1');
 
     // Ao voltar para música sem background explícito, restaura worshipBackground (exclusividade de stream principal)
     const backToSong = fsmReducer(stateWithMedia, {
@@ -99,15 +99,15 @@ describe('FSM Reducer', () => {
         slideIndex: 0,
         totalSlides: 1,
       },
-    })
-    expect(backToSong.mode).toBe('SONG')
-    expect(backToSong.background).toEqual(INITIAL_SCREEN_STATE.worshipBackground)
-  })
-})
+    });
+    expect(backToSong.mode).toBe('SONG');
+    expect(backToSong.background).toEqual(INITIAL_SCREEN_STATE.worshipBackground);
+  });
+});
 
 describe('FsmEngine & ReturnStack', () => {
   it('permite interrupção e retorno ao estado anterior', () => {
-    const engine = new FsmEngine()
+    const engine = new FsmEngine();
 
     engine.dispatch({
       type: 'PRESENT_ITEM',
@@ -119,9 +119,9 @@ describe('FsmEngine & ReturnStack', () => {
         slideIndex: 0,
         totalSlides: 1,
       },
-    })
+    });
 
-    expect(engine.getState().activeItemId).toBe('hino-principal')
+    expect(engine.getState().activeItemId).toBe('hino-principal');
 
     // Interrupção: Leitura de versículo espontâneo
     engine.interrupt({
@@ -134,12 +134,12 @@ describe('FsmEngine & ReturnStack', () => {
         slideIndex: 0,
         totalSlides: 1,
       },
-    })
+    });
 
-    expect(engine.getState().activeItemId).toBe('versiculo-rapido')
+    expect(engine.getState().activeItemId).toBe('versiculo-rapido');
 
     // Retorno da interrupção
-    engine.returnFromInterrupt()
-    expect(engine.getState().activeItemId).toBe('hino-principal')
-  })
-})
+    engine.returnFromInterrupt();
+    expect(engine.getState().activeItemId).toBe('hino-principal');
+  });
+});

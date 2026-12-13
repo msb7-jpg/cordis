@@ -1,28 +1,24 @@
 /**
- * @module @ui/operator/spotlight/SpotlightBibleResults
+ * @module ui/operator/spotlight/SpotlightBibleResults
  * @description Grupos de resultados bíblicos (lookup pontual e busca FTS5) para o Spotlight.
  */
 
-import { BookOpen, CornerDownLeft } from 'lucide-react'
-import { Command } from 'cmdk'
-import type { BibleLookupResponse, BibleSearchResult } from '@slices/bible/contracts/bible-contracts'
+import { BookOpen, CornerDownLeft } from 'lucide-react';
+import { Command } from 'cmdk';
+import type { BibleLookupResponse, BibleSearchResult } from '@slices/bible/contracts/bible-contracts';
 
-export interface SpotlightBibleResultsProps {
-  bibleLookup?: BibleLookupResponse | null
-  bibleResults?: BibleSearchResult[]
-  onExecuteBibleLookup: () => void
-  onSelectBibleSearchItem: (reference: string) => void
+/**
+ * Propriedades do grupo de resultados bíblicos no Spotlight.
+ */
+interface SpotlightBibleResultsProps {
+  bibleLookup?: BibleLookupResponse | null;
+  bibleResults?: BibleSearchResult[];
+  onExecuteBibleLookup: () => void;
+  onSelectBibleSearchItem: (reference: string) => void;
 }
 
 /**
  * Renderiza os grupos de Escrituras Sagradas no cmdk.
- *
- * @param props - Propriedades com os dados de consulta.
- * @param props.bibleLookup - Resultado pontual de lookup de referência se houver.
- * @param props.bibleResults - Lista de versículos encontrados via FTS5.
- * @param props.onExecuteBibleLookup - Ação acionada para projetar o versículo pontual.
- * @param props.onSelectBibleSearchItem - Ação acionada ao clicar em versículo textual.
- * @returns Elemento JSX com os grupos cmdk.
  */
 export function SpotlightBibleResults({
   bibleLookup,
@@ -51,7 +47,7 @@ export function SpotlightBibleResults({
             </div>
 
             <div className="flex flex-col gap-1">
-              {bibleLookup.verses.map((verseItem) => (
+              {bibleLookup.verses.map(verseItem => (
                 <p key={verseItem.id} className="text-xs text-slate-300 leading-relaxed">
                   <span className="font-mono text-sky-400 mr-1.5 font-bold">{verseItem.verse}.</span>
                   {verseItem.text}
@@ -64,7 +60,7 @@ export function SpotlightBibleResults({
 
       {bibleResults.length > 0 && (
         <Command.Group heading="Versículos Bíblicos Encontrados">
-          {bibleResults.map((verseResult) => (
+          {bibleResults.map(verseResult => (
             <Command.Item
               key={verseResult.id}
               value={`bible_search_${verseResult.id}`}
@@ -88,5 +84,5 @@ export function SpotlightBibleResults({
         </Command.Group>
       )}
     </>
-  )
+  );
 }
