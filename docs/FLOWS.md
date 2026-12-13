@@ -1,0 +1,61 @@
+# Screen Flows & User Journeys — LumenLite (`new-holyrics`)
+
+> Canonical source of truth for end-to-end flows between screens, modals, remotes, and projection outputs.
+> Per [`GEMINI.md`](../GEMINI.md), consult this document before changing any screen transition or business rule, and update it alongside the corresponding E2E tests whenever behavior changes.
+
+---
+
+## 1. Operator Console → Live Projector & Stage Sync
+
+1. **Startup & Initial Sync:**
+   - Operator opens `/` (`OperatorView`), Projector opens `/projector`, Stage opens `/stage`, Broadcast opens `:5174`.
+   - `LumenWebSocketStore` connects to `ws://<host>:4040/ws` and receives `SYNC_STATE` (`state`, `stageState`, `projectorConfig`, `globalTheme`).
+2. **Workspace Preview vs. Live Projection:**
+   - Selecting a song, Bible passage, media item, or PPTX deck in the left catalog loads it into the center **Workspace** without affecting the live projector.
+   - Clicking a stanza, verse, slide, or media item (or pressing **Projetar**) dispatches `PRESENT_ITEM` / `JUMP_TO_SLIDE` via WebSocket (`POST /api/fsm/dispatch` or WS message).
+   - Daemon FSM transitions `ScreenState` (incrementing `version`) and broadcasts `STATE_CHANGED` to all connected displays.
+3. **Output Controls (`Controles de Saída`):**
+   - Toggling **Blackout**, **Logo**, **Limpar Texto** (`CLEAR_TEXT`), or **Fundo de Louvor** (`WALLPAPER`) dispatches `TOGGLE_OUTPUT_CONTROL`.
+   - Active output control highlights exclusively with neutral/emerald studio indicators and immediately updates Projector, Stage, and Broadcast views.
+
+---
+
+## 2. Songs & Bible Lookup Flows
+
+1. **Song Search & Import:**
+   - Operator searches in the **Músicas** tab (debounced FTS5 query via `GET /api/songs?q=...`).
+   - Selecting a song renders clean stanzas in `SongStanzaGrid` (no `[CORO]`/`[V1]` badges).
+   - Opening the importer modal (`SongImporterModal`) searches/imports lyrics (Vagalume / manual editor), saves via `POST /api/songs`, invalidates `songs` query keys, and selects the song.
+2. **Bible Reference Lookup & Search:**
+   - Operator types a reference (e.g. `João 3:16`) or keyword in the **Bíblia** tab.
+   - Reference lookup resolves via `GET /api/bible/lookup`; keyword search resolves via `GET /api/bible/search`.
+   - Clicking any verse projects it immediately and supports next/previous verse navigation.
+
+---
+
+## 3. Liturgy Schedule (`Roteiro Litúrgico`) Flow
+
+1. Operator adds songs, Bible passages, media, or PPTX items to the **Roteiro** (`culto.json` via `PUT /api/liturgy`).
+2. Reordering or clicking an item in `LiturgyScheduleColumn` focuses it in the Workspace or projects it directly.
+3. ReturnStack (`PUSH_INTERRUPT` / `POP_RETURN`) allows interrupting a liturgy item with an urgent notice or verse and returning to the exact previous slide.
+
+---
+
+## 4. Media, Audio & PPTX Flows
+
+1. **Media Folders & Playback:**
+   - Media is isolated by category (`images/`, `videos/`, `audios/`) with path containment checks.
+   - Clicking a video/image projects it (`mode: MEDIA`, clearing foreground text); clicking an audio item loads `mediaPlaybackStore` and plays through the Web Audio equalizer (`[-12, +12] dB`).
+   - Playback controls relay `MEDIA_PLAYBACK_COMMAND` / `MEDIA_PLAYBACK_STATUS` over `'screen-state'` WS.
+2. **PPTX Decks:**
+   - Uploading a `.pptx` extracts slides natively via OpenXML (`pptx-repository.ts`) and persists metadata in `data/pptx-decks.json`.
+   - Selecting a deck shows slide thumbnails in `PptxFilesPanel`; clicking any slide projects it.
+
+---
+
+## 5. Spotlight, Remotes, Stage & Automation Flows
+
+1. **Spotlight (`Cmd/Ctrl+K`):** Opens quick command & content search (`useSpotlightController`), allowing keyboard-only jump to songs, Bible verses, or output commands.
+2. **Stage Display & Alerts:** Operator sends preacher messages or countdown timers from Stage controls (`STAGE_STATE_CHANGED`), rendered on `/stage` and `/preacher`.
+3. **LAN Remotes:** Operator opens QR pairing modal (`RemotePairingModal`), generating role-scoped tokens (`OPERATOR` vs `PREACHER`). Remotes authenticate via `RemoteAuthManager` and dispatch authorized commands only.
+4. **Automation DAG:** Operator edits visual trigger→action graphs in `AutomationModal` (`AutomationCanvas`), saved atomically to `automation.json` (`PUT /api/automation`) and executed on FSM events by `dag-runner.ts`.

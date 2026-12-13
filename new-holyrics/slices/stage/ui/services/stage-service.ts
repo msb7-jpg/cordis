@@ -1,9 +1,9 @@
 /**
- * @module @slices/stage/ui/services/stage-service
+ * @module slices/stage/ui/services/stage-service
  * @description Serviço cliente HTTP para controle de alertas Lower Thirds, cronômetros e mensagens de púlpito.
  */
 
-import { httpClient } from '@ui/core/network/http-client'
+import { httpClient } from '@ui/core/network/http-client';
 import type {
   CreateAlertInput,
   LiveStageState,
@@ -11,8 +11,8 @@ import type {
   PastorMessage,
   StageTimerState,
   TimerActionInput,
-} from '../../contracts/stage-contracts'
-import { LiveStageStateSchema } from '../../contracts/stage-contracts'
+} from '../../contracts/stage-contracts';
+import { LiveStageStateSchema } from '../../contracts/stage-contracts';
 
 export const stageService = {
   /**
@@ -25,7 +25,7 @@ export const stageService = {
     return httpClient.get('/api/stage/state', {
       signal,
       schema: LiveStageStateSchema,
-    })
+    });
   },
 
   /**
@@ -35,7 +35,7 @@ export const stageService = {
    * @returns Alerta criado no servidor.
    */
   async triggerAlert(input: CreateAlertInput): Promise<LowerThirdAlert> {
-    return httpClient.post('/api/stage/alert', input)
+    return httpClient.post('/api/stage/alert', input);
   },
 
   /**
@@ -47,7 +47,7 @@ export const stageService = {
   async dismissAlert(clearAll = false): Promise<LiveStageState> {
     return httpClient.delete('/api/stage/alert', {
       searchParams: { all: clearAll },
-    })
+    });
   },
 
   /**
@@ -57,7 +57,7 @@ export const stageService = {
    * @returns Novo estado do timer.
    */
   async controlTimer(input: TimerActionInput): Promise<StageTimerState> {
-    return httpClient.post('/api/stage/timer', input)
+    return httpClient.post('/api/stage/timer', input);
   },
 
   /**
@@ -71,7 +71,7 @@ export const stageService = {
     message: string | null,
     level: PastorMessage['level'] = 'info',
   ): Promise<PastorMessage | null> {
-    return httpClient.post('/api/stage/pastor-message', { message, level })
+    return httpClient.post('/api/stage/pastor-message', { message, level });
   },
 
   /**
@@ -81,6 +81,6 @@ export const stageService = {
    * @returns Estado atualizado do palco.
    */
   async setUppercaseMode(enabled: boolean): Promise<LiveStageState> {
-    return httpClient.post('/api/stage/uppercase', { enabled })
+    return httpClient.post('/api/stage/uppercase', { enabled });
   },
-}
+};

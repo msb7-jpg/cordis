@@ -1,50 +1,51 @@
 /**
- * @module @slices/songs/ui/components/SongHistoryModal
+ * @module slices/songs/ui/components/SongHistoryModal
  * @description Modal de Histórico e Relatório de Execução de Músicas (RF-12).
  * Exibe tanto o ranking de frequência (`playCount`) quanto o log cronológico das músicas cantadas.
  */
 
-import { useState, useEffect } from 'react'
-import { X, History, BarChart3, Clock } from 'lucide-react'
-import { Button } from '@ui/components/ui/button'
-import { Badge } from '@ui/components/ui/badge'
-import type { SongHistoryEntry, SongUsageStat } from '../../contracts/song-contracts'
-import { songsService } from '../services/songs-service'
+import { useSignal } from '@preact/signals-react';
+import { useQuery } from '@tanstack/react-query';
+import { X, History, BarChart3, Clock } from 'lucide-react';
+import { Button } from '@ui/components/ui/button';
+import { Badge } from '@ui/components/ui/badge';
+import { songsService } from '../services/songs-service';
+import { songKeys } from '../queries/songs-query-keys';
 
-export interface SongHistoryModalProps {
-  isOpen: boolean
-  onClose: () => void
-  onSelectSong?: (songId: string) => void
+/**
+ * Propriedades do modal de histórico e relatório de execução de músicas.
+ */
+interface SongHistoryModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onSelectSong?: (songId: string) => void;
 }
 
 /**
  * Modal de consulta ao histórico de execução e frequência de louvores (RF-12).
  *
- * @param props - Propriedades do modal.
- * @param props.isOpen - Se o modal está visível.
- * @param props.onClose - Callback para fechar o modal.
- * @param props.onSelectSong - Callback opcional para abrir uma música diretamente do histórico.
+ * @param props - Propriedades do modal contendo visibilidade e callbacks.
  * @returns Elemento JSX do modal ou null.
  */
 export function SongHistoryModal({ isOpen, onClose, onSelectSong }: SongHistoryModalProps) {
-  const [viewMode, setViewMode] = useState<'stats' | 'timeline'>('stats')
-  const [stats, setStats] = useState<SongUsageStat[]>([])
-  const [entries, setEntries] = useState<SongHistoryEntry[]>([])
+  const viewMode = useSignal<'stats' | 'timeline'>('stats');
 
-  useEffect(() => {
-    if (!isOpen) return
-    Promise.all([songsService.getUsageStats(30), songsService.getHistory(50)])
-      .then(([loadedStats, loadedEntries]) => {
-        setStats(loadedStats)
-        setEntries(loadedEntries)
-      })
-      .catch(() => {
-        setStats([])
-        setEntries([])
-      })
-  }, [isOpen])
+  const statsQuery = useQuery({
+    queryKey: [...songKeys.all, 'usage-stats', 30] as const,
+    queryFn: ({ signal }) => songsService.getUsageStats(30, signal),
+    enabled: isOpen,
+  });
 
-  if (!isOpen) return null
+  const historyQuery = useQuery({
+    queryKey: [...songKeys.all, 'history', 50] as const,
+    queryFn: ({ signal }) => songsService.getHistory(50, signal),
+    enabled: isOpen,
+  });
+
+  if (!isOpen) return null;
+
+  const stats = statsQuery.data ?? [];
+  const entries = historyQuery.data ?? [];
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
@@ -52,9 +53,7 @@ export function SongHistoryModal({ isOpen, onClose, onSelectSong }: SongHistoryM
         <div className="flex items-center justify-between border-b border-zinc-800 bg-zinc-900 px-5 py-3.5">
           <div className="flex items-center gap-2">
             <History className="h-4 w-4 text-zinc-400" />
-            <h2 className="text-sm font-semibold text-white">
-              Histórico & Relatório de Execução Musical
-            </h2>
+            <h2 className="text-sm font-semibold text-white">Histórico & Relatório de Execução Musical</h2>
           </div>
           <Button variant="ghost" size="icon" onClick={onClose}>
             <X className="h-4 w-4" />
@@ -65,9 +64,11 @@ export function SongHistoryModal({ isOpen, onClose, onSelectSong }: SongHistoryM
           <div className="inline-flex rounded-lg bg-zinc-950/80 p-0.5 border border-zinc-800">
             <button
               type="button"
-              onClick={() => setViewMode('stats')}
+              onClick={() => {
+                viewMode.value = 'stats';
+              }}
               className={`flex items-center gap-1.5 rounded-md px-3 py-1 text-[11px] font-medium transition ${
-                viewMode === 'stats'
+                viewMode.value === 'stats'
                   ? 'bg-zinc-800 text-zinc-100 ring-1 ring-zinc-600'
                   : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800'
               }`}
@@ -77,9 +78,11 @@ export function SongHistoryModal({ isOpen, onClose, onSelectSong }: SongHistoryM
             </button>
             <button
               type="button"
-              onClick={() => setViewMode('timeline')}
+              onClick={() => {
+                viewMode.value = 'timeline';
+              }}
               className={`flex items-center gap-1.5 rounded-md px-3 py-1 text-[11px] font-medium transition ${
-                viewMode === 'timeline'
+                viewMode.value === 'timeline'
                   ? 'bg-zinc-800 text-zinc-100 ring-1 ring-zinc-600'
                   : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800'
               }`}
@@ -91,7 +94,7 @@ export function SongHistoryModal({ isOpen, onClose, onSelectSong }: SongHistoryM
         </div>
 
         <div className="flex-1 overflow-y-auto p-4">
-          {viewMode === 'stats' ? (
+          {viewMode.value === 'stats' ? (
             <div className="flex flex-col gap-2">
               {stats.length === 0 ? (
                 <p className="py-8 text-center text-xs text-zinc-500">
@@ -120,8 +123,8 @@ export function SongHistoryModal({ isOpen, onClose, onSelectSong }: SongHistoryM
                           size="sm"
                           variant="ghost"
                           onClick={() => {
-                            onSelectSong(stat.songId)
-                            onClose()
+                            onSelectSong(stat.songId);
+                            onClose();
                           }}
                         >
                           Abrir
@@ -134,7 +137,7 @@ export function SongHistoryModal({ isOpen, onClose, onSelectSong }: SongHistoryM
             </div>
           ) : (
             <div className="flex flex-col gap-2">
-              {entries.map((entry) => (
+              {entries.map(entry => (
                 <div
                   key={entry.id}
                   className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-800/40 px-4 py-2"
@@ -153,5 +156,5 @@ export function SongHistoryModal({ isOpen, onClose, onSelectSong }: SongHistoryM
         </div>
       </div>
     </div>
-  )
+  );
 }

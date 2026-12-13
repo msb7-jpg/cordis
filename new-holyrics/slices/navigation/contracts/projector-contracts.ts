@@ -1,45 +1,58 @@
 /**
- * @module @slices/navigation/contracts/projector-contracts
+ * @module slices/navigation/contracts/projector-contracts
  * @description Contratos e tipos para renderização HDMI, calibração física do projetor e tema global de projeção (FEAT-010, FEAT-013).
  */
 
-import { z } from 'zod'
-import type { BackgroundLayer, MasterMode } from '@lumen/core'
+import { z } from 'zod';
+import type { BackgroundLayer, MasterMode } from '@lumen/core';
+
+const INITIAL_SLATE_HEX = '#0F172A' as const;
 
 /**
  * Esquema de proporção de tela suportada.
  */
-export const AspectRatioSchema = z.enum(['16:9', '16:10', '4:3', 'custom'])
-export type AspectRatio = z.infer<typeof AspectRatioSchema>
+const AspectRatioSchema = z.enum(['16:9', '16:10', '4:3', 'custom']);
+
+/**
+ * Proporção de tela suportada pelo projetor.
+ */
+export type AspectRatio = z.infer<typeof AspectRatioSchema>;
 
 /**
  * Alinhamento vertical e horizontal do texto da projeção.
  */
-export const TextAlignmentSchema = z.object({
+const TextAlignmentSchema = z.object({
   vertical: z.enum(['top', 'center', 'bottom']).default('center'),
   horizontal: z.enum(['left', 'center', 'right']).default('center'),
-})
-export type TextAlignment = z.infer<typeof TextAlignmentSchema>
+});
+
+/**
+ * Configuração de alinhamento vertical e horizontal do texto.
+ */
+export type TextAlignment = z.infer<typeof TextAlignmentSchema>;
 
 /**
  * Calibração física de deslocamento (nudge) e escala na tela do projetor.
  */
-export const ProjectorCalibrationSchema = z.object({
+const ProjectorCalibrationSchema = z.object({
   offsetX: z.number().min(-400).max(400).default(0),
   offsetY: z.number().min(-400).max(400).default(0),
   scaleX: z.number().min(0.5).max(1.5).default(1),
   scaleY: z.number().min(0.5).max(1.5).default(1),
-})
-export type ProjectorCalibration = z.infer<typeof ProjectorCalibrationSchema>
+});
+
+/**
+ * Parâmetros físicos de calibração (offset e escala) da saída de vídeo.
+ */
+export type ProjectorCalibration = z.infer<typeof ProjectorCalibrationSchema>;
 
 /**
  * Resolução configurada de saída da janela de projeção.
  */
-export const ProjectorResolutionSchema = z.object({
+const ProjectorResolutionSchema = z.object({
   width: z.number().int().min(640).max(7680).default(1920),
   height: z.number().int().min(480).max(4320).default(1080),
-})
-export type ProjectorResolution = z.infer<typeof ProjectorResolutionSchema>
+});
 
 /**
  * Configuração visual da janela de projeção do telão HDMI e atributos físicos por saída.
@@ -63,9 +76,12 @@ export const ProjectorDisplayConfigSchema = z.object({
     scaleX: 1,
     scaleY: 1,
   }),
-})
+});
 
-export type ProjectorDisplayConfig = z.infer<typeof ProjectorDisplayConfigSchema>
+/**
+ * Configuração completa de exibição e calibração do projetor HDMI.
+ */
+export type ProjectorDisplayConfig = z.infer<typeof ProjectorDisplayConfigSchema>;
 
 /**
  * Configurações padrão ideais para auditório e telões de projeção (Slate Pro Studio).
@@ -89,18 +105,21 @@ export const DEFAULT_PROJECTOR_CONFIG: ProjectorDisplayConfig = {
     scaleX: 1,
     scaleY: 1,
   },
-}
+};
 
 /**
  * Camada de fundo configurável para o Tema Global de projeção (inclui estado `none` para herança/preto padrão).
  */
-export const ThemeBackgroundLayerSchema = z.object({
+const ThemeBackgroundLayerSchema = z.object({
   type: z.enum(['none', 'color', 'image', 'video']).default('none'),
   source: z.string().default(''),
   muted: z.boolean().optional().default(true),
   loop: z.boolean().optional().default(false),
-})
-export type ThemeBackgroundLayer = z.infer<typeof ThemeBackgroundLayerSchema>
+});
+/**
+ * Camada de fundo configurável do Tema Global de projeção.
+ */
+export type ThemeBackgroundLayer = z.infer<typeof ThemeBackgroundLayerSchema>;
 
 /**
  * Tema Global padrão para músicas sem fundo definido, leituras bíblicas e tipografia de projeção (FEAT-013).
@@ -118,8 +137,12 @@ export const GlobalThemeConfigSchema = z.object({
   textShadow: z.string().default('0 2px 10px rgba(0, 0, 0, 0.85)'),
   alignment: TextAlignmentSchema.default({ vertical: 'center', horizontal: 'center' }),
   safeAreaMarginPercent: z.number().min(0).max(30).default(6),
-})
-export type GlobalThemeConfig = z.infer<typeof GlobalThemeConfigSchema>
+});
+
+/**
+ * Configuração do Tema Global de projeção.
+ */
+export type GlobalThemeConfig = z.infer<typeof GlobalThemeConfigSchema>;
 
 /**
  * Valores iniciais do Tema Global da projeção.
@@ -136,7 +159,7 @@ export const DEFAULT_GLOBAL_THEME: GlobalThemeConfig = {
   textShadow: '0 2px 10px rgba(0, 0, 0, 0.85)',
   alignment: { vertical: 'center', horizontal: 'center' },
   safeAreaMarginPercent: 6,
-}
+};
 
 /**
  * Combina configuração específica da saída/projetor com os padrões definidos no Tema Global.
@@ -149,16 +172,15 @@ export function mergeProjectorWithTheme(
   projectorConfig: ProjectorDisplayConfig,
   globalTheme?: GlobalThemeConfig | null,
 ): ProjectorDisplayConfig {
-  if (!globalTheme) return projectorConfig
+  if (!globalTheme) return projectorConfig;
 
-  const isDefaultFont = projectorConfig.fontFamily === DEFAULT_PROJECTOR_CONFIG.fontFamily
-  const isDefaultColor = projectorConfig.textColor === DEFAULT_PROJECTOR_CONFIG.textColor
-  const isDefaultShadow = projectorConfig.textShadow === DEFAULT_PROJECTOR_CONFIG.textShadow
-  const isDefaultSafeArea =
-    projectorConfig.safeAreaMarginPercent === DEFAULT_PROJECTOR_CONFIG.safeAreaMarginPercent
+  const isDefaultFont = projectorConfig.fontFamily === DEFAULT_PROJECTOR_CONFIG.fontFamily;
+  const isDefaultColor = projectorConfig.textColor === DEFAULT_PROJECTOR_CONFIG.textColor;
+  const isDefaultShadow = projectorConfig.textShadow === DEFAULT_PROJECTOR_CONFIG.textShadow;
+  const isDefaultSafeArea = projectorConfig.safeAreaMarginPercent === DEFAULT_PROJECTOR_CONFIG.safeAreaMarginPercent;
   const isDefaultAlignment =
     projectorConfig.alignment.vertical === DEFAULT_PROJECTOR_CONFIG.alignment.vertical &&
-    projectorConfig.alignment.horizontal === DEFAULT_PROJECTOR_CONFIG.alignment.horizontal
+    projectorConfig.alignment.horizontal === DEFAULT_PROJECTOR_CONFIG.alignment.horizontal;
 
   return {
     ...projectorConfig,
@@ -169,7 +191,7 @@ export function mergeProjectorWithTheme(
       ? globalTheme.safeAreaMarginPercent
       : projectorConfig.safeAreaMarginPercent,
     alignment: isDefaultAlignment ? globalTheme.alignment : projectorConfig.alignment,
-  }
+  };
 }
 
 /**
@@ -186,7 +208,7 @@ export function resolveEffectiveProjectionBackground(
   globalTheme?: GlobalThemeConfig | null,
 ): BackgroundLayer {
   if (mode === 'MEDIA' || !globalTheme) {
-    return stateBackground
+    return stateBackground;
   }
 
   if (mode === 'BIBLE' && globalTheme.bibleBackground && globalTheme.bibleBackground.type !== 'none') {
@@ -195,14 +217,14 @@ export function resolveEffectiveProjectionBackground(
       source: globalTheme.bibleBackground.source,
       loop: globalTheme.bibleBackground.loop,
       muted: globalTheme.bibleBackground.muted,
-    }
+    };
   }
 
   const isInitialSlateBg =
-    stateBackground.type === 'color' && stateBackground.source.toUpperCase() === '#0F172A'
+    stateBackground.type === 'color' && stateBackground.source.toUpperCase() === INITIAL_SLATE_HEX;
 
   if (!isInitialSlateBg) {
-    return stateBackground
+    return stateBackground;
   }
 
   if (globalTheme.defaultBackground && globalTheme.defaultBackground.type !== 'none') {
@@ -211,8 +233,8 @@ export function resolveEffectiveProjectionBackground(
       source: globalTheme.defaultBackground.source,
       loop: globalTheme.defaultBackground.loop,
       muted: globalTheme.defaultBackground.muted,
-    }
+    };
   }
 
-  return stateBackground
+  return stateBackground;
 }

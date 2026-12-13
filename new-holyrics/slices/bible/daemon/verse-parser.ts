@@ -1,5 +1,5 @@
 /**
- * @module @slices/bible/daemon/verse-parser
+ * @module slices/bible/daemon/verse-parser
  * @description Micro-parser sintático léxico e determinístico para referências bíblicas em português.
  *
  * ## Responsabilidades:
@@ -11,12 +11,12 @@
  * - Utilizado por `BibleRepository`, pelo roteador da API (`/api/bible/lookup`) e pelo hook de busca da UI.
  */
 
-import type { ParsedVerseRef } from '../contracts/bible-contracts'
+import type { ParsedVerseRef } from '../contracts/bible-contracts';
 
 interface BookDefinition {
-  number: number
-  name: string
-  abbreviation: string
+  number: number;
+  name: string;
+  abbreviation: string;
 }
 
 const CANONICAL_BOOKS: Record<string, BookDefinition> = {
@@ -159,7 +159,7 @@ const CANONICAL_BOOKS: Record<string, BookDefinition> = {
   judas: { number: 65, name: 'Judas', abbreviation: 'Jd' },
   ap: { number: 66, name: 'Apocalipse', abbreviation: 'Ap' },
   apocalipse: { number: 66, name: 'Apocalipse', abbreviation: 'Ap' },
-}
+};
 
 /**
  * Normaliza uma chave de livro removendo espaços, pontuações e acentos.
@@ -172,7 +172,7 @@ function normalizeBookKey(rawText: string): string {
     .toLowerCase()
     .replace(/\s+/g, '')
     .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\u0300-\u036f]/g, '');
 }
 
 /**
@@ -183,25 +183,27 @@ function normalizeBookKey(rawText: string): string {
  * @returns Objeto estruturado com referência normalizada ou null se não for reconhecido.
  */
 export function parseVerseReference(input: string): ParsedVerseRef | null {
-  const cleanInput = input.trim().toLowerCase().replace(/\s+/g, ' ')
+  const cleanInput = input.trim().toLowerCase().replace(/\s+/g, ' ');
   // Suporta: "jo 3:16", "jo 3 16", "1 co 13:4-8", "1co 13 4-8", "sl 23 1"
-  const matchResult = cleanInput.match(/^([1-3]?\s?[a-zçãéíóú]+)\s+(\d+)[:\s]+(\d+)(?:-(\d+))?$/i)
+  const matchResult = cleanInput.match(/^([1-3]?\s?[a-zçãéíóú]+)\s+(\d+)[:\s]+(\d+)(?:-(\d+))?$/i);
 
-  if (!matchResult) return null
+  if (!matchResult) return null;
 
-  const [, rawBook, rawChapter, rawVerseStart, rawVerseEnd] = matchResult
-  const normalizedKey = normalizeBookKey(rawBook)
-  const canonicalBook = CANONICAL_BOOKS[normalizedKey]
+  const [, rawBook, rawChapter, rawVerseStart, rawVerseEnd] = matchResult;
+  if (!rawBook || !rawChapter || !rawVerseStart) return null;
 
-  const bookName = canonicalBook ? canonicalBook.name : rawBook
-  const bookNumber = canonicalBook ? canonicalBook.number : undefined
+  const normalizedKey = normalizeBookKey(rawBook);
+  const canonicalBook = CANONICAL_BOOKS[normalizedKey];
 
-  const chapter = parseInt(rawChapter, 10)
-  const verseStart = parseInt(rawVerseStart, 10)
-  const verseEnd = rawVerseEnd ? parseInt(rawVerseEnd, 10) : undefined
+  const bookName = canonicalBook ? canonicalBook.name : rawBook;
+  const bookNumber = canonicalBook ? canonicalBook.number : undefined;
 
-  if (chapter <= 0 || verseStart <= 0) return null
-  if (verseEnd && verseEnd < verseStart) return null
+  const chapter = parseInt(rawChapter, 10);
+  const verseStart = parseInt(rawVerseStart, 10);
+  const verseEnd = rawVerseEnd ? parseInt(rawVerseEnd, 10) : undefined;
+
+  if (chapter <= 0 || verseStart <= 0) return null;
+  if (verseEnd && verseEnd < verseStart) return null;
 
   return {
     raw: input,
@@ -211,7 +213,7 @@ export function parseVerseReference(input: string): ParsedVerseRef | null {
     chapter,
     verseStart,
     verseEnd,
-  }
+  };
 }
 
 /**
@@ -221,5 +223,5 @@ export function parseVerseReference(input: string): ParsedVerseRef | null {
  * @returns Booleano indicando se é uma referência bíblica válida.
  */
 export function isBibleReference(input: string): boolean {
-  return parseVerseReference(input) !== null
+  return parseVerseReference(input) !== null;
 }

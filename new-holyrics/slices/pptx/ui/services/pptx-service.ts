@@ -1,11 +1,11 @@
 /**
- * @module @slices/pptx/ui/services/pptx-service
+ * @module slices/pptx/ui/services/pptx-service
  * @description Serviço cliente HTTP para listagem, ingestão, pastas isoladas em `files/` e ações no SO (RF-21).
  */
 
-import { z } from 'zod'
-import { httpClient } from '@ui/core/network/http-client'
-import { PptxPresentationSchema, type PptxPresentation } from '../../contracts/pptx-contracts'
+import { z } from 'zod';
+import { httpClient } from '@ui/core/network/http-client';
+import { PptxPresentationSchema, type PptxPresentation } from '../../contracts/pptx-contracts';
 
 /**
  * Converte um arquivo Blob/File do navegador para string Base64 sem estourar a pilha de argumentos.
@@ -14,13 +14,16 @@ import { PptxPresentationSchema, type PptxPresentation } from '../../contracts/p
  * @returns Conteúdo binário codificado em Base64.
  */
 export async function encodeFileToBase64(file: File): Promise<string> {
-  const arrayBuffer = await file.arrayBuffer()
-  const bytes = new Uint8Array(arrayBuffer)
-  let binaryStr = ''
+  const arrayBuffer = await file.arrayBuffer();
+  const bytes = new Uint8Array(arrayBuffer);
+  let binaryStr = '';
   for (let index = 0; index < bytes.length; index++) {
-    binaryStr += String.fromCharCode(bytes[index])
+    const byte = bytes[index];
+    if (byte !== undefined) {
+      binaryStr += String.fromCharCode(byte);
+    }
   }
-  return btoa(binaryStr)
+  return btoa(binaryStr);
 }
 
 export const pptxService = {
@@ -34,7 +37,7 @@ export const pptxService = {
     return httpClient.get('/api/pptx', {
       signal,
       schema: z.array(PptxPresentationSchema),
-    })
+    });
   },
 
   /**
@@ -45,16 +48,8 @@ export const pptxService = {
    * @param folder - Subpasta opcional em `files/`.
    * @returns Apresentação processada e salva.
    */
-  async ingestFile(
-    filename: string,
-    fileBase64: string,
-    folder?: string,
-  ): Promise<PptxPresentation> {
-    return httpClient.post(
-      '/api/pptx/ingest',
-      { filename, fileBase64, folder },
-      { schema: PptxPresentationSchema },
-    )
+  async ingestFile(filename: string, fileBase64: string, folder?: string): Promise<PptxPresentation> {
+    return httpClient.post('/api/pptx/ingest', { filename, fileBase64, folder }, { schema: PptxPresentationSchema });
   },
 
   /**
@@ -64,15 +59,12 @@ export const pptxService = {
    * @param fileBase64 - Binário original opcional em Base64 para gravação em `files/`.
    * @returns Apresentação salva.
    */
-  async ingestPresentation(
-    presentation: PptxPresentation,
-    fileBase64?: string,
-  ): Promise<PptxPresentation> {
+  async ingestPresentation(presentation: PptxPresentation, fileBase64?: string): Promise<PptxPresentation> {
     return httpClient.post(
       '/api/pptx/ingest',
       { presentation, fileBase64, folder: presentation.folder },
       { schema: PptxPresentationSchema },
-    )
+    );
   },
 
   /**
@@ -83,11 +75,7 @@ export const pptxService = {
    * @returns Apresentação atualizada.
    */
   async renamePresentation(id: string, newTitle: string): Promise<PptxPresentation> {
-    return httpClient.post(
-      '/api/pptx/rename',
-      { id, newTitle },
-      { schema: PptxPresentationSchema },
-    )
+    return httpClient.post('/api/pptx/rename', { id, newTitle }, { schema: PptxPresentationSchema });
   },
 
   /**
@@ -99,7 +87,7 @@ export const pptxService = {
   async deletePresentation(id: string): Promise<PptxPresentation[]> {
     return httpClient.delete(`/api/pptx/${encodeURIComponent(id)}`, {
       schema: z.array(PptxPresentationSchema),
-    })
+    });
   },
 
   /**
@@ -109,11 +97,7 @@ export const pptxService = {
    * @returns Lista restante de apresentações.
    */
   async deleteBatch(ids: string[]): Promise<PptxPresentation[]> {
-    return httpClient.post(
-      '/api/pptx/delete-batch',
-      { ids },
-      { schema: z.array(PptxPresentationSchema) },
-    )
+    return httpClient.post('/api/pptx/delete-batch', { ids }, { schema: z.array(PptxPresentationSchema) });
   },
 
   /**
@@ -124,11 +108,7 @@ export const pptxService = {
    * @returns Lista atualizada de apresentações.
    */
   async moveItems(ids: string[], targetFolder: string): Promise<PptxPresentation[]> {
-    return httpClient.post(
-      '/api/pptx/move',
-      { ids, targetFolder },
-      { schema: z.array(PptxPresentationSchema) },
-    )
+    return httpClient.post('/api/pptx/move', { ids, targetFolder }, { schema: z.array(PptxPresentationSchema) });
   },
 
   /**
@@ -141,7 +121,7 @@ export const pptxService = {
     return httpClient.get('/api/pptx/folders', {
       signal,
       schema: z.array(z.string()),
-    })
+    });
   },
 
   /**
@@ -151,7 +131,7 @@ export const pptxService = {
    * @returns Caminho criado.
    */
   async createFolder(path: string): Promise<{ path: string }> {
-    return httpClient.post('/api/pptx/folders', { path })
+    return httpClient.post('/api/pptx/folders', { path });
   },
 
   /**
@@ -162,7 +142,7 @@ export const pptxService = {
    * @returns Novo caminho relativo.
    */
   async renameFolder(folderPath: string, newName: string): Promise<{ path: string }> {
-    return httpClient.post('/api/pptx/rename', { folderPath, newName })
+    return httpClient.post('/api/pptx/rename', { folderPath, newName });
   },
 
   /**
@@ -172,7 +152,7 @@ export const pptxService = {
    * @returns Resultado da exclusão.
    */
   async deleteFolder(path: string): Promise<{ path: string }> {
-    return httpClient.delete('/api/pptx/folders', { searchParams: { path } })
+    return httpClient.delete('/api/pptx/folders', { searchParams: { path } });
   },
 
   /**
@@ -181,7 +161,7 @@ export const pptxService = {
    * @returns Decks e pastas atualizados.
    */
   async rescan(): Promise<{ decks: PptxPresentation[]; folders: string[] }> {
-    return httpClient.post('/api/pptx/rescan', {})
+    return httpClient.post('/api/pptx/rescan', {});
   },
 
   /**
@@ -191,7 +171,7 @@ export const pptxService = {
    * @returns Caminho aberto.
    */
   async openLocalFolder(folder?: string): Promise<{ path: string }> {
-    return httpClient.post('/api/pptx/open-folder', { folder: folder || undefined })
+    return httpClient.post('/api/pptx/open-folder', { folder: folder || undefined });
   },
 
   /**
@@ -201,6 +181,6 @@ export const pptxService = {
    * @returns Caminho revelado.
    */
   async revealFile(id: string): Promise<{ path: string }> {
-    return httpClient.post('/api/pptx/reveal-file', { id })
+    return httpClient.post('/api/pptx/reveal-file', { id });
   },
-}
+};

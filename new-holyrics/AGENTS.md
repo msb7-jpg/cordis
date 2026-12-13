@@ -1,78 +1,36 @@
-# Guia de Engenharia, Regras de Agentes e Matriz Documental: LumenLite
+# Monorepo Rules (`new-holyrics/`)
 
-Este repositório implementa o **LumenLite**, a modernização arquitetural e visual de alta performance do Holyrics.
-Todos os agentes e desenvolvedores autônomos que operam neste repositório devem seguir rigorosamente estes princípios.
+Scoped engineering rules for the LumenLite TypeScript/Bun monorepo. See root [`GEMINI.md`](../GEMINI.md) for hard bans and `make check`, [`docs/PATTERNS.md`](../docs/PATTERNS.md) for architecture patterns, and [`docs/DESIGN.md`](../docs/DESIGN.md) for the Slate Pro Studio UI contract.
 
----
+## 1. Toolchain & Zero-Overlap Gates
+- **Package Manager & Runner:** Always use **`bun`** (`bun install`, `bun run ...`, `bun x ...`). Never use `npm` or `npx`.
+- **Zero-Overlap Gates (`make check`):**
+  - `tsc --noEmit` (`tsconfig.base.json`, `strict`, `noUncheckedIndexedAccess`, `noUnusedLocals`, `noUnusedParameters`) owns types and unused locals.
+  - `biome` (`biome.json`, `lineWidth: 120`, single quotes, `asNeeded` arrow parens, `linter.enabled: false`) owns formatting.
+  - `eslint` (`eslint.config.js`) owns `id-length >= 3`, `max-lines`, `react-hooks`, `no-explicit-any`, `boundaries`, `component-exports`, `jsdoc`/`tsdoc`, `no-restricted-imports` (Preact Signals), and `no-untyped-string-comparison`.
+  - `fallow` (`.fallowrc.json`, `bun run analyze`) owns `dead-code`, `dupes`, and cyclomatic/cognitive `health`.
+  - `bun test` owns unit and integration tests; `bun run test:e2e` owns Playwright E2E + WCAG 2.1 A/AA (`@axe-core/playwright`).
 
-## 1. Princípios de Engenharia e Arquitetura
+## 2. Vertical Slice & Boundary Discipline
+- **Vertical Slices (`slices/<domain>/`):** Each slice owns `contracts/` (pure Zod v4 schemas/types), `daemon/` (SQLite/JSON repositories, HTTP route handlers, engines), `ui/` (components, headless controllers, TanStack Query factories, Ky services), and an `index.ts` entrypoint with TSDoc header (`@module`, `@description`, `## Responsabilidades:`, `## Comunicação e Fronteiras:`).
+- **Enforced Layer Boundaries (`eslint-plugin-boundaries`):**
+  - `packages/core` must never import `slices/*` or `apps/*`.
+  - `slices/*/contracts` must never import `daemon`, `ui`, or `apps/*`.
+  - `daemon` modules must never import `ui` or `broadcast`; `ui`/`broadcast` must never import `daemon`.
+  - Shared UI primitives (`apps/ui/src/components/ui/**`) must never import slice UI or operator views.
+- **Thin Orchestrators (`<= 120` lines):** `apps/ui/src/App.tsx`, `OperatorView.tsx`, `apps/daemon/src/index.ts`, `apps/daemon/src/api/router.ts`, and `apps/broadcast/src/App.tsx` compose dependencies and delegate logic.
+- **File Size Caps:** `<= 120` lines for orchestrators, `<= 200` lines for UI modules, `<= 300` lines for daemon/core/contract modules.
 
-1. **Zero YAML:**
-   - Toda configuração, roteiro litúrgico (`culto.json`), mapeamento de atalhos (`keybindings.json`) e automações (`automation.json`) é estritamente **JSON** com validação nativa **Zod v4** e suporte a `$schema` (Draft 2020-12 / Draft 7).
-2. **Arquitetura Vertical de Fatias (`slices/*`):**
-   - Cada fatia é autossuficiente e possui subpastas canônicas:
-     - `src/contracts/` ou `contracts/`: Tipos, interfaces e schemas Zod.
-     - `src/daemon/` ou `daemon/`: Serviços de backend, acesso ao SQLite ou comunicação em rede (Bun).
-     - `src/ui/` ou `ui/`: Componentes React 19 específicos da fatia.
-3. **Núcleo Imutável (`packages/core`):**
-   - A máquina de estados da projeção (FSM) é um Reducer puro `(State, Action) => State`.
-   - Zero efeitos colaterais dentro do reducer. O despachante e o EventBus coordenam as transições de forma determinística.
-4. **Design System "Slate Pro Studio":**
-   - Paleta sóbria em tons de ardósia (`Slate 900` / `Slate 50`).
-   - Não utilizar cores berrantes de semáforo. Letras de hinos devem ser exibidas limpas, sem badges intrusivos `[CORO]` ou `[V1]`.
-   - Seguir os tokens definidos em `design-system/lumenlite/MASTER.md`.
-5. **Padrão de Docstrings Ricas em Pontos de Entrada (`index.ts`):**
-   - Todo arquivo `index.ts` de pacotes (`packages/*`), fatias verticais (`slices/*`) ou apps (`apps/*`) deve conter obrigatoriamente um cabeçalho TSDoc rico com:
-     - `@module <nome-do-modulo>`
-     - `@description <visao-geral-sintetica>`
-     - `## Responsabilidades:` Lista explícita das tarefas do módulo.
-     - `## Comunicação e Fronteiras:` O que o módulo dispara, consome e exporta para o restante do ecossistema.
-   - Todo método, função exportada, classe e construtor deve possuir documentação TSDoc estrita com `@param` e `@returns` para passar 100% nas regras do ESLint/JSDoc (`bun run lint`).
-6. **Nomenclatura Semântica de Identificadores (`id-length >= 3`):**
-   - Proibido o uso de variáveis e identificadores com letras únicas ou nomes excessivamente curtos (mínimo de 3 caracteres, ex: `section` em vez de `s`, `event` em vez de `e`, `socket` em vez de `ws`, `database` em vez de `db`).
-   - Exceções canônicas permitidas apenas para `id`, `on` e descartes convencionados com `_`.
-7. **Logging Estruturado Assíncrono com Pino (`createLogger`):**
-   - Proibido o uso de `console.log` síncrono bloqueante no backend e serviços core. Utilizar a factory `createLogger` de `@lumen/core` baseada no [Pino](https://github.com/pinojs/pino), que provê serialização assíncrona de altíssima performance, formatação com `pino-pretty` em desenvolvimento e logs JSON estruturados em produção.
-8. **Arquivos de Alto Nível Enxutos e Orquestradores ("Thin Orchestrators"):**
-   - Pontos de entrada (`index.ts`, `server.ts`, `main.ts`, etc.) e arquivos de alto nível devem atuar estritamente como **orquestradores de fluxo**, composição de dependências e registro de rotas/serviços.
-   - É expressamente proibido concentrar regras de negócio, manipulações pesadas de payload, queries diretas ao banco de dados ou cadeias extensas de condicionais `if (url.pathname === ...)` nesses arquivos.
-   - Toda regra de domínio ou acesso a dados pertence à sua respectiva fatia vertical (`slices/<modulo>/daemon`).
-   - Todo tratamento de requisição HTTP, validação de parâmetros e respostas pertence a roteadores modulares (`apps/daemon/src/api/routes/*`).
-   - O ciclo de vida de WebSockets deve residir em manipuladores dedicados (`apps/daemon/src/ws/*`).
-   - Teto de complexidade recomendada: arquivos orquestradores de entrada devem ser concisos (~50 a 80 linhas de composição declarativa limpa).
-9. **Código Legado (Somente Leitura):**
-   - As pastas `src/com/` e `extracted_*` são exclusivamente para referência de engenharia reversa. Nunca alterar ou misturar novo código nelas.
+## 3. Frontend Rules (`apps/ui`, `apps/broadcast`, `slices/*/ui`)
+- **Component Export Boundary (`component-exports/only-component-and-props`):** React component `.tsx` files (excluding `apps/ui/src/components/ui/**`) may only export React component(s) and their matching `<ComponentName>Props` interface. Move shared types, constants, and helpers to `.ts` modules or hooks.
+- **Idiomatic Preact Signals:** Always use `useSignal` and `useComputed` from `@preact/signals-react`. `@preact/signals-react-transform` (configured in `vite.config.ts`) tracks `.value` reads automatically, so `@preact/signals-react/runtime` (`useSignals()`) is banned. Classic React hooks (`useState`, `useMemo`, `useEffect`, `useRef`, `useCallback`) are banned in components; `useEffect`/`useRef` are only permitted inside `**/hooks/*.ts` and `**/store/*.ts` for genuine DOM/external subscriptions.
+- **Utility Hooks:** Prefer `@reactuses/core` (e.g. `useDebounce`, `useEventListener`, `useToggle`) over ad-hoc effects.
+- **External Store for WebSocket & Playback:** Consume live daemon state via `useSyncExternalStore` (`LumenWebSocketStore`, `mediaPlaybackStore`), never `new WebSocket()` in `useEffect`.
+- **TanStack Query v5 + Ky + Zod v4:** All HTTP calls go through `slices/<domain>/ui/services/*-service.ts` using `httpClient`; read queries use `queryOptions` + hierarchical query keys; mutations invalidate affected keys in `onSuccess`.
+- **shadcn-First & Flex/Grid Overflow Prevention:** Reuse primitives from `apps/ui/src/components/ui/` and add `min-w-0` to `flex-1` and CSS Grid children whenever descendants truncate or contain tables/inputs.
 
----
-
-## 2. Auto-Atualização Obrigatória do Checklist e Commits Semânticos
-
-10. **Auto-Atualização Obrigatória do Checklist (`docs/CHECKLIST_ROADMAP.md`):**
-    - Todo agente que concluir a implementação, teste ou refatoração de uma etapa, subetapa ou requisito DEVE OBRIGATORIAMENTE atualizar o arquivo [`docs/CHECKLIST_ROADMAP.md`](file:///home/miguelsb/workspace/holyrics-analysis/docs/CHECKLIST_ROADMAP.md) antes de finalizar sua resposta:
-      1. **Changelog Recente (`## 1. Changelog Recente`):** Descrever as funcionalidades, correções e arquitetura entregues na versão correspondente.
-      2. **Checklist Geral de Requisitos (`## 2. Checklist Geral de Requisitos Funcionais (RF)`):** Atualizar o status do requisito correspondente para `[x]` (Concluído) ou `[~]` (Em Andamento), registrando o que foi feito na descrição entre parênteses.
-      3. **Próximos Passos (`## 4. Próximos Passos Recomendados no Roadmap`):** Marcar a etapa recém-concluída como `[CONCLUÍDO]` e definir a próxima como `[EM ANDAMENTO]`.
-
-11. **Padrão Obrigatório de Commits Semânticos (Conventional Commits):**
-    - Sempre que uma tarefa, funcionalidade, refatoração ou correção for concluída e validada (com testes e checagens estáticas passando), deve ser gerado um commit semântico seguindo o padrão [Conventional Commits](https://www.conventionalcommits.org/):
-      - **Tipos Canônicos:** `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `perf:`, `chore:`.
-      - **Escopo Recomendado:** Nome da fatia ou módulo afetado (ex.: `feat(liturgy): ...`, `refactor(ui): ...`, `feat(hitems): ...`).
-      - **Mensagem Objetiva e em Português ou Inglês:** Descrever claramente o que foi introduzido ou corrigido, acompanhado de descrição detalhada das mudanças no corpo da mensagem.
-      - **Pré-requisito para Commit:** Antes de criar o commit, certificar-se de que os testes (`bun test`), linter (`bun run lint`) e checagem de tipos (`bun run check`) passam com 100% de sucesso.
-
----
-
-## 3. Matriz de Consulta Documental Mandatória
-
-11. **Matriz Documental ("O que o agente DEVE consultar antes de codificar"):**
-    - Antes de propor qualquer plano, arquitetura ou alteração de código, o agente deve consultar a matriz abaixo para encontrar os arquivos canônicos correspondentes:
-
-| Objetivo / Atividade do Agente | Arquivo Canônico Obrigatório | O que verificar no documento |
-|---|---|---|
-| **Verificar status atual e próximos passos** | [`docs/CHECKLIST_ROADMAP.md`](file:///home/miguelsb/workspace/holyrics-analysis/docs/CHECKLIST_ROADMAP.md) | O que já foi entregue (`Changelog`), quais RFs estão `[x]`, `[~]` ou `[ ]`, e qual a etapa recomendada. |
-| **Especificação detalhada de Requisitos (RF/RNF)** | [`docs/new-holyrics/01-requirements.md`](file:///home/miguelsb/workspace/holyrics-analysis/docs/new-holyrics/01-requirements.md) | Descrição exata de cada RF (RF-01 a RF-34), problemas da abordagem legada e nova abordagem exigida. |
-| **Engenharia Reversa do Holyrics original** | [`docs/new-holyrics/01-requirements.md`](file:///home/miguelsb/workspace/holyrics-analysis/docs/new-holyrics/01-requirements.md) + `src/com/limagiran/*` | Mapeamento das classes Java originais mencionadas na seção 🕵️ do módulo correspondente. (Apenas leitura!). |
-| **Regras de Dependências e Toolchain** | [`docs/new-holyrics/02-tech-stack.md`](file:///home/miguelsb/workspace/holyrics-analysis/docs/new-holyrics/02-tech-stack.md) | Tecnologias adotadas (Bun, Vitest, SQLite WAL, Zod v4, Vite+) e proibidas (YAML, dependências inchadas). |
-| **Onde criar/modificar arquivos no Monorepo** | [`docs/new-holyrics/03-directory-structure.md`](file:///home/miguelsb/workspace/holyrics-analysis/docs/new-holyrics/03-directory-structure.md) | Árvore oficial de pastas (`packages/core`, `slices/<nome>/contracts\|daemon\|ui`, `apps/daemon`, `apps/ui`). |
-| **Design, Layout de Telas e Experiência do Operador** | [`docs/new-holyrics/05-design-ui-ux.md`](file:///home/miguelsb/workspace/holyrics-analysis/docs/new-holyrics/05-design-ui-ux.md) | Layout de 4 colunas (*Slate Pro Studio*), filosofia sem "luzes de semáforo", badge `No ar`, tipografia limpa. |
-| **Tokens CSS, Cores, Espaçamento e Tipografia** | [`design-system/lumenlite/MASTER.md`](file:///home/miguelsb/workspace/holyrics-analysis/design-system/lumenlite/MASTER.md) | Variáveis CSS `--bg-app`, `--bg-surface`, `--text-primary`, `--accent`, escalas de espaçamento e fontes. |
+## 4. Backend & Code Hygiene (`packages/core`, `apps/daemon`, `slices/*/daemon`)
+- **Pure FSM Core:** `packages/core/src/fsm/` is a pure reducer `(ScreenState, ActionCommand) => ScreenState` with zero side effects.
+- **Structured Logging:** Never use `console.log` in daemon/core; always use `createLogger(moduleName)` from `@lumen/core` (Pino).
+- **Clean Code & TSDoc:** `id-length >= 3` (exceptions: `_`, `id`, `on`, `cn`, `ky`), zero `export * from`, zero untyped string comparisons, and valid TSDoc (`tsdoc/syntax`, `jsdoc/require-jsdoc`) on public symbols.
+- **Read-Only Legacy Reference:** Never edit `src/com/` or `extracted_*`.

@@ -1,0 +1,26 @@
+{
+  "ignorePatterns": [
+    "apps/ui/src/components/ui/**",
+    "apps/ui/src/lib/utils.ts",
+    "packages/eslint-plugin-*/**",
+    "e2e/**"
+  ],
+  "ignoreDependencies": [
+    "@axe-core/playwright",
+    "@fontsource-variable/geist",
+    "@fontsource-variable/geist-mono",
+    "@typescript-eslint/utils",
+    "class-variance-authority",
+    "clsx",
+    "pino-pretty",
+    "tailwind-merge"
+  ],
+  "ignoreBinaries": [
+    "dbus-send"
+  ],
+  "health": {
+    "maxCyclomatic": 15,
+    "maxCognitive": 20,
+    "maxCrap": 100
+  }
+}

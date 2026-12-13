@@ -1,0 +1,111 @@
+/**
+ * @module slices/media/ui/hooks/media-grid-helpers
+ * @description Funções puras auxiliares de filtragem, agrupamento em linhas e drag-and-drop da grade de mídias.
+ */
+
+import type { MediaItem, MediaType } from '../../contracts/media-contracts';
+
+/** Filtro de visualização aceito pela grade de mídias. */
+export type MediaGridFilterType = MediaType | 'ALL' | 'VISUAL';
+
+type MovePayloadKind = 'PPTX' | 'MEDIA';
+
+/**
+ * Retorna subpastas filhas imediatas da pasta atualmente selecionada.
+ *
+ * @param folders - Lista completa de caminhos relativos de pastas.
+ * @param currentFolder - Pasta ativa (`''` para raiz).
+ * @returns Lista ordenada de subpastas filhas diretas.
+ */
+export function computeMediaChildFolders(folders: string[], currentFolder: string): string[] {
+  const prefix = currentFolder ? `${currentFolder}/` : '';
+  const children = new Set<string>();
+  for (const folder of folders) {
+    if (!folder.startsWith(prefix)) continue;
+    const rest = folder.slice(prefix.length);
+    if (rest && !rest.includes('/')) children.add(folder);
+  }
+  return Array.from(children).sort();
+}
+
+function matchesMediaType(item: MediaItem, selectedType: MediaGridFilterType): boolean {
+  if (selectedType === 'VISUAL' || selectedType === 'ALL') {
+    return item.type !== 'AUDIO';
+  }
+  return item.type === selectedType;
+}
+
+function matchesMediaSearch(item: MediaItem, queryLower: string): boolean {
+  if (!queryLower) return true;
+  if (item.name.toLowerCase().includes(queryLower)) return true;
+  return item.tags.some(tag => tag.toLowerCase().includes(queryLower));
+}
+
+/**
+ * Filtra itens de mídia por pasta atual, categoria selecionada e busca textual.
+ *
+ * @param mediaList - Catálogo completo carregado.
+ * @param searchQuery - Texto de busca.
+ * @param selectedType - Categoria ou filtro visual selecionado.
+ * @param currentFolder - Subpasta atual.
+ * @returns Lista filtrada de itens de mídia.
+ */
+export function filterMediaCatalog(
+  mediaList: MediaItem[],
+  searchQuery: string,
+  selectedType: MediaGridFilterType,
+  currentFolder: string,
+): MediaItem[] {
+  const queryLower = searchQuery.toLowerCase();
+  return mediaList.filter(item => {
+    const itemFolder = item.folder || '';
+    if (!queryLower && itemFolder !== currentFolder) return false;
+    return matchesMediaType(item, selectedType) && matchesMediaSearch(item, queryLower);
+  });
+}
+
+/**
+ * Agrupa itens de mídia em pares para renderização virtualizada em 2 colunas.
+ *
+ * @param items - Lista linear de itens filtrados.
+ * @returns Matriz de linhas com até 2 itens por linha.
+ */
+export function chunkMediaRows(items: MediaItem[]): MediaItem[][] {
+  const pairs: MediaItem[][] = [];
+  for (let index = 0; index < items.length; index += 2) {
+    pairs.push(items.slice(index, index + 2));
+  }
+  return pairs;
+}
+
+/**
+ * Extrai IDs de mídia de um payload JSON de drag-and-drop `application/lumen-move-ids`.
+ *
+ * @param rawMove - String serializada do DataTransfer.
+ * @returns Lista de IDs ou null caso inválido.
+ */
+export function parseMediaMoveIds(rawMove: string): string[] | null {
+  if (!rawMove) return null;
+  try {
+    const parsed = JSON.parse(rawMove) as { kind?: MovePayloadKind; ids?: string[] };
+    if (parsed.kind === 'MEDIA' && Array.isArray(parsed.ids) && parsed.ids.length > 0) {
+      return parsed.ids;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Retorna a string `accept` do input de upload conforme a categoria ativa.
+ *
+ * @param selectedType - Categoria ou filtro ativo.
+ * @returns Valor para o atributo HTML `accept`.
+ */
+export function resolveMediaAcceptTypes(selectedType: MediaGridFilterType): string {
+  if (selectedType === 'AUDIO') return 'audio/*';
+  if (selectedType === 'IMAGE') return 'image/*';
+  if (selectedType === 'VIDEO') return 'video/*';
+  return 'image/*,video/*';
+}

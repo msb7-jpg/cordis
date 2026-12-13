@@ -1,15 +1,18 @@
 /**
- * @module @slices/bible/ui/components/BibleQuickLookupCard
+ * @module slices/bible/ui/components/BibleQuickLookupCard
  * @description Card compacto exibido na Coluna 2 quando uma referência bíblica é reconhecida na busca.
  */
 
-import { BookOpen, CornerDownLeft } from 'lucide-react'
-import { Badge } from '@ui/components/ui/badge'
-import type { BibleLookupResponse } from '../../contracts/bible-contracts'
+import { BookOpen, CornerDownLeft } from 'lucide-react';
+import { Badge } from '@ui/components/ui/badge';
+import type { BibleLookupResponse } from '../../contracts/bible-contracts';
 
-export interface BibleQuickLookupCardProps {
-  lookup: BibleLookupResponse
-  onProject: (lookup: BibleLookupResponse) => void
+/**
+ * Propriedades do card de projeção rápida de referência bíblica.
+ */
+interface BibleQuickLookupCardProps {
+  lookup: BibleLookupResponse;
+  onProject: (lookup: BibleLookupResponse) => void;
 }
 
 /**
@@ -19,8 +22,8 @@ export interface BibleQuickLookupCardProps {
  * @returns Elemento JSX com o resumo do versículo e atalho de projeção.
  */
 export function BibleQuickLookupCard({ lookup, onProject }: BibleQuickLookupCardProps) {
-  const firstVerse = lookup.verses[0]
-  if (!firstVerse) return null
+  const firstVerse = lookup.verses[0];
+  if (!firstVerse) return null;
 
   return (
     <div
@@ -46,5 +49,5 @@ export function BibleQuickLookupCard({ lookup, onProject }: BibleQuickLookupCard
         {firstVerse.text}
       </p>
     </div>
-  )
+  );
 }

@@ -11,6 +11,7 @@
     "cli": "bun src/cli.ts"
   },
   "dependencies": {
-    "@lumen/core": "workspace:*"
+    "@lumen/core": "workspace:*",
+    "pino": "^10.4.0"
   }
 }

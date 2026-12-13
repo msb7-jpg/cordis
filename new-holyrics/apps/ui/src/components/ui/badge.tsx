@@ -1,6 +1,6 @@
-import type { HTMLAttributes } from 'react'
-import { cva, type VariantProps } from 'class-variance-authority'
-import { cn } from '@ui/lib/utils'
+import type { HTMLAttributes } from 'react';
+import { cva, type VariantProps } from 'class-variance-authority';
+import { cn } from '@ui/lib/utils';
 
 export const badgeVariants = cva(
   'inline-flex items-center gap-1 rounded font-mono text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 border select-none',
@@ -17,12 +17,10 @@ export const badgeVariants = cva(
     defaultVariants: {
       variant: 'default',
     },
-  }
-)
+  },
+);
 
-export interface BadgeProps
-  extends HTMLAttributes<HTMLSpanElement>,
-    VariantProps<typeof badgeVariants> {}
+export interface BadgeProps extends HTMLAttributes<HTMLSpanElement>, VariantProps<typeof badgeVariants> {}
 
 /**
  * Badge sóbrio para exibição de status, metadados e tags litúrgicas.
@@ -33,5 +31,5 @@ export interface BadgeProps
  * @returns Elemento JSX tipado.
  */
 export function Badge({ className, variant, ...props }: BadgeProps) {
-  return <span className={cn(badgeVariants({ variant }), className)} {...props} />
+  return <span className={cn(badgeVariants({ variant }), className)} {...props} />;
 }

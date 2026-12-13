@@ -1,4 +1,5 @@
-.PHONY: help dev build test check lint win-app win-tauri-dev win-tauri-build tauri-dev tauri-build
+.DEFAULT_GOAL := help
+.PHONY: help dev build test test-e2e check typecheck format format-check lint analyze win-app win-tauri-dev win-tauri-build tauri-dev tauri-build
 
 MONOREPO := new-holyrics
 UI_DIR := $(MONOREPO)/apps/ui
@@ -16,14 +17,33 @@ dev: ## Sobe Daemon (:4040) + UI Web (:3000) em modo desenvolvimento
 build: ## Gera build de producao Web (UI + Broadcast)
 	cd $(MONOREPO) && bun run build
 
-test: ## Executa toda a suite de testes (bun test)
+test: ## Executa toda a suite de testes unitarios/integracao (bun test)
 	cd $(MONOREPO) && bun test
 
-check: ## Executa verificacao estrita de tipos TypeScript
-	cd $(MONOREPO) && bun run check
+test-e2e: ## Executa os testes E2E Playwright (UI + Daemon + WCAG a11y)
+	cd $(MONOREPO) && bun run test:e2e
 
-lint: ## Executa ESLint e regras de TSDoc
+typecheck: ## Executa verificacao estrita de tipos TypeScript (tsc --noEmit)
+	cd $(MONOREPO) && bun run typecheck
+
+format: ## Formata o codigo automaticamente com Biome
+	cd $(MONOREPO) && bun run format
+
+format-check: ## Verifica formatacao com Biome (zero-overlap gate)
+	cd $(MONOREPO) && bun run format:check
+
+lint: ## Executa ESLint (id-length, max-lines, boundaries, signals, component-exports, jsdoc/tsdoc, typed strings)
 	cd $(MONOREPO) && bun run lint
+
+analyze: ## Executa Fallow (dead-code, dupes, cyclomatic/cognitive health)
+	cd $(MONOREPO) && bun run analyze
+
+check: ## Executa todos os gates mecanicos (tsc, biome, eslint, fallow, bun test)
+	cd $(MONOREPO) && bun run typecheck
+	cd $(MONOREPO) && bun run format:check
+	cd $(MONOREPO) && bun run lint
+	cd $(MONOREPO) && bun run analyze
+	cd $(MONOREPO) && bun test
 
 win-app: ## [Windows] Sobe Daemon + UI no WSL e abre janela desktop limpa via Edge (--app)
 	@echo "Iniciando Daemon + UI no WSL e abrindo janela nativa no Windows..."

@@ -1,5 +1,5 @@
 /**
- * @module @slices/liturgy/ui/components/QuickTextModal
+ * @module slices/liturgy/ui/components/QuickTextModal
  * @description Modal compacto de entrada rápida de texto livre de emergência (RF-22A).
  *
  * ## Responsabilidades:
@@ -8,16 +8,22 @@
  * - Suporte a atalho Ctrl+Enter para envio instantâneo.
  */
 
-import { useState } from 'react'
-import { MessageSquareText, Send, X } from 'lucide-react'
-import { Button } from '@ui/components/ui/button'
-import { Input } from '@ui/components/ui/input'
-import { Textarea } from '@ui/components/ui/textarea'
-import { useQuickTextMutation } from '../queries/liturgy-queries'
+import { useSignal } from '@preact/signals-react';
+import { MessageSquareText, Send, X } from 'lucide-react';
+import { Button } from '@ui/components/ui/button';
+import { Input } from '@ui/components/ui/input';
+import { Textarea } from '@ui/components/ui/textarea';
+import { useQuickTextMutation } from '../queries/liturgy-queries';
 
-export interface QuickTextModalProps {
-  isOpen: boolean
-  onClose: () => void
+const ENTER_KEY = 'Enter' as const;
+const ESCAPE_KEY = 'Escape' as const;
+
+/**
+ * Propriedades do modal de projeção rápida de texto livre.
+ */
+interface QuickTextModalProps {
+  isOpen: boolean;
+  onClose: () => void;
 }
 
 /**
@@ -27,42 +33,42 @@ export interface QuickTextModalProps {
  * @returns Elemento JSX do modal.
  */
 export function QuickTextModal({ isOpen, onClose }: QuickTextModalProps) {
-  const [title, setTitle] = useState('Aviso Importante')
-  const [text, setText] = useState('')
-  const [category, setCategory] = useState<'ALERT' | 'ANNOUNCEMENT' | 'PASTORAL_NOTE'>('ALERT')
+  const title = useSignal('Aviso Importante');
+  const text = useSignal('');
+  const category = useSignal<'ALERT' | 'ANNOUNCEMENT' | 'PASTORAL_NOTE'>('ALERT');
 
-  const { mutate: sendQuickText, isPending } = useQuickTextMutation()
+  const { mutate: sendQuickText, isPending } = useQuickTextMutation();
 
-  if (!isOpen) return null
+  if (!isOpen) return null;
 
   const handleSend = () => {
-    if (!text.trim()) return
+    if (!text.value.trim()) return;
 
     sendQuickText(
       {
-        title: title.trim() || 'Aviso Rápido',
-        text: text.trim(),
-        category,
+        title: title.value.trim() || 'Aviso Rápido',
+        text: text.value.trim(),
+        category: category.value,
         broadcastOnly: false,
       },
       {
         onSuccess: () => {
-          setText('')
-          onClose()
+          text.value = '';
+          onClose();
         },
-      }
-    )
-  }
+      },
+    );
+  };
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
-    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
-      event.preventDefault()
-      handleSend()
-    } else if (event.key === 'Escape') {
-      event.preventDefault()
-      onClose()
+    if ((event.ctrlKey || event.metaKey) && event.key === ENTER_KEY) {
+      event.preventDefault();
+      handleSend();
+    } else if (event.key === ESCAPE_KEY) {
+      event.preventDefault();
+      onClose();
     }
-  }
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4">
@@ -75,10 +81,7 @@ export function QuickTextModal({ isOpen, onClose }: QuickTextModalProps) {
             <MessageSquareText className="h-5 w-5 text-zinc-400" />
             <h3 className="text-sm font-semibold text-white">Projeção Rápida de Texto (Quick Text)</h3>
           </div>
-          <button
-            onClick={onClose}
-            className="rounded p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white transition"
-          >
+          <button onClick={onClose} className="rounded p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white transition">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -87,8 +90,10 @@ export function QuickTextModal({ isOpen, onClose }: QuickTextModalProps) {
           <div>
             <label className="text-[11px] font-medium text-zinc-400 mb-1 block">Título do Slide</label>
             <Input
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
+              value={title.value}
+              onChange={event => {
+                title.value = event.target.value;
+              }}
               placeholder="Ex: Veículo no Estacionamento"
             />
           </div>
@@ -97,8 +102,10 @@ export function QuickTextModal({ isOpen, onClose }: QuickTextModalProps) {
             <label className="text-[11px] font-medium text-zinc-400 mb-1 block">Conteúdo do Recado</label>
             <Textarea
               rows={4}
-              value={text}
-              onChange={(event: React.ChangeEvent<HTMLTextAreaElement>) => setText(event.target.value)}
+              value={text.value}
+              onChange={(event: React.ChangeEvent<HTMLTextAreaElement>) => {
+                text.value = event.target.value;
+              }}
               placeholder="Digite o aviso que será exibido no telão imediatamente..."
               className="text-xs"
               autoFocus
@@ -113,9 +120,11 @@ export function QuickTextModal({ isOpen, onClose }: QuickTextModalProps) {
             <div className="inline-flex rounded-lg bg-zinc-950/80 p-0.5 border border-zinc-800">
               <button
                 type="button"
-                onClick={() => setCategory('ALERT')}
+                onClick={() => {
+                  category.value = 'ALERT';
+                }}
                 className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition ${
-                  category === 'ALERT'
+                  category.value === 'ALERT'
                     ? 'bg-amber-500/20 text-amber-300 ring-1 ring-amber-500/40'
                     : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800'
                 }`}
@@ -124,9 +133,11 @@ export function QuickTextModal({ isOpen, onClose }: QuickTextModalProps) {
               </button>
               <button
                 type="button"
-                onClick={() => setCategory('ANNOUNCEMENT')}
+                onClick={() => {
+                  category.value = 'ANNOUNCEMENT';
+                }}
                 className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition ${
-                  category === 'ANNOUNCEMENT'
+                  category.value === 'ANNOUNCEMENT'
                     ? 'bg-zinc-800 text-zinc-200 ring-1 ring-zinc-600'
                     : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800'
                 }`}
@@ -135,9 +146,11 @@ export function QuickTextModal({ isOpen, onClose }: QuickTextModalProps) {
               </button>
               <button
                 type="button"
-                onClick={() => setCategory('PASTORAL_NOTE')}
+                onClick={() => {
+                  category.value = 'PASTORAL_NOTE';
+                }}
                 className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition ${
-                  category === 'PASTORAL_NOTE'
+                  category.value === 'PASTORAL_NOTE'
                     ? 'bg-zinc-800 text-zinc-200 ring-1 ring-zinc-600'
                     : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800'
                 }`}
@@ -155,7 +168,7 @@ export function QuickTextModal({ isOpen, onClose }: QuickTextModalProps) {
           <Button
             size="sm"
             onClick={handleSend}
-            disabled={!text.trim() || isPending}
+            disabled={!text.value.trim() || isPending}
             className="bg-zinc-100 hover:bg-zinc-200 text-zinc-900 text-white gap-1.5"
           >
             <Send className="h-3.5 w-3.5" />
@@ -164,5 +177,5 @@ export function QuickTextModal({ isOpen, onClose }: QuickTextModalProps) {
         </div>
       </div>
     </div>
-  )
+  );
 }

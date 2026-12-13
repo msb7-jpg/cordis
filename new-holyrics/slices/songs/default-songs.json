@@ -20,16 +20,10 @@
       {
         "id": "sec-2",
         "index": 2,
-        "lines": [
-          "revestido de poder , eu vou todo mau vencer (todo mau vencer)",
-          "pois Deus Vitória já me dá"
-        ]
+        "lines": ["revestido de poder , eu vou todo mau vencer (todo mau vencer)", "pois Deus Vitória já me dá"]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2"]
   },
   {
     "id": "seed-2",
@@ -63,18 +57,10 @@
       {
         "id": "sec-3",
         "index": 3,
-        "lines": [
-          "Agora sou um novo crente, olhando só para frente,",
-          "Feliz, feliz com Deus, sigo a cantar!",
-          "(2x)"
-        ]
+        "lines": ["Agora sou um novo crente, olhando só para frente,", "Feliz, feliz com Deus, sigo a cantar!", "(2x)"]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3"]
   },
   {
     "id": "seed-3",
@@ -84,20 +70,12 @@
       {
         "id": "sec-1",
         "index": 1,
-        "lines": [
-          "Novos sonhos",
-          "Novas realizações",
-          "Esperam por ti"
-        ]
+        "lines": ["Novos sonhos", "Novas realizações", "Esperam por ti"]
       },
       {
         "id": "sec-2",
         "index": 2,
-        "lines": [
-          "Novos planos",
-          "Novas conquistas",
-          "Esperam por nós"
-        ]
+        "lines": ["Novos planos", "Novas conquistas", "Esperam por nós"]
       },
       {
         "id": "sec-3",
@@ -124,18 +102,10 @@
       {
         "id": "sec-5",
         "index": 5,
-        "lines": [
-          "O novo de Deus chegou..."
-        ]
+        "lines": ["O novo de Deus chegou..."]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3",
-      "sec-4",
-      "sec-5"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3", "sec-4", "sec-5"]
   },
   {
     "id": "seed-4",
@@ -169,10 +139,7 @@
         ]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2"]
   },
   {
     "id": "seed-5",
@@ -226,10 +193,7 @@
       {
         "id": "sec-4",
         "index": 4,
-        "lines": [
-          "E a sua mulher gritou bem alto:",
-          "\"Amaldiçoa o teu Deus e morre\""
-        ]
+        "lines": ["E a sua mulher gritou bem alto:", "\"Amaldiçoa o teu Deus e morre\""]
       },
       {
         "id": "sec-5",
@@ -248,19 +212,10 @@
       {
         "id": "sec-6",
         "index": 6,
-        "lines": [
-          "Bendito é o Senhor!!!"
-        ]
+        "lines": ["Bendito é o Senhor!!!"]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3",
-      "sec-4",
-      "sec-5",
-      "sec-6"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3", "sec-4", "sec-5", "sec-6"]
   },
   {
     "id": "seed-6",
@@ -365,16 +320,7 @@
         ]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3",
-      "sec-4",
-      "sec-5",
-      "sec-6",
-      "sec-7",
-      "sec-8"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3", "sec-4", "sec-5", "sec-6", "sec-7", "sec-8"]
   },
   {
     "id": "seed-7",
@@ -453,14 +399,7 @@
         ]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3",
-      "sec-4",
-      "sec-5",
-      "sec-6"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3", "sec-4", "sec-5", "sec-6"]
   },
   {
     "id": "seed-8",
@@ -507,11 +446,7 @@
         ]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3"]
   },
   {
     "id": "seed-9",
@@ -539,16 +474,10 @@
       {
         "id": "sec-3",
         "index": 3,
-        "lines": [
-          "Tú Es Santo Deus... Santo Deus"
-        ]
+        "lines": ["Tú Es Santo Deus... Santo Deus"]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3"]
   },
   {
     "id": "seed-10",
@@ -640,15 +569,7 @@
         ]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3",
-      "sec-4",
-      "sec-5",
-      "sec-6",
-      "sec-7"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3", "sec-4", "sec-5", "sec-6", "sec-7"]
   },
   {
     "id": "seed-11",
@@ -708,12 +629,7 @@
         ]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3",
-      "sec-4"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3", "sec-4"]
   },
   {
     "id": "seed-12",
@@ -735,9 +651,7 @@
         ]
       }
     ],
-    "defaultArrangement": [
-      "sec-1"
-    ]
+    "defaultArrangement": ["sec-1"]
   },
   {
     "id": "seed-13",
@@ -758,12 +672,7 @@
       {
         "id": "sec-2",
         "index": 2,
-        "lines": [
-          "Deus",
-          "Me ama tanto assim",
-          "Como Ele me ama",
-          "Me ama tanto assim"
-        ]
+        "lines": ["Deus", "Me ama tanto assim", "Como Ele me ama", "Me ama tanto assim"]
       },
       {
         "id": "sec-3",
@@ -811,19 +720,10 @@
       {
         "id": "sec-6",
         "index": 6,
-        "lines": [
-          "Uô ô ô (Ele me ama)"
-        ]
+        "lines": ["Uô ô ô (Ele me ama)"]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3",
-      "sec-4",
-      "sec-5",
-      "sec-6"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3", "sec-4", "sec-5", "sec-6"]
   },
   {
     "id": "seed-14",
@@ -853,11 +753,7 @@
       {
         "id": "sec-3",
         "index": 3,
-        "lines": [
-          "Lança a semente, espalha pelo chão;",
-          "Planta em tua terra,",
-          "Faz do teu trabalho tua guerra."
-        ]
+        "lines": ["Lança a semente, espalha pelo chão;", "Planta em tua terra,", "Faz do teu trabalho tua guerra."]
       },
       {
         "id": "sec-4",
@@ -872,28 +768,15 @@
       {
         "id": "sec-5",
         "index": 5,
-        "lines": [
-          "Prega a palavra, ensina ao teu redor;",
-          "Mostra em tua vida,",
-          "Faz das boas novas tua vida."
-        ]
+        "lines": ["Prega a palavra, ensina ao teu redor;", "Mostra em tua vida,", "Faz das boas novas tua vida."]
       },
       {
         "id": "sec-6",
         "index": 6,
-        "lines": [
-          "Quem tem posto..."
-        ]
+        "lines": ["Quem tem posto..."]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3",
-      "sec-4",
-      "sec-5",
-      "sec-6"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3", "sec-4", "sec-5", "sec-6"]
   },
   {
     "id": "seed-15",
@@ -931,11 +814,7 @@
         ]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3"]
   },
   {
     "id": "seed-16",
@@ -1045,17 +924,7 @@
         ]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3",
-      "sec-4",
-      "sec-5",
-      "sec-6",
-      "sec-7",
-      "sec-8",
-      "sec-9"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3", "sec-4", "sec-5", "sec-6", "sec-7", "sec-8", "sec-9"]
   },
   {
     "id": "seed-17",
@@ -1100,9 +969,7 @@
       {
         "id": "sec-4",
         "index": 4,
-        "lines": [
-          "Chorus:"
-        ]
+        "lines": ["Chorus:"]
       },
       {
         "id": "sec-5",
@@ -1119,9 +986,7 @@
       {
         "id": "sec-6",
         "index": 6,
-        "lines": [
-          "Chorus:"
-        ]
+        "lines": ["Chorus:"]
       },
       {
         "id": "sec-7",
@@ -1134,15 +999,7 @@
         ]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3",
-      "sec-4",
-      "sec-5",
-      "sec-6",
-      "sec-7"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3", "sec-4", "sec-5", "sec-6", "sec-7"]
   },
   {
     "id": "seed-18",
@@ -1162,12 +1019,7 @@
       {
         "id": "sec-2",
         "index": 2,
-        "lines": [
-          "May the words I say",
-          "And the things I do",
-          "Make my lifesong sing",
-          "Bring a smile to You"
-        ]
+        "lines": ["May the words I say", "And the things I do", "Make my lifesong sing", "Bring a smile to You"]
       },
       {
         "id": "sec-3",
@@ -1183,41 +1035,20 @@
       {
         "id": "sec-4",
         "index": 4,
-        "lines": [
-          "Lord I give my life",
-          "A living sacrifice",
-          "To reach a world in need",
-          "To be Your hands and feet"
-        ]
+        "lines": ["Lord I give my life", "A living sacrifice", "To reach a world in need", "To be Your hands and feet"]
       },
       {
         "id": "sec-5",
         "index": 5,
-        "lines": [
-          "So may the words I say",
-          "And the things I do",
-          "Make my lifesong sing",
-          "Bring a smile to You"
-        ]
+        "lines": ["So may the words I say", "And the things I do", "Make my lifesong sing", "Bring a smile to You"]
       },
       {
         "id": "sec-6",
         "index": 6,
-        "lines": [
-          "Hallelujah",
-          "Hallelujah",
-          "Let my lifesong sing to You"
-        ]
+        "lines": ["Hallelujah", "Hallelujah", "Let my lifesong sing to You"]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3",
-      "sec-4",
-      "sec-5",
-      "sec-6"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3", "sec-4", "sec-5", "sec-6"]
   },
   {
     "id": "seed-19",
@@ -1242,10 +1073,7 @@
       {
         "id": "sec-2",
         "index": 2,
-        "lines": [
-          "Paparapapapapapa, paparapapapapapa",
-          "Paparapapapararapa paparapapapararara"
-        ]
+        "lines": ["Paparapapapapapa, paparapapapapapa", "Paparapapapararapa paparapapapararara"]
       },
       {
         "id": "sec-3",
@@ -1280,19 +1108,10 @@
       {
         "id": "sec-6",
         "index": 6,
-        "lines": [
-          "A graça"
-        ]
+        "lines": ["A graça"]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3",
-      "sec-4",
-      "sec-5",
-      "sec-6"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3", "sec-4", "sec-5", "sec-6"]
   },
   {
     "id": "seed-20",
@@ -1326,10 +1145,7 @@
         ]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2"]
   },
   {
     "id": "seed-21",
@@ -1339,22 +1155,12 @@
       {
         "id": "sec-1",
         "index": 1,
-        "lines": [
-          "Na presença dos homens",
-          "Na presença dos anjos sempre",
-          "Eu te louvarei",
-          "Te louvarei"
-        ]
+        "lines": ["Na presença dos homens", "Na presença dos anjos sempre", "Eu te louvarei", "Te louvarei"]
       },
       {
         "id": "sec-2",
         "index": 2,
-        "lines": [
-          "Mesmo estando em guerra",
-          "Vou celebrando minha vitória",
-          "Eu te louvarei",
-          "Te louvarei"
-        ]
+        "lines": ["Mesmo estando em guerra", "Vou celebrando minha vitória", "Eu te louvarei", "Te louvarei"]
       },
       {
         "id": "sec-3",
@@ -1380,22 +1186,10 @@
       {
         "id": "sec-5",
         "index": 5,
-        "lines": [
-          "O som da festa vai subir",
-          "Sua glória descerá",
-          "Se ouvirá um novo som",
-          "De aleluia",
-          "Aleluia"
-        ]
+        "lines": ["O som da festa vai subir", "Sua glória descerá", "Se ouvirá um novo som", "De aleluia", "Aleluia"]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3",
-      "sec-4",
-      "sec-5"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3", "sec-4", "sec-5"]
   },
   {
     "id": "seed-22",
@@ -1405,30 +1199,22 @@
       {
         "id": "sec-1",
         "index": 1,
-        "lines": [
-          "Há muita gente por aí, sem paz no coração, tantos caminhos pra seguir sem ter os pés no chão"
-        ]
+        "lines": ["Há muita gente por aí, sem paz no coração, tantos caminhos pra seguir sem ter os pés no chão"]
       },
       {
         "id": "sec-2",
         "index": 2,
-        "lines": [
-          "Há tanta gente por aí tentando te encontrar na plataforma da ilusão vai no trem da solidão"
-        ]
+        "lines": ["Há tanta gente por aí tentando te encontrar na plataforma da ilusão vai no trem da solidão"]
       },
       {
         "id": "sec-3",
         "index": 3,
-        "lines": [
-          "Sem destino pra chegar"
-        ]
+        "lines": ["Sem destino pra chegar"]
       },
       {
         "id": "sec-4",
         "index": 4,
-        "lines": [
-          "Há tanta gente por aí tentando se encontrar, mas só precisa descobrir que sem você não dá"
-        ]
+        "lines": ["Há tanta gente por aí tentando se encontrar, mas só precisa descobrir que sem você não dá"]
       },
       {
         "id": "sec-5",
@@ -1441,23 +1227,17 @@
       {
         "id": "sec-6",
         "index": 6,
-        "lines": [
-          "Quem ama sempre tem um sonho pra sonhar, um verso pra dizer, um hino pra cantar"
-        ]
+        "lines": ["Quem ama sempre tem um sonho pra sonhar, um verso pra dizer, um hino pra cantar"]
       },
       {
         "id": "sec-7",
         "index": 7,
-        "lines": [
-          "Meu universo está na luz dos olhos seus na paz da sua voz, no amor que vem de DEUS, Jesus"
-        ]
+        "lines": ["Meu universo está na luz dos olhos seus na paz da sua voz, no amor que vem de DEUS, Jesus"]
       },
       {
         "id": "sec-8",
         "index": 8,
-        "lines": [
-          "Há muita gente por aí sem paz no coração, tantos caminhos pra seguir sem ter os pés no chão"
-        ]
+        "lines": ["Há muita gente por aí sem paz no coração, tantos caminhos pra seguir sem ter os pés no chão"]
       },
       {
         "id": "sec-9",
@@ -1467,17 +1247,7 @@
         ]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3",
-      "sec-4",
-      "sec-5",
-      "sec-6",
-      "sec-7",
-      "sec-8",
-      "sec-9"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3", "sec-4", "sec-5", "sec-6", "sec-7", "sec-8", "sec-9"]
   },
   {
     "id": "seed-23",
@@ -1520,17 +1290,10 @@
       {
         "id": "sec-4",
         "index": 4,
-        "lines": [
-          "Já não se tem a Deus"
-        ]
+        "lines": ["Já não se tem a Deus"]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3",
-      "sec-4"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3", "sec-4"]
   },
   {
     "id": "seed-24",
@@ -1576,11 +1339,7 @@
         ]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3"]
   },
   {
     "id": "seed-25",
@@ -1601,9 +1360,7 @@
       {
         "id": "sec-2",
         "index": 2,
-        "lines": [
-          "Aleluia, Aleluia, Aleluia, Aleluia"
-        ]
+        "lines": ["Aleluia, Aleluia, Aleluia, Aleluia"]
       },
       {
         "id": "sec-3",
@@ -1620,9 +1377,7 @@
       {
         "id": "sec-4",
         "index": 4,
-        "lines": [
-          "Aleluia, Aleluia, Aleluia, Aleuia"
-        ]
+        "lines": ["Aleluia, Aleluia, Aleluia, Aleuia"]
       },
       {
         "id": "sec-5",
@@ -1639,20 +1394,10 @@
       {
         "id": "sec-6",
         "index": 6,
-        "lines": [
-          "Aleluia, Aleluia, Aleluia, Aleuia",
-          "Aleluia, Aleluia, Aleluia, Aleluia"
-        ]
+        "lines": ["Aleluia, Aleluia, Aleluia, Aleuia", "Aleluia, Aleluia, Aleluia, Aleluia"]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3",
-      "sec-4",
-      "sec-5",
-      "sec-6"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3", "sec-4", "sec-5", "sec-6"]
   },
   {
     "id": "seed-26",
@@ -1730,15 +1475,7 @@
         ]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3",
-      "sec-4",
-      "sec-5",
-      "sec-6",
-      "sec-7"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3", "sec-4", "sec-5", "sec-6", "sec-7"]
   },
   {
     "id": "seed-27",
@@ -1785,11 +1522,7 @@
         ]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3"]
   },
   {
     "id": "seed-28",
@@ -1827,11 +1560,7 @@
         ]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3"]
   },
   {
     "id": "seed-29",
@@ -1851,10 +1580,7 @@
       {
         "id": "sec-2",
         "index": 2,
-        "lines": [
-          "Você é a maior prova do carinho e do cuidado",
-          "Desse Deus que te fez pra ser só meu"
-        ]
+        "lines": ["Você é a maior prova do carinho e do cuidado", "Desse Deus que te fez pra ser só meu"]
       },
       {
         "id": "sec-3",
@@ -1869,12 +1595,7 @@
       {
         "id": "sec-4",
         "index": 4,
-        "lines": [
-          "Você é o sonho mais real",
-          "Que Deus me fez viver",
-          "Gerações futuras vão saber",
-          "Sobre mim e você"
-        ]
+        "lines": ["Você é o sonho mais real", "Que Deus me fez viver", "Gerações futuras vão saber", "Sobre mim e você"]
       },
       {
         "id": "sec-5",
@@ -1901,12 +1622,7 @@
       {
         "id": "sec-7",
         "index": 7,
-        "lines": [
-          "Você é o sonho mais real",
-          "Que Deus me fez viver",
-          "Gerações futuras vão saber",
-          "Sobre mim e você"
-        ]
+        "lines": ["Você é o sonho mais real", "Que Deus me fez viver", "Gerações futuras vão saber", "Sobre mim e você"]
       },
       {
         "id": "sec-8",
@@ -1923,20 +1639,12 @@
       {
         "id": "sec-9",
         "index": 9,
-        "lines": [
-          "Corri na tua direção",
-          "Na direção do teu sorriso"
-        ]
+        "lines": ["Corri na tua direção", "Na direção do teu sorriso"]
       },
       {
         "id": "sec-10",
         "index": 10,
-        "lines": [
-          "Nos teus braços",
-          "Pro teu coração",
-          "Pros teus sonhos",
-          "Pra tua visão"
-        ]
+        "lines": ["Nos teus braços", "Pro teu coração", "Pros teus sonhos", "Pra tua visão"]
       },
       {
         "id": "sec-11",
@@ -2014,12 +1722,7 @@
         ]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3",
-      "sec-4"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3", "sec-4"]
   },
   {
     "id": "seed-31",
@@ -2094,14 +1797,7 @@
         ]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3",
-      "sec-4",
-      "sec-5",
-      "sec-6"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3", "sec-4", "sec-5", "sec-6"]
   },
   {
     "id": "seed-32",
@@ -2159,12 +1855,7 @@
         ]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3",
-      "sec-4"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3", "sec-4"]
   },
   {
     "id": "seed-33",
@@ -2193,18 +1884,12 @@
       {
         "id": "sec-3",
         "index": 3,
-        "lines": [
-          "Que o teu reino venha sobre nós",
-          "Queremos tua glória sobre nós."
-        ]
+        "lines": ["Que o teu reino venha sobre nós", "Queremos tua glória sobre nós."]
       },
       {
         "id": "sec-4",
         "index": 4,
-        "lines": [
-          "Ouve, oh Deus, nossa oração, altíssimo",
-          "Sara esta nação, é o clamor da igreja que te adora."
-        ]
+        "lines": ["Ouve, oh Deus, nossa oração, altíssimo", "Sara esta nação, é o clamor da igreja que te adora."]
       },
       {
         "id": "sec-5",
@@ -2218,55 +1903,32 @@
       {
         "id": "sec-6",
         "index": 6,
-        "lines": [
-          "Que o teu reino venha sobre nós",
-          "Queremos tua glória sobre nós"
-        ]
+        "lines": ["Que o teu reino venha sobre nós", "Queremos tua glória sobre nós"]
       },
       {
         "id": "sec-7",
         "index": 7,
-        "lines": [
-          "Ouve, oh Deus, nossa oração, altíssimo",
-          "Sara esta nação",
-          "É o clamor da igreja que te adora."
-        ]
+        "lines": ["Ouve, oh Deus, nossa oração, altíssimo", "Sara esta nação", "É o clamor da igreja que te adora."]
       },
       {
         "id": "sec-8",
         "index": 8,
-        "lines": [
-          "Ouve, oh Deus, nossa oração, altíssimo",
-          "Sara esta nação",
-          "É o clamor da igreja que te adora."
-        ]
+        "lines": ["Ouve, oh Deus, nossa oração, altíssimo", "Sara esta nação", "É o clamor da igreja que te adora."]
       },
       {
         "id": "sec-9",
         "index": 9,
-        "lines": [
-          "Só tu és santo",
-          "Só tu és santo",
-          "Só tu és santo, senhor. (4x)"
-        ]
+        "lines": ["Só tu és santo", "Só tu és santo", "Só tu és santo, senhor. (4x)"]
       },
       {
         "id": "sec-10",
         "index": 10,
-        "lines": [
-          "Ouve, oh Deus, nossa oração, altíssimo",
-          "Sara esta nação",
-          "É o clamor da igreja que te adora."
-        ]
+        "lines": ["Ouve, oh Deus, nossa oração, altíssimo", "Sara esta nação", "É o clamor da igreja que te adora."]
       },
       {
         "id": "sec-11",
         "index": 11,
-        "lines": [
-          "Ouve, oh Deus, nossa oração, altíssimo",
-          "Sara esta nação",
-          "É o clamor da igreja que te adora."
-        ]
+        "lines": ["Ouve, oh Deus, nossa oração, altíssimo", "Sara esta nação", "É o clamor da igreja que te adora."]
       }
     ],
     "defaultArrangement": [
@@ -2370,14 +2032,7 @@
         ]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3",
-      "sec-4",
-      "sec-5",
-      "sec-6"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3", "sec-4", "sec-5", "sec-6"]
   },
   {
     "id": "seed-35",
@@ -2434,12 +2089,7 @@
         ]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3",
-      "sec-4"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3", "sec-4"]
   },
   {
     "id": "seed-36",
@@ -2473,10 +2123,7 @@
         ]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2"]
   },
   {
     "id": "seed-37",
@@ -2533,12 +2180,7 @@
         ]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3",
-      "sec-4"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3", "sec-4"]
   },
   {
     "id": "seed-38",
@@ -2572,10 +2214,7 @@
         ]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2"]
   },
   {
     "id": "seed-39",
@@ -2594,10 +2233,7 @@
       {
         "id": "sec-2",
         "index": 2,
-        "lines": [
-          "É nossa força em tempos de fraqueza e uma torre",
-          "em tempos de guerra. Oh esperança de Israel"
-        ]
+        "lines": ["É nossa força em tempos de fraqueza e uma torre", "em tempos de guerra. Oh esperança de Israel"]
       },
       {
         "id": "sec-3",
@@ -2611,18 +2247,10 @@
       {
         "id": "sec-4",
         "index": 4,
-        "lines": [
-          "É nossa força em tempos de fraqueza e uma torre",
-          "em tempos de guerra. Oh esperança de Israel."
-        ]
+        "lines": ["É nossa força em tempos de fraqueza e uma torre", "em tempos de guerra. Oh esperança de Israel."]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3",
-      "sec-4"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3", "sec-4"]
   },
   {
     "id": "seed-40",
@@ -2632,12 +2260,7 @@
       {
         "id": "sec-1",
         "index": 1,
-        "lines": [
-          "Eu escolho Te louvar",
-          "Com tudo o que sou",
-          "Do meu orgulho eu abro mão",
-          "Nada me impedirá"
-        ]
+        "lines": ["Eu escolho Te louvar", "Com tudo o que sou", "Do meu orgulho eu abro mão", "Nada me impedirá"]
       },
       {
         "id": "sec-2",
@@ -2662,12 +2285,7 @@
       {
         "id": "sec-4",
         "index": 4,
-        "lines": [
-          "Sei que fui criado",
-          "Para a Tua glória",
-          "Com todo o meu coração",
-          "Te servirei"
-        ]
+        "lines": ["Sei que fui criado", "Para a Tua glória", "Com todo o meu coração", "Te servirei"]
       },
       {
         "id": "sec-5",
@@ -2694,14 +2312,7 @@
         ]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3",
-      "sec-4",
-      "sec-5",
-      "sec-6"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3", "sec-4", "sec-5", "sec-6"]
   },
   {
     "id": "seed-41",
@@ -2749,12 +2360,7 @@
         ]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3",
-      "sec-4"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3", "sec-4"]
   },
   {
     "id": "seed-42",
@@ -2781,9 +2387,7 @@
         ]
       }
     ],
-    "defaultArrangement": [
-      "sec-1"
-    ]
+    "defaultArrangement": ["sec-1"]
   },
   {
     "id": "seed-43",
@@ -2917,18 +2521,7 @@
         ]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3",
-      "sec-4",
-      "sec-5",
-      "sec-6",
-      "sec-7",
-      "sec-8",
-      "sec-9",
-      "sec-10"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3", "sec-4", "sec-5", "sec-6", "sec-7", "sec-8", "sec-9", "sec-10"]
   },
   {
     "id": "seed-44",
@@ -2938,50 +2531,27 @@
       {
         "id": "sec-1",
         "index": 1,
-        "lines": [
-          "Let love explode",
-          "And bring the dead to life",
-          "A love so bold",
-          "To see a revolution somehow"
-        ]
+        "lines": ["Let love explode", "And bring the dead to life", "A love so bold", "To see a revolution somehow"]
       },
       {
         "id": "sec-2",
         "index": 2,
-        "lines": [
-          "Let love explode",
-          "And bring the dead to life",
-          "A love so bold",
-          "To bring a revolution somehow"
-        ]
+        "lines": ["Let love explode", "And bring the dead to life", "A love so bold", "To bring a revolution somehow"]
       },
       {
         "id": "sec-3",
         "index": 3,
-        "lines": [
-          "Now I'm lost in your freedom",
-          "And this world I'll overcome"
-        ]
+        "lines": ["Now I'm lost in your freedom", "And this world I'll overcome"]
       },
       {
         "id": "sec-4",
         "index": 4,
-        "lines": [
-          "My God's not dead",
-          "He's surely alive",
-          "He's living on the inside",
-          "Roaring like a lion"
-        ]
+        "lines": ["My God's not dead", "He's surely alive", "He's living on the inside", "Roaring like a lion"]
       },
       {
         "id": "sec-5",
         "index": 5,
-        "lines": [
-          "My God's not dead",
-          "He's surely alive",
-          "He's living on the inside",
-          "Roaring like a lion"
-        ]
+        "lines": ["My God's not dead", "He's surely alive", "He's living on the inside", "Roaring like a lion"]
       },
       {
         "id": "sec-6",
@@ -2999,98 +2569,52 @@
       {
         "id": "sec-7",
         "index": 7,
-        "lines": [
-          "Now",
-          "Now I'm lost in your freedom",
-          "Now",
-          "And this world I'll overcome"
-        ]
+        "lines": ["Now", "Now I'm lost in your freedom", "Now", "And this world I'll overcome"]
       },
       {
         "id": "sec-8",
         "index": 8,
-        "lines": [
-          "My God's not dead",
-          "He's surely alive",
-          "He's living on the inside",
-          "Roaring like a lion"
-        ]
+        "lines": ["My God's not dead", "He's surely alive", "He's living on the inside", "Roaring like a lion"]
       },
       {
         "id": "sec-9",
         "index": 9,
-        "lines": [
-          "My God's not dead",
-          "He's surely alive",
-          "He's living on the inside",
-          "Roaring like a lion"
-        ]
+        "lines": ["My God's not dead", "He's surely alive", "He's living on the inside", "Roaring like a lion"]
       },
       {
         "id": "sec-10",
         "index": 10,
-        "lines": [
-          "He's roaring",
-          "He's roaring",
-          "He's roaring like a lion"
-        ]
+        "lines": ["He's roaring", "He's roaring", "He's roaring like a lion"]
       },
       {
         "id": "sec-11",
         "index": 11,
-        "lines": [
-          "He's roaring",
-          "He's roaring"
-        ]
+        "lines": ["He's roaring", "He's roaring"]
       },
       {
         "id": "sec-12",
         "index": 12,
-        "lines": [
-          "Let heaven roar",
-          "And fire fall",
-          "Come shake the ground",
-          "With the sound of revival"
-        ]
+        "lines": ["Let heaven roar", "And fire fall", "Come shake the ground", "With the sound of revival"]
       },
       {
         "id": "sec-13",
         "index": 13,
-        "lines": [
-          "Let heaven roar",
-          "And fire fall",
-          "Come shake the ground",
-          "With the sound of revival"
-        ]
+        "lines": ["Let heaven roar", "And fire fall", "Come shake the ground", "With the sound of revival"]
       },
       {
         "id": "sec-14",
         "index": 14,
-        "lines": [
-          "My God's not dead",
-          "He's surely alive",
-          "He's living on the inside",
-          "Roaring like a lion"
-        ]
+        "lines": ["My God's not dead", "He's surely alive", "He's living on the inside", "Roaring like a lion"]
       },
       {
         "id": "sec-15",
         "index": 15,
-        "lines": [
-          "My God's not dead",
-          "He's surely alive",
-          "He's living on the inside",
-          "Roaring like a lion.."
-        ]
+        "lines": ["My God's not dead", "He's surely alive", "He's living on the inside", "Roaring like a lion.."]
       },
       {
         "id": "sec-16",
         "index": 16,
-        "lines": [
-          "He's roaring",
-          "He's roaring",
-          "He's roaring like a lion"
-        ]
+        "lines": ["He's roaring", "He's roaring", "He's roaring like a lion"]
       }
     ],
     "defaultArrangement": [
@@ -3143,12 +2667,7 @@
       {
         "id": "sec-3",
         "index": 3,
-        "lines": [
-          "Tu és meu Guia, meu Protetor",
-          "Tua mão me firma",
-          "Eu sei, me amas",
-          "Eu sei, me amas"
-        ]
+        "lines": ["Tu és meu Guia, meu Protetor", "Tua mão me firma", "Eu sei, me amas", "Eu sei, me amas"]
       },
       {
         "id": "sec-4",
@@ -3188,14 +2707,7 @@
         ]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3",
-      "sec-4",
-      "sec-5",
-      "sec-6"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3", "sec-4", "sec-5", "sec-6"]
   },
   {
     "id": "seed-46",
@@ -3270,11 +2782,7 @@
       {
         "id": "sec-7",
         "index": 7,
-        "lines": [
-          "Levanta... agora... cante! adore ao Senhor!",
-          "O seu gesto moverá o céu",
-          "Com o teu sincero louvor"
-        ]
+        "lines": ["Levanta... agora... cante! adore ao Senhor!", "O seu gesto moverá o céu", "Com o teu sincero louvor"]
       },
       {
         "id": "sec-8",
@@ -3302,25 +2810,10 @@
       {
         "id": "sec-10",
         "index": 10,
-        "lines": [
-          "Há poder no teu louvor",
-          "Há poder no teu louvor",
-          "Adore! Adore! Ao som do teu louvor"
-        ]
+        "lines": ["Há poder no teu louvor", "Há poder no teu louvor", "Adore! Adore! Ao som do teu louvor"]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3",
-      "sec-4",
-      "sec-5",
-      "sec-6",
-      "sec-7",
-      "sec-8",
-      "sec-9",
-      "sec-10"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3", "sec-4", "sec-5", "sec-6", "sec-7", "sec-8", "sec-9", "sec-10"]
   },
   {
     "id": "seed-47",
@@ -3368,12 +2861,7 @@
         ]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3",
-      "sec-4"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3", "sec-4"]
   },
   {
     "id": "seed-48",
@@ -3408,16 +2896,10 @@
       {
         "id": "sec-3",
         "index": 3,
-        "lines": [
-          "Confia, Espera, Estou contigo, Nunca te abandonarei..."
-        ]
+        "lines": ["Confia, Espera, Estou contigo, Nunca te abandonarei..."]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3"]
   },
   {
     "id": "seed-49",
@@ -3427,20 +2909,12 @@
       {
         "id": "sec-1",
         "index": 1,
-        "lines": [
-          "Quero me lembrar de você",
-          "Como alguém que sempre ousou sonhar",
-          "E acreditar nos sonhos de Deus"
-        ]
+        "lines": ["Quero me lembrar de você", "Como alguém que sempre ousou sonhar", "E acreditar nos sonhos de Deus"]
       },
       {
         "id": "sec-2",
         "index": 2,
-        "lines": [
-          "Quero me lembrar dos verões",
-          "Quero me lembrar das canções",
-          "E das lições que me ensinou"
-        ]
+        "lines": ["Quero me lembrar dos verões", "Quero me lembrar das canções", "E das lições que me ensinou"]
       },
       {
         "id": "sec-3",
@@ -3456,10 +2930,7 @@
       {
         "id": "sec-4",
         "index": 4,
-        "lines": [
-          "Mas aprouve a Deus te colher",
-          "Minha esperança é que na eternidade eu vou te ver"
-        ]
+        "lines": ["Mas aprouve a Deus te colher", "Minha esperança é que na eternidade eu vou te ver"]
       },
       {
         "id": "sec-5",
@@ -3474,20 +2945,10 @@
       {
         "id": "sec-6",
         "index": 6,
-        "lines": [
-          "Porque lá no céu",
-          "Toda hora é hora de ser feliz"
-        ]
+        "lines": ["Porque lá no céu", "Toda hora é hora de ser feliz"]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3",
-      "sec-4",
-      "sec-5",
-      "sec-6"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3", "sec-4", "sec-5", "sec-6"]
   },
   {
     "id": "seed-50",
@@ -3510,10 +2971,7 @@
       {
         "id": "sec-2",
         "index": 2,
-        "lines": [
-          "Vou orar, vou clamar, e o Senhor me responderá",
-          "Vou orar, vou clamar, e o Senhor me responderá"
-        ]
+        "lines": ["Vou orar, vou clamar, e o Senhor me responderá", "Vou orar, vou clamar, e o Senhor me responderá"]
       },
       {
         "id": "sec-3",
@@ -3527,10 +2985,6 @@
         ]
       }
     ],
-    "defaultArrangement": [
-      "sec-1",
-      "sec-2",
-      "sec-3"
-    ]
+    "defaultArrangement": ["sec-1", "sec-2", "sec-3"]
   }
 ]

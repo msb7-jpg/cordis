@@ -1,5 +1,5 @@
 /**
- * @module @slices/keymap/daemon/routes/keymap-router
+ * @module slices/keymap/daemon/routes/keymap-router
  * @description Roteador REST modular para gerenciamento declarativo de atalhos de teclado (`/api/keymap/*`).
  *
  * ## Responsabilidades:
@@ -8,9 +8,20 @@
  * - POST `/api/keymap/reset`: Restaura os atalhos padrão de fábrica.
  */
 
-import { jsonResponse } from '../../../../apps/daemon/src/api/context'
-import type { ApiContext } from '../../../../apps/daemon/src/api/context'
-import { KeymapConfigSchema } from '../../contracts/keymap-contracts'
+import { jsonResponse } from '../../../../apps/daemon/src/api/context';
+import type { ApiContext } from '../../../../apps/daemon/src/api/context';
+import { KeymapConfigSchema } from '../../contracts/keymap-contracts';
+
+const HTTP_METHOD = {
+  GET: 'GET',
+  PUT: 'PUT',
+  POST: 'POST',
+} as const;
+
+const KEYMAP_ROUTE = {
+  ROOT: '/api/keymap',
+  RESET: '/api/keymap/reset',
+} as const;
 
 /**
  * Processa requisições HTTP direcionadas à fatia de atalhos de teclado.
@@ -25,32 +36,24 @@ export async function handleKeymapRoutes(
   targetUrl: URL,
   context: ApiContext,
 ): Promise<Response | null> {
-  const pathname = targetUrl.pathname
+  const pathname = targetUrl.pathname;
 
-  if (!pathname.startsWith('/api/keymap')) {
-    return null
+  if (!pathname.startsWith(KEYMAP_ROUTE.ROOT)) {
+    return null;
   }
 
-  // 1. GET /api/keymap - Retorna a configuração ativa
-  if (pathname === '/api/keymap' && request.method === 'GET') {
-    const config = context.keymapRepo.load()
-    return jsonResponse({
-      ok: true,
-      data: config,
-    })
+  if (pathname === KEYMAP_ROUTE.ROOT && request.method === HTTP_METHOD.GET) {
+    const config = context.keymapRepo.load();
+    return jsonResponse({ ok: true, data: config });
   }
 
-  // 2. PUT /api/keymap - Atualiza a configuração de atalhos
-  if (pathname === '/api/keymap' && request.method === 'PUT') {
+  if (pathname === KEYMAP_ROUTE.ROOT && request.method === HTTP_METHOD.PUT) {
     try {
-      const body = await request.json()
-      const parsedConfig = KeymapConfigSchema.parse(body)
+      const body = await request.json();
+      const parsedConfig = KeymapConfigSchema.parse(body);
 
-      context.keymapRepo.save(parsedConfig)
-      return jsonResponse({
-        ok: true,
-        data: parsedConfig,
-      })
+      context.keymapRepo.save(parsedConfig);
+      return jsonResponse({ ok: true, data: parsedConfig });
     } catch (error: unknown) {
       return jsonResponse(
         {
@@ -58,19 +61,18 @@ export async function handleKeymapRoutes(
           error: error instanceof Error ? error.message : 'Falha ao salvar configuração de atalhos',
         },
         400,
-      )
+      );
     }
   }
 
-  // 3. POST /api/keymap/reset - Restaura os atalhos padrão
-  if (pathname === '/api/keymap/reset' && request.method === 'POST') {
-    const defaultData = context.keymapRepo.resetToDefaults()
+  if (pathname === KEYMAP_ROUTE.RESET && request.method === HTTP_METHOD.POST) {
+    const defaultData = context.keymapRepo.resetToDefaults();
     return jsonResponse({
       ok: true,
       data: defaultData,
       message: 'Atalhos de teclado restaurados para os padrões de fábrica.',
-    })
+    });
   }
 
-  return null
+  return null;
 }

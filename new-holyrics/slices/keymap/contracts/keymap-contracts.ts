@@ -1,5 +1,5 @@
 /**
- * @module @slices/keymap/contracts/keymap-contracts
+ * @module slices/keymap/contracts/keymap-contracts
  * @description Esquemas Zod v4 e interfaces tipadas para o mapeamento declarativo de atalhos de teclado (keybindings.json).
  *
  * ## Responsabilidades:
@@ -11,12 +11,12 @@
  * - Consumido pelo hook `useKeybindings` no frontend (`apps/ui`) e pelo repositório em disco no backend (`apps/daemon`).
  */
 
-import { z } from 'zod'
+import { z } from 'zod';
 
 /**
- * Identificadores canônicos de ações acionáveis via atalho de teclado.
+ * Schema Zod para identificadores canônicos de ações acionáveis via atalho de teclado.
  */
-export const KeyActionIdSchema = z.enum([
+const KeyActionIdSchema = z.enum([
   'NAV_NEXT',
   'NAV_PREV',
   'NAV_CLEAR',
@@ -29,40 +29,47 @@ export const KeyActionIdSchema = z.enum([
   'OPEN_AUTOMATION',
   'OPEN_KEYMAP',
   'QUICK_TEXT',
-])
-export type KeyActionId = z.infer<typeof KeyActionIdSchema>
+]);
 
 /**
- * Escopos de contexto de execução dos atalhos.
+ * Identificador canônico de ação acionável via atalho de teclado.
  */
-export const KeymapScopeSchema = z.enum([
-  'global',
-  'operator',
-  'projector',
-])
-export type KeymapScope = z.infer<typeof KeymapScopeSchema>
+export type KeyActionId = z.infer<typeof KeyActionIdSchema>;
 
 /**
- * Definição atômica de um atalho de teclado.
+ * Schema Zod para escopos de contexto de execução dos atalhos.
  */
-export const KeybindingSchema = z.object({
+const KeymapScopeSchema = z.enum(['global', 'operator', 'projector']);
+
+/**
+ * Schema Zod para definição atômica de um atalho de teclado.
+ */
+const KeybindingSchema = z.object({
   id: z.string().min(1),
   action: KeyActionIdSchema,
   combo: z.string().min(1),
   scope: KeymapScopeSchema.default('global'),
   description: z.string().min(1),
-})
-export type Keybinding = z.infer<typeof KeybindingSchema>
+});
 
 /**
- * Estrutura do arquivo de configuração `keybindings.json`.
+ * Definição atômica de um atalho de teclado.
+ */
+export type Keybinding = z.infer<typeof KeybindingSchema>;
+
+/**
+ * Schema Zod para a estrutura do arquivo de configuração `keybindings.json`.
  */
 export const KeymapConfigSchema = z.object({
   $schema: z.string().optional(),
   version: z.number().default(1),
   bindings: z.array(KeybindingSchema),
-})
-export type KeymapConfig = z.infer<typeof KeymapConfigSchema>
+});
+
+/**
+ * Configuração declarativa completa de atalhos (`keybindings.json`).
+ */
+export type KeymapConfig = z.infer<typeof KeymapConfigSchema>;
 
 /**
  * Conjunto de atalhos padrão ergonômicos da cabine de operação do LumenLite.
@@ -152,7 +159,7 @@ export const DEFAULT_KEYBINDINGS: Keybinding[] = [
     scope: 'operator',
     description: 'Exibir tabela de atalhos e keybindings',
   },
-]
+];
 
 /**
  * Configuração padrão inicial serializável em `keybindings.json`.
@@ -160,18 +167,48 @@ export const DEFAULT_KEYBINDINGS: Keybinding[] = [
 export const DEFAULT_KEYMAP_CONFIG: KeymapConfig = {
   version: 1,
   bindings: DEFAULT_KEYBINDINGS,
-}
+};
 
 /**
  * Interface compatível com eventos de teclado W3C (KeyboardEvent) ou objetos mockados.
  */
 export interface KeyComboEventLike {
-  key: string
-  code?: string
-  metaKey?: boolean
-  ctrlKey?: boolean
-  shiftKey?: boolean
-  altKey?: boolean
+  key: string;
+  code?: string;
+  metaKey?: boolean;
+  ctrlKey?: boolean;
+  shiftKey?: boolean;
+  altKey?: boolean;
+}
+
+const SPECIAL_KEY_MATCHERS: ReadonlyMap<string, { keys: ReadonlySet<string>; codes: ReadonlySet<string> }> = new Map([
+  ['space', { keys: new Set([' ']), codes: new Set(['space']) }],
+  ['escape', { keys: new Set(['escape']), codes: new Set(['escape']) }],
+  ['backspace', { keys: new Set(['backspace']), codes: new Set(['backspace']) }],
+  ['arrowright', { keys: new Set(['arrowright']), codes: new Set(['arrowright']) }],
+  ['arrowleft', { keys: new Set(['arrowleft']), codes: new Set(['arrowleft']) }],
+  ['/', { keys: new Set(['/']), codes: new Set(['slash']) }],
+]);
+
+function matchesModifiers(event: KeyComboEventLike, modifiers: ReadonlySet<string>): boolean {
+  const wantsCmdOrCtrl = modifiers.has('commandorcontrol') || modifiers.has('cmdorctrl');
+  const wantsCtrl = modifiers.has('ctrl') || modifiers.has('control');
+  const wantsMeta = modifiers.has('meta') || modifiers.has('cmd') || modifiers.has('command');
+  const wantsShift = modifiers.has('shift');
+  const wantsAlt = modifiers.has('alt') || modifiers.has('option');
+
+  const isMeta = Boolean(event.metaKey);
+  const isCtrl = Boolean(event.ctrlKey);
+  const isShift = Boolean(event.shiftKey);
+  const isAlt = Boolean(event.altKey);
+
+  if (wantsCmdOrCtrl) {
+    if (!isMeta && !isCtrl) return false;
+  } else if (wantsCtrl !== isCtrl || wantsMeta !== isMeta) {
+    return false;
+  }
+
+  return wantsShift === isShift && wantsAlt === isAlt;
 }
 
 /**
@@ -182,66 +219,23 @@ export interface KeyComboEventLike {
  * @returns Booleano indicando se o evento coincide com o atalho.
  */
 export function matchesKeyCombo(event: KeyComboEventLike, combo: string): boolean {
-  const parts = combo.split('+').map((part) => part.trim().toLowerCase())
-  const keyPart = parts[parts.length - 1]
-  const modifiers = new Set(parts.slice(0, parts.length - 1))
+  const parts = combo.split('+').map(part => part.trim().toLowerCase());
+  const keyPart = parts[parts.length - 1] ?? '';
+  const modifiers = new Set(parts.slice(0, parts.length - 1));
 
-  const wantsCmdOrCtrl = modifiers.has('commandorcontrol') || modifiers.has('cmdorctrl')
-  const wantsCtrl = modifiers.has('ctrl') || modifiers.has('control')
-  const wantsMeta = modifiers.has('meta') || modifiers.has('cmd') || modifiers.has('command')
-  const wantsShift = modifiers.has('shift')
-  const wantsAlt = modifiers.has('alt') || modifiers.has('option')
-
-  const isMeta = Boolean(event.metaKey)
-  const isCtrl = Boolean(event.ctrlKey)
-  const isShift = Boolean(event.shiftKey)
-  const isAlt = Boolean(event.altKey)
-
-  // Verificação de modificadores
-  if (wantsCmdOrCtrl) {
-    if (!isMeta && !isCtrl) return false
-  } else {
-    if (wantsCtrl && !isCtrl) return false
-    if (!wantsCtrl && isCtrl) return false
-    if (wantsMeta && !isMeta) return false
-    if (!wantsMeta && isMeta) return false
+  if (!matchesModifiers(event, modifiers)) {
+    return false;
   }
 
-  if (wantsShift && !isShift) return false
-  if (!wantsShift && isShift) return false
+  const eventKey = event.key.toLowerCase();
+  const eventCode = (event.code || '').toLowerCase();
 
-  if (wantsAlt && !isAlt) return false
-  if (!wantsAlt && isAlt) return false
-
-  // Comparação da tecla principal
-  const eventKey = event.key.toLowerCase()
-  const eventCode = (event.code || '').toLowerCase()
-
-  if (keyPart === 'space' && (eventKey === ' ' || eventCode === 'space')) {
-    return true
+  const specialMatcher = SPECIAL_KEY_MATCHERS.get(keyPart);
+  if (specialMatcher && (specialMatcher.keys.has(eventKey) || specialMatcher.codes.has(eventCode))) {
+    return true;
   }
 
-  if (keyPart === 'escape' && (eventKey === 'escape' || eventCode === 'escape')) {
-    return true
-  }
-
-  if (keyPart === 'backspace' && (eventKey === 'backspace' || eventCode === 'backspace')) {
-    return true
-  }
-
-  if (keyPart === 'arrowright' && (eventKey === 'arrowright' || eventCode === 'arrowright')) {
-    return true
-  }
-
-  if (keyPart === 'arrowleft' && (eventKey === 'arrowleft' || eventCode === 'arrowleft')) {
-    return true
-  }
-
-  if (keyPart === '/' && (eventKey === '/' || eventCode === 'slash')) {
-    return true
-  }
-
-  return eventKey === keyPart || eventCode === `key${keyPart}` || eventCode === keyPart
+  return eventKey === keyPart || eventCode === `key${keyPart}` || eventCode === keyPart;
 }
 
 /**
@@ -261,5 +255,5 @@ export function formatKeyComboDisplay(combo: string, isApplePlatform = false): s
     .replace(/Alt/gi, isApplePlatform ? '⌥' : 'Alt')
     .replace(/Space/gi, 'Espaço')
     .replace(/ArrowRight/gi, '→')
-    .replace(/ArrowLeft/gi, '←')
+    .replace(/ArrowLeft/gi, '←');
 }

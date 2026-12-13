@@ -1,6 +1,6 @@
-import type { ButtonHTMLAttributes } from 'react'
-import { cva, type VariantProps } from 'class-variance-authority'
-import { cn } from '@ui/lib/utils'
+import type { ButtonHTMLAttributes } from 'react';
+import { cva, type VariantProps } from 'class-variance-authority';
+import { cn } from '@ui/lib/utils';
 
 export const buttonVariants = cva(
   'inline-flex items-center justify-center gap-2 rounded-md font-medium transition cursor-pointer select-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400',
@@ -26,12 +26,10 @@ export const buttonVariants = cva(
       variant: 'default',
       size: 'default',
     },
-  }
-)
+  },
+);
 
-export interface ButtonProps
-  extends ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {}
+export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {}
 
 /**
  * Botão atômico padronizado do Design System Slate Pro Studio.
@@ -43,5 +41,5 @@ export interface ButtonProps
  * @returns Elemento JSX do botão com variantes tipadas.
  */
 export function Button({ className, variant, size, ...props }: ButtonProps) {
-  return <button className={cn(buttonVariants({ variant, size }), className)} {...props} />
+  return <button className={cn(buttonVariants({ variant, size }), className)} {...props} />;
 }

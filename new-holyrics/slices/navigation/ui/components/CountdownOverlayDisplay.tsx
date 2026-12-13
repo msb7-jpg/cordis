@@ -1,64 +1,53 @@
 /**
- * @module @slices/navigation/ui/components/CountdownOverlayDisplay
+ * @module slices/navigation/ui/components/CountdownOverlayDisplay
  * @description Renderizador de contagem regressiva ao vivo em tempo real sobre o telão de projeção.
  */
 
-import { useEffect, useState } from 'react'
-import type { ForegroundLayer } from '@lumen/core'
-import {
-  computeRemainingSeconds,
-  type StageTimerState,
-} from '@slices/stage/contracts/stage-contracts'
-import { formatCountdownTime } from '@slices/stage/daemon/stage-engine'
-import type { ProjectorDisplayConfig } from '../../contracts/projector-contracts'
-import { DEFAULT_PROJECTOR_CONFIG } from '../../contracts/projector-contracts'
+import type { ForegroundLayer } from '@lumen/core';
+import { formatCountdownTime, type StageTimerState } from '@slices/stage/contracts/stage-contracts';
+import type { ProjectorDisplayConfig } from '../../contracts/projector-contracts';
+import { DEFAULT_PROJECTOR_CONFIG } from '../../contracts/projector-contracts';
+import { useCountdownClock } from '../hooks/useCountdownClock';
 
-export interface CountdownOverlayDisplayProps {
-  timer?: StageTimerState | null
-  foreground: ForegroundLayer
-  config?: ProjectorDisplayConfig
+/**
+ * Propriedades do renderizador de contagem regressiva sobre o telão.
+ */
+interface CountdownOverlayDisplayProps {
+  timer?: StageTimerState | null;
+  foreground: ForegroundLayer;
+  config?: ProjectorDisplayConfig;
+}
+
+function resolveCountdownView(
+  timer: StageTimerState | null | undefined,
+  foreground: ForegroundLayer,
+  remainingSeconds: number,
+  fontSizeScale: number,
+) {
+  const displaySeconds = Math.max(0, remainingSeconds);
+  const isFinished = remainingSeconds <= 0 && Boolean(timer);
+  const formattedTime = formatCountdownTime(displaySeconds, timer?.zeroFill ?? true);
+  const textBefore = timer?.textBefore || foreground.title || '';
+  const textAfter = timer?.textAfter || '';
+  const clockFontSize = Math.round(180 * fontSizeScale);
+  return { isFinished, formattedTime, textBefore, textAfter, clockFontSize };
 }
 
 /**
  * Renderiza o relógio regressivo em tempo real sobre o fundo de projeção.
- *
- * @param props - Propriedades do componente.
- * @param props.timer - Estado reativo do cronômetro vindo do StageEngine.
- * @param props.foreground - Camada foreground com textos auxiliares de fallback.
- * @param props.config - Configurações visuais do projetor.
- * @returns Elemento JSX da contagem regressiva animada segundo a segundo.
  */
 export function CountdownOverlayDisplay({
   timer,
   foreground,
   config = DEFAULT_PROJECTOR_CONFIG,
 }: CountdownOverlayDisplayProps) {
-  const [remainingSeconds, setRemainingSeconds] = useState<number>(() =>
-    timer ? computeRemainingSeconds(timer) : 0,
-  )
-
-  useEffect(() => {
-    if (!timer) {
-      setRemainingSeconds(0)
-      return
-    }
-
-    const syncClock = () => {
-      setRemainingSeconds(computeRemainingSeconds(timer))
-    }
-
-    syncClock()
-    if (!timer.isRunning) return
-
-    const interval = window.setInterval(syncClock, 250)
-    return () => window.clearInterval(interval)
-  }, [timer])
-
-  const displaySeconds = Math.max(0, remainingSeconds)
-  const isFinished = remainingSeconds <= 0 && Boolean(timer)
-  const formattedTime = formatCountdownTime(displaySeconds, timer?.zeroFill ?? true)
-  const textBefore = timer?.textBefore || foreground.title || ''
-  const textAfter = timer?.textAfter || ''
+  const remainingSeconds = useCountdownClock(timer);
+  const { isFinished, formattedTime, textBefore, textAfter, clockFontSize } = resolveCountdownView(
+    timer,
+    foreground,
+    remainingSeconds,
+    config.fontSizeScale ?? 1,
+  );
 
   return (
     <div
@@ -91,7 +80,7 @@ export function CountdownOverlayDisplay({
           style={{
             textShadow: config.textShadow,
             color: config.textColor,
-            fontSize: `${Math.round(180 * (config.fontSizeScale ?? 1))}px`,
+            fontSize: `${clockFontSize}px`,
           }}
         >
           {formattedTime}
@@ -99,13 +88,10 @@ export function CountdownOverlayDisplay({
       )}
 
       {!isFinished && textAfter && (
-        <p
-          className="mt-8 text-3xl font-medium tracking-wide text-sky-300"
-          style={{ textShadow: config.textShadow }}
-        >
+        <p className="mt-8 text-3xl font-medium tracking-wide text-sky-300" style={{ textShadow: config.textShadow }}>
           {textAfter}
         </p>
       )}
     </div>
-  )
+  );
 }

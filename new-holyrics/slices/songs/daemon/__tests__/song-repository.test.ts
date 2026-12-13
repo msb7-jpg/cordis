@@ -1,11 +1,11 @@
-import { describe, it, expect, beforeEach } from 'bun:test'
-import { Database } from 'bun:sqlite'
-import { SongRepository } from '../song-repository'
-import type { Song } from '../../contracts/song-contracts'
+import { describe, it, expect, beforeEach } from 'bun:test';
+import { Database } from 'bun:sqlite';
+import { SongRepository } from '../song-repository';
+import type { Song } from '../../contracts/song-contracts';
 
 describe('SongRepository (FTS5 & SQLite)', () => {
-  let db: Database
-  let repo: SongRepository
+  let db: Database;
+  let repo: SongRepository;
 
   const mockSong1: Song = {
     id: 'song-1',
@@ -24,7 +24,7 @@ describe('SongRepository (FTS5 & SQLite)', () => {
       },
     ],
     defaultArrangement: ['sec-1', 'sec-2'],
-  }
+  };
 
   const mockSong2: Song = {
     id: 'song-2',
@@ -38,55 +38,55 @@ describe('SongRepository (FTS5 & SQLite)', () => {
       },
     ],
     defaultArrangement: ['sec-1'],
-  }
+  };
 
   beforeEach(() => {
-    db = new Database(':memory:')
-    repo = new SongRepository(db)
-  })
+    db = new Database(':memory:');
+    repo = new SongRepository(db);
+  });
 
   it('insere músicas e recupera por ID corretamente', () => {
-    repo.upsertSong(mockSong1)
-    const retrieved = repo.getById('song-1')
+    repo.upsertSong(mockSong1);
+    const retrieved = repo.getById('song-1');
 
-    expect(retrieved).not.toBeNull()
-    expect(retrieved?.title).toBe('Porque Ele Vive')
-    expect(retrieved?.artist).toBe('Harpa Cristã')
-    expect(retrieved?.sections).toHaveLength(2)
-    expect(retrieved?.sections[1].lines[0]).toBe('Porque Ele vive, eu posso crer no amanhã')
-  })
+    expect(retrieved).not.toBeNull();
+    expect(retrieved?.title).toBe('Porque Ele Vive');
+    expect(retrieved?.artist).toBe('Harpa Cristã');
+    expect(retrieved?.sections).toHaveLength(2);
+    expect(retrieved?.sections[1]?.lines[0]).toBe('Porque Ele vive, eu posso crer no amanhã');
+  });
 
   it('busca instantânea via FTS5 encontra por trecho da letra com snippet', () => {
-    repo.upsertSong(mockSong1)
-    repo.upsertSong(mockSong2)
+    repo.upsertSong(mockSong1);
+    repo.upsertSong(mockSong2);
 
     // Busca pela palavra "pecados", que está apenas na estrofe 1 de "Porque Ele Vive"
-    const results = repo.search('pecados')
-    expect(results).toHaveLength(1)
-    expect(results[0].id).toBe('song-1')
-    expect(results[0].snippet).toContain('<mark>pecados</mark>')
-  })
+    const results = repo.search('pecados');
+    expect(results).toHaveLength(1);
+    expect(results[0]?.id).toBe('song-1');
+    expect(results[0]?.snippet).toContain('<mark>pecados</mark>');
+  });
 
   it('busca por parte do título ou artista com insensitive e prefixo', () => {
-    repo.upsertSong(mockSong1)
-    repo.upsertSong(mockSong2)
+    repo.upsertSong(mockSong1);
+    repo.upsertSong(mockSong2);
 
-    const byArtist = repo.search('Isaías')
-    expect(byArtist).toHaveLength(1)
-    expect(byArtist[0].id).toBe('song-2')
+    const byArtist = repo.search('Isaías');
+    expect(byArtist).toHaveLength(1);
+    expect(byArtist[0]?.id).toBe('song-2');
 
-    const byPrefix = repo.search('Porq')
-    expect(byPrefix).toHaveLength(1)
-    expect(byPrefix[0].id).toBe('song-1')
-  })
+    const byPrefix = repo.search('Porq');
+    expect(byPrefix).toHaveLength(1);
+    expect(byPrefix[0]?.id).toBe('song-1');
+  });
 
   it('suporta seed inicial quando a base está vazia', () => {
-    expect(repo.count()).toBe(0)
-    repo.seedIfEmpty([mockSong1, mockSong2])
-    expect(repo.count()).toBe(2)
+    expect(repo.count()).toBe(0);
+    repo.seedIfEmpty([mockSong1, mockSong2]);
+    expect(repo.count()).toBe(2);
 
     // Não duplica se rodar de novo
-    repo.seedIfEmpty([mockSong1])
-    expect(repo.count()).toBe(2)
-  })
-})
+    repo.seedIfEmpty([mockSong1]);
+    expect(repo.count()).toBe(2);
+  });
+});

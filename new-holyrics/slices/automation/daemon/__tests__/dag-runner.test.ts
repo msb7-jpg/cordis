@@ -1,43 +1,43 @@
-import { describe, it, expect, beforeAll, afterAll } from 'bun:test'
-import { join } from 'node:path'
-import { unlinkSync, existsSync } from 'node:fs'
-import type { ScreenState, ActionCommand } from '@lumen/core'
-import { INITIAL_SCREEN_STATE } from '@lumen/core'
-import { DagRunner } from '../dag-runner'
-import { AutomationRepository } from '../automation-repository'
-import type { AutomationGraph } from '../../contracts/automation-contracts'
+import { describe, it, expect, beforeAll, afterAll } from 'bun:test';
+import { join } from 'node:path';
+import { unlinkSync, existsSync } from 'node:fs';
+import type { ScreenState, ActionCommand } from '@lumen/core';
+import { INITIAL_SCREEN_STATE } from '@lumen/core';
+import { DagRunner } from '../dag-runner';
+import { AutomationRepository } from '../automation-repository';
+import type { AutomationGraph } from '../../contracts/automation-contracts';
 
 describe('DagRunner (slices/automation/daemon)', () => {
-  const testJsonPath = join(process.cwd(), 'slices/automation/daemon/__tests__/dag-test.json')
-  let repository: AutomationRepository
-  let mockHttpServer: ReturnType<typeof Bun.serve>
-  let httpRequestsReceived: string[] = []
+  const testJsonPath = join(process.cwd(), 'slices/automation/daemon/__tests__/dag-test.json');
+  let repository: AutomationRepository;
+  let mockHttpServer: ReturnType<typeof Bun.serve>;
+  let httpRequestsReceived: string[] = [];
 
   beforeAll(() => {
     mockHttpServer = Bun.serve({
       port: 4567,
       async fetch(req) {
-        const url = new URL(req.url)
-        httpRequestsReceived.push(url.pathname)
-        return new Response(JSON.stringify({ ok: true }))
+        const url = new URL(req.url);
+        httpRequestsReceived.push(url.pathname);
+        return new Response(JSON.stringify({ ok: true }));
       },
-    })
-  })
+    });
+  });
 
   afterAll(() => {
-    mockHttpServer.stop()
+    mockHttpServer.stop();
     if (existsSync(testJsonPath)) {
-      unlinkSync(testJsonPath)
+      unlinkSync(testJsonPath);
     }
-  })
+  });
 
   it('executa ramificação condicional com sucesso (True branch executado, False branch ignorado)', async () => {
-    repository = new AutomationRepository(testJsonPath)
+    repository = new AutomationRepository(testJsonPath);
 
-    const dispatchedCommands: ActionCommand[] = []
+    const dispatchedCommands: ActionCommand[] = [];
     const mockDispatch = (command: ActionCommand) => {
-      dispatchedCommands.push(command)
-    }
+      dispatchedCommands.push(command);
+    };
 
     const testGraph: AutomationGraph = {
       version: 1,
@@ -78,28 +78,28 @@ describe('DagRunner (slices/automation/daemon)', () => {
         { id: 'e2', source: 'cond-1', target: 'act-true', conditionOutcome: 'true' },
         { id: 'e3', source: 'cond-1', target: 'act-false', conditionOutcome: 'false' },
       ],
-    }
+    };
 
-    repository.save(testGraph)
-    const runner = new DagRunner(repository, null, mockDispatch)
+    repository.save(testGraph);
+    const runner = new DagRunner(repository, null, mockDispatch);
 
     // Contexto com mode: 'BIBLE'
     const bibleState: ScreenState = {
       ...INITIAL_SCREEN_STATE,
       mode: 'BIBLE',
-    }
+    };
 
     await runner.executeTrigger('ON_SLIDE_CHANGE', {
       triggerType: 'ON_SLIDE_CHANGE',
       state: bibleState,
-    })
+    });
 
-    expect(dispatchedCommands.length).toBe(1)
-    expect(dispatchedCommands[0].type).toBe('NAV_NEXT')
-  })
+    expect(dispatchedCommands.length).toBe(1);
+    expect(dispatchedCommands[0]?.type).toBe('NAV_NEXT');
+  });
 
   it('dispara requisição HTTP externa com sucesso e respeita timeout', async () => {
-    httpRequestsReceived = []
+    httpRequestsReceived = [];
 
     const testGraph: AutomationGraph = {
       version: 1,
@@ -126,20 +126,20 @@ describe('DagRunner (slices/automation/daemon)', () => {
         },
       ],
       edges: [{ id: 'e1', source: 'trig-webhook', target: 'act-http', conditionOutcome: 'always' }],
-    }
+    };
 
-    repository.save(testGraph)
-    const runner = new DagRunner(repository, null, null)
+    repository.save(testGraph);
+    const runner = new DagRunner(repository, null, null);
 
     await runner.executeTrigger('ON_HTTP_WEBHOOK', {
       triggerType: 'ON_HTTP_WEBHOOK',
       state: INITIAL_SCREEN_STATE,
       webhookTriggerId: 'dmx-lights',
-    })
+    });
 
-    expect(httpRequestsReceived.length).toBe(1)
-    expect(httpRequestsReceived[0]).toBe('/api/dmx/preset-1')
-  })
+    expect(httpRequestsReceived.length).toBe(1);
+    expect(httpRequestsReceived[0]).toBe('/api/dmx/preset-1');
+  });
 
   it('não trava o executor quando chamada HTTP externa expira ou falha (RNF-04)', async () => {
     const testGraph: AutomationGraph = {
@@ -166,13 +166,11 @@ describe('DagRunner (slices/automation/daemon)', () => {
           },
         },
       ],
-      edges: [
-        { id: 'e1', source: 'trig-output-control', target: 'act-unreachable', conditionOutcome: 'always' },
-      ],
-    }
+      edges: [{ id: 'e1', source: 'trig-output-control', target: 'act-unreachable', conditionOutcome: 'always' }],
+    };
 
-    repository.save(testGraph)
-    const runner = new DagRunner(repository, null, null)
+    repository.save(testGraph);
+    const runner = new DagRunner(repository, null, null);
 
     // Deve resolver sem estourar exceção não tratada
     await expect(
@@ -180,8 +178,8 @@ describe('DagRunner (slices/automation/daemon)', () => {
         triggerType: 'ON_OUTPUT_CONTROL',
         state: INITIAL_SCREEN_STATE,
       }),
-    ).resolves.toBeUndefined()
-  })
+    ).resolves.toBeUndefined();
+  });
 
   it('avalia corretamente o operador condicional regex em nós CONDITION', async () => {
     const testGraph: AutomationGraph = {
@@ -223,10 +221,10 @@ describe('DagRunner (slices/automation/daemon)', () => {
         { id: 'e-trig-cond', source: 'trig-slide', target: 'cond-regex', conditionOutcome: 'always' },
         { id: 'e-cond-act', source: 'cond-regex', target: 'act-match', conditionOutcome: 'true' },
       ],
-    }
+    };
 
-    repository.save(testGraph)
-    const runner = new DagRunner(repository, null, null)
+    repository.save(testGraph);
+    const runner = new DagRunner(repository, null, null);
 
     await runner.executeTrigger('ON_SLIDE_CHANGE', {
       triggerType: 'ON_SLIDE_CHANGE',
@@ -238,8 +236,8 @@ describe('DagRunner (slices/automation/daemon)', () => {
           content: ['Cantai Aleluia 123 ao Senhor'],
         },
       },
-    })
+    });
 
-    expect(httpRequestsReceived).toContain('/api/regex-matched')
-  })
-})
+    expect(httpRequestsReceived).toContain('/api/regex-matched');
+  });
+});

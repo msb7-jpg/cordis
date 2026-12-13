@@ -1,13 +1,19 @@
-import { createLogger } from '../logger/logger'
+import { createLogger } from '../logger/logger';
 
-const logger = createLogger('event-bus')
+const logger = createLogger('event-bus');
 
-export type EventBusListener<T> = (event: T) => void
+/**
+ * Função ouvinte registrada no barramento de eventos do LumenLite.
+ */
+export type EventBusListener<T> = (event: T) => void;
 
+/**
+ * Payload padronizado para eventos de transição de estado no barramento.
+ */
 export interface StateTransitionEvent {
-  previousState: unknown
-  nextState: unknown
-  timestamp: number
+  previousState: unknown;
+  nextState: unknown;
+  timestamp: number;
 }
 
 /**
@@ -15,7 +21,7 @@ export interface StateTransitionEvent {
  * Permite que subsistemas reajam a transições litúrgicas sem acoplamento direto.
  */
 export class LumenEventBus {
-  private listeners: Map<string, Set<EventBusListener<unknown>>> = new Map()
+  private listeners: Map<string, Set<EventBusListener<unknown>>> = new Map();
 
   /**
    * Registra um ouvinte para um tipo específico de evento.
@@ -26,14 +32,14 @@ export class LumenEventBus {
    */
   on<T>(eventType: string, listener: EventBusListener<T>): () => void {
     if (!this.listeners.has(eventType)) {
-      this.listeners.set(eventType, new Set())
+      this.listeners.set(eventType, new Set());
     }
-    const set = this.listeners.get(eventType)!
-    set.add(listener as EventBusListener<unknown>)
+    const set = this.listeners.get(eventType)!;
+    set.add(listener as EventBusListener<unknown>);
 
     return () => {
-      set.delete(listener as EventBusListener<unknown>)
-    }
+      set.delete(listener as EventBusListener<unknown>);
+    };
   }
 
   /**
@@ -43,16 +49,16 @@ export class LumenEventBus {
    * @param payload - Dados associados ao evento.
    */
   emit<T>(eventType: string, payload: T): void {
-    const set = this.listeners.get(eventType)
-    if (!set) return
+    const set = this.listeners.get(eventType);
+    if (!set) return;
     for (const listener of set) {
       try {
-        listener(payload)
+        listener(payload);
       } catch (err) {
-        logger.error({ err, eventType }, `Erro ao processar evento ${eventType}`)
+        logger.error({ err, eventType }, `Erro ao processar evento ${eventType}`);
       }
     }
   }
 }
 
-export const globalEventBus = new LumenEventBus()
+export const globalEventBus = new LumenEventBus();

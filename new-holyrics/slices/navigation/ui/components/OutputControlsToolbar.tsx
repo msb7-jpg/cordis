@@ -1,28 +1,23 @@
 /**
- * @module @slices/navigation/ui/components/OutputControlsToolbar
+ * @module slices/navigation/ui/components/OutputControlsToolbar
  * @description Barra de controles imediatos de saída ao vivo (F1, F2, F4).
  */
 
-import { EyeOff, FileText, Snowflake } from 'lucide-react'
-import type { OutputControlMask } from '@lumen/core'
+import { EyeOff, FileText, Snowflake } from 'lucide-react';
+import type { OutputControlMask } from '@lumen/core';
 
-export interface OutputControlsToolbarProps {
-  outputControl: OutputControlMask
-  onToggleOutputControl: (target: 'blackout' | 'clearText' | 'freeze') => void
+/**
+ * Propriedades da barra de controles imediatos de saída ao vivo.
+ */
+interface OutputControlsToolbarProps {
+  outputControl: OutputControlMask;
+  onToggleOutputControl: (target: 'blackout' | 'clearText' | 'freeze') => void;
 }
 
 /**
  * Componente com os três controles imediatos de saída ao vivo do operador.
- *
- * @param props - Propriedades da barra.
- * @param props.outputControl - Máscara de controles de saída ativos.
- * @param props.onToggleOutputControl - Callback para alternar um controle de saída.
- * @returns Elemento JSX com botões de controle de saída.
  */
-export function OutputControlsToolbar({
-  outputControl,
-  onToggleOutputControl,
-}: OutputControlsToolbarProps) {
+export function OutputControlsToolbar({ outputControl, onToggleOutputControl }: OutputControlsToolbarProps) {
   return (
     <div className="inline-flex items-center rounded-md border border-zinc-800 bg-zinc-900/50 p-0.5">
       <button
@@ -67,5 +62,5 @@ export function OutputControlsToolbar({
         <span>Congelar</span>
       </button>
     </div>
-  )
+  );
 }

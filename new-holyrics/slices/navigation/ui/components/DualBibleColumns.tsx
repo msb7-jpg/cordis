@@ -1,0 +1,88 @@
+/**
+ * @module slices/navigation/ui/components/DualBibleColumns
+ * @description Renderizador de Tela Dividida Bíblica (Dual Version - RF-14) para o telão principal.
+ */
+
+import type { ProjectorDisplayConfig } from '../../contracts/projector-contracts';
+
+/**
+ * Propriedades do layout em duas colunas para projeção bíblica simultânea.
+ */
+interface DualBibleColumnsProps {
+  primaryLines: string[];
+  secondaryLines: string[];
+  primaryReference?: string;
+  secondaryReference?: string;
+  scaledFontSize: number;
+  config: ProjectorDisplayConfig;
+}
+
+/**
+ * Renderiza duas traduções bíblicas lado a lado com referências destacadas.
+ */
+export function DualBibleColumns({
+  primaryLines,
+  secondaryLines,
+  primaryReference,
+  secondaryReference,
+  scaledFontSize,
+  config,
+}: DualBibleColumnsProps) {
+  const columnFontSize = `${Math.max(20, Math.round(scaledFontSize * 0.82))}px`;
+
+  return (
+    <div className="grid h-full w-full grid-cols-2 items-center gap-8 divide-x divide-white/15">
+      <div className="flex flex-col items-center justify-center pr-4 text-center">
+        {primaryReference && (
+          <div className="mb-4 inline-flex items-center rounded-full bg-slate-900/70 px-4 py-1 text-sm font-semibold tracking-wide text-sky-300 border border-white/10 shadow-lg">
+            {primaryReference}
+          </div>
+        )}
+        <div
+          className="w-full font-bold tracking-tight transition-all duration-150"
+          style={{
+            fontSize: columnFontSize,
+            lineHeight: 1.3,
+            color: config.textColor,
+            textShadow: config.textShadow,
+            letterSpacing: config.letterSpacing,
+            whiteSpace: 'pre-wrap',
+            wordBreak: 'break-word',
+          }}
+        >
+          {primaryLines.map((line, index) => (
+            <p key={`primary-${index}`} className="mb-2 last:mb-0">
+              {line}
+            </p>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex flex-col items-center justify-center pl-8 text-center">
+        {(secondaryReference || primaryReference) && (
+          <div className="mb-4 inline-flex items-center rounded-full bg-slate-900/70 px-4 py-1 text-sm font-semibold tracking-wide text-amber-300 border border-white/10 shadow-lg">
+            {secondaryReference || primaryReference}
+          </div>
+        )}
+        <div
+          className="w-full font-bold tracking-tight text-slate-100 transition-all duration-150"
+          style={{
+            fontSize: columnFontSize,
+            lineHeight: 1.3,
+            color: config.textColor,
+            textShadow: config.textShadow,
+            letterSpacing: config.letterSpacing,
+            whiteSpace: 'pre-wrap',
+            wordBreak: 'break-word',
+          }}
+        >
+          {secondaryLines.map((line, index) => (
+            <p key={`secondary-${index}`} className="mb-2 last:mb-0">
+              {line}
+            </p>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

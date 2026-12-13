@@ -1,10 +1,10 @@
 /**
- * @module @slices/bible/ui/services/bible-service
+ * @module slices/bible/ui/services/bible-service
  * @description Serviço de rede para lookup de referências (simples e Dual Version - RF-14), busca FTS5 e gerenciador de downloads bíblicos (RF-17).
  */
 
-import { z } from 'zod'
-import { httpClient } from '@ui/core/network/http-client'
+import { z } from 'zod';
+import { httpClient } from '@ui/core/network/http-client';
 import {
   AvailableBibleDownloadItemSchema,
   BibleLookupResponseSchema,
@@ -14,7 +14,7 @@ import {
   type BibleLookupResponse,
   type BibleSearchResult,
   type BibleVersionSummary,
-} from '../../contracts/bible-contracts'
+} from '../../contracts/bible-contracts';
 
 export const bibleService = {
   /**
@@ -32,7 +32,7 @@ export const bibleService = {
     signal?: AbortSignal,
     dualVersion?: string,
   ): Promise<BibleLookupResponse | null> {
-    if (!reference.trim()) return null
+    if (!reference.trim()) return null;
 
     try {
       return await httpClient.get<BibleLookupResponse>('/api/bible/lookup', {
@@ -43,9 +43,9 @@ export const bibleService = {
         },
         signal,
         schema: BibleLookupResponseSchema,
-      })
+      });
     } catch {
-      return null
+      return null;
     }
   },
 
@@ -57,7 +57,7 @@ export const bibleService = {
    * @returns Resposta validada ou null.
    */
   async lookupReference(reference: string, version = 'ACF'): Promise<BibleLookupResponse | null> {
-    return this.lookup(reference, version)
+    return this.lookup(reference, version);
   },
 
   /**
@@ -69,19 +69,14 @@ export const bibleService = {
    * @param signal - Sinal de cancelamento.
    * @returns Lista de versículos com snippets destacados.
    */
-  async search(
-    query: string,
-    limit = 25,
-    version = 'ACF',
-    signal?: AbortSignal,
-  ): Promise<BibleSearchResult[]> {
-    if (!query.trim()) return []
+  async search(query: string, limit = 25, version = 'ACF', signal?: AbortSignal): Promise<BibleSearchResult[]> {
+    if (!query.trim()) return [];
 
     return httpClient.get<BibleSearchResult[]>('/api/bible/search', {
       searchParams: { q: query.trim(), limit, version },
       signal,
       schema: z.array(BibleSearchResultSchema),
-    })
+    });
   },
 
   /**
@@ -94,7 +89,7 @@ export const bibleService = {
     return httpClient.get<BibleVersionSummary[]>('/api/bible/versions', {
       signal,
       schema: z.array(BibleVersionSummarySchema),
-    })
+    });
   },
 
   /**
@@ -107,7 +102,7 @@ export const bibleService = {
     return httpClient.get<AvailableBibleDownloadItem[]>('/api/bible/downloads', {
       signal,
       schema: z.array(AvailableBibleDownloadItemSchema),
-    })
+    });
   },
 
   /**
@@ -117,15 +112,12 @@ export const bibleService = {
    * @param versionName - Nome opcional da versão.
    * @returns Dados da versão instalada.
    */
-  async installVersion(
-    versionId: string,
-    versionName?: string,
-  ): Promise<AvailableBibleDownloadItem> {
+  async installVersion(versionId: string, versionName?: string): Promise<AvailableBibleDownloadItem> {
     return httpClient.post<AvailableBibleDownloadItem>(
       '/api/bible/downloads/install',
       { versionId, versionName },
       { schema: AvailableBibleDownloadItemSchema },
-    )
+    );
   },
 
   /**
@@ -135,9 +127,8 @@ export const bibleService = {
    * @returns Catálogo atualizado.
    */
   async removeVersion(versionId: string): Promise<AvailableBibleDownloadItem[]> {
-    return httpClient.delete<AvailableBibleDownloadItem[]>(
-      `/api/bible/downloads/${encodeURIComponent(versionId)}`,
-      { schema: z.array(AvailableBibleDownloadItemSchema) },
-    )
+    return httpClient.delete<AvailableBibleDownloadItem[]>(`/api/bible/downloads/${encodeURIComponent(versionId)}`, {
+      schema: z.array(AvailableBibleDownloadItemSchema),
+    });
   },
-}
+};

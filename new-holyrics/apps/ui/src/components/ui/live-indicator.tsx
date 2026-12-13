@@ -1,9 +1,9 @@
-import { Radio } from 'lucide-react'
-import { cn } from '@ui/lib/utils'
+import { Radio } from 'lucide-react';
+import { cn } from '@ui/lib/utils';
 
 export interface LiveIndicatorProps {
-  variant?: 'icon' | 'dot'
-  className?: string
+  variant?: 'icon' | 'dot';
+  className?: string;
 }
 
 /**
@@ -22,12 +22,9 @@ export function LiveIndicator({ variant = 'icon', className }: LiveIndicatorProp
         role="status"
         aria-label="Ao vivo"
         title="Ao vivo no telão"
-        className={cn(
-          'inline-block h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0',
-          className
-        )}
+        className={cn('inline-block h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0', className)}
       />
-    )
+    );
   }
 
   return (
@@ -38,10 +35,10 @@ export function LiveIndicator({ variant = 'icon', className }: LiveIndicatorProp
       title="Ao vivo no telão"
       className={cn(
         'inline-flex items-center justify-center rounded-full bg-emerald-500/10 p-1 text-emerald-400 border border-emerald-500/20',
-        className
+        className,
       )}
     >
       <Radio className="h-3 w-3 animate-pulse" strokeWidth={2} />
     </span>
-  )
+  );
 }

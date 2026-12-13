@@ -1,5 +1,5 @@
 /**
- * @module @slices/media/contracts/media-contracts
+ * @module slices/media/contracts/media-contracts
  * @description Esquemas Zod v4 e definições tipadas para gestão de mídias, áudio ambiente e equalizador sonoro (RF-27, RF-28, RF-29).
  *
  * ## Responsabilidades:
@@ -11,13 +11,14 @@
  * - Consumido pelo MediaRepository, roteador HTTP `/api/media/*`, hook `useAudioEngine` e CLI `lumen`.
  */
 
-import { z } from 'zod'
+import { z } from 'zod';
 
 /**
  * Tipos de mídia suportados pelo ecossistema LumenLite.
  */
-export const MediaTypeSchema = z.enum(['IMAGE', 'VIDEO', 'AUDIO'])
-export type MediaType = z.infer<typeof MediaTypeSchema>
+export const MediaTypeSchema = z.enum(['IMAGE', 'VIDEO', 'AUDIO']);
+/** União tipada de categorias de mídia suportadas. */
+export type MediaType = z.infer<typeof MediaTypeSchema>;
 
 /**
  * Mapeamento canônico de diretórios isolados por tipo de mídia em `assets/media/`.
@@ -26,13 +27,13 @@ export const MEDIA_CATEGORY_DIRS: Record<MediaType, string> = {
   IMAGE: 'images',
   VIDEO: 'videos',
   AUDIO: 'audios',
-}
+};
 
 /**
  * Recomendação técnica de codificação para loops de vídeo com decodificação por hardware (GPU).
  */
 export const RECOMMENDED_VIDEO_FORMAT_HINT =
-  'Padrão recomendado: MP4 H.264 (YUV 4:2:0) 720p @ 24–30fps para decodificação GPU.'
+  'Padrão recomendado: MP4 H.264 (YUV 4:2:0) 720p @ 24–30fps para decodificação GPU.';
 
 /**
  * Item atômico de mídia indexado no acervo local.
@@ -49,8 +50,9 @@ export const MediaItemSchema = z.object({
   resolution: z.string().optional(), // ex: "1920x1080"
   thumbnailUrl: z.string().optional(),
   tags: z.array(z.string()).default([]),
-})
-export type MediaItem = z.infer<typeof MediaItemSchema>
+});
+/** Tipo inferido de um item de mídia do catálogo. */
+export type MediaItem = z.infer<typeof MediaItemSchema>;
 
 /**
  * Faixa de áudio individual para playlists litúrgicas.
@@ -63,14 +65,16 @@ export const AudioTrackSchema = z.object({
   url: z.string().min(1),
   thumbnailUrl: z.string().optional(),
   tags: z.array(z.string()).default([]),
-})
-export type AudioTrack = z.infer<typeof AudioTrackSchema>
+});
+/** Tipo inferido de uma faixa de áudio individual. */
+export type AudioTrack = z.infer<typeof AudioTrackSchema>;
 
 /**
  * Modo de repetição para execução de playlists de áudio.
  */
-export const RepeatModeSchema = z.enum(['off', 'all', 'one'])
-export type RepeatMode = z.infer<typeof RepeatModeSchema>
+const RepeatModeSchema = z.enum(['off', 'all', 'one']);
+/** Modo de repetição de reprodução de áudio. */
+export type RepeatMode = z.infer<typeof RepeatModeSchema>;
 
 /**
  * Playlist litúrgica para momentos do culto.
@@ -82,8 +86,9 @@ export const AudioPlaylistSchema = z.object({
   tracks: z.array(AudioTrackSchema).default([]),
   repeatMode: RepeatModeSchema.default('all'),
   shuffle: z.boolean().default(false),
-})
-export type AudioPlaylist = z.infer<typeof AudioPlaylistSchema>
+});
+/** Tipo inferido de uma playlist litúrgica de áudio. */
+export type AudioPlaylist = z.infer<typeof AudioPlaylistSchema>;
 
 /**
  * Parâmetros de equalização gráfica de 3 bandas em decibéis (-12dB a +12dB).
@@ -92,8 +97,9 @@ export const EqualizerSettingsSchema = z.object({
   low: z.number().min(-12).max(12).default(0), // Frequência baixa ~120Hz (Graves)
   mid: z.number().min(-12).max(12).default(0), // Frequência média ~1000Hz (Médios)
   high: z.number().min(-12).max(12).default(0), // Frequência alta ~6000Hz (Agudos)
-})
-export type EqualizerSettings = z.infer<typeof EqualizerSettingsSchema>
+});
+/** Ganhos em decibéis do equalizador de 3 bandas. */
+export type EqualizerSettings = z.infer<typeof EqualizerSettingsSchema>;
 
 /**
  * Estado reativo do reprodutor de áudio Web Audio API.
@@ -108,8 +114,7 @@ export const AudioEngineStateSchema = z.object({
   crossfadeSeconds: z.number().min(0).max(10).default(2),
   repeatMode: RepeatModeSchema.default('all'),
   shuffle: z.boolean().default(false),
-})
-export type AudioEngineState = z.infer<typeof AudioEngineStateSchema>
+});
 
 /**
  * Configurações padrão de equalizador plano.
@@ -118,14 +123,14 @@ export const DEFAULT_EQUALIZER_SETTINGS: EqualizerSettings = {
   low: 0,
   mid: 0,
   high: 0,
-}
+};
 
 /**
  * Coleção inicial de playlists de áudio (vazia por padrão — sem mocks fictícios).
  */
-export const DEFAULT_AUDIO_PLAYLISTS: AudioPlaylist[] = []
+export const DEFAULT_AUDIO_PLAYLISTS: AudioPlaylist[] = [];
 
 /**
  * Banco inicial de mídias visuais (vazio por padrão — populado por arquivos reais em disco).
  */
-export const DEFAULT_MEDIA_ITEMS: MediaItem[] = []
+export const DEFAULT_MEDIA_ITEMS: MediaItem[] = [];

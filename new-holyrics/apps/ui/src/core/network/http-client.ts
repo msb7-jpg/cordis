@@ -1,5 +1,5 @@
 /**
- * @module @ui/core/network/http-client
+ * @module ui/core/network/http-client
  * @description Cliente HTTP universal baseado em Ky para consumo tipado das rotas do daemon LumenLite.
  *
  * ## Responsabilidades:
@@ -9,8 +9,8 @@
  * - Validar e desserializar payloads em tempo de execução via esquemas Zod (quando informados).
  */
 
-import ky from 'ky'
-import type { z } from 'zod'
+import ky from 'ky';
+import type { z } from 'zod';
 
 /**
  * Erro customizado disparado em respostas com falha ou inconsistência de contrato.
@@ -26,73 +26,71 @@ export class ApiError extends Error {
   constructor(
     message: string,
     public readonly statusCode: number,
-    public readonly originalData?: unknown
+    public readonly originalData?: unknown,
   ) {
-    super(message)
-    this.name = 'ApiError'
+    super(message);
+    this.name = 'ApiError';
   }
 }
 
 interface DaemonEnvelope<TData> {
-  ok: boolean
-  data?: TData
-  error?: string
+  ok: boolean;
+  data?: TData;
+  error?: string;
 }
 
-export interface RequestConfig<TSchema extends z.ZodTypeAny = z.ZodTypeAny> {
-  searchParams?: Record<string, string | number | boolean | undefined | null>
-  signal?: AbortSignal
-  schema?: TSchema
-  headers?: Record<string, string>
+/**
+ * Configurações opcionais para requisições HTTP enviadas pelo `httpClient`.
+ */
+interface RequestConfig<TSchema extends z.ZodTypeAny = z.ZodTypeAny> {
+  searchParams?: Record<string, string | number | boolean | undefined | null>;
+  signal?: AbortSignal;
+  schema?: TSchema;
+  headers?: Record<string, string>;
 }
 
 function sanitizeParams(params?: RequestConfig['searchParams']): Record<string, string> | undefined {
-  if (!params) return undefined
-  const cleaned: Record<string, string> = {}
+  if (!params) return undefined;
+  const cleaned: Record<string, string> = {};
   for (const [key, val] of Object.entries(params)) {
     if (val !== undefined && val !== null && val !== '') {
-      cleaned[key] = String(val)
+      cleaned[key] = String(val);
     }
   }
-  return cleaned
+  return cleaned;
 }
 
-async function unwrapAndParse<TData>(
-  response: Response,
-  schema?: z.ZodType<TData>
-): Promise<TData> {
-  let body: DaemonEnvelope<TData>
+async function unwrapAndParse<TData>(response: Response, schema?: z.ZodType<TData>): Promise<TData> {
+  let body: DaemonEnvelope<TData>;
 
   try {
-    body = (await response.json()) as DaemonEnvelope<TData>
+    body = (await response.json()) as DaemonEnvelope<TData>;
   } catch (err: unknown) {
     throw new ApiError(
       `Falha ao decodificar JSON da resposta: ${err instanceof Error ? err.message : String(err)}`,
-      response.status
-    )
+      response.status,
+    );
   }
 
   if (!response.ok || !body.ok) {
-    const errorMsg = body.error || `Erro HTTP ${response.status}: ${response.statusText}`
-    throw new ApiError(errorMsg, response.status, body)
+    const errorMsg = body.error || `Erro HTTP ${response.status}: ${response.statusText}`;
+    throw new ApiError(errorMsg, response.status, body);
   }
 
-  const rawData = body.data as TData
+  const rawData = body.data as TData;
 
   if (schema) {
-    const parsed = schema.safeParse(rawData)
+    const parsed = schema.safeParse(rawData);
     if (!parsed.success) {
-      throw new ApiError(
-        `Falha na validação Zod da resposta: ${parsed.error.message}`,
-        response.status,
-        rawData
-      )
+      throw new ApiError(`Falha na validação Zod da resposta: ${parsed.error.message}`, response.status, rawData);
     }
-    return parsed.data
+    return parsed.data;
   }
 
-  return rawData
+  return rawData;
 }
+
+const OPAQUE_ORIGIN = 'null' as const;
 
 /**
  * Resolve a URL base da API a partir da origem atual do navegador para suportar clientes LAN.
@@ -100,17 +98,17 @@ async function unwrapAndParse<TData>(
  * @returns URL base HTTP da API.
  */
 export function resolveApiBaseUrl(): string {
-  if (typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null') {
-    return window.location.origin
+  if (typeof window !== 'undefined' && window.location?.origin && window.location.origin !== OPAQUE_ORIGIN) {
+    return window.location.origin;
   }
-  return 'http://localhost:4040'
+  return 'http://localhost:4040';
 }
 
 export const rawKy = ky.create({
   prefix: resolveApiBaseUrl(),
   timeout: 8000,
   retry: 0,
-})
+});
 
 export const httpClient = {
   /**
@@ -121,14 +119,14 @@ export const httpClient = {
    * @returns Dado desempacotado e validado.
    */
   async get<TData>(path: string, config?: RequestConfig<z.ZodType<TData>>): Promise<TData> {
-    const cleanPath = path.replace(/^\//, '')
+    const cleanPath = path.replace(/^\//, '');
     const response = await rawKy.get(cleanPath, {
       searchParams: sanitizeParams(config?.searchParams),
       signal: config?.signal,
       headers: config?.headers,
       throwHttpErrors: false,
-    })
-    return unwrapAndParse<TData>(response, config?.schema)
+    });
+    return unwrapAndParse<TData>(response, config?.schema);
   },
 
   /**
@@ -142,17 +140,17 @@ export const httpClient = {
   async post<TData, TBody = unknown>(
     path: string,
     body: TBody,
-    config?: RequestConfig<z.ZodType<TData>>
+    config?: RequestConfig<z.ZodType<TData>>,
   ): Promise<TData> {
-    const cleanPath = path.replace(/^\//, '')
+    const cleanPath = path.replace(/^\//, '');
     const response = await rawKy.post(cleanPath, {
       json: body,
       searchParams: sanitizeParams(config?.searchParams),
       signal: config?.signal,
       headers: config?.headers,
       throwHttpErrors: false,
-    })
-    return unwrapAndParse<TData>(response, config?.schema)
+    });
+    return unwrapAndParse<TData>(response, config?.schema);
   },
 
   /**
@@ -162,17 +160,14 @@ export const httpClient = {
    * @param config - Configurações adicionais de requisição.
    * @returns Dado desempacotado da resposta.
    */
-  async delete<TData>(
-    path: string,
-    config?: RequestConfig<z.ZodType<TData>>
-  ): Promise<TData> {
-    const cleanPath = path.replace(/^\//, '')
+  async delete<TData>(path: string, config?: RequestConfig<z.ZodType<TData>>): Promise<TData> {
+    const cleanPath = path.replace(/^\//, '');
     const response = await rawKy.delete(cleanPath, {
       searchParams: sanitizeParams(config?.searchParams),
       signal: config?.signal,
       headers: config?.headers,
       throwHttpErrors: false,
-    })
-    return unwrapAndParse<TData>(response, config?.schema)
+    });
+    return unwrapAndParse<TData>(response, config?.schema);
   },
-}
+};

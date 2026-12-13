@@ -1,24 +1,24 @@
 /**
- * @module @slices/liturgy/ui/queries/liturgy-queries
+ * @module slices/liturgy/ui/queries/liturgy-queries
  * @description Hooks de consulta e mutação do TanStack Query v5 para o roteiro de culto.
  */
 
-import { queryOptions, useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { liturgyKeys } from './liturgy-query-keys'
-import { liturgyService } from '../services/liturgy-service'
-import type { LiturgyFile, LiturgyItem, QuickTextPayload } from '../../contracts/liturgy-schema'
+import { queryOptions, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { liturgyKeys } from './liturgy-query-keys';
+import { liturgyService } from '../services/liturgy-service';
+import type { LiturgyFile, LiturgyItem, QuickTextPayload } from '../../contracts/liturgy-schema';
 
 /**
  * Cria as opções de consulta da liturgia ativa.
  *
  * @returns Configuração de queryOptions com cache de 5 minutos.
  */
-export function currentLiturgyQueryOptions() {
+function currentLiturgyQueryOptions() {
   return queryOptions({
     queryKey: liturgyKeys.current(),
     queryFn: ({ signal }) => liturgyService.getCurrentLiturgy(signal),
     staleTime: 1000 * 60 * 5,
-  })
+  });
 }
 
 /**
@@ -27,7 +27,7 @@ export function currentLiturgyQueryOptions() {
  * @returns Resultado da query com os dados e status de carregamento.
  */
 export function useCurrentLiturgyQuery() {
-  return useQuery(currentLiturgyQueryOptions())
+  return useQuery(currentLiturgyQueryOptions());
 }
 
 /**
@@ -36,14 +36,14 @@ export function useCurrentLiturgyQuery() {
  * @returns Mutation do TanStack Query.
  */
 export function useUpdateLiturgyTitleMutation() {
-  const queryClient = useQueryClient()
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (title: string) => liturgyService.updateTitle(title),
-    onSuccess: (updatedLiturgy) => {
-      queryClient.setQueryData(liturgyKeys.current(), updatedLiturgy)
+    onSuccess: updatedLiturgy => {
+      queryClient.setQueryData(liturgyKeys.current(), updatedLiturgy);
     },
-  })
+  });
 }
 
 /**
@@ -52,14 +52,14 @@ export function useUpdateLiturgyTitleMutation() {
  * @returns Mutation do TanStack Query.
  */
 export function useSaveLiturgyMutation() {
-  const queryClient = useQueryClient()
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (liturgy: LiturgyFile) => liturgyService.saveLiturgy(liturgy),
-    onSuccess: (savedLiturgy) => {
-      queryClient.setQueryData(liturgyKeys.current(), savedLiturgy)
+    onSuccess: savedLiturgy => {
+      queryClient.setQueryData(liturgyKeys.current(), savedLiturgy);
     },
-  })
+  });
 }
 
 /**
@@ -68,14 +68,14 @@ export function useSaveLiturgyMutation() {
  * @returns Mutation do TanStack Query que invalida e atualiza a liturgia em cache.
  */
 export function useReorderLiturgyMutation() {
-  const queryClient = useQueryClient()
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (itemIds: string[]) => liturgyService.reorderItems(itemIds),
-    onSuccess: (updatedLiturgy) => {
-      queryClient.setQueryData(liturgyKeys.current(), updatedLiturgy)
+    onSuccess: updatedLiturgy => {
+      queryClient.setQueryData(liturgyKeys.current(), updatedLiturgy);
     },
-  })
+  });
 }
 
 /**
@@ -84,15 +84,15 @@ export function useReorderLiturgyMutation() {
  * @returns Mutation do TanStack Query.
  */
 export function useAddLiturgyItemMutation() {
-  const queryClient = useQueryClient()
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: ({ item, insertIndex }: { item: LiturgyItem; insertIndex?: number }) =>
       liturgyService.addItem(item, insertIndex),
-    onSuccess: (updatedLiturgy) => {
-      queryClient.setQueryData(liturgyKeys.current(), updatedLiturgy)
+    onSuccess: updatedLiturgy => {
+      queryClient.setQueryData(liturgyKeys.current(), updatedLiturgy);
     },
-  })
+  });
 }
 
 /**
@@ -101,14 +101,14 @@ export function useAddLiturgyItemMutation() {
  * @returns Mutation do TanStack Query.
  */
 export function useRemoveLiturgyItemMutation() {
-  const queryClient = useQueryClient()
+  const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (itemId: string) => liturgyService.removeItem(itemId),
-    onSuccess: (updatedLiturgy) => {
-      queryClient.setQueryData(liturgyKeys.current(), updatedLiturgy)
+    onSuccess: updatedLiturgy => {
+      queryClient.setQueryData(liturgyKeys.current(), updatedLiturgy);
     },
-  })
+  });
 }
 
 /**
@@ -119,5 +119,5 @@ export function useRemoveLiturgyItemMutation() {
 export function useQuickTextMutation() {
   return useMutation({
     mutationFn: (payload: QuickTextPayload) => liturgyService.presentQuickText(payload),
-  })
+  });
 }

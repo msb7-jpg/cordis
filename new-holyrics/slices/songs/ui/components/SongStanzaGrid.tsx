@@ -1,20 +1,23 @@
 /**
- * @module @slices/songs/ui/components/SongStanzaGrid
+ * @module slices/songs/ui/components/SongStanzaGrid
  * @description Grid central minimalista de estrofes da música selecionada na Coluna Central do Operador (FEAT-014).
  */
 
-import { Pencil } from 'lucide-react'
-import { LiveIndicator } from '@ui/components/ui/live-indicator'
-import type { Song } from '../../contracts/song-contracts'
+import { Pencil } from 'lucide-react';
+import { LiveIndicator } from '@ui/components/ui/live-indicator';
+import type { Song } from '../../contracts/song-contracts';
 
-export interface SongStanzaGridProps {
-  song: Song
-  activeSlideIndex?: number
-  isLiveOnScreen?: boolean
-  focusedIndex?: number
-  onSelectStanza?: (index: number) => void
-  onProjectStanza?: (index: number) => void
-  onEditSong?: (song: Song) => void
+/**
+ * Propriedades da grade minimalista de estrofes da música ativa.
+ */
+interface SongStanzaGridProps {
+  song: Song;
+  activeSlideIndex?: number;
+  isLiveOnScreen?: boolean;
+  focusedIndex?: number;
+  onSelectStanza?: (index: number) => void;
+  onProjectStanza?: (index: number) => void;
+  onEditSong?: (song: Song) => void;
 }
 
 /**
@@ -32,8 +35,8 @@ export function SongStanzaGrid({
   onProjectStanza,
   onEditSong,
 }: SongStanzaGridProps) {
-  const isCoverLive = Boolean(isLiveOnScreen && activeSlideIndex === 0)
-  const isCoverFocused = !isCoverLive && focusedIndex === 0
+  const isCoverLive = Boolean(isLiveOnScreen && activeSlideIndex === 0);
+  const isCoverFocused = !isCoverLive && focusedIndex === 0;
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -66,14 +69,10 @@ export function SongStanzaGrid({
               : 'bg-transparent hover:bg-zinc-500/10 border border-transparent'
         }`}
       >
-        {isCoverLive && (
-          <LiveIndicator variant="icon" className="absolute top-3 right-3" />
-        )}
+        {isCoverLive && <LiveIndicator variant="icon" className="absolute top-3 right-3" />}
 
         <div className="flex-1 min-w-0 pr-7">
-          <span className="text-[10px] font-medium uppercase tracking-wider text-zinc-500 block mb-0.5">
-            Título
-          </span>
+          <span className="text-[10px] font-medium uppercase tracking-wider text-zinc-500 block mb-0.5">Título</span>
           <p
             className={`font-sans text-[14px] leading-relaxed truncate ${
               isCoverLive
@@ -85,18 +84,14 @@ export function SongStanzaGrid({
           >
             {song.title}
           </p>
-          {song.artist && (
-            <p className="font-sans text-xs text-zinc-400 truncate mt-0.5">
-              {song.artist}
-            </p>
-          )}
+          {song.artist && <p className="font-sans text-xs text-zinc-400 truncate mt-0.5">{song.artist}</p>}
         </div>
       </div>
 
       {song.sections.map((section, index) => {
-        const slideIndex = index + 1
-        const isCurrentLive = Boolean(isLiveOnScreen && activeSlideIndex === slideIndex)
-        const isFocused = !isCurrentLive && focusedIndex === slideIndex
+        const slideIndex = index + 1;
+        const isCurrentLive = Boolean(isLiveOnScreen && activeSlideIndex === slideIndex);
+        const isFocused = !isCurrentLive && focusedIndex === slideIndex;
 
         return (
           <div
@@ -111,9 +106,7 @@ export function SongStanzaGrid({
                   : 'bg-transparent hover:bg-zinc-500/10 border border-transparent'
             }`}
           >
-            {isCurrentLive && (
-              <LiveIndicator variant="icon" className="absolute top-3 right-3" />
-            )}
+            {isCurrentLive && <LiveIndicator variant="icon" className="absolute top-3 right-3" />}
 
             <p
               className={`flex-1 whitespace-pre-line font-sans text-[14px] leading-relaxed pr-7 transition-colors ${
@@ -127,8 +120,8 @@ export function SongStanzaGrid({
               {section.lines.join('\n')}
             </p>
           </div>
-        )
+        );
       })}
     </div>
-  )
+  );
 }

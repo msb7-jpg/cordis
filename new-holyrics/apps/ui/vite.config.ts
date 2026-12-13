@@ -5,7 +5,11 @@ import path from 'node:path'
 
 export default defineConfig({
   plugins: [
-    react(),
+    react({
+      babel: {
+        plugins: [['module:@preact/signals-react-transform']],
+      },
+    }),
     tailwindcss(),
   ],
   resolve: {

@@ -1,5 +1,5 @@
 /**
- * @module @lumen/core/logger
+ * @module lumen/core/logger
  * @description Módulo de logging estruturado assíncrono baseado em Pino.
  *
  * ## Responsabilidades:
@@ -8,4 +8,4 @@
  * - Evitar I/O síncrono bloqueante no loop de eventos do Bun/Node.
  */
 
-export { createLogger, defaultLogger } from './logger'
+export { createLogger, defaultLogger } from './logger';

@@ -6,7 +6,7 @@
     "baseUrl": ".",
     "paths": {
       "@lumen/core": ["../../packages/core/src/index.ts"],
-      "@slices/*": ["../../slices/*/src"]
+      "@slices/*": ["../../slices/*"]
     }
   }
 }

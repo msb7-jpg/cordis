@@ -1,15 +1,15 @@
 /**
- * @module @slices/navigation/ui/services/display-service
+ * @module slices/navigation/ui/services/display-service
  * @description Serviço HTTP tipado (Ky + Zod v4) para configurações de projetor, calibração física e Tema Global.
  */
 
-import { httpClient } from '@ui/core/network/http-client'
+import { httpClient } from '@ui/core/network/http-client';
 import {
   GlobalThemeConfigSchema,
   ProjectorDisplayConfigSchema,
   type GlobalThemeConfig,
   type ProjectorDisplayConfig,
-} from '../../contracts/projector-contracts'
+} from '../../contracts/projector-contracts';
 
 export const displayService = {
   /**
@@ -22,7 +22,7 @@ export const displayService = {
     return httpClient.get('/api/navigation/projector-settings', {
       signal,
       schema: ProjectorDisplayConfigSchema,
-    })
+    });
   },
 
   /**
@@ -34,7 +34,7 @@ export const displayService = {
   async saveProjectorConfig(config: ProjectorDisplayConfig): Promise<ProjectorDisplayConfig> {
     return httpClient.post('/api/navigation/projector-settings', config, {
       schema: ProjectorDisplayConfigSchema,
-    })
+    });
   },
 
   /**
@@ -47,7 +47,7 @@ export const displayService = {
     return httpClient.get('/api/navigation/theme-settings', {
       signal,
       schema: GlobalThemeConfigSchema,
-    })
+    });
   },
 
   /**
@@ -59,6 +59,6 @@ export const displayService = {
   async saveGlobalTheme(theme: GlobalThemeConfig): Promise<GlobalThemeConfig> {
     return httpClient.post('/api/navigation/theme-settings', theme, {
       schema: GlobalThemeConfigSchema,
-    })
+    });
   },
-}
+};
