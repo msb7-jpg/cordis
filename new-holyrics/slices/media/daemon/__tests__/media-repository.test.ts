@@ -118,5 +118,23 @@ describe('MediaRepository (slices/media/daemon)', () => {
     const reloadedPlaylist = reloadedRepo.getPlaylistById(targetPlaylistId)
     expect(reloadedPlaylist?.tracks.some((track) => track.id === 'custom-track-cello')).toBe(true)
   })
+
+  it('gera ID determinístico consistente entre upload e rescan e impede colisão em renameMediaItem', () => {
+    const repo = new MediaRepository(testPlaylistsPath, testMediaDir)
+    const firstUpload = repo.saveUploadedMedia('banner-culto.png', Buffer.from('img-a'), 'culto', 'IMAGE')
+    const secondUpload = repo.saveUploadedMedia('outro-banner.png', Buffer.from('img-b'), 'culto', 'IMAGE')
+
+    const reloadedRepo = new MediaRepository(testPlaylistsPath, testMediaDir)
+    expect(reloadedRepo.getMediaById(firstUpload.id)).toBeDefined()
+    expect(reloadedRepo.getMediaById(secondUpload.id)).toBeDefined()
+
+    // Renomear para nome já existente deve falhar sem sobrescrever
+    expect(() => reloadedRepo.renameMediaItem(firstUpload.id, 'outro-banner')).toThrow()
+
+    // Renomear para nome livre atualiza ID de forma determinística
+    const renamed = reloadedRepo.renameMediaItem(firstUpload.id, 'banner-novo')
+    expect(renamed).not.toBeNull()
+    expect(renamed?.id).toBe('media-culto-banner-novo')
+  })
 })
 

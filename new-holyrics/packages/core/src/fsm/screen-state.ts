@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-export type MasterMode = 'SONG' | 'BIBLE' | 'PPTX' | 'MEDIA' | 'COUNTDOWN' | 'EMPTY'
+export type MasterMode = 'SONG' | 'BIBLE' | 'PPTX' | 'MEDIA' | 'COUNTDOWN' | 'TEXT' | 'EMPTY'
 
 export interface OutputControlMask {
   blackout: boolean

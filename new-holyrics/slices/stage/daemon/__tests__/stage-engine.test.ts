@@ -8,6 +8,9 @@ import {
   computeRemainingSeconds,
   normalizeTargetTime,
 } from '../../contracts/stage-contracts'
+import { handleStageRoutes } from '../routes/stage-router'
+import { FsmEngine } from '../../../../packages/core/src/fsm/fsm-engine'
+import type { ApiContext } from '../../../../apps/daemon/src/api/context'
 
 describe('StageEngine & Countdown Utilities (RF-24, RF-25)', () => {
   it('formats countdown remaining seconds into MM:SS or HH:MM:SS including negative overflow', () => {
@@ -153,5 +156,40 @@ describe('StageEngine & Countdown Utilities (RF-24, RF-25)', () => {
 
     engine.setPastorMessage(null)
     expect(engine.getState().pastorMessage).toBeNull()
+  })
+
+  it('POST /api/stage/timer projects COUNTDOWN and clears projector on reset/pause', async () => {
+    const stageEngine = new StageEngine()
+    const fsm = new FsmEngine()
+    const fakeContext = { stageEngine, fsm } as unknown as ApiContext
+
+    const startReq = new Request('http://localhost:4040/api/stage/timer', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'start',
+        mode: 'DURATION',
+        durationSeconds: 120,
+        label: 'Culto',
+        projectOnScreen: true,
+      }),
+    })
+    const startRes = await handleStageRoutes(startReq, new URL(startReq.url), fakeContext)
+    expect(startRes?.status).toBe(200)
+    expect(fsm.getState().mode).toBe('COUNTDOWN')
+    expect(fsm.getState().activeItemId).toBe('stage_countdown')
+
+    const resetReq = new Request('http://localhost:4040/api/stage/timer', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'reset',
+        projectOnScreen: true,
+      }),
+    })
+    const resetRes = await handleStageRoutes(resetReq, new URL(resetReq.url), fakeContext)
+    expect(resetRes?.status).toBe(200)
+    expect(fsm.getState().mode).toBe('EMPTY')
+    expect(fsm.getState().activeItemId).toBeNull()
   })
 })

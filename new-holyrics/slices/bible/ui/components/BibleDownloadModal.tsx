@@ -5,11 +5,13 @@
  */
 
 import { useState, useEffect } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { X, Download, Check, Trash2, BookOpen } from 'lucide-react'
 import { Button } from '@ui/components/ui/button'
 import { Badge } from '@ui/components/ui/badge'
 import type { AvailableBibleDownloadItem } from '../../contracts/bible-contracts'
 import { bibleService } from '../services/bible-service'
+import { bibleKeys } from '../queries/bible-query-keys'
 
 export interface BibleDownloadModalProps {
   isOpen: boolean
@@ -25,8 +27,10 @@ export interface BibleDownloadModalProps {
  * @returns Elemento JSX do gerenciador de traduções ou null.
  */
 export function BibleDownloadModal({ isOpen, onClose }: BibleDownloadModalProps) {
+  const queryClient = useQueryClient()
   const [items, setItems] = useState<AvailableBibleDownloadItem[]>([])
   const [loadingId, setLoadingId] = useState<string | null>(null)
+  const installedCount = items.filter((entry) => entry.installed).length
 
   const refreshCatalog = () => {
     bibleService
@@ -47,6 +51,7 @@ export function BibleDownloadModal({ isOpen, onClose }: BibleDownloadModalProps)
     setLoadingId(item.id)
     try {
       await bibleService.installVersion(item.id, item.name)
+      void queryClient.invalidateQueries({ queryKey: bibleKeys.versions() })
       refreshCatalog()
     } finally {
       setLoadingId(null)
@@ -58,6 +63,7 @@ export function BibleDownloadModal({ isOpen, onClose }: BibleDownloadModalProps)
     try {
       const updated = await bibleService.removeVersion(versionId)
       setItems(updated)
+      void queryClient.invalidateQueries({ queryKey: bibleKeys.versions() })
     } finally {
       setLoadingId(null)
     }
@@ -103,7 +109,7 @@ export function BibleDownloadModal({ isOpen, onClose }: BibleDownloadModalProps)
                         <Check className="h-3 w-3" />
                         <span>INSTALADA</span>
                       </Badge>
-                      {item.id !== 'ACF' && (
+                      {installedCount > 1 && (
                         <Button
                           size="icon"
                           variant="ghost"

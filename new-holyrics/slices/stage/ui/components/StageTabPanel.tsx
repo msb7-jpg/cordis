@@ -30,8 +30,8 @@ export function StageTabPanel({ stageState }: StageTabPanelProps) {
   const [isSending, setIsSending] = useState(false)
 
   useEffect(() => {
-    if (stageState.pastorMessage?.message) {
-      setPastorNote(stageState.pastorMessage.message)
+    setPastorNote(stageState.pastorMessage?.message || '')
+    if (stageState.pastorMessage?.level) {
       setLevel(stageState.pastorMessage.level)
     }
   }, [stageState.pastorMessage])

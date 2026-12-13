@@ -142,7 +142,7 @@ export function SpotlightDialog({
               <Kbd>↑↓</Kbd> Navegar
             </span>
             <span>
-              <Kbd>↵ Enter</Kbd> Executar / Projetar
+              <Kbd>↵ Enter</Kbd> Abrir / Executar
             </span>
           </div>
           <span className="font-mono text-[11px] text-zinc-500">LumenLite Spotlight</span>

@@ -85,19 +85,22 @@ export async function handleStageRoutes(
   if (request.method === 'POST' && pathname === '/api/stage/timer') {
     try {
       const body = (await request.json()) as Record<string, unknown>
+      const action = (body.action as 'start' | 'pause' | 'reset') || 'start'
+      const projectOnScreen = Boolean(body.projectOnScreen)
       const timerState = stageEngine.controlTimer({
-        action: (body.action as 'start' | 'pause' | 'reset') || 'start',
+        action,
         mode: body.mode as 'DURATION' | 'TARGET_TIME' | undefined,
         label: typeof body.label === 'string' ? body.label : undefined,
         durationSeconds: typeof body.durationSeconds === 'number' ? body.durationSeconds : undefined,
         targetTime: typeof body.targetTime === 'string' ? body.targetTime : undefined,
         textBefore: typeof body.textBefore === 'string' ? body.textBefore : undefined,
         textAfter: typeof body.textAfter === 'string' ? body.textAfter : undefined,
-        projectOnScreen: Boolean(body.projectOnScreen),
+        projectOnScreen,
       })
 
-      // Se solicitado, projeta a contagem regressiva ao vivo no telão público
-      if (body.projectOnScreen && timerState.endTime) {
+      // Se solicitado, projeta a contagem regressiva ao vivo no telão público;
+      // se pausado/resetado/desativado enquanto o countdown está ativo, limpa o telão.
+      if (projectOnScreen && timerState.endTime) {
         context.fsm.dispatch({
           type: 'PRESENT_ITEM',
           itemId: 'stage_countdown',
@@ -109,6 +112,11 @@ export async function handleStageRoutes(
             totalSlides: 1,
           },
         })
+      } else if (
+        context.fsm.getState().activeItemId === 'stage_countdown' &&
+        (action === 'reset' || action === 'pause' || !projectOnScreen)
+      ) {
+        context.fsm.dispatch({ type: 'CLEAR_SCREEN' })
       }
 
       return jsonResponse({

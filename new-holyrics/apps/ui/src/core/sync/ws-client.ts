@@ -47,6 +47,23 @@ export type MediaCommandListener = (command: MediaPlaybackCommand) => void
 export type MediaStatusListener = (status: MediaPlaybackStatus) => void
 
 /**
+ * Resolve a URL WebSocket dinamicamente com base no host atual para suportar clientes LAN.
+ *
+ * @param clientType - Tipo do cliente conectado ao daemon.
+ * @returns Endereço WebSocket completo.
+ */
+export function resolveWsUrl(clientType: 'operator' | 'broadcast' = 'operator'): string {
+  if (typeof window !== 'undefined' && window.location?.hostname) {
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
+    const port = window.location.port
+    const isViteDevPort = port === '3000' || port === '3001' || port === '5173'
+    const host = isViteDevPort ? `${window.location.hostname}:4040` : window.location.host
+    return `${protocol}//${host}/ws?type=${clientType}`
+  }
+  return `ws://localhost:4040/ws?type=${clientType}`
+}
+
+/**
  * Store external singleton para controle e sincronização de eventos WebSocket.
  */
 export class LumenWebSocketStore {
@@ -74,7 +91,7 @@ export class LumenWebSocketStore {
    *
    * @param serverUrl - Endereço WebSocket de conexão.
    */
-  constructor(private readonly serverUrl: string = 'ws://localhost:4040/ws?type=operator') {}
+  constructor(private readonly serverUrl: string = resolveWsUrl('operator')) {}
 
   /**
    * Inicia o ciclo de vida da conexão WebSocket.

@@ -145,7 +145,12 @@ export function useLiturgyController() {
               nextItems.splice(targetIndex, 0, ...newItems)
               saveLiturgy({ ...liturgy, items: nextItems })
             } else {
-              addItem({ item: newItems[0], insertIndex: dropIndex })
+              for (const [offset, droppedItem] of newItems.entries()) {
+                addItem({
+                  item: droppedItem,
+                  insertIndex: typeof dropIndex === 'number' ? dropIndex + offset : undefined,
+                })
+              }
             }
             setDraggedIndex(null)
             return

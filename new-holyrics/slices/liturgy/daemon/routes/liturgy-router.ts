@@ -147,7 +147,7 @@ export async function handleLiturgyRoutes(
       context.fsm.dispatch({
         type: 'PRESENT_ITEM',
         itemId,
-        mode: 'EMPTY', // Modo avulso com apresentação sobre o fundo ativo
+        mode: 'TEXT',
         foreground: {
           title: payload.title,
           content: lines,
