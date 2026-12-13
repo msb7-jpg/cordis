@@ -113,6 +113,7 @@ export class DisplayRepository {
     const validated = BroadcastSettingsSchema.parse(settings)
     this.writeJsonAtomic(this.broadcastSettingsPath, validated)
     this.broadcastSettings = validated
+    this.notifyListeners()
     logger.info({ path: this.broadcastSettingsPath }, 'broadcast-settings.json salvo com sucesso.')
   }
 

@@ -36,6 +36,14 @@ describe('DisplayRepository', () => {
 
     const reloadedRepo = new DisplayRepository(testConfigPath)
     expect(reloadedRepo.getBroadcastSettings()).toEqual(newSettings)
+
+    let broadcastNotified = 0
+    const unsubscribe = reloadedRepo.subscribe(() => {
+      broadcastNotified += 1
+    })
+    reloadedRepo.saveBroadcastSettings({ ...newSettings, fontSize: 54 })
+    unsubscribe()
+    expect(broadcastNotified).toBe(1)
   })
 
   it('deve retornar as configurações padrão se o arquivo JSON de broadcast for inválido', () => {

@@ -97,5 +97,22 @@ describe('Bible Dual Version & Downloader (RF-14, RF-17)', () => {
     // Remove KJV
     const removed = bibleRepo.removeVersion('KJV')
     expect(removed).toBe(true)
+
+    // Uninstalled dualVersion must not silently clone primary verses
+    const missingDualUrl = new URL(
+      'http://localhost:4040/api/bible/lookup?ref=jo+3+16&version=ACF&dualVersion=NVI',
+    )
+    const missingDualRes = await handleBibleRoutes(missingDualUrl, {
+      bibleRepo,
+    } as unknown as ApiContext)
+    expect(missingDualRes?.status).toBe(200)
+    const missingDualBody = (await missingDualRes?.json()) as {
+      ok: boolean
+      data: { secondaryVerses?: Array<{ text: string }> }
+    }
+    expect(missingDualBody.data.secondaryVerses).toBeUndefined()
+
+    // Installing non-ACF version without .bib buffer or extractedData must throw instead of cloning ACF
+    expect(() => downloader.installVersion({ versionId: 'NVI' })).toThrow()
   })
 })

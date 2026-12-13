@@ -220,16 +220,10 @@ export class MediaRepository {
           const relDir = relative(categoryRoot, dirname(filePath)).split(sep).join('/')
           const folder = relDir === '.' ? '' : relDir
 
-          const baseId = `media-${folder ? `${folder}-` : ''}${fileBaseName}`
-            .toLowerCase()
-            .replace(/[^a-z0-9_-]/g, '-')
-
           const alreadyIndexed = this.mediaItems.some((item) => item.path === filePath)
           if (alreadyIndexed) continue
 
-          const mediaId = this.mediaItems.some((item) => item.id === baseId)
-            ? `${baseId}-${category.toLowerCase()}`
-            : baseId
+          const mediaId = this.buildDeterministicMediaId(folder, fileBaseName, category, filePath)
 
           this.mediaItems.push({
             id: mediaId,
@@ -251,6 +245,31 @@ export class MediaRepository {
         'Varredura de diretório de mídias não pôde ser completada',
       )
     }
+  }
+
+  /**
+   * Gera um identificador determinístico para um item de mídia com base em pasta, nome base e categoria.
+   *
+   * @param folder - Subpasta relativa dentro da categoria.
+   * @param fileBaseName - Nome do arquivo sem extensão.
+   * @param category - Categoria de mídia (`IMAGE`, `VIDEO`, `AUDIO`).
+   * @param excludePath - Caminho opcional a ignorar ao verificar colisões de ID.
+   * @returns Identificador determinístico estável entre upload e rescan.
+   */
+  private buildDeterministicMediaId(
+    folder: string,
+    fileBaseName: string,
+    category: MediaType,
+    excludePath?: string,
+  ): string {
+    const baseId = `media-${folder ? `${folder}-` : ''}${fileBaseName}`
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]/g, '-')
+
+    const hasCollision = this.mediaItems.some(
+      (item) => item.id === baseId && (!excludePath || item.path !== excludePath),
+    )
+    return hasCollision ? `${baseId}-${category.toLowerCase()}` : baseId
   }
 
   /**
@@ -324,10 +343,15 @@ export class MediaRepository {
       const ext = extname(item.path)
       const targetName = cleanName.endsWith(ext) ? cleanName : `${cleanName}${ext}`
       const nextPath = join(dirname(item.path), targetName)
+      if (nextPath !== item.path && existsSync(nextPath)) {
+        throw new Error(`Já existe um arquivo chamado "${targetName}" nesta pasta`)
+      }
       renameSync(item.path, nextPath)
       item.path = nextPath
     }
-    item.name = cleanName.replace(extname(item.path), '')
+    const cleanBaseName = cleanName.replace(extname(item.path), '')
+    item.name = cleanBaseName
+    item.id = this.buildDeterministicMediaId(item.folder ?? '', cleanBaseName, item.type, item.path)
     return item
   }
 
@@ -507,7 +531,7 @@ export class MediaRepository {
     writeFileSync(filePath, contentBuffer)
 
     const fileBaseName = basename(sanitizedFileName, fileExt)
-    const mediaId = `media-${fileBaseName.toLowerCase().replace(/[^a-z0-9_-]/g, '-')}-${Date.now()}`
+    const mediaId = this.buildDeterministicMediaId(subFolder, fileBaseName, mediaType, filePath)
 
     const createdItem: MediaItem = {
       id: mediaId,

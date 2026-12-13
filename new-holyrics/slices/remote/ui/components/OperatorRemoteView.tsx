@@ -299,12 +299,18 @@ export function OperatorRemoteView({
                 </div>
                 <Button
                   size="sm"
+                  disabled={item.type !== 'TEXT'}
+                  title={
+                    item.type === 'TEXT'
+                      ? 'Projetar item de texto'
+                      : 'Projeção remota direta disponível apenas para itens de texto'
+                  }
                   onClick={() => {
                     if (item.type === 'TEXT') {
                       dispatch({
                         type: 'PRESENT_ITEM',
                         itemId: item.id,
-                        mode: 'EMPTY',
+                        mode: 'TEXT',
                         foreground: {
                           title: item.title,
                           content: item.content,

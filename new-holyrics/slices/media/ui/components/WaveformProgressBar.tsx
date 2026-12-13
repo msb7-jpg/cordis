@@ -16,6 +16,7 @@ export interface WaveformProgressBarProps {
   getFrequencyData?: (outputArray: Uint8Array<ArrayBuffer>) => void
   onSeek: (seconds: number) => void
   disabled?: boolean
+  disableDecode?: boolean
 }
 
 const waveformPeakCache = new Map<string, number[]>()
@@ -120,6 +121,7 @@ export function WaveformProgressBar({
   getFrequencyData,
   onSeek,
   disabled = false,
+  disableDecode = false,
 }: WaveformProgressBarProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const [isDragging, setIsDragging] = useState(false)
@@ -133,7 +135,7 @@ export function WaveformProgressBar({
   )
 
   useEffect(() => {
-    if (!sourceUrl || sourceUrl.includes('video')) {
+    if (!sourceUrl || disableDecode) {
       setDecodedPeaks(null)
       return
     }
@@ -152,7 +154,7 @@ export function WaveformProgressBar({
       })
 
     return () => controller.abort()
-  }, [sourceUrl, barCount])
+  }, [sourceUrl, barCount, disableDecode])
 
   // Modulação sutil em tempo real das barras enquanto o áudio toca
   useEffect(() => {

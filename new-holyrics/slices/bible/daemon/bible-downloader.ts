@@ -108,8 +108,7 @@ export class BibleDownloader {
     } else if (options.bibBuffer) {
       const extracted = extractHolyricsBibBuffer(options.bibBuffer)
       this.bibleRepo.seedFromExtractedData(extracted, targetId, displayName)
-    } else {
-      // Instala a partir da base local ou clona a estrutura canônica para disponibilizar a tradução imediatamente offline
+    } else if (targetId === 'ACF') {
       const localBibPath = resolve(import.meta.dir, '../pt_acrf.bib')
       if (existsSync(localBibPath)) {
         const extracted = extractHolyricsBibFile(localBibPath)
@@ -117,6 +116,10 @@ export class BibleDownloader {
       } else {
         throw new Error(`Arquivo base para instalação da versão ${targetId} não encontrado`)
       }
+    } else {
+      throw new Error(
+        `Pacote offline para a tradução ${targetId} não está disponível. Forneça um arquivo .bib válido.`,
+      )
     }
 
     const totalVerses = this.bibleRepo.count(targetId)

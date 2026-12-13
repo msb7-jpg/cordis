@@ -1,11 +1,15 @@
 import { describe, it, expect } from 'bun:test'
-import { httpClient, ApiError } from '../http-client'
+import { httpClient, ApiError, resolveApiBaseUrl } from '../http-client'
 
 describe('httpClient (Ky Service Wrapper)', () => {
   it('instancia o cliente HTTP corretamente', () => {
     expect(httpClient).toBeDefined()
     expect(typeof httpClient.get).toBe('function')
     expect(typeof httpClient.post).toBe('function')
+  })
+
+  it('resolveApiBaseUrl retorna fallback localhost fora do navegador', () => {
+    expect(resolveApiBaseUrl()).toBe('http://localhost:4040')
   })
 
   it('ApiError formata mensagem e status code', () => {

@@ -6,7 +6,8 @@
 export const bibleKeys = {
   all: ['bible'] as const,
   lookups: () => [...bibleKeys.all, 'lookup'] as const,
-  lookup: (ref: string, version = 'ACF') => [...bibleKeys.lookups(), { ref, version }] as const,
+  lookup: (ref: string, version = 'ACF', dualVersion?: string) =>
+    [...bibleKeys.lookups(), { ref, version, dualVersion }] as const,
   searches: () => [...bibleKeys.all, 'search'] as const,
   search: (query: string, limit = 25, version = 'ACF') =>
     [...bibleKeys.searches(), { query, limit, version }] as const,

@@ -94,10 +94,20 @@ async function unwrapAndParse<TData>(
   return rawData
 }
 
-const DEFAULT_API_BASE_URL = 'http://localhost:4040'
+/**
+ * Resolve a URL base da API a partir da origem atual do navegador para suportar clientes LAN.
+ *
+ * @returns URL base HTTP da API.
+ */
+export function resolveApiBaseUrl(): string {
+  if (typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null') {
+    return window.location.origin
+  }
+  return 'http://localhost:4040'
+}
 
 export const rawKy = ky.create({
-  prefix: DEFAULT_API_BASE_URL,
+  prefix: resolveApiBaseUrl(),
   timeout: 8000,
   retry: 0,
 })

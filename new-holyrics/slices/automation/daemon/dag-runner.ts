@@ -210,7 +210,8 @@ export class DagRunner {
     const outgoingEdges = graph.edges.filter((edge) => {
       if (edge.source !== nodeId) return false
 
-      if (currentNode.kind === 'CONDITION' && conditionResult !== null) {
+      if (currentNode.kind === 'CONDITION') {
+        if (conditionResult === null) return false
         if (edge.conditionOutcome === 'always') return true
         return edge.conditionOutcome === String(conditionResult)
       }
@@ -274,6 +275,12 @@ export class DagRunner {
         return Number(actualValue) > Number(expectedValue)
       case 'less_than':
         return Number(actualValue) < Number(expectedValue)
+      case 'regex':
+        try {
+          return new RegExp(expectedValue, 'i').test(actualValue)
+        } catch {
+          return false
+        }
       default:
         return false
     }

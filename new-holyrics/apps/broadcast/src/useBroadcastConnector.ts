@@ -8,7 +8,21 @@ import type { ScreenState } from '@lumen/core'
 import { INITIAL_SCREEN_STATE } from '@lumen/core'
 import { INITIAL_LIVE_STAGE_STATE, type LiveStageState } from '@slices/stage/contracts/stage-contracts'
 
-const WEBSOCKET_URL = 'ws://localhost:4040/ws?type=broadcast'
+/**
+ * Resolve a URL WebSocket do overlay de broadcast a partir do host atual.
+ *
+ * @returns Endereço WebSocket do daemon para clientes de broadcast.
+ */
+export function resolveBroadcastWsUrl(): string {
+  if (typeof window !== 'undefined' && window.location?.hostname) {
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
+    const port = window.location.port
+    const isViteDevPort = port === '3000' || port === '3001' || port === '5173'
+    const host = isViteDevPort ? `${window.location.hostname}:4040` : window.location.host
+    return `${protocol}//${host}/ws?type=broadcast`
+  }
+  return 'ws://localhost:4040/ws?type=broadcast'
+}
 
 /**
  * Hook para conectar a uma fonte de estado da FSM e Stage via WebSocket.
@@ -22,8 +36,12 @@ export function useBroadcastConnector() {
   const websocketRef = useRef<WebSocket | null>(null)
 
   useEffect(() => {
+    let isDisposed = false
+    let reconnectTimer: ReturnType<typeof setTimeout> | null = null
+
     function connect() {
-      websocketRef.current = new WebSocket(WEBSOCKET_URL)
+      if (isDisposed) return
+      websocketRef.current = new WebSocket(resolveBroadcastWsUrl())
 
       websocketRef.current.onopen = () => {
         setIsConnected(true)
@@ -51,7 +69,9 @@ export function useBroadcastConnector() {
 
       websocketRef.current.onclose = () => {
         setIsConnected(false)
-        setTimeout(connect, 3000)
+        if (!isDisposed) {
+          reconnectTimer = setTimeout(connect, 3000)
+        }
       }
 
       websocketRef.current.onerror = () => {
@@ -62,6 +82,10 @@ export function useBroadcastConnector() {
     connect()
 
     return () => {
+      isDisposed = true
+      if (reconnectTimer) {
+        clearTimeout(reconnectTimer)
+      }
       websocketRef.current?.close()
     }
   }, [])

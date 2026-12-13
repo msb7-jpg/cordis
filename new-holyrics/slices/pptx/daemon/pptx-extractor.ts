@@ -135,7 +135,7 @@ export function extractPptxFromBuffer(
         if (imgRel?.Target) {
           const mediaPath = imgRel.Target.replace(/^\.\.\//, 'ppt/')
           const imgBytes = files[mediaPath]
-          if (imgBytes && textLines.length === 0) {
+          if (imgBytes) {
             const ext = mediaPath.split('.').pop()?.toLowerCase() || 'png'
             const mime = ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' : `image/${ext}`
             imageUrl = `data:${mime};base64,${Buffer.from(imgBytes).toString('base64')}`

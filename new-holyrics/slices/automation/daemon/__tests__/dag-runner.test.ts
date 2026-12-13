@@ -182,4 +182,64 @@ describe('DagRunner (slices/automation/daemon)', () => {
       }),
     ).resolves.toBeUndefined()
   })
+
+  it('avalia corretamente o operador condicional regex em nós CONDITION', async () => {
+    const testGraph: AutomationGraph = {
+      version: 1,
+      enabled: true,
+      obsConnection: { host: 'localhost', port: 4455, autoReconnect: false },
+      nodes: [
+        {
+          id: 'trig-slide',
+          kind: 'TRIGGER',
+          label: 'Slide Changed',
+          position: { x: 0, y: 0 },
+          triggerConfig: { type: 'ON_SLIDE_CHANGE' },
+        },
+        {
+          id: 'cond-regex',
+          kind: 'CONDITION',
+          label: 'Regex Aleluia',
+          position: { x: 100, y: 0 },
+          conditionConfig: {
+            field: 'content',
+            operator: 'regex',
+            value: 'aleluia\\s+\\d+',
+          },
+        },
+        {
+          id: 'act-match',
+          kind: 'ACTION_HTTP',
+          label: 'Webhook Match',
+          position: { x: 200, y: 0 },
+          actionHttpConfig: {
+            url: 'http://localhost:4567/api/regex-matched',
+            method: 'POST',
+            timeoutMs: 1000,
+          },
+        },
+      ],
+      edges: [
+        { id: 'e-trig-cond', source: 'trig-slide', target: 'cond-regex', conditionOutcome: 'always' },
+        { id: 'e-cond-act', source: 'cond-regex', target: 'act-match', conditionOutcome: 'true' },
+      ],
+    }
+
+    repository.save(testGraph)
+    const runner = new DagRunner(repository, null, null)
+
+    await runner.executeTrigger('ON_SLIDE_CHANGE', {
+      triggerType: 'ON_SLIDE_CHANGE',
+      state: {
+        ...INITIAL_SCREEN_STATE,
+        mode: 'SONG',
+        foreground: {
+          ...INITIAL_SCREEN_STATE.foreground,
+          content: ['Cantai Aleluia 123 ao Senhor'],
+        },
+      },
+    })
+
+    expect(httpRequestsReceived).toContain('/api/regex-matched')
+  })
 })

@@ -84,7 +84,7 @@ export function AutomationModal({ isOpen, onClose }: AutomationModalProps) {
   const handleSaveGraph = async (updatedGraph: AutomationGraph) => {
     const withFlows: AutomationGraph = {
       ...updatedGraph,
-      flows,
+      flows: updatedGraph.flows && updatedGraph.flows.length > 0 ? updatedGraph.flows : flows,
     }
     const res = await fetch('/api/automation', {
       method: 'PUT',

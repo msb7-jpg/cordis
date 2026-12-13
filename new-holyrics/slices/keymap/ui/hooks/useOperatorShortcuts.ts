@@ -7,8 +7,10 @@
  * - Fornecer compatibilidade transparente para o console do operador e modais.
  */
 
+import { useEffect, useState } from 'react'
 import { useKeybindings } from './useKeybindings'
-import type { KeyActionId } from '../../contracts/keymap-contracts'
+import type { KeyActionId, Keybinding, KeymapConfig } from '../../contracts/keymap-contracts'
+import { DEFAULT_KEYBINDINGS } from '../../contracts/keymap-contracts'
 
 export interface OperatorShortcutsOptions {
   isSpotlightOpen: boolean
@@ -50,6 +52,32 @@ export function useOperatorShortcuts({
   onOpenAutomation,
   onOpenKeymap,
 }: OperatorShortcutsOptions): void {
+  const [bindings, setBindings] = useState<Keybinding[]>(DEFAULT_KEYBINDINGS)
+
+  useEffect(() => {
+    let isActive = true
+
+    const loadKeymap = () => {
+      fetch('/api/keymap')
+        .then((res) => res.json())
+        .then((json: { ok: boolean; data?: KeymapConfig }) => {
+          if (isActive && json.ok && Array.isArray(json.data?.bindings) && json.data.bindings.length > 0) {
+            setBindings(json.data.bindings)
+          }
+        })
+        .catch(() => {
+          // Mantém DEFAULT_KEYBINDINGS em caso de falha de rede
+        })
+    }
+
+    loadKeymap()
+    window.addEventListener('lumen:keymap-updated', loadKeymap)
+    return () => {
+      isActive = false
+      window.removeEventListener('lumen:keymap-updated', loadKeymap)
+    }
+  }, [])
+
   const handleAction = (actionId: KeyActionId) => {
     switch (actionId) {
       case 'NAV_NEXT':
@@ -90,6 +118,7 @@ export function useOperatorShortcuts({
   }
 
   useKeybindings({
+    bindings,
     enabled: true,
     isModalOpen: isSpotlightOpen,
     onAction: handleAction,

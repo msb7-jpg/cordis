@@ -95,6 +95,7 @@ export function SongImporterModal({
       setTitle(songToEdit.title)
       setArtist(songToEdit.artist || '')
       setRawLyrics(songToEdit.sections.map((section) => section.lines.join('\n')).join('\n\n'))
+      setSelectedBgId('')
       setActiveTab('EDITOR')
     } else {
       setTitle('')

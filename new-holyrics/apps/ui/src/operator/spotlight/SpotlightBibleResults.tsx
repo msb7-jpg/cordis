@@ -45,7 +45,7 @@ export function SpotlightBibleResults({
                 <span className="font-semibold text-white text-sm">{bibleLookup.reference}</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="text-[10px] font-mono text-sky-300">Projetar</span>
+                <span className="text-[10px] font-mono text-sky-300">Abrir</span>
                 <CornerDownLeft className="h-3 w-3 text-sky-400" />
               </div>
             </div>

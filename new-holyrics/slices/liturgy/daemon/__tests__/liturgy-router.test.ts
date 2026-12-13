@@ -86,4 +86,36 @@ describe('Liturgy Router (daemon)', () => {
       unlinkSync(testFilePath)
     }
   })
+
+  it('POST /api/liturgy/quick-text despacha mode TEXT para exibição no projetor e broadcast', async () => {
+    const dispatchedCommands: Array<{ type: string; mode?: string }> = []
+    const fakeContext = {
+      liturgyRepo: new LiturgyRepository(testFilePath),
+      fsm: {
+        dispatch: (command: { type: string; mode?: string }) => {
+          dispatchedCommands.push(command)
+        },
+      },
+    } as unknown as ApiContext
+
+    const quickRequest = new Request('http://localhost:4040/api/liturgy/quick-text', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: 'Aviso Urgente',
+        text: 'Placa ABC-1234 favor mover o veículo',
+      }),
+    })
+    const quickUrl = new URL(quickRequest.url)
+    const quickResponse = await handleLiturgyRoutes(quickRequest, quickUrl, fakeContext)
+
+    expect(quickResponse?.status).toBe(200)
+    expect(dispatchedCommands.length).toBe(1)
+    expect(dispatchedCommands[0]?.type).toBe('PRESENT_ITEM')
+    expect(dispatchedCommands[0]?.mode).toBe('TEXT')
+
+    if (existsSync(testFilePath)) {
+      unlinkSync(testFilePath)
+    }
+  })
 })

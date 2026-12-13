@@ -51,12 +51,6 @@ export async function handleBibleRoutes(
       const dualResult = context.bibleRepo.lookupReference(parsedReference, dualVersionId)
       if (dualResult.length > 0) {
         secondaryVerses = dualResult
-      } else {
-        // Caso a segunda versão ainda não esteja instalada no SQLite, faz fallback elegante
-        secondaryVerses = verses.map((verseItem) => ({
-          ...verseItem,
-          bibleId: dualVersionId,
-        }))
       }
     }
 

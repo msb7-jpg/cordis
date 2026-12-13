@@ -36,16 +36,26 @@ export function AlertsTabPanel({ stageState }: AlertsTabPanelProps) {
       setAlertSuccess(false)
       return
     }
+    if (!Number.isFinite(alertDuration) || alertDuration < 3 || alertDuration > 600) {
+      setAlertError('A duração do alerta deve estar entre 3 e 600 segundos.')
+      setAlertSuccess(false)
+      return
+    }
     setAlertError(null)
-    await stageService.triggerAlert({
-      label: alertLabel,
-      message: alertMessage.trim(),
-      style: alertStyle,
-      durationSeconds: alertDuration,
-    })
-    setAlertMessage('')
-    setAlertSuccess(true)
-    setTimeout(() => setAlertSuccess(false), 2500)
+    try {
+      await stageService.triggerAlert({
+        label: alertLabel,
+        message: alertMessage.trim(),
+        style: alertStyle,
+        durationSeconds: alertDuration,
+      })
+      setAlertMessage('')
+      setAlertSuccess(true)
+      setTimeout(() => setAlertSuccess(false), 2500)
+    } catch (error) {
+      setAlertSuccess(false)
+      setAlertError(error instanceof Error ? error.message : 'Falha ao projetar alerta.')
+    }
   }
 
   return (
