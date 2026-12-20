@@ -125,6 +125,53 @@ test.describe('LumenLite Commercial Product & UI/UX Suite', () => {
     await page.getByRole('button', { name: /Ferramentas/i }).click();
     await page.getByRole('button', { name: /Diagnóstico \/ Sobre/i }).click();
     await expect(page.getByText('Diagnóstico & Sobre o LumenLite')).toBeVisible();
+    await expect(page.getByText('Renderizador PPTX')).toBeVisible();
     await page.getByTitle('Fechar diagnóstico').click();
+  });
+
+  test('4. Faixa inferior de slides ao vivo e troca limpa entre abas da coluna esquerda', async ({ page }) => {
+    const consoleErrors: string[] = [];
+    page.on('pageerror', err => consoleErrors.push(err.message));
+
+    await page.goto('/');
+    await expect(page.getByTitle('Editar letra, título e fundo desta música')).toBeVisible({
+      timeout: 10000,
+    });
+
+    const strip = page.getByTestId('live-slide-strip');
+    await expect(strip).toBeVisible();
+
+    // Troca entre todas as abas de mídia/arquivos sem erros
+    for (const tabLabel of ['Imagens', 'Vídeos', 'Áudio', 'Arquivos']) {
+      await page.getByRole('button', { name: tabLabel, exact: true }).click();
+      await page.waitForTimeout(150);
+    }
+
+    // Projeta uma música (duplo clique no card Título) -> faixa expande com controles enxutos
+    const centerWorkspace = page.locator('section').nth(1);
+    await centerWorkspace.getByText('Título').first().dblclick();
+    await expect(strip).toHaveAttribute('data-mode', 'SONG');
+    await expect(strip.getByRole('button', { name: 'Slide anterior' })).toBeVisible();
+    await expect(strip.getByRole('button', { name: 'Próximo slide' })).toBeVisible();
+    await expect(strip.getByRole('button', { name: 'Sair da projeção' })).toBeVisible();
+    await expect(strip.getByRole('button', { name: 'Blackout' })).toHaveCount(0);
+
+    // Clique simples no slide 1 da faixa inferior atualiza projeção ao vivo
+    const secondThumb = strip.locator('[data-live-slide-index="1"]');
+    if ((await secondThumb.count()) > 0) {
+      await secondThumb.click();
+      await expect(secondThumb).toHaveAttribute('aria-current', 'true');
+    }
+
+    // Minimizar e Expandir a faixa
+    await strip.getByRole('button', { name: 'Minimizar faixa de slides' }).click();
+    await expect(strip.locator('[data-live-slide-index="0"]')).toHaveCount(0);
+    await strip.getByRole('button', { name: 'Expandir faixa de slides' }).click();
+    await expect(strip.locator('[data-live-slide-index="0"]')).toBeVisible();
+
+    // ESC Sair recolhe a faixa para o modo vazio
+    await strip.getByRole('button', { name: 'Sair da projeção' }).click();
+    await expect(strip).toHaveAttribute('data-mode', 'empty');
+    expect(consoleErrors).toEqual([]);
   });
 });

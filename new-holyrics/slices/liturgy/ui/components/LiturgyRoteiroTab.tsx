@@ -3,9 +3,11 @@
  * @description Conteúdo da aba Roteiro com lista reordenável de itens litúrgicos e área de drop.
  */
 
-import { Calendar, Loader2 } from 'lucide-react';
+import { Calendar } from 'lucide-react';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
 import { LiturgyItemCard } from './LiturgyItemCard';
+
+const ROTEIRO_SKELETON_SLOTS = [0, 1, 2, 3, 4] as const;
 
 /**
  * Propriedades da aba de ordem do culto (Roteiro).
@@ -64,8 +66,24 @@ export function LiturgyRoteiroTab({
 
       <div className="flex flex-1 flex-col gap-1 text-xs">
         {isLoading ? (
-          <div className="flex flex-1 items-center justify-center py-10">
-            <Loader2 className="h-5 w-5 animate-spin text-zinc-400" />
+          <div
+            data-testid="liturgy-roteiro-skeleton"
+            aria-busy="true"
+            aria-label="Carregando roteiro"
+            className="flex flex-col gap-1.5"
+          >
+            {ROTEIRO_SKELETON_SLOTS.map(slot => (
+              <div
+                key={slot}
+                className="flex items-center gap-2 rounded-lg border border-zinc-800/60 bg-zinc-900/50 p-2.5"
+              >
+                <div className="h-4 w-4 animate-pulse rounded bg-zinc-800/80 shrink-0" />
+                <div className="flex flex-1 flex-col gap-1">
+                  <div className="h-3 w-3/4 animate-pulse rounded bg-zinc-800/80" />
+                  <div className="h-2.5 w-1/3 animate-pulse rounded bg-zinc-800/70" />
+                </div>
+              </div>
+            ))}
           </div>
         ) : items.length === 0 ? (
           <div

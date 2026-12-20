@@ -49,6 +49,8 @@ A interface principal do operador (`OperatorView.tsx`) é organizada em 3 coluna
 | - Menu contexto rico no SO   | projeta ao vivo                   |   controle remoto de Vídeo em SCREEN  |
 | - Drag & Drop para o Roteiro |                                   | [Rodapé] Botão Tema (Tema Global)     |
 +----------------------------------------------------------------------------------------------------------+
+| [DOCK INFERIOR] LiveSlideStrip (recolhida em EMPTY | 16:9 ao vivo | zoom -/+ | Anterior/Próximo | ESC)  |
++----------------------------------------------------------------------------------------------------------+
 ```
 
 ### Detalhamento das Regiões:
@@ -100,6 +102,7 @@ A interface principal do operador (`OperatorView.tsx`) é organizada em 3 coluna
 | **Coluna Direita (Monitor)** | `OutputMonitorPanel` | `new-holyrics/slices/navigation/ui/components/OutputMonitorPanel.tsx` | `navigation` |
 | **Coluna Direita (Controles)** | `OutputControlsToolbar` | `new-holyrics/slices/navigation/ui/components/OutputControlsToolbar.tsx` | `navigation` |
 | **Coluna Direita (Player A/V)** | `UnifiedMediaPlayerPanel` | `new-holyrics/slices/media/ui/components/UnifiedMediaPlayerPanel.tsx` | `media` |
+| **Rodapé (Faixa Ao Vivo)** | `LiveSlideStrip` | `new-holyrics/slices/navigation/ui/components/LiveSlideStrip.tsx` | `navigation` |
 | **Janela do Telão** | `ProjectorView` / `ProjectorScreen` | `new-holyrics/slices/navigation/ui/components/ProjectorScreen.tsx` | `navigation` |
 | **Janela de Palco (Stage)** | `StageView` | `new-holyrics/slices/stage/ui/components/StageView.tsx` | `stage` |
 | **Console Orquestrador** | `OperatorView` | `new-holyrics/apps/ui/src/operator/OperatorView.tsx` | `apps/ui` |

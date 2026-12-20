@@ -42,6 +42,7 @@ describe('PPTX Native Extractor & Repository (RF-21)', () => {
     expect(deck.slides.length).toBe(1);
     expect(deck.slides[0]?.textLines).toContain('Sermão: A Graça Soberana');
     expect(deck.slides[0]?.textLines).toContain('Efésios 2:8-9');
+    expect(deck.slides[0]?.imageUrl).toBeUndefined();
 
     const repository = new PptxRepository(TEST_PPTX_JSON, TEST_PPTX_FILES_DIR);
     const saved = repository.savePresentation(deck, pptxBuffer);

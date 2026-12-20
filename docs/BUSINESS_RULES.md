@@ -66,6 +66,12 @@
   - `videoCrossfadeDurationMs` ∈ `[50, 1000]`
   - Broadcast `fontSize` ∈ `[12, 120]`, `backgroundOpacity` ∈ `[0, 1]`
 
+### BR-OPS-04: Bottom Live Slide Strip (`LiveSlideStrip`)
+- `LiveSlideStrip` (`slices/navigation/ui/components/LiveSlideStrip.tsx`) **always mirrors the Live projection** (`state.foreground.slides`), never the center Workspace, allowing the operator to prepare another item while controlling the live slides.
+- When `state.mode === 'EMPTY'`, the strip automatically collapses to a compact idle footer (`h-7`).
+- Single-clicking any thumbnail dispatches `NAV_GOTO` immediately. Controls are kept lean (`Anterior`, `Próximo`, `ESC Sair`, zoom `- / +`, and `Minimizar / Expandir`), while `Blackout`, `Ocultar Letra`, and `Congelar` stay exclusively in `OutputMonitorPanel`.
+- Zoom index and minimized state persist in `localStorage` (`lumen-live-strip-zoom`, `lumen-live-strip-minimized`).
+
 ---
 
 ## 3. Songs, Bible & Liturgy
@@ -109,9 +115,15 @@
 - Track end follows `repeatMode`: `'one'` loops current track; `'all'` wraps queue; `'off'` stops at end; `shuffle` picks random next index (`:466-497`).
 
 ### BR-PPTX-01: Deck Extraction & Storage
-- `.pptx` slides are sorted numerically (`slide1.xml`, `slide2.xml`, ...) and stored with metadata in `data/pptx-decks.json` and binaries in `assets/media/files/` (`pptx-extractor.ts:98-109`, `pptx-repository.ts:34-35`).
+- `.pptx` slides are sorted numerically (`slide1.xml`, `slide2.xml`, ...) and stored with metadata in `data/pptx-decks.json` and binaries in `assets/media/files/` (`pptx-extractor.ts`, `pptx-repository.ts`).
 - Client PDF ingestion renders pages at scale `[1.0, 2.0]` to JPEG (`0.85`) (`pdf-renderer.ts:21-83`).
-- Root `files/` directory cannot be deleted (`pptx-repository.ts:267`).
+- Root `files/` directory cannot be deleted (`pptx-repository.ts`).
+
+### BR-PPTX-02: Convert-Once Visual Fidelity & Disk Slide Serving
+- `.pptx` ingestion must NOT replace a slide with a single extracted embedded image (`extractSlideImage` removed); OpenXML extraction provides text metadata (`title`, `textLines`) only.
+- On import or rerender, the daemon serializes conversion (`concurrency = 1`) via `pptx-renderer.ts`: **PowerPoint COM** (read-only, windowless; quits only if daemon created the instance) → **LibreOffice Headless + PDF rasterizer (`mutool`/`pdftoppm`/`gs`)** (isolated temp profile) → explicit **`text_fallback`** warning with UI rerender action.
+- Rendered PPTX/PDF slide images are persisted on disk under `assets/media/files/.renders/<deckId>/slide-NNN.(png|jpg|webp)` (never as base64 in `pptx-decks.json` or WebSocket payloads) and served via `GET /api/pptx/slides/:deckId/:slideIndex` with immutable caching and strict path containment checks.
+- Dot-prefixed directories (such as `.renders`) are excluded from `PptxRepository.listFolders()`, and deck/folder deletions clean up corresponding render directories.
 
 ### BR-KEY-01: Keybinding Focus & Modal Guards
 - Global shortcuts (`useKeybindings.ts:38-70`) are suppressed when focus is inside `INPUT`, `TEXTAREA`, or `contentEditable`, **except** `NAV_CLEAR` (`Escape`).

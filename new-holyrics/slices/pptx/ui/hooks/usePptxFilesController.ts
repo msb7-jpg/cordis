@@ -1,12 +1,14 @@
 /**
  * @module slices/pptx/ui/hooks/usePptxFilesController
- * @description Hook controlador do painel de apresentações PPTX e PDF com pastas reais e seleção Marquee.
+ * @description Hook controlador do painel de apresentações PPTX e PDF com TanStack Query v5, pastas reais e seleção Marquee.
  */
 
 import { useEffect, useRef, useCallback } from 'react';
-import { useSignal, useComputed } from '@preact/signals-react';
+import { useSignal } from '@preact/signals-react';
+import { useQueryClient } from '@tanstack/react-query';
 import type { PptxPresentation } from '../../contracts/pptx-contracts';
 import { pptxService } from '../services/pptx-service';
+import { pptxQueryKeys, usePptxCatalogQuery } from '../queries/pptx-queries';
 import { useMarqueeSelection } from '@slices/media/ui/hooks/useMarqueeSelection';
 import type { MediaContextMenuMode } from '@slices/media/ui/types/media-context-menu-types';
 import {
@@ -25,38 +27,33 @@ interface PptxContextMenuState {
   folderPath?: string;
 }
 
+const EMPTY_DECKS: PptxPresentation[] = [];
+const EMPTY_FOLDERS: string[] = [];
+
 /**
  * Controla estado, catálogo, seleção múltipla e ações de arquivos PPTX/PDF.
  *
  * @returns Estado reativo, referências de DOM e manipuladores do painel.
  */
 export function usePptxFilesController() {
-  const decks = useSignal<PptxPresentation[]>([]);
-  const folders = useSignal<string[]>([]);
+  const queryClient = useQueryClient();
+  const catalogQuery = usePptxCatalogQuery();
+  const decks = catalogQuery.data?.decks ?? EMPTY_DECKS;
+  const folders = catalogQuery.data?.folders ?? EMPTY_FOLDERS;
+
   const currentFolder = useSignal<string>('');
   const searchQuery = useSignal('');
   const isUploading = useSignal(false);
+  const rerenderingDeckId = useSignal<string | null>(null);
   const contextMenu = useSignal<PptxContextMenuState | null>(null);
   const dropTargetFolder = useSignal<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
-  const loadCatalog = useCallback(() => {
-    Promise.all([pptxService.listAll(), pptxService.listFolders()])
-      .then(([loadedDecks, loadedFolders]) => {
-        decks.value = loadedDecks;
-        folders.value = loadedFolders;
-      })
-      .catch(() => {
-        decks.value = [];
-        folders.value = [];
-      });
-  }, [decks, folders]);
-
-  useEffect(() => {
-    loadCatalog();
-  }, [loadCatalog]);
+  const invalidateCatalog = useCallback(() => {
+    void queryClient.invalidateQueries({ queryKey: pptxQueryKeys.all });
+  }, [queryClient]);
 
   useEffect(() => {
     const close = () => {
@@ -66,30 +63,31 @@ export function usePptxFilesController() {
     return () => window.removeEventListener('click', close);
   }, [contextMenu]);
 
-  const immediateChildFolders = useComputed(() => computeImmediateChildFolders(folders.value, currentFolder.value));
-  const filteredDecks = useComputed(() => filterPptxDecks(decks.value, currentFolder.value, searchQuery.value));
-  const orderedDeckIds = useComputed(() => filteredDecks.value.map(deck => deck.id));
+  const immediateChildFolders = computeImmediateChildFolders(folders, currentFolder.value);
+  const filteredDecks = filterPptxDecks(decks, currentFolder.value, searchQuery.value);
+  const orderedDeckIds = filteredDecks.map(deck => deck.id);
 
   const handleDeleteBatch = useCallback(
     async (ids: string[]) => {
       const firstId = ids[0];
       if (!firstId) return;
       if (ids.length > 1 && !window.confirm(`Excluir ${ids.length} apresentações selecionadas?`)) return;
-      decks.value =
-        ids.length === 1 ? await pptxService.deletePresentation(firstId) : await pptxService.deleteBatch(ids);
+      if (ids.length === 1) await pptxService.deletePresentation(firstId);
+      else await pptxService.deleteBatch(ids);
+      invalidateCatalog();
     },
-    [decks],
+    [invalidateCatalog],
   );
 
-  const { selectedIds, marqueeRect, isMarqueeActive, clearSelection, isSelected, handleItemClick, handlePointerDown } =
-    useMarqueeSelection({
-      containerRef: scrollContainerRef,
-      orderedIds: orderedDeckIds.value,
-      onDeleteSelected: ids => {
-        void handleDeleteBatch(ids).then(clearSelection);
-      },
-    });
+  const marquee = useMarqueeSelection({
+    containerRef: scrollContainerRef,
+    orderedIds: orderedDeckIds,
+    onDeleteSelected: ids => {
+      void handleDeleteBatch(ids).then(marquee.clearSelection);
+    },
+  });
 
+  const { clearSelection } = marquee;
   const folderValue = currentFolder.value;
   useEffect(() => {
     clearSelection();
@@ -99,12 +97,21 @@ export function usePptxFilesController() {
     isUploading.value = true;
     try {
       for (const file of Array.from(files)) {
-        const created = await ingestSinglePptxFile(file, currentFolder.value);
-        decks.value = [created, ...decks.value.filter(entry => entry.id !== created.id)];
+        await ingestSinglePptxFile(file, currentFolder.value);
       }
-      folders.value = await pptxService.listFolders();
+      invalidateCatalog();
     } finally {
       isUploading.value = false;
+    }
+  };
+
+  const handleRerenderDeck = async (deckId: string) => {
+    rerenderingDeckId.value = deckId;
+    try {
+      await pptxService.rerenderPresentation(deckId);
+      invalidateCatalog();
+    } finally {
+      rerenderingDeckId.value = null;
     }
   };
 
@@ -112,14 +119,14 @@ export function usePptxFilesController() {
     const name = window.prompt('Nome da nova pasta:');
     if (!name?.trim()) return;
     await pptxService.createFolder(currentFolder.value ? `${currentFolder.value}/${name.trim()}` : name.trim());
-    loadCatalog();
+    invalidateCatalog();
   };
 
   const handleRenameDeck = async (deck: PptxPresentation) => {
     const nextTitle = window.prompt('Novo nome da apresentação:', deck.title);
     if (!nextTitle?.trim() || nextTitle.trim() === deck.title) return;
     await pptxService.renamePresentation(deck.id, nextTitle.trim());
-    loadCatalog();
+    invalidateCatalog();
   };
 
   const handleRenameFolder = async (folderPath: string) => {
@@ -131,12 +138,13 @@ export function usePptxFilesController() {
       const parent = folderPath.includes('/') ? folderPath.slice(0, folderPath.lastIndexOf('/')) : '';
       currentFolder.value = parent ? `${parent}/${nextName.trim()}` : nextName.trim();
     }
-    loadCatalog();
+    invalidateCatalog();
   };
 
   const handleDeleteDeck = async (deckId: string) => {
-    decks.value = await pptxService.deletePresentation(deckId);
+    await pptxService.deletePresentation(deckId);
     clearSelection();
+    invalidateCatalog();
   };
 
   const handleDeleteFolder = async (folderPath: string) => {
@@ -145,19 +153,19 @@ export function usePptxFilesController() {
     if (currentFolder.value === folderPath || currentFolder.value.startsWith(`${folderPath}/`)) {
       currentFolder.value = '';
     }
-    loadCatalog();
+    invalidateCatalog();
   };
 
   const handleMoveDecks = async (ids: string[], targetFolder: string) => {
     if (ids.length === 0) return;
-    decks.value = await pptxService.moveItems(ids, targetFolder);
+    await pptxService.moveItems(ids, targetFolder);
     clearSelection();
+    invalidateCatalog();
   };
 
   const handleRescan = async () => {
     const refreshed = await pptxService.rescan();
-    decks.value = refreshed.decks;
-    folders.value = refreshed.folders;
+    queryClient.setQueryData(pptxQueryKeys.catalog(), refreshed);
   };
 
   const handleFolderDropMove = (event: React.DragEvent, targetFolder: string) => {
@@ -171,7 +179,7 @@ export function usePptxFilesController() {
   };
 
   return {
-    folders: folders.value,
+    folders,
     currentFolder: currentFolder.value,
     setCurrentFolder: (folder: string) => {
       currentFolder.value = folder;
@@ -180,7 +188,11 @@ export function usePptxFilesController() {
     setSearchQuery: (query: string) => {
       searchQuery.value = query;
     },
+    isLoading: catalogQuery.isPending,
+    isError: catalogQuery.isError,
+    retryLoad: () => void catalogQuery.refetch(),
     isUploading: isUploading.value,
+    rerenderingDeckId: rerenderingDeckId.value,
     contextMenu: contextMenu.value,
     setContextMenu: (menu: PptxContextMenuState | null) => {
       contextMenu.value = menu;
@@ -189,19 +201,14 @@ export function usePptxFilesController() {
     setDropTargetFolder: (folder: string | null) => {
       dropTargetFolder.value = folder;
     },
-    immediateChildFolders: immediateChildFolders.value,
-    filteredDecks: filteredDecks.value,
+    immediateChildFolders,
+    filteredDecks,
     fileInputRef,
     scrollContainerRef,
     openFilePicker: () => fileInputRef.current?.click(),
-    selectedIds,
-    marqueeRect,
-    isMarqueeActive,
-    clearSelection,
-    isSelected,
-    handleItemClick,
-    handlePointerDown,
+    ...marquee,
     handleUploadFiles,
+    handleRerenderDeck,
     handleCreateFolder,
     handleRenameDeck,
     handleRenameFolder,

@@ -21,14 +21,6 @@ const XML_NODE_KINDS: Record<string, XmlNodeKind> = {
   p: 'paragraph',
 };
 
-const IMAGE_MIME_BY_EXT: Record<string, string> = {
-  jpg: 'image/jpeg',
-  jpeg: 'image/jpeg',
-  png: 'image/png',
-  webp: 'image/webp',
-  gif: 'image/gif',
-};
-
 function extractTextRuns(subNode: unknown): string {
   if (subNode === null || subNode === undefined) return '';
   if (typeof subNode === 'string' || typeof subNode === 'number') {
@@ -101,37 +93,9 @@ function collectXmlParagraphLines(node: unknown): string[] {
   return lines;
 }
 
-function extractSlideImage(files: Record<string, Uint8Array>, slideNumber: number): string | undefined {
-  const relsPath = `ppt/slides/_rels/slide${slideNumber}.xml.rels`;
-  const relsBytes = files[relsPath];
-  if (!relsBytes) return undefined;
-
-  try {
-    const relsXml = strFromU8(relsBytes);
-    const parsedRels = xmlParser.parse(relsXml) as {
-      Relationships?: {
-        Relationship?: Array<{ Target?: string; Type?: string }> | { Target?: string; Type?: string };
-      };
-    };
-    const relsRaw = parsedRels.Relationships?.Relationship;
-    const relList = Array.isArray(relsRaw) ? relsRaw : relsRaw ? [relsRaw] : [];
-    const imgRel = relList.find(rel => typeof rel.Target === 'string' && /\.(png|jpe?g|webp|gif)$/i.test(rel.Target));
-    if (!imgRel?.Target) return undefined;
-
-    const mediaPath = imgRel.Target.replace(/^\.\.\//, 'ppt/');
-    const imgBytes = files[mediaPath];
-    if (!imgBytes) return undefined;
-
-    const ext = mediaPath.split('.').pop()?.toLowerCase() ?? 'png';
-    const mime = IMAGE_MIME_BY_EXT[ext] ?? `image/${ext}`;
-    return `data:${mime};base64,${Buffer.from(imgBytes).toString('base64')}`;
-  } catch {
-    return undefined;
-  }
-}
-
 /**
- * Extrai todos os slides de um buffer `.pptx` em memória.
+ * Extrai metadados textuais de todos os slides de um buffer `.pptx` em memória.
+ * A renderização visual fiel dos slides é responsabilidade do `pptx-renderer`.
  *
  * @param zipBytes - Bytes do arquivo `.pptx`.
  * @param filename - Nome original do arquivo.
@@ -160,13 +124,11 @@ export function extractPptxFromBuffer(zipBytes: Uint8Array, filename = 'Apresent
     const parsedSlide = rawSlideXml ? xmlParser.parse(rawSlideXml) : {};
     const textLines = collectXmlParagraphLines(parsedSlide);
     const slideTitle = textLines[0] || `Slide ${idx + 1}`;
-    const imageUrl = extractSlideImage(files, entry.slideNumber);
 
     return {
       index: idx,
       title: slideTitle,
       textLines: textLines.length > 0 ? textLines : [`Slide ${idx + 1}`],
-      imageUrl,
     };
   });
 

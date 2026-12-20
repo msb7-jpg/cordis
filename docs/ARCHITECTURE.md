@@ -48,9 +48,9 @@ Each slice encapsulates `contracts/` (Zod v4 schemas), `daemon/` (persistence & 
 | `bible` | Bible `.bib` ingestion, version management, reference lookup & FTS5 search | SQLite (`bibles`, `bible_books`, `bible_verses`, `bible_verses_fts`) |
 | `liturgy` | Service schedule (`Roteiro Litúrgico`), item ordering, quick presentation | JSON (`culto.json`) |
 | `media` | Images, videos, audio tracks, playlists, folder isolation, playback store, EQ | Filesystem (`assets/media/`) + JSON (`media-playlists.json`) |
-| `pptx` | Native OpenXML `.pptx` extraction, slide rendering, deck folders | Filesystem (`Holyrics/files/`) + JSON (`data/pptx-decks.json`) |
+| `pptx` | Native OpenXML metadata extraction, convert-once rasterization (`PowerPoint COM` / `LibreOffice + PDF rasterizer`), HTTP slide serving (`/api/pptx/slides/:deckId/:slideIndex`, `/capabilities`, `/rerender`), deck folders | Filesystem (`assets/media/files/` & `.renders/`) + JSON (`data/pptx-decks.json`) |
 | `hitems` | Legacy `.hly` / quick alert & notice items | Filesystem (`data/alerts.hly`) |
-| `navigation` | Output controls (Blackout/Logo/Clear/Wallpaper), themes, monitor config, top bar | JSON (`*-settings.json`) + FSM |
+| `navigation` | Output controls (Blackout/Clear Text/Freeze), bottom `LiveSlideStrip`, themes, monitor config, diagnostics, top bar | JSON (`*-settings.json`) + FSM |
 | `stage` | Stage display clock, timers, preacher alerts, stage theme | FSM + Daemon state |
 | `broadcast` | Broadcast lower-third configuration and rendering contracts | FSM + JSON |
 | `remote` | LAN QR pairing, role-scoped tokens (Operator / Preacher), remote views | JSON (`data/remote-config.json`) |

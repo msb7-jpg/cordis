@@ -3,13 +3,16 @@
  * @description Item individual de apresentação PPTX/PDF na lista com drag-and-drop e menu de contexto.
  */
 
-import { Trash2 } from 'lucide-react';
+import { AlertTriangle, RefreshCw, Trash2 } from 'lucide-react';
+import { Button } from '@ui/components/ui/button';
+import { ListItem } from '@ui/components/ui/list-item';
 import type { PptxPresentation } from '../../contracts/pptx-contracts';
 
 /** Propriedades da linha de apresentação PPTX/PDF. */
 interface PptxDeckRowProps {
   deck: PptxPresentation;
   isDeckSelected: boolean;
+  isRerendering?: boolean;
   selectedIds: Set<string>;
   filteredDecks: PptxPresentation[];
   isMarqueeActive: boolean;
@@ -17,6 +20,7 @@ interface PptxDeckRowProps {
   onSelectDeck?: (deck: PptxPresentation) => void;
   onAddToLiturgy?: (deck: PptxPresentation) => void;
   onDeleteDeck: (deckId: string) => void;
+  onRerenderDeck?: (deckId: string) => void;
   onOpenContextMenu: (posX: number, posY: number, isBatch: boolean) => void;
 }
 
@@ -26,6 +30,7 @@ interface PptxDeckRowProps {
 export function PptxDeckRow({
   deck,
   isDeckSelected,
+  isRerendering = false,
   selectedIds,
   filteredDecks,
   isMarqueeActive,
@@ -33,11 +38,17 @@ export function PptxDeckRow({
   onSelectDeck,
   onAddToLiturgy,
   onDeleteDeck,
+  onRerenderDeck,
   onOpenContextMenu,
 }: PptxDeckRowProps) {
+  const isTextFallback = deck.renderEngine === 'text_fallback';
+
   return (
-    <div
+    <ListItem
       data-selectable-id={deck.id}
+      variant="bordered"
+      size="md"
+      active={isDeckSelected}
       draggable
       onDragStart={event => {
         const dragDecks =
@@ -71,53 +82,63 @@ export function PptxDeckRow({
           }),
         );
       }}
-      onClick={event => {
-        if (isMarqueeActive) return;
-        const { handledAsMultiSelect } = onItemClick(deck.id, event);
-        if (handledAsMultiSelect) return;
-        onSelectDeck?.(deck);
-      }}
       onContextMenu={event => {
         event.preventDefault();
         event.stopPropagation();
         onOpenContextMenu(event.clientX, event.clientY, isDeckSelected && selectedIds.size > 1);
       }}
-      className={`group flex items-center justify-between rounded-md border p-2.5 cursor-pointer transition ${
-        isDeckSelected
-          ? 'border-sky-400/80 ring-2 ring-sky-400/70 bg-sky-950/25'
-          : 'bg-zinc-900/60 hover:bg-zinc-900 border-zinc-800/80'
-      }`}
+      onSelect={event => {
+        if (isMarqueeActive) return;
+        const { handledAsMultiSelect } = onItemClick(deck.id, event);
+        if (handledAsMultiSelect) return;
+        onSelectDeck?.(deck);
+      }}
+      trailing={
+        <>
+          {isTextFallback && onRerenderDeck && (
+            <Button
+              variant="warning"
+              size="icon-xs"
+              disabled={isRerendering}
+              onClick={() => onRerenderDeck(deck.id)}
+              title="Tentar re-renderizar slides com fidelidade visual"
+              aria-label="Re-renderizar apresentação"
+            >
+              <RefreshCw className={isRerendering ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'} />
+            </Button>
+          )}
+          <Button variant="subtle" size="xs" onClick={() => onAddToLiturgy?.(deck)} title="Adicionar ao Roteiro">
+            + Roteiro
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            onClick={() => onDeleteDeck(deck.id)}
+            aria-label={`Excluir ${deck.title}`}
+            title="Excluir apresentação"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </Button>
+        </>
+      }
     >
       <div className="min-w-0 pr-2">
-        <p className="text-xs font-medium text-zinc-100 truncate">{deck.title}</p>
-        <p className="text-[11px] text-zinc-400">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <p className="truncate text-xs font-medium text-foreground">{deck.title}</p>
+          {isTextFallback && (
+            <span
+              title={deck.renderWarning || 'Renderizado em modo texto fallback sem motor gráfico'}
+              aria-label="Modo texto sem renderização visual"
+              className="shrink-0 text-warning-foreground"
+            >
+              <AlertTriangle className="h-3.5 w-3.5" strokeWidth={1.75} />
+            </span>
+          )}
+        </div>
+        <p className="text-caption text-muted-foreground">
           {deck.slides.length} slides • {deck.format}
         </p>
       </div>
-      <div className="flex items-center gap-1 shrink-0">
-        <button
-          type="button"
-          onClick={event => {
-            event.stopPropagation();
-            onAddToLiturgy?.(deck);
-          }}
-          title="Adicionar ao Roteiro"
-          className="rounded-md bg-zinc-800/80 hover:bg-zinc-800 border border-zinc-700/60 px-2 py-0.5 text-[11px] font-medium text-zinc-200 transition"
-        >
-          + Roteiro
-        </button>
-        <button
-          type="button"
-          onClick={event => {
-            event.stopPropagation();
-            onDeleteDeck(deck.id);
-          }}
-          title="Excluir apresentação"
-          className="rounded p-1 text-zinc-500 hover:text-red-400 transition"
-        >
-          <Trash2 className="h-3.5 w-3.5" />
-        </button>
-      </div>
-    </div>
+    </ListItem>
   );
 }

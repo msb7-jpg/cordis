@@ -17,6 +17,10 @@
 3. **Output Controls (`Controles de Saída`):**
    - Toggling **Blackout**, **Logo**, **Limpar Texto** (`CLEAR_TEXT`), or **Fundo de Louvor** (`WALLPAPER`) dispatches `TOGGLE_OUTPUT_CONTROL`.
    - Active output control highlights exclusively with neutral/emerald studio indicators and immediately updates Projector, Stage, and Broadcast views.
+4. **Bottom Live Slide Strip (`LiveSlideStrip`):**
+   - Starts compact (`data-mode="empty"`) when nothing is live.
+   - Expands automatically whenever any mode is live, mirroring `state.foreground.slides` independently of the center Workspace.
+   - Single-clicking any 16:9 thumbnail dispatches `NAV_GOTO`; `Anterior`/`Próximo` navigate live slides; `ESC Sair` dispatches `CLEAR_SCREEN`; zoom (`-`/`+`) and `Minimizar`/`Expandir` persist in `localStorage`.
 
 ---
 
@@ -43,13 +47,16 @@
 
 ## 4. Media, Audio & PPTX Flows
 
-1. **Media Folders & Playback:**
+1. **Media Folders, Caching & Playback:**
+   - Left-column catalogs (`MediaGridPanel`, `PptxFilesPanel`, `LiturgyRoteiroTab`, `SongSearchList`) use TanStack Query v5 caching with 4-state UI (`animate-pulse` skeleton → error with retry → empty → populated), preventing empty-state flashes on tab switches.
    - Media is isolated by category (`images/`, `videos/`, `audios/`) with path containment checks.
    - Clicking a video/image projects it (`mode: MEDIA`, clearing foreground text); clicking an audio item loads `mediaPlaybackStore` and plays through the Web Audio equalizer (`[-12, +12] dB`).
    - Playback controls relay `MEDIA_PLAYBACK_COMMAND` / `MEDIA_PLAYBACK_STATUS` over `'screen-state'` WS.
-2. **PPTX Decks:**
-   - Uploading a `.pptx` extracts slides natively via OpenXML (`pptx-repository.ts`) and persists metadata in `data/pptx-decks.json`.
-   - Selecting a deck shows slide thumbnails in `PptxFilesPanel`; clicking any slide projects it.
+2. **PPTX/PDF Decks (Convert-Once High Fidelity):**
+   - Uploading a `.pptx` extracts text metadata via OpenXML and runs serialized convert-once rasterization (`PowerPoint COM` → `LibreOffice Headless + mutool/pdftoppm/gs` → explicit `text_fallback`).
+   - Rendered slides (PPTX and client-rendered PDFs) are stored under `assets/media/files/.renders/<deckId>/` and streamed via `GET /api/pptx/slides/:deckId/:slideIndex`.
+   - Fallback decks display an amber warning in `PptxDeckRow` and `PptxWorkspacePanel` with a **Re-renderizar** action (`POST /api/pptx/rerender`), and detected engines are reported in `DiagnosticsModal` (`GET /api/pptx/capabilities`).
+   - Selecting a deck shows slide thumbnails in the center Workspace and Live Slide Strip; clicking any slide projects it.
 
 ---
 

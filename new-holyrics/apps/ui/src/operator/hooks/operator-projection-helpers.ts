@@ -5,7 +5,7 @@
 
 import type { ActionCommand, SlideItem } from '@lumen/core';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
-import type { PptxPresentation } from '@slices/pptx/contracts/pptx-contracts';
+import type { PptxPresentation, PptxRenderEngine } from '@slices/pptx/contracts/pptx-contracts';
 import type { Song } from '@slices/songs/contracts/song-contracts';
 
 const MEDIA_KIND = {
@@ -18,7 +18,14 @@ const MEDIA_KIND = {
  */
 export type WorkspaceItem =
   | { type: 'SONG'; songId: string }
-  | { type: 'PPTX'; deckId?: string; slides: SlideItem[]; title?: string }
+  | {
+      type: 'PPTX';
+      deckId?: string;
+      slides: SlideItem[];
+      title?: string;
+      renderEngine?: PptxRenderEngine;
+      renderWarning?: string;
+    }
   | { type: 'BIBLE'; lookup: BibleLookupResponse };
 
 /**

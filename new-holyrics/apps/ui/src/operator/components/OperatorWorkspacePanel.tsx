@@ -26,6 +26,7 @@ interface OperatorWorkspacePanelProps {
   onProjectBibleVerse: (lookup: BibleLookupResponse, verseIndex: number) => void;
   onProjectSongStanza: (song: Song, stanzaIndex: number) => void;
   onEditSong: (song: Song) => void;
+  onDeckRerendered?: (deck: import('@slices/pptx/contracts/pptx-contracts').PptxPresentation) => void;
 }
 
 function isWorkspaceItemLive(workspaceItem: WorkspaceItem | null, state: ScreenState): boolean {
@@ -83,6 +84,7 @@ export function OperatorWorkspacePanel({
   onProjectBibleVerse,
   onProjectSongStanza,
   onEditSong,
+  onDeckRerendered,
 }: OperatorWorkspacePanelProps) {
   const pptxData = resolvePptxData(workspaceItem, state);
   if (pptxData) {
@@ -96,6 +98,7 @@ export function OperatorWorkspacePanel({
         workspaceFocusedIndex={workspaceFocusedIndex}
         setWorkspaceFocusedIndex={setWorkspaceFocusedIndex}
         dispatch={dispatch}
+        onDeckRerendered={onDeckRerendered}
       />
     );
   }

@@ -1,13 +1,14 @@
 /**
  * @module slices/media/ui/hooks/useMediaGridController
- * @description Hook controlador do catálogo de mídias com pastas isoladas, seleção Marquee e ações no disco.
+ * @description Hook controlador do catálogo de mídias com TanStack Query v5, pastas isoladas, seleção Marquee e ações no disco.
  */
 
 import { useEffect, useRef, useCallback } from 'react';
 import { useSignal, useComputed } from '@preact/signals-react';
+import { useQueryClient } from '@tanstack/react-query';
 import type { BackgroundLayer } from '@lumen/core';
-import type { MediaItem, MediaType } from '../../contracts/media-contracts';
-import { mediaService } from '../services/media-service';
+import type { MediaItem } from '../../contracts/media-contracts';
+import { mediaQueryKeys, useMediaCatalogQuery } from '../queries/media-queries';
 import { useMarqueeSelection } from './useMarqueeSelection';
 import type { MediaContextMenuMode } from '../types/media-context-menu-types';
 import {
@@ -27,40 +28,14 @@ export interface ActiveMediaContextMenu {
   folderPath?: string;
 }
 
-function useMediaCatalogSync(
-  filterType: MediaGridFilterType,
-  activeCategory: MediaType | undefined,
-  signals: {
-    selectedType: { value: MediaGridFilterType };
-    currentFolder: { value: string };
-    mediaList: { value: MediaItem[] };
-    folders: { value: string[] };
-    contextMenu: { value: ActiveMediaContextMenu | null };
-  },
-) {
-  const { selectedType, currentFolder, mediaList, folders, contextMenu } = signals;
+const EMPTY_MEDIA_LIST: MediaItem[] = [];
+const EMPTY_FOLDERS: string[] = [];
 
-  const loadMediaCatalog = useCallback(() => {
-    Promise.all([mediaService.listMedia(activeCategory), mediaService.listFolders(activeCategory)])
-      .then(([items, loadedFolders]) => {
-        mediaList.value = items;
-        folders.value = loadedFolders;
-      })
-      .catch(() => {
-        mediaList.value = [];
-        folders.value = [];
-      });
-  }, [activeCategory, mediaList, folders]);
+function resolveEffectiveFilterType(filterType: MediaGridFilterType, localType: MediaGridFilterType) {
+  return filterType === 'IMAGE' || filterType === 'VIDEO' || filterType === 'AUDIO' ? filterType : localType;
+}
 
-  useEffect(() => {
-    selectedType.value = filterType;
-    currentFolder.value = '';
-  }, [filterType, selectedType, currentFolder]);
-
-  useEffect(() => {
-    loadMediaCatalog();
-  }, [loadMediaCatalog]);
-
+function useMediaContextMenuDismiss(contextMenu: { value: ActiveMediaContextMenu | null }) {
   useEffect(() => {
     const closeMenu = () => {
       contextMenu.value = null;
@@ -68,8 +43,24 @@ function useMediaCatalogSync(
     window.addEventListener('click', closeMenu);
     return () => window.removeEventListener('click', closeMenu);
   }, [contextMenu]);
+}
 
-  return loadMediaCatalog;
+function useResetMediaSelectionOnFilter(
+  filterType: MediaGridFilterType,
+  selectedType: { value: MediaGridFilterType },
+  currentFolder: { value: string },
+  effectiveSelectedType: MediaGridFilterType,
+  clearSelection: () => void,
+) {
+  useEffect(() => {
+    selectedType.value = filterType;
+    currentFolder.value = '';
+  }, [filterType, selectedType, currentFolder]);
+
+  const folderValue = currentFolder.value;
+  useEffect(() => {
+    clearSelection();
+  }, [filterType, effectiveSelectedType, folderValue, clearSelection]);
 }
 
 /**
@@ -83,8 +74,7 @@ export function useMediaGridController(
   filterType: MediaGridFilterType,
   onSelectBackground: (background: BackgroundLayer) => void,
 ) {
-  const mediaList = useSignal<MediaItem[]>([]);
-  const folders = useSignal<string[]>([]);
+  const queryClient = useQueryClient();
   const currentFolder = useSignal<string>('');
   const selectedType = useSignal<MediaGridFilterType>(filterType);
   const searchQuery = useSignal('');
@@ -96,72 +86,77 @@ export function useMediaGridController(
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
-  const selectedTypeValue = selectedType.value;
-  const activeCategory = resolveActiveCategory(selectedTypeValue);
+  const effectiveSelectedType = resolveEffectiveFilterType(filterType, selectedType.value);
+  const activeCategory = resolveActiveCategory(effectiveSelectedType);
+  const catalogQuery = useMediaCatalogQuery(activeCategory);
+  const mediaItems = catalogQuery.data?.items ?? EMPTY_MEDIA_LIST;
+  const folderList = catalogQuery.data?.folders ?? EMPTY_FOLDERS;
 
-  const loadMediaCatalog = useMediaCatalogSync(filterType, activeCategory, {
-    selectedType,
-    currentFolder,
-    mediaList,
-    folders,
-    contextMenu,
-  });
+  useMediaContextMenuDismiss(contextMenu);
 
-  const immediateChildFolders = useComputed(() => computeMediaChildFolders(folders.value, currentFolder.value));
-  const filteredMedia = useComputed(() =>
-    filterMediaCatalog(mediaList.value, searchQuery.value, selectedType.value, currentFolder.value),
-  );
-  const orderedMediaIds = useComputed(() => filteredMedia.value.map(entry => entry.id));
-  const mediaRows = useComputed(() => chunkMediaRows(filteredMedia.value));
+  const invalidateCatalog = useCallback(() => {
+    void queryClient.invalidateQueries({ queryKey: mediaQueryKeys.all });
+  }, [queryClient]);
+
+  const immediateChildFolders = computeMediaChildFolders(folderList, currentFolder.value);
+  const filteredMedia = filterMediaCatalog(mediaItems, searchQuery.value, effectiveSelectedType, currentFolder.value);
+  const filteredMediaSignal = useComputed(() => filteredMedia);
 
   const handleBatchDelete = useCallback(
-    (ids: string[]) => deleteMediaBatchWithConfirm(ids, loadMediaCatalog),
-    [loadMediaCatalog],
+    (ids: string[]) => deleteMediaBatchWithConfirm(ids, invalidateCatalog),
+    [invalidateCatalog],
   );
 
   const marquee = useMarqueeSelection({
     containerRef: scrollContainerRef,
-    orderedIds: orderedMediaIds.value,
+    orderedIds: filteredMedia.map(entry => entry.id),
     onDeleteSelected: ids => {
       void handleBatchDelete(ids).then(marquee.clearSelection);
     },
   });
 
-  const { clearSelection } = marquee;
-  const folderValue = currentFolder.value;
-  useEffect(() => {
-    clearSelection();
-  }, [filterType, selectedTypeValue, folderValue, clearSelection]);
+  useResetMediaSelectionOnFilter(
+    filterType,
+    selectedType,
+    currentFolder,
+    effectiveSelectedType,
+    marquee.clearSelection,
+  );
 
   const actions = {
     openFilePicker: () => fileInputRef.current?.click(),
     ...createMediaGridActions({
       activeCategory,
       currentFolder,
-      mediaList,
-      folders,
       isUploading,
       dropTargetFolder,
-      filteredMedia,
-      clearSelection,
-      loadMediaCatalog,
+      filteredMedia: filteredMediaSignal,
+      clearSelection: marquee.clearSelection,
+      invalidateCatalog,
+      setCatalogData: snapshot => {
+        queryClient.setQueryData(mediaQueryKeys.catalog(activeCategory), snapshot);
+      },
       handleBatchDelete,
       onSelectBackground,
     }),
   };
 
   return {
-    folders: folders.value,
+    folders: folderList,
     currentFolder,
     selectedType,
+    effectiveSelectedType,
     searchQuery,
+    isLoading: catalogQuery.isPending,
+    isError: catalogQuery.isError,
+    retryLoad: () => void catalogQuery.refetch(),
     isUploading: isUploading.value,
     previewItem,
     contextMenu,
     dropTargetFolder,
-    immediateChildFolders: immediateChildFolders.value,
-    filteredMedia: filteredMedia.value,
-    mediaRows: mediaRows.value,
+    immediateChildFolders,
+    filteredMedia,
+    mediaRows: chunkMediaRows(filteredMedia),
     fileInputRef,
     scrollContainerRef,
     marquee,

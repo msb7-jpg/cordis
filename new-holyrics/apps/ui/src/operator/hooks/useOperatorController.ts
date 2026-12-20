@@ -87,7 +87,14 @@ export function useOperatorController(options: UseOperatorControllerOptions) {
   const handleInspectPptxDeck = (deck: PptxPresentation | { id?: string; title?: string; slides: SlideItem[] }) => {
     selectedSongId.value = null;
     activeBible.value = null;
-    workspaceItem.value = { type: 'PPTX', deckId: deck.id, slides: convertPptxDeckSlides(deck), title: deck.title };
+    workspaceItem.value = {
+      type: 'PPTX',
+      deckId: deck.id,
+      slides: convertPptxDeckSlides(deck),
+      title: deck.title,
+      renderEngine: 'renderEngine' in deck ? deck.renderEngine : undefined,
+      renderWarning: 'renderWarning' in deck ? deck.renderWarning : undefined,
+    };
     workspaceFocusedIndex.value = 0;
   };
 
