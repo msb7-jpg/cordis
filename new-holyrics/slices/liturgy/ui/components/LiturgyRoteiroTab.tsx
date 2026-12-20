@@ -4,6 +4,10 @@
  */
 
 import { Calendar } from 'lucide-react';
+import { Card } from '@ui/components/ui/card';
+import { EmptyState } from '@ui/components/ui/empty-state';
+import { Label } from '@ui/components/ui/label';
+import { Skeleton } from '@ui/components/ui/skeleton';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
 import { LiturgyItemCard } from './LiturgyItemCard';
 
@@ -29,9 +33,6 @@ interface LiturgyRoteiroTabProps {
 
 /**
  * Lista interativa de itens do roteiro de culto com suporte a Drag & Drop.
- *
- * @param props - Propriedades da aba Roteiro.
- * @returns Elemento JSX da aba de roteiro.
  */
 export function LiturgyRoteiroTab({
   items,
@@ -60,8 +61,10 @@ export function LiturgyRoteiroTab({
         onDrop(event);
       }}
     >
-      <div className="mb-2.5 flex items-center justify-between text-xs font-semibold text-zinc-300 shrink-0">
-        <span className="text-[11px] uppercase tracking-wider text-zinc-400">Ordem do Culto ({items.length})</span>
+      <div className="mb-2.5 flex items-center justify-between shrink-0">
+        <Label size="caption" tone="muted" uppercase>
+          Ordem do Culto ({items.length})
+        </Label>
       </div>
 
       <div className="flex flex-1 flex-col gap-1 text-xs">
@@ -73,29 +76,24 @@ export function LiturgyRoteiroTab({
             className="flex flex-col gap-1.5"
           >
             {ROTEIRO_SKELETON_SLOTS.map(slot => (
-              <div
-                key={slot}
-                className="flex items-center gap-2 rounded-lg border border-zinc-800/60 bg-zinc-900/50 p-2.5"
-              >
-                <div className="h-4 w-4 animate-pulse rounded bg-zinc-800/80 shrink-0" />
+              <Card key={slot} variant="default" padding="sm" gap="sm" className="flex items-center">
+                <Skeleton className="h-4 w-4 shrink-0" />
                 <div className="flex flex-1 flex-col gap-1">
-                  <div className="h-3 w-3/4 animate-pulse rounded bg-zinc-800/80" />
-                  <div className="h-2.5 w-1/3 animate-pulse rounded bg-zinc-800/70" />
+                  <Skeleton className="h-3 w-3/4" />
+                  <Skeleton className="h-2.5 w-1/3" />
                 </div>
-              </div>
+              </Card>
             ))}
           </div>
         ) : items.length === 0 ? (
-          <div
+          <EmptyState
+            variant="dashed"
             onClick={event => onOpenContextMenu(event, null)}
-            className="flex flex-1 flex-col items-center justify-center py-10 px-3 text-center text-xs text-zinc-400 border border-dashed border-zinc-800 rounded-lg cursor-pointer hover:border-zinc-700 transition"
-          >
-            <Calendar className="h-7 w-7 mb-2 text-zinc-500" />
-            <p className="font-medium text-zinc-300">Roteiro vazio</p>
-            <p className="text-[11px] text-zinc-500 mt-1">
-              Arraste músicas, imagens, vídeos ou arquivos para cá, ou clique com o botão direito para adicionar
-            </p>
-          </div>
+            icon={<Calendar className="h-7 w-7 text-subtle-foreground" />}
+            title="Roteiro vazio"
+            description="Arraste músicas, imagens, vídeos ou arquivos para cá, ou clique para adicionar"
+            className="flex-1"
+          />
         ) : (
           items.map((item, index) => (
             <LiturgyItemCard

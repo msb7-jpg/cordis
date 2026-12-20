@@ -7,6 +7,9 @@ import { useSignal } from '@preact/signals-react';
 import { Play, Pause, RotateCcw } from 'lucide-react';
 import { Button } from '@ui/components/ui/button';
 import { Input } from '@ui/components/ui/input';
+import { Field } from '@ui/components/ui/label';
+import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
+import { Surface } from '@ui/components/ui/surface';
 import {
   calculateSecondsUntilTargetTime,
   normalizeTargetTime,
@@ -30,29 +33,6 @@ function resolveTargetPreviewSeconds(mode: StageTimerMode, targetTimeRaw: string
   if (mode !== 'TARGET_TIME') return null;
   const normalized = normalizeTargetTime(targetTimeRaw);
   return normalized ? calculateSecondsUntilTargetTime(normalized) : null;
-}
-
-function TimerModeSwitch({
-  mode,
-  onSelectMode,
-}: {
-  mode: StageTimerMode;
-  onSelectMode: (nextMode: StageTimerMode) => void;
-}) {
-  return (
-    <div className="inline-flex w-fit items-center gap-1 rounded-lg border border-zinc-800 bg-zinc-950 p-1">
-      <Button size="sm" variant={mode === 'DURATION' ? 'activeInfo' : 'ghost'} onClick={() => onSelectMode('DURATION')}>
-        Contagem (Minutos)
-      </Button>
-      <Button
-        size="sm"
-        variant={mode === 'TARGET_TIME' ? 'activeInfo' : 'ghost'}
-        onClick={() => onSelectMode('TARGET_TIME')}
-      >
-        Até Horário (HH:mm)
-      </Button>
-    </div>
-  );
 }
 
 /**
@@ -100,18 +80,30 @@ export function TimerTabPanel({ stageState }: TimerTabPanelProps) {
     <div className="flex flex-col gap-4 text-xs">
       <TimerReadoutCard timer={timer} liveRemainingSeconds={liveRemainingSeconds} isOvertime={isOvertime} />
 
-      <div className="flex flex-col gap-3 rounded-xl border border-zinc-800 bg-zinc-900 p-4">
-        <TimerModeSwitch
-          mode={timerMode.value}
-          onSelectMode={nextMode => {
-            timerMode.value = nextMode;
-            timerError.value = null;
-          }}
-        />
+      <Surface tone="base" border="all" radius="xl" padding="md" gap="md" className="flex flex-col">
+        <SegmentedControl tone="recessed" className="w-fit">
+          <SegmentedControlItem
+            active={timerMode.value === 'DURATION'}
+            onClick={() => {
+              timerMode.value = 'DURATION';
+              timerError.value = null;
+            }}
+          >
+            Contagem (Minutos)
+          </SegmentedControlItem>
+          <SegmentedControlItem
+            active={timerMode.value === 'TARGET_TIME'}
+            onClick={() => {
+              timerMode.value = 'TARGET_TIME';
+              timerError.value = null;
+            }}
+          >
+            Até Horário (HH:mm)
+          </SegmentedControlItem>
+        </SegmentedControl>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
-            <label className="mb-1 block text-zinc-400">Rótulo do Cronômetro</label>
+          <Field label="Rótulo do Cronômetro">
             <Input
               value={timerLabel.value}
               onChange={event => {
@@ -119,7 +111,7 @@ export function TimerTabPanel({ stageState }: TimerTabPanelProps) {
               }}
               placeholder="Ex: Pregação, Início do Culto"
             />
-          </div>
+          </Field>
 
           <TimerModeInput
             mode={timerMode.value}
@@ -139,8 +131,7 @@ export function TimerTabPanel({ stageState }: TimerTabPanelProps) {
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
-            <label className="mb-1 block text-zinc-400">Texto acima (quando projetado)</label>
+          <Field label="Texto acima (quando projetado)">
             <Input
               value={textBefore.value}
               onChange={event => {
@@ -148,9 +139,8 @@ export function TimerTabPanel({ stageState }: TimerTabPanelProps) {
               }}
               placeholder="Ex: Início em"
             />
-          </div>
-          <div>
-            <label className="mb-1 block text-zinc-400">Texto final (ao zerar)</label>
+          </Field>
+          <Field label="Texto final (ao zerar)">
             <Input
               value={textAfter.value}
               onChange={event => {
@@ -158,13 +148,13 @@ export function TimerTabPanel({ stageState }: TimerTabPanelProps) {
               }}
               placeholder="Ex: Bem-vindos ao Culto"
             />
-          </div>
+          </Field>
         </div>
 
-        {timerError.value && <p className="text-[11px] font-medium text-rose-400">{timerError.value}</p>}
+        {timerError.value && <p className="text-caption font-medium text-destructive-foreground">{timerError.value}</p>}
 
         <div className="flex flex-wrap items-center gap-2 pt-1">
-          <Button className="shrink-0 whitespace-nowrap px-4" onClick={() => void dispatchTimerAction('start', true)}>
+          <Button size="lg" className="shrink-0" onClick={() => void dispatchTimerAction('start', true)}>
             <Play className="h-3.5 w-3.5" />
             <span>Projetar</span>
           </Button>
@@ -172,15 +162,22 @@ export function TimerTabPanel({ stageState }: TimerTabPanelProps) {
             variant="outline"
             size="icon"
             onClick={() => void stageService.controlTimer({ action: 'pause' })}
+            aria-label="Pausar cronômetro"
             title="Pausar"
           >
             <Pause className="h-3.5 w-3.5" />
           </Button>
-          <Button variant="outline" size="icon" onClick={() => void dispatchTimerAction('reset')} title="Reiniciar">
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => void dispatchTimerAction('reset')}
+            aria-label="Reiniciar cronômetro"
+            title="Reiniciar"
+          >
             <RotateCcw className="h-3.5 w-3.5" />
           </Button>
         </div>
-      </div>
+      </Surface>
     </div>
   );
 }

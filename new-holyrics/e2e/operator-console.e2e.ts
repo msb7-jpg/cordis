@@ -100,7 +100,14 @@ test.describe('LumenLite Commercial Product & UI/UX Suite', () => {
     await titleCardLabel.dblclick();
     await expect(page.locator('body')).not.toContainText('NO AR');
 
-    // Verifica canvas 16:9 do Monitor de Saída
+    // Verifica escala tipográfica da barra de abas (impede regressão de tailwind-merge em text-caption)
+    const roteiroTabButton = page.getByRole('button', { name: 'Roteiro', exact: true });
+    const roteiroFontSize = await roteiroTabButton.evaluate(element =>
+      Number.parseFloat(getComputedStyle(element).fontSize),
+    );
+    expect(roteiroFontSize).toBeLessThanOrEqual(12);
+
+    // Verifica canvas 16:9 do Monitor de Saída e ausência de overflow vertical no painel superior
     const monitorCanvas = page.getByTestId('output-monitor-canvas');
     await expect(monitorCanvas).toBeVisible();
     const canvasBox = await monitorCanvas.boundingBox();
@@ -109,6 +116,17 @@ test.describe('LumenLite Commercial Product & UI/UX Suite', () => {
       const ratio = canvasBox.width / canvasBox.height;
       expect(ratio).toBeGreaterThan(1.7);
       expect(ratio).toBeLessThan(1.85);
+    }
+
+    const outputTopPane = page.getByTestId('output-monitor-top-pane');
+    const topPaneOverflow = await outputTopPane.evaluate(element => element.scrollHeight <= element.clientHeight + 1);
+    expect(topPaneOverflow).toBe(true);
+    const topPaneBox = await outputTopPane.boundingBox();
+    const blackoutBox = await outputTopPane.getByRole('button', { name: 'Blackout' }).boundingBox();
+    expect(topPaneBox).not.toBeNull();
+    expect(blackoutBox).not.toBeNull();
+    if (topPaneBox && blackoutBox) {
+      expect(blackoutBox.y + blackoutBox.height).toBeLessThanOrEqual(topPaneBox.y + topPaneBox.height + 1);
     }
 
     // Abre Modal de Configuração de Monitores & Projetor (FEAT-010)
@@ -123,7 +141,7 @@ test.describe('LumenLite Commercial Product & UI/UX Suite', () => {
 
     // Abre menu Ferramentas -> Diagnóstico / Sobre
     await page.getByRole('button', { name: /Ferramentas/i }).click();
-    await page.getByRole('button', { name: /Diagnóstico \/ Sobre/i }).click();
+    await page.getByRole('menuitem', { name: /Diagnóstico \/ Sobre/i }).click();
     await expect(page.getByText('Diagnóstico & Sobre o LumenLite')).toBeVisible();
     await expect(page.getByText('Renderizador PPTX')).toBeVisible();
     await page.getByTitle('Fechar diagnóstico').click();

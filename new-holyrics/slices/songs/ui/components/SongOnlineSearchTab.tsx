@@ -4,8 +4,13 @@
  */
 
 import { Search, Loader2, Upload } from 'lucide-react';
+import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
-import { Input } from '@ui/components/ui/input';
+import { EmptyState } from '@ui/components/ui/empty-state';
+import { SearchInput } from '@ui/components/ui/input';
+import { Label } from '@ui/components/ui/label';
+import { ListItem } from '@ui/components/ui/list-item';
+import { Surface } from '@ui/components/ui/surface';
 import type { Song } from '../../contracts/song-contracts';
 import type { OnlineSearchResult } from '../utils/song-importer-helpers';
 
@@ -28,9 +33,6 @@ interface SongOnlineSearchTabProps {
 
 /**
  * Renderiza a busca online de letras com painel de resultados e pré-visualização completa.
- *
- * @param props - Propriedades da aba de busca online.
- * @returns Elemento JSX da aba de busca online.
  */
 export function SongOnlineSearchTab({
   query,
@@ -48,15 +50,12 @@ export function SongOnlineSearchTab({
   return (
     <div className="flex flex-col gap-4">
       <form onSubmit={onSearch} className="flex gap-2">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-zinc-400" />
-          <Input
-            value={query}
-            onChange={event => onChangeQuery(event.target.value)}
-            placeholder="Buscar música ou artista na internet (ex: Porque Ele Vive, Bondade de Deus)..."
-            className="pl-9"
-          />
-        </div>
+        <SearchInput
+          containerClassName="flex-1"
+          value={query}
+          onChange={event => onChangeQuery(event.target.value)}
+          placeholder="Buscar música ou artista na internet (ex: Porque Ele Vive, Bondade de Deus)..."
+        />
         <Button type="submit" disabled={isSearching || !query.trim()}>
           {isSearching ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
           <span>Buscar</span>
@@ -64,57 +63,74 @@ export function SongOnlineSearchTab({
       </form>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="flex flex-col gap-1.5 max-h-[360px] overflow-y-auto rounded-xl border border-zinc-800 bg-zinc-950/50 p-3">
-          <span className="mb-1 text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">
+        <Surface
+          tone="canvas-subtle"
+          border="all"
+          radius="xl"
+          padding="sm"
+          gap="xs"
+          overflow="y-auto"
+          className="flex max-h-90 flex-col"
+        >
+          <Label size="caption" tone="muted" uppercase className="mb-1">
             Resultados ({results.length})
-          </span>
+          </Label>
           {results.length === 0 ? (
-            <p className="py-10 text-center text-zinc-500">
-              Digite o nome da música acima para buscar online gratuitamente.
-            </p>
+            <EmptyState title="Digite o nome da música acima para buscar online gratuitamente." />
           ) : (
-            results.map(item => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onSelectResult(item.id)}
-                className="flex items-center justify-between rounded-md bg-zinc-900 hover:bg-zinc-800 px-3 py-2 text-left transition"
-              >
-                <div className="min-w-0 pr-2">
-                  <p className="font-semibold text-zinc-100 truncate">{item.title}</p>
-                  <p className="text-[11px] text-zinc-400 truncate">{item.band}</p>
-                </div>
-                {item.source && (
-                  <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-[9px] font-semibold text-zinc-200 shrink-0">
-                    {item.source}
-                  </span>
-                )}
-              </button>
-            ))
+            <div className="flex flex-col gap-1.5" role="list">
+              {results.map(item => (
+                <ListItem
+                  key={item.id}
+                  role="listitem"
+                  variant="bordered"
+                  size="sm"
+                  onSelect={() => onSelectResult(item.id)}
+                  trailing={
+                    item.source ? (
+                      <Badge variant="secondary" size="xs">
+                        {item.source}
+                      </Badge>
+                    ) : undefined
+                  }
+                >
+                  <div className="min-w-0 pr-2">
+                    <p className="truncate font-semibold text-foreground">{item.title}</p>
+                    <p className="truncate text-caption text-muted-foreground">{item.band}</p>
+                  </div>
+                </ListItem>
+              ))}
+            </div>
           )}
-        </div>
+        </Surface>
 
-        <div className="flex flex-col justify-between rounded-xl border border-zinc-800 bg-zinc-950/50 p-3 max-h-[360px]">
+        <Surface
+          tone="canvas-subtle"
+          border="all"
+          radius="xl"
+          padding="sm"
+          className="flex max-h-90 flex-col justify-between"
+        >
           {isFetchingLyrics ? (
             <div className="flex flex-1 items-center justify-center py-12">
-              <Loader2 className="h-6 w-6 animate-spin text-zinc-400" />
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
             </div>
           ) : previewSong ? (
             <>
-              <div className="mb-2 border-b border-zinc-800 pb-2">
-                <h3 className="text-sm font-semibold text-white">{previewSong.title}</h3>
-                <p className="text-[11px] text-zinc-400">{previewSong.artist}</p>
-              </div>
-              <div className="flex-1 overflow-y-auto space-y-2.5 pr-1 text-zinc-200">
+              <Surface border="bottom" padding="b-sm" className="mb-2">
+                <h3 className="text-sm font-semibold text-foreground-strong">{previewSong.title}</h3>
+                <p className="text-caption text-muted-foreground">{previewSong.artist}</p>
+              </Surface>
+              <div className="flex flex-1 flex-col gap-2.5 overflow-y-auto pr-1 text-foreground-secondary">
                 {previewSong.sections.map(sec => (
-                  <div key={sec.id} className="rounded bg-zinc-900 p-2">
+                  <Surface key={sec.id} tone="base" radius="sm" padding="sm">
                     {sec.lines.map((line, lineIdx) => (
                       <p key={lineIdx}>{line}</p>
                     ))}
-                  </div>
+                  </Surface>
                 ))}
               </div>
-              <div className="mt-3 flex gap-2 pt-2 border-t border-zinc-800">
+              <Surface border="top" padding="t-sm" gap="sm" className="mt-3 flex">
                 <Button variant="secondary" className="flex-1" onClick={() => onLoadIntoEditor(previewSong)}>
                   Editar / Associar Fundo
                 </Button>
@@ -122,14 +138,16 @@ export function SongOnlineSearchTab({
                   <Upload className="h-3.5 w-3.5" />
                   <span>Importar Direto</span>
                 </Button>
-              </div>
+              </Surface>
             </>
           ) : (
-            <div className="flex flex-1 items-center justify-center py-12 text-zinc-500">
-              Selecione um resultado à esquerda para visualizar a letra.
-            </div>
+            <EmptyState
+              size="lg"
+              title="Selecione um resultado à esquerda para visualizar a letra."
+              className="flex-1"
+            />
           )}
-        </div>
+        </Surface>
       </div>
     </div>
   );

@@ -7,6 +7,8 @@
 import { ReactFlow, Controls, Background, BackgroundVariant } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { Trash2, Copy, Sliders } from 'lucide-react';
+import { ContextMenu, ContextMenuItem } from '@ui/components/ui/context-menu';
+import { Surface } from '@ui/components/ui/surface';
 import type { AutomationGraph } from '../../contracts/automation-contracts';
 import { TriggerNode } from './TriggerNode';
 import { ConditionNode } from './ConditionNode';
@@ -69,7 +71,7 @@ export function AutomationCanvas({
   });
 
   return (
-    <div className="flex h-full w-full flex-col bg-zinc-950 text-zinc-100 select-none">
+    <Surface tone="canvas" className="flex h-full w-full flex-col select-none">
       <AutomationCanvasToolbar
         obsConnected={obsConnected}
         saveStatus={saveStatus}
@@ -80,8 +82,8 @@ export function AutomationCanvas({
         onSave={() => void handleSave()}
       />
 
-      <div className="flex flex-1 min-h-0 relative">
-        <div className="flex-1 h-full relative bg-zinc-950">
+      <div className="relative flex flex-1 min-h-0">
+        <Surface tone="canvas" className="relative h-full flex-1 min-w-0">
           <ReactFlow
             nodes={nodes}
             edges={edges}
@@ -103,12 +105,11 @@ export function AutomationCanvas({
             }}
             nodeTypes={AUTOMATION_NODE_TYPES}
             fitView
-            className="bg-zinc-950"
           >
-            <Background variant={BackgroundVariant.Dots} color="#334155" gap={16} size={1} />
-            <Controls className="!bg-zinc-950 !border-zinc-800 !text-zinc-300" />
+            <Background variant={BackgroundVariant.Dots} color="var(--color-border-strong)" gap={16} size={1} />
+            <Controls />
           </ReactFlow>
-        </div>
+        </Surface>
 
         {selectedNodeData && (
           <AutomationNodeInspector
@@ -122,56 +123,50 @@ export function AutomationCanvas({
       </div>
 
       {contextMenu && (
-        <div
-          style={{ left: contextMenu.posX, top: contextMenu.posY }}
-          className="fixed z-50 w-44 rounded-lg border border-zinc-800 bg-zinc-950 py-1 text-xs shadow-2xl"
-        >
+        <ContextMenu left={contextMenu.posX} top={contextMenu.posY} width="sm" onClose={() => setContextMenu(null)}>
           {contextMenu.nodeId && (
             <>
-              <button
-                type="button"
-                onClick={() => setSelectedNodeId(contextMenu.nodeId ?? null)}
-                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-zinc-200 hover:bg-zinc-800"
+              <ContextMenuItem
+                icon={<Sliders className="h-3.5 w-3.5 text-muted-foreground" />}
+                onClick={() => {
+                  setSelectedNodeId(contextMenu.nodeId ?? null);
+                  setContextMenu(null);
+                }}
               >
-                <Sliders className="h-3.5 w-3.5 text-zinc-400" />
-                <span>Editar Propriedades</span>
-              </button>
-              <button
-                type="button"
+                Editar Propriedades
+              </ContextMenuItem>
+              <ContextMenuItem
+                icon={<Copy className="h-3.5 w-3.5 text-muted-foreground" />}
                 onClick={() => {
                   if (contextMenu.nodeId) handleDuplicateNode(contextMenu.nodeId);
                 }}
-                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-zinc-200 hover:bg-zinc-800"
               >
-                <Copy className="h-3.5 w-3.5 text-amber-400" />
-                <span>Duplicar Nó</span>
-              </button>
-              <button
-                type="button"
+                Duplicar Nó
+              </ContextMenuItem>
+              <ContextMenuItem
+                destructive
+                icon={<Trash2 className="h-3.5 w-3.5" />}
                 onClick={() => {
                   if (contextMenu.nodeId) handleDeleteNode(contextMenu.nodeId);
                 }}
-                className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-rose-300 hover:bg-rose-500/10"
               >
-                <Trash2 className="h-3.5 w-3.5 text-rose-400" />
-                <span>Excluir Nó</span>
-              </button>
+                Excluir Nó
+              </ContextMenuItem>
             </>
           )}
           {contextMenu.edgeId && (
-            <button
-              type="button"
+            <ContextMenuItem
+              destructive
+              icon={<Trash2 className="h-3.5 w-3.5" />}
               onClick={() => {
                 if (contextMenu.edgeId) handleDeleteEdge(contextMenu.edgeId);
               }}
-              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-rose-300 hover:bg-rose-500/10"
             >
-              <Trash2 className="h-3.5 w-3.5 text-rose-400" />
-              <span>Excluir Conexão</span>
-            </button>
+              Excluir Conexão
+            </ContextMenuItem>
           )}
-        </div>
+        </ContextMenu>
       )}
-    </div>
+    </Surface>
   );
 }

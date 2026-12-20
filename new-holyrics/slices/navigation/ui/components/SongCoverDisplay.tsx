@@ -43,8 +43,8 @@ export function SongCoverDisplay({
       </h1>
       {cleanSecondaryLines.length > 0 && (
         <p
-          className={`font-medium tracking-wide text-sky-300 transition-all duration-150 ${
-            isPreview ? 'mt-1.5 text-[11px]' : 'mt-4 text-2xl md:text-3xl'
+          className={`font-medium tracking-wide text-accent-soft transition-all duration-150 ${
+            isPreview ? 'mt-1.5 text-caption' : 'mt-4 text-2xl md:text-3xl'
           }`}
           style={{
             textShadow: config.textShadow,

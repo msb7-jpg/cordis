@@ -4,6 +4,11 @@
  */
 
 import { Trash2, Copy, Sliders, X } from 'lucide-react';
+import { Button } from '@ui/components/ui/button';
+import { Input } from '@ui/components/ui/input';
+import { Field } from '@ui/components/ui/label';
+import { Select } from '@ui/components/ui/select';
+import { Surface } from '@ui/components/ui/surface';
 import type { AutomationNode, ConditionOperator, TriggerType } from '../../contracts/automation-contracts';
 import { AutomationActionFields } from './AutomationActionFields';
 
@@ -33,9 +38,10 @@ function TriggerNodeFields({ node, onUpdateNode }: NodeFieldGroupProps) {
   const triggerConfig = node.triggerConfig;
   return (
     <>
-      <div>
-        <label className="mb-1 block text-zinc-400">Tipo de Gatilho</label>
-        <select
+      <Field label="Tipo de Gatilho">
+        <Select
+          variant="recessed"
+          size="sm"
           value={triggerConfig?.type || 'ON_SLIDE_CHANGE'}
           onChange={event =>
             onUpdateNode(node.id, prev => ({
@@ -43,19 +49,18 @@ function TriggerNodeFields({ node, onUpdateNode }: NodeFieldGroupProps) {
               triggerConfig: { ...prev.triggerConfig, type: event.target.value as TriggerType },
             }))
           }
-          className="w-full rounded border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-zinc-100"
         >
           <option value="ON_SLIDE_CHANGE">Troca de Slide</option>
           <option value="ON_ITEM_SELECT">Seleção de Item</option>
           <option value="ON_OUTPUT_CONTROL">Controle de Saída</option>
           <option value="ON_HTTP_WEBHOOK">Webhook Externo</option>
-        </select>
-      </div>
+        </Select>
+      </Field>
       {triggerConfig?.type === 'ON_HTTP_WEBHOOK' && (
-        <div>
-          <label className="mb-1 block text-zinc-400">ID do Webhook</label>
-          <input
-            type="text"
+        <Field label="ID do Webhook">
+          <Input
+            variant="recessed"
+            size="sm"
             value={triggerConfig.webhookTriggerId || ''}
             onChange={event =>
               onUpdateNode(node.id, prev => ({
@@ -64,9 +69,8 @@ function TriggerNodeFields({ node, onUpdateNode }: NodeFieldGroupProps) {
               }))
             }
             placeholder="ex: cena-louvor"
-            className="w-full rounded border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-zinc-100"
           />
-        </div>
+        </Field>
       )}
     </>
   );
@@ -83,42 +87,41 @@ function ConditionNodeFields({ node, onUpdateNode }: NodeFieldGroupProps) {
 
   return (
     <>
-      <div>
-        <label className="mb-1 block text-zinc-400">Campo Avaliado</label>
-        <select
+      <Field label="Campo Avaliado">
+        <Select
+          variant="recessed"
+          size="sm"
           value={condition.field}
           onChange={event => patchCondition({ field: event.target.value })}
-          className="w-full rounded border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-zinc-100"
         >
           <option value="mode">Modo da Tela (mode)</option>
           <option value="content">Conteúdo do Slide</option>
           <option value="slideIndex">Índice do Slide</option>
           <option value="tag">Tag / Título</option>
-        </select>
-      </div>
-      <div>
-        <label className="mb-1 block text-zinc-400">Operador</label>
-        <select
+        </Select>
+      </Field>
+      <Field label="Operador">
+        <Select
+          variant="recessed"
+          size="sm"
           value={condition.operator}
           onChange={event => patchCondition({ operator: event.target.value as ConditionOperator })}
-          className="w-full rounded border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-zinc-100"
         >
           <option value="equals">Igual a</option>
           <option value="not_equals">Diferente de</option>
           <option value="contains">Contém</option>
           <option value="starts_with">Começa com</option>
           <option value="regex">Regex</option>
-        </select>
-      </div>
-      <div>
-        <label className="mb-1 block text-zinc-400">Valor Esperado</label>
-        <input
-          type="text"
+        </Select>
+      </Field>
+      <Field label="Valor Esperado">
+        <Input
+          variant="recessed"
+          size="sm"
           value={condition.value}
           onChange={event => patchCondition({ value: event.target.value })}
-          className="w-full rounded border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-zinc-100"
         />
-      </div>
+      </Field>
     </>
   );
 }
@@ -134,52 +137,48 @@ export function AutomationNodeInspector({
   onClose,
 }: AutomationNodeInspectorProps) {
   return (
-    <aside className="w-72 shrink-0 border-l border-zinc-800 bg-zinc-950 p-4 overflow-y-auto flex flex-col gap-3 text-xs">
-      <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
-        <div className="flex items-center gap-1.5 font-semibold text-zinc-400">
+    <Surface
+      as="aside"
+      tone="canvas"
+      border="left"
+      padding="md"
+      gap="md"
+      textSize="xs"
+      overflow="y-auto"
+      className="flex w-72 shrink-0 flex-col"
+    >
+      <Surface border="bottom" padding="b-sm" className="flex items-center justify-between">
+        <div className="flex items-center gap-1.5 font-semibold text-muted-foreground">
           <Sliders className="h-3.5 w-3.5" />
           <span>Propriedades do Nó</span>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          className="rounded p-1 text-zinc-400 hover:bg-zinc-800 hover:text-white"
-        >
+        <Button variant="ghost" size="icon-xs" onClick={onClose} aria-label="Fechar propriedades">
           <X className="h-3.5 w-3.5" />
-        </button>
-      </div>
+        </Button>
+      </Surface>
 
-      <div>
-        <label className="mb-1 block text-zinc-400">Nome / Rótulo</label>
-        <input
-          type="text"
+      <Field label="Nome / Rótulo">
+        <Input
+          variant="recessed"
+          size="sm"
           value={node.label}
           onChange={event => onUpdateNode(node.id, prev => ({ ...prev, label: event.target.value }))}
-          className="w-full rounded border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-zinc-100 focus:outline-none focus:ring-1 focus:ring-zinc-600"
         />
-      </div>
+      </Field>
 
       {node.kind === 'TRIGGER' && <TriggerNodeFields node={node} onUpdateNode={onUpdateNode} />}
       {node.kind === 'CONDITION' && <ConditionNodeFields node={node} onUpdateNode={onUpdateNode} />}
 
       <AutomationActionFields node={node} onUpdateNode={onUpdateNode} />
 
-      <div className="mt-auto pt-3 border-t border-zinc-800 flex gap-2">
-        <button
-          type="button"
-          onClick={() => onDuplicateNode(node.id)}
-          className="flex flex-1 items-center justify-center gap-1 rounded bg-zinc-900 border border-zinc-800 px-2 py-1.5 text-zinc-200 hover:bg-zinc-800"
-        >
+      <Surface border="top" padding="t-md" gap="sm" className="mt-auto flex">
+        <Button variant="secondary" size="sm" className="flex-1" onClick={() => onDuplicateNode(node.id)}>
           <Copy className="h-3 w-3" /> Duplicar
-        </button>
-        <button
-          type="button"
-          onClick={() => onDeleteNode(node.id)}
-          className="flex flex-1 items-center justify-center gap-1 rounded bg-rose-500/15 px-2 py-1.5 text-rose-300 hover:bg-rose-500/25"
-        >
+        </Button>
+        <Button variant="destructive" size="sm" className="flex-1" onClick={() => onDeleteNode(node.id)}>
           <Trash2 className="h-3 w-3" /> Excluir
-        </button>
-      </div>
-    </aside>
+        </Button>
+      </Surface>
+    </Surface>
   );
 }

@@ -6,6 +6,7 @@
 import { useSyncExternalStore } from 'react';
 import type { MediaItem, MediaType } from '../../contracts/media-contracts';
 import type { BackgroundLayer } from '@lumen/core';
+import { Surface } from '@ui/components/ui/surface';
 import { mediaPlaybackStore } from '../store/media-playback-store';
 import { useMediaGridController } from '../hooks/useMediaGridController';
 import { useFixedRowVirtualizer } from '../hooks/useFixedRowVirtualizer';
@@ -27,14 +28,10 @@ interface MediaGridPanelProps {
 
 const VIRTUAL_ROW_ESTIMATE_PX = 104;
 
-function resolveStatusMode(
-  isLoading: boolean,
-  isError: boolean,
-  isEmpty: boolean,
-): 'loading' | 'error' | 'empty' | null {
-  if (isLoading) return 'loading';
-  if (isError) return 'error';
-  if (isEmpty) return 'empty';
+function resolveStatusMode(isLoading: boolean, isError: boolean, isEmpty: boolean) {
+  if (isLoading) return 'loading' as const;
+  if (isError) return 'error' as const;
+  if (isEmpty) return 'empty' as const;
   return null;
 }
 
@@ -84,27 +81,18 @@ export function MediaGridPanel({
     immediateChildFolders.length === 0 && filteredMedia.length === 0,
   );
 
-  const handleDropFiles = (event: React.DragEvent) => {
-    if (!event.dataTransfer.files?.length) return;
-    event.preventDefault();
-    void actions.uploadFiles(event.dataTransfer.files);
-  };
-
-  const handleCanvasContextMenu = (event: React.MouseEvent) => {
-    event.preventDefault();
-    event.stopPropagation();
-    contextMenu.value = {
-      mode: marquee.selectedIds.size > 1 ? 'batch' : 'canvas',
-      posX: event.clientX,
-      posY: event.clientY,
-    };
-  };
-
   return (
-    <div
+    <Surface
+      tone="canvas"
+      radius="md"
+      overflow="hidden"
       onDragOver={event => event.preventDefault()}
-      onDrop={handleDropFiles}
-      className={`flex flex-1 min-h-0 flex-col rounded-md bg-zinc-950 text-zinc-200 select-none overflow-hidden relative ${className}`}
+      onDrop={event => {
+        if (!event.dataTransfer.files?.length) return;
+        event.preventDefault();
+        void actions.uploadFiles(event.dataTransfer.files);
+      }}
+      className={`relative flex flex-1 min-h-0 flex-col select-none ${className}`}
     >
       <MediaGridToolbar
         filterType={filterType}
@@ -131,8 +119,16 @@ export function MediaGridPanel({
         ref={scrollContainerRef}
         data-testid="media-grid-scroll-canvas"
         onPointerDown={marquee.handlePointerDown}
-        onContextMenu={handleCanvasContextMenu}
-        className="flex-1 min-h-0 overflow-y-auto p-2.5 relative"
+        onContextMenu={event => {
+          event.preventDefault();
+          event.stopPropagation();
+          contextMenu.value = {
+            mode: marquee.selectedIds.size > 1 ? 'batch' : 'canvas',
+            posX: event.clientX,
+            posY: event.clientY,
+          };
+        }}
+        className="relative flex-1 min-h-0 overflow-y-auto p-2.5"
       >
         {statusMode ? (
           <MediaGridStatusView
@@ -180,10 +176,13 @@ export function MediaGridPanel({
         )}
 
         {marquee.marqueeRect && (
-          <div
+          <Surface
+            tone="accent"
+            border="accent"
+            radius="sm"
             data-testid="marquee-selection-box"
             style={marquee.marqueeRect}
-            className="pointer-events-none absolute z-40 rounded-xs border border-sky-400 bg-sky-400/15"
+            className="pointer-events-none absolute z-40"
           />
         )}
       </div>
@@ -213,6 +212,6 @@ export function MediaGridPanel({
         onRenameFolder={path => void actions.handleRenameFolder(path)}
         onDeleteFolder={path => void actions.handleDeleteFolder(path)}
       />
-    </div>
+    </Surface>
   );
 }

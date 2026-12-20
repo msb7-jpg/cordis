@@ -3,6 +3,9 @@
  * @description Campos de configuração de nós de ação (OBS, HTTP e Delay) para o Inspector lateral.
  */
 
+import { Input } from '@ui/components/ui/input';
+import { Field } from '@ui/components/ui/label';
+import { Select } from '@ui/components/ui/select';
 import type { AutomationNode, ObsRequestType } from '../../contracts/automation-contracts';
 
 /**
@@ -23,9 +26,10 @@ function ObsActionFields({ node, onUpdateNode }: AutomationActionFieldsProps) {
   const obsConfig = node.actionObsConfig;
   return (
     <>
-      <div>
-        <label className="mb-1 block text-zinc-400">Operação OBS v5</label>
-        <select
+      <Field label="Operação OBS v5">
+        <Select
+          variant="recessed"
+          size="sm"
           value={obsConfig?.requestType || 'SetCurrentProgramScene'}
           onChange={event =>
             onUpdateNode(node.id, prev => ({
@@ -33,7 +37,6 @@ function ObsActionFields({ node, onUpdateNode }: AutomationActionFieldsProps) {
               actionObsConfig: { ...prev.actionObsConfig, requestType: event.target.value as ObsRequestType },
             }))
           }
-          className="w-full rounded border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-zinc-100"
         >
           <option value="SetCurrentProgramScene">Trocar Cena (Programa)</option>
           <option value="SetCurrentPreviewScene">Trocar Cena (Preview)</option>
@@ -43,12 +46,12 @@ function ObsActionFields({ node, onUpdateNode }: AutomationActionFieldsProps) {
           <option value="StopStream">Parar Transmissão</option>
           <option value="StartRecord">Iniciar Gravação</option>
           <option value="StopRecord">Parar Gravação</option>
-        </select>
-      </div>
-      <div>
-        <label className="mb-1 block text-zinc-400">Nome da Cena / Fonte</label>
-        <input
-          type="text"
+        </Select>
+      </Field>
+      <Field label="Nome da Cena / Fonte">
+        <Input
+          variant="recessed"
+          size="sm"
           value={obsConfig?.sceneName || ''}
           onChange={event =>
             onUpdateNode(node.id, prev => ({
@@ -61,9 +64,8 @@ function ObsActionFields({ node, onUpdateNode }: AutomationActionFieldsProps) {
             }))
           }
           placeholder="Ex: Cena Louvor"
-          className="w-full rounded border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-zinc-100"
         />
-      </div>
+      </Field>
     </>
   );
 }
@@ -72,9 +74,10 @@ function HttpActionFields({ node, onUpdateNode }: AutomationActionFieldsProps) {
   const httpConfig = node.actionHttpConfig;
   return (
     <>
-      <div>
-        <label className="mb-1 block text-zinc-400">Método HTTP</label>
-        <select
+      <Field label="Método HTTP">
+        <Select
+          variant="recessed"
+          size="sm"
           value={httpConfig?.method || 'POST'}
           onChange={event =>
             onUpdateNode(node.id, prev => ({
@@ -86,17 +89,17 @@ function HttpActionFields({ node, onUpdateNode }: AutomationActionFieldsProps) {
               },
             }))
           }
-          className="w-full rounded border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-zinc-100"
         >
           <option value="POST">POST</option>
           <option value="GET">GET</option>
           <option value="PUT">PUT</option>
           <option value="DELETE">DELETE</option>
-        </select>
-      </div>
-      <div>
-        <label className="mb-1 block text-zinc-400">URL de Destino</label>
-        <input
+        </Select>
+      </Field>
+      <Field label="URL de Destino">
+        <Input
+          variant="recessed"
+          size="sm"
           type="url"
           value={httpConfig?.url || ''}
           onChange={event =>
@@ -109,18 +112,18 @@ function HttpActionFields({ node, onUpdateNode }: AutomationActionFieldsProps) {
               },
             }))
           }
-          className="w-full rounded border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-zinc-100"
         />
-      </div>
+      </Field>
     </>
   );
 }
 
 function DelayActionFields({ node, onUpdateNode }: AutomationActionFieldsProps) {
   return (
-    <div>
-      <label className="mb-1 block text-zinc-400">Duração (ms)</label>
-      <input
+    <Field label="Duração (ms)">
+      <Input
+        variant="recessed"
+        size="sm"
         type="number"
         min={50}
         max={60000}
@@ -131,9 +134,8 @@ function DelayActionFields({ node, onUpdateNode }: AutomationActionFieldsProps) 
             actionDelayConfig: { durationMs: Number(event.target.value) || 500 },
           }))
         }
-        className="w-full rounded border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-zinc-100"
       />
-    </div>
+    </Field>
   );
 }
 

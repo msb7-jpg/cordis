@@ -3,7 +3,7 @@
  * @description Headless Controller para edição visual de músicas, busca online sem API key e importação de backup `.zip`.
  */
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useSignal, useComputed } from '@preact/signals-react';
 import type { MediaItem } from '@slices/media/contracts/media-contracts';
 import type { Song } from '../../contracts/song-contracts';
@@ -51,6 +51,7 @@ export function useSongImporterController(isOpen: boolean, songToEdit?: Song | n
 
   const status = useSignal<ImporterStatus | null>(null);
   const isSaving = useSignal(false);
+  const zipInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -217,6 +218,7 @@ export function useSongImporterController(isOpen: boolean, songToEdit?: Song | n
     previewOnlineSong,
     status,
     isSaving,
+    zipInputRef,
     handleSaveEditorSong,
     handleSearchOnline,
     handleFetchOnlineSong,

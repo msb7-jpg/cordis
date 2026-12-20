@@ -9,6 +9,8 @@ import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contract
 import { BibleVerseGrid } from '@slices/bible/ui/components/BibleVerseGrid';
 import type { Song } from '@slices/songs/contracts/song-contracts';
 import { SongStanzaGrid } from '@slices/songs/ui/components/SongStanzaGrid';
+import { EmptyState } from '@ui/components/ui/empty-state';
+import { Surface } from '@ui/components/ui/surface';
 import type { WorkspaceItem } from '../hooks/operator-projection-helpers';
 import { PptxWorkspacePanel } from './PptxWorkspacePanel';
 
@@ -106,7 +108,7 @@ export function OperatorWorkspacePanel({
   const targetBible = resolveTargetBible(workspaceItem, activeBible);
   if (targetBible) {
     return (
-      <section className="flex h-full flex-col bg-zinc-950 p-4 overflow-y-auto">
+      <Surface as="section" tone="canvas" padding="md" overflow="y-auto" className="flex h-full flex-col">
         <BibleVerseGrid
           activeBible={targetBible}
           activeSlideIndex={state.foreground.slideIndex}
@@ -120,15 +122,15 @@ export function OperatorWorkspacePanel({
             onProjectBibleVerse(targetBible, verseIdx);
           }}
         />
-      </section>
+      </Surface>
     );
   }
 
   return (
-    <section className="flex h-full flex-col bg-zinc-950 p-4 overflow-y-auto">
+    <Surface as="section" tone="canvas" padding="md" overflow="y-auto" className="flex h-full flex-col">
       {isLoadingSongDetail ? (
         <div className="flex flex-1 items-center justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-zinc-400" />
+          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
       ) : currentSong ? (
         <SongStanzaGrid
@@ -144,10 +146,11 @@ export function OperatorWorkspacePanel({
           onEditSong={onEditSong}
         />
       ) : (
-        <div className="flex flex-1 items-center justify-center text-xs text-zinc-400">
-          Selecione uma música, passagem bíblica ou apresentação para preparar no workspace
-        </div>
+        <EmptyState
+          title="Selecione uma música, passagem bíblica ou apresentação para preparar no workspace"
+          className="flex-1"
+        />
       )}
-    </section>
+    </Surface>
   );
 }

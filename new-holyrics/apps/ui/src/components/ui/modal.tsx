@@ -1,0 +1,178 @@
+import { useEffect, type HTMLAttributes, type ReactNode } from 'react';
+import { cva, type VariantProps } from 'class-variance-authority';
+import { X } from 'lucide-react';
+import { cn } from '@ui/lib/utils';
+import { Button } from './button';
+
+const ESCAPE_KEYS = new Set(['Escape']);
+
+export const modalDialogVariants = cva(
+  'flex w-full flex-col rounded-xl border border-border bg-canvas text-foreground shadow-2xl overflow-hidden',
+  {
+    variants: {
+      size: {
+        sm: 'max-w-md',
+        md: 'max-w-lg',
+        lg: 'max-w-2xl',
+        xl: 'max-w-4xl',
+        '2xl': 'max-w-6xl',
+        spotlight: 'max-w-2xl',
+      },
+      height: {
+        auto: 'max-h-[90vh]',
+        'fixed-lg': 'h-[80vh]',
+        'fixed-xl': 'h-[90vh]',
+      },
+    },
+    defaultVariants: {
+      size: 'lg',
+      height: 'auto',
+    },
+  },
+);
+
+export interface ModalProps extends VariantProps<typeof modalDialogVariants> {
+  isOpen: boolean;
+  onClose: () => void;
+  closeOnBackdropClick?: boolean;
+  closeOnEscape?: boolean;
+  align?: 'center' | 'top';
+  testId?: string;
+  className?: string;
+  children: ReactNode;
+}
+
+/**
+ * Diálogo modal padronizado do Design System Slate Pro Studio com backdrop,
+ * fechamento por Esc e clique externo encapsulados.
+ */
+export function Modal({
+  isOpen,
+  onClose,
+  closeOnBackdropClick = true,
+  closeOnEscape = true,
+  align = 'center',
+  size,
+  height,
+  testId,
+  className,
+  children,
+}: ModalProps) {
+  useEffect(() => {
+    if (!isOpen || !closeOnEscape) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (ESCAPE_KEYS.has(event.key)) onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, closeOnEscape, onClose]);
+
+  if (!isOpen) return null;
+
+  return (
+    <div
+      data-slot="modal-backdrop"
+      onClick={closeOnBackdropClick ? onClose : undefined}
+      className={cn(
+        'fixed inset-0 z-50 flex justify-center bg-backdrop p-4 backdrop-blur-xs select-none',
+        align === 'top' ? 'items-start pt-20' : 'items-center',
+      )}
+    >
+      <div
+        data-slot="modal-dialog"
+        role="dialog"
+        aria-modal="true"
+        data-testid={testId}
+        onClick={event => event.stopPropagation()}
+        className={cn(modalDialogVariants({ size, height }), className)}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+export interface ModalHeaderProps {
+  icon?: ReactNode;
+  title: ReactNode;
+  description?: ReactNode;
+  actions?: ReactNode;
+  onClose?: () => void;
+  closeLabel?: string;
+  closeTitle?: string;
+  className?: string;
+}
+
+/**
+ * Cabeçalho canônico de modal com superfície `surface`, ícone limpo e botão fechar acessível.
+ */
+export function ModalHeader({
+  icon,
+  title,
+  description,
+  actions,
+  onClose,
+  closeLabel = 'Dispensar',
+  closeTitle = 'Fechar (Esc)',
+  className,
+}: ModalHeaderProps) {
+  return (
+    <div
+      data-slot="modal-header"
+      className={cn(
+        'flex items-center justify-between gap-4 border-b border-border bg-surface px-5 py-3.5 shrink-0',
+        className,
+      )}
+    >
+      <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          {icon && <span className="text-muted-foreground shrink-0">{icon}</span>}
+          <div className="min-w-0">
+            <h2 className="text-sm font-semibold text-foreground truncate">{title}</h2>
+            {description && <p className="text-caption text-muted-foreground truncate">{description}</p>}
+          </div>
+        </div>
+        {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
+      </div>
+      {onClose && (
+        <Button variant="ghost" size="icon" onClick={onClose} aria-label={closeLabel} title={closeTitle}>
+          <X className="h-4 w-4" />
+        </Button>
+      )}
+    </div>
+  );
+}
+
+export function ModalBody({
+  className,
+  padding = 'md',
+  scrollable = true,
+  ...props
+}: HTMLAttributes<HTMLDivElement> & { padding?: 'none' | 'sm' | 'md' | 'lg'; scrollable?: boolean }) {
+  const paddingClass = padding === 'none' ? '' : padding === 'sm' ? 'p-3' : padding === 'lg' ? 'p-5' : 'p-4';
+  return (
+    <div
+      data-slot="modal-body"
+      className={cn(
+        'flex-1 min-h-0 min-w-0',
+        scrollable ? 'overflow-y-auto' : 'overflow-hidden',
+        paddingClass,
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export function ModalFooter({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      data-slot="modal-footer"
+      className={cn(
+        'flex items-center justify-end gap-2 border-t border-border bg-surface px-5 py-3 shrink-0',
+        className,
+      )}
+      {...props}
+    />
+  );
+}

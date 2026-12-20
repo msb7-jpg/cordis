@@ -5,6 +5,8 @@
 
 import { Minus, Plus } from 'lucide-react';
 import type { ActionCommand, ScreenState } from '@lumen/core';
+import { Button } from '@ui/components/ui/button';
+import { Surface } from '@ui/components/ui/surface';
 import {
   DEFAULT_PROJECTOR_CONFIG,
   mergeProjectorWithTheme,
@@ -54,13 +56,19 @@ export function LiveSlideStrip({
 
   if (state.mode === 'EMPTY') {
     return (
-      <footer
+      <Surface
+        as="footer"
+        tone="canvas"
+        border="top"
+        padding="px-sm"
+        textSize="caption"
+        textTone="muted"
         data-testid="live-slide-strip"
         data-mode="empty"
-        className="flex h-7 shrink-0 items-center justify-between border-t border-zinc-800/80 bg-zinc-950 px-3 text-[11px] text-zinc-400 select-none"
+        className="flex h-7 shrink-0 items-center justify-between select-none"
       >
         <span>Nenhuma apresentação ao vivo — duplo clique em um item para projetar</span>
-      </footer>
+      </Surface>
     );
   }
 
@@ -71,10 +79,13 @@ export function LiveSlideStrip({
   const hasCoverFirst = hasCoverFirstSlide(slides);
 
   return (
-    <footer
+    <Surface
+      as="footer"
+      tone="canvas"
+      border="top"
       data-testid="live-slide-strip"
       data-mode={state.mode}
-      className="flex shrink-0 flex-col border-t border-zinc-800/80 bg-zinc-950 select-none"
+      className="flex shrink-0 flex-col select-none"
     >
       <LiveSlideStripHeader
         title={state.foreground.title || 'Ao Vivo'}
@@ -89,28 +100,34 @@ export function LiveSlideStrip({
 
       {!isMinimized && (
         <div className="flex items-stretch overflow-hidden">
-          <div className="flex w-8 shrink-0 flex-col items-center justify-center gap-1 border-r border-zinc-800/80 bg-zinc-950 p-1">
-            <button
-              type="button"
+          <Surface
+            tone="canvas"
+            border="right"
+            padding="xs"
+            gap="xs"
+            className="flex w-8 shrink-0 flex-col items-center justify-center"
+          >
+            <Button
+              variant="ghost"
+              size="icon-xs"
               onClick={zoomIn}
               disabled={!canZoomIn}
               aria-label="Aumentar zoom dos slides"
               title="Aumentar zoom dos slides"
-              className="flex h-6 w-6 items-center justify-center rounded text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100 transition disabled:opacity-35 disabled:cursor-not-allowed"
             >
               <Plus className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-xs"
               onClick={zoomOut}
               disabled={!canZoomOut}
               aria-label="Diminuir zoom dos slides"
               title="Diminuir zoom dos slides"
-              className="flex h-6 w-6 items-center justify-center rounded text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100 transition disabled:opacity-35 disabled:cursor-not-allowed"
             >
               <Minus className="h-3.5 w-3.5" />
-            </button>
-          </div>
+            </Button>
+          </Surface>
 
           <div
             ref={scrollContainerRef}
@@ -133,6 +150,6 @@ export function LiveSlideStrip({
           </div>
         </div>
       )}
-    </footer>
+    </Surface>
   );
 }

@@ -4,6 +4,7 @@
  */
 
 import { Calendar, Image as ImageIcon, Film, Presentation, Music, Headphones } from 'lucide-react';
+import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
 import type { LeftColumnTab } from '../hooks/useLeftColumnTabs';
 
 /**
@@ -43,9 +44,6 @@ const SECONDARY_TABS: readonly {
 
 /**
  * Renderiza os botões das 6 abas superiores da coluna de liturgia com suporte a drop na aba Roteiro.
- *
- * @param props - Propriedades da barra de abas.
- * @returns Elemento JSX da barra de navegação.
  */
 export function LiturgyColumnTabsBar({
   activeTab,
@@ -55,45 +53,37 @@ export function LiturgyColumnTabsBar({
   onRoteiroDragLeave,
   onRoteiroDrop,
 }: LiturgyColumnTabsBarProps) {
-  const roteiroClass = isRoteiroDropHover
-    ? 'bg-zinc-700 text-zinc-100 ring-1 ring-zinc-400'
-    : activeTab === 'ROTEIRO'
-      ? 'bg-zinc-800 text-zinc-100 shadow-sm'
-      : 'text-zinc-400 hover:text-zinc-200';
-
   return (
-    <div className="mb-3 grid grid-cols-6 gap-0.5 rounded-lg bg-zinc-900 p-1 border border-zinc-800/80 text-[11px] shrink-0">
-      <button
-        type="button"
+    <SegmentedControl layout="grid" columns={6} className="mb-3">
+      <SegmentedControlItem
+        orientation="vertical"
+        active={activeTab === 'ROTEIRO'}
+        highlighted={isRoteiroDropHover}
         onClick={() => onSelectTab('ROTEIRO')}
         onDragOver={onRoteiroDragOver}
         onDragLeave={onRoteiroDragLeave}
         onDrop={onRoteiroDrop}
         title="Ordem do Culto (arraste qualquer item ou arquivo para cá)"
-        className={`flex flex-col items-center justify-center gap-0.5 py-1.5 font-medium rounded-md transition ${roteiroClass}`}
       >
         <Calendar className="h-4 w-4" strokeWidth={1.75} />
-        <span className="text-[11px] font-medium">Roteiro</span>
-      </button>
+        <span>Roteiro</span>
+      </SegmentedControlItem>
 
       {SECONDARY_TABS.map(tab => {
         const Icon = tab.icon;
-        const isActive = activeTab === tab.id;
         return (
-          <button
+          <SegmentedControlItem
             key={tab.id}
-            type="button"
+            orientation="vertical"
+            active={activeTab === tab.id}
             onClick={() => onSelectTab(tab.id)}
             title={tab.title}
-            className={`flex flex-col items-center justify-center gap-0.5 py-1.5 font-medium rounded-md transition ${
-              isActive ? 'bg-zinc-800 text-zinc-100 shadow-sm' : 'text-zinc-400 hover:text-zinc-200'
-            }`}
           >
             <Icon className="h-4 w-4" strokeWidth={1.75} />
-            <span className="text-[11px] font-medium">{tab.label}</span>
-          </button>
+            <span>{tab.label}</span>
+          </SegmentedControlItem>
         );
       })}
-    </div>
+    </SegmentedControl>
   );
 }

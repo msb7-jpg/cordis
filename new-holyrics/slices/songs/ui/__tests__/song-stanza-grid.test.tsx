@@ -49,7 +49,7 @@ describe('SongStanzaGrid', () => {
   it('deve destacar a estrofe focada apenas com fundo cinza semitransparente', () => {
     const html = renderToString(<SongStanzaGrid song={mockSong} focusedIndex={1} />);
 
-    expect(html).toContain('bg-zinc-500/15');
+    expect(html).toContain('bg-elevated/70');
   });
 
   it('deve renderizar o botão minimalista de Editar com texto e título corretos', () => {

@@ -6,6 +6,8 @@
 import type { ScreenState } from '@lumen/core';
 import type { LiveStageState, LowerThirdAlert } from '@slices/stage/contracts/stage-contracts';
 import { LowerThirdOverlay } from '@slices/stage/ui/components/LowerThirdOverlay';
+import { Badge } from '@ui/components/ui/badge';
+import { Surface } from '@ui/components/ui/surface';
 import { BackgroundVideoLoop } from './BackgroundVideoLoop';
 import { ForegroundTextDisplay } from './ForegroundTextDisplay';
 import { CountdownOverlayDisplay } from './CountdownOverlayDisplay';
@@ -69,7 +71,7 @@ function ProjectorStageLayers(props: ProjectorStageLayersProps) {
           isFullscreenMedia={props.mode === 'MEDIA'}
         />
       ) : (
-        <div className="absolute inset-0 bg-black" />
+        <Surface tone="scrim" className="absolute inset-0" />
       )}
 
       <ProjectorForegroundLayer
@@ -106,16 +108,18 @@ export function ProjectorScreen({
 
   if (outputControl.blackout) {
     return (
-      <div
+      <Surface
         ref={previewWrapperRef}
-        className="relative h-full w-full bg-black flex items-center justify-center select-none overflow-hidden"
+        tone="scrim"
+        overflow="hidden"
+        className="relative flex h-full w-full items-center justify-center select-none"
       >
         {isPreview && (
-          <span className="text-[10px] font-mono font-bold tracking-widest text-red-500/80 uppercase">
+          <Badge variant="destructive" size="xs">
             BLACKOUT ATIVO
-          </span>
+          </Badge>
         )}
-      </div>
+      </Surface>
     );
   }
 
@@ -139,28 +143,34 @@ export function ProjectorScreen({
   );
 
   if (!isPreview) {
-    return <div className="relative h-full w-full bg-black overflow-hidden select-none">{calibratedStage}</div>;
+    return (
+      <Surface tone="scrim" overflow="hidden" className="relative h-full w-full select-none">
+        {calibratedStage}
+      </Surface>
+    );
   }
 
   return (
-    <div ref={previewWrapperRef} className="relative h-full w-full bg-black overflow-hidden select-none">
-      <div
+    <Surface ref={previewWrapperRef} tone="scrim" overflow="hidden" className="relative h-full w-full select-none">
+      <Surface
+        tone="scrim"
+        overflow="hidden"
         style={{
           width: '1920px',
           height: '1080px',
           transform: `scale(${previewScale})`,
           transformOrigin: 'top left',
         }}
-        className="relative bg-black overflow-hidden"
+        className="relative"
       >
         {calibratedStage}
-      </div>
+      </Surface>
 
       {outputControl.freeze && (
-        <div className="absolute top-2 right-2 z-40 rounded bg-cyan-500/20 px-1.5 py-0.5 text-[9px] font-mono text-cyan-300 border border-cyan-500/30">
+        <Badge variant="accent" size="xs" className="absolute top-2 right-2 z-40">
           CONGELADO
-        </div>
+        </Badge>
       )}
-    </div>
+    </Surface>
   );
 }

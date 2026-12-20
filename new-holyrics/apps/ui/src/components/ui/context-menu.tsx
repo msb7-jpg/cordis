@@ -1,0 +1,101 @@
+import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from 'react';
+import { cn } from '@ui/lib/utils';
+import { Button } from './button';
+import { Kbd } from './kbd';
+
+export interface ContextMenuProps {
+  left: number;
+  top: number;
+  onClose: () => void;
+  testId?: string;
+  width?: 'sm' | 'md' | 'lg';
+  className?: string;
+  children: ReactNode;
+}
+
+/**
+ * Menu de contexto posicionado via coordenadas fixas com backdrop para fechamento externo.
+ */
+export function ContextMenu({ left, top, onClose, testId, width = 'md', className, children }: ContextMenuProps) {
+  const widthClass = width === 'sm' ? 'w-44' : width === 'lg' ? 'w-60' : 'w-52';
+
+  return (
+    <>
+      <div
+        className="fixed inset-0 z-40"
+        onClick={onClose}
+        onContextMenu={event => {
+          event.preventDefault();
+          onClose();
+        }}
+      />
+      <div
+        role="menu"
+        data-testid={testId}
+        style={{ left, top }}
+        onClick={event => event.stopPropagation()}
+        className={cn(
+          'fixed z-50 rounded-lg border border-border bg-canvas py-1 text-xs shadow-2xl',
+          widthClass,
+          className,
+        )}
+      >
+        {children}
+      </div>
+    </>
+  );
+}
+
+export interface ContextMenuItemProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  icon?: ReactNode;
+  shortcut?: string;
+  destructive?: boolean;
+}
+
+/**
+ * Item clicável de menu de contexto com ícone e atalho opcional.
+ */
+export function ContextMenuItem({
+  icon,
+  shortcut,
+  destructive = false,
+  className,
+  children,
+  ...props
+}: ContextMenuItemProps) {
+  return (
+    <Button
+      role="menuitem"
+      variant={destructive ? 'menu-destructive' : 'menu'}
+      size="menu"
+      className={cn('justify-between', className)}
+      {...props}
+    >
+      <span className="flex items-center gap-2 min-w-0">
+        {icon && <span className="shrink-0">{icon}</span>}
+        <span className="truncate">{children}</span>
+      </span>
+      {shortcut && (
+        <Kbd variant="recessed" size="xs">
+          {shortcut}
+        </Kbd>
+      )}
+    </Button>
+  );
+}
+
+export function ContextMenuSeparator({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
+  return <div role="separator" className={cn('my-1 border-t border-border', className)} {...props} />;
+}
+
+export function ContextMenuLabel({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div
+      className={cn(
+        'truncate px-3 py-1 text-2xs font-semibold uppercase tracking-wider text-subtle-foreground',
+        className,
+      )}
+      {...props}
+    />
+  );
+}

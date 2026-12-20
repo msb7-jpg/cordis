@@ -4,6 +4,7 @@
  */
 
 import { Folder } from 'lucide-react';
+import { ListItem } from '@ui/components/ui/list-item';
 
 /** Propriedades da grade de subpastas filhas na grade de mídias. */
 interface MediaGridFolderListProps {
@@ -31,9 +32,12 @@ export function MediaGridFolderList({
       {folders.map(folderPath => {
         const folderName = folderPath.split('/').pop() || folderPath;
         return (
-          <div
+          <ListItem
             key={folderPath}
-            onClick={() => onSelectFolder(folderPath)}
+            variant="bordered"
+            size="sm"
+            active={dropTargetFolder === folderPath}
+            onSelect={() => onSelectFolder(folderPath)}
             onDragOver={event => {
               if (event.dataTransfer.types.includes('application/lumen-move-ids')) {
                 event.preventDefault();
@@ -48,15 +52,11 @@ export function MediaGridFolderList({
               event.stopPropagation();
               onOpenFolderMenu(folderPath, event.clientX, event.clientY);
             }}
-            className={`flex h-9 items-center gap-2 rounded-md px-2.5 cursor-pointer border transition ${
-              dropTargetFolder === folderPath
-                ? 'bg-sky-950/40 border-sky-400 ring-1 ring-sky-400'
-                : 'bg-zinc-900/70 hover:bg-zinc-800/80 border-zinc-800/80'
-            }`}
+            className="h-9"
           >
-            <Folder className="h-3.5 w-3.5 text-zinc-400 shrink-0" strokeWidth={1.75} />
-            <span className="truncate text-xs font-medium text-zinc-200">{folderName}</span>
-          </div>
+            <Folder className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+            <span className="truncate text-xs font-medium text-foreground-secondary">{folderName}</span>
+          </ListItem>
         );
       })}
     </div>

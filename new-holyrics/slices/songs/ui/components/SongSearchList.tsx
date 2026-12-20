@@ -1,9 +1,12 @@
 /**
  * @module slices/songs/ui/components/SongSearchList
- * @description Lista de músicas encontradas na busca FTS5 com suporte a Drag & Drop para o Roteiro e semântica Preview (Azul) vs Ao Vivo (Esmeralda).
+ * @description Lista de músicas encontradas na busca FTS5 com suporte a Drag & Drop para o Roteiro e semântica Preview vs Ao Vivo.
  */
 
+import { Card } from '@ui/components/ui/card';
+import { EmptyState } from '@ui/components/ui/empty-state';
 import { LiveIndicator } from '@ui/components/ui/live-indicator';
+import { Skeleton } from '@ui/components/ui/skeleton';
 import type { SongSearchResult } from '../../contracts/song-contracts';
 
 const SONG_SKELETON_SLOTS = [0, 1, 2, 3, 4, 5] as const;
@@ -22,9 +25,6 @@ interface SongSearchListProps {
 
 /**
  * Renderiza a lista de músicas do catálogo com suporte a arraste para o roteiro.
- *
- * @param props - Propriedades do componente.
- * @returns Elemento JSX com os itens clicáveis e arrastáveis.
  */
 export function SongSearchList({
   songs,
@@ -43,17 +43,17 @@ export function SongSearchList({
         className="flex flex-col gap-1.5"
       >
         {SONG_SKELETON_SLOTS.map(slot => (
-          <div key={slot} className="flex flex-col gap-1.5 rounded-lg border border-zinc-800/60 bg-zinc-900/50 p-2.5">
-            <div className="h-3 w-2/3 animate-pulse rounded bg-zinc-800/80" />
-            <div className="h-2.5 w-1/3 animate-pulse rounded bg-zinc-800/70" />
-          </div>
+          <Card key={slot} variant="default" padding="sm" gap="xs" className="flex flex-col">
+            <Skeleton className="h-3 w-2/3" />
+            <Skeleton className="h-2.5 w-1/3" />
+          </Card>
         ))}
       </div>
     );
   }
 
   if (songs.length === 0) {
-    return <div className="py-8 text-center text-xs text-zinc-500">Nenhuma música encontrada</div>;
+    return <EmptyState title="Nenhuma música encontrada" />;
   }
 
   return (
@@ -62,8 +62,12 @@ export function SongSearchList({
         const isSelected = selectedSongId === song.id;
         const isLive = liveSongId === song.id;
         return (
-          <div
+          <Card
             key={song.id}
+            variant={isLive ? 'default' : isSelected ? 'muted' : 'ghost'}
+            padding="sm"
+            gap="2xs"
+            interactive
             draggable
             onDragStart={event => {
               event.dataTransfer.effectAllowed = 'copyMove';
@@ -79,26 +83,20 @@ export function SongSearchList({
             }}
             onClick={() => onSelectSong(song.id)}
             onDoubleClick={() => onProjectSong?.(song.id)}
-            className={`relative flex flex-col gap-0.5 rounded-lg p-2.5 cursor-pointer transition select-none ${
-              isLive
-                ? 'bg-zinc-900 text-zinc-100'
-                : isSelected
-                  ? 'bg-zinc-800/70 text-zinc-50'
-                  : 'text-zinc-300 hover:bg-zinc-900/60'
-            }`}
+            className="relative flex flex-col"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="font-medium text-xs truncate">{song.title}</span>
+              <span className="truncate text-xs font-medium text-foreground">{song.title}</span>
               {isLive && <LiveIndicator variant="dot" />}
             </div>
-            {song.artist && <span className="text-[11px] text-zinc-400 truncate">{song.artist}</span>}
+            {song.artist && <span className="truncate text-caption text-muted-foreground">{song.artist}</span>}
             {song.snippet && (
               <span
-                className="text-[10px] text-zinc-500 italic truncate"
+                className="truncate text-2xs italic text-subtle-foreground"
                 dangerouslySetInnerHTML={{ __html: song.snippet }}
               />
             )}
-          </div>
+          </Card>
         );
       })}
     </div>

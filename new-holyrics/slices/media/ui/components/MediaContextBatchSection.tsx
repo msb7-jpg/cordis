@@ -4,6 +4,7 @@
  */
 
 import { FolderInput, Trash2 } from 'lucide-react';
+import { ContextMenuItem, ContextMenuLabel, ContextMenuSeparator } from '@ui/components/ui/context-menu';
 
 /** Propriedades da seção de ações em lote do menu de contexto. */
 interface MediaContextBatchSectionProps {
@@ -28,57 +29,52 @@ export function MediaContextBatchSection({
 }: MediaContextBatchSectionProps) {
   return (
     <>
-      <div className="px-3 py-1 text-[10px] font-mono uppercase tracking-wider text-zinc-500 border-b border-zinc-800/80">
-        {selectedCount} itens selecionados
-      </div>
+      <ContextMenuLabel>{selectedCount} itens selecionados</ContextMenuLabel>
+      <ContextMenuSeparator />
       {onMoveBatch && (
-        <div className="max-h-40 overflow-y-auto py-0.5 border-b border-zinc-800/80">
-          <div className="px-3 py-1 text-[10px] text-zinc-400 flex items-center gap-1.5">
-            <FolderInput className="h-3 w-3 text-sky-400" />
+        <div className="max-h-40 overflow-y-auto py-0.5">
+          <div className="flex items-center gap-1.5 px-3 py-1 text-2xs text-muted-foreground">
+            <FolderInput className="h-3 w-3 text-accent" />
             <span>Mover {selectedCount} itens para...</span>
           </div>
           {currentFolder !== '' && (
-            <button
-              type="button"
+            <ContextMenuItem
               onClick={() => {
                 onClose();
                 onMoveBatch('');
               }}
-              className="flex w-full items-center gap-2 px-5 py-1 text-left text-zinc-200 hover:bg-zinc-900"
             >
-              <span>Raiz</span>
-            </button>
+              Raiz
+            </ContextMenuItem>
           )}
           {targetFolders.map(folder => (
-            <button
+            <ContextMenuItem
               key={folder}
-              type="button"
               onClick={() => {
                 onClose();
                 onMoveBatch(folder);
               }}
-              className="flex w-full items-center gap-2 px-5 py-1 text-left text-zinc-200 hover:bg-zinc-900 truncate"
             >
-              <span className="truncate">{folder}</span>
-            </button>
+              {folder}
+            </ContextMenuItem>
           ))}
           {currentFolder === '' && targetFolders.length === 0 && (
-            <div className="px-5 py-1 text-[10px] text-zinc-500 italic">Crie uma subpasta para mover</div>
+            <div className="px-5 py-1 text-2xs italic text-subtle-foreground">Crie uma subpasta para mover</div>
           )}
+          <ContextMenuSeparator />
         </div>
       )}
       {onDeleteBatch && (
-        <button
-          type="button"
+        <ContextMenuItem
+          destructive
+          icon={<Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />}
           onClick={() => {
             onClose();
             onDeleteBatch();
           }}
-          className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-rose-300 hover:bg-rose-500/10"
         >
-          <Trash2 className="h-3.5 w-3.5 text-rose-400" strokeWidth={1.75} />
-          <span>Excluir {selectedCount} itens</span>
-        </button>
+          Excluir {selectedCount} itens
+        </ContextMenuItem>
       )}
     </>
   );

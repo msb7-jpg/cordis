@@ -6,6 +6,8 @@
 import { Command } from 'cmdk';
 import { Search, Loader2 } from 'lucide-react';
 import { Kbd } from '@ui/components/ui/kbd';
+import { Modal } from '@ui/components/ui/modal';
+import { Surface } from '@ui/components/ui/surface';
 import { useSpotlightController } from '../spotlight/useSpotlightController';
 import { SpotlightQuickActions } from '../spotlight/SpotlightQuickActions';
 import { SpotlightBibleResults } from '../spotlight/SpotlightBibleResults';
@@ -52,8 +54,6 @@ export function SpotlightDialog({
     onToggleOutputControl,
   });
 
-  if (!isOpen) return null;
-
   const isQuickActionsVisible =
     !searchTerm ||
     'blackout'.includes(searchTerm.toLowerCase()) ||
@@ -61,33 +61,26 @@ export function SpotlightDialog({
     'congelar'.includes(searchTerm.toLowerCase());
 
   return (
-    <div
-      onClick={event => {
-        if (event.target === event.currentTarget) {
-          onClose();
-        }
-      }}
-      className="fixed inset-0 z-50 flex items-start justify-center pt-20 bg-black/75 backdrop-blur-sm animate-in fade-in duration-100"
-    >
+    <Modal isOpen={isOpen} onClose={onClose} align="top" size="spotlight" testId="spotlight-dialog">
       <Command
         shouldFilter={false}
         label="Spotlight Command Menu"
-        className="relative w-full max-w-2xl rounded-xl border border-zinc-800 bg-zinc-950 shadow-2xl overflow-hidden flex flex-col max-h-[75vh]"
+        className="flex max-h-screen flex-col overflow-hidden"
       >
-        <div className="relative flex items-center border-b border-zinc-800 px-4 bg-zinc-900/60">
-          <Search className="h-4 w-4 text-zinc-400 mr-3 shrink-0" strokeWidth={1.75} />
+        <Surface tone="base-subtle" border="bottom" padding="bar-md" className="relative flex items-center">
+          <Search className="mr-3 h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
           <Command.Input
             value={searchTerm}
             onValueChange={setSearchTerm}
             placeholder="Digite para buscar músicas, versículos (jo 3 16) ou ações (blackout)..."
-            className="flex-1 bg-transparent py-3.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
+            className="flex-1 bg-transparent py-1.5 text-sm text-foreground placeholder:text-subtle-foreground focus:outline-none"
           />
-          {isLoading && <Loader2 className="h-4 w-4 animate-spin text-zinc-400 mr-2 shrink-0" />}
+          {isLoading && <Loader2 className="mr-2 h-4 w-4 shrink-0 animate-spin text-muted-foreground" />}
           <Kbd>ESC</Kbd>
-        </div>
+        </Surface>
 
-        <Command.List className="flex-1 overflow-y-auto p-2 scroll-py-2 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-zinc-500 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5">
-          <Command.Empty className="py-8 text-center text-xs text-zinc-500">
+        <Command.List className="flex-1 overflow-y-auto p-2 scroll-py-2">
+          <Command.Empty className="py-8 text-center text-xs text-subtle-foreground">
             Nenhum resultado encontrado para &quot;{searchTerm}&quot;
           </Command.Empty>
 
@@ -103,7 +96,15 @@ export function SpotlightDialog({
           <SpotlightSongResults songs={songResults} onSelectSong={handleSelectSongItem} />
         </Command.List>
 
-        <footer className="flex items-center justify-between border-t border-zinc-800 bg-zinc-950 px-4 py-2 text-[11px] text-zinc-400">
+        <Surface
+          as="footer"
+          tone="canvas"
+          border="top"
+          padding="bar-md"
+          textSize="caption"
+          textTone="muted"
+          className="flex items-center justify-between"
+        >
           <div className="flex items-center gap-3">
             <span>
               <Kbd>↑↓</Kbd> Navegar
@@ -112,9 +113,9 @@ export function SpotlightDialog({
               <Kbd>↵ Enter</Kbd> Abrir / Executar
             </span>
           </div>
-          <span className="font-mono text-[11px] text-zinc-500">LumenLite Spotlight</span>
-        </footer>
+          <span className="font-mono text-subtle-foreground">LumenLite Spotlight</span>
+        </Surface>
       </Command>
-    </div>
+    </Modal>
   );
 }

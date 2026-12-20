@@ -4,6 +4,7 @@
  */
 
 import type { ScreenState, BackgroundLayer } from '@lumen/core';
+import { Surface } from '@ui/components/ui/surface';
 import type { Song, SongSearchResult } from '@slices/songs/contracts/song-contracts';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
 import type { PptxPresentation } from '@slices/pptx/contracts/pptx-contracts';
@@ -90,8 +91,13 @@ export function LiturgyScheduleColumn(props: LiturgyScheduleColumnProps) {
   const activeTab = tabs.activeTab.value;
 
   return (
-    <section
-      className="flex flex-col bg-zinc-950 p-3 border-r border-zinc-800/80 overflow-hidden relative select-none"
+    <Surface
+      as="section"
+      tone="canvas"
+      border="right"
+      padding="sm"
+      overflow="hidden"
+      className="relative flex flex-col select-none"
       onContextMenu={event => {
         if (activeTab === 'ROTEIRO') controller.handleOpenContextMenu(event, null);
       }}
@@ -137,6 +143,6 @@ export function LiturgyScheduleColumn(props: LiturgyScheduleColumnProps) {
       )}
 
       <QuickTextModal isOpen={controller.isQuickTextOpen} onClose={() => controller.setIsQuickTextOpen(false)} />
-    </section>
+    </Surface>
   );
 }

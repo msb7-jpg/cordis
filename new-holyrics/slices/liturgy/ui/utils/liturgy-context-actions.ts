@@ -29,7 +29,7 @@ export interface MenuActionEntry {
   label: string;
   icon: LucideIcon;
   iconClass: string;
-  buttonClass: string;
+  destructive?: boolean;
   onClick: () => void;
 }
 
@@ -47,8 +47,7 @@ export function buildTargetItemActions(props: LiturgyContextMenuProps, targetIte
           key: 'project',
           label: 'Projetar Agora',
           icon: Play,
-          iconClass: 'text-emerald-400',
-          buttonClass: 'hover:bg-emerald-500/20 hover:text-emerald-300',
+          iconClass: 'text-live-foreground',
           onClick: () => props.onProjectItem?.(targetItem),
         }
       : null,
@@ -57,8 +56,7 @@ export function buildTargetItemActions(props: LiturgyContextMenuProps, targetIte
           key: 'duplicate',
           label: 'Duplicar no Roteiro',
           icon: Copy,
-          iconClass: 'text-zinc-400',
-          buttonClass: 'hover:bg-zinc-800',
+          iconClass: 'text-muted-foreground',
           onClick: () => props.onDuplicateItem?.(targetItem),
         }
       : null,
@@ -67,8 +65,7 @@ export function buildTargetItemActions(props: LiturgyContextMenuProps, targetIte
           key: 'move-up',
           label: 'Mover para Cima',
           icon: ArrowUp,
-          iconClass: 'text-zinc-400',
-          buttonClass: 'hover:bg-zinc-800',
+          iconClass: 'text-muted-foreground',
           onClick: () => props.onMoveItemUp?.(targetItem),
         }
       : null,
@@ -77,8 +74,7 @@ export function buildTargetItemActions(props: LiturgyContextMenuProps, targetIte
           key: 'move-down',
           label: 'Mover para Baixo',
           icon: ArrowDown,
-          iconClass: 'text-zinc-400',
-          buttonClass: 'hover:bg-zinc-800',
+          iconClass: 'text-muted-foreground',
           onClick: () => props.onMoveItemDown?.(targetItem),
         }
       : null,
@@ -88,7 +84,7 @@ export function buildTargetItemActions(props: LiturgyContextMenuProps, targetIte
           label: 'Remover do Roteiro',
           icon: Trash2,
           iconClass: '',
-          buttonClass: 'hover:bg-rose-500/20 text-rose-300',
+          destructive: true,
           onClick: () => props.onDeleteItem?.(targetItem.id),
         }
       : null,
@@ -118,61 +114,44 @@ export function buildAddActions(props: LiturgyContextMenuProps): MenuActionEntry
   pushAction(
     entries,
     props.onAddSelectedSong,
-    {
-      key: 'song',
-      label: 'Música Selecionada',
-      icon: Music,
-      iconClass: 'text-zinc-400',
-      buttonClass: 'hover:bg-zinc-900',
-    },
+    { key: 'song', label: 'Música Selecionada', icon: Music, iconClass: 'text-muted-foreground' },
     Boolean(props.hasSelectedSong),
   );
   pushAction(
     entries,
     props.onAddSelectedBible,
-    {
-      key: 'bible',
-      label: 'Leitura Bíblica Atual',
-      icon: BookOpen,
-      iconClass: 'text-amber-400',
-      buttonClass: 'hover:bg-zinc-900',
-    },
+    { key: 'bible', label: 'Leitura Bíblica Atual', icon: BookOpen, iconClass: 'text-warning-foreground' },
     Boolean(props.hasSelectedBible),
   );
   pushAction(entries, props.onOpenQuickText, {
     key: 'quick-text',
     label: 'Aviso Rápido / Texto',
     icon: MessageSquare,
-    iconClass: 'text-amber-400',
-    buttonClass: 'hover:bg-zinc-900',
+    iconClass: 'text-warning-foreground',
   });
   pushAction(entries, props.onAddCountdown, {
     key: 'countdown',
     label: 'Contagem Regressiva (5 min)',
     icon: Clock,
-    iconClass: 'text-emerald-400',
-    buttonClass: 'hover:bg-zinc-900',
+    iconClass: 'text-live-foreground',
   });
   pushAction(entries, props.onAddMediaTab, {
     key: 'media',
     label: 'Imagem ou Vídeo...',
     icon: ImageIcon,
-    iconClass: 'text-purple-400',
-    buttonClass: 'hover:bg-zinc-900',
+    iconClass: 'text-info-foreground',
   });
   pushAction(entries, props.onAddFileTab, {
     key: 'file',
     label: 'Arquivo / Apresentação...',
     icon: Presentation,
-    iconClass: 'text-orange-400',
-    buttonClass: 'hover:bg-zinc-900',
+    iconClass: 'text-muted-foreground',
   });
   pushAction(entries, props.onAddNote, {
     key: 'note',
     label: 'Anotação de Culto',
     icon: FileText,
-    iconClass: 'text-indigo-400',
-    buttonClass: 'hover:bg-zinc-900',
+    iconClass: 'text-accent',
   });
   return entries;
 }

@@ -4,6 +4,7 @@
  * animação reativa à amplitude e suporte a seek por clique ou arraste.
  */
 
+import { Surface } from '@ui/components/ui/surface';
 import { useWaveformData } from '../hooks/useWaveformData';
 
 /** Propriedades da barra de progresso em waveform. */
@@ -54,12 +55,19 @@ export function WaveformProgressBar({
     onSeek(computeRatioFromPointer(clientX) * safeDuration);
   };
 
-  const activeBarClass = accentColor === 'emerald' ? 'bg-emerald-400' : 'bg-sky-400';
-  const hoverBarClass = accentColor === 'emerald' ? 'bg-emerald-300/60' : 'bg-sky-300/60';
+  const activeBarTone = accentColor === 'emerald' ? 'live-solid' : 'accent-solid';
+  const hoverBarTone = accentColor === 'emerald' ? 'live-muted' : 'accent-muted';
+  const isInactive = disabled || safeDuration <= 0;
 
   return (
-    <div
+    <Surface
       ref={containerRef}
+      tone="canvas-subtle"
+      border="all"
+      radius="md"
+      padding="xs"
+      gap="2xs"
+      dimmed={isInactive ? 'soft' : false}
       role="slider"
       aria-label="Progresso da reprodução"
       aria-valuemin={0}
@@ -67,7 +75,7 @@ export function WaveformProgressBar({
       aria-valuenow={Math.round(currentTime)}
       data-testid="unified-waveform"
       onPointerDown={event => {
-        if (disabled || safeDuration <= 0) return;
+        if (isInactive) return;
         event.currentTarget.setPointerCapture(event.pointerId);
         setIsDragging(true);
         seekAtClientX(event.clientX);
@@ -83,9 +91,11 @@ export function WaveformProgressBar({
         }
       }}
       onPointerLeave={() => setHoverProgress(null)}
-      className={`relative flex h-9 w-full items-center gap-[2px] rounded-md bg-zinc-950/70 px-1.5 py-1 border border-zinc-800/80 select-none ${
-        disabled || safeDuration <= 0 ? 'opacity-50 cursor-default' : 'cursor-pointer'
-      }`}
+      className={
+        isInactive
+          ? 'relative flex h-9 w-full items-center select-none cursor-default'
+          : 'relative flex h-9 w-full items-center select-none cursor-pointer'
+      }
     >
       {peaks.map((peak, index) => {
         const barRatio = (index + 0.5) / peaks.length;
@@ -96,15 +106,16 @@ export function WaveformProgressBar({
         const finalHeightPercent = Math.round(Math.max(18, Math.min(100, (peak + energyBoost) * 90)));
 
         return (
-          <div
+          <Surface
             key={index}
-            className={`flex-1 rounded-full transition-colors duration-100 ${
-              isPlayed ? activeBarClass : isHoveredAhead ? hoverBarClass : 'bg-zinc-700/80'
-            }`}
+            tone={isPlayed ? activeBarTone : isHoveredAhead ? hoverBarTone : 'hover-muted'}
+            radius="full"
+            motion="colors"
+            className="flex-1"
             style={{ height: `${finalHeightPercent}%` }}
           />
         );
       })}
-    </div>
+    </Surface>
   );
 }

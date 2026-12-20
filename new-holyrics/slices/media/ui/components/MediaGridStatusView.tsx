@@ -5,6 +5,10 @@
 
 import { AlertCircle, RefreshCw, Upload } from 'lucide-react';
 import { Button } from '@ui/components/ui/button';
+import { Card } from '@ui/components/ui/card';
+import { EmptyState } from '@ui/components/ui/empty-state';
+import { Skeleton } from '@ui/components/ui/skeleton';
+import { Surface } from '@ui/components/ui/surface';
 import { RECOMMENDED_VIDEO_FORMAT_HINT } from '../../contracts/media-contracts';
 import type { MediaGridFilterType } from '../hooks/media-grid-helpers';
 
@@ -35,7 +39,7 @@ export function MediaGridStatusView({ mode, selectedType, onRetry, onImportClick
           className="flex flex-col gap-2"
         >
           {SKELETON_SLOTS.map(slot => (
-            <div key={slot} className="h-12 w-full animate-pulse rounded-md border border-zinc-800/60 bg-zinc-900/70" />
+            <Skeleton key={slot} className="h-12 w-full" />
           ))}
         </div>
       );
@@ -50,10 +54,10 @@ export function MediaGridStatusView({ mode, selectedType, onRetry, onImportClick
         className="grid grid-cols-2 gap-2"
       >
         {SKELETON_SLOTS.map(slot => (
-          <div key={slot} className="flex flex-col gap-1.5 rounded-md border border-zinc-800/60 bg-zinc-900/50 p-1.5">
-            <div className="aspect-video w-full animate-pulse rounded-sm bg-zinc-800/80" />
-            <div className="h-2.5 w-3/4 animate-pulse rounded bg-zinc-800/80" />
-          </div>
+          <Card key={slot} variant="default" padding="xs" gap="xs" className="flex flex-col">
+            <Skeleton className="aspect-video w-full" />
+            <Skeleton className="h-2.5 w-3/4" />
+          </Card>
         ))}
       </div>
     );
@@ -61,34 +65,39 @@ export function MediaGridStatusView({ mode, selectedType, onRetry, onImportClick
 
   if (mode === 'error') {
     return (
-      <div
+      <Surface
+        tone="destructive"
+        border="destructive"
+        radius="lg"
+        padding="lg"
+        gap="sm"
         data-no-marquee="true"
         data-testid="media-grid-error"
-        className="flex flex-col items-center justify-center rounded-lg border border-red-900/40 bg-red-950/20 py-8 px-3 text-center gap-2"
+        className="flex flex-col items-center justify-center text-center"
       >
-        <AlertCircle className="h-6 w-6 text-red-400" strokeWidth={1.75} />
-        <p className="text-xs font-medium text-zinc-200">Falha ao carregar mídias</p>
-        <p className="text-[11px] text-zinc-400">Verifique a conexão com o serviço local e tente novamente.</p>
-        <Button type="button" variant="outline" size="sm" onClick={onRetry} className="mt-1 gap-1.5">
+        <AlertCircle className="h-6 w-6 text-destructive-foreground" strokeWidth={1.75} />
+        <p className="text-xs font-medium text-foreground-secondary">Falha ao carregar mídias</p>
+        <p className="text-caption text-muted-foreground">Verifique a conexão com o serviço local e tente novamente.</p>
+        <Button variant="outline" size="sm" onClick={onRetry} className="mt-1">
           <RefreshCw className="h-3.5 w-3.5" />
           <span>Tentar novamente</span>
         </Button>
-      </div>
+      </Surface>
     );
   }
 
   return (
-    <div
-      data-no-marquee="true"
+    <EmptyState
+      variant="dashed"
+      dataNoMarquee
       onClick={onImportClick}
-      className="flex flex-col items-center justify-center rounded-lg border border-dashed border-zinc-800 py-8 px-3 text-center cursor-pointer hover:border-zinc-700 transition"
-    >
-      <Upload className="h-6 w-6 text-zinc-500 mb-1.5" />
-      <p className="text-xs font-medium text-zinc-300">Nenhuma mídia nesta pasta</p>
-      <p className="text-[10px] text-zinc-500 mt-0.5">Arraste arquivos aqui ou clique para importar</p>
-      {selectedType === 'VIDEO' && (
-        <p className="text-[10px] text-zinc-500/80 mt-2 max-w-[260px]">{RECOMMENDED_VIDEO_FORMAT_HINT}</p>
-      )}
-    </div>
+      icon={<Upload className="h-6 w-6 text-subtle-foreground" />}
+      title="Nenhuma mídia nesta pasta"
+      description={
+        selectedType === 'VIDEO'
+          ? `Arraste arquivos aqui ou clique para importar. ${RECOMMENDED_VIDEO_FORMAT_HINT}`
+          : 'Arraste arquivos aqui ou clique para importar'
+      }
+    />
   );
 }

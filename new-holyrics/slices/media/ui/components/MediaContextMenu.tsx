@@ -3,6 +3,7 @@
  * @description Menu de contexto rico compartilhado para espaço vazio, pastas, itens unitários e seleção em lote (FEAT-006, FEAT-007).
  */
 
+import { ContextMenu } from '@ui/components/ui/context-menu';
 import type { MediaContextMenuMode } from '../types/media-context-menu-types';
 import { MediaContextItemSection } from './MediaContextItemSection';
 import { MediaContextBatchSection } from './MediaContextBatchSection';
@@ -107,13 +108,8 @@ export function MediaContextMenu(props: MediaContextMenuProps) {
   const targetFolders = props.availableFolders.filter(entry => entry !== props.currentFolder);
 
   return (
-    <div
-      data-testid="media-context-menu"
-      style={position}
-      onClick={event => event.stopPropagation()}
-      className="fixed z-50 w-60 rounded-lg border border-zinc-800 bg-zinc-950 py-1 text-xs shadow-2xl"
-    >
+    <ContextMenu testId="media-context-menu" width="lg" left={position.left} top={position.top} onClose={props.onClose}>
       {renderMenuSection(props, targetFolders)}
-    </div>
+    </ContextMenu>
   );
 }

@@ -1,8 +1,6 @@
 /**
  * @module slices/remote/ui/components/OperatorRemoteView
  * @description Console Web Móvel do Operador via QR Code (`/remote/operator` - RF-26B).
- * Permite controle volante das principais funções da cabine pelo celular/tablet:
- * Controles de Saída (Blackout, Ocultar Letra, Limpar Fundo, Congelar), Navegação do Culto, Bíblia Rápida e Alertas.
  */
 
 import { useSignal } from '@preact/signals-react';
@@ -11,6 +9,7 @@ import type { ActionCommand, ScreenState } from '@lumen/core';
 import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigation/contracts/projector-contracts';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
 import { Button } from '@ui/components/ui/button';
+import { Surface } from '@ui/components/ui/surface';
 import { OperatorRemoteControlTab } from './OperatorRemoteControlTab';
 import { OperatorRemoteSecondaryTabs } from './OperatorRemoteSecondaryTabs';
 
@@ -40,22 +39,20 @@ export function OperatorRemoteView({
   const activeTab = useSignal<OperatorRemoteTab>('control');
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-zinc-950 text-zinc-100 select-none">
-      <header className="flex items-center justify-between border-b border-zinc-800 bg-zinc-950 px-4 py-3">
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-zinc-400 truncate max-w-[180px]">
-            {state.foreground.title || 'Telão Ativo'}
-          </span>
-        </div>
-        <span className="tabular-nums font-mono text-xs text-zinc-400">
+    <Surface tone="canvas" className="flex min-h-screen w-full flex-col select-none">
+      <Surface as="header" tone="canvas" border="bottom" padding="x-md" className="flex items-center justify-between">
+        <span className="max-w-44 truncate text-xs text-muted-foreground">
+          {state.foreground.title || 'Telão Ativo'}
+        </span>
+        <span className="font-mono text-xs tabular-nums text-muted-foreground">
           Slide {state.foreground.slideIndex + 1}/{Math.max(1, state.foreground.totalSlides)}
         </span>
-      </header>
+      </Surface>
 
-      <nav className="grid grid-cols-4 gap-1 border-b border-zinc-800 bg-zinc-950 p-2">
+      <Surface as="nav" tone="canvas" border="bottom" padding="xs" gap="xs" className="grid grid-cols-4">
         <Button
           size="sm"
-          variant={activeTab.value === 'control' ? 'activeInfo' : 'ghost'}
+          variant={activeTab.value === 'control' ? 'subtle' : 'ghost'}
           onClick={() => {
             activeTab.value = 'control';
           }}
@@ -65,7 +62,7 @@ export function OperatorRemoteView({
         </Button>
         <Button
           size="sm"
-          variant={activeTab.value === 'liturgy' ? 'activeInfo' : 'ghost'}
+          variant={activeTab.value === 'liturgy' ? 'subtle' : 'ghost'}
           onClick={() => {
             activeTab.value = 'liturgy';
           }}
@@ -75,7 +72,7 @@ export function OperatorRemoteView({
         </Button>
         <Button
           size="sm"
-          variant={activeTab.value === 'bible' ? 'activeInfo' : 'ghost'}
+          variant={activeTab.value === 'bible' ? 'subtle' : 'ghost'}
           onClick={() => {
             activeTab.value = 'bible';
           }}
@@ -85,7 +82,7 @@ export function OperatorRemoteView({
         </Button>
         <Button
           size="sm"
-          variant={activeTab.value === 'alerts' ? 'activeInfo' : 'ghost'}
+          variant={activeTab.value === 'alerts' ? 'subtle' : 'ghost'}
           onClick={() => {
             activeTab.value = 'alerts';
           }}
@@ -93,9 +90,9 @@ export function OperatorRemoteView({
           <Bell className="h-3.5 w-3.5" />
           <span>Alertas</span>
         </Button>
-      </nav>
+      </Surface>
 
-      <main className="flex flex-1 flex-col gap-4 p-4 overflow-y-auto">
+      <main className="flex flex-1 flex-col gap-4 overflow-y-auto p-4">
         {activeTab.value === 'control' ? (
           <OperatorRemoteControlTab
             state={state}
@@ -109,16 +106,16 @@ export function OperatorRemoteView({
         )}
       </main>
 
-      <footer className="grid grid-cols-2 gap-3 border-t border-zinc-800 bg-zinc-950 p-4">
-        <Button variant="secondary" size="lg" className="h-12" onClick={() => dispatch({ type: 'NAV_PREV' })}>
+      <Surface as="footer" tone="canvas" border="top" padding="md" gap="md" className="grid grid-cols-2">
+        <Button variant="secondary" size="xl" onClick={() => dispatch({ type: 'NAV_PREV' })}>
           <ChevronLeft className="h-4 w-4" />
           <span>Slide Anterior</span>
         </Button>
-        <Button variant="default" size="lg" className="h-12" onClick={() => dispatch({ type: 'NAV_NEXT' })}>
+        <Button variant="default" size="xl" onClick={() => dispatch({ type: 'NAV_NEXT' })}>
           <span>Próximo Slide</span>
           <ChevronRight className="h-4 w-4" />
         </Button>
-      </footer>
-    </div>
+      </Surface>
+    </Surface>
   );
 }

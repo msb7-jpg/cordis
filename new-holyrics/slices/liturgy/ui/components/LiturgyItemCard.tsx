@@ -4,6 +4,7 @@
  */
 
 import { Music, BookOpen, Film, FileText, Clock, Presentation } from 'lucide-react';
+import { Card } from '@ui/components/ui/card';
 import { LiveIndicator } from '@ui/components/ui/live-indicator';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
 
@@ -68,10 +69,7 @@ function getItemMeta(item: LiturgyItem): ItemMeta {
 }
 
 /**
- * Card de exibição do item com superfície sem borda (#192334), semântica Preview (Azul) vs Live (Esmeralda) e Drag & Drop.
- *
- * @param props - Propriedades do card.
- * @returns Elemento JSX do card.
+ * Card de exibição do item com superfície limpa, semântica Preview vs Live e Drag & Drop.
  */
 export function LiturgyItemCard({
   item,
@@ -90,7 +88,11 @@ export function LiturgyItemCard({
   const Icon = meta.icon;
 
   return (
-    <div
+    <Card
+      variant={isLive ? 'default' : isSelected ? 'muted' : 'ghost'}
+      padding="sm"
+      dimmed={isDragging}
+      interactive
       draggable
       onDragStart={event => onDragStart(event, index)}
       onDragOver={event => onDragOver(event, index)}
@@ -98,21 +100,17 @@ export function LiturgyItemCard({
       onContextMenu={event => onContextMenu(event, item)}
       onClick={() => onSelect(item)}
       onDoubleClick={() => onProject?.(item)}
-      className={`group relative flex cursor-pointer flex-col rounded-lg p-2.5 transition select-none ${
-        isDragging ? 'opacity-40 ring-1 ring-dashed ring-zinc-400 bg-zinc-900/40' : ''
-      } ${
-        isLive
-          ? 'bg-zinc-900 text-zinc-100'
-          : isSelected
-            ? 'bg-zinc-800/70 text-zinc-50'
-            : 'hover:bg-zinc-900/60 text-zinc-300'
-      }`}
+      className="relative flex flex-col"
     >
       <div className="flex items-center justify-between gap-1">
         <span
-          className={`flex items-center gap-1.5 text-[10px] font-mono font-medium uppercase ${
-            isLive ? 'text-zinc-300' : isSelected ? 'text-zinc-200' : 'text-zinc-500'
-          }`}
+          className={
+            isLive
+              ? 'flex items-center gap-1.5 font-mono text-2xs font-medium uppercase text-foreground-soft'
+              : isSelected
+                ? 'flex items-center gap-1.5 font-mono text-2xs font-medium uppercase text-foreground-secondary'
+                : 'flex items-center gap-1.5 font-mono text-2xs font-medium uppercase text-subtle-foreground'
+          }
         >
           <Icon className="h-3 w-3" strokeWidth={1.75} />
           {meta.label}
@@ -120,14 +118,14 @@ export function LiturgyItemCard({
         {isLive && <LiveIndicator variant="dot" />}
       </div>
 
-      <p
-        className={`mt-1 text-xs truncate ${isLive || isSelected ? 'font-medium text-zinc-50' : 'font-medium text-zinc-200'}`}
-      >
-        <span className="tabular-nums font-mono text-zinc-500 mr-1">{String(index + 1).padStart(2, '0')}.</span>
+      <p className="mt-1 truncate text-xs font-medium text-foreground">
+        <span className="mr-1 font-mono tabular-nums text-subtle-foreground">
+          {String(index + 1).padStart(2, '0')}.
+        </span>
         {item.title}
       </p>
 
-      <p className="text-[11px] text-zinc-400 truncate">{meta.subtitle}</p>
-    </div>
+      <p className="truncate text-caption text-muted-foreground">{meta.subtitle}</p>
+    </Card>
   );
 }

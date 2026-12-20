@@ -4,6 +4,7 @@
  */
 
 import { Input } from '@ui/components/ui/input';
+import { Field } from '@ui/components/ui/label';
 import { formatCountdownTime, type StageTimerMode } from '../../contracts/stage-contracts';
 
 interface TimerModeInputProps {
@@ -30,8 +31,7 @@ export function TimerModeInput({
 }: TimerModeInputProps) {
   if (mode === 'DURATION') {
     return (
-      <div>
-        <label className="mb-1 block text-zinc-400">Minutos (a partir de agora)</label>
+      <Field label="Minutos (a partir de agora)">
         <Input
           type="number"
           min={1}
@@ -39,25 +39,24 @@ export function TimerModeInput({
           value={minutes}
           onChange={event => onMinutesChange(event.target.value)}
         />
-      </div>
+      </Field>
     );
   }
 
   return (
-    <div>
-      <label className="mb-1 block text-zinc-400">Horário Alvo (ex: 7:30, 19:30)</label>
+    <Field
+      label="Horário Alvo (ex: 7:30, 19:30)"
+      hint={
+        targetPreviewSeconds !== null ? `Duração calculada: ${formatCountdownTime(targetPreviewSeconds)}` : undefined
+      }
+    >
       <Input
         type="text"
         value={targetTime}
         onChange={event => onTargetTimeChange(event.target.value)}
         placeholder="Ex: 7:30 ou 19:30"
-        className={hasError ? 'border-rose-500/80' : undefined}
+        aria-invalid={hasError || undefined}
       />
-      {targetPreviewSeconds !== null && (
-        <p className="mt-1 text-[10px] font-mono text-zinc-400">
-          Duração calculada: {formatCountdownTime(targetPreviewSeconds)}
-        </p>
-      )}
-    </div>
+    </Field>
   );
 }

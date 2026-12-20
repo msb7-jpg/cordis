@@ -18,6 +18,9 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { Button } from '@ui/components/ui/button';
+import { ContextMenuItem, ContextMenuLabel, ContextMenuSeparator } from '@ui/components/ui/context-menu';
+import { LiveIndicator } from '@ui/components/ui/live-indicator';
+import { PopoverMenu } from '@ui/components/ui/popover-menu';
 import type { StageModalTab } from '@slices/stage/contracts/stage-contracts';
 
 /**
@@ -59,18 +62,12 @@ function ToolsMenuList({
     <>
       {entries.map(entry =>
         entry.onSelect ? (
-          <button
-            key={entry.key}
-            type="button"
-            onClick={() => onSelectAction(entry.onSelect!)}
-            className="flex w-full items-center justify-between gap-2.5 rounded-md px-2.5 py-2 text-left hover:bg-zinc-800 transition"
-          >
-            <span className="flex items-center gap-2.5">
-              {entry.icon}
+          <ContextMenuItem key={entry.key} icon={entry.icon} onClick={() => onSelectAction(entry.onSelect!)}>
+            <span className="flex items-center justify-between gap-2">
               <span>{entry.label}</span>
+              {entry.isActive && <LiveIndicator variant="dot" />}
             </span>
-            {entry.isActive && <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />}
-          </button>
+          </ContextMenuItem>
         ) : null,
       )}
     </>
@@ -84,21 +81,21 @@ function buildOperationEntries(actions: ToolsMenuActionProps): ToolsMenuEntry[] 
     ? [
         {
           key: 'stage',
-          icon: <Tv className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />,
+          icon: <Tv className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />,
           label: 'Palco & Recados',
           isActive: actions.hasActivePastorMessage,
           onSelect: () => actions.onOpenStageControl?.('stage'),
         },
         {
           key: 'timer',
-          icon: <Timer className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />,
+          icon: <Timer className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />,
           label: 'Cronômetros & Contagem',
           isActive: actions.hasRunningTimer,
           onSelect: () => actions.onOpenStageControl?.('timer'),
         },
         {
           key: 'alerts',
-          icon: <Bell className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />,
+          icon: <Bell className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />,
           label: 'Alertas Lower Third',
           isActive: actions.hasActiveAlert,
           onSelect: () => actions.onOpenStageControl?.('alerts'),
@@ -110,19 +107,19 @@ function buildOperationEntries(actions: ToolsMenuActionProps): ToolsMenuEntry[] 
     ...stageEntries,
     {
       key: 'pptx',
-      icon: <Presentation className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />,
+      icon: <Presentation className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />,
       label: 'Apresentações (PPTX / PDF)',
       onSelect: actions.onOpenPptxModal,
     },
     {
       key: 'bible',
-      icon: <BookOpen className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />,
+      icon: <BookOpen className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />,
       label: 'Traduções Bíblicas Offline',
       onSelect: actions.onOpenBibleDownloads,
     },
     {
       key: 'remote',
-      icon: <QrCode className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />,
+      icon: <QrCode className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />,
       label: 'Controle Remoto via QR Code',
       onSelect: actions.onOpenRemotePairing,
     },
@@ -133,19 +130,19 @@ function buildSystemEntries(actions: ToolsMenuActionProps): ToolsMenuEntry[] {
   return [
     {
       key: 'keymap',
-      icon: <Keyboard className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />,
+      icon: <Keyboard className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />,
       label: 'Atalhos de Teclado',
       onSelect: actions.onOpenKeymap,
     },
     {
       key: 'automation',
-      icon: <Workflow className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />,
+      icon: <Workflow className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />,
       label: 'Automações & OBS Studio',
       onSelect: actions.onOpenAutomation,
     },
     {
       key: 'diagnostics',
-      icon: <Activity className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />,
+      icon: <Activity className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />,
       label: 'Diagnóstico / Sobre',
       onSelect: actions.onOpenDiagnostics,
     },
@@ -168,23 +165,19 @@ export function TopBarToolsMenu({ isOpen, menuRef, onToggle, onClose, ...actions
         onClick={onToggle}
         title="Abrir ferramentas de apoio, palco, controle remoto e configurações"
       >
-        <SlidersHorizontal className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />
+        <SlidersHorizontal className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />
         <span>Ferramentas</span>
-        <ChevronDown className="h-3 w-3 text-zinc-400" />
+        <ChevronDown className="h-3 w-3 text-muted-foreground" />
       </Button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-1.5 w-60 rounded-lg border border-zinc-800 bg-zinc-900 p-1.5 shadow-xl z-50 text-xs text-zinc-200">
-          <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
-            Operação & Apoio
-          </div>
+        <PopoverMenu align="right" width="lg">
+          <ContextMenuLabel>Operação & Apoio</ContextMenuLabel>
           <ToolsMenuList entries={buildOperationEntries(actions)} onSelectAction={triggerAndClose} />
-          <div className="my-1 border-t border-zinc-800" />
-          <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
-            Configurações & Sistema
-          </div>
+          <ContextMenuSeparator />
+          <ContextMenuLabel>Configurações & Sistema</ContextMenuLabel>
           <ToolsMenuList entries={buildSystemEntries(actions)} onSelectAction={triggerAndClose} />
-        </div>
+        </PopoverMenu>
       )}
     </div>
   );

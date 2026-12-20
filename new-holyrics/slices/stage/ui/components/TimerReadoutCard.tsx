@@ -4,7 +4,8 @@
  */
 
 import { Timer } from 'lucide-react';
-import { Badge } from '@ui/components/ui/badge';
+import { Badge, type BadgeProps } from '@ui/components/ui/badge';
+import { Surface, type SurfaceProps } from '@ui/components/ui/surface';
 import { formatCountdownTime, type StageTimerState } from '../../contracts/stage-contracts';
 
 /**
@@ -17,36 +18,40 @@ interface TimerReadoutCardProps {
 }
 
 interface TimerReadoutAppearance {
-  containerClass: string;
+  tone: SurfaceProps['tone'];
+  border: SurfaceProps['border'];
   iconClass: string;
   readoutClass: string;
-  badgeVariant: 'danger' | 'success' | 'default';
+  badgeVariant: BadgeProps['variant'];
   badgeLabel: string;
 }
 
 function resolveTimerReadoutAppearance(isRunning: boolean, isOvertime: boolean): TimerReadoutAppearance {
   if (isOvertime) {
     return {
-      containerClass: 'border-red-500/40 bg-red-500/10',
-      iconClass: 'text-red-400',
-      readoutClass: 'text-red-300',
-      badgeVariant: 'danger',
+      tone: 'destructive',
+      border: 'destructive',
+      iconClass: 'text-destructive-foreground',
+      readoutClass: 'text-destructive-soft',
+      badgeVariant: 'destructive',
       badgeLabel: 'TEMPO ESGOTADO',
     };
   }
   if (isRunning) {
     return {
-      containerClass: 'border-emerald-500/30 bg-emerald-500/10',
-      iconClass: 'text-emerald-400',
-      readoutClass: 'text-zinc-50',
-      badgeVariant: 'success',
+      tone: 'positive',
+      border: 'positive',
+      iconClass: 'text-live-foreground',
+      readoutClass: 'text-foreground',
+      badgeVariant: 'positive',
       badgeLabel: 'RODANDO',
     };
   }
   return {
-    containerClass: 'border-zinc-800 bg-zinc-900',
-    iconClass: 'text-zinc-400',
-    readoutClass: 'text-zinc-50',
+    tone: 'base',
+    border: 'all',
+    iconClass: 'text-muted-foreground',
+    readoutClass: 'text-foreground',
     badgeVariant: 'default',
     badgeLabel: 'PAUSADO',
   };
@@ -66,11 +71,17 @@ export function TimerReadoutCard({ timer, liveRemainingSeconds, isOvertime }: Ti
   const appearance = resolveTimerReadoutAppearance(timer.isRunning, isOvertime);
 
   return (
-    <div className={`flex items-center justify-between rounded-xl border px-4 py-3 ${appearance.containerClass}`}>
+    <Surface
+      tone={appearance.tone}
+      border={appearance.border}
+      radius="xl"
+      padding="x-md"
+      className="flex items-center justify-between"
+    >
       <div className="flex items-center gap-3">
         <Timer className={`h-5 w-5 ${appearance.iconClass}`} />
         <div className="flex flex-col">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+          <span className="font-mono text-2xs uppercase tracking-wider text-muted-foreground">
             {formatTimerHeaderLabel(timer)}
           </span>
           <span
@@ -82,9 +93,7 @@ export function TimerReadoutCard({ timer, liveRemainingSeconds, isOvertime }: Ti
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
-        <Badge variant={appearance.badgeVariant}>{appearance.badgeLabel}</Badge>
-      </div>
-    </div>
+      <Badge variant={appearance.badgeVariant}>{appearance.badgeLabel}</Badge>
+    </Surface>
   );
 }

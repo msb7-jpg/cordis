@@ -4,7 +4,11 @@
  */
 
 import type { RefObject } from 'react';
-import { Search, FolderPlus, FolderOpen, RefreshCw, Upload } from 'lucide-react';
+import { FolderPlus, FolderOpen, RefreshCw, Upload } from 'lucide-react';
+import { Button } from '@ui/components/ui/button';
+import { FileInput } from '@ui/components/ui/file-input';
+import { SearchInput } from '@ui/components/ui/input';
+import { Surface } from '@ui/components/ui/surface';
 import { MediaFolderBreadcrumbs } from '@slices/media/ui/components/MediaFolderBreadcrumbs';
 
 /** Propriedades da barra de ferramentas do painel de arquivos PPTX/PDF. */
@@ -50,50 +54,54 @@ export function PptxFilesToolbar({
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-zinc-800/80 bg-zinc-950 p-2 shrink-0">
-        <div className="relative flex-1 min-w-[90px]">
-          <Search className="absolute left-2 top-1.5 h-3 w-3 text-zinc-400" />
-          <input
-            type="text"
-            placeholder="Filtrar..."
-            value={searchQuery}
-            onChange={event => onSearchChange(event.target.value)}
-            className="w-full rounded-md bg-zinc-900 border border-zinc-800 pl-6 pr-2 py-1 text-[11px] text-zinc-200 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-600"
-          />
-        </div>
+      <Surface
+        tone="canvas"
+        border="bottom"
+        padding="bar-sm"
+        gap="xs"
+        className="flex flex-wrap items-center justify-between shrink-0"
+      >
+        <SearchInput
+          size="xs"
+          containerClassName="flex-1 min-w-22"
+          placeholder="Filtrar..."
+          value={searchQuery}
+          onChange={event => onSearchChange(event.target.value)}
+        />
 
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
+        <div className="flex items-center gap-1 shrink-0">
+          <Button
+            variant="secondary"
+            size="icon-xs"
             onClick={onCreateFolder}
             title="Nova Pasta"
-            className="rounded-md bg-zinc-900 border border-zinc-800 p-1 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100 transition"
+            aria-label="Nova Pasta"
           >
             <FolderPlus className="h-3.5 w-3.5" strokeWidth={1.75} />
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="secondary"
+            size="icon-xs"
             onClick={onOpenLocalFolder}
             title="Abrir Pasta Local no Explorador do Computador"
-            className="rounded-md bg-zinc-900 border border-zinc-800 p-1 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100 transition"
+            aria-label="Abrir Pasta Local"
           >
             <FolderOpen className="h-3.5 w-3.5" strokeWidth={1.75} />
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="secondary"
+            size="icon-xs"
             onClick={onRescan}
             title="Atualizar / Reescanear Pasta"
-            className="rounded-md bg-zinc-900 border border-zinc-800 p-1 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100 transition"
+            aria-label="Atualizar Pasta"
           >
             <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.75} />
-          </button>
+          </Button>
 
-          <input
+          <FileInput
             ref={fileInputRef}
-            type="file"
             accept=".pptx,.pdf"
             multiple
-            className="hidden"
             onChange={event => {
               if (event.target.files?.length) {
                 onUploadFiles(event.target.files);
@@ -101,18 +109,19 @@ export function PptxFilesToolbar({
               }
             }}
           />
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="xs"
             disabled={isUploading}
             onClick={() => fileInputRef.current?.click()}
             title="Importar arquivos .pptx ou .pdf"
-            className="flex items-center gap-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 px-2.5 py-1 text-[11px] font-medium text-zinc-200 transition shrink-0"
+            className="shrink-0"
           >
-            <Upload className="h-3 w-3 text-zinc-400" strokeWidth={1.75} />
+            <Upload className="h-3 w-3" strokeWidth={1.75} />
             <span>{isUploading ? 'Enviando...' : 'Importar'}</span>
-          </button>
+          </Button>
         </div>
-      </div>
+      </Surface>
 
       {showBreadcrumbs && (
         <MediaFolderBreadcrumbs

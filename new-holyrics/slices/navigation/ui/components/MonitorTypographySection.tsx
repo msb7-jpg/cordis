@@ -3,6 +3,10 @@
  * @description Seção de resolução, família tipográfica, escala de texto e margem segura do projetor.
  */
 
+import { Field } from '@ui/components/ui/label';
+import { Select } from '@ui/components/ui/select';
+import { Slider } from '@ui/components/ui/slider';
+import { Surface } from '@ui/components/ui/surface';
 import type { ProjectorDisplayConfig } from '../../contracts/projector-contracts';
 import { PROJECTION_FONT_FAMILIES, RESOLUTION_PRESETS } from '../hooks/projector-presets';
 
@@ -21,10 +25,17 @@ export function MonitorTypographySection({ draft, onUpdateDraft }: MonitorTypogr
   const selectedResolutionKey = `${draft.resolution.width}x${draft.resolution.height}`;
 
   return (
-    <section className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-lg border border-zinc-800/80 bg-zinc-900/35 p-4">
-      <label className="flex flex-col gap-1.5">
-        <span className="text-[11px] font-medium text-zinc-400">Resolução e Proporção</span>
-        <select
+    <Surface
+      as="section"
+      tone="base-subtle"
+      border="all"
+      radius="lg"
+      padding="md"
+      gap="lg"
+      className="grid grid-cols-1 sm:grid-cols-2"
+    >
+      <Field label="Resolução e Proporção">
+        <Select
           value={selectedResolutionKey}
           onChange={event => {
             const found = RESOLUTION_PRESETS.find(preset => `${preset.width}x${preset.height}` === event.target.value);
@@ -36,41 +47,40 @@ export function MonitorTypographySection({ draft, onUpdateDraft }: MonitorTypogr
               }));
             }
           }}
-          className="rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-100 focus:outline-none focus:border-zinc-600"
         >
           {RESOLUTION_PRESETS.map(preset => (
             <option key={preset.label} value={`${preset.width}x${preset.height}`}>
               {preset.label}
             </option>
           ))}
-        </select>
-      </label>
+        </Select>
+      </Field>
 
-      <label className="flex flex-col gap-1.5">
-        <span className="text-[11px] font-medium text-zinc-400">Fonte de Saída</span>
-        <select
+      <Field label="Fonte de Saída">
+        <Select
           value={draft.fontFamily}
           onChange={event => onUpdateDraft(prev => ({ ...prev, fontFamily: event.target.value }))}
-          className="rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-100 focus:outline-none focus:border-zinc-600"
         >
           {PROJECTION_FONT_FAMILIES.map(font => (
             <option key={font.label} value={font.value}>
               {font.label}
             </option>
           ))}
-        </select>
-      </label>
+        </Select>
+      </Field>
 
-      <label className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between text-[11px] text-zinc-400">
+      <div className="flex flex-col gap-1.5">
+        <div className="flex items-center justify-between text-caption text-muted-foreground">
           <span>Escala de Texto</span>
-          <span className="font-mono tabular-nums text-zinc-200">{Math.round(draft.fontSizeScale * 100)}%</span>
+          <span className="font-mono tabular-nums text-foreground-secondary">
+            {Math.round(draft.fontSizeScale * 100)}%
+          </span>
         </div>
-        <input
-          type="range"
+        <Slider
           min={0.7}
           max={1.6}
           step={0.05}
+          aria-label="Escala de Texto"
           value={draft.fontSizeScale}
           onChange={event =>
             onUpdateDraft(prev => ({
@@ -78,20 +88,19 @@ export function MonitorTypographySection({ draft, onUpdateDraft }: MonitorTypogr
               fontSizeScale: Number(event.target.value),
             }))
           }
-          className="accent-zinc-200"
         />
-      </label>
+      </div>
 
-      <label className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between text-[11px] text-zinc-400">
+      <div className="flex flex-col gap-1.5">
+        <div className="flex items-center justify-between text-caption text-muted-foreground">
           <span>Margem Segura (Safe Area)</span>
-          <span className="font-mono tabular-nums text-zinc-200">{draft.safeAreaMarginPercent}%</span>
+          <span className="font-mono tabular-nums text-foreground-secondary">{draft.safeAreaMarginPercent}%</span>
         </div>
-        <input
-          type="range"
+        <Slider
           min={0}
           max={20}
           step={1}
+          aria-label="Margem Segura"
           value={draft.safeAreaMarginPercent}
           onChange={event =>
             onUpdateDraft(prev => ({
@@ -99,9 +108,8 @@ export function MonitorTypographySection({ draft, onUpdateDraft }: MonitorTypogr
               safeAreaMarginPercent: Number(event.target.value),
             }))
           }
-          className="accent-zinc-200"
         />
-      </label>
-    </section>
+      </div>
+    </Surface>
   );
 }

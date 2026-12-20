@@ -7,6 +7,9 @@ import { useSyncExternalStore } from 'react';
 import { useSignal } from '@preact/signals-react';
 import { Sliders, Music, Film } from 'lucide-react';
 import type { ScreenState } from '@lumen/core';
+import { Button } from '@ui/components/ui/button';
+import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
+import { Surface } from '@ui/components/ui/surface';
 import { mediaPlaybackStore } from '../store/media-playback-store';
 import { deriveUnifiedPlayerViewModel, formatPlaybackTime } from '../store/media-playback-helpers';
 import { WaveformProgressBar } from './WaveformProgressBar';
@@ -30,56 +33,43 @@ function renderPlayerHeader(params: {
 }) {
   const { isVideoMode, canSwitchMode, isEqExpanded, onSelectView, onToggleEq } = params;
   return (
-    <div className="flex items-center justify-between border-b border-zinc-800/80 bg-zinc-950/60 px-2.5 py-1.5">
-      <div className="flex items-center gap-1.5 min-w-0">
+    <Surface tone="canvas-subtle" border="bottom" padding="x-sm" className="flex items-center justify-between">
+      <div className="flex min-w-0 items-center gap-1.5">
         {isVideoMode ? (
-          <Film className="h-3.5 w-3.5 text-emerald-400 shrink-0" strokeWidth={1.75} />
+          <Film className="h-3.5 w-3.5 shrink-0 text-live-foreground" strokeWidth={1.75} />
         ) : (
-          <Music className="h-3.5 w-3.5 text-zinc-400 shrink-0" strokeWidth={1.75} />
+          <Music className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
         )}
-        <span className="text-[11px] font-semibold text-zinc-200 truncate">
+        <span className="truncate text-caption font-semibold text-foreground-secondary">
           {isVideoMode ? 'Player de Vídeo' : 'Player de Áudio'}
         </span>
       </div>
 
-      <div className="flex items-center gap-1 shrink-0">
+      <div className="flex shrink-0 items-center gap-1">
         {canSwitchMode && (
-          <div className="inline-flex rounded-md border border-zinc-800 bg-zinc-900 p-0.5 text-[10px]">
-            <button
-              type="button"
-              onClick={() => onSelectView('VIDEO')}
-              className={`rounded px-1.5 py-0.5 transition ${
-                isVideoMode ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-400 hover:text-zinc-200'
-              }`}
-            >
+          <SegmentedControl>
+            <SegmentedControlItem active={isVideoMode} onClick={() => onSelectView('VIDEO')}>
               Vídeo
-            </button>
-            <button
-              type="button"
-              onClick={() => onSelectView('AUDIO')}
-              className={`rounded px-1.5 py-0.5 transition ${
-                !isVideoMode ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-400 hover:text-zinc-200'
-              }`}
-            >
+            </SegmentedControlItem>
+            <SegmentedControlItem active={!isVideoMode} onClick={() => onSelectView('AUDIO')}>
               Áudio
-            </button>
-          </div>
+            </SegmentedControlItem>
+          </SegmentedControl>
         )}
 
         {!isVideoMode && (
-          <button
-            type="button"
+          <Button
+            size="icon-xs"
+            variant={isEqExpanded ? 'subtle' : 'ghost'}
             onClick={onToggleEq}
-            className={`rounded-md p-1 text-xs transition ${
-              isEqExpanded ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-200'
-            }`}
+            aria-label="Equalizador de 3 Bandas"
             title="Equalizador de 3 Bandas (Graves, Médios e Agudos)"
           >
             <Sliders className="h-3 w-3" />
-          </button>
+          </Button>
         )}
       </div>
-    </div>
+    </Surface>
   );
 }
 
@@ -112,40 +102,14 @@ export function UnifiedMediaPlayerPanel({ state, className = '' }: UnifiedMediaP
   const view = deriveUnifiedPlayerViewModel(state, snapshot, manualView.value);
   const videoSource = state.background.source;
 
-  const handleSeek = (seconds: number) =>
-    dispatchPlaybackAction(
-      view.isVideoMode,
-      () => mediaPlaybackStore.sendVideoCommand('seek', { source: videoSource, time: seconds }),
-      () => mediaPlaybackStore.seekAudioTo(seconds),
-    );
-
-  const handleTogglePlay = () =>
-    dispatchPlaybackAction(
-      view.isVideoMode,
-      () => mediaPlaybackStore.sendVideoCommand(view.isPlaying ? 'pause' : 'play', { source: videoSource }),
-      () => {
-        void mediaPlaybackStore.toggleAudioPlay();
-      },
-    );
-
-  const handleToggleMute = () =>
-    dispatchPlaybackAction(
-      view.isVideoMode,
-      () => mediaPlaybackStore.sendVideoCommand('setMuted', { source: videoSource, muted: !view.isMuted }),
-      () => toggleAudioMuteState(snapshot.audioVolume, previousAudioVolume),
-    );
-
-  const handleVolumeChange = (nextLevel: number) =>
-    dispatchPlaybackAction(
-      view.isVideoMode,
-      () => mediaPlaybackStore.sendVideoCommand('setVolume', { source: videoSource, volume: nextLevel }),
-      () => mediaPlaybackStore.setAudioVolume(nextLevel),
-    );
-
   return (
-    <div
+    <Surface
+      tone="base-subtle"
+      border="all"
+      radius="lg"
+      overflow="hidden"
       data-testid="unified-media-player"
-      className={`flex flex-col rounded-lg bg-zinc-900/40 border border-zinc-800/80 text-zinc-200 select-none overflow-hidden ${className}`}
+      className={`flex flex-col select-none ${className}`}
     >
       {renderPlayerHeader({
         isVideoMode: view.isVideoMode,
@@ -159,13 +123,13 @@ export function UnifiedMediaPlayerPanel({ state, className = '' }: UnifiedMediaP
         },
       })}
 
-      <div className="p-2.5 flex flex-col gap-2">
+      <div className="flex flex-col gap-2 p-2.5">
         <div className="min-w-0">
-          <div className="truncate text-xs font-medium text-zinc-100">{view.title}</div>
-          <div className="truncate text-[10px] text-zinc-400">{view.subtitle}</div>
+          <div className="truncate text-xs font-medium text-foreground">{view.title}</div>
+          <div className="truncate text-2xs text-muted-foreground">{view.subtitle}</div>
         </div>
 
-        <div className="space-y-1">
+        <div className="flex flex-col gap-1">
           <WaveformProgressBar
             sourceUrl={view.sourceUrl}
             currentTime={view.currentTime}
@@ -174,9 +138,15 @@ export function UnifiedMediaPlayerPanel({ state, className = '' }: UnifiedMediaP
             accentColor={view.accentColor}
             getFrequencyData={view.isVideoMode ? undefined : mediaPlaybackStore.getFrequencyData}
             disabled={!view.isVideoMode && !snapshot.currentTrack}
-            onSeek={handleSeek}
+            onSeek={seconds =>
+              dispatchPlaybackAction(
+                view.isVideoMode,
+                () => mediaPlaybackStore.sendVideoCommand('seek', { source: videoSource, time: seconds }),
+                () => mediaPlaybackStore.seekAudioTo(seconds),
+              )
+            }
           />
-          <div className="flex justify-between text-[9px] tabular-nums font-mono text-zinc-400">
+          <div className="flex justify-between font-mono text-2xs tabular-nums text-muted-foreground">
             <span>{formatPlaybackTime(view.currentTime)}</span>
             <span>{formatPlaybackTime(view.duration)}</span>
           </div>
@@ -199,9 +169,29 @@ export function UnifiedMediaPlayerPanel({ state, className = '' }: UnifiedMediaP
           onToggleShuffle={mediaPlaybackStore.toggleShuffle}
           onPrevTrack={mediaPlaybackStore.prevAudioTrack}
           onNextTrack={mediaPlaybackStore.nextAudioTrack}
-          onTogglePlay={handleTogglePlay}
-          onToggleMute={handleToggleMute}
-          onVolumeChange={handleVolumeChange}
+          onTogglePlay={() =>
+            dispatchPlaybackAction(
+              view.isVideoMode,
+              () => mediaPlaybackStore.sendVideoCommand(view.isPlaying ? 'pause' : 'play', { source: videoSource }),
+              () => {
+                void mediaPlaybackStore.toggleAudioPlay();
+              },
+            )
+          }
+          onToggleMute={() =>
+            dispatchPlaybackAction(
+              view.isVideoMode,
+              () => mediaPlaybackStore.sendVideoCommand('setMuted', { source: videoSource, muted: !view.isMuted }),
+              () => toggleAudioMuteState(snapshot.audioVolume, previousAudioVolume),
+            )
+          }
+          onVolumeChange={nextLevel =>
+            dispatchPlaybackAction(
+              view.isVideoMode,
+              () => mediaPlaybackStore.sendVideoCommand('setVolume', { source: videoSource, volume: nextLevel }),
+              () => mediaPlaybackStore.setAudioVolume(nextLevel),
+            )
+          }
         />
       </div>
 
@@ -216,6 +206,6 @@ export function UnifiedMediaPlayerPanel({ state, className = '' }: UnifiedMediaP
           onSelectTrack={track => mediaPlaybackStore.selectAudioTrack(track, true)}
         />
       )}
-    </div>
+    </Surface>
   );
 }

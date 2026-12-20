@@ -3,6 +3,7 @@
  * @description Renderizador de Tela Dividida Bíblica (Dual Version - RF-14) para o telão principal.
  */
 
+import { Surface } from '@ui/components/ui/surface';
 import type { ProjectorDisplayConfig } from '../../contracts/projector-contracts';
 
 /**
@@ -31,12 +32,22 @@ export function DualBibleColumns({
   const columnFontSize = `${Math.max(20, Math.round(scaledFontSize * 0.82))}px`;
 
   return (
-    <div className="grid h-full w-full grid-cols-2 items-center gap-8 divide-x divide-white/15">
+    <div className="grid h-full w-full grid-cols-2 items-center gap-8 divide-x divide-border-subtle">
       <div className="flex flex-col items-center justify-center pr-4 text-center">
         {primaryReference && (
-          <div className="mb-4 inline-flex items-center rounded-full bg-slate-900/70 px-4 py-1 text-sm font-semibold tracking-wide text-sky-300 border border-white/10 shadow-lg">
+          <Surface
+            tone="base-subtle"
+            textTone="accent"
+            textSize="sm"
+            weight="semibold"
+            border="subtle"
+            radius="full"
+            shadow="lg"
+            padding="x-md"
+            className="mb-4 inline-flex items-center"
+          >
             {primaryReference}
-          </div>
+          </Surface>
         )}
         <div
           className="w-full font-bold tracking-tight transition-all duration-150"
@@ -60,12 +71,22 @@ export function DualBibleColumns({
 
       <div className="flex flex-col items-center justify-center pl-8 text-center">
         {(secondaryReference || primaryReference) && (
-          <div className="mb-4 inline-flex items-center rounded-full bg-slate-900/70 px-4 py-1 text-sm font-semibold tracking-wide text-amber-300 border border-white/10 shadow-lg">
+          <Surface
+            tone="base-subtle"
+            textTone="warning"
+            textSize="sm"
+            weight="semibold"
+            border="subtle"
+            radius="full"
+            shadow="lg"
+            padding="x-md"
+            className="mb-4 inline-flex items-center"
+          >
             {secondaryReference || primaryReference}
-          </div>
+          </Surface>
         )}
         <div
-          className="w-full font-bold tracking-tight text-slate-100 transition-all duration-150"
+          className="w-full font-bold tracking-tight text-foreground transition-all duration-150"
           style={{
             fontSize: columnFontSize,
             lineHeight: 1.3,

@@ -5,13 +5,66 @@
 @theme {
   --font-sans: "Geist Variable", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+
+  /* Micro typography scale (replaces arbitrary text-[8px], text-[10px], text-[11px]) */
+  --text-3xs: 0.5rem;
+  --text-2xs: 0.625rem;
+  --text-caption: 0.6875rem;
+
+  /* Neutral Studio Surfaces (1:1 zinc-950..zinc-100) */
+  --color-canvas: #09090b;
+  --color-surface: #18181b;
+  --color-elevated: #27272a;
+  --color-hover: #3f3f46;
+  --color-border: #27272a;
+  --color-border-strong: #3f3f46;
+  --color-border-focus: #52525b;
+  --color-border-subtle: rgba(255, 255, 255, 0.1);
+  --color-backdrop: rgba(0, 0, 0, 0.78);
+  --color-scrim: #000000;
+
+  /* Foreground Hierarchy */
+  --color-foreground: #f4f4f5;
+  --color-foreground-strong: #ffffff;
+  --color-foreground-secondary: #e4e4e7;
+  --color-foreground-soft: #d4d4d8;
+  --color-muted-foreground: #a1a1aa;
+  --color-subtle-foreground: #8e8e98;
+  --color-faint-foreground: #52525b;
+
+  /* Inverted / Primary CTA */
+  --color-primary: #f4f4f5;
+  --color-primary-hover: #e4e4e7;
+  --color-primary-foreground: #18181b;
+
+  /* Semantic Status & Focus Accents */
+  --color-accent: #38bdf8;
+  --color-accent-strong: #0ea5e9;
+  --color-accent-soft: #7dd3fc;
+  --color-accent-foreground: #09090b;
+
+  --color-live: #10b981;
+  --color-live-foreground: #34d399;
+  --color-live-soft: #6ee7b7;
+
+  --color-destructive: #ef4444;
+  --color-destructive-strong: #dc2626;
+  --color-destructive-foreground: #f87171;
+  --color-destructive-soft: #fda4af;
+
+  --color-warning: #f59e0b;
+  --color-warning-foreground: #fbbf24;
+  --color-warning-soft: #fcd34d;
+
+  --color-info: #a855f7;
+  --color-info-foreground: #c084fc;
 }
 
 @layer base {
   html,
   body {
-    background-color: #09090b;
-    color: #fafafa;
+    background-color: var(--color-canvas);
+    color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -41,5 +94,35 @@
 
   *::-webkit-scrollbar-thumb:hover {
     background: rgba(255, 255, 255, 0.28);
+  }
+}
+
+@layer components {
+  .react-flow__controls {
+    background-color: var(--color-canvas);
+    border: 1px solid var(--color-border);
+    box-shadow: none;
+  }
+
+  .react-flow__controls-button {
+    background-color: var(--color-canvas);
+    border-bottom-color: var(--color-border);
+    color: var(--color-foreground-soft);
+    fill: var(--color-foreground-soft);
+  }
+
+  .react-flow__controls-button:hover {
+    background-color: var(--color-elevated);
+    color: var(--color-foreground);
+    fill: var(--color-foreground);
+  }
+
+  [cmdk-group-heading] {
+    font-size: var(--text-caption);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-subtle-foreground);
+    padding: 0.375rem 0.5rem;
   }
 }

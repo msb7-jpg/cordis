@@ -1,14 +1,12 @@
 /**
  * @module slices/navigation/ui/components/SlidePreviewCard
  * @description Card padronizado de pré-visualização de slides 16:9 (Slate Pro Studio Refined).
- *
- * ## Responsabilidades:
- * - Unificar a renderização de miniaturas de slides em Músicas (SongImporterModal) e PPTX/PDF (OperatorView, PptxDeckModal).
- * - Aplicar semântica visual de estado: Inativo (#141820), Foco (#18202C / Sky) e Ao Vivo (Esmeralda).
- * - Renderizar fundos via thumbnail estática (`img` com `loading="lazy"` e `decoding="async"`), evitando decodificadores `video` em grades.
  */
 
+import { Badge } from '@ui/components/ui/badge';
+import { Card } from '@ui/components/ui/card';
 import { LiveIndicator } from '@ui/components/ui/live-indicator';
+import { Surface } from '@ui/components/ui/surface';
 
 /**
  * Propriedades do card padronizado de pré-visualização de slide 16:9.
@@ -36,91 +34,135 @@ interface SlidePreviewCardProps {
   className?: string;
 }
 
-function resolveStateClasses(isLive: boolean, isFocused: boolean): string {
-  if (isLive) return 'border-zinc-300 bg-zinc-900 ring-1 ring-zinc-200';
-  if (isFocused) return 'border-zinc-700 bg-zinc-900/90';
-  return 'border-zinc-800/60 bg-zinc-900/40 hover:bg-zinc-900/80 hover:border-zinc-700';
-}
-
-function resolveDetailedBadgeClasses(isLive: boolean, isFocused: boolean): string {
-  if (isLive) return 'bg-zinc-800 text-zinc-100';
-  if (isFocused) return 'bg-zinc-800 text-zinc-200';
-  return 'bg-zinc-950/80 text-zinc-400 border border-zinc-800';
-}
-
-interface SlideCardVariantProps {
+interface ResolvedSlideCardProps {
   slideNumber: number;
   lines: string[];
   imageUrl?: string;
   backgroundThumbUrl?: string;
   isLive: boolean;
   isFocused: boolean;
-  stateClasses: string;
+  cardVariant: 'positive' | 'active' | 'default';
+  isInteractive: boolean;
   className: string;
   onClick?: () => void;
   onDoubleClick?: () => void;
 }
 
-function DetailedSlideCard({
-  slideNumber,
-  lines,
-  imageUrl,
-  backgroundThumbUrl,
-  isLive,
-  isFocused,
-  stateClasses,
-  className,
-  onClick,
-  onDoubleClick,
-}: SlideCardVariantProps) {
-  const badgeClasses = resolveDetailedBadgeClasses(isLive, isFocused);
+function DetailedSlideCard(props: ResolvedSlideCardProps) {
+  const badgeVariant = props.isLive ? 'positive' : props.isFocused ? 'secondary' : 'default';
   return (
-    <div
-      onClick={onClick}
-      onDoubleClick={onDoubleClick}
-      className={`relative flex cursor-pointer flex-col gap-2.5 rounded-xl border p-4 transition select-none ${stateClasses} ${className}`}
+    <Card
+      variant={props.cardVariant}
+      padding="md"
+      gap="sm"
+      interactive={props.isInteractive}
+      onClick={props.onClick}
+      onDoubleClick={props.onDoubleClick}
+      className={`relative flex flex-col ${props.className}`}
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span
-            className={`rounded px-1.5 py-0.5 tabular-nums font-mono text-[10px] font-medium uppercase ${badgeClasses}`}
-          >
-            SLIDE {String(slideNumber).padStart(2, '0')}
-          </span>
-          {isLive && <LiveIndicator variant="icon" />}
+          <Badge variant={badgeVariant} size="xs">
+            SLIDE {String(props.slideNumber).padStart(2, '0')}
+          </Badge>
+          {props.isLive && <LiveIndicator variant="icon" />}
         </div>
-        <span className="text-[11px] font-mono text-zinc-400">Clique para Projetar</span>
+        <span className="font-mono text-caption text-muted-foreground">Clique para Projetar</span>
       </div>
 
-      {imageUrl ? (
-        <div className="overflow-hidden rounded-lg border border-zinc-800 bg-black">
+      {props.imageUrl ? (
+        <Surface tone="canvas" border="all" radius="lg" overflow="hidden">
           <img
-            src={imageUrl}
-            alt={`Slide ${slideNumber}`}
+            src={props.imageUrl}
+            alt={`Slide ${props.slideNumber}`}
             loading="lazy"
             decoding="async"
             className="max-h-56 w-full object-contain"
           />
-        </div>
+        </Surface>
       ) : (
-        <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950/70 flex items-center justify-center p-4 text-center">
-          {backgroundThumbUrl && (
+        <Surface
+          tone="canvas-subtle"
+          border="all"
+          radius="lg"
+          padding="md"
+          overflow="hidden"
+          className="relative flex aspect-video w-full items-center justify-center text-center"
+        >
+          {props.backgroundThumbUrl && (
             <img
-              src={backgroundThumbUrl}
+              src={props.backgroundThumbUrl}
               alt=""
               loading="lazy"
               decoding="async"
               className="absolute inset-0 h-full w-full object-cover opacity-45"
             />
           )}
-          <div className="relative z-10 text-sm font-semibold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
-            {lines.map((line, lineIdx) => (
+          <div className="relative z-10 text-sm font-semibold text-foreground-strong">
+            {props.lines.map((line, lineIdx) => (
               <p key={lineIdx}>{line}</p>
             ))}
           </div>
-        </div>
+        </Surface>
       )}
-    </div>
+    </Card>
+  );
+}
+
+function CompactSlideCard(props: ResolvedSlideCardProps) {
+  return (
+    <Card
+      variant={props.cardVariant}
+      padding="none"
+      interactive={props.isInteractive}
+      onClick={props.onClick}
+      onDoubleClick={props.onDoubleClick}
+      className={`group relative flex flex-col overflow-hidden ${props.className}`}
+    >
+      <Surface tone="canvas-subtle" textSize="2xs" padding="x-sm" className="flex items-center justify-between">
+        <span className="font-mono font-medium tabular-nums text-foreground-soft">
+          Slide {String(props.slideNumber).padStart(2, '0')}
+        </span>
+        {props.isLive && <LiveIndicator variant="icon" />}
+        {!props.isLive && props.isFocused && (
+          <Badge variant="secondary" size="xs">
+            FOCADO
+          </Badge>
+        )}
+      </Surface>
+
+      <Surface
+        tone="canvas"
+        padding="sm"
+        overflow="hidden"
+        className="relative flex aspect-video w-full items-center justify-center text-center"
+      >
+        {props.backgroundThumbUrl && (
+          <img
+            src={props.backgroundThumbUrl}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover opacity-50"
+          />
+        )}
+        {props.imageUrl ? (
+          <img
+            src={props.imageUrl}
+            alt={`Slide ${props.slideNumber}`}
+            loading="lazy"
+            decoding="async"
+            className="relative z-10 h-full w-full object-contain"
+          />
+        ) : (
+          <div className="relative z-10 line-clamp-4 text-caption font-medium leading-snug text-foreground">
+            {props.lines.map((line, lineIdx) => (
+              <p key={lineIdx}>{line}</p>
+            ))}
+          </div>
+        )}
+      </Surface>
+    </Card>
   );
 }
 
@@ -139,71 +181,19 @@ export function SlidePreviewCard({
   onDoubleClick,
   className = '',
 }: SlidePreviewCardProps) {
-  const stateClasses = resolveStateClasses(isLive, isFocused);
+  const resolved: ResolvedSlideCardProps = {
+    slideNumber,
+    lines,
+    imageUrl,
+    backgroundThumbUrl,
+    isLive,
+    isFocused,
+    cardVariant: isLive ? 'positive' : isFocused ? 'active' : 'default',
+    isInteractive: Boolean(onClick || onDoubleClick),
+    className,
+    onClick,
+    onDoubleClick,
+  };
 
-  if (variant === 'detailed') {
-    return (
-      <DetailedSlideCard
-        slideNumber={slideNumber}
-        lines={lines}
-        imageUrl={imageUrl}
-        backgroundThumbUrl={backgroundThumbUrl}
-        isLive={isLive}
-        isFocused={isFocused}
-        stateClasses={stateClasses}
-        className={className}
-        onClick={onClick}
-        onDoubleClick={onDoubleClick}
-      />
-    );
-  }
-
-  const interactiveClass = onClick || onDoubleClick ? 'cursor-pointer' : '';
-
-  return (
-    <div
-      onClick={onClick}
-      onDoubleClick={onDoubleClick}
-      className={`group relative flex flex-col rounded-lg border overflow-hidden transition select-none ${interactiveClass} ${stateClasses} ${className}`}
-    >
-      <div className="flex items-center justify-between px-2.5 py-1.5 bg-zinc-950/70 text-[10px]">
-        <span className="tabular-nums font-mono font-medium text-zinc-300">
-          Slide {String(slideNumber).padStart(2, '0')}
-        </span>
-        {isLive && <LiveIndicator variant="icon" />}
-        {!isLive && isFocused && (
-          <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-[9px] font-medium text-zinc-300">
-            FOCADO
-          </span>
-        )}
-      </div>
-
-      <div className="relative aspect-video w-full bg-black flex items-center justify-center overflow-hidden p-2.5 text-center">
-        {backgroundThumbUrl && (
-          <img
-            src={backgroundThumbUrl}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="absolute inset-0 h-full w-full object-cover opacity-50"
-          />
-        )}
-        {imageUrl ? (
-          <img
-            src={imageUrl}
-            alt={`Slide ${slideNumber}`}
-            loading="lazy"
-            decoding="async"
-            className="relative z-10 h-full w-full object-contain"
-          />
-        ) : (
-          <div className="relative z-10 text-[11px] font-medium leading-snug text-zinc-100 drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] line-clamp-4">
-            {lines.map((line, lineIdx) => (
-              <p key={lineIdx}>{line}</p>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
-  );
+  return variant === 'detailed' ? <DetailedSlideCard {...resolved} /> : <CompactSlideCard {...resolved} />;
 }

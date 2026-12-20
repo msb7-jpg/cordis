@@ -5,6 +5,11 @@
 
 import type { RefObject } from 'react';
 import { Check, ChevronDown, Pencil, Download, Upload, FilePlus2 } from 'lucide-react';
+import { Button } from '@ui/components/ui/button';
+import { ContextMenuItem, ContextMenuSeparator } from '@ui/components/ui/context-menu';
+import { FileInput } from '@ui/components/ui/file-input';
+import { Input } from '@ui/components/ui/input';
+import { PopoverMenu } from '@ui/components/ui/popover-menu';
 
 const ENTER_KEY = 'Enter' as const;
 const ESCAPE_KEY = 'Escape' as const;
@@ -52,8 +57,8 @@ export function TopBarEventMenu({
 }: TopBarEventMenuProps) {
   if (isEditingTitle) {
     return (
-      <input
-        type="text"
+      <Input
+        size="sm"
         value={draftTitle}
         autoFocus
         onChange={event => onDraftTitleChange(event.target.value)}
@@ -62,34 +67,30 @@ export function TopBarEventMenu({
           if (event.key === ENTER_KEY) onCommitTitle();
           if (event.key === ESCAPE_KEY) onCancelEditingTitle();
         }}
-        className="rounded-md bg-zinc-900 px-2 py-0.5 text-xs font-medium text-zinc-100 outline-none ring-1 ring-zinc-600 w-48"
+        className="w-48"
       />
     );
   }
 
   return (
     <div className="relative" ref={menuRef}>
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="sm"
         onClick={onToggleMenu}
         title="Gerenciar roteiro do culto atual (Renomear, Exportar, Importar, Novo)"
-        className="group flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold text-zinc-100 hover:bg-zinc-900 transition truncate max-w-[240px]"
+        className="max-w-60"
       >
-        <span className="truncate">{eventTitle}</span>
-        <span
-          className="flex items-center gap-1 text-[10px] font-normal text-zinc-500 shrink-0"
-          title="Roteiro salvo automaticamente"
-        >
+        <span className="truncate font-semibold text-foreground">{eventTitle}</span>
+        <span className="shrink-0 text-subtle-foreground" title="Roteiro salvo automaticamente">
           <Check className="h-3 w-3" />
         </span>
-        <ChevronDown className="h-3 w-3 text-zinc-400 shrink-0" />
-      </button>
+        <ChevronDown className="h-3 w-3 shrink-0 text-muted-foreground" />
+      </Button>
 
-      <input
+      <FileInput
         ref={importInputRef}
-        type="file"
         accept=".json,application/json"
-        className="hidden"
         onChange={event => {
           const file = event.target.files?.[0];
           if (file) {
@@ -100,50 +101,43 @@ export function TopBarEventMenu({
       />
 
       {isMenuOpen && (
-        <div className="absolute left-0 mt-1.5 w-56 rounded-lg border border-zinc-800 bg-zinc-900 py-1 shadow-xl z-50">
-          <button
-            type="button"
+        <PopoverMenu align="left" width="md">
+          <ContextMenuItem
+            icon={<Pencil className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />}
             onClick={onStartEditingTitle}
-            className="flex w-full items-center gap-2.5 px-3 py-1.5 text-left text-xs text-zinc-200 hover:bg-zinc-800"
           >
-            <Pencil className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />
-            <span>Renomear Culto</span>
-          </button>
-          <button
-            type="button"
+            Renomear Culto
+          </ContextMenuItem>
+          <ContextMenuItem
+            icon={<Download className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />}
             onClick={() => {
               onCloseMenu();
               onExportLiturgy?.();
             }}
-            className="flex w-full items-center gap-2.5 px-3 py-1.5 text-left text-xs text-zinc-200 hover:bg-zinc-800"
           >
-            <Download className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />
-            <span>Exportar Roteiro (.json)</span>
-          </button>
-          <button
-            type="button"
+            Exportar Roteiro (.json)
+          </ContextMenuItem>
+          <ContextMenuItem
+            icon={<Upload className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />}
             onClick={() => {
               onCloseMenu();
               importInputRef.current?.click();
             }}
-            className="flex w-full items-center gap-2.5 px-3 py-1.5 text-left text-xs text-zinc-200 hover:bg-zinc-800"
           >
-            <Upload className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />
-            <span>Importar Roteiro (.json)</span>
-          </button>
-          <div className="my-1 border-t border-zinc-800" />
-          <button
-            type="button"
+            Importar Roteiro (.json)
+          </ContextMenuItem>
+          <ContextMenuSeparator />
+          <ContextMenuItem
+            destructive
+            icon={<FilePlus2 className="h-3.5 w-3.5" strokeWidth={1.75} />}
             onClick={() => {
               onCloseMenu();
               onNewLiturgy?.();
             }}
-            className="flex w-full items-center gap-2.5 px-3 py-1.5 text-left text-xs text-red-400 hover:bg-red-500/10"
           >
-            <FilePlus2 className="h-3.5 w-3.5 text-red-400" strokeWidth={1.75} />
-            <span>Novo Culto (Limpar Roteiro)</span>
-          </button>
-        </div>
+            Novo Culto (Limpar Roteiro)
+          </ContextMenuItem>
+        </PopoverMenu>
       )}
     </div>
   );

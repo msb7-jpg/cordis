@@ -3,9 +3,13 @@
  * @description Aba de edição visual lado a lado de músicas com pré-visualização 16:9 em tempo real.
  */
 
-import { Music, Image as ImageIcon, Save } from 'lucide-react';
+import { Music, Save } from 'lucide-react';
 import { Button } from '@ui/components/ui/button';
+import { EmptyState } from '@ui/components/ui/empty-state';
 import { Input } from '@ui/components/ui/input';
+import { Field, Label } from '@ui/components/ui/label';
+import { Select } from '@ui/components/ui/select';
+import { Surface } from '@ui/components/ui/surface';
 import { Textarea } from '@ui/components/ui/textarea';
 import { SlidePreviewCard } from '@slices/navigation/ui/components/SlidePreviewCard';
 import type { MediaItem } from '@slices/media/contracts/media-contracts';
@@ -32,9 +36,6 @@ interface SongEditorTabProps {
 
 /**
  * Editor de letra e metadados com grade de pré-visualização de slides 16:9.
- *
- * @param props - Propriedades do editor de música.
- * @returns Elemento JSX da aba de edição.
  */
 export function SongEditorTab({
   title,
@@ -56,54 +57,46 @@ export function SongEditorTab({
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
       <div className="flex flex-col gap-3">
         <div className="grid grid-cols-2 gap-2">
-          <div>
-            <label className="mb-1 block text-zinc-400">Título do Louvor</label>
+          <Field label="Título do Louvor">
             <Input
               value={title}
               onChange={event => onChangeTitle(event.target.value)}
               placeholder="Ex: Bondade de Deus"
             />
-          </div>
-          <div>
-            <label className="mb-1 block text-zinc-400">Artista / Ministério</label>
+          </Field>
+          <Field label="Artista / Ministério">
             <Input
               value={artist}
               onChange={event => onChangeArtist(event.target.value)}
               placeholder="Ex: Isaías Saad"
             />
-          </div>
+          </Field>
         </div>
 
-        <div>
-          <label className="mb-1 flex items-center gap-1.5 text-zinc-400">
-            <ImageIcon className="h-3.5 w-3.5 text-zinc-400" />
-            <span>Fundo Associado à Música (Opcional)</span>
-          </label>
-          <select
-            value={selectedBgId}
-            onChange={event => onChangeSelectedBgId(event.target.value)}
-            className="w-full rounded-md border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-100 focus:outline-none focus:ring-1 focus:ring-zinc-600"
-          >
+        <Field label="Fundo Associado à Música (Opcional)">
+          <Select value={selectedBgId} onChange={event => onChangeSelectedBgId(event.target.value)}>
             <option value="">Nenhum (manter fundo atual do telão)</option>
             {mediaItems.map(media => (
               <option key={media.id} value={media.id}>
                 [{media.type === 'VIDEO' ? 'Vídeo' : 'Imagem'}] {media.name}
               </option>
             ))}
-          </select>
-        </div>
+          </Select>
+        </Field>
 
-        <div className="flex flex-1 flex-col">
-          <label className="mb-1 flex items-center justify-between text-zinc-400">
-            <span>Letra da Música</span>
-            <span className="text-[10px] text-zinc-500">Linha em branco (Enter duplo) = novo slide</span>
-          </label>
+        <div className="flex flex-1 flex-col gap-1">
+          <div className="flex items-center justify-between">
+            <Label size="xs" tone="muted">
+              Letra da Música
+            </Label>
+            <span className="text-2xs text-subtle-foreground">Linha em branco (Enter duplo) = novo slide</span>
+          </div>
           <Textarea
             rows={12}
             value={rawLyrics}
             onChange={event => onChangeLyrics(event.target.value)}
             placeholder={`Te amo, ó Deus\nTua graça nunca falha\n\nMinha vida está em Tuas mãos`}
-            className="flex-1 font-mono text-xs leading-relaxed"
+            className="flex-1"
           />
         </div>
 
@@ -113,19 +106,21 @@ export function SongEditorTab({
         </Button>
       </div>
 
-      <div className="flex flex-col rounded-xl border border-zinc-800 bg-zinc-950/60 p-3">
+      <Surface tone="canvas-subtle" border="all" radius="xl" padding="sm" className="flex flex-col">
         <div className="mb-2.5 flex items-center justify-between">
-          <span className="font-semibold text-zinc-300">Pré-visualização dos Slides ({liveSlides.length})</span>
-          <span className="text-[10px] text-zinc-500">Proporção 16:9</span>
+          <span className="font-semibold text-foreground-soft">Pré-visualização dos Slides ({liveSlides.length})</span>
+          <span className="text-2xs text-subtle-foreground">Proporção 16:9</span>
         </div>
 
         {liveSlides.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center py-16 text-center text-zinc-500">
-            <Music className="h-7 w-7 mb-2 opacity-40" />
-            <p>Digite ou cole a letra à esquerda para visualizar os slides ao vivo.</p>
-          </div>
+          <EmptyState
+            size="lg"
+            icon={<Music className="h-7 w-7 opacity-40" />}
+            title="Digite ou cole a letra à esquerda para visualizar os slides ao vivo."
+            className="flex-1"
+          />
         ) : (
-          <div className="grid grid-cols-2 auto-rows-max content-start gap-3 overflow-y-auto max-h-[420px] pr-1.5">
+          <div className="grid max-h-96 auto-rows-max grid-cols-2 content-start gap-3 overflow-y-auto pr-1.5">
             {liveSlides.map((lines, idx) => (
               <SlidePreviewCard
                 key={idx}
@@ -140,7 +135,7 @@ export function SongEditorTab({
             ))}
           </div>
         )}
-      </div>
+      </Surface>
     </div>
   );
 }

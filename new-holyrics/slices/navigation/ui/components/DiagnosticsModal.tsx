@@ -3,11 +3,13 @@
  * @description Modal de Diagnóstico e Informações Técnicas do Sistema (telemetria da FSM, IPC, conexões e motor PPTX).
  */
 
-import { X, Activity, Cpu, Wifi, Monitor, Presentation } from 'lucide-react';
-import { Button } from '@ui/components/ui/button';
+import { Activity, Cpu, Wifi, Monitor, Presentation } from 'lucide-react';
 import type { ScreenState } from '@lumen/core';
 import type { PptxRenderCapabilities } from '@slices/pptx/contracts/pptx-contracts';
 import { usePptxCapabilitiesQuery } from '@slices/pptx/ui/queries/pptx-queries';
+import { Card } from '@ui/components/ui/card';
+import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
+import { Surface } from '@ui/components/ui/surface';
 
 /**
  * Propriedades do modal de diagnóstico técnico do sistema.
@@ -38,70 +40,71 @@ function resolveEngineLabel(capabilities: PptxRenderCapabilities | undefined, is
 export function DiagnosticsModal({ isOpen, isConnected, state, onClose }: DiagnosticsModalProps) {
   const { data: pptxCapabilities, isPending: isCheckingPptx } = usePptxCapabilitiesQuery(isOpen);
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-      <div className="flex w-full max-w-md flex-col rounded-xl border border-zinc-800 bg-zinc-950 text-zinc-100 shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between border-b border-zinc-800 bg-zinc-900 px-5 py-3.5">
-          <div className="flex items-center gap-2">
-            <Activity className="h-4 w-4 text-zinc-400" />
-            <h2 className="text-sm font-semibold text-white">Diagnóstico & Sobre o LumenLite</h2>
-          </div>
-          <Button variant="ghost" size="icon" onClick={onClose} title="Fechar diagnóstico">
-            <X className="h-4 w-4" />
-          </Button>
-        </div>
+    <Modal isOpen={isOpen} onClose={onClose} size="sm" testId="diagnostics-modal">
+      <ModalHeader
+        icon={<Activity className="h-4 w-4" strokeWidth={1.75} />}
+        title="Diagnóstico & Sobre o LumenLite"
+        onClose={onClose}
+        closeTitle="Fechar diagnóstico"
+      />
 
-        <div className="flex flex-col gap-3 p-5 text-xs">
+      <ModalBody padding="lg">
+        <div className="flex flex-col gap-3 text-xs">
           <div className="grid grid-cols-2 gap-2.5">
-            <div className="flex flex-col gap-1 rounded-lg border border-zinc-800 bg-zinc-900 p-3">
-              <span className="flex items-center gap-1.5 text-[11px] text-zinc-400">
-                <Wifi className="h-3.5 w-3.5 text-emerald-400" />
+            <Card variant="default" padding="sm" gap="xs" className="flex flex-col">
+              <span className="flex items-center gap-1.5 text-caption text-muted-foreground">
+                <Wifi className="h-3.5 w-3.5 text-live-foreground" />
                 Serviço Local
               </span>
-              <span className="tabular-nums font-mono text-xs font-semibold text-zinc-100">
+              <span className="font-mono text-xs font-semibold tabular-nums text-foreground">
                 {isConnected ? 'Online (WebSocket Ativo)' : 'Reconectando...'}
               </span>
-            </div>
+            </Card>
 
-            <div className="flex flex-col gap-1 rounded-lg border border-zinc-800 bg-zinc-900 p-3">
-              <span className="flex items-center gap-1.5 text-[11px] text-zinc-400">
-                <Cpu className="h-3.5 w-3.5 text-zinc-400" />
+            <Card variant="default" padding="sm" gap="xs" className="flex flex-col">
+              <span className="flex items-center gap-1.5 text-caption text-muted-foreground">
+                <Cpu className="h-3.5 w-3.5 text-muted-foreground" />
                 Estado de Projeção
               </span>
-              <span className="tabular-nums font-mono text-xs font-semibold text-zinc-100">
+              <span className="font-mono text-xs font-semibold tabular-nums text-foreground">
                 Revisão #{state.version} • &lt;1ms
               </span>
-            </div>
+            </Card>
           </div>
 
-          <div className="flex flex-col gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 p-3">
-            <span className="flex items-center gap-1.5 text-[11px] text-zinc-400">
-              <Monitor className="h-3.5 w-3.5 text-zinc-400" />
+          <Card variant="default" padding="sm" gap="xs" className="flex flex-col">
+            <span className="flex items-center gap-1.5 text-caption text-muted-foreground">
+              <Monitor className="h-3.5 w-3.5 text-muted-foreground" />
               Modo de Saída Atual
             </span>
-            <span className="tabular-nums font-mono text-xs text-zinc-200">
+            <span className="font-mono text-xs tabular-nums text-foreground-secondary">
               Modo: {state.mode} | Slide: {state.foreground.slideIndex + 1}/{Math.max(state.foreground.totalSlides, 1)}
             </span>
-          </div>
+          </Card>
 
-          <div className="flex flex-col gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 p-3">
-            <span className="flex items-center gap-1.5 text-[11px] text-zinc-400">
-              <Presentation className="h-3.5 w-3.5 text-zinc-400" />
+          <Card variant="default" padding="sm" gap="xs" className="flex flex-col">
+            <span className="flex items-center gap-1.5 text-caption text-muted-foreground">
+              <Presentation className="h-3.5 w-3.5 text-muted-foreground" />
               Renderizador PPTX
             </span>
-            <span className="tabular-nums font-mono text-xs text-zinc-200">
+            <span className="font-mono text-xs tabular-nums text-foreground-secondary">
               {resolveEngineLabel(pptxCapabilities, isCheckingPptx)}
             </span>
-          </div>
+          </Card>
 
-          <div className="mt-1 flex items-center justify-between border-t border-zinc-800 pt-3 text-[11px] text-zinc-400">
+          <Surface
+            border="top"
+            padding="t-md"
+            textSize="caption"
+            textTone="muted"
+            className="mt-1 flex items-center justify-between"
+          >
             <span>LumenLite Studio Console</span>
-            <span className="tabular-nums font-mono text-zinc-500">v1.4.0</span>
-          </div>
+            <span className="font-mono tabular-nums text-subtle-foreground">v1.4.0</span>
+          </Surface>
         </div>
-      </div>
-    </div>
+      </ModalBody>
+    </Modal>
   );
 }
