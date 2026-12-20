@@ -119,7 +119,7 @@ export function OutputMonitorPanel({
 
           <div
             data-testid="output-monitor-canvas"
-            className="relative aspect-video w-full rounded-lg bg-black overflow-hidden border border-zinc-800/80 transition"
+            className="relative aspect-video w-full shrink-0 rounded-lg bg-black overflow-hidden border border-zinc-800/80 transition"
           >
             <ProjectorScreen
               state={state}

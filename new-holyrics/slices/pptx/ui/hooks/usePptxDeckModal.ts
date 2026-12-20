@@ -1,13 +1,15 @@
 /**
  * @module slices/pptx/ui/hooks/usePptxDeckModal
- * @description Hook controlador para o modal de apresentações PPTX e PDF (RF-21).
+ * @description Hook controlador para o modal de apresentações PPTX e PDF com TanStack Query v5 (RF-21).
  */
 
-import { useEffect } from 'react';
+import { useRef, type RefObject } from 'react';
 import { useSignal } from '@preact/signals-react';
+import { useQueryClient } from '@tanstack/react-query';
 import type { ActionCommand } from '@lumen/core';
 import type { PptxPresentation } from '../../contracts/pptx-contracts';
 import { pptxService, encodeFileToBase64 } from '../services/pptx-service';
+import { pptxQueryKeys, usePptxDecksQuery } from '../queries/pptx-queries';
 import { renderPdfFileToPresentation } from '../utils/pdf-renderer';
 
 /** Resultado exposto pelo hook de controle do modal PPTX. */
@@ -15,11 +17,14 @@ interface UsePptxDeckModalResult {
   decks: PptxPresentation[];
   selectedDeck: PptxPresentation | null;
   isUploading: boolean;
+  fileInputRef: RefObject<HTMLInputElement | null>;
   selectDeck: (deck: PptxPresentation) => void;
   handleFileChange: (event: React.ChangeEvent<HTMLInputElement>) => Promise<void>;
   handleProjectSlide: (deck: PptxPresentation, slideIndex: number, closeAfter?: boolean) => void;
   handleDeleteDeck: (id: string) => Promise<void>;
 }
+
+const EMPTY_DECKS: PptxPresentation[] = [];
 
 /**
  * Gerencia carregamento, upload, projeção e exclusão de apresentações no modal PPTX/PDF.
@@ -34,25 +39,17 @@ export function usePptxDeckModal(
   onClose: () => void,
   dispatch: (command: ActionCommand) => void,
 ): UsePptxDeckModalResult {
-  const decks = useSignal<PptxPresentation[]>([]);
+  const queryClient = useQueryClient();
+  const decksQuery = usePptxDecksQuery(isOpen);
+  const decks = decksQuery.data ?? EMPTY_DECKS;
   const selectedDeck = useSignal<PptxPresentation | null>(null);
   const isUploading = useSignal(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    pptxService
-      .listAll()
-      .then(loaded => {
-        decks.value = loaded;
-        const firstDeck = loaded[0];
-        if (firstDeck && !selectedDeck.value) {
-          selectedDeck.value = firstDeck;
-        }
-      })
-      .catch(() => {
-        decks.value = [];
-      });
-  }, [isOpen, decks, selectedDeck]);
+  const effectiveSelected =
+    selectedDeck.value && decks.some(deck => deck.id === selectedDeck.value?.id)
+      ? selectedDeck.value
+      : (decks[0] ?? null);
 
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -72,8 +69,8 @@ export function usePptxDeckModal(
       } else {
         created = await pptxService.ingestFile(file.name, base64Data);
       }
-      decks.value = [created, ...decks.value];
       selectedDeck.value = created;
+      void queryClient.invalidateQueries({ queryKey: pptxQueryKeys.all });
     } finally {
       isUploading.value = false;
     }
@@ -110,16 +107,17 @@ export function usePptxDeckModal(
 
   const handleDeleteDeck = async (id: string) => {
     const remaining = await pptxService.deletePresentation(id);
-    decks.value = remaining;
     if (selectedDeck.value?.id === id) {
       selectedDeck.value = remaining[0] ?? null;
     }
+    void queryClient.invalidateQueries({ queryKey: pptxQueryKeys.all });
   };
 
   return {
-    decks: decks.value,
-    selectedDeck: selectedDeck.value,
+    decks,
+    selectedDeck: effectiveSelected,
     isUploading: isUploading.value,
+    fileInputRef,
     selectDeck: (deck: PptxPresentation) => {
       selectedDeck.value = deck;
     },

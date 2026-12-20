@@ -16,6 +16,7 @@ import {
 import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { z } from 'zod';
 import { PptxPresentationSchema, type PptxPresentation } from '../contracts/pptx-contracts';
+import { persistDataUrlSlidesToDisk, removeDeckRenderDir } from './pptx-render-storage';
 
 /**
  * Repositório de apresentações `.pptx` e `.pdf` com persistência em JSON atômico e arquivos em `assets/media/files/`.
@@ -108,8 +109,16 @@ export class PptxRepository {
       resolvedFilePath = diskPath;
     }
 
+    const normalizedSlides = persistDataUrlSlidesToDisk(
+      this.getFilesDirectory(),
+      presentation.id,
+      presentation.slides,
+      presentation.renderedAt ?? Date.now(),
+    );
+
     const validated = PptxPresentationSchema.parse({
       ...presentation,
+      slides: normalizedSlides,
       folder: folder || undefined,
       filePath: resolvedFilePath,
     });
@@ -129,13 +138,15 @@ export class PptxRepository {
     const idSet = new Set(ids);
     const current = this.listAll();
     for (const item of current) {
-      if (idSet.has(item.id) && item.filePath && existsSync(item.filePath)) {
+      if (!idSet.has(item.id)) continue;
+      if (item.filePath && existsSync(item.filePath)) {
         try {
           unlinkSync(item.filePath);
         } catch {
           // Ignora falha de remoção física
         }
       }
+      removeDeckRenderDir(this.filesDirectory, item.id);
     }
     const remaining = current.filter(item => !idSet.has(item.id));
     this.writeAtomic(remaining);
@@ -169,7 +180,7 @@ export class PptxRepository {
     const walk = (dir: string) => {
       const entries = readdirSync(dir, { withFileTypes: true });
       for (const entry of entries) {
-        if (!entry.isDirectory()) continue;
+        if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
         const full = join(dir, entry.name);
         const rel = relative(root, full).split(sep).join('/');
         folders.push(rel);
@@ -245,7 +256,14 @@ export class PptxRepository {
       return false;
     }
     rmSync(target, { recursive: true, force: true });
-    const remaining = this.listAll().filter(
+    const allDecks = this.listAll();
+    const removed = allDecks.filter(
+      deck => deck.folder === cleanSource || (deck.folder && deck.folder.startsWith(`${cleanSource}/`)),
+    );
+    for (const deck of removed) {
+      removeDeckRenderDir(this.filesDirectory, deck.id);
+    }
+    const remaining = allDecks.filter(
       deck => deck.folder !== cleanSource && !(deck.folder && deck.folder.startsWith(`${cleanSource}/`)),
     );
     this.writeAtomic(remaining);

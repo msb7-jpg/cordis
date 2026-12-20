@@ -3,9 +3,10 @@
  * @description Lista de músicas encontradas na busca FTS5 com suporte a Drag & Drop para o Roteiro e semântica Preview (Azul) vs Ao Vivo (Esmeralda).
  */
 
-import { Loader2 } from 'lucide-react';
 import { LiveIndicator } from '@ui/components/ui/live-indicator';
 import type { SongSearchResult } from '../../contracts/song-contracts';
+
+const SONG_SKELETON_SLOTS = [0, 1, 2, 3, 4, 5] as const;
 
 /**
  * Propriedades da lista de resultados de busca de músicas.
@@ -35,8 +36,18 @@ export function SongSearchList({
 }: SongSearchListProps) {
   if (isLoading && songs.length === 0) {
     return (
-      <div className="flex flex-1 items-center justify-center py-10">
-        <Loader2 className="h-5 w-5 animate-spin text-zinc-400" />
+      <div
+        data-testid="songs-search-skeleton"
+        aria-busy="true"
+        aria-label="Carregando músicas"
+        className="flex flex-col gap-1.5"
+      >
+        {SONG_SKELETON_SLOTS.map(slot => (
+          <div key={slot} className="flex flex-col gap-1.5 rounded-lg border border-zinc-800/60 bg-zinc-900/50 p-2.5">
+            <div className="h-3 w-2/3 animate-pulse rounded bg-zinc-800/80" />
+            <div className="h-2.5 w-1/3 animate-pulse rounded bg-zinc-800/70" />
+          </div>
+        ))}
       </div>
     );
   }

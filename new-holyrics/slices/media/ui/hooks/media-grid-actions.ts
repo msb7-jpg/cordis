@@ -90,13 +90,12 @@ export async function deleteMediaBatchWithConfirm(ids: string[], onReload: () =>
 interface MediaGridActionDeps {
   activeCategory: MediaType | undefined;
   currentFolder: { value: string };
-  mediaList: { value: MediaItem[] };
-  folders: { value: string[] };
   isUploading: { value: boolean };
   dropTargetFolder: { value: string | null };
   filteredMedia: { value: MediaItem[] };
   clearSelection: () => void;
-  loadMediaCatalog: () => void;
+  invalidateCatalog: () => void;
+  setCatalogData: (data: { items: MediaItem[]; folders: string[] }) => void;
   handleBatchDelete: (ids: string[]) => Promise<void>;
   onSelectBackground: (background: BackgroundLayer) => void;
 }
@@ -112,7 +111,7 @@ export function createMediaGridActions(deps: MediaGridActionDeps) {
     if (ids.length === 0) return;
     await mediaService.moveItems(ids, targetFolder);
     deps.clearSelection();
-    deps.loadMediaCatalog();
+    deps.invalidateCatalog();
   };
 
   return {
@@ -124,7 +123,7 @@ export function createMediaGridActions(deps: MediaGridActionDeps) {
         for (const file of Array.from(files)) {
           await mediaService.uploadFile(file, deps.currentFolder.value, deps.activeCategory);
         }
-        deps.loadMediaCatalog();
+        deps.invalidateCatalog();
       } finally {
         deps.isUploading.value = false;
       }
@@ -132,30 +131,29 @@ export function createMediaGridActions(deps: MediaGridActionDeps) {
     handleDeleteMedia: async (itemId: string) => {
       await mediaService.deleteItem(itemId);
       deps.clearSelection();
-      deps.loadMediaCatalog();
+      deps.invalidateCatalog();
     },
     handleBatchDelete: deps.handleBatchDelete,
     handleCreateFolder: async () => {
-      if (await promptCreateMediaFolder(deps.currentFolder.value, deps.activeCategory)) deps.loadMediaCatalog();
+      if (await promptCreateMediaFolder(deps.currentFolder.value, deps.activeCategory)) deps.invalidateCatalog();
     },
     handleRenameMedia: async (item: MediaItem) => {
-      if (await promptRenameMediaItem(item)) deps.loadMediaCatalog();
+      if (await promptRenameMediaItem(item)) deps.invalidateCatalog();
     },
     handleRenameFolder: async (folderPath: string) => {
-      if (await promptRenameMediaFolder(folderPath, deps.activeCategory)) deps.loadMediaCatalog();
+      if (await promptRenameMediaFolder(folderPath, deps.activeCategory)) deps.invalidateCatalog();
     },
     handleDeleteFolder: async (folderPath: string) => {
       if (!(await confirmDeleteMediaFolder(folderPath, deps.activeCategory))) return;
       if (deps.currentFolder.value === folderPath || deps.currentFolder.value.startsWith(`${folderPath}/`)) {
         deps.currentFolder.value = '';
       }
-      deps.loadMediaCatalog();
+      deps.invalidateCatalog();
     },
     handleMoveItems,
     handleRescan: async () => {
       const refreshed = await mediaService.rescan(deps.activeCategory);
-      deps.mediaList.value = refreshed.items;
-      deps.folders.value = refreshed.folders;
+      deps.setCatalogData(refreshed);
     },
     handleOpenLocalFolder: (folderOverride?: string) =>
       mediaService.openLocalFolder(folderOverride ?? deps.currentFolder.value, deps.activeCategory),

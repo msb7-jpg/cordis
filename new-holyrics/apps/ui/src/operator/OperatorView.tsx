@@ -8,6 +8,7 @@ import type { ScreenState, ActionCommand } from '@lumen/core';
 import { INITIAL_LIVE_STAGE_STATE, type LiveStageState } from '@slices/stage/contracts/stage-contracts';
 import { OperatorTopBar } from '@slices/navigation/ui/components/OperatorTopBar';
 import { OutputMonitorPanel } from '@slices/navigation/ui/components/OutputMonitorPanel';
+import { LiveSlideStrip } from '@slices/navigation/ui/components/LiveSlideStrip';
 import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigation/contracts/projector-contracts';
 import { LiturgyScheduleColumn } from '@slices/liturgy/ui/components/LiturgyScheduleColumn';
 import { OperatorWorkspacePanel } from './components/OperatorWorkspacePanel';
@@ -28,18 +29,12 @@ interface OperatorViewProps {
 }
 
 /**
- * Orquestrador principal do console do operador (TopBar + 3 colunas redimensionáveis + modais).
+ * Orquestrador principal do console do operador (TopBar + 3 colunas redimensionáveis + faixa ao vivo + modais).
  */
-export function OperatorView({
-  state,
-  stageState = INITIAL_LIVE_STAGE_STATE,
-  projectorConfig,
-  globalTheme,
-  connected,
-  dispatch,
-}: OperatorViewProps) {
+export function OperatorView(props: OperatorViewProps) {
+  const { state, stageState = INITIAL_LIVE_STAGE_STATE, projectorConfig, globalTheme, connected, dispatch } = props;
   const controller = useOperatorController({ state, dispatch });
-  const uiState = useOperatorModalsAndLiturgy({ dispatch, ...controller });
+  const modals = useOperatorModalsAndLiturgy({ dispatch, ...controller });
 
   return (
     <div className="flex h-screen w-screen flex-col bg-zinc-950 text-zinc-50 select-none overflow-hidden">
@@ -48,22 +43,22 @@ export function OperatorView({
         hasActivePastorMessage={Boolean(stageState.pastorMessage)}
         hasRunningTimer={stageState.timer.isRunning}
         hasActiveAlert={Boolean(stageState.activeAlert)}
-        eventTitle={uiState.currentLiturgy?.title || 'Culto de Celebração'}
-        onChangeEventTitle={nextTitle => uiState.updateLiturgyTitle(nextTitle)}
-        onExportLiturgy={uiState.handleExportLiturgy}
-        onImportLiturgy={uiState.handleImportLiturgy}
-        onNewLiturgy={uiState.handleNewLiturgy}
+        eventTitle={modals.currentLiturgy?.title || 'Culto de Celebração'}
+        onChangeEventTitle={modals.updateLiturgyTitle}
+        onExportLiturgy={modals.handleExportLiturgy}
+        onImportLiturgy={modals.handleImportLiturgy}
+        onNewLiturgy={modals.handleNewLiturgy}
         onOpenSpotlight={() => controller.setIsSpotlightOpen(true)}
-        onOpenAutomation={() => (uiState.isAutomationOpen.value = true)}
-        onOpenKeymap={() => (uiState.isKeymapOpen.value = true)}
-        onOpenStageControl={uiState.openStageControl}
-        onOpenRemotePairing={() => (uiState.isRemotePairingOpen.value = true)}
-        onOpenPptxModal={() => (uiState.isPptxOpen.value = true)}
-        onOpenBibleDownloads={() => (uiState.isBibleDownloadsOpen.value = true)}
-        onOpenDiagnostics={() => (uiState.isDiagnosticsOpen.value = true)}
+        onOpenAutomation={() => (modals.isAutomationOpen.value = true)}
+        onOpenKeymap={() => (modals.isKeymapOpen.value = true)}
+        onOpenStageControl={modals.openStageControl}
+        onOpenRemotePairing={() => (modals.isRemotePairingOpen.value = true)}
+        onOpenPptxModal={() => (modals.isPptxOpen.value = true)}
+        onOpenBibleDownloads={() => (modals.isBibleDownloadsOpen.value = true)}
+        onOpenDiagnostics={() => (modals.isDiagnosticsOpen.value = true)}
       />
 
-      <main className="flex flex-1 overflow-hidden">
+      <main className="flex flex-1 min-h-0 overflow-hidden">
         <ResizableSplitPane
           direction="horizontal"
           initialSizes={[27, 47, 26]}
@@ -75,9 +70,9 @@ export function OperatorView({
             state={state}
             selectedSong={controller.currentSong}
             activeBible={controller.activeBible}
-            selectedLiturgyItemId={uiState.selectedLiturgyItemId}
-            onSelectItem={uiState.handleSelectItemFromRoteiro}
-            onProjectItem={uiState.handleProjectItemFromRoteiro}
+            selectedLiturgyItemId={modals.selectedLiturgyItemId}
+            onSelectItem={modals.handleSelectItemFromRoteiro}
+            onProjectItem={modals.handleProjectItemFromRoteiro}
             onProjectMedia={controller.handleProjectMediaFullscreen}
             onSelectBackground={background => dispatch({ type: 'SET_BACKGROUND', background })}
             onSelectPptxDeck={controller.handleInspectPptxDeck}
@@ -90,8 +85,8 @@ export function OperatorView({
             onSelectSong={controller.handleSelectSong}
             onProjectSong={controller.handleProjectSongById}
             onSelectBible={controller.handleSelectBible}
-            onOpenSongImporter={() => uiState.openSongImporter(null)}
-            onOpenSongHistory={() => (uiState.isSongHistoryOpen.value = true)}
+            onOpenSongImporter={() => modals.openSongImporter(null)}
+            onOpenSongHistory={() => (modals.isSongHistoryOpen.value = true)}
           />
 
           <OperatorWorkspacePanel
@@ -107,7 +102,8 @@ export function OperatorView({
             onChangeDualVersion={controller.handleChangeDualVersion}
             onProjectBibleVerse={controller.handleProjectBibleVerse}
             onProjectSongStanza={controller.handleProjectSongStanza}
-            onEditSong={uiState.openSongImporter}
+            onEditSong={modals.openSongImporter}
+            onDeckRerendered={controller.handleInspectPptxDeck}
           />
 
           <OutputMonitorPanel
@@ -120,6 +116,8 @@ export function OperatorView({
         </ResizableSplitPane>
       </main>
 
+      <LiveSlideStrip state={state} projectorConfig={projectorConfig} globalTheme={globalTheme} dispatch={dispatch} />
+
       <OperatorModalsStack
         state={state}
         stageState={stageState}
@@ -129,7 +127,7 @@ export function OperatorView({
         setIsSpotlightOpen={controller.setIsSpotlightOpen}
         onSelectSong={controller.handleSelectSong}
         onSelectBible={controller.handleSelectBible}
-        modals={uiState}
+        modals={modals}
       />
     </div>
   );

@@ -4,8 +4,7 @@
  */
 
 import { useSyncExternalStore } from 'react';
-import { Upload } from 'lucide-react';
-import { RECOMMENDED_VIDEO_FORMAT_HINT, type MediaItem, type MediaType } from '../../contracts/media-contracts';
+import type { MediaItem, MediaType } from '../../contracts/media-contracts';
 import type { BackgroundLayer } from '@lumen/core';
 import { mediaPlaybackStore } from '../store/media-playback-store';
 import { useMediaGridController } from '../hooks/useMediaGridController';
@@ -14,6 +13,7 @@ import { MediaGridToolbar } from './MediaGridToolbar';
 import { MediaGridFolderList } from './MediaGridFolderList';
 import { MediaVirtualizedRows } from './MediaVirtualizedRows';
 import { MediaGridOverlays } from './MediaGridOverlays';
+import { MediaGridStatusView } from './MediaGridStatusView';
 
 /** Propriedades do painel em grade virtualizada de mídias. */
 interface MediaGridPanelProps {
@@ -26,6 +26,17 @@ interface MediaGridPanelProps {
 }
 
 const VIRTUAL_ROW_ESTIMATE_PX = 104;
+
+function resolveStatusMode(
+  isLoading: boolean,
+  isError: boolean,
+  isEmpty: boolean,
+): 'loading' | 'error' | 'empty' | null {
+  if (isLoading) return 'loading';
+  if (isError) return 'error';
+  if (isEmpty) return 'empty';
+  return null;
+}
 
 /**
  * Painel em grade virtualizada para seleção múltipla, pastas isoladas, preview e ações de SO em mídias reais.
@@ -42,7 +53,11 @@ export function MediaGridPanel({
     folders,
     currentFolder,
     selectedType,
+    effectiveSelectedType,
     searchQuery,
+    isLoading,
+    isError,
+    retryLoad,
     isUploading,
     previewItem,
     contextMenu,
@@ -63,47 +78,47 @@ export function MediaGridPanel({
     6,
     scrollContainerRef,
   );
-  const setFolder = (folder: string) => {
-    currentFolder.value = folder;
+  const statusMode = resolveStatusMode(
+    isLoading,
+    isError,
+    immediateChildFolders.length === 0 && filteredMedia.length === 0,
+  );
+
+  const handleDropFiles = (event: React.DragEvent) => {
+    if (!event.dataTransfer.files?.length) return;
+    event.preventDefault();
+    void actions.uploadFiles(event.dataTransfer.files);
   };
-  const setDropTarget = (folder: string | null) => {
-    dropTargetFolder.value = folder;
-  };
-  const closeMenu = () => {
-    contextMenu.value = null;
-  };
-  const setPreview = (item: MediaItem | null) => {
-    previewItem.value = item;
+
+  const handleCanvasContextMenu = (event: React.MouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    contextMenu.value = {
+      mode: marquee.selectedIds.size > 1 ? 'batch' : 'canvas',
+      posX: event.clientX,
+      posY: event.clientY,
+    };
   };
 
   return (
     <div
       onDragOver={event => event.preventDefault()}
-      onDrop={event => {
-        if (event.dataTransfer.files?.length) {
-          event.preventDefault();
-          void actions.uploadFiles(event.dataTransfer.files);
-        }
-      }}
+      onDrop={handleDropFiles}
       className={`flex flex-1 min-h-0 flex-col rounded-md bg-zinc-950 text-zinc-200 select-none overflow-hidden relative ${className}`}
     >
       <MediaGridToolbar
         filterType={filterType}
-        selectedType={selectedType.value}
-        onSelectType={next => {
-          selectedType.value = next;
-        }}
+        selectedType={effectiveSelectedType}
+        onSelectType={next => (selectedType.value = next)}
         searchQuery={searchQuery.value}
-        onSearchChange={query => {
-          searchQuery.value = query;
-        }}
+        onSearchChange={query => (searchQuery.value = query)}
         currentFolder={currentFolder.value}
-        onSelectFolder={setFolder}
+        onSelectFolder={folder => (currentFolder.value = folder)}
         immediateChildFoldersCount={immediateChildFolders.length}
         selectedCount={marquee.selectedIds.size}
         isUploading={isUploading}
         dropTargetFolder={dropTargetFolder.value}
-        onDropTargetChange={setDropTarget}
+        onDropTargetChange={folder => (dropTargetFolder.value = folder)}
         onFolderDropMove={actions.handleFolderDropMove}
         fileInputRef={fileInputRef}
         onUploadFiles={files => void actions.uploadFiles(files)}
@@ -116,38 +131,24 @@ export function MediaGridPanel({
         ref={scrollContainerRef}
         data-testid="media-grid-scroll-canvas"
         onPointerDown={marquee.handlePointerDown}
-        onContextMenu={event => {
-          event.preventDefault();
-          event.stopPropagation();
-          contextMenu.value = {
-            mode: marquee.selectedIds.size > 1 ? 'batch' : 'canvas',
-            posX: event.clientX,
-            posY: event.clientY,
-          };
-        }}
+        onContextMenu={handleCanvasContextMenu}
         className="flex-1 min-h-0 overflow-y-auto p-2.5 relative"
       >
-        {immediateChildFolders.length === 0 && filteredMedia.length === 0 ? (
-          <div
-            data-no-marquee="true"
-            onClick={actions.openFilePicker}
-            className="flex flex-col items-center justify-center rounded-lg border border-dashed border-zinc-800 py-8 px-3 text-center cursor-pointer hover:border-zinc-700 transition"
-          >
-            <Upload className="h-6 w-6 text-zinc-500 mb-1.5" />
-            <p className="text-xs font-medium text-zinc-300">Nenhuma mídia nesta pasta</p>
-            <p className="text-[10px] text-zinc-500 mt-0.5">Arraste arquivos aqui ou clique para importar</p>
-            {selectedType.value === 'VIDEO' && (
-              <p className="text-[10px] text-zinc-500/80 mt-2 max-w-[260px]">{RECOMMENDED_VIDEO_FORMAT_HINT}</p>
-            )}
-          </div>
+        {statusMode ? (
+          <MediaGridStatusView
+            mode={statusMode}
+            selectedType={effectiveSelectedType}
+            onRetry={retryLoad}
+            onImportClick={actions.openFilePicker}
+          />
         ) : (
           <div className="flex flex-col gap-2">
             {!searchQuery.value && immediateChildFolders.length > 0 && (
               <MediaGridFolderList
                 folders={immediateChildFolders}
                 dropTargetFolder={dropTargetFolder.value}
-                onSelectFolder={setFolder}
-                onDropTargetChange={setDropTarget}
+                onSelectFolder={folder => (currentFolder.value = folder)}
+                onDropTargetChange={folder => (dropTargetFolder.value = folder)}
                 onFolderDropMove={actions.handleFolderDropMove}
                 onOpenFolderMenu={(folderPath, posX, posY) => {
                   contextMenu.value = { mode: 'folder', posX, posY, folderPath };
@@ -169,7 +170,7 @@ export function MediaGridPanel({
               onApplyBackground={actions.handleApplyBackground}
               onProjectMedia={onProjectMedia}
               onDragMediaItem={onDragMediaItem}
-              onPreviewItem={setPreview}
+              onPreviewItem={item => (previewItem.value = item)}
               onDeleteMedia={itemId => void actions.handleDeleteMedia(itemId)}
               onOpenCardContextMenu={(item, posX, posY, isBatch) => {
                 contextMenu.value = isBatch ? { mode: 'batch', posX, posY } : { mode: 'item', posX, posY, item };
@@ -193,9 +194,9 @@ export function MediaGridPanel({
         currentFolder={currentFolder.value}
         folders={folders}
         selectedIds={marquee.selectedIds}
-        onCloseMenu={closeMenu}
-        onClosePreview={() => setPreview(null)}
-        onOpenPreview={setPreview}
+        onCloseMenu={() => (contextMenu.value = null)}
+        onClosePreview={() => (previewItem.value = null)}
+        onOpenPreview={item => (previewItem.value = item)}
         onCreateFolder={() => void actions.handleCreateFolder()}
         onOpenLocalFolder={folderOverride => void actions.handleOpenLocalFolder(folderOverride)}
         onImportFiles={actions.openFilePicker}

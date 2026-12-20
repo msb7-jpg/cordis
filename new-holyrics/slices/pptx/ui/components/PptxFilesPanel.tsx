@@ -3,12 +3,15 @@
  * @description Painel padronizado de Apresentações e PDFs com busca, pastas reais em disco, seleção em lote (Marquee), menu de contexto rico e abertura no SO (FEAT-006..008).
  */
 
-import { Folder, Presentation } from 'lucide-react';
+import { Folder } from 'lucide-react';
+import { ListItem } from '@ui/components/ui/list-item';
+import { Surface } from '@ui/components/ui/surface';
 import type { PptxPresentation } from '../../contracts/pptx-contracts';
 import { MediaContextMenu } from '@slices/media/ui/components/MediaContextMenu';
 import { usePptxFilesController } from '../hooks/usePptxFilesController';
 import { PptxFilesToolbar } from './PptxFilesToolbar';
 import { PptxDeckRow } from './PptxDeckRow';
+import { PptxFilesStatusView } from './PptxFilesStatusView';
 
 /** Propriedades do painel de arquivos PPTX e PDF. */
 interface PptxFilesPanelProps {
@@ -57,9 +60,12 @@ function renderPptxFolders(controller: PptxPanelController) {
   return controller.immediateChildFolders.map(folderPath => {
     const folderName = folderPath.split('/').pop() || folderPath;
     return (
-      <div
+      <ListItem
         key={folderPath}
-        onClick={() => controller.setCurrentFolder(folderPath)}
+        variant="bordered"
+        size="sm"
+        active={controller.dropTargetFolder === folderPath}
+        onSelect={() => controller.setCurrentFolder(folderPath)}
         onDragOver={event => {
           if (event.dataTransfer.types.includes('application/lumen-move-ids')) {
             event.preventDefault();
@@ -74,15 +80,10 @@ function renderPptxFolders(controller: PptxPanelController) {
           event.stopPropagation();
           controller.setContextMenu({ mode: 'folder', posX: event.clientX, posY: event.clientY, folderPath });
         }}
-        className={`flex items-center gap-2 rounded-md p-2 cursor-pointer border transition ${
-          controller.dropTargetFolder === folderPath
-            ? 'bg-sky-950/40 border-sky-400 ring-1 ring-sky-400'
-            : 'bg-zinc-900/60 hover:bg-zinc-900 border-zinc-800/80'
-        }`}
       >
-        <Folder className="h-4 w-4 text-zinc-400 shrink-0" strokeWidth={1.75} />
-        <span className="truncate text-xs font-medium text-zinc-200">{folderName}</span>
-      </div>
+        <Folder className="h-4 w-4 text-muted-foreground shrink-0" strokeWidth={1.75} />
+        <span className="truncate text-xs font-medium text-foreground-secondary">{folderName}</span>
+      </ListItem>
     );
   });
 }
@@ -95,7 +96,10 @@ export function PptxFilesPanel({ onSelectDeck, onAddToLiturgy }: PptxFilesPanelP
   const isEmpty = controller.immediateChildFolders.length === 0 && controller.filteredDecks.length === 0;
 
   return (
-    <div
+    <Surface
+      tone="canvas"
+      radius="md"
+      overflow="hidden"
       onDragOver={event => event.preventDefault()}
       onDrop={event => {
         if (event.dataTransfer.files && event.dataTransfer.files.length > 0) {
@@ -103,7 +107,7 @@ export function PptxFilesPanel({ onSelectDeck, onAddToLiturgy }: PptxFilesPanelP
           void controller.handleUploadFiles(event.dataTransfer.files);
         }
       }}
-      className="flex flex-1 min-h-0 flex-col rounded-md bg-zinc-950 text-zinc-200 select-none overflow-hidden relative"
+      className="relative flex flex-1 min-h-0 flex-col select-none"
     >
       <PptxFilesToolbar
         searchQuery={controller.searchQuery}
@@ -136,20 +140,18 @@ export function PptxFilesPanel({ onSelectDeck, onAddToLiturgy }: PptxFilesPanelP
             posY: event.clientY,
           });
         }}
-        className="flex-1 min-h-0 overflow-y-auto p-2.5 relative"
+        className="relative flex-1 min-h-0 overflow-y-auto p-2.5"
       >
-        {isEmpty ? (
-          <div
-            data-no-marquee="true"
-            onClick={controller.openFilePicker}
-            className="flex flex-col items-center justify-center rounded-lg border border-dashed border-zinc-800 py-8 px-3 text-center cursor-pointer hover:border-zinc-700 transition"
-          >
-            <Presentation className="h-6 w-6 text-zinc-500 mb-1.5" />
-            <p className="text-xs font-medium text-zinc-300">Nenhum arquivo nesta pasta</p>
-            <p className="text-[11px] text-zinc-500 mt-0.5">
-              Arraste arquivos .pptx ou .pdf aqui ou clique para importar
-            </p>
-          </div>
+        {controller.isLoading ? (
+          <PptxFilesStatusView
+            mode="loading"
+            onRetry={controller.retryLoad}
+            onImportClick={controller.openFilePicker}
+          />
+        ) : controller.isError ? (
+          <PptxFilesStatusView mode="error" onRetry={controller.retryLoad} onImportClick={controller.openFilePicker} />
+        ) : isEmpty ? (
+          <PptxFilesStatusView mode="empty" onRetry={controller.retryLoad} onImportClick={controller.openFilePicker} />
         ) : (
           <div className="flex flex-col gap-1.5">
             {renderPptxFolders(controller)}
@@ -159,6 +161,7 @@ export function PptxFilesPanel({ onSelectDeck, onAddToLiturgy }: PptxFilesPanelP
                 key={deck.id}
                 deck={deck}
                 isDeckSelected={controller.isSelected(deck.id)}
+                isRerendering={controller.rerenderingDeckId === deck.id}
                 selectedIds={controller.selectedIds}
                 filteredDecks={controller.filteredDecks}
                 isMarqueeActive={controller.isMarqueeActive}
@@ -166,6 +169,7 @@ export function PptxFilesPanel({ onSelectDeck, onAddToLiturgy }: PptxFilesPanelP
                 onSelectDeck={onSelectDeck}
                 onAddToLiturgy={onAddToLiturgy}
                 onDeleteDeck={deckId => void controller.handleDeleteDeck(deckId)}
+                onRerenderDeck={deckId => void controller.handleRerenderDeck(deckId)}
                 onOpenContextMenu={(posX, posY, isBatch) => {
                   controller.setContextMenu(
                     isBatch ? { mode: 'batch', posX, posY } : { mode: 'item', posX, posY, deck },
@@ -177,7 +181,10 @@ export function PptxFilesPanel({ onSelectDeck, onAddToLiturgy }: PptxFilesPanelP
         )}
 
         {controller.marqueeRect && (
-          <div
+          <Surface
+            tone="accent"
+            border="accent"
+            radius="sm"
             data-testid="marquee-selection-box"
             style={{
               left: controller.marqueeRect.left,
@@ -185,12 +192,12 @@ export function PptxFilesPanel({ onSelectDeck, onAddToLiturgy }: PptxFilesPanelP
               width: controller.marqueeRect.width,
               height: controller.marqueeRect.height,
             }}
-            className="pointer-events-none absolute z-40 rounded-xs border border-sky-400 bg-sky-400/15"
+            className="pointer-events-none absolute z-40"
           />
         )}
       </div>
 
       {renderPptxContextMenu(controller, onAddToLiturgy)}
-    </div>
+    </Surface>
   );
 }

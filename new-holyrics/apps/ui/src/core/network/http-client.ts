@@ -47,6 +47,7 @@ interface RequestConfig<TSchema extends z.ZodTypeAny = z.ZodTypeAny> {
   signal?: AbortSignal;
   schema?: TSchema;
   headers?: Record<string, string>;
+  timeout?: number;
 }
 
 function sanitizeParams(params?: RequestConfig['searchParams']): Record<string, string> | undefined {
@@ -124,6 +125,7 @@ export const httpClient = {
       searchParams: sanitizeParams(config?.searchParams),
       signal: config?.signal,
       headers: config?.headers,
+      timeout: config?.timeout,
       throwHttpErrors: false,
     });
     return unwrapAndParse<TData>(response, config?.schema);
@@ -148,6 +150,7 @@ export const httpClient = {
       searchParams: sanitizeParams(config?.searchParams),
       signal: config?.signal,
       headers: config?.headers,
+      timeout: config?.timeout,
       throwHttpErrors: false,
     });
     return unwrapAndParse<TData>(response, config?.schema);
@@ -166,6 +169,7 @@ export const httpClient = {
       searchParams: sanitizeParams(config?.searchParams),
       signal: config?.signal,
       headers: config?.headers,
+      timeout: config?.timeout,
       throwHttpErrors: false,
     });
     return unwrapAndParse<TData>(response, config?.schema);

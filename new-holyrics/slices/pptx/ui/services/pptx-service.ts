@@ -1,11 +1,18 @@
 /**
  * @module slices/pptx/ui/services/pptx-service
- * @description Serviço cliente HTTP para listagem, ingestão, pastas isoladas em `files/` e ações no SO (RF-21).
+ * @description Serviço cliente HTTP para listagem, ingestão, renderização fiel, pastas isoladas em `files/` e ações no SO (RF-21).
  */
 
 import { z } from 'zod';
 import { httpClient } from '@ui/core/network/http-client';
-import { PptxPresentationSchema, type PptxPresentation } from '../../contracts/pptx-contracts';
+import {
+  PptxPresentationSchema,
+  PptxRenderCapabilitiesSchema,
+  type PptxPresentation,
+  type PptxRenderCapabilities,
+} from '../../contracts/pptx-contracts';
+
+const RENDER_REQUEST_TIMEOUT_MS = 60_000;
 
 /**
  * Converte um arquivo Blob/File do navegador para string Base64 sem estourar a pilha de argumentos.
@@ -41,7 +48,20 @@ export const pptxService = {
   },
 
   /**
-   * Ingere um arquivo `.pptx` ou `.pdf` gravando cópia em `assets/media/files/`.
+   * Consulta os motores locais de renderização PPTX detectados no daemon.
+   *
+   * @param signal - Sinal de cancelamento opcional.
+   * @returns Capacidades detectadas (`powerpoint_com`, `libreoffice_pdf`, `text_fallback`).
+   */
+  async getCapabilities(signal?: AbortSignal): Promise<PptxRenderCapabilities> {
+    return httpClient.get('/api/pptx/capabilities', {
+      signal,
+      schema: PptxRenderCapabilitiesSchema,
+    });
+  },
+
+  /**
+   * Ingere um arquivo `.pptx` ou `.pdf` gravando cópia em `assets/media/files/` e renderizando slides no daemon.
    *
    * @param filename - Nome do arquivo.
    * @param fileBase64 - Conteúdo binário em Base64.
@@ -49,7 +69,11 @@ export const pptxService = {
    * @returns Apresentação processada e salva.
    */
   async ingestFile(filename: string, fileBase64: string, folder?: string): Promise<PptxPresentation> {
-    return httpClient.post('/api/pptx/ingest', { filename, fileBase64, folder }, { schema: PptxPresentationSchema });
+    return httpClient.post(
+      '/api/pptx/ingest',
+      { filename, fileBase64, folder },
+      { schema: PptxPresentationSchema, timeout: RENDER_REQUEST_TIMEOUT_MS },
+    );
   },
 
   /**
@@ -63,7 +87,21 @@ export const pptxService = {
     return httpClient.post(
       '/api/pptx/ingest',
       { presentation, fileBase64, folder: presentation.folder },
-      { schema: PptxPresentationSchema },
+      { schema: PptxPresentationSchema, timeout: RENDER_REQUEST_TIMEOUT_MS },
+    );
+  },
+
+  /**
+   * Solicita ao daemon nova rasterização em disco para uma apresentação PPTX existente.
+   *
+   * @param id - Identificador da apresentação.
+   * @returns Apresentação atualizada após renderização.
+   */
+  async rerenderPresentation(id: string): Promise<PptxPresentation> {
+    return httpClient.post(
+      '/api/pptx/rerender',
+      { id },
+      { schema: PptxPresentationSchema, timeout: RENDER_REQUEST_TIMEOUT_MS },
     );
   },
 
