@@ -4,6 +4,9 @@
  */
 
 import { ChevronRight } from 'lucide-react';
+import { Badge } from '@ui/components/ui/badge';
+import { Button } from '@ui/components/ui/button';
+import { Surface } from '@ui/components/ui/surface';
 
 /** Propriedades da barra de breadcrumbs de pastas de mídia. */
 interface MediaFolderBreadcrumbsProps {
@@ -29,10 +32,19 @@ export function MediaFolderBreadcrumbs({
   const breadcrumbs = currentFolder ? currentFolder.split('/') : [];
 
   return (
-    <div className="flex items-center justify-between gap-2 border-b border-zinc-800/80 bg-zinc-900/50 px-2.5 py-1 text-[10px] text-zinc-400 shrink-0">
+    <Surface
+      tone="base-subtle"
+      border="bottom"
+      padding="x-sm"
+      gap="sm"
+      textSize="2xs"
+      textTone="muted"
+      className="flex items-center justify-between shrink-0"
+    >
       <div className="flex items-center gap-1 overflow-x-auto">
-        <button
-          type="button"
+        <Button
+          size="xs"
+          variant={dropTargetFolder === '' ? 'accent' : !currentFolder ? 'subtle' : 'ghost'}
           onClick={() => onSelectFolder('')}
           onDragOver={event => {
             if (event.dataTransfer.types.includes('application/lumen-move-ids')) {
@@ -42,23 +54,17 @@ export function MediaFolderBreadcrumbs({
           }}
           onDragLeave={() => onDropTargetChange(null)}
           onDrop={event => onFolderDropMove(event, '')}
-          className={`rounded px-1 hover:text-zinc-200 transition ${
-            dropTargetFolder === ''
-              ? 'ring-1 ring-sky-400 bg-zinc-800 text-zinc-100'
-              : !currentFolder
-                ? 'text-zinc-200 font-semibold'
-                : ''
-          }`}
         >
           Raiz
-        </button>
+        </Button>
         {breadcrumbs.map((segment, index) => {
           const path = breadcrumbs.slice(0, index + 1).join('/');
           return (
-            <span key={path} className="flex items-center gap-1 shrink-0">
-              <ChevronRight className="h-2.5 w-2.5 text-zinc-600" />
-              <button
-                type="button"
+            <span key={path} className="flex shrink-0 items-center gap-1">
+              <ChevronRight className="h-2.5 w-2.5 text-faint-foreground" />
+              <Button
+                size="xs"
+                variant={dropTargetFolder === path ? 'accent' : path === currentFolder ? 'subtle' : 'ghost'}
                 onClick={() => onSelectFolder(path)}
                 onDragOver={event => {
                   if (event.dataTransfer.types.includes('application/lumen-move-ids')) {
@@ -68,21 +74,18 @@ export function MediaFolderBreadcrumbs({
                 }}
                 onDragLeave={() => onDropTargetChange(null)}
                 onDrop={event => onFolderDropMove(event, path)}
-                className={`rounded px-1 hover:text-zinc-200 transition ${
-                  dropTargetFolder === path
-                    ? 'ring-1 ring-sky-400 bg-zinc-800 text-zinc-100'
-                    : path === currentFolder
-                      ? 'text-zinc-200 font-semibold'
-                      : ''
-                }`}
               >
                 {segment}
-              </button>
+              </Button>
             </span>
           );
         })}
       </div>
-      {selectedCount > 0 && <span className="shrink-0 font-mono text-[10px] text-sky-400">{selectedCount} sel.</span>}
-    </div>
+      {selectedCount > 0 && (
+        <Badge variant="accent" size="xs">
+          {selectedCount} sel.
+        </Badge>
+      )}
+    </Surface>
   );
 }

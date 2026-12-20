@@ -5,6 +5,7 @@
  */
 
 import type { ForegroundLayer, MasterMode } from '@lumen/core';
+import { Surface } from '@ui/components/ui/surface';
 import { sanitizeSlideLines } from '../../contracts/text-sanitizer';
 import { useAutoFitContainer } from '../hooks/useAutoFitContainer';
 import type { ProjectorDisplayConfig, TextAlignment } from '../../contracts/projector-contracts';
@@ -54,9 +55,19 @@ function StandardTextContent({ cleanLines, mode, reference, scaledFontSize, conf
   return (
     <>
       {mode === 'BIBLE' && reference && (
-        <div className="mb-4 inline-flex items-center rounded-full bg-slate-900/60 px-4 py-1 text-sm font-semibold tracking-wide text-sky-300 backdrop-blur-xs border border-white/10 shadow-lg">
+        <Surface
+          tone="base-subtle"
+          textTone="accent"
+          textSize="sm"
+          weight="semibold"
+          border="subtle"
+          radius="full"
+          shadow="lg"
+          padding="x-md"
+          className="mb-4 inline-flex items-center"
+        >
           {reference}
-        </div>
+        </Surface>
       )}
 
       <div
@@ -129,9 +140,9 @@ export function ForegroundTextDisplay({
 
   if (foreground.imageUrl) {
     return (
-      <div className="relative z-30 flex h-full w-full items-center justify-center bg-black select-none">
+      <Surface tone="scrim" className="relative z-30 flex h-full w-full items-center justify-center select-none">
         <img src={foreground.imageUrl} alt={foreground.title || 'Slide'} className="h-full w-full object-contain" />
-      </div>
+      </Surface>
     );
   }
 
@@ -180,7 +191,7 @@ export function ForegroundTextDisplay({
       )}
 
       {layout.showSlideCounter && (
-        <div className="absolute bottom-4 right-6 text-xs font-mono text-white/30 select-none">
+        <div className="absolute right-6 bottom-4 font-mono text-xs text-subtle-foreground select-none">
           {`${foreground.slideIndex + 1} / ${foreground.totalSlides}`}
         </div>
       )}

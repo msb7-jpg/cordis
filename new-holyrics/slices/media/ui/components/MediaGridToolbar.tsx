@@ -4,7 +4,12 @@
  */
 
 import type { RefObject } from 'react';
-import { Film, Image as ImageIcon, Search, Upload, FolderPlus, FolderOpen, RefreshCw } from 'lucide-react';
+import { Film, Image as ImageIcon, Upload, FolderPlus, FolderOpen, RefreshCw } from 'lucide-react';
+import { Button } from '@ui/components/ui/button';
+import { FileInput } from '@ui/components/ui/file-input';
+import { SearchInput } from '@ui/components/ui/input';
+import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
+import { Surface } from '@ui/components/ui/surface';
 import { RECOMMENDED_VIDEO_FORMAT_HINT } from '../../contracts/media-contracts';
 import { resolveMediaAcceptTypes, type MediaGridFilterType } from '../hooks/media-grid-helpers';
 import { MediaFolderBreadcrumbs } from './MediaFolderBreadcrumbs';
@@ -40,37 +45,19 @@ function MediaTypeFilterTabs({
 }) {
   const isAll = selectedType === 'VISUAL' || selectedType === 'ALL';
   return (
-    <div className="flex items-center gap-0.5 rounded-md bg-zinc-900 border border-zinc-800/80 p-0.5 text-xs">
-      <button
-        type="button"
-        onClick={() => onSelectType('VISUAL')}
-        className={`rounded-sm px-2 py-0.5 text-[10px] font-medium transition ${
-          isAll ? 'bg-zinc-100 text-zinc-900' : 'text-zinc-400 hover:text-zinc-200'
-        }`}
-      >
+    <SegmentedControl>
+      <SegmentedControlItem active={isAll} onClick={() => onSelectType('VISUAL')}>
         Todos
-      </button>
-      <button
-        type="button"
-        onClick={() => onSelectType('VIDEO')}
-        className={`flex items-center gap-1 rounded-sm px-2 py-0.5 text-[10px] font-medium transition ${
-          selectedType === 'VIDEO' ? 'bg-zinc-100 text-zinc-900' : 'text-zinc-400 hover:text-zinc-200'
-        }`}
-      >
+      </SegmentedControlItem>
+      <SegmentedControlItem active={selectedType === 'VIDEO'} onClick={() => onSelectType('VIDEO')}>
         <Film className="h-3 w-3" strokeWidth={1.75} />
         <span>Vídeos</span>
-      </button>
-      <button
-        type="button"
-        onClick={() => onSelectType('IMAGE')}
-        className={`flex items-center gap-1 rounded-sm px-2 py-0.5 text-[10px] font-medium transition ${
-          selectedType === 'IMAGE' ? 'bg-zinc-100 text-zinc-900' : 'text-zinc-400 hover:text-zinc-200'
-        }`}
-      >
+      </SegmentedControlItem>
+      <SegmentedControlItem active={selectedType === 'IMAGE'} onClick={() => onSelectType('IMAGE')}>
         <ImageIcon className="h-3 w-3" strokeWidth={1.75} />
         <span>Imagens</span>
-      </button>
-    </div>
+      </SegmentedControlItem>
+    </SegmentedControl>
   );
 }
 
@@ -104,52 +91,56 @@ export function MediaGridToolbar({
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-zinc-800/80 bg-zinc-950 p-2 shrink-0">
+      <Surface
+        tone="canvas"
+        border="bottom"
+        padding="bar-sm"
+        gap="xs"
+        className="flex flex-wrap items-center justify-between shrink-0"
+      >
         {showTypeTabs && <MediaTypeFilterTabs selectedType={selectedType} onSelectType={onSelectType} />}
 
-        <div className="relative flex-1 min-w-[90px]">
-          <Search className="absolute left-2 top-1.5 h-3 w-3 text-zinc-400" />
-          <input
-            type="text"
-            placeholder="Filtrar..."
-            value={searchQuery}
-            onChange={event => onSearchChange(event.target.value)}
-            className="w-full rounded-md bg-zinc-900 border border-zinc-800 pl-6 pr-2 py-1 text-[11px] text-zinc-200 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-600"
-          />
-        </div>
+        <SearchInput
+          size="xs"
+          containerClassName="flex-1 min-w-22"
+          placeholder="Filtrar..."
+          value={searchQuery}
+          onChange={event => onSearchChange(event.target.value)}
+        />
 
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
+        <div className="flex items-center gap-1 shrink-0">
+          <Button
+            variant="secondary"
+            size="icon-xs"
             onClick={onCreateFolder}
             title="Nova Pasta"
-            className="rounded-md bg-zinc-900 border border-zinc-800 p-1 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100 transition"
+            aria-label="Nova Pasta"
           >
             <FolderPlus className="h-3.5 w-3.5" strokeWidth={1.75} />
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="secondary"
+            size="icon-xs"
             onClick={onOpenLocalFolder}
             title="Abrir Pasta Local no Explorador do Computador"
-            className="rounded-md bg-zinc-900 border border-zinc-800 p-1 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100 transition"
+            aria-label="Abrir Pasta Local"
           >
             <FolderOpen className="h-3.5 w-3.5" strokeWidth={1.75} />
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="secondary"
+            size="icon-xs"
             onClick={onRescan}
             title="Atualizar / Reescanear Pasta"
-            className="rounded-md bg-zinc-900 border border-zinc-800 p-1 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100 transition"
+            aria-label="Atualizar Pasta"
           >
             <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.75} />
-          </button>
+          </Button>
 
-          <input
+          <FileInput
             ref={fileInputRef}
-            type="file"
             multiple
             accept={resolveMediaAcceptTypes(selectedType)}
-            className="hidden"
             onChange={event => {
               if (event.target.files?.length) {
                 onUploadFiles(event.target.files);
@@ -157,18 +148,19 @@ export function MediaGridToolbar({
               }
             }}
           />
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="xs"
             disabled={isUploading}
             onClick={() => fileInputRef.current?.click()}
             title={uploadTitle}
-            className="flex items-center gap-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 px-2.5 py-1 text-[11px] font-medium text-zinc-200 transition shrink-0"
+            className="shrink-0"
           >
-            <Upload className="h-3 w-3 text-zinc-400" strokeWidth={1.75} />
+            <Upload className="h-3 w-3" strokeWidth={1.75} />
             <span>{isUploading ? 'Enviando...' : 'Importar'}</span>
-          </button>
+          </Button>
         </div>
-      </div>
+      </Surface>
 
       {showBreadcrumbs && (
         <MediaFolderBreadcrumbs

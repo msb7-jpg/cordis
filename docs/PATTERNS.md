@@ -71,7 +71,7 @@ Every rule is enforced mechanically by `make check` with zero overlap:
 | --- | --- | --- |
 | Types & Unused | `tsc --noEmit` | `strict`, `noUncheckedIndexedAccess`, `noUnusedLocals`, `noUnusedParameters` |
 | Formatting | `biome format` | 2-space indent, `lineWidth: 120`, single quotes, `asNeeded` arrow parens |
-| Static Rules | `eslint` | `id-length >= 3`, `max-lines` (`120`/`200`/`300`), `boundaries`, `component-exports`, `no-untyped-string-comparison`, `react-hooks`, Signals import restrictions, `jsdoc`/`tsdoc`, `no-explicit-any` |
+| Static Rules | `eslint` | `id-length >= 3`, `max-lines` (`120`/`200`/`300`), `boundaries`, `component-exports`, `no-untyped-string-comparison`, `react-hooks`, Signals import restrictions, `jsdoc`/`tsdoc`, `no-explicit-any`, **`@shadcn/lint`** (`no-restyle`, `no-raw-colors`, `no-arbitrary-values`, `no-inline-styles`, `no-unknown-classes`, `require-static-classes`), and **`eslint-plugin-ui-primitives`** (`no-native-controls`, `no-interactive-non-semantic`, `no-styled-surface-div`) |
 | Dead Code & Health | `fallow` | `dead-code`, `dupes`, cyclomatic (`<= 15`), cognitive (`<= 20`), CRAP (`<= 100`) |
 | Unit & Integration | `bun test` | Pure FSM, contracts, SQLite/JSON repositories, API router, CLI, external stores |
 | E2E & Accessibility | `make test-e2e` | Playwright full-stack flows + WCAG 2.1 A/AA `@axe-core/playwright` (`e2e/a11y.e2e.ts`) |

@@ -36,8 +36,8 @@ Este documento estabelece os padrões técnicos mandatórios para o desenvolvime
    - Telas e diálogos devem atuar como orquestradores limpos, delegando lógica para Headless Controllers (`use<Dominio>Controller.ts`).
 5. **Proibição de Barrel Files (`index.ts`) em UI:**
    - Componentes React devem ser importados diretamente pelo seu arquivo correspondente para evitar ciclos e bundle bloat.
-6. **Design System Slate Pro Studio:**
-   - Proibido o uso de tags HTML nativas (`<button>`, `<input>`) fora de `components/ui/`.
-   - Utilizar as primitivas estilizadas em `@ui/components/ui/` (`Button`, `Input`, `Badge`, `Kbd`).
+6. **Design System Slate Pro Studio (`@shadcn/lint` + `ui-primitives/*`):**
+   - Proibido o uso de tags HTML nativas (`<button>`, `<input>`, `<textarea>`, `<select>`, `<label>`, `<kbd>`, `<table>`), `<div>`/`<span>` com `onClick`, e classes de cromo (`bg-*`, `border*`, `rounded-*`, `shadow-*`, `ring-*`) em containers fora de `apps/ui/src/components/ui/`.
+   - Utilizar exclusivamente tokens semânticos `@theme` (`apps/ui/src/index.css`) e primitivas genéricas/agnósticas de domínio em `@ui/components/ui/` (`Button`, `Input`, `SearchInput`, `Textarea`, `Select`, `Checkbox`, `Switch`, `Slider`, `ColorInput`, `FileInput`, `Label`, `Field`, `Badge`, `Kbd`, `Table`, `Surface`, `Container`, `Stack`, `Card`, `ListItem`, `Modal`, `SegmentedControl`, `ContextMenu`, `PopoverMenu`, `EmptyState`, `Skeleton`).
 7. **Utilitários Canônicos: `@siberiacancode/reactuse`:**
    - Timers, atalhos de teclado e sensores devem utilizar as primitivas de `@siberiacancode/reactuse` (`useDebounceValue`, `useEventListener`, `useToggle`).

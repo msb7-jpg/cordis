@@ -59,7 +59,7 @@ export function CountdownOverlayDisplay({
     >
       {!isFinished && textBefore && (
         <p
-          className="mb-6 text-4xl font-semibold tracking-wider uppercase text-zinc-200"
+          className="mb-6 text-4xl font-semibold tracking-wider uppercase text-foreground-secondary"
           style={{ textShadow: config.textShadow }}
         >
           {textBefore}
@@ -76,7 +76,7 @@ export function CountdownOverlayDisplay({
       ) : (
         <div
           data-testid="projector-countdown-value"
-          className="font-mono text-[180px] font-bold leading-none tracking-tight tabular-nums"
+          className="font-mono font-bold leading-none tracking-tight tabular-nums"
           style={{
             textShadow: config.textShadow,
             color: config.textColor,
@@ -88,7 +88,10 @@ export function CountdownOverlayDisplay({
       )}
 
       {!isFinished && textAfter && (
-        <p className="mt-8 text-3xl font-medium tracking-wide text-sky-300" style={{ textShadow: config.textShadow }}>
+        <p
+          className="mt-8 text-3xl font-medium tracking-wide text-accent-soft"
+          style={{ textShadow: config.textShadow }}
+        >
           {textAfter}
         </p>
       )}

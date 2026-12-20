@@ -4,6 +4,8 @@
  */
 
 import { Play, Pause, SkipForward, SkipBack, Volume2, VolumeX, Repeat, Shuffle } from 'lucide-react';
+import { Button } from '@ui/components/ui/button';
+import { Slider } from '@ui/components/ui/slider';
 import type { RepeatMode } from '../../contracts/media-contracts';
 
 /** Propriedades da barra de controles de transporte do player unificado. */
@@ -46,43 +48,38 @@ function ModeButtons({
 >) {
   if (isVideoMode) {
     return (
-      <div className="flex items-center gap-1">
-        <button
-          type="button"
-          onClick={onToggleVideoLoop}
-          className={`rounded p-1 text-[11px] transition ${
-            videoLoop ? 'text-emerald-400 bg-emerald-500/10' : 'text-zinc-500 hover:text-zinc-300'
-          }`}
-          title={videoLoop ? 'Repetição contínua ativa' : 'Ativar repetição do vídeo'}
-        >
-          <Repeat className="h-3.5 w-3.5" />
-        </button>
-      </div>
+      <Button
+        size="icon-xs"
+        variant={videoLoop ? 'positive' : 'ghost'}
+        onClick={onToggleVideoLoop}
+        aria-label={videoLoop ? 'Repetição contínua ativa' : 'Ativar repetição do vídeo'}
+        title={videoLoop ? 'Repetição contínua ativa' : 'Ativar repetição do vídeo'}
+      >
+        <Repeat className="h-3.5 w-3.5" />
+      </Button>
     );
   }
 
   return (
     <div className="flex items-center gap-0.5">
-      <button
-        type="button"
+      <Button
+        size="icon-xs"
+        variant={repeatMode !== 'off' ? 'subtle' : 'ghost'}
         onClick={onCycleRepeat}
-        className={`rounded p-1 text-[11px] transition ${
-          repeatMode !== 'off' ? 'text-sky-400' : 'text-zinc-500 hover:text-zinc-300'
-        }`}
+        aria-label={`Modo de repetição: ${repeatMode}`}
         title={`Modo de repetição: ${repeatMode}`}
       >
         <Repeat className="h-3 w-3" />
-      </button>
-      <button
-        type="button"
+      </Button>
+      <Button
+        size="icon-xs"
+        variant={shuffle ? 'subtle' : 'ghost'}
         onClick={onToggleShuffle}
-        className={`rounded p-1 text-[11px] transition ${
-          shuffle ? 'text-sky-400' : 'text-zinc-500 hover:text-zinc-300'
-        }`}
+        aria-label={`Ordem aleatória: ${shuffle ? 'Ativa' : 'Desativada'}`}
         title={`Ordem aleatória: ${shuffle ? 'Ativa' : 'Desativada'}`}
       >
         <Shuffle className="h-3 w-3" />
-      </button>
+      </Button>
     </div>
   );
 }
@@ -100,22 +97,24 @@ function VolumeSliderControl({
 }) {
   return (
     <div className="flex items-center gap-1">
-      <button
-        type="button"
+      <Button
+        size="icon-xs"
+        variant="ghost"
         onClick={onToggleMute}
-        className="text-zinc-400 hover:text-zinc-200 transition"
+        aria-label="Silenciar / Restaurar som"
         title="Silenciar / Restaurar som"
       >
         {isMuted || volume === 0 ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
-      </button>
-      <input
-        type="range"
+      </Button>
+      <Slider
+        size="sm"
         min={0}
         max={1}
         step={0.01}
         value={isMuted ? 0 : volume}
+        aria-label="Volume"
         onChange={event => onVolumeChange(parseFloat(event.target.value))}
-        className="h-1 w-14 cursor-pointer appearance-none rounded-lg bg-zinc-950 accent-sky-400"
+        className="w-14"
       />
     </div>
   );
@@ -143,10 +142,6 @@ export function PlayerTransportControls({
   onToggleMute,
   onVolumeChange,
 }: PlayerTransportControlsProps) {
-  const playBgClass = isVideoMode
-    ? 'bg-emerald-500 text-zinc-950 hover:bg-emerald-400'
-    : 'bg-sky-500 text-zinc-950 hover:bg-sky-400';
-
   return (
     <div className="flex items-center justify-between pt-0.5">
       <ModeButtons
@@ -161,42 +156,41 @@ export function PlayerTransportControls({
 
       <div className="flex items-center gap-1.5">
         {!isVideoMode && (
-          <button
-            type="button"
+          <Button
+            size="icon-xs"
+            variant="ghost"
             onClick={onPrevTrack}
             disabled={!hasQueue}
-            className="rounded p-1 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100 disabled:opacity-35 transition"
+            aria-label="Faixa anterior"
             title="Faixa anterior"
           >
             <SkipBack className="h-3.5 w-3.5" />
-          </button>
+          </Button>
         )}
 
-        <button
-          type="button"
+        <Button
+          size="icon-sm"
+          variant={isVideoMode ? 'positive' : 'accent'}
           data-testid="unified-player-play-toggle"
           onClick={onTogglePlay}
           disabled={!isVideoMode && !hasTrack}
-          className={`flex h-7 w-7 items-center justify-center rounded-full shadow disabled:opacity-40 transition ${playBgClass}`}
+          aria-label={getPlayToggleTitle(isVideoMode, isPlaying)}
           title={getPlayToggleTitle(isVideoMode, isPlaying)}
         >
-          {isPlaying ? (
-            <Pause className="h-3.5 w-3.5 fill-current" />
-          ) : (
-            <Play className="h-3.5 w-3.5 fill-current ml-0.5" />
-          )}
-        </button>
+          {isPlaying ? <Pause className="h-3.5 w-3.5 fill-current" /> : <Play className="h-3.5 w-3.5 fill-current" />}
+        </Button>
 
         {!isVideoMode && (
-          <button
-            type="button"
+          <Button
+            size="icon-xs"
+            variant="ghost"
             onClick={onNextTrack}
             disabled={!hasQueue}
-            className="rounded p-1 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100 disabled:opacity-35 transition"
+            aria-label="Próxima faixa"
             title="Próxima faixa"
           >
             <SkipForward className="h-3.5 w-3.5" />
-          </button>
+          </Button>
         )}
       </div>
 

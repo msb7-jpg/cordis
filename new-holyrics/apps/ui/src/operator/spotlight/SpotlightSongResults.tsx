@@ -28,18 +28,18 @@ export function SpotlightSongResults({ songs = [], onSelectSong }: SpotlightSong
           key={song.id}
           value={`song_${song.id}`}
           onSelect={() => onSelectSong(song.id)}
-          className="flex items-center justify-between rounded-lg px-3 py-2 text-xs cursor-pointer transition data-[selected=true]:bg-sky-500/20 data-[selected=true]:text-white text-slate-300"
+          className="flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-xs text-foreground-soft transition data-[selected=true]:bg-accent-strong/20 data-[selected=true]:text-foreground-strong"
         >
           <div className="flex items-center gap-2.5">
-            <Music className="h-4 w-4 text-sky-400 shrink-0" />
+            <Music className="h-4 w-4 shrink-0 text-accent" />
             <div>
-              <p className="font-medium text-slate-100">{song.title}</p>
-              {song.artist && <p className="text-[11px] text-slate-400">{song.artist}</p>}
+              <p className="font-medium text-foreground">{song.title}</p>
+              {song.artist && <p className="text-caption text-muted-foreground">{song.artist}</p>}
             </div>
           </div>
           {song.snippet && (
             <span
-              className="text-[11px] text-slate-400 italic max-w-xs truncate"
+              className="max-w-xs truncate text-caption italic text-muted-foreground"
               dangerouslySetInnerHTML={{ __html: song.snippet }}
             />
           )}

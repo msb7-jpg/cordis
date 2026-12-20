@@ -7,6 +7,7 @@ import type { ScreenState, ActionCommand } from '@lumen/core';
 import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigation/contracts/projector-contracts';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
 import { ProjectorScreen } from '@slices/navigation/ui/components/ProjectorScreen';
+import { Surface } from '@ui/components/ui/surface';
 import { useProjectorShortcuts } from './hooks/useProjectorShortcuts';
 
 /**
@@ -31,7 +32,7 @@ export function ProjectorView(props: ProjectorViewProps) {
   useProjectorShortcuts(dispatch);
 
   return (
-    <div className="h-screen w-screen bg-black overflow-hidden cursor-none select-none">
+    <Surface tone="scrim" overflow="hidden" className="h-screen w-screen cursor-none select-none">
       <ProjectorScreen
         state={state}
         stageState={stageState}
@@ -40,6 +41,6 @@ export function ProjectorView(props: ProjectorViewProps) {
         globalTheme={globalTheme}
         isPreview={false}
       />
-    </div>
+    </Surface>
   );
 }

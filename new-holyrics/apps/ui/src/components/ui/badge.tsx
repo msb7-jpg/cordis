@@ -3,19 +3,28 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@ui/lib/utils';
 
 export const badgeVariants = cva(
-  'inline-flex items-center gap-1 rounded font-mono text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 border select-none',
+  'inline-flex items-center gap-1 font-mono font-semibold uppercase tracking-wider border select-none shrink-0',
   {
     variants: {
       variant: {
-        default: 'border-zinc-800 bg-zinc-900 text-zinc-300',
-        live: 'border-emerald-500/20 bg-emerald-500/10 text-emerald-400',
-        danger: 'border-red-500/30 bg-red-500/15 text-red-400',
-        success: 'border-emerald-500/20 bg-emerald-500/10 text-emerald-400',
-        bible: 'border-zinc-700 bg-zinc-800 text-zinc-200',
+        default: 'border-border bg-surface text-foreground-soft',
+        secondary: 'border-border-strong bg-elevated text-foreground-secondary',
+        outline: 'border-border bg-transparent text-muted-foreground',
+        accent: 'border-accent/30 bg-accent/15 text-accent',
+        positive: 'border-live/20 bg-live/10 text-live-foreground',
+        warning: 'border-warning/30 bg-warning/15 text-warning-soft',
+        destructive: 'border-destructive/30 bg-destructive/15 text-destructive-soft',
+        info: 'border-info/30 bg-info/15 text-info-foreground',
+      },
+      size: {
+        xs: 'rounded text-2xs px-1.5 py-0.5',
+        sm: 'rounded text-caption px-2 py-0.5',
+        pill: 'rounded-full text-2xs px-2.5 py-0.5',
       },
     },
     defaultVariants: {
       variant: 'default',
+      size: 'xs',
     },
   },
 );
@@ -23,13 +32,8 @@ export const badgeVariants = cva(
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement>, VariantProps<typeof badgeVariants> {}
 
 /**
- * Badge sóbrio para exibição de status, metadados e tags litúrgicas.
- *
- * @param props - Propriedades do badge.
- * @param props.className - Classes CSS customizadas adicionais.
- * @param props.variant - Variante visual semântica do badge.
- * @returns Elemento JSX tipado.
+ * Badge genérico para exibição de status, metadados e rótulos concisos.
  */
-export function Badge({ className, variant, ...props }: BadgeProps) {
-  return <span className={cn(badgeVariants({ variant }), className)} {...props} />;
+export function Badge({ className, variant, size, ...props }: BadgeProps) {
+  return <span className={cn(badgeVariants({ variant, size }), className)} {...props} />;
 }

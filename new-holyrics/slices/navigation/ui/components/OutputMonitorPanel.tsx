@@ -8,7 +8,11 @@ import { ExternalLink, Monitor, Clock, Palette } from 'lucide-react';
 import type { ScreenState } from '@lumen/core';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
 import { UnifiedMediaPlayerPanel } from '@slices/media/ui/components/UnifiedMediaPlayerPanel';
+import { AspectFitFrame } from '@ui/components/ui/aspect-fit-frame';
+import { Badge } from '@ui/components/ui/badge';
+import { Button } from '@ui/components/ui/button';
 import { ResizableSplitPane } from '@ui/components/ui/ResizableSplitPane';
+import { Surface } from '@ui/components/ui/surface';
 import {
   DEFAULT_GLOBAL_THEME,
   DEFAULT_PROJECTOR_CONFIG,
@@ -63,64 +67,63 @@ export function OutputMonitorPanel({
   const monitorCountLabel = monitors.length === 1 ? '1 Monitor' : `${monitors.length} Monitores`;
 
   return (
-    <section className="flex h-full flex-col bg-zinc-950 p-3 border-l border-zinc-800/80 overflow-hidden">
+    <Surface as="section" tone="canvas" border="left" padding="sm" overflow="hidden" className="flex h-full flex-col">
       <ResizableSplitPane
         direction="vertical"
         initialSizes={[42, 58]}
         minSizes={[25, 25]}
         storageKey="lumen-split-output-vertical"
-        className="flex-1 gap-2"
+        className="flex-1"
       >
-        <div className="flex flex-col gap-2 overflow-y-auto pb-1">
-          <div className="flex items-center justify-between gap-2">
-            <button
-              type="button"
+        <div
+          data-testid="output-monitor-top-pane"
+          className="flex h-full min-h-0 flex-1 flex-col gap-2 overflow-hidden pb-1"
+        >
+          <div className="flex shrink-0 items-center justify-between gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
               data-testid="monitor-config-button"
               onClick={() => {
                 isMonitorModalOpen.value = true;
               }}
               title="Configurar monitores, resolução e calibração física do projetor"
-              className="flex items-center gap-1.5 rounded-md border border-zinc-800/80 bg-zinc-900/70 hover:bg-zinc-800 px-2 py-1 text-[11px] font-medium text-zinc-200 transition min-w-0"
+              className="min-w-0"
             >
               <span
-                className={`h-1.5 w-1.5 rounded-full shrink-0 ${
+                className={
                   state.outputControl.blackout
-                    ? 'bg-red-500'
+                    ? 'h-1.5 w-1.5 shrink-0 rounded-full bg-destructive'
                     : isOutputLive
-                      ? 'bg-emerald-500 animate-pulse'
-                      : 'bg-zinc-600'
-                }`}
+                      ? 'h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-live'
+                      : 'h-1.5 w-1.5 shrink-0 rounded-full bg-faint-foreground'
+                }
               />
-              <Monitor className="h-3.5 w-3.5 text-zinc-400 shrink-0" strokeWidth={1.75} />
+              <Monitor className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
               <span className="truncate">{monitorCountLabel}</span>
-            </button>
+            </Button>
 
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex shrink-0 items-center gap-1.5">
               {state.mode !== 'EMPTY' && state.projectedAt && (
-                <span
-                  title="Tempo decorrido de projeção do item atual"
-                  className="flex items-center gap-1 rounded-md bg-zinc-900 px-1.5 py-0.5 tabular-nums font-mono text-[10px] font-medium text-zinc-300 border border-zinc-800"
-                >
-                  <Clock className="h-2.5 w-2.5 text-zinc-400" />
-                  <span>{formatElapsedProjection(elapsedSeconds)}</span>
-                </span>
+                <Badge variant="default" size="xs" title="Tempo decorrido de projeção do item atual">
+                  <Clock className="h-2.5 w-2.5" />
+                  <span className="tabular-nums">{formatElapsedProjection(elapsedSeconds)}</span>
+                </Badge>
               )}
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="sm"
                 onClick={() => openProjectorWindow(projectorConfig.targetMonitorId)}
                 title="Abrir janela externa de projeção para o monitor configurado"
-                className="flex items-center gap-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-200 border border-zinc-800 transition shrink-0"
+                className="shrink-0"
               >
-                <ExternalLink className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />
+                <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} />
                 <span>Abrir Telão</span>
-              </button>
+              </Button>
             </div>
           </div>
 
-          <div
-            data-testid="output-monitor-canvas"
-            className="relative aspect-video w-full shrink-0 rounded-lg bg-black overflow-hidden border border-zinc-800/80 transition"
-          >
+          <AspectFitFrame ratio="16/9" frameTestId="output-monitor-canvas">
             <ProjectorScreen
               state={state}
               stageState={stageState}
@@ -128,9 +131,9 @@ export function OutputMonitorPanel({
               globalTheme={globalTheme}
               isPreview={true}
             />
-          </div>
+          </AspectFitFrame>
 
-          <div className="flex items-center justify-start pt-0.5">
+          <div className="flex shrink-0 items-center justify-start pt-0.5">
             <OutputControlsToolbar outputControl={state.outputControl} onToggleOutputControl={onToggleOutputControl} />
           </div>
         </div>
@@ -140,23 +143,23 @@ export function OutputMonitorPanel({
             <UnifiedMediaPlayerPanel state={state} />
           </div>
 
-          <div className="flex items-center justify-between border-t border-zinc-800/80 pt-2 shrink-0">
-            <button
-              type="button"
+          <Surface border="top" padding="t-sm" className="flex shrink-0 items-center justify-between">
+            <Button
+              variant="secondary"
+              size="sm"
               data-testid="projection-theme-button"
               onClick={() => {
                 isThemeModalOpen.value = true;
               }}
               title="Configurar Tema Global da Projeção (fundo padrão, Bíblia e tipografia)"
-              className="flex items-center gap-1.5 rounded-md border border-zinc-800/80 bg-zinc-900/70 hover:bg-zinc-800 px-2.5 py-1 text-[11px] font-medium text-zinc-200 transition"
             >
-              <Palette className="h-3.5 w-3.5 text-zinc-400" strokeWidth={1.75} />
+              <Palette className="h-3.5 w-3.5" strokeWidth={1.75} />
               <span>Tema</span>
-            </button>
+            </Button>
             {globalTheme.defaultBackground.type !== 'none' && (
-              <span className="text-[10px] text-zinc-500 truncate max-w-[140px]">Tema global ativo</span>
+              <span className="max-w-36 truncate text-2xs text-subtle-foreground">Tema global ativo</span>
             )}
-          </div>
+          </Surface>
         </div>
       </ResizableSplitPane>
 
@@ -177,6 +180,6 @@ export function OutputMonitorPanel({
         }}
         globalTheme={globalTheme}
       />
-    </section>
+    </Surface>
   );
 }

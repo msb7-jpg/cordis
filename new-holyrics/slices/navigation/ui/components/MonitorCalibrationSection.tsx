@@ -4,6 +4,9 @@
  */
 
 import { ArrowUp, ArrowDown, ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react';
+import { Button } from '@ui/components/ui/button';
+import { Slider } from '@ui/components/ui/slider';
+import { Surface } from '@ui/components/ui/surface';
 import type { ProjectorCalibration } from '../../contracts/projector-contracts';
 
 /**
@@ -28,138 +31,140 @@ export function MonitorCalibrationSection({
   onUpdateCalibration,
 }: MonitorCalibrationSectionProps) {
   return (
-    <section className="flex flex-col gap-3 rounded-lg border border-zinc-800/80 bg-zinc-900/35 p-4">
+    <Surface as="section" tone="base-subtle" border="all" radius="lg" padding="md" gap="md" className="flex flex-col">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-xs font-semibold text-zinc-100">Calibração Física do Projetor</h3>
-          <p className="text-[11px] text-zinc-400">
+          <h3 className="text-xs font-semibold text-foreground">Calibração Física do Projetor</h3>
+          <p className="text-caption text-muted-foreground">
             Suba, desça ou centralize a imagem projetada diretamente na tela do telão
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onResetCalibration}
-          className="flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-[11px] text-zinc-300 hover:bg-zinc-800 transition"
-        >
+        <Button variant="secondary" size="sm" onClick={onResetCalibration}>
           <RotateCcw className="h-3 w-3" />
           <span>Zerar Posição</span>
-        </button>
+        </Button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
-        <div className="sm:col-span-4 flex flex-col items-center gap-1.5 rounded-lg border border-zinc-800/80 bg-zinc-950/60 p-3">
-          <button
-            type="button"
+      <div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-12">
+        <Surface
+          tone="canvas-subtle"
+          border="all"
+          radius="lg"
+          padding="sm"
+          gap="xs"
+          className="flex flex-col items-center sm:col-span-4"
+        >
+          <Button
+            variant="secondary"
+            size="icon-sm"
+            aria-label="Subir imagem"
             title="Subir imagem (5px)"
             onClick={() => onNudge(0, -5)}
-            className="rounded border border-zinc-800 bg-zinc-900 p-1.5 text-zinc-200 hover:bg-zinc-800 transition"
           >
             <ArrowUp className="h-3.5 w-3.5" />
-          </button>
+          </Button>
           <div className="flex items-center gap-1.5">
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="icon-sm"
+              aria-label="Mover à esquerda"
               title="Mover à esquerda (5px)"
               onClick={() => onNudge(-5, 0)}
-              className="rounded border border-zinc-800 bg-zinc-900 p-1.5 text-zinc-200 hover:bg-zinc-800 transition"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              title="Centralizar (0, 0)"
-              onClick={onCenterOffsets}
-              className="rounded border border-zinc-700 bg-zinc-800 px-2 py-1 text-[10px] font-mono text-zinc-200 hover:bg-zinc-700 transition"
-            >
+            </Button>
+            <Button variant="subtle" size="xs" title="Centralizar (0, 0)" onClick={onCenterOffsets}>
               0,0
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="secondary"
+              size="icon-sm"
+              aria-label="Mover à direita"
               title="Mover à direita (5px)"
               onClick={() => onNudge(5, 0)}
-              className="rounded border border-zinc-800 bg-zinc-900 p-1.5 text-zinc-200 hover:bg-zinc-800 transition"
             >
               <ArrowRight className="h-3.5 w-3.5" />
-            </button>
+            </Button>
           </div>
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="icon-sm"
+            aria-label="Descer imagem"
             title="Descer imagem (5px)"
             onClick={() => onNudge(0, 5)}
-            className="rounded border border-zinc-800 bg-zinc-900 p-1.5 text-zinc-200 hover:bg-zinc-800 transition"
           >
             <ArrowDown className="h-3.5 w-3.5" />
-          </button>
-        </div>
+          </Button>
+        </Surface>
 
-        <div className="sm:col-span-8 flex flex-col gap-2.5">
-          <label className="flex flex-col gap-1">
-            <div className="flex justify-between text-[11px] text-zinc-400">
+        <div className="flex flex-col gap-2.5 sm:col-span-8">
+          <div className="flex flex-col gap-1">
+            <div className="flex justify-between text-caption text-muted-foreground">
               <span>Deslocamento Horizontal (X)</span>
-              <span className="font-mono tabular-nums text-zinc-200">{calibration.offsetX} px</span>
+              <span className="font-mono tabular-nums text-foreground-secondary">{calibration.offsetX} px</span>
             </div>
-            <input
-              type="range"
+            <Slider
               min={-400}
               max={400}
               step={1}
+              aria-label="Deslocamento Horizontal"
               value={calibration.offsetX}
               onChange={event => onUpdateCalibration({ offsetX: Number(event.target.value) })}
-              className="accent-zinc-200"
             />
-          </label>
+          </div>
 
-          <label className="flex flex-col gap-1">
-            <div className="flex justify-between text-[11px] text-zinc-400">
+          <div className="flex flex-col gap-1">
+            <div className="flex justify-between text-caption text-muted-foreground">
               <span>Deslocamento Vertical (Y)</span>
-              <span className="font-mono tabular-nums text-zinc-200">{calibration.offsetY} px</span>
+              <span className="font-mono tabular-nums text-foreground-secondary">{calibration.offsetY} px</span>
             </div>
-            <input
-              type="range"
+            <Slider
               min={-400}
               max={400}
               step={1}
+              aria-label="Deslocamento Vertical"
               value={calibration.offsetY}
               onChange={event => onUpdateCalibration({ offsetY: Number(event.target.value) })}
-              className="accent-zinc-200"
             />
-          </label>
+          </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <label className="flex flex-col gap-1">
-              <div className="flex justify-between text-[11px] text-zinc-400">
+            <div className="flex flex-col gap-1">
+              <div className="flex justify-between text-caption text-muted-foreground">
                 <span>Zoom Horizontal</span>
-                <span className="font-mono tabular-nums text-zinc-200">{Math.round(calibration.scaleX * 100)}%</span>
+                <span className="font-mono tabular-nums text-foreground-secondary">
+                  {Math.round(calibration.scaleX * 100)}%
+                </span>
               </div>
-              <input
-                type="range"
+              <Slider
                 min={0.5}
                 max={1.5}
                 step={0.01}
+                aria-label="Zoom Horizontal"
                 value={calibration.scaleX}
                 onChange={event => onUpdateCalibration({ scaleX: Number(event.target.value) })}
-                className="accent-zinc-200"
               />
-            </label>
+            </div>
 
-            <label className="flex flex-col gap-1">
-              <div className="flex justify-between text-[11px] text-zinc-400">
+            <div className="flex flex-col gap-1">
+              <div className="flex justify-between text-caption text-muted-foreground">
                 <span>Zoom Vertical</span>
-                <span className="font-mono tabular-nums text-zinc-200">{Math.round(calibration.scaleY * 100)}%</span>
+                <span className="font-mono tabular-nums text-foreground-secondary">
+                  {Math.round(calibration.scaleY * 100)}%
+                </span>
               </div>
-              <input
-                type="range"
+              <Slider
                 min={0.5}
                 max={1.5}
                 step={0.01}
+                aria-label="Zoom Vertical"
                 value={calibration.scaleY}
                 onChange={event => onUpdateCalibration({ scaleY: Number(event.target.value) })}
-                className="accent-zinc-200"
               />
-            </label>
+            </div>
           </div>
         </div>
       </div>
-    </section>
+    </Surface>
   );
 }

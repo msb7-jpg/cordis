@@ -1,0 +1,22 @@
+{
+  "name": "eslint-plugin-ui-primitives",
+  "version": "0.1.0",
+  "description": "ESLint rules banning raw native HTML controls, clickable non-semantic elements, and surface-chrome divs outside apps/ui/src/components/ui/.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "test": "bun test"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@typescript-eslint/utils": "^8.0.0",
+    "eslint": ">=9.0.0"
+  }
+}

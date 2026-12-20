@@ -5,6 +5,8 @@
 
 import { Handle, Position } from '@xyflow/react';
 import { Zap } from 'lucide-react';
+import { Badge } from '@ui/components/ui/badge';
+import { Card } from '@ui/components/ui/card';
 import type { AutomationNode } from '../../contracts/automation-contracts';
 
 /**
@@ -28,17 +30,17 @@ export function TriggerNode({ data }: TriggerNodeProps) {
           : 'Webhook HTTP';
 
   return (
-    <div className="min-w-[180px] rounded-lg border border-zinc-700 bg-zinc-900/95 p-3 shadow-xl backdrop-blur-md">
-      <div className="flex items-center gap-2 mb-1.5">
-        <span className="flex h-5 w-5 items-center justify-center rounded bg-zinc-800 text-zinc-400">
+    <Card variant="elevated" padding="sm" className="min-w-44">
+      <div className="mb-1.5 flex items-center gap-2">
+        <Badge variant="secondary" size="xs">
           <Zap className="h-3 w-3" />
-        </span>
-        <span className="text-[10px] font-mono font-bold tracking-wider uppercase text-zinc-400">Gatilho</span>
+          Gatilho
+        </Badge>
       </div>
-      <p className="text-xs font-semibold text-zinc-100">{data.label}</p>
-      <span className="text-[10px] text-zinc-400 font-mono">{triggerLabel}</span>
+      <p className="text-xs font-semibold text-foreground">{data.label}</p>
+      <span className="font-mono text-2xs text-muted-foreground">{triggerLabel}</span>
 
-      <Handle type="source" position={Position.Right} className="!h-2.5 !w-2.5 !bg-sky-400 !border-zinc-900" />
-    </div>
+      <Handle type="source" position={Position.Right} className="!h-2.5 !w-2.5 !bg-accent !border-surface" />
+    </Card>
   );
 }

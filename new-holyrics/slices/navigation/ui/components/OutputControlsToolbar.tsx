@@ -5,6 +5,8 @@
 
 import { EyeOff, FileText, Snowflake } from 'lucide-react';
 import type { OutputControlMask } from '@lumen/core';
+import { Button } from '@ui/components/ui/button';
+import { Surface } from '@ui/components/ui/surface';
 
 /**
  * Propriedades da barra de controles imediatos de saída ao vivo.
@@ -19,48 +21,43 @@ interface OutputControlsToolbarProps {
  */
 export function OutputControlsToolbar({ outputControl, onToggleOutputControl }: OutputControlsToolbarProps) {
   return (
-    <div className="inline-flex items-center rounded-md border border-zinc-800 bg-zinc-900/50 p-0.5">
-      <button
-        type="button"
+    <Surface
+      tone="base-subtle"
+      border="all"
+      radius="md"
+      padding="2xs"
+      gap="2xs"
+      className="inline-flex flex-wrap items-center"
+    >
+      <Button
+        size="sm"
+        variant={outputControl.blackout ? 'destructive' : 'ghost'}
         onClick={() => onToggleOutputControl('blackout')}
         title="Escurecer completamente o telão (F1)"
-        className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-sm transition-colors select-none ${
-          outputControl.blackout
-            ? 'bg-red-500/15 text-red-400 border border-red-500/30'
-            : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/50 border border-transparent'
-        }`}
       >
         <EyeOff className="h-3.5 w-3.5" strokeWidth={1.75} />
         <span>Blackout</span>
-      </button>
+      </Button>
 
-      <button
-        type="button"
+      <Button
+        size="sm"
+        variant={outputControl.clearText ? 'warning' : 'ghost'}
         onClick={() => onToggleOutputControl('clearText')}
         title="Ocultar texto do telão mantendo o fundo (F2)"
-        className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-sm transition-colors select-none ${
-          outputControl.clearText
-            ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
-            : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/50 border border-transparent'
-        }`}
       >
         <FileText className="h-3.5 w-3.5" strokeWidth={1.75} />
         <span>Ocultar Letra</span>
-      </button>
+      </Button>
 
-      <button
-        type="button"
+      <Button
+        size="sm"
+        variant={outputControl.freeze ? 'accent-subtle' : 'ghost'}
         onClick={() => onToggleOutputControl('freeze')}
         title="Congelar imagem atual do telão na saída (F4)"
-        className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-sm transition-colors select-none ${
-          outputControl.freeze
-            ? 'bg-sky-500/15 text-sky-300 border border-sky-500/30'
-            : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/50 border border-transparent'
-        }`}
       >
         <Snowflake className="h-3.5 w-3.5" strokeWidth={1.75} />
         <span>Congelar</span>
-      </button>
-    </div>
+      </Button>
+    </Surface>
   );
 }

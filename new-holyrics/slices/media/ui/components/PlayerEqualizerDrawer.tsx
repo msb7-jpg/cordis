@@ -4,6 +4,9 @@
  */
 
 import { RotateCcw } from 'lucide-react';
+import { Button } from '@ui/components/ui/button';
+import { Slider } from '@ui/components/ui/slider';
+import { Surface } from '@ui/components/ui/surface';
 import type { AudioTrack, EqualizerSettings } from '../../contracts/media-contracts';
 import { formatPlaybackTime } from '../store/media-playback-helpers';
 
@@ -17,6 +20,8 @@ interface PlayerEqualizerDrawerProps {
   onResetEqualizer: () => void;
   onSelectTrack: (track: AudioTrack) => void;
 }
+
+const BAND_LABELS = { low: 'Graves', mid: 'Médios', high: 'Agudos' } as const;
 
 /**
  * Renderiza o equalizador gráfico de 3 bandas e a fila de reprodução de áudio quando expandidos.
@@ -33,69 +38,70 @@ export function PlayerEqualizerDrawer({
   return (
     <>
       {isEqExpanded && (
-        <div className="border-t border-zinc-800 bg-zinc-950/60 px-2.5 py-2">
-          <div className="mb-1.5 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+        <Surface tone="canvas-subtle" border="top" padding="bar-sm">
+          <div className="mb-1.5 flex items-center justify-between text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
             <span>Equalizador (3 Bandas)</span>
-            <button
-              type="button"
-              onClick={onResetEqualizer}
-              className="flex items-center gap-1 text-zinc-400 hover:text-zinc-200"
-              title="Restaurar equalizador (0 dB)"
-            >
+            <Button variant="ghost" size="xs" onClick={onResetEqualizer} title="Restaurar equalizador (0 dB)">
               <RotateCcw className="h-2.5 w-2.5" />
               <span>Reset</span>
-            </button>
+            </Button>
           </div>
 
-          <div className="grid grid-cols-3 gap-2 text-center text-[10px]">
+          <div className="grid grid-cols-3 gap-2 text-center text-2xs">
             {(['low', 'mid', 'high'] as const).map(band => {
-              const labels = { low: 'Graves', mid: 'Médios', high: 'Agudos' };
               const bandValue = equalizer[band];
               return (
-                <div key={band} className="flex flex-col items-center rounded bg-zinc-800 p-1.5 border border-zinc-800">
-                  <span className="text-zinc-400">{labels[band]}</span>
-                  <input
-                    type="range"
+                <Surface
+                  key={band}
+                  tone="elevated"
+                  border="all"
+                  radius="sm"
+                  padding="xs"
+                  gap="xs"
+                  className="flex flex-col items-center"
+                >
+                  <span className="text-muted-foreground">{BAND_LABELS[band]}</span>
+                  <Slider
+                    size="sm"
                     min={-12}
                     max={12}
                     step={0.5}
                     value={bandValue}
+                    aria-label={BAND_LABELS[band]}
                     onChange={event => onUpdateEqualizer({ [band]: parseFloat(event.target.value) })}
-                    className="my-1 h-1 w-full cursor-pointer appearance-none rounded bg-zinc-950 accent-sky-400"
                   />
-                  <span className="tabular-nums font-mono text-[9px] text-zinc-400">
+                  <span className="font-mono text-2xs tabular-nums text-muted-foreground">
                     {bandValue > 0 ? `+${bandValue}` : bandValue} dB
                   </span>
-                </div>
+                </Surface>
               );
             })}
           </div>
-        </div>
+        </Surface>
       )}
 
       {audioQueue.length > 1 && (
-        <div className="border-t border-zinc-800 max-h-24 overflow-y-auto divide-y divide-white/5">
+        <Surface border="top" overflow="y-auto" divided className="max-h-24">
           {audioQueue.map(track => {
             const isSelected = currentTrackId === track.id;
             return (
-              <button
+              <Button
                 key={track.id}
-                type="button"
+                variant={isSelected ? 'subtle' : 'menu'}
+                size="menu"
                 onClick={() => onSelectTrack(track)}
-                className={`flex w-full items-center justify-between px-2.5 py-1.5 text-left text-[11px] transition ${
-                  isSelected ? 'bg-zinc-800 text-zinc-100 font-medium' : 'text-zinc-400 hover:bg-zinc-800/60'
-                }`}
+                className="justify-between"
               >
                 <span className="truncate pr-2">{track.title}</span>
                 {track.durationSeconds > 0 && (
-                  <span className="tabular-nums font-mono text-[10px] text-zinc-500">
+                  <span className="shrink-0 font-mono text-2xs tabular-nums text-subtle-foreground">
                     {formatPlaybackTime(track.durationSeconds)}
                   </span>
                 )}
-              </button>
+              </Button>
             );
           })}
-        </div>
+        </Surface>
       )}
     </>
   );

@@ -23,7 +23,7 @@ describe('ForegroundTextDisplay', () => {
 
     expect(html).toContain('Bondade de Deus');
     expect(html).toContain('Isaías Saad');
-    expect(html).toContain('text-sky-300');
+    expect(html).toContain('text-accent-soft');
     expect(html).toContain('1 / 5');
   });
 

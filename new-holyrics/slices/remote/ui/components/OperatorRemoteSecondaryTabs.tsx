@@ -7,7 +7,9 @@ import { useSignal } from '@preact/signals-react';
 import { BookOpen, Bell } from 'lucide-react';
 import type { ActionCommand } from '@lumen/core';
 import { Button } from '@ui/components/ui/button';
+import { Card } from '@ui/components/ui/card';
 import { Input } from '@ui/components/ui/input';
+import { Surface } from '@ui/components/ui/surface';
 import { useCurrentLiturgyQuery } from '@slices/liturgy/ui/queries/liturgy-queries';
 import { bibleService } from '@slices/bible/ui/services/bible-service';
 import { stageService } from '@slices/stage/ui/services/stage-service';
@@ -76,17 +78,14 @@ export function OperatorRemoteSecondaryTabs({ activeTab, dispatch }: OperatorRem
   if (activeTab === 'liturgy') {
     return (
       <div className="flex flex-col gap-2">
-        <span className="text-xs font-semibold text-zinc-400">
+        <span className="text-xs font-semibold text-muted-foreground">
           Itens do Roteiro ({liturgy?.title || 'Culto Ativo'})
         </span>
         {liturgy?.items.map(item => (
-          <div
-            key={item.id}
-            className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900 p-3"
-          >
-            <div className="flex flex-col">
-              <span className="text-sm font-semibold text-white">{item.title}</span>
-              <span className="text-[11px] font-mono text-zinc-400">{item.type}</span>
+          <Card key={item.id} variant="default" padding="sm" gap="sm" className="flex items-center justify-between">
+            <div className="flex min-w-0 flex-col">
+              <span className="truncate text-sm font-semibold text-foreground-strong">{item.title}</span>
+              <span className="font-mono text-caption text-muted-foreground">{item.type}</span>
             </div>
             <Button
               size="sm"
@@ -114,7 +113,7 @@ export function OperatorRemoteSecondaryTabs({ activeTab, dispatch }: OperatorRem
             >
               Projetar
             </Button>
-          </div>
+          </Card>
         ))}
       </div>
     );
@@ -122,33 +121,37 @@ export function OperatorRemoteSecondaryTabs({ activeTab, dispatch }: OperatorRem
 
   if (activeTab === 'bible') {
     return (
-      <form
-        onSubmit={event => {
-          event.preventDefault();
-          void handleQuickBibleProject();
-        }}
-        className="flex flex-col gap-3 rounded-xl border border-zinc-800 bg-zinc-900 p-4"
-      >
-        <span className="text-xs font-semibold text-zinc-400 uppercase">Busca Bíblica Rápida (Quick Jump)</span>
-        <Input
-          value={bibleRefInput.value}
-          onChange={event => {
-            bibleRefInput.value = event.target.value;
+      <Surface tone="base" border="all" radius="xl" padding="md">
+        <form
+          onSubmit={event => {
+            event.preventDefault();
+            void handleQuickBibleProject();
           }}
-          placeholder="Ex: jo 3 16, sl 23 1-6..."
-        />
-        <Button type="submit">
-          <BookOpen className="h-4 w-4" />
-          <span>Projetar Passagem</span>
-        </Button>
-        {bibleFeedback.value && <span className="text-xs text-emerald-400">{bibleFeedback.value}</span>}
-      </form>
+          className="flex flex-col gap-3"
+        >
+          <span className="text-xs font-semibold uppercase text-muted-foreground">
+            Busca Bíblica Rápida (Quick Jump)
+          </span>
+          <Input
+            value={bibleRefInput.value}
+            onChange={event => {
+              bibleRefInput.value = event.target.value;
+            }}
+            placeholder="Ex: jo 3 16, sl 23 1-6..."
+          />
+          <Button type="submit">
+            <BookOpen className="h-4 w-4" />
+            <span>Projetar Passagem</span>
+          </Button>
+          {bibleFeedback.value && <span className="text-xs text-live-foreground">{bibleFeedback.value}</span>}
+        </form>
+      </Surface>
     );
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-zinc-800 bg-zinc-900 p-4">
-      <span className="text-xs font-semibold text-amber-400 uppercase">Alerta Rápido Lower Third</span>
+    <Surface tone="base" border="all" radius="xl" padding="md" gap="md" className="flex flex-col">
+      <span className="text-xs font-semibold uppercase text-warning-foreground">Alerta Rápido Lower Third</span>
       <Input
         value={alertInput.value}
         onChange={event => {
@@ -161,10 +164,10 @@ export function OperatorRemoteSecondaryTabs({ activeTab, dispatch }: OperatorRem
           <Bell className="h-4 w-4" />
           <span>Enviar Alerta</span>
         </Button>
-        <Button variant="danger" onClick={() => stageService.dismissAlert(true)}>
+        <Button variant="destructive" onClick={() => stageService.dismissAlert(true)}>
           Limpar
         </Button>
       </div>
-    </div>
+    </Surface>
   );
 }

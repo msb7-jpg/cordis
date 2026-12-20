@@ -5,9 +5,11 @@
 
 import { useSignal } from '@preact/signals-react';
 import { Bell, Trash2, CheckCircle2, Play } from 'lucide-react';
+import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Input } from '@ui/components/ui/input';
-import { Badge } from '@ui/components/ui/badge';
+import { Field, Label } from '@ui/components/ui/label';
+import { Surface } from '@ui/components/ui/surface';
 import type { AlertStyle, LiveStageState } from '../../contracts/stage-contracts';
 import { stageService } from '../services/stage-service';
 
@@ -66,14 +68,14 @@ export function AlertsTabPanel({ stageState }: AlertsTabPanelProps) {
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-zinc-800 bg-zinc-900 p-4 text-xs">
+    <Surface tone="base" border="all" radius="xl" padding="md" gap="md" textSize="xs" className="flex flex-col">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 font-semibold text-zinc-300 uppercase tracking-wider">
+        <div className="flex items-center gap-2 font-semibold uppercase tracking-wider text-foreground-soft">
           <Bell className="h-3.5 w-3.5" />
           <span>Alertas & Lower Thirds</span>
         </div>
         {stageState.activeAlert ? (
-          <Badge variant="live">
+          <Badge variant="positive">
             VISÍVEL NO TELÃO
             {stageState.alertQueue.length > 0 ? ` (+${stageState.alertQueue.length})` : ''}
           </Badge>
@@ -83,60 +85,73 @@ export function AlertsTabPanel({ stageState }: AlertsTabPanelProps) {
       </div>
 
       {stageState.activeAlert && (
-        <div className="flex items-center justify-between gap-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2.5">
-          <div className="flex items-center gap-2 min-w-0">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+        <Surface
+          tone="positive"
+          border="positive"
+          radius="lg"
+          padding="x-md"
+          gap="md"
+          className="flex items-center justify-between"
+        >
+          <div className="flex min-w-0 items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-live-foreground" />
             <div className="min-w-0">
-              <p className="text-[10px] font-mono uppercase tracking-wider text-emerald-300">
+              <p className="font-mono text-2xs uppercase tracking-wider text-live-soft">
                 {stageState.activeAlert.label}
               </p>
-              <p className="truncate text-xs font-medium text-zinc-100">{stageState.activeAlert.message}</p>
+              <p className="truncate text-xs font-medium text-foreground">{stageState.activeAlert.message}</p>
             </div>
           </div>
           <Button
             size="sm"
-            variant="danger"
+            variant="destructive"
             onClick={() => void stageService.dismissAlert(true)}
             title="Ocultar alerta imediatamente"
           >
             <Trash2 className="h-3.5 w-3.5" />
             <span>Limpar</span>
           </Button>
-        </div>
+        </Surface>
       )}
 
       <div className="flex flex-col gap-2">
-        <label className="text-zinc-400">Categoria / Rótulo</label>
-        <Input
-          value={alertLabel.value}
-          onChange={event => {
-            alertLabel.value = event.target.value;
-          }}
-          placeholder="Ex: BERÇÁRIO, ESTACIONAMENTO..."
-        />
+        <Field label="Categoria / Rótulo">
+          <Input
+            value={alertLabel.value}
+            onChange={event => {
+              alertLabel.value = event.target.value;
+            }}
+            placeholder="Ex: BERÇÁRIO, ESTACIONAMENTO..."
+          />
+        </Field>
 
-        <label className="text-zinc-400">Mensagem de Alerta</label>
-        <Input
-          value={alertMessage.value}
-          onChange={event => {
-            alertMessage.value = event.target.value;
-            if (alertError.value) alertError.value = null;
-          }}
-          placeholder="Ex: Pais do pequeno Davi, comparecer ao berçário"
-          className={alertError.value ? 'border-rose-500/80 focus-visible:ring-rose-500/40' : undefined}
-        />
-        {alertError.value && <p className="text-[11px] font-medium text-rose-400">{alertError.value}</p>}
-        {alertSuccess.value && <p className="text-[11px] font-medium text-emerald-400">Alerta disparado no telão.</p>}
+        <Field label="Mensagem de Alerta">
+          <Input
+            value={alertMessage.value}
+            onChange={event => {
+              alertMessage.value = event.target.value;
+              if (alertError.value) alertError.value = null;
+            }}
+            placeholder="Ex: Pais do pequeno Davi, comparecer ao berçário"
+          />
+        </Field>
+
+        {alertError.value && <p className="text-caption font-medium text-destructive-foreground">{alertError.value}</p>}
+        {alertSuccess.value && (
+          <p className="text-caption font-medium text-live-foreground">Alerta disparado no telão.</p>
+        )}
 
         <div className="flex flex-wrap items-end justify-between gap-3 pt-1">
-          <div>
-            <label className="mb-1 block text-zinc-400">Estilo</label>
+          <div className="flex flex-col gap-1">
+            <Label size="xs" tone="muted">
+              Estilo
+            </Label>
             <div className="flex flex-wrap gap-1.5">
               {ALERT_STYLE_OPTIONS.map(styleOption => (
                 <Button
                   key={styleOption.id}
                   size="sm"
-                  variant={alertStyle.value === styleOption.id ? 'activeInfo' : 'secondary'}
+                  variant={alertStyle.value === styleOption.id ? 'subtle' : 'secondary'}
                   onClick={() => {
                     alertStyle.value = styleOption.id;
                   }}
@@ -147,18 +162,19 @@ export function AlertsTabPanel({ stageState }: AlertsTabPanelProps) {
             </div>
           </div>
           <div className="w-28 shrink-0">
-            <label className="mb-1 block text-zinc-400">Duração (seg)</label>
-            <Input
-              type="number"
-              value={String(alertDuration.value)}
-              onChange={event => {
-                alertDuration.value = Number(event.target.value) || 15;
-              }}
-            />
+            <Field label="Duração (seg)">
+              <Input
+                type="number"
+                value={String(alertDuration.value)}
+                onChange={event => {
+                  alertDuration.value = Number(event.target.value) || 15;
+                }}
+              />
+            </Field>
           </div>
         </div>
 
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800 pt-3">
+        <Surface border="top" padding="t-md" gap="sm" className="mt-2 flex flex-wrap items-center justify-between">
           <div className="flex flex-wrap gap-1">
             <Button
               variant="ghost"
@@ -182,12 +198,12 @@ export function AlertsTabPanel({ stageState }: AlertsTabPanelProps) {
               + Veículo
             </Button>
           </div>
-          <Button className="shrink-0 whitespace-nowrap px-4" onClick={() => void handleTriggerAlert()}>
+          <Button size="lg" className="shrink-0" onClick={() => void handleTriggerAlert()}>
             <Play className="h-3.5 w-3.5" />
             <span>Projetar</span>
           </Button>
-        </div>
+        </Surface>
       </div>
-    </div>
+    </Surface>
   );
 }

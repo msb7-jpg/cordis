@@ -4,6 +4,7 @@
  */
 
 import { ResizableSplitPane } from '@ui/components/ui/ResizableSplitPane';
+import { Surface } from '@ui/components/ui/surface';
 import type { ScreenState, ActionCommand } from '@lumen/core';
 import { INITIAL_LIVE_STAGE_STATE, type LiveStageState } from '@slices/stage/contracts/stage-contracts';
 import { OperatorTopBar } from '@slices/navigation/ui/components/OperatorTopBar';
@@ -37,7 +38,7 @@ export function OperatorView(props: OperatorViewProps) {
   const modals = useOperatorModalsAndLiturgy({ dispatch, ...controller });
 
   return (
-    <div className="flex h-screen w-screen flex-col bg-zinc-950 text-zinc-50 select-none overflow-hidden">
+    <Surface tone="canvas" overflow="hidden" className="flex h-screen w-screen flex-col select-none">
       <OperatorTopBar
         isConnected={connected}
         hasActivePastorMessage={Boolean(stageState.pastorMessage)}
@@ -129,6 +130,6 @@ export function OperatorView(props: OperatorViewProps) {
         onSelectBible={controller.handleSelectBible}
         modals={modals}
       />
-    </div>
+    </Surface>
   );
 }

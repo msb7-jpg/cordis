@@ -1,45 +1,72 @@
-import type { ButtonHTMLAttributes } from 'react';
+import type { ButtonHTMLAttributes, Ref } from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@ui/lib/utils';
 
 export const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 rounded-md font-medium transition cursor-pointer select-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400',
+  'inline-flex items-center justify-center rounded-md font-medium transition cursor-pointer select-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-border-focus',
   {
     variants: {
       variant: {
-        default: 'bg-zinc-100 text-zinc-900 hover:bg-zinc-200 border border-zinc-200',
-        secondary: 'bg-zinc-900 text-zinc-200 hover:bg-zinc-800 border border-zinc-800',
-        outline: 'border border-zinc-800 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100',
-        ghost: 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60',
-        danger: 'bg-red-500/15 text-red-400 hover:bg-red-500/25 border border-red-500/30',
-        activeDanger: 'bg-red-600 text-white hover:bg-red-500 border border-red-500',
-        activeInfo: 'bg-zinc-800 text-zinc-100 border border-zinc-700',
+        default: 'bg-primary text-primary-foreground hover:bg-primary-hover border border-primary-hover',
+        secondary: 'bg-surface text-foreground-secondary hover:bg-elevated border border-border',
+        outline: 'border border-border text-foreground-soft hover:bg-elevated hover:text-foreground',
+        ghost: 'text-muted-foreground hover:text-foreground hover:bg-elevated/60',
+        subtle:
+          'bg-elevated text-foreground-secondary hover:bg-hover hover:text-foreground border border-border-strong',
+        accent: 'bg-accent-strong text-accent-foreground hover:bg-accent border border-accent-strong',
+        'accent-subtle': 'bg-accent/15 text-accent-soft hover:bg-accent/25 border border-accent/30',
+        destructive:
+          'bg-destructive/15 text-destructive-foreground hover:bg-destructive/25 border border-destructive/30',
+        'destructive-solid':
+          'bg-destructive-strong text-foreground-strong hover:bg-destructive border border-destructive',
+        positive: 'bg-live/15 text-live-foreground hover:bg-live/25 border border-live/30',
+        warning: 'bg-warning/15 text-warning-foreground hover:bg-warning/25 border border-warning/30',
+        menu: 'w-full justify-start text-left text-foreground-secondary hover:bg-elevated rounded-none font-normal',
+        'menu-destructive':
+          'w-full justify-start text-left text-destructive-soft hover:bg-destructive/10 rounded-none font-normal',
+        unstyled: 'rounded-none border-0 bg-transparent text-inherit hover:bg-transparent',
       },
       size: {
-        default: 'h-8 px-3 text-xs',
-        sm: 'h-7 px-2.5 text-[11px]',
-        lg: 'h-9 px-4 text-sm',
+        xs: 'h-6 px-2 text-2xs gap-1',
+        sm: 'h-7 px-2.5 text-caption gap-1.5',
+        default: 'h-8 px-3 text-xs gap-1.5',
+        lg: 'h-9 px-4 text-sm gap-2',
+        xl: 'h-12 px-4 text-sm font-semibold gap-2',
+        '2xl': 'h-14 px-4 text-sm font-semibold gap-2',
+        'icon-xs': 'h-6 w-6 p-0',
+        'icon-sm': 'h-7 w-7 p-0',
         icon: 'h-8 w-8 p-0',
+        'icon-lg': 'h-9 w-9 p-0',
+        menu: 'h-auto px-3 py-1.5 text-xs gap-2',
+        fill: 'h-auto w-full p-0 text-left',
+      },
+      reveal: {
+        always: '',
+        hover: 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100',
       },
     },
     defaultVariants: {
       variant: 'default',
       size: 'default',
+      reveal: 'always',
     },
   },
 );
 
-export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {}
+export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
+  ref?: Ref<HTMLButtonElement>;
+}
 
 /**
  * Botão atômico padronizado do Design System Slate Pro Studio.
- *
- * @param props - Propriedades do botão.
- * @param props.className - Classes CSS customizadas adicionais.
- * @param props.variant - Variante visual semântica do botão.
- * @param props.size - Tamanho dimensional do botão.
- * @returns Elemento JSX do botão com variantes tipadas.
  */
-export function Button({ className, variant, size, ...props }: ButtonProps) {
-  return <button className={cn(buttonVariants({ variant, size }), className)} {...props} />;
+export function Button({ className, variant, size, reveal, type = 'button', ...props }: ButtonProps) {
+  return (
+    <button
+      data-slot="button"
+      type={type}
+      className={cn(buttonVariants({ variant, size, reveal }), className)}
+      {...props}
+    />
+  );
 }

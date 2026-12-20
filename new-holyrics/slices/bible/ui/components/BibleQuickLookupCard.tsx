@@ -5,6 +5,7 @@
 
 import { BookOpen, CornerDownLeft } from 'lucide-react';
 import { Badge } from '@ui/components/ui/badge';
+import { Card } from '@ui/components/ui/card';
 import type { BibleLookupResponse } from '../../contracts/bible-contracts';
 
 /**
@@ -17,37 +18,38 @@ interface BibleQuickLookupCardProps {
 
 /**
  * Card destacado que permite ao operador projetar a referência bíblica instantaneamente.
- *
- * @param props - Propriedades do card.
- * @returns Elemento JSX com o resumo do versículo e atalho de projeção.
  */
 export function BibleQuickLookupCard({ lookup, onProject }: BibleQuickLookupCardProps) {
   const firstVerse = lookup.verses[0];
   if (!firstVerse) return null;
 
   return (
-    <div
+    <Card
+      variant="default"
+      padding="sm"
+      gap="xs"
+      interactive
       onClick={() => onProject(lookup)}
-      className="flex flex-col gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 p-2.5 cursor-pointer hover:bg-zinc-800 transition mb-2 select-none"
+      className="mb-2 flex flex-col"
     >
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5">
-          <BookOpen className="h-3.5 w-3.5 text-zinc-400" />
-          <span className="font-semibold text-xs text-white">{lookup.reference}</span>
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <BookOpen className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+          <span className="truncate text-xs font-semibold text-foreground-strong">{lookup.reference}</span>
         </div>
-        <div className="flex items-center gap-2">
-          <Badge variant="bible">{lookup.version}</Badge>
-          <div className="flex items-center gap-1 text-[10px] text-zinc-400 font-mono">
+        <div className="flex items-center gap-2 shrink-0">
+          <Badge variant="secondary">{lookup.version}</Badge>
+          <span className="flex items-center gap-1 font-mono text-2xs text-muted-foreground">
             <span>Projetar</span>
             <CornerDownLeft className="h-2.5 w-2.5" />
-          </div>
+          </span>
         </div>
       </div>
 
-      <p className="text-[11px] text-zinc-300 line-clamp-2 leading-relaxed">
-        <span className="font-mono text-zinc-400 font-bold mr-1">{firstVerse.verse}.</span>
+      <p className="line-clamp-2 text-caption leading-relaxed text-foreground-soft">
+        <span className="mr-1 font-mono font-bold text-muted-foreground">{firstVerse.verse}.</span>
         {firstVerse.text}
       </p>
-    </div>
+    </Card>
   );
 }

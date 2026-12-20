@@ -3,10 +3,14 @@
  * @description Modal de Ingestão Nativa e Projeção de Apresentações PowerPoint (`.pptx`) e PDF (RF-21).
  */
 
-import { X, Presentation, Upload, Play, Trash2 } from 'lucide-react';
+import { Presentation, Upload, Play, Trash2 } from 'lucide-react';
 import type { ActionCommand, ScreenState } from '@lumen/core';
 import { Button } from '@ui/components/ui/button';
-import { Input } from '@ui/components/ui/input';
+import { EmptyState } from '@ui/components/ui/empty-state';
+import { FileInput } from '@ui/components/ui/file-input';
+import { ListItem } from '@ui/components/ui/list-item';
+import { Modal, ModalHeader } from '@ui/components/ui/modal';
+import { Surface } from '@ui/components/ui/surface';
 import { SlidePreviewCard } from '@slices/navigation/ui/components/SlidePreviewCard';
 import { usePptxDeckModal } from '../hooks/usePptxDeckModal';
 
@@ -22,112 +26,125 @@ interface PptxDeckModalProps {
  * Modal de gerenciamento e projeção de apresentações PPTX/PDF (RF-21).
  */
 export function PptxDeckModal({ isOpen, state, onClose, dispatch }: PptxDeckModalProps) {
-  const { decks, selectedDeck, isUploading, selectDeck, handleFileChange, handleProjectSlide, handleDeleteDeck } =
-    usePptxDeckModal(isOpen, onClose, dispatch);
-
-  if (!isOpen) return null;
+  const {
+    decks,
+    selectedDeck,
+    isUploading,
+    fileInputRef,
+    selectDeck,
+    handleFileChange,
+    handleProjectSlide,
+    handleDeleteDeck,
+  } = usePptxDeckModal(isOpen, onClose, dispatch);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-      <div className="flex h-[85vh] w-full max-w-4xl flex-col rounded-xl border border-zinc-800 bg-zinc-950 text-zinc-100 shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between border-b border-zinc-800 bg-zinc-900 px-5 py-3.5">
-          <div className="flex items-center gap-2">
-            <Presentation className="h-4 w-4 text-zinc-400" />
-            <h2 className="text-sm font-semibold text-white">Apresentações PowerPoint (.pptx) & PDF</h2>
-          </div>
-          <Button variant="ghost" size="icon" onClick={onClose}>
-            <X className="h-4 w-4" />
-          </Button>
-        </div>
+    <Modal isOpen={isOpen} onClose={onClose} size="xl" height="fixed-lg" testId="pptx-deck-modal">
+      <ModalHeader
+        icon={<Presentation className="h-4 w-4" strokeWidth={1.75} />}
+        title="Apresentações PowerPoint (.pptx) & PDF"
+        onClose={onClose}
+      />
 
-        <div className="grid flex-1 grid-cols-12 overflow-hidden">
-          <aside className="col-span-4 flex flex-col gap-3 border-r border-zinc-800 bg-zinc-950/70 p-4 overflow-y-auto">
-            <div className="flex flex-col gap-2 rounded-lg border border-dashed border-zinc-800 bg-zinc-900 p-3 text-xs">
-              <span className="flex items-center gap-1.5 font-semibold text-zinc-400">
-                <Upload className="h-3.5 w-3.5" />
-                <span>Importar .pptx ou .pdf</span>
-              </span>
-              <Input type="file" accept=".pptx,.pdf" disabled={isUploading} onChange={handleFileChange} />
-            </div>
+      <div className="grid flex-1 min-h-0 grid-cols-12 overflow-hidden">
+        <Surface
+          as="aside"
+          tone="canvas-subtle"
+          border="right"
+          padding="md"
+          gap="md"
+          overflow="y-auto"
+          className="col-span-4 flex flex-col"
+        >
+          <Surface
+            tone="base"
+            border="dashed"
+            padding="sm"
+            radius="lg"
+            gap="sm"
+            textSize="xs"
+            className="flex flex-col"
+          >
+            <span className="flex items-center gap-1.5 font-semibold text-muted-foreground">
+              <Upload className="h-3.5 w-3.5" />
+              <span>Importar .pptx ou .pdf</span>
+            </span>
+            <FileInput ref={fileInputRef} accept=".pptx,.pdf" disabled={isUploading} onChange={handleFileChange} />
+            <Button variant="secondary" size="sm" disabled={isUploading} onClick={() => fileInputRef.current?.click()}>
+              <Upload className="h-3.5 w-3.5" />
+              <span>{isUploading ? 'Enviando...' : 'Selecionar Arquivo'}</span>
+            </Button>
+          </Surface>
 
-            <div className="flex flex-col gap-1.5">
-              {decks.map(deck => (
-                <div
-                  key={deck.id}
-                  onClick={() => selectDeck(deck)}
-                  className={`flex cursor-pointer items-center justify-between rounded-lg border p-2.5 text-xs transition ${
-                    selectedDeck?.id === deck.id
-                      ? 'border-zinc-700 bg-zinc-800 ring-1 ring-zinc-600 text-white'
-                      : 'border-zinc-800 bg-zinc-900 text-zinc-300 hover:bg-zinc-800'
-                  }`}
-                >
-                  <div className="truncate pr-2">
-                    <p className="font-semibold truncate">{deck.title}</p>
-                    <p className="text-[10px] text-zinc-400">
-                      {deck.slides.length} slides • {deck.format}
-                    </p>
-                  </div>
+          <div className="flex flex-col gap-1.5" role="list">
+            {decks.map(deck => (
+              <ListItem
+                key={deck.id}
+                role="listitem"
+                variant="bordered"
+                size="md"
+                active={selectedDeck?.id === deck.id}
+                onSelect={() => selectDeck(deck)}
+                trailing={
                   <Button
-                    size="icon"
+                    size="icon-sm"
                     variant="ghost"
-                    onClick={event => {
-                      event.stopPropagation();
-                      void handleDeleteDeck(deck.id);
-                    }}
+                    aria-label={`Excluir ${deck.title}`}
+                    onClick={() => void handleDeleteDeck(deck.id)}
                   >
-                    <Trash2 className="h-3.5 w-3.5 text-zinc-500" />
+                    <Trash2 className="h-3.5 w-3.5" />
                   </Button>
+                }
+              >
+                <div className="min-w-0">
+                  <p className="truncate font-semibold">{deck.title}</p>
+                  <p className="text-2xs text-muted-foreground">
+                    {deck.slides.length} slides • {deck.format}
+                  </p>
                 </div>
-              ))}
-            </div>
-          </aside>
+              </ListItem>
+            ))}
+          </div>
+        </Surface>
 
-          <section className="col-span-8 flex flex-col gap-3 p-4 overflow-y-auto">
-            {selectedDeck ? (
-              <>
-                <div className="flex items-center justify-between gap-3 border-b border-zinc-800 pb-3">
-                  <div>
-                    <h3 className="text-sm font-bold text-white">{selectedDeck.title}</h3>
-                    <p className="text-xs text-zinc-400">Clique em qualquer slide para projetar no telão</p>
-                  </div>
-                  <Button
-                    size="sm"
-                    className="whitespace-nowrap shrink-0"
-                    onClick={() => handleProjectSlide(selectedDeck, 0, true)}
-                  >
-                    <Play className="h-3.5 w-3.5" />
-                    <span>Iniciar Apresentação</span>
-                  </Button>
+        <section className="col-span-8 flex min-h-0 flex-col gap-3 overflow-y-auto p-4">
+          {selectedDeck ? (
+            <>
+              <Surface border="bottom" padding="b-md" gap="md" className="flex items-center justify-between">
+                <div className="min-w-0">
+                  <h3 className="truncate text-sm font-bold text-foreground-strong">{selectedDeck.title}</h3>
+                  <p className="text-xs text-muted-foreground">Clique em qualquer slide para projetar no telão</p>
                 </div>
+                <Button size="sm" className="shrink-0" onClick={() => handleProjectSlide(selectedDeck, 0, true)}>
+                  <Play className="h-3.5 w-3.5" />
+                  <span>Iniciar Apresentação</span>
+                </Button>
+              </Surface>
 
-                <div className="grid grid-cols-1 gap-3">
-                  {selectedDeck.slides.map((slide, idx) => {
-                    const isLiveSlide =
-                      state?.mode === 'PPTX' &&
-                      state.activeItemId === selectedDeck.id &&
-                      state.foreground.slideIndex === idx;
-                    return (
-                      <SlidePreviewCard
-                        key={slide.index}
-                        variant="detailed"
-                        slideNumber={idx + 1}
-                        lines={slide.textLines}
-                        imageUrl={slide.imageUrl}
-                        isLive={isLiveSlide}
-                        onClick={() => handleProjectSlide(selectedDeck, idx)}
-                      />
-                    );
-                  })}
-                </div>
-              </>
-            ) : (
-              <div className="m-auto text-center text-xs text-zinc-500">
-                Selecione ou importe uma apresentação PPTX/PDF.
+              <div className="grid grid-cols-1 gap-3">
+                {selectedDeck.slides.map((slide, idx) => {
+                  const isLiveSlide =
+                    state?.mode === 'PPTX' &&
+                    state.activeItemId === selectedDeck.id &&
+                    state.foreground.slideIndex === idx;
+                  return (
+                    <SlidePreviewCard
+                      key={slide.index}
+                      variant="detailed"
+                      slideNumber={idx + 1}
+                      lines={slide.textLines}
+                      imageUrl={slide.imageUrl}
+                      isLive={isLiveSlide}
+                      onClick={() => handleProjectSlide(selectedDeck, idx)}
+                    />
+                  );
+                })}
               </div>
-            )}
-          </section>
-        </div>
+            </>
+          ) : (
+            <EmptyState title="Selecione ou importe uma apresentação PPTX/PDF." className="m-auto" />
+          )}
+        </section>
       </div>
-    </div>
+    </Modal>
   );
 }

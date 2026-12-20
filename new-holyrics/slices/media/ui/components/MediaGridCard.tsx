@@ -5,6 +5,10 @@
 
 import { useSignal } from '@preact/signals-react';
 import { Film, Music, Radio, Trash2, Eye } from 'lucide-react';
+import { Badge } from '@ui/components/ui/badge';
+import { Button } from '@ui/components/ui/button';
+import { Card } from '@ui/components/ui/card';
+import { Surface } from '@ui/components/ui/surface';
 import type { MediaItem } from '../../contracts/media-contracts';
 
 /** Propriedades de um card de mídia na grade virtualizada. */
@@ -44,10 +48,10 @@ function MediaThumb({ item }: { item: MediaItem }) {
   }
 
   if (item.type === 'VIDEO') {
-    return <Film className="h-5 w-5 text-zinc-400/75" />;
+    return <Film className="h-5 w-5 text-muted-foreground" />;
   }
 
-  return <Music className="h-5 w-5 text-zinc-400" />;
+  return <Music className="h-5 w-5 text-muted-foreground" />;
 }
 
 /**
@@ -71,8 +75,12 @@ export function MediaGridCard({
   const streamUrl = `/api/media/stream/${encodeURIComponent(item.id)}`;
 
   return (
-    <div
+    <Card
+      role="group"
       data-selectable-id={item.id}
+      variant={isCardSelected ? 'selected' : isCurrentlyActive ? 'active' : 'default'}
+      padding="none"
+      interactive
       draggable
       onDragStart={event => {
         const dragItems =
@@ -116,63 +124,63 @@ export function MediaGridCard({
         event.stopPropagation();
         onOpenContextMenu(event.clientX, event.clientY, isCardSelected && selectedIds.size > 1);
       }}
-      className={`group relative flex flex-col rounded-md cursor-pointer overflow-hidden border transition ${
-        isCardSelected
-          ? 'border-sky-400/80 ring-2 ring-sky-400/70 bg-sky-950/25'
-          : isCurrentlyActive
-            ? 'border-zinc-200 ring-1 ring-zinc-200 bg-zinc-900'
-            : 'border-zinc-800/80 bg-zinc-900/50 hover:bg-zinc-900 hover:border-zinc-700'
-      }`}
+      className="group relative flex flex-col overflow-hidden"
     >
-      <div className="relative h-16 w-full bg-black flex items-center justify-center overflow-hidden">
+      <Surface tone="canvas" overflow="hidden" className="relative flex h-16 w-full items-center justify-center">
         <MediaThumb item={item} />
 
-        <span className="absolute left-1 top-1 rounded bg-zinc-950/85 px-1 py-0.5 text-[9px] font-mono text-zinc-300 border border-zinc-800/80">
+        <Badge variant="default" size="xs" className="absolute top-1 left-1">
           {item.type === 'VIDEO' ? 'VÍDEO' : item.type === 'AUDIO' ? 'ÁUDIO' : 'IMG'}
-        </span>
+        </Badge>
 
-        <div className="opacity-0 group-hover:opacity-100 absolute right-1 top-1 flex items-center gap-1 transition">
-          <button
-            type="button"
+        <div className="absolute top-1 right-1 flex items-center gap-1 opacity-0 transition group-hover:opacity-100">
+          <Button
+            variant="secondary"
+            size="icon-xs"
             onClick={event => {
               event.stopPropagation();
               onPreviewItem(item);
             }}
+            aria-label={`Visualizar ${item.name}`}
             title="Visualizar Preview Ampliado"
-            className="rounded bg-black/75 p-1 text-zinc-200 hover:text-white transition"
           >
             <Eye className="h-2.5 w-2.5" />
-          </button>
+          </Button>
           {!isCurrentlyActive && (
-            <button
-              type="button"
+            <Button
+              variant="destructive"
+              size="icon-xs"
               onClick={event => {
                 event.stopPropagation();
                 onDeleteMedia(item.id);
               }}
+              aria-label={`Remover ${item.name}`}
               title="Remover mídia"
-              className="rounded bg-black/75 p-1 text-red-400 hover:text-red-300 transition"
             >
               <Trash2 className="h-2.5 w-2.5" />
-            </button>
+            </Button>
           )}
         </div>
 
         {isCurrentlyActive && (
-          <span
+          <Surface
+            tone="canvas-subtle"
+            border="positive"
+            radius="full"
+            padding="2xs"
             data-testid="live-indicator"
             aria-label="Ao vivo"
             title="Fundo ao vivo no telão"
-            className="absolute right-1 bottom-1 inline-flex items-center justify-center rounded-full bg-zinc-950/85 p-1 text-emerald-400 border border-emerald-500/30"
+            className="absolute right-1 bottom-1 inline-flex items-center justify-center"
           >
-            <Radio className="h-2.5 w-2.5 animate-pulse" strokeWidth={2} />
-          </span>
+            <Radio className="h-2.5 w-2.5 animate-pulse text-live-foreground" strokeWidth={2} />
+          </Surface>
         )}
-      </div>
+      </Surface>
 
       <div className="p-1.5">
-        <div className="truncate text-[11px] font-medium text-zinc-200">{item.name}</div>
+        <div className="truncate text-caption font-medium text-foreground-secondary">{item.name}</div>
       </div>
-    </div>
+    </Card>
   );
 }

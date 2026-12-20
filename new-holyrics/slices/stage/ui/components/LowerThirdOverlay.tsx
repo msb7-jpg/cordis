@@ -5,6 +5,7 @@
  */
 
 import { Bell, AlertTriangle } from 'lucide-react';
+import { Surface, type SurfaceProps } from '@ui/components/ui/surface';
 import type { LowerThirdAlert } from '../../contracts/stage-contracts';
 
 /**
@@ -15,26 +16,30 @@ interface LowerThirdOverlayProps {
 }
 
 interface AlertStyleTokens {
-  cardClass: string;
-  iconBoxClass: string;
+  tone: SurfaceProps['tone'];
+  border: SurfaceProps['border'];
+  iconTone: SurfaceProps['tone'];
   labelClass: string;
 }
 
 const ALERT_STYLE_TOKENS: Record<LowerThirdAlert['style'], AlertStyleTokens> = {
   urgent: {
-    cardClass: 'border-red-500/50 bg-slate-950/90 text-white',
-    iconBoxClass: 'bg-red-500/20 text-red-400',
-    labelClass: 'text-red-400',
+    tone: 'canvas-subtle',
+    border: 'destructive',
+    iconTone: 'destructive',
+    labelClass: 'text-destructive-foreground',
   },
   minimal: {
-    cardClass: 'border-white/15 bg-slate-900/80 text-slate-100',
-    iconBoxClass: 'bg-sky-500/20 text-sky-400',
-    labelClass: 'text-sky-400',
+    tone: 'base-subtle',
+    border: 'subtle',
+    iconTone: 'accent',
+    labelClass: 'text-accent',
   },
   classic: {
-    cardClass: 'border-sky-500/40 bg-slate-900/90 text-slate-50',
-    iconBoxClass: 'bg-sky-500/20 text-sky-400',
-    labelClass: 'text-sky-400',
+    tone: 'base-subtle',
+    border: 'accent',
+    iconTone: 'accent',
+    labelClass: 'text-accent',
   },
 };
 
@@ -55,22 +60,29 @@ export function LowerThirdOverlay({ alert }: LowerThirdOverlayProps) {
     <div
       className={`pointer-events-none absolute inset-x-0 ${positionClass} z-50 flex justify-center px-8 select-none`}
     >
-      <div
-        className={`flex max-w-4xl items-center gap-4 rounded-xl border px-6 py-3.5 shadow-2xl backdrop-blur-md transition-all duration-300 ${tokens.cardClass}`}
+      <Surface
+        tone={tokens.tone}
+        border={tokens.border}
+        radius="xl"
+        padding="x-lg"
+        gap="lg"
+        shadow="2xl"
+        motion="transition"
+        className="flex max-w-4xl items-center"
       >
-        <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${tokens.iconBoxClass}`}>
+        <Surface tone={tokens.iconTone} radius="lg" className="flex h-9 w-9 shrink-0 items-center justify-center">
           {isUrgent ? <AlertTriangle className="h-5 w-5" /> : <Bell className="h-5 w-5" />}
-        </div>
+        </Surface>
 
         <div className="flex flex-col">
           {showLabel && (
-            <span className={`font-mono text-[11px] font-bold tracking-widest uppercase ${tokens.labelClass}`}>
+            <span className={`font-mono text-caption font-bold tracking-widest uppercase ${tokens.labelClass}`}>
               {alert.label}
             </span>
           )}
-          <p className="text-lg font-semibold leading-snug tracking-tight text-white">{alert.message}</p>
+          <p className="text-lg font-semibold leading-snug tracking-tight text-foreground-strong">{alert.message}</p>
         </div>
-      </div>
+      </Surface>
     </div>
   );
 }

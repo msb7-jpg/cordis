@@ -7,7 +7,10 @@ import { EyeOff, FileText, ImageOff, Snowflake, ChevronLeft, ChevronRight } from
 import type { ActionCommand, ScreenState } from '@lumen/core';
 import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigation/contracts/projector-contracts';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
+import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
+import { Card } from '@ui/components/ui/card';
+import { Surface } from '@ui/components/ui/surface';
 import { ProjectorScreen } from '@slices/navigation/ui/components/ProjectorScreen';
 
 /**
@@ -36,18 +39,37 @@ export function OperatorRemoteControlTab({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between text-[11px] text-zinc-400">
+        <div className="flex items-center justify-between text-caption text-muted-foreground">
           <span className="font-mono uppercase">Preview do Telão (16:9)</span>
           <div className="flex items-center gap-1">
-            <Button size="sm" variant="secondary" onClick={() => dispatch({ type: 'NAV_PREV' })} title="Slide Anterior">
+            <Button
+              size="icon-sm"
+              variant="secondary"
+              onClick={() => dispatch({ type: 'NAV_PREV' })}
+              aria-label="Slide Anterior"
+              title="Slide Anterior"
+            >
               <ChevronLeft className="h-3.5 w-3.5" />
             </Button>
-            <Button size="sm" variant="secondary" onClick={() => dispatch({ type: 'NAV_NEXT' })} title="Próximo Slide">
+            <Button
+              size="icon-sm"
+              variant="secondary"
+              onClick={() => dispatch({ type: 'NAV_NEXT' })}
+              aria-label="Próximo Slide"
+              title="Próximo Slide"
+            >
               <ChevronRight className="h-3.5 w-3.5" />
             </Button>
           </div>
         </div>
-        <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-zinc-800 bg-black shadow-2xl shadow-black/90">
+        <Surface
+          tone="canvas"
+          border="all"
+          radius="xl"
+          shadow="2xl"
+          overflow="hidden"
+          className="relative aspect-video w-full"
+        >
           <ProjectorScreen
             state={state}
             stageState={stageState}
@@ -55,46 +77,46 @@ export function OperatorRemoteControlTab({
             globalTheme={globalTheme}
             isPreview={true}
           />
-        </div>
+        </Surface>
       </div>
 
       {slides.length > 0 && (
         <div className="flex flex-col gap-1.5">
-          <span className="text-[11px] font-mono text-zinc-400 uppercase">
+          <span className="font-mono text-caption uppercase text-muted-foreground">
             Slides ({state.foreground.slideIndex + 1}/{slides.length})
           </span>
-          <div className="flex gap-2.5 overflow-x-auto snap-x snap-mandatory pb-2">
+          <div className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-2">
             {slides.map((slide, idx) => {
               const isActive = state.foreground.slideIndex === idx;
               return (
-                <button
+                <Card
                   key={idx}
-                  type="button"
+                  variant={isActive ? 'positive' : 'default'}
+                  padding="sm"
+                  interactive
                   onClick={() => dispatch({ type: 'NAV_GOTO', slideIndex: idx })}
-                  className={`snap-center shrink-0 w-44 rounded-lg border p-2.5 text-left transition ${
-                    isActive
-                      ? 'border-emerald-500/70 bg-emerald-950/25 ring-1 ring-emerald-500/40'
-                      : 'border-zinc-800 bg-zinc-900 hover:bg-zinc-800'
-                  }`}
+                  className="w-44 shrink-0 snap-center text-left"
                 >
-                  <div className="mb-1 flex items-center justify-between text-[10px]">
-                    <span className="font-semibold text-zinc-300">Slide {idx + 1}</span>
+                  <div className="mb-1 flex items-center justify-between text-2xs">
+                    <span className="font-semibold text-foreground-soft">Slide {idx + 1}</span>
                     {isActive && (
-                      <span className="rounded bg-emerald-500/20 px-1 text-[9px] font-bold text-emerald-300">
+                      <Badge variant="positive" size="xs">
                         NO AR
-                      </span>
+                      </Badge>
                     )}
                   </div>
                   {slide.imageUrl ? (
                     <img
                       src={slide.imageUrl}
                       alt={`Slide ${idx + 1}`}
-                      className="aspect-video w-full rounded bg-black object-contain"
+                      className="aspect-video w-full rounded bg-scrim object-contain"
                     />
                   ) : (
-                    <p className="line-clamp-3 text-[11px] text-zinc-200 leading-snug">{slide.content.join(' ')}</p>
+                    <p className="line-clamp-3 text-caption leading-snug text-foreground-secondary">
+                      {slide.content.join(' ')}
+                    </p>
                   )}
-                </button>
+                </Card>
               );
             })}
           </div>
@@ -103,8 +125,8 @@ export function OperatorRemoteControlTab({
 
       <div className="grid grid-cols-2 gap-3">
         <Button
-          variant={state.outputControl.blackout ? 'activeDanger' : 'danger'}
-          className="h-14 text-sm font-semibold"
+          size="2xl"
+          variant={state.outputControl.blackout ? 'destructive-solid' : 'destructive'}
           onClick={() => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'blackout' })}
         >
           <EyeOff className="h-4 w-4" />
@@ -112,8 +134,8 @@ export function OperatorRemoteControlTab({
         </Button>
 
         <Button
-          variant={state.outputControl.clearText ? 'activeInfo' : 'secondary'}
-          className="h-14 text-sm font-semibold"
+          size="2xl"
+          variant={state.outputControl.clearText ? 'subtle' : 'secondary'}
           onClick={() => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'clearText' })}
         >
           <FileText className="h-4 w-4" />
@@ -121,8 +143,8 @@ export function OperatorRemoteControlTab({
         </Button>
 
         <Button
-          variant={state.outputControl.clearBg ? 'activeInfo' : 'secondary'}
-          className="h-14 text-sm font-semibold"
+          size="2xl"
+          variant={state.outputControl.clearBg ? 'subtle' : 'secondary'}
           onClick={() => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'clearBg' })}
         >
           <ImageOff className="h-4 w-4" />
@@ -130,8 +152,8 @@ export function OperatorRemoteControlTab({
         </Button>
 
         <Button
-          variant={state.outputControl.freeze ? 'activeInfo' : 'secondary'}
-          className="h-14 text-sm font-semibold"
+          size="2xl"
+          variant={state.outputControl.freeze ? 'subtle' : 'secondary'}
           onClick={() => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'freeze' })}
         >
           <Snowflake className="h-4 w-4" />

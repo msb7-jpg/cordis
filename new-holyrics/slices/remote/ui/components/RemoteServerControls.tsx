@@ -4,6 +4,10 @@
  */
 
 import { Power, Wifi } from 'lucide-react';
+import { Button } from '@ui/components/ui/button';
+import { Select } from '@ui/components/ui/select';
+import { Surface } from '@ui/components/ui/surface';
+import { Switch } from '@ui/components/ui/switch';
 import type { RemoteServerConfig } from '../../contracts/remote-contracts';
 
 interface RemoteServerControlsProps {
@@ -22,67 +26,57 @@ export function RemoteServerControls({
   isUpdatingConfig,
   onUpdateConfig,
 }: RemoteServerControlsProps) {
-  const powerButtonClass = serverConfig.enabled
-    ? 'border-emerald-400/70 bg-emerald-500/20 text-emerald-300 shadow-[0_0_16px_rgba(16,185,129,0.6)] hover:bg-emerald-500/30'
-    : 'border-zinc-800 bg-zinc-800 text-zinc-500 hover:text-zinc-300 hover:bg-zinc-800';
-
-  const switchTrackClass = serverConfig.autoStart ? 'border-sky-400/60 bg-zinc-800' : 'border-zinc-800 bg-zinc-950';
-  const switchThumbClass = serverConfig.autoStart
-    ? 'translate-x-5 bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.6)]'
-    : 'translate-x-1 bg-zinc-400';
-
   return (
-    <div className="w-full rounded-xl border border-zinc-800 bg-zinc-900 p-3.5 text-xs flex flex-col gap-2.5">
+    <Surface tone="base" border="all" radius="xl" padding="md" gap="sm" textSize="xs" className="flex w-full flex-col">
       <div className="flex items-center justify-between">
         <div className="flex flex-col">
-          <span className="font-medium text-zinc-200">Servidor Remoto</span>
-          <span className="text-[10px] text-zinc-400">
+          <span className="font-medium text-foreground-secondary">Servidor Remoto</span>
+          <span className="text-2xs text-muted-foreground">
             {serverConfig.enabled ? 'Ativo na rede local' : 'Desativado'}
           </span>
         </div>
-        <button
-          type="button"
+        <Button
+          size="icon-lg"
+          variant={serverConfig.enabled ? 'positive' : 'secondary'}
           disabled={isUpdatingConfig}
           onClick={() => void onUpdateConfig({ enabled: !serverConfig.enabled })}
+          aria-label={serverConfig.enabled ? 'Desligar Servidor Remoto' : 'Ligar Servidor Remoto'}
           title={serverConfig.enabled ? 'Desligar Servidor Remoto' : 'Ligar Servidor Remoto'}
-          className={`flex h-10 w-10 items-center justify-center rounded-full border transition-all ${powerButtonClass}`}
         >
           <Power className="h-5 w-5" />
-        </button>
+        </Button>
       </div>
 
-      <div className="flex items-center justify-between pt-2 border-t border-zinc-800">
-        <span className="text-zinc-300">Iniciar junto com o aplicativo (Startup)</span>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={serverConfig.autoStart}
+      <Surface border="top" padding="t-sm" className="flex items-center justify-between">
+        <span className="text-foreground-soft">Iniciar junto com o aplicativo (Startup)</span>
+        <Switch
+          checked={serverConfig.autoStart}
           disabled={isUpdatingConfig}
-          onClick={() => void onUpdateConfig({ autoStart: !serverConfig.autoStart })}
-          className={`relative inline-flex h-5 w-10 shrink-0 cursor-pointer items-center rounded-full border transition-colors ${switchTrackClass}`}
-        >
-          <span className={`inline-block h-3.5 w-3.5 rounded-full transition-transform ${switchThumbClass}`} />
-        </button>
-      </div>
+          aria-label="Iniciar junto com o aplicativo"
+          onCheckedChange={nextValue => void onUpdateConfig({ autoStart: nextValue })}
+        />
+      </Surface>
 
-      <div className="flex items-center justify-between gap-2 pt-1 border-t border-zinc-800">
-        <span className="flex items-center gap-1.5 text-zinc-400 shrink-0">
-          <Wifi className="h-3.5 w-3.5 text-zinc-400" />
+      <Surface border="top" padding="t-sm" gap="sm" className="flex items-center justify-between">
+        <span className="flex shrink-0 items-center gap-1.5 text-muted-foreground">
+          <Wifi className="h-3.5 w-3.5" />
           <span>Interface / IP:</span>
         </span>
-        <select
+        <Select
+          variant="recessed"
+          size="sm"
           value={serverConfig.selectedHost}
           disabled={isUpdatingConfig}
           onChange={event => void onUpdateConfig({ selectedHost: event.target.value })}
-          className="flex-1 max-w-[260px] rounded-md border border-zinc-800 bg-zinc-950 px-2.5 py-1 text-xs text-zinc-100 focus:outline-none focus:ring-1 focus:ring-zinc-600"
+          className="max-w-64 flex-1"
         >
           {availableHosts.map(host => (
             <option key={host.address} value={host.address}>
               {host.label}
             </option>
           ))}
-        </select>
-      </div>
-    </div>
+        </Select>
+      </Surface>
+    </Surface>
   );
 }

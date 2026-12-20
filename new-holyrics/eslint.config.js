@@ -1,5 +1,6 @@
 import js from '@eslint/js';
 import { defineConfig } from 'eslint/config';
+import { plugin as shadcn } from '@shadcn/lint';
 import boundaries from 'eslint-plugin-boundaries';
 import jsdoc from 'eslint-plugin-jsdoc';
 import reactHooks from 'eslint-plugin-react-hooks';
@@ -7,6 +8,7 @@ import tsdoc from 'eslint-plugin-tsdoc';
 import tseslint from 'typescript-eslint';
 import componentExports from './packages/eslint-plugin-component-exports/src/index.ts';
 import noUntypedStringComparison from './packages/eslint-plugin-no-untyped-string-comparison/src/index.ts';
+import uiPrimitives from './packages/eslint-plugin-ui-primitives/src/index.ts';
 
 const ignoresConfig = {
   ignores: [
@@ -259,6 +261,13 @@ const uiPrimitivesOverrideConfig = {
     'id-length': 'off',
     'no-restricted-imports': 'off',
     'max-lines': 'off',
+    'shadcn/no-restyle': 'off',
+    'shadcn/no-arbitrary-values': 'off',
+    'shadcn/require-static-classes': 'off',
+    'shadcn/no-inline-styles': 'off',
+    'ui-primitives/no-native-controls': 'off',
+    'ui-primitives/no-interactive-non-semantic': 'off',
+    'ui-primitives/no-styled-surface-div': 'off',
   },
 };
 
@@ -276,6 +285,79 @@ const testsOverrideConfig = {
     'tsdoc/syntax': 'off',
     'no-restricted-imports': 'off',
     'no-untyped-string-comparison/no-untyped-string-comparison': 'off',
+    'shadcn/no-restyle': 'off',
+    'shadcn/no-raw-colors': 'off',
+    'shadcn/no-arbitrary-values': 'off',
+    'shadcn/no-inline-styles': 'off',
+    'shadcn/no-unknown-classes': 'off',
+    'shadcn/require-static-classes': 'off',
+    'ui-primitives/no-native-controls': 'off',
+    'ui-primitives/no-interactive-non-semantic': 'off',
+    'ui-primitives/no-styled-surface-div': 'off',
+  },
+};
+
+const SHADCN_RESTYLE_OPTIONS = {
+  allow: ['layout'],
+  contracts: [
+    {
+      pattern: '^(Surface|Container|Stack|Card|CardContent|ModalBody|AspectFitFrame)$',
+      allow: ['layout'],
+    },
+    {
+      pattern:
+        '^(Button|Input|SearchInput|Textarea|Select|Badge|Kbd|Checkbox|Slider|ColorInput|Label|ListItem|SegmentedControlItem)$',
+      allow: ['layout'],
+      message: {
+        spacing: 'Use a prop size de {{component}} ({{sizes|default}}) ou gap/margin no container pai.',
+        default:
+          'Use uma variante genérica de {{component}} ({{variants|default}}). Adicione uma nova variante genérica em {{file}} apenas se necessário.',
+      },
+    },
+  ],
+};
+
+const shadcnAndPrimitivesConfig = {
+  files: ['slices/*/ui/**/*.ts', 'slices/*/ui/**/*.tsx', 'apps/ui/src/**/*.ts', 'apps/ui/src/**/*.tsx'],
+  plugins: {
+    shadcn,
+    'ui-primitives': uiPrimitives,
+  },
+  settings: {
+    shadcn: {
+      ui: '@ui/components/ui',
+      note: 'Consulte docs/DESIGN.md e apps/ui/src/components/ui/. Prefira variantes genéricas existentes (variant, size, tone, padding) antes de criar novas variantes agnósticas de domínio.',
+    },
+  },
+  rules: {
+    'shadcn/no-restyle': ['error', SHADCN_RESTYLE_OPTIONS],
+    'shadcn/no-raw-colors': 'error',
+    'shadcn/no-arbitrary-values': ['error', { allow: ['layout'] }],
+    'shadcn/no-inline-styles': 'error',
+    'shadcn/no-unknown-classes': 'error',
+    'shadcn/require-static-classes': 'error',
+    'ui-primitives/no-native-controls': 'error',
+    'ui-primitives/no-interactive-non-semantic': 'error',
+    'ui-primitives/no-styled-surface-div': 'error',
+  },
+};
+
+const dynamicRenderersOverrideConfig = {
+  files: [
+    'slices/navigation/ui/components/ProjectorScreen.tsx',
+    'slices/navigation/ui/components/BackgroundVideoLoop.tsx',
+    'slices/navigation/ui/components/ForegroundTextDisplay.tsx',
+    'slices/navigation/ui/components/CountdownOverlayDisplay.tsx',
+    'slices/navigation/ui/components/SongCoverDisplay.tsx',
+    'slices/navigation/ui/components/DualBibleColumns.tsx',
+    'slices/navigation/ui/components/LiveSlideThumbCard.tsx',
+    'slices/media/ui/components/MediaVirtualizedRows.tsx',
+    'slices/media/ui/components/WaveformProgressBar.tsx',
+    'slices/media/ui/components/MediaGridPanel.tsx',
+    'slices/pptx/ui/components/PptxFilesPanel.tsx',
+  ],
+  rules: {
+    'shadcn/no-inline-styles': 'off',
   },
 };
 
@@ -285,9 +367,11 @@ export default defineConfig([
   ...tseslint.configs.recommended,
   baseConfig,
   uiModulesConfig,
+  shadcnAndPrimitivesConfig,
   hooksAndStoresConfig,
   orchestratorsConfig,
   componentExportsConfig,
+  dynamicRenderersOverrideConfig,
   uiPrimitivesOverrideConfig,
   testsOverrideConfig,
 ]);

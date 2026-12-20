@@ -4,6 +4,12 @@
  */
 
 import { Film, Check } from 'lucide-react';
+import { Badge } from '@ui/components/ui/badge';
+import { Button } from '@ui/components/ui/button';
+import { Card } from '@ui/components/ui/card';
+import { ColorInput } from '@ui/components/ui/color-input';
+import { Label } from '@ui/components/ui/label';
+import { Surface } from '@ui/components/ui/surface';
 import type { MediaItem } from '@slices/media/contracts/media-contracts';
 import type { ThemeBackgroundLayer } from '../../contracts/projector-contracts';
 
@@ -29,25 +35,26 @@ export function ThemeBackgroundPicker({
   onChange,
 }: ThemeBackgroundPickerProps) {
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-zinc-800/80 bg-zinc-900/35 p-3.5">
-      <div className="flex items-center justify-between">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-300">{label}</span>
+    <Surface tone="base-subtle" border="all" radius="lg" padding="md" gap="sm" className="flex flex-col">
+      <div className="flex items-center justify-between gap-2">
+        <Label size="caption" tone="default" uppercase>
+          {label}
+        </Label>
         <div className="flex items-center gap-1.5">
-          <button
-            type="button"
+          <Button
+            size="xs"
+            variant={value.type === 'none' ? 'accent' : 'secondary'}
             onClick={() => onChange({ type: 'none', source: '', muted: true, loop: false })}
-            className={`rounded px-2 py-0.5 text-[10px] font-medium border transition ${
-              value.type === 'none'
-                ? 'border-sky-400 bg-sky-950/40 text-sky-200'
-                : 'border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-zinc-200'
-            }`}
           >
             {allowNoneLabel}
-          </button>
-          <label className="flex items-center gap-1 rounded border border-zinc-800 bg-zinc-900 px-2 py-0.5 text-[10px] text-zinc-300 cursor-pointer">
-            <span>Cor Sólida</span>
-            <input
-              type="color"
+          </Button>
+          <div className="flex items-center gap-1.5">
+            <Label size="2xs" tone="muted">
+              Cor Sólida
+            </Label>
+            <ColorInput
+              size="sm"
+              aria-label="Cor sólida de fundo"
               value={value.type === 'color' && value.source ? value.source : '#0F172A'}
               onChange={event =>
                 onChange({
@@ -57,25 +64,26 @@ export function ThemeBackgroundPicker({
                   loop: false,
                 })
               }
-              className="h-4 w-4 cursor-pointer border-0 bg-transparent p-0"
             />
-          </label>
+          </div>
         </div>
       </div>
 
       {mediaItems.length === 0 ? (
-        <p className="text-[11px] text-zinc-500 italic py-2">
+        <p className="py-2 text-caption italic text-subtle-foreground">
           Importe imagens ou vídeos nas abas laterais para selecioná-los aqui.
         </p>
       ) : (
-        <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-36 overflow-y-auto pr-1">
+        <div className="grid max-h-36 grid-cols-3 gap-2 overflow-y-auto pr-1 sm:grid-cols-4">
           {mediaItems.map(item => {
             const streamUrl = `/api/media/stream/${encodeURIComponent(item.id)}`;
             const isSelected = value.source === streamUrl && value.type !== 'none';
             return (
-              <button
+              <Card
                 key={item.id}
-                type="button"
+                variant={isSelected ? 'selected' : 'default'}
+                padding="none"
+                interactive
                 onClick={() =>
                   onChange({
                     type: item.type === 'VIDEO' ? 'video' : 'image',
@@ -84,11 +92,13 @@ export function ThemeBackgroundPicker({
                     muted: true,
                   })
                 }
-                className={`relative flex flex-col rounded-md overflow-hidden border text-left transition ${
-                  isSelected ? 'border-sky-400 ring-2 ring-sky-400/70' : 'border-zinc-800 hover:border-zinc-700'
-                }`}
+                className="relative flex flex-col overflow-hidden text-left"
               >
-                <div className="relative h-12 w-full bg-black flex items-center justify-center overflow-hidden">
+                <Surface
+                  tone="canvas"
+                  overflow="hidden"
+                  className="relative flex h-12 w-full items-center justify-center"
+                >
                   {item.type === 'IMAGE' ? (
                     <img
                       src={`/api/media/thumb/${encodeURIComponent(item.id)}`}
@@ -96,23 +106,23 @@ export function ThemeBackgroundPicker({
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <Film className="h-4 w-4 text-zinc-400" />
+                    <Film className="h-4 w-4 text-muted-foreground" />
                   )}
-                  <span className="absolute left-1 top-1 rounded bg-black/75 px-1 text-[8px] font-mono text-zinc-300">
+                  <Badge variant="default" size="xs" className="absolute top-1 left-1">
                     {item.type === 'VIDEO' ? 'VÍDEO' : 'IMG'}
-                  </span>
+                  </Badge>
                   {isSelected && (
-                    <span className="absolute right-1 bottom-1 rounded-full bg-sky-500 p-0.5 text-zinc-950">
+                    <Surface tone="accent-solid" radius="full" padding="2xs" className="absolute right-1 bottom-1">
                       <Check className="h-2.5 w-2.5" />
-                    </span>
+                    </Surface>
                   )}
-                </div>
-                <span className="truncate px-1.5 py-1 text-[10px] text-zinc-300 bg-zinc-900">{item.name}</span>
-              </button>
+                </Surface>
+                <span className="truncate px-1.5 py-1 text-2xs text-foreground-soft">{item.name}</span>
+              </Card>
             );
           })}
         </div>
       )}
-    </div>
+    </Surface>
   );
 }

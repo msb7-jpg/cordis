@@ -5,6 +5,8 @@
 
 import { Film } from 'lucide-react';
 import type { BackgroundLayer, SlideItem } from '@lumen/core';
+import { Card } from '@ui/components/ui/card';
+import { Surface } from '@ui/components/ui/surface';
 import type { ProjectorDisplayConfig } from '../../contracts/projector-contracts';
 import { sanitizeSlideLines } from '../../contracts/text-sanitizer';
 
@@ -36,9 +38,9 @@ function SlideCardBackground({ background }: { background: BackgroundLayer }) {
   }
   if (background.type === 'video') {
     return (
-      <div className="absolute inset-0 flex items-center justify-center bg-linear-to-br from-zinc-900 via-zinc-950 to-black">
-        <Film className="h-5 w-5 text-zinc-700" strokeWidth={1.5} />
-      </div>
+      <Surface tone="canvas" className="absolute inset-0 flex items-center justify-center">
+        <Film className="h-5 w-5 text-hover" strokeWidth={1.5} />
+      </Surface>
     );
   }
   return <div className="absolute inset-0" style={{ backgroundColor: background.source }} />;
@@ -61,27 +63,30 @@ export function LiveSlideThumbCard({
   const cleanSecondary = slide.secondaryContent ? sanitizeSlideLines(slide.secondaryContent) : [];
 
   return (
-    <button
-      type="button"
+    <Card
+      variant={isActive ? 'positive' : 'default'}
+      padding="none"
+      interactive
       data-live-slide-index={slideIndex}
       title={`Projetar slide ${label}`}
       aria-current={isActive ? 'true' : undefined}
       onClick={() => onSelect(slideIndex)}
       style={{ width: `${cardWidthPx}px` }}
-      className={`group relative flex shrink-0 flex-col overflow-hidden rounded-md border text-left transition select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
-        isActive
-          ? 'border-emerald-500 ring-2 ring-emerald-500/60 bg-zinc-900'
-          : 'border-zinc-800 bg-zinc-900/60 hover:border-zinc-600'
-      }`}
+      className="group relative flex shrink-0 flex-col overflow-hidden text-left"
     >
-      <div className="relative aspect-video w-full overflow-hidden bg-black flex items-center justify-center p-2 text-center">
+      <Surface
+        tone="canvas"
+        padding="sm"
+        overflow="hidden"
+        className="relative flex aspect-video w-full items-center justify-center text-center"
+      >
         {slide.imageUrl ? (
           <img
             src={slide.imageUrl}
             alt={`Slide ${label}`}
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-contain bg-black"
+            className="h-full w-full object-contain"
           />
         ) : (
           <>
@@ -92,7 +97,7 @@ export function LiveSlideThumbCard({
                 color: config.textColor,
                 textShadow: config.textShadow,
               }}
-              className="relative z-10 flex max-h-full w-full flex-col items-center justify-center gap-0.5 overflow-hidden text-[10px] font-semibold leading-tight"
+              className="relative z-10 flex max-h-full w-full flex-col items-center justify-center gap-0.5 overflow-hidden text-2xs font-semibold leading-tight"
             >
               {cleanLines.slice(0, 4).map((line, lineIdx) => (
                 <p key={`${line}-${lineIdx}`} className="w-full truncate">
@@ -100,20 +105,23 @@ export function LiveSlideThumbCard({
                 </p>
               ))}
               {cleanSecondary.length > 0 && (
-                <p className="w-full truncate text-[9px] font-normal opacity-80">{cleanSecondary[0]}</p>
+                <p className="w-full truncate text-2xs font-normal opacity-80">{cleanSecondary[0]}</p>
               )}
             </div>
           </>
         )}
-      </div>
+      </Surface>
 
-      <div
-        className={`flex h-5 items-center justify-center px-1.5 font-mono text-[10px] font-medium ${
-          isActive ? 'bg-emerald-950/70 text-emerald-300' : 'bg-zinc-950/90 text-zinc-400 group-hover:text-zinc-200'
-        }`}
+      <Surface
+        tone={isActive ? 'positive' : 'canvas-subtle'}
+        textSize="2xs"
+        mono
+        weight="medium"
+        padding="px-xs"
+        className="flex h-5 items-center justify-center"
       >
         {label}
-      </div>
-    </button>
+      </Surface>
+    </Card>
   );
 }

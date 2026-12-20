@@ -33,23 +33,23 @@ export function SpotlightBibleResults({
           <Command.Item
             value={`bible_lookup_${bibleLookup.reference}`}
             onSelect={onExecuteBibleLookup}
-            className="flex flex-col gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/10 p-3 cursor-pointer transition data-[selected=true]:bg-sky-500/25 text-slate-200"
+            className="flex cursor-pointer flex-col gap-1.5 rounded-lg border border-accent-strong/40 bg-accent-strong/10 p-3 text-foreground-secondary transition data-[selected=true]:bg-accent-strong/25"
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <BookOpen className="h-4 w-4 text-sky-400" />
-                <span className="font-semibold text-white text-sm">{bibleLookup.reference}</span>
+                <BookOpen className="h-4 w-4 text-accent" />
+                <span className="text-sm font-semibold text-foreground-strong">{bibleLookup.reference}</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="text-[10px] font-mono text-sky-300">Abrir</span>
-                <CornerDownLeft className="h-3 w-3 text-sky-400" />
+                <span className="font-mono text-2xs text-accent-soft">Abrir</span>
+                <CornerDownLeft className="h-3 w-3 text-accent" />
               </div>
             </div>
 
             <div className="flex flex-col gap-1">
               {bibleLookup.verses.map(verseItem => (
-                <p key={verseItem.id} className="text-xs text-slate-300 leading-relaxed">
-                  <span className="font-mono text-sky-400 mr-1.5 font-bold">{verseItem.verse}.</span>
+                <p key={verseItem.id} className="text-xs leading-relaxed text-foreground-soft">
+                  <span className="mr-1.5 font-mono font-bold text-accent">{verseItem.verse}.</span>
                   {verseItem.text}
                 </p>
               ))}
@@ -65,19 +65,19 @@ export function SpotlightBibleResults({
               key={verseResult.id}
               value={`bible_search_${verseResult.id}`}
               onSelect={() => onSelectBibleSearchItem(verseResult.reference)}
-              className="flex flex-col gap-0.5 rounded-lg px-3 py-2 text-xs cursor-pointer transition data-[selected=true]:bg-sky-500/20 data-[selected=true]:text-white text-slate-300"
+              className="flex cursor-pointer flex-col gap-0.5 rounded-lg px-3 py-2 text-xs text-foreground-soft transition data-[selected=true]:bg-accent-strong/20 data-[selected=true]:text-foreground-strong"
             >
               <div className="flex items-center justify-between">
-                <span className="font-semibold text-sky-300 font-mono">{verseResult.reference}</span>
-                <span className="text-[10px] text-slate-500 font-mono">ACF</span>
+                <span className="font-mono font-semibold text-accent-soft">{verseResult.reference}</span>
+                <span className="font-mono text-2xs text-subtle-foreground">ACF</span>
               </div>
               {verseResult.snippet ? (
                 <p
-                  className="text-xs text-slate-300 leading-relaxed"
+                  className="text-xs leading-relaxed text-foreground-soft"
                   dangerouslySetInnerHTML={{ __html: verseResult.snippet }}
                 />
               ) : (
-                <p className="text-xs text-slate-300 leading-relaxed">{verseResult.text}</p>
+                <p className="text-xs leading-relaxed text-foreground-soft">{verseResult.text}</p>
               )}
             </Command.Item>
           ))}

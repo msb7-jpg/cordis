@@ -1,14 +1,10 @@
 /**
  * @module slices/navigation/ui/components/BackgroundVideoLoop
  * @description Componente de vídeo em background com double-buffering para o telão e modo leve para previews.
- *
- * ## Responsabilidades:
- * - No telão principal (`isPreview = false`): renderizar dois elementos `video` (Buffer A e B) com crossfade suave (~200ms) sem dual-autoplay simultâneo.
- * - No preview do console/remoto (`isPreview = true`): renderizar apenas um `video` leve com `preload="metadata"` e pausa automática quando oculto.
- * - Suportar backgrounds estáticos de imagem (com `decoding="async"`) e cor sólida.
  */
 
 import type { BackgroundLayer } from '@lumen/core';
+import { Surface } from '@ui/components/ui/surface';
 import { useBackgroundVideo } from '../hooks/useBackgroundVideo';
 
 /**
@@ -39,9 +35,11 @@ function DoubleBufferedVideo({
   videoRefB,
 }: DoubleBufferedVideoProps) {
   return (
-    <div
+    <Surface
       ref={containerRef}
-      className="absolute inset-0 overflow-hidden bg-black pointer-events-none"
+      tone="scrim"
+      overflow="hidden"
+      className="pointer-events-none absolute inset-0"
       style={{ transform: 'translateZ(0)', backfaceVisibility: 'hidden' }}
     >
       <video
@@ -52,7 +50,7 @@ function DoubleBufferedVideo({
         playsInline
         preload="auto"
         className={`absolute inset-0 h-full w-full object-cover transition-opacity ${
-          activeBuffer === 'A' ? 'opacity-100 z-10' : 'opacity-0 z-0'
+          activeBuffer === 'A' ? 'z-10 opacity-100' : 'z-0 opacity-0'
         }`}
         style={{ transitionDuration: `${crossfadeDurationMs}ms` }}
       />
@@ -64,13 +62,13 @@ function DoubleBufferedVideo({
         playsInline
         preload="metadata"
         className={`absolute inset-0 h-full w-full object-cover transition-opacity ${
-          activeBuffer === 'B' ? 'opacity-100 z-10' : 'opacity-0 z-0'
+          activeBuffer === 'B' ? 'z-10 opacity-100' : 'z-0 opacity-0'
         }`}
         style={{ transitionDuration: `${crossfadeDurationMs}ms` }}
       />
 
-      <div className="absolute inset-0 bg-black/30 z-20 pointer-events-none" />
-    </div>
+      <Surface tone="scrim-soft" className="pointer-events-none absolute inset-0 z-20" />
+    </Surface>
   );
 }
 
@@ -83,9 +81,11 @@ interface PreviewVideoLayerProps {
 
 function PreviewVideoLayer({ source, isFullscreenMedia, containerRef, previewVideoRef }: PreviewVideoLayerProps) {
   return (
-    <div
+    <Surface
       ref={containerRef}
-      className="absolute inset-0 overflow-hidden bg-black pointer-events-none"
+      tone="scrim"
+      overflow="hidden"
+      className="pointer-events-none absolute inset-0"
       style={{ transform: 'translateZ(0)', backfaceVisibility: 'hidden' }}
     >
       <video
@@ -98,8 +98,8 @@ function PreviewVideoLayer({ source, isFullscreenMedia, containerRef, previewVid
         preload="metadata"
         className={`absolute inset-0 h-full w-full ${isFullscreenMedia ? 'object-contain' : 'object-cover'}`}
       />
-      {!isFullscreenMedia && <div className="absolute inset-0 bg-black/30 z-20 pointer-events-none" />}
-    </div>
+      {!isFullscreenMedia && <Surface tone="scrim-soft" className="pointer-events-none absolute inset-0 z-20" />}
+    </Surface>
   );
 }
 
@@ -123,7 +123,7 @@ export function BackgroundVideoLoop({
     return (
       <div
         className="absolute inset-0 transition-colors duration-500"
-        style={{ backgroundColor: background.source || '#0F172A' }}
+        style={{ backgroundColor: background.source || 'var(--color-canvas)' }}
       />
     );
   }
@@ -152,7 +152,7 @@ export function BackgroundVideoLoop({
 
   if (isFullscreenMedia) {
     return (
-      <div ref={containerRef} className="absolute inset-0 overflow-hidden bg-black pointer-events-none">
+      <Surface ref={containerRef} tone="scrim" overflow="hidden" className="pointer-events-none absolute inset-0">
         <video
           ref={fullscreenVideoRef}
           src={background.source}
@@ -161,7 +161,7 @@ export function BackgroundVideoLoop({
           preload="auto"
           className="absolute inset-0 h-full w-full object-contain"
         />
-      </div>
+      </Surface>
     );
   }
 

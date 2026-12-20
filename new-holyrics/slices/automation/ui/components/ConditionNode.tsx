@@ -5,6 +5,9 @@
 
 import { Handle, Position } from '@xyflow/react';
 import { GitBranch } from 'lucide-react';
+import { Badge } from '@ui/components/ui/badge';
+import { Card } from '@ui/components/ui/card';
+import { Surface } from '@ui/components/ui/surface';
 import type { AutomationNode } from '../../contracts/automation-contracts';
 
 /**
@@ -21,43 +24,52 @@ export function ConditionNode({ data }: ConditionNodeProps) {
   const config = data.conditionConfig;
 
   return (
-    <div className="relative min-w-[200px] rounded-lg border border-amber-500/30 bg-zinc-900/95 p-3 shadow-xl backdrop-blur-md">
-      <Handle type="target" position={Position.Left} className="!h-2.5 !w-2.5 !bg-amber-400 !border-zinc-900" />
+    <Card variant="warning" padding="sm" className="relative min-w-50">
+      <Handle type="target" position={Position.Left} className="!h-2.5 !w-2.5 !bg-warning !border-surface" />
 
-      <div className="flex items-center gap-2 mb-1.5">
-        <span className="flex h-5 w-5 items-center justify-center rounded bg-amber-500/20 text-amber-400">
+      <div className="mb-1.5 flex items-center gap-2">
+        <Badge variant="warning" size="xs">
           <GitBranch className="h-3 w-3" />
-        </span>
-        <span className="text-[10px] font-mono font-bold tracking-wider uppercase text-amber-400">Condição</span>
+          Condição
+        </Badge>
       </div>
-      <p className="text-xs font-semibold text-zinc-100">{data.label}</p>
+      <p className="text-xs font-semibold text-foreground">{data.label}</p>
       {config && (
-        <div className="mt-1 flex items-center gap-1 rounded bg-zinc-950/80 px-1.5 py-0.5 text-[10px] font-mono text-amber-300">
+        <Surface
+          tone="canvas-subtle"
+          textTone="warning"
+          textSize="2xs"
+          mono
+          radius="sm"
+          padding="xs"
+          gap="xs"
+          className="mt-1 flex items-center"
+        >
           <span>{config.field}</span>
-          <span className="text-zinc-500">{config.operator}</span>
-          <span className="text-white">"{config.value}"</span>
-        </div>
+          <span className="text-subtle-foreground">{config.operator}</span>
+          <span className="text-foreground-strong">"{config.value}"</span>
+        </Surface>
       )}
 
       <div className="absolute -right-3 top-3 flex items-center gap-1">
-        <span className="text-[8px] font-mono text-emerald-400">T</span>
+        <span className="font-mono text-3xs text-live-foreground">T</span>
         <Handle
           id="true"
           type="source"
           position={Position.Right}
-          className="!h-2.5 !w-2.5 !bg-emerald-400 !border-zinc-900"
+          className="!h-2.5 !w-2.5 !bg-live-foreground !border-surface"
         />
       </div>
 
       <div className="absolute -right-3 bottom-3 flex items-center gap-1">
-        <span className="text-[8px] font-mono text-rose-400">F</span>
+        <span className="font-mono text-3xs text-destructive-foreground">F</span>
         <Handle
           id="false"
           type="source"
           position={Position.Right}
-          className="!h-2.5 !w-2.5 !bg-rose-400 !border-zinc-900"
+          className="!h-2.5 !w-2.5 !bg-destructive-foreground !border-surface"
         />
       </div>
-    </div>
+    </Card>
   );
 }

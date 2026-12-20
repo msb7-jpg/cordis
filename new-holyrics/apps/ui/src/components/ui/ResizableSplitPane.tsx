@@ -133,8 +133,8 @@ export function ResizableSplitPane({
                 onMouseDown={() => startDragging(index)}
                 className={`shrink-0 transition-colors ${
                   isHorizontal
-                    ? 'w-1 cursor-col-resize bg-white/5 hover:bg-sky-500/60 active:bg-sky-400'
-                    : 'h-1 cursor-row-resize bg-white/5 hover:bg-sky-500/60 active:bg-sky-400'
+                    ? 'w-1 cursor-col-resize bg-border-subtle hover:bg-accent-strong/60 active:bg-accent'
+                    : 'h-1 cursor-row-resize bg-border-subtle hover:bg-accent-strong/60 active:bg-accent'
                 }`}
               />
             )}
