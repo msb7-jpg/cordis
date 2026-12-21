@@ -7,21 +7,35 @@ on:
       - 'v*'
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: build-windows-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-windows:
     runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
     defaults:
       run:
+        shell: bash
         working-directory: new-holyrics
 
     steps:
+      - name: Enforce LF line endings on checkout
+        working-directory: .
+        run: git config --global core.autocrlf false
+
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.3.5'
 
       - name: Setup Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -34,21 +48,29 @@ jobs:
       - name: Install workspace dependencies
         run: bun install --frozen-lockfile
 
-      - name: Run quality gates and tests
-        run: |
-          bun run typecheck
-          bun run format:check
-          bun run lint
-          bun test
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Format check
+        run: bun run format:check
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Static analysis (Fallow)
+        run: bun run analyze
+
+      - name: Unit & integration tests
+        run: bun test
 
       - name: Stage UI, Broadcast, seeds, and compile daemon sidecar
         run: bun run prepare:win
 
       - name: Build Windows NSIS installer (.exe)
-        run: bun run --filter @lumen/ui tauri build -- --bundles nsis
+        run: bun run --filter @lumen/ui tauri:build:nsis
 
       - name: Upload Windows installer artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: LumenLite-Windows-x64-Installer
           path: new-holyrics/apps/ui/src-tauri/target/release/bundle/nsis/*-setup.exe
@@ -56,6 +78,6 @@ jobs:
 
       - name: Attach installer to GitHub Release on version tags
         if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: new-holyrics/apps/ui/src-tauri/target/release/bundle/nsis/*-setup.exe

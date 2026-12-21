@@ -15,7 +15,7 @@ pub struct DaemonProcess(pub Mutex<Option<CommandChild>>);
 
 /// Resolves a writable data directory for LumenLite.
 /// Uses `<exe_dir>/data` when `portable.txt` sits next to the executable,
-/// otherwise uses the OS app-data directory (`%APPDATA%\com.lumenlite.app` on Windows).
+/// otherwise uses the OS app-data directory (`%APPDATA%\com.lumenlite.desktop` on Windows).
 pub fn resolve_data_dir(app: &AppHandle) -> Result<PathBuf, String> {
     let data_dir = if let Ok(exe_path) = std::env::current_exe() {
         if let Some(exe_dir) = exe_path.parent() {
