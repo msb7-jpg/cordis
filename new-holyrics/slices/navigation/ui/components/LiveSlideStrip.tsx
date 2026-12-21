@@ -3,9 +3,7 @@
  * @description Faixa inferior de miniaturas 16:9 espelhando exclusivamente o conteúdo Ao Vivo (desacoplada do Workspace).
  */
 
-import { Minus, Plus } from 'lucide-react';
 import type { ActionCommand, ScreenState } from '@lumen/core';
-import { Button } from '@ui/components/ui/button';
 import { Surface } from '@ui/components/ui/surface';
 import {
   DEFAULT_PROJECTOR_CONFIG,
@@ -92,6 +90,10 @@ export function LiveSlideStrip({
         slideIndex={state.foreground.slideIndex}
         totalSlides={totalSlides}
         isMinimized={isMinimized}
+        canZoomIn={canZoomIn}
+        canZoomOut={canZoomOut}
+        onZoomIn={zoomIn}
+        onZoomOut={zoomOut}
         onPrev={() => dispatch({ type: 'NAV_PREV' })}
         onNext={() => dispatch({ type: 'NAV_NEXT' })}
         onClearScreen={() => dispatch({ type: 'CLEAR_SCREEN' })}
@@ -99,55 +101,24 @@ export function LiveSlideStrip({
       />
 
       {!isMinimized && (
-        <div className="flex items-stretch overflow-hidden">
-          <Surface
-            tone="canvas"
-            border="right"
-            padding="xs"
-            gap="xs"
-            className="flex w-8 shrink-0 flex-col items-center justify-center"
-          >
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              onClick={zoomIn}
-              disabled={!canZoomIn}
-              aria-label="Aumentar zoom dos slides"
-              title="Aumentar zoom dos slides"
-            >
-              <Plus className="h-3.5 w-3.5" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              onClick={zoomOut}
-              disabled={!canZoomOut}
-              aria-label="Diminuir zoom dos slides"
-              title="Diminuir zoom dos slides"
-            >
-              <Minus className="h-3.5 w-3.5" />
-            </Button>
-          </Surface>
-
-          <div
-            ref={scrollContainerRef}
-            onWheel={handleHorizontalWheel}
-            className="flex flex-1 min-w-0 items-center gap-2.5 overflow-x-auto p-2.5"
-          >
-            {slides.map((slide, slideIdx) => (
-              <LiveSlideThumbCard
-                key={`${state.activeItemId ?? 'live'}-${slideIdx}`}
-                slide={slide}
-                slideIndex={slideIdx}
-                label={resolveLiveSlideBadgeLabel(slide, slideIdx, hasCoverFirst)}
-                isActive={state.foreground.slideIndex === slideIdx}
-                cardWidthPx={cardWidthPx}
-                background={effectiveBackground}
-                config={effectiveConfig}
-                onSelect={index => dispatch({ type: 'NAV_GOTO', slideIndex: index })}
-              />
-            ))}
-          </div>
+        <div
+          ref={scrollContainerRef}
+          onWheel={handleHorizontalWheel}
+          className="flex flex-1 min-w-0 items-center gap-2.5 overflow-x-auto p-2.5"
+        >
+          {slides.map((slide, slideIdx) => (
+            <LiveSlideThumbCard
+              key={`${state.activeItemId ?? 'live'}-${slideIdx}`}
+              slide={slide}
+              slideIndex={slideIdx}
+              label={resolveLiveSlideBadgeLabel(slide, slideIdx, hasCoverFirst)}
+              isActive={state.foreground.slideIndex === slideIdx}
+              cardWidthPx={cardWidthPx}
+              background={effectiveBackground}
+              config={effectiveConfig}
+              onSelect={index => dispatch({ type: 'NAV_GOTO', slideIndex: index })}
+            />
+          ))}
         </div>
       )}
     </Surface>

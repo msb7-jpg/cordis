@@ -155,10 +155,10 @@ export function OutputMonitorPanel({
             >
               <Palette className="h-3.5 w-3.5" strokeWidth={1.75} />
               <span>Tema</span>
+              {globalTheme.defaultBackground.type !== 'none' && (
+                <span className="h-1.5 w-1.5 rounded-full bg-live" title="Tema global ativo" />
+              )}
             </Button>
-            {globalTheme.defaultBackground.type !== 'none' && (
-              <span className="max-w-36 truncate text-2xs text-subtle-foreground">Tema global ativo</span>
-            )}
           </Surface>
         </div>
       </ResizableSplitPane>

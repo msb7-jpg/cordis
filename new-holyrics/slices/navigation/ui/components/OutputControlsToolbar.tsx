@@ -6,6 +6,7 @@
 import { EyeOff, FileText, Snowflake } from 'lucide-react';
 import type { OutputControlMask } from '@lumen/core';
 import { Button } from '@ui/components/ui/button';
+import { Kbd } from '@ui/components/ui/kbd';
 import { Surface } from '@ui/components/ui/surface';
 
 /**
@@ -37,6 +38,9 @@ export function OutputControlsToolbar({ outputControl, onToggleOutputControl }: 
       >
         <EyeOff className="h-3.5 w-3.5" strokeWidth={1.75} />
         <span>Blackout</span>
+        <Kbd variant="recessed" size="xs" aria-hidden="true">
+          F1
+        </Kbd>
       </Button>
 
       <Button
@@ -47,6 +51,9 @@ export function OutputControlsToolbar({ outputControl, onToggleOutputControl }: 
       >
         <FileText className="h-3.5 w-3.5" strokeWidth={1.75} />
         <span>Ocultar Letra</span>
+        <Kbd variant="recessed" size="xs" aria-hidden="true">
+          F2
+        </Kbd>
       </Button>
 
       <Button
@@ -57,6 +64,9 @@ export function OutputControlsToolbar({ outputControl, onToggleOutputControl }: 
       >
         <Snowflake className="h-3.5 w-3.5" strokeWidth={1.75} />
         <span>Congelar</span>
+        <Kbd variant="recessed" size="xs" aria-hidden="true">
+          F4
+        </Kbd>
       </Button>
     </Surface>
   );

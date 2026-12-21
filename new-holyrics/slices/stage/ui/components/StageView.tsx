@@ -73,7 +73,7 @@ function StageCurrentSlideBody({ lines, transformCase }: { lines: string[]; tran
 /** Renderiza o Monitor de Retorno (`/stage`) para púlpito, banda e ministros. */
 export function StageView({ state, stageState }: StageViewProps) {
   const { clockText, remainingSeconds } = useStageClock(stageState.timer);
-  const { foreground, outputControl, mode } = state;
+  const { foreground, outputControl } = state;
   const isOvertime = stageState.timer.isRunning && remainingSeconds < 0;
   const currentLines = foreground.content || [];
   const nextLines = foreground.nextSlideContent ?? foreground.slides?.[foreground.slideIndex + 1]?.content;
@@ -87,6 +87,7 @@ export function StageView({ state, stageState }: StageViewProps) {
         reference={foreground.reference}
         blackout={outputControl.blackout}
         clearText={outputControl.clearText}
+        freeze={outputControl.freeze}
         timerLabel={stageState.timer.label}
         isRunning={stageState.timer.isRunning}
         isOvertime={isOvertime}
@@ -121,9 +122,7 @@ export function StageView({ state, stageState }: StageViewProps) {
           className="col-span-7 flex flex-col justify-between"
         >
           <Surface border="bottom" padding="b-md" className="flex items-center justify-between">
-            <span className="font-mono text-xs font-bold tracking-widest uppercase text-accent">
-              SLIDE ATUAL ({mode})
-            </span>
+            <span className="font-mono text-xs font-bold tracking-widest uppercase text-accent">SLIDE ATUAL</span>
             {foreground.totalSlides > 0 && (
               <span className="font-mono text-sm font-semibold text-muted-foreground">
                 Slide {foreground.slideIndex + 1} de {foreground.totalSlides}
@@ -134,11 +133,6 @@ export function StageView({ state, stageState }: StageViewProps) {
           <div className="my-auto flex flex-col gap-4 py-6">
             <StageCurrentSlideBody lines={currentLines} transformCase={transformCase} />
           </div>
-
-          <Surface border="top" padding="t-md" textSize="xs" textTone="subtle" className="flex justify-between">
-            <span>LumenLite Stage Monitor</span>
-            <span>Sincronizado em Tempo Real (Sub-ms)</span>
-          </Surface>
         </Surface>
 
         <section className="col-span-5 flex flex-col gap-6 overflow-hidden">

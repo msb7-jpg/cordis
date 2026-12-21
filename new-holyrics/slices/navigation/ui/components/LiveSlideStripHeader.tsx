@@ -3,7 +3,7 @@
  * @description Cabeçalho enxuto da faixa inferior de slides ao vivo (título, contador, Anterior/Próximo, ESC Sair e Minimizar).
  */
 
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, X } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Minus, Plus, X } from 'lucide-react';
 import { Button } from '@ui/components/ui/button';
 import { Kbd } from '@ui/components/ui/kbd';
 import { LiveIndicator } from '@ui/components/ui/live-indicator';
@@ -17,6 +17,10 @@ interface LiveSlideStripHeaderProps {
   slideIndex: number;
   totalSlides: number;
   isMinimized: boolean;
+  canZoomIn: boolean;
+  canZoomOut: boolean;
+  onZoomIn: () => void;
+  onZoomOut: () => void;
   onPrev: () => void;
   onNext: () => void;
   onClearScreen: () => void;
@@ -31,6 +35,10 @@ export function LiveSlideStripHeader({
   slideIndex,
   totalSlides,
   isMinimized,
+  canZoomIn,
+  canZoomOut,
+  onZoomIn,
+  onZoomOut,
   onPrev,
   onNext,
   onClearScreen,
@@ -82,19 +90,38 @@ export function LiveSlideStripHeader({
           <ChevronRight className="h-3.5 w-3.5" />
         </Button>
 
-        <Button
-          variant="subtle"
-          size="xs"
-          onClick={onClearScreen}
-          aria-label="Sair da projeção"
-          title="Limpar tela ao vivo (ESC)"
-        >
+        <Button variant="subtle" size="xs" onClick={onClearScreen} aria-label="Sair" title="Limpar tela ao vivo (ESC)">
           <X className="h-3 w-3" />
           <Kbd variant="recessed" size="xs" aria-hidden="true">
             ESC
           </Kbd>
           <span>Sair</span>
         </Button>
+
+        {!isMinimized && (
+          <Surface border="right" padding="px-xs" gap="2xs" className="flex items-center">
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              onClick={onZoomOut}
+              disabled={!canZoomOut}
+              aria-label="Diminuir zoom dos slides"
+              title="Diminuir zoom dos slides"
+            >
+              <Minus className="h-3 w-3" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              onClick={onZoomIn}
+              disabled={!canZoomIn}
+              aria-label="Aumentar zoom dos slides"
+              title="Aumentar zoom dos slides"
+            >
+              <Plus className="h-3 w-3" />
+            </Button>
+          </Surface>
+        )}
 
         <Button
           variant="ghost"
