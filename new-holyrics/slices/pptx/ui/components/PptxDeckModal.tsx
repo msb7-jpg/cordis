@@ -3,6 +3,7 @@
  * @description Modal de Ingestão Nativa e Projeção de Apresentações PowerPoint (`.pptx`) e PDF (RF-21).
  */
 
+import { useSignal } from '@preact/signals-react';
 import { Presentation, Upload, Play, Trash2 } from 'lucide-react';
 import type { ActionCommand, ScreenState } from '@lumen/core';
 import { Button } from '@ui/components/ui/button';
@@ -26,6 +27,7 @@ interface PptxDeckModalProps {
  * Modal de gerenciamento e projeção de apresentações PPTX/PDF (RF-21).
  */
 export function PptxDeckModal({ isOpen, state, onClose, dispatch }: PptxDeckModalProps) {
+  const confirmDeleteDeckId = useSignal<string | null>(null);
   const {
     decks,
     selectedDeck,
@@ -86,12 +88,20 @@ export function PptxDeckModal({ isOpen, state, onClose, dispatch }: PptxDeckModa
                 onSelect={() => selectDeck(deck)}
                 trailing={
                   <Button
-                    size="icon-sm"
-                    variant="ghost"
+                    size={confirmDeleteDeckId.value === deck.id ? 'xs' : 'icon-sm'}
+                    variant={confirmDeleteDeckId.value === deck.id ? 'destructive' : 'ghost'}
                     aria-label={`Excluir ${deck.title}`}
-                    onClick={() => void handleDeleteDeck(deck.id)}
+                    title={confirmDeleteDeckId.value === deck.id ? 'Clique novamente para excluir' : 'Excluir'}
+                    onClick={() => {
+                      if (confirmDeleteDeckId.value !== deck.id) {
+                        confirmDeleteDeckId.value = deck.id;
+                        return;
+                      }
+                      confirmDeleteDeckId.value = null;
+                      void handleDeleteDeck(deck.id);
+                    }}
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    {confirmDeleteDeckId.value === deck.id ? <span>Excluir?</span> : <Trash2 className="h-3.5 w-3.5" />}
                   </Button>
                 }
               >

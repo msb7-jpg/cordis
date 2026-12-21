@@ -46,6 +46,7 @@ export function PptxWorkspacePanel({
 }: PptxWorkspacePanelProps) {
   const queryClient = useQueryClient();
   const isRerendering = useSignal(false);
+  const rerenderError = useSignal<string | null>(null);
 
   const handlePrev = () => {
     if (isLive) dispatch({ type: 'NAV_PREV' });
@@ -71,10 +72,13 @@ export function PptxWorkspacePanel({
   const handleRerender = async () => {
     if (!pptxItem?.deckId) return;
     isRerendering.value = true;
+    rerenderError.value = null;
     try {
       const updated = await pptxService.rerenderPresentation(pptxItem.deckId);
       await queryClient.invalidateQueries({ queryKey: pptxQueryKeys.all });
       onDeckRerendered?.(updated);
+    } catch (error) {
+      rerenderError.value = error instanceof Error ? error.message : 'Falha ao re-renderizar a apresentação.';
     } finally {
       isRerendering.value = false;
     }
@@ -98,10 +102,10 @@ export function PptxWorkspacePanel({
           <div className="flex shrink-0 items-center gap-1.5">
             <Button variant="secondary" size="sm" onClick={handlePrev}>
               <ChevronLeft className="h-3.5 w-3.5" />
-              <span>Anterior</span>
+              <span>{isLive ? 'Anterior' : 'Foco Anterior'}</span>
             </Button>
             <Button variant="default" size="sm" onClick={handleNext}>
-              <span>Próximo</span>
+              <span>{isLive ? 'Próximo' : 'Próximo Foco'}</span>
               <ChevronRight className="h-3.5 w-3.5" />
             </Button>
           </div>
@@ -136,6 +140,23 @@ export function PptxWorkspacePanel({
                 <span>Re-renderizar</span>
               </Button>
             )}
+          </Surface>
+        )}
+
+        {rerenderError.value && (
+          <Surface
+            tone="destructive"
+            border="destructive"
+            radius="lg"
+            padding="bar-sm"
+            gap="sm"
+            textSize="caption"
+            className="flex items-center justify-between"
+          >
+            <span>{rerenderError.value}</span>
+            <Button variant="ghost" size="xs" onClick={() => (rerenderError.value = null)}>
+              Fechar
+            </Button>
           </Surface>
         )}
 

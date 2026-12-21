@@ -6,11 +6,12 @@
 
 import { useSignal } from '@preact/signals-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Download, Check, Trash2, BookOpen } from 'lucide-react';
+import { AlertCircle, Download, Check, Trash2, BookOpen } from 'lucide-react';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
+import { Surface } from '@ui/components/ui/surface';
 import type { AvailableBibleDownloadItem } from '../../contracts/bible-contracts';
 import { bibleService } from '../services/bible-service';
 import { bibleKeys } from '../queries/bible-query-keys';
@@ -29,6 +30,8 @@ interface BibleDownloadModalProps {
 export function BibleDownloadModal({ isOpen, onClose }: BibleDownloadModalProps) {
   const queryClient = useQueryClient();
   const loadingId = useSignal<string | null>(null);
+  const confirmingRemoveId = useSignal<string | null>(null);
+  const actionError = useSignal<string | null>(null);
 
   const downloadsQuery = useQuery({
     queryKey: [...bibleKeys.all, 'downloads'] as const,
@@ -41,21 +44,32 @@ export function BibleDownloadModal({ isOpen, onClose }: BibleDownloadModalProps)
 
   const handleInstall = async (item: AvailableBibleDownloadItem) => {
     loadingId.value = item.id;
+    actionError.value = null;
     try {
       await bibleService.installVersion(item.id, item.name);
       await queryClient.invalidateQueries({ queryKey: bibleKeys.versions() });
       await downloadsQuery.refetch();
+    } catch (error) {
+      actionError.value = error instanceof Error ? error.message : `Falha ao instalar ${item.id}.`;
     } finally {
       loadingId.value = null;
     }
   };
 
   const handleRemove = async (versionId: string) => {
+    if (confirmingRemoveId.value !== versionId) {
+      confirmingRemoveId.value = versionId;
+      return;
+    }
+    confirmingRemoveId.value = null;
     loadingId.value = versionId;
+    actionError.value = null;
     try {
       const updated = await bibleService.removeVersion(versionId);
       queryClient.setQueryData([...bibleKeys.all, 'downloads'], updated);
       await queryClient.invalidateQueries({ queryKey: bibleKeys.versions() });
+    } catch (error) {
+      actionError.value = error instanceof Error ? error.message : `Falha ao remover ${versionId}.`;
     } finally {
       loadingId.value = null;
     }
@@ -71,6 +85,20 @@ export function BibleDownloadModal({ isOpen, onClose }: BibleDownloadModalProps)
 
       <ModalBody padding="md">
         <div className="flex flex-col gap-2">
+          {actionError.value && (
+            <Surface
+              tone="destructive"
+              border="destructive"
+              radius="lg"
+              padding="bar-sm"
+              gap="sm"
+              textSize="caption"
+              className="flex items-center"
+            >
+              <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+              <span>{actionError.value}</span>
+            </Surface>
+          )}
           {items.map(item => (
             <Card key={item.id} variant="default" padding="md" gap="md" className="flex items-center justify-between">
               <div className="flex flex-col min-w-0">
@@ -80,7 +108,7 @@ export function BibleDownloadModal({ isOpen, onClose }: BibleDownloadModalProps)
                   <Badge variant="default">{item.language}</Badge>
                 </div>
                 <span className="mt-0.5 text-caption text-muted-foreground">
-                  {item.verseCount.toLocaleString('pt-BR')} versículos indexados via SQLite FTS5
+                  {item.verseCount.toLocaleString('pt-BR')} versículos disponíveis offline
                 </span>
               </div>
 
@@ -93,14 +121,20 @@ export function BibleDownloadModal({ isOpen, onClose }: BibleDownloadModalProps)
                     </Badge>
                     {installedCount > 1 && (
                       <Button
-                        size="icon"
-                        variant="ghost"
+                        size={confirmingRemoveId.value === item.id ? 'sm' : 'icon'}
+                        variant={confirmingRemoveId.value === item.id ? 'destructive' : 'ghost'}
                         disabled={loadingId.value === item.id}
                         onClick={() => void handleRemove(item.id)}
                         aria-label={`Remover ${item.name}`}
-                        title="Remover tradução"
+                        title={
+                          confirmingRemoveId.value === item.id ? 'Clique novamente para confirmar' : 'Remover tradução'
+                        }
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        {confirmingRemoveId.value === item.id ? (
+                          <span>Confirmar?</span>
+                        ) : (
+                          <Trash2 className="h-3.5 w-3.5" />
+                        )}
                       </Button>
                     )}
                   </>

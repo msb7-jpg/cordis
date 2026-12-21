@@ -25,6 +25,8 @@ interface SpotlightDialogProps {
   onToggleOutputControl?: (target: 'blackout' | 'clearText' | 'freeze') => void;
 }
 
+const QUICK_ACTION_KEYWORDS = ['blackout', 'ocultar', 'congelar', 'tela', 'limpar', 'f1', 'f2', 'f4'] as const;
+
 /**
  * Diálogo modal de Command Palette limpo e desacoplado.
  */
@@ -54,11 +56,9 @@ export function SpotlightDialog({
     onToggleOutputControl,
   });
 
+  const normalizedSearch = searchTerm.toLowerCase();
   const isQuickActionsVisible =
-    !searchTerm ||
-    'blackout'.includes(searchTerm.toLowerCase()) ||
-    'ocultar'.includes(searchTerm.toLowerCase()) ||
-    'congelar'.includes(searchTerm.toLowerCase());
+    !searchTerm || QUICK_ACTION_KEYWORDS.some(keyword => keyword.includes(normalizedSearch));
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} align="top" size="spotlight" testId="spotlight-dialog">
@@ -113,7 +113,6 @@ export function SpotlightDialog({
               <Kbd>↵ Enter</Kbd> Abrir / Executar
             </span>
           </div>
-          <span className="font-mono text-subtle-foreground">LumenLite Spotlight</span>
         </Surface>
       </Command>
     </Modal>

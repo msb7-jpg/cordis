@@ -3,10 +3,12 @@
  * @description Modal de Diagnóstico e Informações Técnicas do Sistema (telemetria da FSM, IPC, conexões e motor PPTX).
  */
 
-import { Activity, Cpu, Wifi, Monitor, Presentation } from 'lucide-react';
+import { useSignal } from '@preact/signals-react';
+import { Activity, Check, Copy, Cpu, Wifi, Monitor, Presentation } from 'lucide-react';
 import type { ScreenState } from '@lumen/core';
 import type { PptxRenderCapabilities } from '@slices/pptx/contracts/pptx-contracts';
 import { usePptxCapabilitiesQuery } from '@slices/pptx/ui/queries/pptx-queries';
+import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
 import { Surface } from '@ui/components/ui/surface';
@@ -39,6 +41,23 @@ function resolveEngineLabel(capabilities: PptxRenderCapabilities | undefined, is
  */
 export function DiagnosticsModal({ isOpen, isConnected, state, onClose }: DiagnosticsModalProps) {
   const { data: pptxCapabilities, isPending: isCheckingPptx } = usePptxCapabilitiesQuery(isOpen);
+  const copied = useSignal(false);
+  const engineLabel = resolveEngineLabel(pptxCapabilities, isCheckingPptx);
+
+  const handleCopyDiagnostics = async () => {
+    const summary = [
+      `LumenLite Studio v1.4.0`,
+      `Conexão: ${isConnected ? 'Online' : 'Reconectando'}`,
+      `Modo: ${state.mode} (v${state.version})`,
+      `Slide: ${state.foreground.slideIndex + 1}/${Math.max(state.foreground.totalSlides, 1)}`,
+      `Renderizador PPTX: ${engineLabel}`,
+    ].join('\n');
+    await navigator.clipboard.writeText(summary);
+    copied.value = true;
+    setTimeout(() => {
+      copied.value = false;
+    }, 2000);
+  };
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="sm" testId="diagnostics-modal">
@@ -88,9 +107,7 @@ export function DiagnosticsModal({ isOpen, isConnected, state, onClose }: Diagno
               <Presentation className="h-3.5 w-3.5 text-muted-foreground" />
               Renderizador PPTX
             </span>
-            <span className="font-mono text-xs tabular-nums text-foreground-secondary">
-              {resolveEngineLabel(pptxCapabilities, isCheckingPptx)}
-            </span>
+            <span className="font-mono text-xs tabular-nums text-foreground-secondary">{engineLabel}</span>
           </Card>
 
           <Surface
@@ -100,8 +117,11 @@ export function DiagnosticsModal({ isOpen, isConnected, state, onClose }: Diagno
             textTone="muted"
             className="mt-1 flex items-center justify-between"
           >
-            <span>LumenLite Studio Console</span>
-            <span className="font-mono tabular-nums text-subtle-foreground">v1.4.0</span>
+            <span>LumenLite v1.4.0</span>
+            <Button variant="secondary" size="xs" onClick={() => void handleCopyDiagnostics()}>
+              {copied.value ? <Check className="h-3 w-3 text-live-foreground" /> : <Copy className="h-3 w-3" />}
+              <span>{copied.value ? 'Copiado' : 'Copiar Diagnóstico'}</span>
+            </Button>
           </Surface>
         </div>
       </ModalBody>
