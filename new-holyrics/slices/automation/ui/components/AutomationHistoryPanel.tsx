@@ -8,7 +8,7 @@ import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import { EmptyState } from '@ui/components/ui/empty-state';
-import type { ExecutionHistoryItem } from '../hooks/useAutomationModal';
+import type { ExecutionHistoryItem } from '../services/automation-service';
 
 /**
  * Propriedades do painel de histórico de execuções DAG.

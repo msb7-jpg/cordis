@@ -3,21 +3,28 @@
  * @description Avaliador puro de nós condicionais (CONDITION) para o motor DAG de automações.
  */
 
-import type { ScreenState } from '@lumen/core';
+import type { OutputControlMask, ScreenState } from '@lumen/core';
 import type { AutomationNode, ConditionOperator } from '../contracts/automation-contracts';
+
+const OUTPUT_CONTROL_TARGETS: ReadonlySet<string> = new Set<keyof OutputControlMask>([
+  'blackout',
+  'clearText',
+  'clearBg',
+  'freeze',
+]);
 
 const FIELD_EXTRACTORS: Readonly<Record<string, (state: ScreenState) => string>> = {
   mode: state => state.mode,
   slideIndex: state => String(state.foreground.slideIndex),
-  tag: state => state.foreground.content.join(' '),
+  tag: state =>
+    [state.foreground.title, state.foreground.reference, ...state.foreground.content].filter(Boolean).join(' '),
   content: state => state.foreground.content.join(' '),
-  outputControl: state =>
-    String(
-      state.outputControl.blackout ||
-        state.outputControl.clearText ||
-        state.outputControl.clearBg ||
-        state.outputControl.freeze,
-    ),
+  outputControl: state => {
+    const activeFlags = (Object.keys(state.outputControl) as Array<keyof OutputControlMask>).filter(
+      key => state.outputControl[key],
+    );
+    return activeFlags.length > 0 ? activeFlags.join(',') : 'none';
+  },
 };
 
 const OPERATOR_EVALUATORS: Readonly<Record<ConditionOperator, (actual: string, expected: string) => boolean>> = {
@@ -37,6 +44,28 @@ const OPERATOR_EVALUATORS: Readonly<Record<ConditionOperator, (actual: string, e
   },
 };
 
+const OUTPUT_CONTROL_FIELD = 'outputControl' as const;
+const ANY_FLAG_VALUE = 'any' as const;
+const TRUE_FLAG_VALUE = 'true' as const;
+const NOT_EQUALS_OP = 'not_equals' as const;
+
+function evaluateOutputControlCondition(
+  outputControl: OutputControlMask,
+  operator: ConditionOperator,
+  expected: string,
+): boolean {
+  const normalized = expected.trim();
+  const isAnyActive =
+    outputControl.blackout || outputControl.clearText || outputControl.clearBg || outputControl.freeze;
+  const matched =
+    normalized === ANY_FLAG_VALUE || normalized === TRUE_FLAG_VALUE
+      ? isAnyActive
+      : OUTPUT_CONTROL_TARGETS.has(normalized)
+        ? outputControl[normalized as keyof OutputControlMask]
+        : false;
+  return operator === NOT_EQUALS_OP ? !matched : matched;
+}
+
 /**
  * Avalia um nó condicional do grafo DAG contra o estado atual da tela.
  *
@@ -47,6 +76,10 @@ const OPERATOR_EVALUATORS: Readonly<Record<ConditionOperator, (actual: string, e
 export function evaluateConditionNode(node: AutomationNode, state: ScreenState): boolean {
   const config = node.conditionConfig;
   if (!config) return true;
+
+  if (config.field === OUTPUT_CONTROL_FIELD) {
+    return evaluateOutputControlCondition(state.outputControl, config.operator, config.value);
+  }
 
   const extractor = FIELD_EXTRACTORS[config.field];
   const actualValue = extractor ? extractor(state) : '';

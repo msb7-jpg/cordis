@@ -10,6 +10,7 @@ import { Trash2, Copy, Sliders } from 'lucide-react';
 import { ContextMenu, ContextMenuItem } from '@ui/components/ui/context-menu';
 import { Surface } from '@ui/components/ui/surface';
 import type { AutomationGraph } from '../../contracts/automation-contracts';
+import type { TestTriggerResponse } from '../services/automation-service';
 import { TriggerNode } from './TriggerNode';
 import { ConditionNode } from './ConditionNode';
 import { ActionNode } from './ActionNode';
@@ -31,7 +32,7 @@ interface AutomationCanvasProps {
   activeFlowId?: string;
   obsConnected?: boolean;
   onSaveGraph: (graph: AutomationGraph) => Promise<void>;
-  onTestTrigger?: (triggerType: string) => Promise<string | void>;
+  onTestTrigger?: (triggerType: string) => Promise<TestTriggerResponse>;
 }
 
 /**
@@ -47,6 +48,8 @@ export function AutomationCanvas({
   const {
     nodes,
     edges,
+    isPlaying,
+    stopPlayback,
     selectedNodeData,
     contextMenu,
     saveStatus,
@@ -77,8 +80,10 @@ export function AutomationCanvas({
         saveStatus={saveStatus}
         errorMessage={errorMessage}
         hasTestTrigger={Boolean(onTestTrigger)}
+        isPlaying={isPlaying}
         onAddNode={handleAddNode}
         onRunTest={() => void handleRunTest()}
+        onStopTest={stopPlayback}
         onSave={() => void handleSave()}
       />
 
