@@ -3,7 +3,7 @@
  * @description Grid de versículos bíblicos de uma passagem selecionada com suporte a Tela Dividida (Dual Version).
  */
 
-import { BookOpen, Columns2 } from 'lucide-react';
+import { BookOpen, Columns2, Plus } from 'lucide-react';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import { LiveIndicator } from '@ui/components/ui/live-indicator';
@@ -22,6 +22,7 @@ interface BibleVerseGridProps {
   onChangeDualVersion?: (dualVersion: string | null) => void;
   onSelectVerse?: (index: number) => void;
   onProjectVerse?: (index: number) => void;
+  onAddToLiturgy?: () => void;
 }
 
 /**
@@ -36,6 +37,7 @@ export function BibleVerseGrid({
   onChangeDualVersion,
   onSelectVerse,
   onProjectVerse,
+  onAddToLiturgy,
 }: BibleVerseGridProps) {
   return (
     <div className="flex flex-col gap-2">
@@ -49,6 +51,17 @@ export function BibleVerseGrid({
         </span>
 
         <div className="flex items-center gap-2 shrink-0">
+          {onAddToLiturgy && (
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={onAddToLiturgy}
+              title="Adicionar passagem ao Roteiro de Culto"
+            >
+              <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
+              <span>Roteiro</span>
+            </Button>
+          )}
           {onChangeDualVersion && (
             <Button
               size="sm"

@@ -27,7 +27,7 @@ export type WorkspaceItem =
       renderEngine?: PptxRenderEngine;
       renderWarning?: string;
     }
-  | { type: 'BIBLE'; lookup: BibleLookupResponse }
+  | { type: 'BIBLE'; lookup: BibleLookupResponse | null }
   | {
       type: 'TEXT';
       itemId: string;

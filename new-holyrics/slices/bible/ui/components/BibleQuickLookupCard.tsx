@@ -3,8 +3,9 @@
  * @description Card compacto exibido na Coluna 2 quando uma referência bíblica é reconhecida na busca.
  */
 
-import { BookOpen, CornerDownLeft } from 'lucide-react';
+import { BookOpen, CornerDownLeft, Plus } from 'lucide-react';
 import { Badge } from '@ui/components/ui/badge';
+import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import type { BibleLookupResponse } from '../../contracts/bible-contracts';
 
@@ -14,35 +15,41 @@ import type { BibleLookupResponse } from '../../contracts/bible-contracts';
 interface BibleQuickLookupCardProps {
   lookup: BibleLookupResponse;
   onProject: (lookup: BibleLookupResponse) => void;
+  onAddToLiturgy?: (lookup: BibleLookupResponse) => void;
 }
 
 /**
- * Card destacado que permite ao operador projetar a referência bíblica instantaneamente.
+ * Card destacado que permite ao operador projetar ou adicionar a referência bíblica ao roteiro.
  */
-export function BibleQuickLookupCard({ lookup, onProject }: BibleQuickLookupCardProps) {
+export function BibleQuickLookupCard({ lookup, onProject, onAddToLiturgy }: BibleQuickLookupCardProps) {
   const firstVerse = lookup.verses[0];
   if (!firstVerse) return null;
 
   return (
-    <Card
-      variant="default"
-      padding="sm"
-      gap="xs"
-      interactive
-      onClick={() => onProject(lookup)}
-      className="mb-2 flex flex-col"
-    >
+    <Card variant="default" padding="sm" gap="xs" className="mb-2 flex flex-col">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 min-w-0">
-          <BookOpen className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-          <span className="truncate text-xs font-semibold text-foreground-strong">{lookup.reference}</span>
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <Badge variant="secondary">{lookup.version}</Badge>
-          <span className="flex items-center gap-1 font-mono text-2xs text-muted-foreground">
-            <span>Projetar</span>
-            <CornerDownLeft className="h-2.5 w-2.5" />
+        <Button variant="unstyled" size="fill" onClick={() => onProject(lookup)} className="min-w-0 flex-1">
+          <span className="flex min-w-0 items-center gap-1.5">
+            <BookOpen className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+            <span className="truncate text-xs font-semibold text-foreground-strong">{lookup.reference}</span>
           </span>
+        </Button>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <Badge variant="secondary">{lookup.version}</Badge>
+          {onAddToLiturgy && (
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label={`Adicionar ${lookup.reference} ao roteiro`}
+              title="Adicionar ao Roteiro"
+              onClick={() => onAddToLiturgy(lookup)}
+            >
+              <Plus className="h-3 w-3" />
+            </Button>
+          )}
+          <Button variant="ghost" size="icon-xs" aria-label="Projetar passagem" onClick={() => onProject(lookup)}>
+            <CornerDownLeft className="h-3 w-3" />
+          </Button>
         </div>
       </div>
 

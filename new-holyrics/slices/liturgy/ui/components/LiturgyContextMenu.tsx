@@ -25,6 +25,7 @@ export interface LiturgyContextMenuProps {
   onDeleteItem?: (itemId: string) => void;
   onAddSelectedSong?: () => void;
   onAddSelectedBible?: () => void;
+  onOpenBibleExplorer?: () => void;
   onOpenQuickText?: () => void;
   onAddCountdown?: () => void;
   onAddNote?: () => void;

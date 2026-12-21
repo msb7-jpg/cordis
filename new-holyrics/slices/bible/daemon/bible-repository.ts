@@ -16,13 +16,16 @@
 import type { Database } from 'bun:sqlite';
 import { createLogger } from '@lumen/core/logger';
 import type {
+  BibleBookSummary,
   BibleVerse,
   BibleSearchResult,
+  BibleSuggestResponse,
   BibleVersionSummary,
   ParsedVerseRef,
   ExtractedBibleData,
 } from '../contracts/bible-contracts';
 import { extractHolyricsBibFile } from './bib-extractor';
+import { buildBibleSuggestions } from './bible-suggest-helper';
 
 const logger = createLogger('bible-repository');
 
@@ -310,6 +313,62 @@ export class BibleRepository {
     }
     const result = this.database.query<{ count: number }, []>('SELECT count(*) as count FROM bible_verses').get();
     return result?.count || 0;
+  }
+
+  /**
+   * Lista os 66 livros instalados para uma tradução bíblica com a contagem máxima de capítulos.
+   *
+   * @param versionId - Sigla da tradução (padrão ACF).
+   * @returns Lista ordenada de livros bíblicos.
+   */
+  listBooks(versionId = 'ACF'): BibleBookSummary[] {
+    const querySql = `
+      SELECT b.number, b.name, b.abbrev, b.testament, COALESCE(MAX(v.chapter), 0) as chaptersCount
+      FROM bible_books b
+      LEFT JOIN bible_verses v ON v.bible_id = b.bible_id AND v.book_number = b.number
+      WHERE b.bible_id = ?
+      GROUP BY b.id
+      ORDER BY b.number ASC
+    `;
+    return this.database.query<BibleBookSummary, [string]>(querySql).all(versionId.toUpperCase());
+  }
+
+  /**
+   * Retorna todos os versículos de um livro e capítulo específicos.
+   *
+   * @param bookNumber - Número canônico do livro (1–66).
+   * @param chapter - Número do capítulo.
+   * @param versionId - Sigla da tradução.
+   * @returns Lista ordenada de versículos do capítulo.
+   */
+  getChapterVerses(bookNumber: number, chapter: number, versionId = 'ACF'): BibleVerse[] {
+    const querySql = `
+      SELECT id, bible_id as bibleId, book_number as bookNumber, book_name as bookName,
+             book_abbrev as bookAbbrev, chapter, verse, text
+      FROM bible_verses
+      WHERE bible_id = ? AND book_number = ? AND chapter = ?
+      ORDER BY verse ASC
+    `;
+    return this.database
+      .query<BibleVerse, [string, number, number]>(querySql)
+      .all(versionId.toUpperCase(), bookNumber, chapter);
+  }
+
+  /**
+   * Sugere livros compatíveis e versículos em tempo real para buscas parciais, referências e palavras-chave.
+   *
+   * @param rawQuery - Texto digitado pelo operador ou pregador.
+   * @param versionId - Sigla da tradução.
+   * @param limit - Quantidade máxima de versículos sugeridos.
+   * @returns Resposta estruturada com livros, versículos e lookup exato quando aplicável.
+   */
+  suggest(rawQuery: string, versionId = 'ACF', limit = 25): BibleSuggestResponse {
+    return buildBibleSuggestions(rawQuery, versionId, limit, {
+      listBooks: ver => this.listBooks(ver),
+      lookupReference: (ref, ver) => this.lookupReference(ref, ver),
+      getChapterVerses: (book, chapter, ver) => this.getChapterVerses(book, chapter, ver),
+      search: (term, opts) => this.search(term, opts),
+    });
   }
 
   /**

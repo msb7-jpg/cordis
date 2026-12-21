@@ -41,24 +41,6 @@ export function useBibleLookupQuery(reference: string, version = 'ACF', enabled 
 }
 
 /**
- * Retorna as queryOptions para busca FTS5 textual no texto bíblico.
- *
- * @param query - Termo textual a buscar.
- * @param limit - Quantidade de versículos.
- * @param version - Tradução bíblica.
- * @returns Configuração da busca bíblica.
- */
-function bibleSearchQueryOptions(query: string, limit = 25, version = 'ACF') {
-  const cleanQuery = query.trim();
-  return queryOptions({
-    queryKey: bibleKeys.search(cleanQuery, limit, version),
-    queryFn: ({ signal }) => bibleService.search(cleanQuery, limit, version, signal),
-    enabled: Boolean(cleanQuery.length >= 2),
-    staleTime: 30 * 1000,
-  });
-}
-
-/**
  * Hook para pesquisa textual de versículos por palavra-chave.
  *
  * @param query - Termo a buscar.
@@ -70,7 +52,54 @@ function bibleSearchQueryOptions(query: string, limit = 25, version = 'ACF') {
 export function useBibleSearchQuery(query: string, limit = 25, version = 'ACF', enabled = true) {
   const cleanQuery = query.trim();
   return useQuery({
-    ...bibleSearchQueryOptions(cleanQuery, limit, version),
+    queryKey: bibleKeys.search(cleanQuery, limit, version),
+    queryFn: ({ signal }) => bibleService.search(cleanQuery, limit, version, signal),
     enabled: enabled && cleanQuery.length >= 2,
+    staleTime: 30 * 1000,
+  });
+}
+
+/**
+ * Hook para sugestões inteligentes em tempo real (livros compatíveis + versículos + lookup).
+ *
+ * @param query - Texto digitado na busca unificada.
+ * @param version - Tradução bíblica.
+ * @param limit - Quantidade máxima de versículos.
+ * @returns Resultado da consulta progressiva.
+ */
+export function useBibleSuggestQuery(query: string, version = 'ACF', limit = 25) {
+  const cleanQuery = query.trim();
+  return useQuery({
+    queryKey: bibleKeys.suggest(cleanQuery, limit, version),
+    queryFn: ({ signal }) => bibleService.suggest(cleanQuery, version, limit, signal),
+    enabled: cleanQuery.length >= 1,
+    staleTime: 20 * 1000,
+  });
+}
+
+/**
+ * Hook para listar os 66 livros instalados da tradução selecionada.
+ *
+ * @param version - Tradução bíblica.
+ * @returns Lista ordenada de livros com contagem de capítulos.
+ */
+export function useBibleBooksQuery(version = 'ACF') {
+  return useQuery({
+    queryKey: bibleKeys.books(version),
+    queryFn: ({ signal }) => bibleService.listBooks(version, signal),
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+/**
+ * Hook para listar as traduções bíblicas instaladas localmente.
+ *
+ * @returns Lista de versões instaladas.
+ */
+export function useBibleVersionsQuery() {
+  return useQuery({
+    queryKey: bibleKeys.versions(),
+    queryFn: ({ signal }) => bibleService.listVersions(signal),
+    staleTime: 5 * 60 * 1000,
   });
 }
