@@ -131,7 +131,7 @@ export function OperatorTopBar({
 
         {onOpenBible && (
           <Button
-            variant={isBibleActive ? 'accent' : 'secondary'}
+            variant={isBibleActive ? 'default' : 'secondary'}
             size="default"
             data-testid="topbar-bible-button"
             onClick={onOpenBible}

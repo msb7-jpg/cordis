@@ -60,7 +60,7 @@ export function BibleThreeClickNavigator(props: BibleThreeClickNavigatorProps) {
         onSelectBook={props.onSelectBook}
       />
 
-      <div className="grid min-h-0 basis-5/12 grid-cols-2 gap-2">
+      <div className="grid min-h-0 basis-2/5 grid-cols-2 gap-2">
         <Surface
           tone="canvas"
           border="all"
@@ -80,7 +80,7 @@ export function BibleThreeClickNavigator(props: BibleThreeClickNavigatorProps) {
               <Button
                 key={chapter}
                 size="xs"
-                variant={activeChapter === chapter ? 'accent' : 'ghost'}
+                variant={activeChapter === chapter ? 'default' : 'ghost'}
                 onClick={() => props.onSelectChapter(chapter)}
                 className="justify-center"
               >
@@ -108,7 +108,7 @@ export function BibleThreeClickNavigator(props: BibleThreeClickNavigatorProps) {
             {verses.map((verseItem, index) => {
               const isLive = liveVerseNumber === verseItem.verse;
               const isInRange = isVerseInRange(verseItem.verse);
-              const variant = isLive ? 'positive' : isInRange ? 'accent-subtle' : 'ghost';
+              const variant = isLive ? 'positive' : isInRange ? 'subtle' : 'ghost';
               return (
                 <Button
                   key={verseItem.id}

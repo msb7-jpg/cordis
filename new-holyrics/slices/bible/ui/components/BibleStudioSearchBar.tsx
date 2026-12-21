@@ -63,7 +63,7 @@ export function BibleStudioSearchBar({
         />
 
         <Button
-          variant={isFastLookupOpen ? 'accent-subtle' : 'secondary'}
+          variant={isFastLookupOpen ? 'subtle' : 'secondary'}
           size="default"
           onClick={onToggleFastLookup}
           title="Abrir Busca Rápida em 3 passos (Ctrl+B)"
@@ -88,7 +88,7 @@ export function BibleStudioSearchBar({
               <Button
                 key={book.number}
                 size="xs"
-                variant={isSelected ? 'accent-subtle' : 'outline'}
+                variant={isSelected ? 'subtle' : 'outline'}
                 onClick={() => onPickBook(book)}
                 title={`${book.name} (${book.chaptersCount} capítulos)`}
               >

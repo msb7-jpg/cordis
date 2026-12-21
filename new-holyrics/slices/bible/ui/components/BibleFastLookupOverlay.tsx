@@ -49,8 +49,8 @@ function StepTile({
 }) {
   return (
     <Surface
-      tone={active ? 'accent' : 'canvas'}
-      border={active ? 'accent' : 'all'}
+      tone={active ? 'elevated' : 'canvas'}
+      border={active ? 'strong' : 'all'}
       radius="md"
       padding="sm"
       gap="2xs"
@@ -97,7 +97,7 @@ export function BibleFastLookupOverlay({ isOpen, books, version, onClose, onComm
   return (
     <Surface
       tone="base"
-      border="accent"
+      border="strong"
       radius="lg"
       padding="md"
       gap="md"
@@ -107,7 +107,7 @@ export function BibleFastLookupOverlay({ isOpen, books, version, onClose, onComm
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Zap className="h-3.5 w-3.5 text-accent" strokeWidth={1.75} />
+          <Zap className="h-3.5 w-3.5 text-foreground-secondary" strokeWidth={1.75} />
           <span className="text-xs font-semibold text-foreground">Busca Rápida (3 passos)</span>
           <Badge variant="secondary" size="xs">
             {version}
@@ -165,7 +165,7 @@ export function BibleFastLookupOverlay({ isOpen, books, version, onClose, onComm
               <Button
                 key={book.number}
                 size="xs"
-                variant={idx === state.candidateIndex ? 'accent-subtle' : 'outline'}
+                variant={idx === state.candidateIndex ? 'subtle' : 'outline'}
                 onClick={() => fast.handlePickCandidate(book)}
               >
                 <span>{book.name}</span>
@@ -184,7 +184,7 @@ export function BibleFastLookupOverlay({ isOpen, books, version, onClose, onComm
         </div>
         {state.step === 'VERSE' && (
           <div className="flex items-center gap-1.5">
-            <Button size="xs" variant="accent-subtle" onClick={() => fast.commitCurrent('ADD_TO_LITURGY')}>
+            <Button size="xs" variant="secondary" onClick={() => fast.commitCurrent('ADD_TO_LITURGY')}>
               + Roteiro
             </Button>
             <Button size="xs" variant="default" onClick={() => fast.commitCurrent('PROJECT')}>

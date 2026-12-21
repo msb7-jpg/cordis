@@ -92,7 +92,7 @@ export function BibleStudioReadingPane(props: BibleStudioReadingPaneProps) {
               selectedRange && verseItem.verse >= selectedRange.start && verseItem.verse <= selectedRange.end,
             );
             const secondaryVerse = lookup.secondaryVerses?.[index];
-            const cardVariant = isLive ? 'positive' : isInRange ? 'selected' : 'ghost';
+            const cardVariant = isLive ? 'positive' : isInRange ? 'active' : 'ghost';
             const verseRef = `${lookup.book} ${lookup.chapter}:${verseItem.verse}`;
             return (
               <Card key={verseItem.id} variant={cardVariant} padding="sm" gap="sm" className="group flex items-start">

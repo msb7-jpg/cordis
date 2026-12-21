@@ -65,14 +65,14 @@ function StandardTextContent({
       {mode === 'BIBLE' && reference && (
         <Surface
           tone="base-subtle"
-          textTone="accent"
-          textSize="sm"
+          textTone="soft"
           weight="semibold"
           border="subtle"
           radius="full"
           shadow="lg"
-          padding="x-md"
-          className="mb-4 inline-flex items-center"
+          padding="x-lg"
+          className="mb-6 inline-flex items-center"
+          style={{ fontSize: `${Math.max(22, Math.round(scaledFontSize * 0.42))}px` }}
         >
           {reference}
         </Surface>

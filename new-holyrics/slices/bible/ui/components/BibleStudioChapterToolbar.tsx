@@ -146,7 +146,7 @@ export function BibleStudioChapterToolbar(props: BibleStudioChapterToolbarProps)
           <Play className="h-3.5 w-3.5" strokeWidth={1.75} />
           <span>{projectLabel}</span>
         </Button>
-        <Button size="sm" variant="accent-subtle" disabled={!lookup} onClick={props.onAddSelectionToLiturgy}>
+        <Button size="sm" variant="secondary" disabled={!lookup} onClick={props.onAddSelectionToLiturgy}>
           <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
           <span>Roteiro · {props.targetReferenceLabel}</span>
         </Button>

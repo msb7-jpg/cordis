@@ -23,14 +23,14 @@ interface BibleSearchRangeCardProps {
  */
 export function BibleSearchRangeCard({ lookup, version, onAddToLiturgy, onProject }: BibleSearchRangeCardProps) {
   return (
-    <Card variant="selected" padding="sm" gap="xs" className="flex items-center justify-between">
+    <Card variant="active" padding="sm" gap="xs" className="flex items-center justify-between">
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="truncate text-xs font-semibold text-foreground">{lookup.reference}</span>
         <span className="text-2xs text-muted-foreground">{lookup.verses.length} versículos no intervalo</span>
       </div>
       <div className="flex shrink-0 items-center gap-1">
         {onAddToLiturgy && (
-          <Button variant="accent-subtle" size="xs" onClick={() => onAddToLiturgy(lookup.reference, version)}>
+          <Button variant="secondary" size="xs" onClick={() => onAddToLiturgy(lookup.reference, version)}>
             <Plus className="h-3 w-3" />
             <span>Roteiro</span>
           </Button>
