@@ -1,0 +1,99 @@
+/**
+ * @module lumen/daemon/runtime-paths
+ * @description Resolução centralizada de diretórios graváveis, recursos empacotados e binários opcionais do daemon.
+ */
+
+import { existsSync, mkdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+
+const WINDOWS_PLATFORM = 'win32' as const;
+
+/**
+ * Caminhos absolutos resolvidos para persistência e recursos de runtime do daemon LumenLite.
+ */
+interface DaemonRuntimePaths {
+  dataDir: string;
+  resourcesDir: string | null;
+  dbPath: string;
+  liturgyPath: string;
+  automationPath: string;
+  keymapPath: string;
+  mediaPlaylistsPath: string;
+  mediaDir: string;
+  thumbCacheDir: string;
+  displaySettingsPath: string;
+  remoteConfigPath: string;
+  pptxDecksPath: string;
+  pptxFilesDir: string;
+  bibleSeedPath: string;
+  uiDistDir: string | null;
+  broadcastDistDir: string | null;
+  ffmpegBinaryPath: string;
+}
+
+function resolveStaticDistDir(explicitDir: string | undefined, fallbackDir: string | null): string | null {
+  const candidates = [explicitDir, fallbackDir].filter((value): value is string => Boolean(value));
+  for (const candidate of candidates) {
+    const absoluteDir = resolve(candidate);
+    if (existsSync(join(absoluteDir, 'index.html'))) {
+      return absoluteDir;
+    }
+  }
+  return null;
+}
+
+function resolveBibleSeedPath(resourcesDir: string | null): string {
+  if (resourcesDir) {
+    const bundledSeedPath = join(resourcesDir, 'seeds', 'pt_acrf.bib');
+    if (existsSync(bundledSeedPath)) {
+      return bundledSeedPath;
+    }
+  }
+  return resolve(import.meta.dir, '../../../slices/bible/pt_acrf.bib');
+}
+
+function resolveFfmpegBinaryPath(dataDir: string): string {
+  const binaryName = process.platform === WINDOWS_PLATFORM ? 'ffmpeg.exe' : 'ffmpeg';
+  const localBinaryPath = join(dataDir, 'bin', binaryName);
+  return existsSync(localBinaryPath) ? localBinaryPath : 'ffmpeg';
+}
+
+/**
+ * Resolve e garante a existência do diretório de dados e deriva todos os caminhos do daemon.
+ *
+ * @param env - Mapa de variáveis de ambiente (padrão: `process.env`).
+ * @returns Caminhos absolutos prontos para injeção nos repositórios e roteadores.
+ */
+export function resolveRuntimePaths(env: NodeJS.ProcessEnv = process.env): DaemonRuntimePaths {
+  const dataDir = resolve(env.LUMEN_DATA_DIR || process.cwd());
+  if (!existsSync(dataDir)) {
+    mkdirSync(dataDir, { recursive: true });
+  }
+
+  const resourcesDir = env.LUMEN_RESOURCES_DIR ? resolve(env.LUMEN_RESOURCES_DIR) : null;
+  const uiDistDir = resolveStaticDistDir(env.LUMEN_UI_DIST, resourcesDir ? join(resourcesDir, 'ui') : null);
+  const broadcastDistDir = resolveStaticDistDir(
+    env.LUMEN_BROADCAST_DIST,
+    resourcesDir ? join(resourcesDir, 'broadcast') : null,
+  );
+
+  return {
+    dataDir,
+    resourcesDir,
+    dbPath: join(dataDir, 'lumenlite.db'),
+    liturgyPath: join(dataDir, 'culto.json'),
+    automationPath: join(dataDir, 'automation.json'),
+    keymapPath: join(dataDir, 'keybindings.json'),
+    mediaPlaylistsPath: join(dataDir, 'media-playlists.json'),
+    mediaDir: join(dataDir, 'assets', 'media'),
+    thumbCacheDir: join(dataDir, '.lumen-cache', 'thumbs'),
+    displaySettingsPath: join(dataDir, 'broadcast-settings.json'),
+    remoteConfigPath: join(dataDir, 'data', 'remote-config.json'),
+    pptxDecksPath: join(dataDir, 'data', 'pptx-decks.json'),
+    pptxFilesDir: join(dataDir, 'assets', 'media', 'files'),
+    bibleSeedPath: resolveBibleSeedPath(resourcesDir),
+    uiDistDir,
+    broadcastDistDir,
+    ffmpegBinaryPath: resolveFfmpegBinaryPath(dataDir),
+  };
+}

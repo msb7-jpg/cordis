@@ -15,6 +15,8 @@ const ignoresConfig = {
     '**/node_modules/**',
     '**/dist/**',
     '**/target/**',
+    'apps/ui/src-tauri/resources/**',
+    'apps/ui/src-tauri/binaries/**',
     'src/**',
     'extracted_*/**',
     '*.config.js',

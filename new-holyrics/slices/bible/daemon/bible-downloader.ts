@@ -44,14 +44,17 @@ const CANONICAL_BIBLE_CATALOG: readonly CatalogBibleEntry[] = [
  */
 export class BibleDownloader {
   private readonly bibleRepo: BibleRepository;
+  private readonly seedBibPath?: string;
 
   /**
    * Inicializa o gerenciador acoplado ao `BibleRepository`.
    *
    * @param bibleRepo - Instância do repositório SQLite bíblico.
+   * @param seedBibPath - Caminho opcional para o arquivo `pt_acrf.bib` empacotado.
    */
-  constructor(bibleRepo: BibleRepository) {
+  constructor(bibleRepo: BibleRepository, seedBibPath?: string) {
     this.bibleRepo = bibleRepo;
+    this.seedBibPath = seedBibPath;
   }
 
   /**
@@ -109,7 +112,7 @@ export class BibleDownloader {
       const extracted = extractHolyricsBibBuffer(options.bibBuffer);
       this.bibleRepo.seedFromExtractedData(extracted, targetId, displayName);
     } else if (catalogMatch?.id === 'ACF') {
-      const localBibPath = resolve(import.meta.dir, '../pt_acrf.bib');
+      const localBibPath = this.seedBibPath ?? resolve(import.meta.dir, '../pt_acrf.bib');
       if (existsSync(localBibPath)) {
         const extracted = extractHolyricsBibFile(localBibPath);
         this.bibleRepo.seedFromExtractedData(extracted, targetId, displayName);

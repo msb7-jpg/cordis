@@ -4,13 +4,23 @@
  */
 
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { jsonResponse, type ApiContext } from '../../../../apps/daemon/src/api/context';
 import type { MediaType } from '../../contracts/media-contracts';
 
-const THUMB_CACHE_DIR = join(process.cwd(), '.lumen-cache', 'thumbs');
+const DEFAULT_THUMB_CACHE_DIR = join(process.cwd(), '.lumen-cache', 'thumbs');
+const ALLOWED_THUMB_MIME_PREFIXES: readonly string[] = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_THUMB_UPLOAD_BYTES = 512 * 1024;
 const inflightThumbJobs = new Map<string, Promise<boolean>>();
+
+function resolveThumbCacheDir(context: ApiContext): string {
+  return context.thumbCacheDir ?? DEFAULT_THUMB_CACHE_DIR;
+}
+
+function sanitizeThumbId(mediaId: string): string {
+  return mediaId.replace(/[^a-zA-Z0-9_-]/g, '_');
+}
 
 function runThumbCommand(cmd: string, args: string[]): Promise<boolean> {
   return new Promise(resolve => {
@@ -24,12 +34,18 @@ function runThumbCommand(cmd: string, args: string[]): Promise<boolean> {
   });
 }
 
-async function ensureThumbnail(mediaId: string, sourcePath: string, mediaType: MediaType): Promise<string | null> {
-  if (!existsSync(THUMB_CACHE_DIR)) {
-    mkdirSync(THUMB_CACHE_DIR, { recursive: true });
+async function ensureThumbnail(
+  mediaId: string,
+  sourcePath: string,
+  mediaType: MediaType,
+  cacheDir: string,
+  ffmpegBinary: string,
+): Promise<string | null> {
+  if (!existsSync(cacheDir)) {
+    mkdirSync(cacheDir, { recursive: true });
   }
-  const safeId = mediaId.replace(/[^a-zA-Z0-9_-]/g, '_');
-  const thumbPath = join(THUMB_CACHE_DIR, `${safeId}.jpg`);
+  const safeId = sanitizeThumbId(mediaId);
+  const thumbPath = join(cacheDir, `${safeId}.jpg`);
 
   if (existsSync(thumbPath)) {
     const srcMtime = statSync(sourcePath).mtimeMs;
@@ -59,7 +75,7 @@ async function ensureThumbnail(mediaId: string, sourcePath: string, mediaType: M
         ]);
       }
       if (mediaType === 'VIDEO') {
-        return runThumbCommand('ffmpeg', [
+        return runThumbCommand(ffmpegBinary, [
           '-y',
           '-ss',
           '1',
@@ -86,6 +102,61 @@ async function ensureThumbnail(mediaId: string, sourcePath: string, mediaType: M
 }
 
 /**
+ * Armazena no cache do daemon uma miniatura gerada no cliente (fallback sem `ffmpeg`).
+ *
+ * @param request - Requisição HTTP POST contendo os bytes da imagem.
+ * @param mediaId - Identificador da mídia associada.
+ * @param context - Contexto de dependências do daemon.
+ * @returns Resposta JSON confirmando o cache ou erro de validação.
+ */
+export async function handleMediaThumbUpload(
+  request: Request,
+  mediaId: string,
+  context: ApiContext,
+): Promise<Response> {
+  const mediaItem = context.mediaRepo.getMediaById(mediaId);
+  if (!mediaItem || !existsSync(mediaItem.path)) {
+    return jsonResponse({ ok: false, error: 'Arquivo de mídia não encontrado' }, 404);
+  }
+  if (mediaItem.type === 'AUDIO') {
+    return jsonResponse({ ok: false, error: 'Miniaturas não se aplicam a arquivos de áudio' }, 400);
+  }
+
+  const contentType = (request.headers.get('content-type') || '').toLowerCase();
+  if (!ALLOWED_THUMB_MIME_PREFIXES.some(prefix => contentType.startsWith(prefix))) {
+    return jsonResponse({ ok: false, error: 'Formato de miniatura não suportado (use JPEG, PNG ou WebP)' }, 415);
+  }
+
+  const payload = await request.arrayBuffer();
+  if (payload.byteLength === 0) {
+    return jsonResponse({ ok: false, error: 'Corpo da miniatura vazio' }, 400);
+  }
+  if (payload.byteLength > MAX_THUMB_UPLOAD_BYTES) {
+    return jsonResponse({ ok: false, error: 'Miniatura excede o limite de 512 KB' }, 413);
+  }
+
+  const cacheDir = resolveThumbCacheDir(context);
+  if (!existsSync(cacheDir)) {
+    mkdirSync(cacheDir, { recursive: true });
+  }
+  const safeId = sanitizeThumbId(mediaItem.id);
+  const thumbPath = join(cacheDir, `${safeId}.jpg`);
+  const tempPath = `${thumbPath}.tmp`;
+
+  try {
+    writeFileSync(tempPath, new Uint8Array(payload));
+    renameSync(tempPath, thumbPath);
+  } catch (error) {
+    if (existsSync(tempPath)) {
+      unlinkSync(tempPath);
+    }
+    throw error;
+  }
+
+  return jsonResponse({ ok: true, data: { cached: true } }, 200);
+}
+
+/**
  * Serve miniatura JPEG leve em cache para uma imagem ou vídeo local.
  *
  * @param mediaId - Identificador da mídia solicitada.
@@ -101,7 +172,13 @@ export async function handleMediaThumbRequest(mediaId: string, context: ApiConte
     return new Response(null, { status: 204 });
   }
 
-  const thumbPath = await ensureThumbnail(mediaItem.id, mediaItem.path, mediaItem.type);
+  const thumbPath = await ensureThumbnail(
+    mediaItem.id,
+    mediaItem.path,
+    mediaItem.type,
+    resolveThumbCacheDir(context),
+    context.ffmpegBinaryPath ?? 'ffmpeg',
+  );
   if (thumbPath) {
     return new Response(Bun.file(thumbPath), {
       status: 200,

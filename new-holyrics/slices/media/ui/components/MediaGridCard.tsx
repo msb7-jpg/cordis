@@ -10,6 +10,7 @@ import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import { Surface } from '@ui/components/ui/surface';
 import type { MediaItem } from '../../contracts/media-contracts';
+import { useVideoThumbnailFallback } from '../hooks/useVideoThumbnailFallback';
 
 /** Propriedades de um card de mídia na grade virtualizada. */
 interface MediaGridCardProps {
@@ -31,6 +32,7 @@ interface MediaGridCardProps {
 function MediaThumb({ item }: { item: MediaItem }) {
   const hasError = useSignal(false);
   const thumbUrl = `/api/media/thumb/${encodeURIComponent(item.id)}`;
+  const fallbackThumbUrl = useVideoThumbnailFallback(item.id, item.type === 'VIDEO', hasError.value);
 
   if (item.type === 'IMAGE' || (item.type === 'VIDEO' && !hasError.value)) {
     return (
@@ -45,6 +47,10 @@ function MediaThumb({ item }: { item: MediaItem }) {
         className="h-full w-full object-cover"
       />
     );
+  }
+
+  if (item.type === 'VIDEO' && fallbackThumbUrl) {
+    return <img src={fallbackThumbUrl} alt={item.name} className="h-full w-full object-cover" />;
   }
 
   if (item.type === 'VIDEO') {

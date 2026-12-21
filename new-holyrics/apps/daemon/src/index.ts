@@ -10,7 +10,6 @@
  */
 
 import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { FsmEngine } from '@lumen/core';
 import { createLogger } from '@lumen/core/logger';
 import { AutomationRepository, DagRunner, ObsClient } from '@slices/automation';
@@ -28,26 +27,29 @@ import defaultSongs from '../../../slices/songs/default-songs.json';
 import { createApiRouter } from './api/router';
 import { DbClient } from './db/db-client';
 import { bindFsmLifecycle } from './fsm-lifecycle';
+import { resolveRuntimePaths } from './runtime-paths';
 import type { WebSocketData } from './ws/ws-handler';
 import { createWebSocketHandler } from './ws/ws-handler';
 
 const logger = createLogger('daemon');
 const PORT = parseInt(process.env.PORT || '4040', 10);
+const paths = resolveRuntimePaths();
+const uiPort = paths.uiDistDir ? PORT : parseInt(process.env.UI_PORT || '3000', 10);
 
 const fsm = new FsmEngine();
-const dbClient = new DbClient();
+const dbClient = new DbClient(paths.dbPath);
 const songRepo = new SongRepository(dbClient.getDb());
 const songHistoryRepo = new SongHistoryRepository(dbClient.getDb());
 const vagalumeClient = new VagalumeClient();
 const bibleRepo = new BibleRepository(dbClient.getDb());
-const liturgyRepo = new LiturgyRepository();
-const automationRepo = new AutomationRepository();
-const keymapRepo = new KeymapRepository();
-const mediaRepo = new MediaRepository();
-const displayRepo = new DisplayRepository();
+const liturgyRepo = new LiturgyRepository(paths.liturgyPath);
+const automationRepo = new AutomationRepository(paths.automationPath);
+const keymapRepo = new KeymapRepository(paths.keymapPath);
+const mediaRepo = new MediaRepository(paths.mediaPlaylistsPath, paths.mediaDir);
+const displayRepo = new DisplayRepository(paths.displaySettingsPath);
 const stageEngine = new StageEngine();
-const remoteAuth = new RemoteAuthManager(PORT, 3000);
-const pptxRepo = new PptxRepository();
+const remoteAuth = new RemoteAuthManager(PORT, uiPort, paths.remoteConfigPath);
+const pptxRepo = new PptxRepository(paths.pptxDecksPath, paths.pptxFilesDir);
 
 const activeAutomationGraph = automationRepo.load();
 const obsClient = new ObsClient(activeAutomationGraph.obsConnection);
@@ -59,9 +61,8 @@ songRepo.seedIfEmpty(defaultSongs as Song[]);
 logger.info({ songsCount: songRepo.count() }, 'Acervo inicializado');
 
 if (!bibleRepo.hasBibles()) {
-  const bibleSeedPath = resolve(import.meta.dir, '../../../slices/bible/pt_acrf.bib');
-  if (existsSync(bibleSeedPath)) {
-    bibleRepo.seedFromBibFile(bibleSeedPath, 'ACF', 'Almeida Corrigida e Fiel');
+  if (existsSync(paths.bibleSeedPath)) {
+    bibleRepo.seedFromBibFile(paths.bibleSeedPath, 'ACF', 'Almeida Corrigida e Fiel');
     logger.info({ versesCount: bibleRepo.count('ACF') }, 'Bíblia ACF populada no primeiro boot');
   }
 }
@@ -82,6 +83,11 @@ const apiRouter = createApiRouter({
   remoteAuth,
   pptxRepo,
   obsClient,
+  thumbCacheDir: paths.thumbCacheDir,
+  ffmpegBinaryPath: paths.ffmpegBinaryPath,
+  bibleSeedPath: paths.bibleSeedPath,
+  uiDistDir: paths.uiDistDir,
+  broadcastDistDir: paths.broadcastDistDir,
 });
 const wsHandler = createWebSocketHandler({ fsm, stageEngine, displayRepo, logger });
 

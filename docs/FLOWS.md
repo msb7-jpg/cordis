@@ -8,7 +8,8 @@
 ## 1. Operator Console → Live Projector & Stage Sync
 
 1. **Startup & Initial Sync:**
-   - Operator opens `/` (`OperatorView`), Projector opens `/projector`, Stage opens `/stage`, Broadcast opens `:5174`.
+   - **Dev mode:** Operator opens `/` (`OperatorView`), Projector opens `/projector`, Stage opens `/stage`, Broadcast opens `:5174`.
+   - **Packaged Desktop (Windows):** `LumenLite.exe` enforces single-instance, shows the embedded splash page (`src-tauri/splash/index.html`), spawns the `lumen-daemon` sidecar with `LUMEN_DATA_DIR` and `LUMEN_RESOURCES_DIR`, polls `GET http://127.0.0.1:4040/api/status`, and navigates `main`, `projector`, and `stage` to the same-origin daemon server (which also serves `/broadcast/` for OBS and `/remote/*` for LAN devices). Closing `main` exits Tauri and terminates the daemon.
    - `LumenWebSocketStore` connects to `ws://<host>:4040/ws` and receives `SYNC_STATE` (`state`, `stageState`, `projectorConfig`, `globalTheme`).
 2. **Workspace Preview vs. Live Projection:**
    - Selecting a song, Bible passage, media item, or PPTX deck in the left catalog loads it into the center **Workspace** without affecting the live projector.
@@ -51,6 +52,7 @@
 1. **Media Folders, Caching & Playback:**
    - Left-column catalogs (`MediaGridPanel`, `PptxFilesPanel`, `LiturgyRoteiroTab`, `SongSearchList`) use TanStack Query v5 caching with 4-state UI (`animate-pulse` skeleton → error with retry → empty → populated), preventing empty-state flashes on tab switches.
    - Media is isolated by category (`images/`, `videos/`, `audios/`) with path containment checks.
+   - Video thumbnails resolve from daemon cache or optional `ffmpeg`; when `ffmpeg` is unavailable (returning `204`), `useVideoThumbnailFallback` captures a `480x270` JPEG frame client-side via offscreen `<video>` + `<canvas>` and uploads it to `POST /api/media/thumb/:id` for shared caching.
    - Clicking a video/image projects it (`mode: MEDIA`, clearing foreground text); clicking an audio item loads `mediaPlaybackStore` and plays through the Web Audio equalizer (`[-12, +12] dB`).
    - Playback controls relay `MEDIA_PLAYBACK_COMMAND` / `MEDIA_PLAYBACK_STATUS` over `'screen-state'` WS.
 2. **PPTX/PDF Decks (Convert-Once High Fidelity):**

@@ -34,6 +34,11 @@ export interface ApiContext {
   remoteAuth?: RemoteAuthManager;
   pptxRepo?: PptxRepository;
   obsClient?: ObsClient | null;
+  thumbCacheDir?: string;
+  ffmpegBinaryPath?: string;
+  bibleSeedPath?: string;
+  uiDistDir?: string | null;
+  broadcastDistDir?: string | null;
 }
 
 /**

@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help dev build test test-e2e check typecheck format format-check lint analyze win-app win-tauri-dev win-tauri-build tauri-dev tauri-build
+.PHONY: help dev build test test-e2e check typecheck format format-check lint analyze win-app win-tauri-dev win-tauri-build prepare-win-bundle win-exe tauri-dev tauri-build
 
 MONOREPO := new-holyrics
 UI_DIR := $(MONOREPO)/apps/ui
@@ -78,6 +78,35 @@ win-tauri-dev: ## [Windows] Sobe Daemon no WSL e roda Tauri v2 nativo no Windows
 win-tauri-build: ## [Windows] Compila o executavel .exe / instalador Tauri v2 nativo no Windows
 	@WIN_PATH=$$(wslpath -w "$$(pwd)/$(UI_DIR)"); \
 	powershell.exe -NoProfile -Command "Set-Location '$$WIN_PATH'; cargo tauri build"
+
+prepare-win-bundle: ## Empacota UI, Broadcast, semente biblica e sidecar Windows (lumen-daemon.exe)
+	cd $(MONOREPO) && bun run prepare:win
+
+win-exe: prepare-win-bundle ## Gera instalador NSIS Windows (.exe) em new-holyrics/dist-release/
+	@mkdir -p $(MONOREPO)/dist-release
+	@UNAME_S=$$(uname -s); \
+	if [ "$$UNAME_S" = "Linux" ]; then \
+		MISSING=""; \
+		for tool in cargo cargo-xwin makensis lld; do \
+			command -v $$tool >/dev/null 2>&1 || MISSING="$$MISSING $$tool"; \
+		done; \
+		if [ -n "$$MISSING" ]; then \
+			echo ""; \
+			echo "[AVISO] Ferramentas ausentes para cross-compile Windows no Linux:$$MISSING"; \
+			echo "Instale uma unica vez no Ubuntu com:"; \
+			echo "  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y"; \
+			echo "  source \$$HOME/.cargo/env && rustup target add x86_64-pc-windows-msvc"; \
+			echo "  cargo install --locked cargo-xwin tauri-cli"; \
+			echo "  sudo apt-get update && sudo apt-get install -y nsis lld llvm"; \
+			exit 1; \
+		fi; \
+		cd $(UI_DIR) && cargo tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc --bundles nsis && \
+		cp src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe ../../dist-release/; \
+	else \
+		cd $(UI_DIR) && cargo tauri build --bundles nsis && \
+		cp src-tauri/target/release/bundle/nsis/*-setup.exe ../../dist-release/; \
+	fi
+	@echo "[OK] Instalador salvo em $(MONOREPO)/dist-release/"
 
 tauri-dev: ## [Linux WSLg / macOS] Sobe Daemon + janela nativa Tauri v2
 	cd $(MONOREPO) && bun run tauri:dev

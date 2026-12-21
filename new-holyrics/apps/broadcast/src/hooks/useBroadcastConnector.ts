@@ -11,7 +11,7 @@ import { useEffect, useRef } from 'react';
 const logger = createLogger('broadcast-ws');
 
 const HTTPS_PROTOCOL = 'https:' as const;
-const VITE_DEV_PORTS = new Set(['3000', '3001', '5173']);
+const VITE_DEV_PORTS = new Set(['3000', '3001', '5173', '5174']);
 
 type BroadcastMessageType = 'SYNC_STATE' | 'STATE_CHANGED' | 'FSM_STATE_UPDATE' | 'STAGE_STATE_CHANGED';
 

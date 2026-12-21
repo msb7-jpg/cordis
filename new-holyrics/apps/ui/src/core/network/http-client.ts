@@ -92,14 +92,19 @@ async function unwrapAndParse<TData>(response: Response, schema?: z.ZodType<TDat
 }
 
 const OPAQUE_ORIGIN = 'null' as const;
+const TAURI_PROTOCOL = 'tauri:' as const;
+const TAURI_HOSTNAME = 'tauri.localhost' as const;
 
 /**
- * Resolve a URL base da API a partir da origem atual do navegador para suportar clientes LAN.
+ * Resolve a URL base da API a partir da origem atual do navegador para suportar clientes LAN e Tauri.
  *
  * @returns URL base HTTP da API.
  */
 export function resolveApiBaseUrl(): string {
   if (typeof window !== 'undefined' && window.location?.origin && window.location.origin !== OPAQUE_ORIGIN) {
+    if (window.location.protocol === TAURI_PROTOCOL || window.location.hostname === TAURI_HOSTNAME) {
+      return 'http://127.0.0.1:4040';
+    }
     return window.location.origin;
   }
   return 'http://localhost:4040';

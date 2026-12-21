@@ -24,7 +24,7 @@ export function createLogger(name: string) {
     });
   }
 
-  const isProduction = process.env.NODE_ENV === NodeEnv.PRODUCTION;
+  const isProduction = process.env.NODE_ENV === NodeEnv.PRODUCTION || Boolean(process.env.LUMEN_COMPILED);
 
   return pino({
     name,
