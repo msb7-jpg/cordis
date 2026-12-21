@@ -10,7 +10,7 @@ import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import { Input } from '@ui/components/ui/input';
 import { Surface } from '@ui/components/ui/surface';
-import type { LiturgyFile } from '@slices/liturgy/contracts/liturgy-schema';
+import type { LiturgyFile, LiturgyItem } from '@slices/liturgy/contracts/liturgy-schema';
 import { useAddLiturgyItemMutation, useCurrentLiturgyQuery } from '@slices/liturgy/ui/queries/liturgy-queries';
 import { stageService } from '@slices/stage/ui/services/stage-service';
 import { OperatorRemoteBibleTab } from './OperatorRemoteBibleTab';
@@ -23,6 +23,15 @@ interface OperatorRemoteSecondaryTabsProps {
   state?: ScreenState;
   dispatch: (command: ActionCommand) => void;
 }
+
+const LITURGY_TYPE_LABELS: Record<LiturgyItem['type'], string> = {
+  SONG: 'Música',
+  BIBLE: 'Bíblia',
+  PPTX: 'Apresentação',
+  TEXT: 'Texto',
+  MEDIA: 'Mídia',
+  COUNTDOWN: 'Cronômetro',
+};
 
 function RemoteLiturgyTabPanel({
   liturgy,
@@ -40,7 +49,7 @@ function RemoteLiturgyTabPanel({
         <Card key={item.id} variant="default" padding="sm" gap="sm" className="flex items-center justify-between">
           <div className="flex min-w-0 flex-col">
             <span className="truncate text-sm font-semibold text-foreground-strong">{item.title}</span>
-            <span className="font-mono text-caption text-muted-foreground">{item.type}</span>
+            <span className="text-caption text-muted-foreground">{LITURGY_TYPE_LABELS[item.type]}</span>
           </div>
           <Button
             size="sm"
