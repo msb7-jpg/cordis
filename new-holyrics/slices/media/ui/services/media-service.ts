@@ -5,19 +5,29 @@
 
 import { z } from 'zod';
 import { httpClient, rawKy } from '@ui/core/network/http-client';
-import { MediaItemSchema, type MediaItem, type MediaType } from '../../contracts/media-contracts';
+import {
+  MediaItemSchema,
+  type BackgroundMediaScope,
+  type MediaItem,
+  type MediaScope,
+  type MediaType,
+} from '../../contracts/media-contracts';
 
 export const mediaService = {
   /**
-   * Lista itens do catálogo de mídias, opcionalmente filtrados por tipo.
+   * Lista itens do catálogo de mídias, opcionalmente filtrados por tipo e escopo.
    *
    * @param type - Categoria opcional (`IMAGE`, `VIDEO`, `AUDIO`).
    * @param signal - Sinal de cancelamento opcional.
+   * @param scope - Escopo lógico (`MEDIA`, `WORSHIP_BG`, `BIBLE_BG`).
    * @returns Lista de itens de mídia validados.
    */
-  async listMedia(type?: MediaType, signal?: AbortSignal): Promise<MediaItem[]> {
+  async listMedia(type?: MediaType, signal?: AbortSignal, scope?: MediaScope): Promise<MediaItem[]> {
+    const searchParams: Record<string, string> = {};
+    if (type) searchParams.type = type;
+    if (scope) searchParams.scope = scope;
     return httpClient.get('/api/media', {
-      searchParams: type ? { type } : undefined,
+      searchParams: Object.keys(searchParams).length > 0 ? searchParams : undefined,
       signal,
       schema: z.array(MediaItemSchema),
     });
@@ -39,18 +49,20 @@ export const mediaService = {
   },
 
   /**
-   * Faz upload multipart de um arquivo para a pasta/categoria informada.
+   * Faz upload multipart de um arquivo para a pasta/categoria/escopo informado.
    *
    * @param file - Arquivo selecionado pelo usuário.
    * @param folder - Subpasta relativa de destino.
    * @param type - Categoria isolada de destino.
+   * @param scope - Escopo lógico (`MEDIA`, `WORSHIP_BG`, `BIBLE_BG`).
    * @returns Item de mídia recém-criado.
    */
-  async uploadFile(file: File, folder = '', type?: MediaType): Promise<MediaItem> {
+  async uploadFile(file: File, folder = '', type?: MediaType, scope: MediaScope = 'MEDIA'): Promise<MediaItem> {
     const formData = new FormData();
     formData.append('file', file);
     if (folder) formData.append('folder', folder);
     if (type) formData.append('type', type);
+    formData.append('scope', scope);
 
     const response = await rawKy.post('api/media/upload', {
       body: formData,
@@ -61,6 +73,17 @@ export const mediaService = {
       throw new Error(payload.error || 'Falha ao enviar arquivo de mídia');
     }
     return MediaItemSchema.parse(payload.data);
+  },
+
+  /**
+   * Copia uma imagem ou vídeo de culto para uma biblioteca isolada de fundo de tema.
+   *
+   * @param itemId - ID da mídia de origem.
+   * @param targetScope - Escopo de destino (`WORSHIP_BG` ou `BIBLE_BG`).
+   * @returns Item copiado na biblioteca de fundos.
+   */
+  async copyToScope(itemId: string, targetScope: BackgroundMediaScope): Promise<MediaItem> {
+    return httpClient.post('/api/media/copy-to-scope', { itemId, targetScope }, { schema: MediaItemSchema });
   },
 
   /**
@@ -142,13 +165,14 @@ export const mediaService = {
   },
 
   /**
-   * Reescaneia os diretórios de mídia em disco.
+   * Reescaneia os diretórios de mídia e fundos em disco.
    *
    * @param type - Categoria opcional a filtrar na resposta.
+   * @param scope - Escopo lógico opcional.
    * @returns Lista de itens e pastas atualizadas.
    */
-  async rescan(type?: MediaType): Promise<{ items: MediaItem[]; folders: string[] }> {
-    return httpClient.post('/api/media/rescan', { type });
+  async rescan(type?: MediaType, scope?: MediaScope): Promise<{ items: MediaItem[]; folders: string[] }> {
+    return httpClient.post('/api/media/rescan', { type, scope });
   },
 
   /**
@@ -156,10 +180,11 @@ export const mediaService = {
    *
    * @param folder - Subpasta relativa atual.
    * @param type - Categoria isolada.
+   * @param scope - Escopo lógico (`MEDIA`, `WORSHIP_BG`, `BIBLE_BG`).
    * @returns Caminho absoluto aberto.
    */
-  async openLocalFolder(folder?: string, type?: MediaType): Promise<{ path: string }> {
-    return httpClient.post('/api/media/open-folder', { folder: folder || undefined, type });
+  async openLocalFolder(folder?: string, type?: MediaType, scope: MediaScope = 'MEDIA'): Promise<{ path: string }> {
+    return httpClient.post('/api/media/open-folder', { folder: folder || undefined, type, scope });
   },
 
   /**

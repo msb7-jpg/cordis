@@ -136,4 +136,27 @@ describe('MediaRepository (slices/media/daemon)', () => {
     expect(renamed).not.toBeNull();
     expect(renamed?.id).toBe('media-culto-banner-novo');
   });
+
+  it('isola escopos MEDIA, WORSHIP_BG e BIBLE_BG com IDs sem colisão e copia mídia para fundos', () => {
+    const repo = new MediaRepository(testPlaylistsPath, testMediaDir);
+    const serviceImg = repo.saveUploadedMedia('shared.png', Buffer.from('svc'), '', 'IMAGE', 'MEDIA');
+    const worshipBg = repo.saveUploadedMedia('shared.png', Buffer.from('wbg'), '', 'IMAGE', 'WORSHIP_BG');
+    const bibleBg = repo.saveUploadedMedia('shared.png', Buffer.from('bbg'), '', 'IMAGE', 'BIBLE_BG');
+
+    expect(serviceImg.scope).toBe('MEDIA');
+    expect(worshipBg.scope).toBe('WORSHIP_BG');
+    expect(bibleBg.scope).toBe('BIBLE_BG');
+    expect(new Set([serviceImg.id, worshipBg.id, bibleBg.id]).size).toBe(3);
+
+    expect(repo.listMedia({ scope: 'MEDIA' }).some(item => item.id === worshipBg.id)).toBe(false);
+    expect(repo.listMedia({ scope: 'WORSHIP_BG' }).map(item => item.id)).toEqual([worshipBg.id]);
+    expect(repo.listMedia({ scope: 'BIBLE_BG' }).map(item => item.id)).toEqual([bibleBg.id]);
+
+    expect(() => repo.saveUploadedMedia('track.mp3', Buffer.from('aud'), '', 'AUDIO', 'WORSHIP_BG')).toThrow();
+
+    const copied = repo.copyMediaToScope(serviceImg.id, 'BIBLE_BG');
+    expect(copied).not.toBeNull();
+    expect(copied?.scope).toBe('BIBLE_BG');
+    expect(repo.listMedia({ scope: 'BIBLE_BG' }).some(item => item.id === copied?.id)).toBe(true);
+  });
 });

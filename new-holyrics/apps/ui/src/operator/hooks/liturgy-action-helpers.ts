@@ -54,6 +54,7 @@ export function playRoteiroAudio(item: Extract<LiturgyItem, { type: 'MEDIA' }>):
     name: item.title,
     path: item.mediaSrc,
     type: 'AUDIO',
+    scope: 'MEDIA',
     sizeBytes: 0,
     mimeType: 'audio/mpeg',
     tags: ['roteiro'],

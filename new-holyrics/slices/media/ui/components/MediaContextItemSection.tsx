@@ -3,7 +3,18 @@
  * @description Seção de ações individuais de item no menu de contexto de mídia e arquivos.
  */
 
-import { Trash2, Presentation, Image as ImageIcon, Headphones, Eye, Pencil, ExternalLink, Plus } from 'lucide-react';
+import {
+  Trash2,
+  Presentation,
+  Image as ImageIcon,
+  Headphones,
+  Eye,
+  Pencil,
+  ExternalLink,
+  Plus,
+  BookOpen,
+  Palette,
+} from 'lucide-react';
 import { ContextMenuItem, ContextMenuLabel, ContextMenuSeparator } from '@ui/components/ui/context-menu';
 
 /** Propriedades da seção de item individual do menu de contexto. */
@@ -14,6 +25,8 @@ interface MediaContextItemSectionProps {
   onClose: () => void;
   onProjectFullscreen?: () => void;
   onPrimaryAction?: () => void;
+  onCopyToWorshipBg?: () => void;
+  onCopyToBibleBg?: () => void;
   onPreviewItem?: () => void;
   onAddToLiturgy?: () => void;
   onRevealFile?: () => void;
@@ -58,6 +71,23 @@ function buildItemMenuActions(props: MediaContextItemSectionProps): ItemMenuActi
     icon: isAudio ? Headphones : ImageIcon,
     iconClass: isAudio ? 'text-accent' : 'text-muted-foreground',
   });
+  appendItemAction(
+    actions,
+    props.onCopyToWorshipBg,
+    { key: 'copy-worship-bg', label: 'Copiar para Fundo de Louvor', icon: Palette, iconClass: 'text-accent' },
+    !isAudio,
+  );
+  appendItemAction(
+    actions,
+    props.onCopyToBibleBg,
+    {
+      key: 'copy-bible-bg',
+      label: 'Copiar para Fundo da Bíblia',
+      icon: BookOpen,
+      iconClass: 'text-warning-foreground',
+    },
+    !isAudio,
+  );
   appendItemAction(actions, props.onAddToLiturgy, {
     key: 'liturgy',
     label: 'Adicionar ao Roteiro',

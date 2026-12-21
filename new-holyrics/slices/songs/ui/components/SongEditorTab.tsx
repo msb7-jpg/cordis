@@ -73,7 +73,10 @@ export function SongEditorTab({
           </Field>
         </div>
 
-        <Field label="Fundo Associado à Música (Opcional)">
+        <Field
+          label="Fundo Associado à Música (Opcional)"
+          hint={mediaItems.length === 0 ? 'Adicione fundos em Tema → Fundo Padrão Global (Louvor).' : undefined}
+        >
           <Select value={selectedBgId} onChange={event => onChangeSelectedBgId(event.target.value)}>
             <option value="">Nenhum (manter fundo atual do telão)</option>
             {mediaItems.map(media => (

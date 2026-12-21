@@ -47,7 +47,7 @@ Each slice encapsulates `contracts/` (Zod v4 schemas), `daemon/` (persistence & 
 | `songs` | Song library, FTS5 search, Vagalume import, song history | SQLite (`songs`, `songs_fts`, `song_history`) |
 | `bible` | Bible `.bib` ingestion, version management, reference lookup & FTS5 search | SQLite (`bibles`, `bible_books`, `bible_verses`, `bible_verses_fts`) |
 | `liturgy` | Service schedule (`Roteiro Litúrgico`), item ordering, quick presentation | JSON (`culto.json`) |
-| `media` | Images, videos, audio tracks, playlists, folder isolation, playback store, EQ | Filesystem (`assets/media/`) + JSON (`media-playlists.json`) |
+| `media` | Service media (`images/`, `videos/`, `audios/`), isolated theme backgrounds (`backgrounds/worship/`, `backgrounds/bible/`), playlists, playback store, EQ | Filesystem (`assets/media/`) + JSON (`media-playlists.json`) |
 | `pptx` | Native OpenXML metadata extraction, convert-once rasterization (`PowerPoint COM` / `LibreOffice + PDF rasterizer`), HTTP slide serving (`/api/pptx/slides/:deckId/:slideIndex`, `/capabilities`, `/rerender`), deck folders | Filesystem (`assets/media/files/` & `.renders/`) + JSON (`data/pptx-decks.json`) |
 | `hitems` | Legacy `.hly` / quick alert & notice items | Filesystem (`data/alerts.hly`) |
 | `navigation` | Output controls (Blackout/Clear Text/Freeze), bottom `LiveSlideStrip`, themes, monitor config, diagnostics, top bar | JSON (`*-settings.json`) + FSM |

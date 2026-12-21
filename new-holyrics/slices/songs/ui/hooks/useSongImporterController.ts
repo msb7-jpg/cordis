@@ -6,6 +6,7 @@
 import { useEffect, useRef } from 'react';
 import { useSignal, useComputed } from '@preact/signals-react';
 import type { MediaItem } from '@slices/media/contracts/media-contracts';
+import { mediaService } from '@slices/media/ui/services/media-service';
 import type { Song } from '../../contracts/song-contracts';
 import { songsService } from '../services/songs-service';
 import {
@@ -65,12 +66,10 @@ export function useSongImporterController(isOpen: boolean, songToEdit?: Song | n
 
   useEffect(() => {
     if (!isOpen) return;
-    fetch('/api/media')
-      .then(res => res.json())
-      .then((json: { ok: boolean; data?: MediaItem[] }) => {
-        if (json.ok && Array.isArray(json.data)) {
-          mediaItems.value = json.data.filter(item => item.type === 'IMAGE' || item.type === 'VIDEO');
-        }
+    mediaService
+      .listMedia(undefined, undefined, 'WORSHIP_BG')
+      .then(items => {
+        mediaItems.value = items.filter(item => item.type === 'IMAGE' || item.type === 'VIDEO');
       })
       .catch(() => {
         mediaItems.value = [];

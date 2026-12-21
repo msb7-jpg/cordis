@@ -104,11 +104,12 @@
 
 ## 4. Media, Audio/Video Playback, PPTX & Keymap
 
-### BR-MEDIA-01: Category Isolation & Filesystem Security
-- Media files are segregated into `assets/media/images/`, `videos/`, and `audios/`; legacy root files are auto-migrated on daemon startup (`media-repository.ts:141-174`).
+### BR-MEDIA-01: Category & Scope Isolation & Filesystem Security
+- Service media files (`scope: 'MEDIA'`) are segregated into `assets/media/images/`, `videos/`, and `audios/`; legacy root files are auto-migrated on daemon startup (`media-repository.ts`).
+- Theme background libraries are isolated into `assets/media/backgrounds/worship/` (`scope: 'WORSHIP_BG'`) and `assets/media/backgrounds/bible/` (`scope: 'BIBLE_BG'`), accepting only visual media (`IMAGE`/`VIDEO`). Deterministic IDs are prefixed by scope (`media-*`, `bg-worship-*`, `bg-bible-*`) to prevent collisions.
 - Supported extensions: Video (`.mp4/.webm/.mov/.mkv`), Image (`.png/.jpg/.jpeg/.webp/.svg`), Audio (`.mp3/.wav/.ogg/.flac/.m4a/.aac`).
-- Path operations must stay inside `assets/media` (`resolveSafeMediaPath`, `:183-191`); category root directories cannot be deleted (`:366`).
-- **`[AUDIT GAP]`:** `POST /api/media/open-folder` (`media-router.ts:435`) currently bypasses `resolveSafeMediaPath`, and `POST /api/media/rescan` reassigns IDs of uploaded items (`media-repository.ts:223-232, 510`).
+- Path operations (including `POST /api/media/open-folder`) must stay inside the resolved media/scope root (`resolveSafeMediaPath`); category root directories cannot be deleted.
+- **`[AUDIT GAP]`:** `POST /api/media/rescan` may reassign IDs only if duplicate filenames collide across folders.
 
 ### BR-MEDIA-02: Audio/Video Mutual Exclusion & Clamping
 - Starting unmuted fullscreen video (`mode === 'MEDIA'` with video background, or `sendVideoCommand('play')`) **automatically pauses** background audio (`media-playback-store.ts:79-99, 382-384`; `useOperatorController.ts:260-262`).

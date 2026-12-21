@@ -1,17 +1,20 @@
 /**
  * @module slices/media/daemon/routes/media-mutation-handlers
- * @description Manipuladores REST de mutação para catálogo de mídias, pastas isoladas, playlists e ações no SO.
+ * @description Manipuladores REST de mutação para catálogo de mídias, escopos de fundo isolados, playlists e ações no SO.
  */
 
-import { join } from 'node:path';
 import { jsonResponse, type ApiContext } from '../../../../apps/daemon/src/api/context';
 import { openFolderInOs, revealFileInOs } from '../../../../apps/daemon/src/utils/os-explorer';
 import {
   AudioPlaylistSchema,
   AudioTrackSchema,
+  MediaScopeSchema,
   MediaTypeSchema,
+  type BackgroundMediaScope,
+  type MediaScope,
   type MediaType,
 } from '../../contracts/media-contracts';
+import { resolveSafeMediaPath } from '../media-fs-helpers';
 
 function errorMessage(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;
@@ -26,6 +29,18 @@ function errorMessage(error: unknown, fallback: string): string {
 export function parseMediaCategory(rawValue: unknown): MediaType | undefined {
   if (typeof rawValue !== 'string' || !rawValue.trim()) return undefined;
   const parsed = MediaTypeSchema.safeParse(rawValue.toUpperCase());
+  return parsed.success ? parsed.data : undefined;
+}
+
+/**
+ * Normaliza e valida um parâmetro de escopo lógico de mídia (`MEDIA`, `WORSHIP_BG`, `BIBLE_BG`).
+ *
+ * @param rawValue - Valor textual recebido por query string ou payload JSON.
+ * @returns Escopo tipado ou undefined quando ausente ou inválido.
+ */
+export function parseMediaScope(rawValue: unknown): MediaScope | undefined {
+  if (typeof rawValue !== 'string' || !rawValue.trim()) return undefined;
+  const parsed = MediaScopeSchema.safeParse(rawValue.toUpperCase());
   return parsed.success ? parsed.data : undefined;
 }
 
@@ -69,57 +84,89 @@ export async function handleAddPlaylistTrack(
   }
 }
 
+async function uploadMultipartMedia(request: Request, targetUrl: URL, context: ApiContext): Promise<Response> {
+  const formData = await request.formData();
+  const uploadedFile = formData.get('file');
+  if (!uploadedFile || typeof uploadedFile === 'string') {
+    return jsonResponse({ ok: false, error: 'Arquivo não fornecido no formulário' }, 400);
+  }
+  const formFolder = formData.get('folder');
+  const savedItem = context.mediaRepo.saveUploadedMedia(
+    uploadedFile.name,
+    new Uint8Array(await uploadedFile.arrayBuffer()),
+    typeof formFolder === 'string' ? formFolder : targetUrl.searchParams.get('folder') || '',
+    parseMediaCategory(formData.get('type')) ?? parseMediaCategory(targetUrl.searchParams.get('type')),
+    parseMediaScope(formData.get('scope')) ?? parseMediaScope(targetUrl.searchParams.get('scope')) ?? 'MEDIA',
+  );
+  return jsonResponse({ ok: true, data: savedItem });
+}
+
+async function uploadBase64Media(request: Request, targetUrl: URL, context: ApiContext): Promise<Response> {
+  const payload = (await request.json()) as {
+    filename?: string;
+    base64Data?: string;
+    folder?: string;
+    type?: string;
+    scope?: string;
+  };
+  if (!payload.filename || !payload.base64Data) {
+    return jsonResponse({ ok: false, error: 'Campos filename e base64Data são obrigatórios' }, 400);
+  }
+  const cleanBase64 = payload.base64Data.includes(',') ? payload.base64Data.split(',')[1] || '' : payload.base64Data;
+  const savedItem = context.mediaRepo.saveUploadedMedia(
+    payload.filename,
+    new Uint8Array(Buffer.from(cleanBase64, 'base64')),
+    payload.folder ?? (targetUrl.searchParams.get('folder') || ''),
+    parseMediaCategory(payload.type) ?? parseMediaCategory(targetUrl.searchParams.get('type')),
+    parseMediaScope(payload.scope) ?? parseMediaScope(targetUrl.searchParams.get('scope')) ?? 'MEDIA',
+  );
+  return jsonResponse({ ok: true, data: savedItem });
+}
+
 /**
  * Processa upload de mídia via multipart FormData ou payload JSON Base64.
  *
  * @param request - Requisição HTTP.
- * @param targetUrl - URL com parâmetros opcionais `folder` e `type`.
+ * @param targetUrl - URL com parâmetros opcionais `folder`, `type` e `scope`.
  * @param context - Contexto da API.
  * @returns Resposta HTTP com item criado.
  */
 export async function handleUploadMedia(request: Request, targetUrl: URL, context: ApiContext): Promise<Response> {
   try {
     const contentType = request.headers.get('content-type') || '';
-    const queryFolder = targetUrl.searchParams.get('folder') || '';
-    const queryType = parseMediaCategory(targetUrl.searchParams.get('type'));
-
     if (contentType.includes('multipart/form-data')) {
-      const formData = await request.formData();
-      const uploadedFile = formData.get('file');
-      const formFolderRaw = formData.get('folder');
-      const formFolder = typeof formFolderRaw === 'string' ? formFolderRaw : queryFolder;
-      const formCategory = parseMediaCategory(formData.get('type')) ?? queryType;
-      if (!uploadedFile || typeof uploadedFile === 'string') {
-        return jsonResponse({ ok: false, error: 'Arquivo não fornecido no formulário' }, 400);
-      }
-      const savedItem = context.mediaRepo.saveUploadedMedia(
-        uploadedFile.name,
-        new Uint8Array(await uploadedFile.arrayBuffer()),
-        formFolder,
-        formCategory,
-      );
-      return jsonResponse({ ok: true, data: savedItem });
+      return await uploadMultipartMedia(request, targetUrl, context);
     }
-
-    const payload = (await request.json()) as {
-      filename?: string;
-      base64Data?: string;
-      folder?: string;
-      type?: string;
-    };
-    if (!payload.filename || !payload.base64Data) {
-      return jsonResponse({ ok: false, error: 'Campos filename e base64Data são obrigatórios' }, 400);
-    }
-    const cleanBase64 = payload.base64Data.includes(',') ? payload.base64Data.split(',')[1] || '' : payload.base64Data;
-    const savedItem = context.mediaRepo.saveUploadedMedia(
-      payload.filename,
-      new Uint8Array(Buffer.from(cleanBase64, 'base64')),
-      payload.folder ?? queryFolder,
-      parseMediaCategory(payload.type) ?? queryType,
-    );
-    return jsonResponse({ ok: true, data: savedItem });
+    return await uploadBase64Media(request, targetUrl, context);
   } catch (error: unknown) {
     return jsonResponse({ ok: false, error: errorMessage(error, 'Falha no upload de mídia') }, 400);
+  }
+}
+
+/**
+ * Copia uma imagem ou vídeo de culto para uma biblioteca isolada de fundo (`WORSHIP_BG` ou `BIBLE_BG`).
+ *
+ * @param request - Requisição HTTP com `itemId` e `targetScope`.
+ * @param _targetUrl - URL da requisição.
+ * @param context - Contexto da API.
+ * @returns Resposta HTTP com o item copiado.
+ */
+export async function handleCopyMediaToScope(
+  request: Request,
+  _targetUrl: URL,
+  context: ApiContext,
+): Promise<Response> {
+  try {
+    const body = (await request.json()) as { itemId?: string; targetScope?: string };
+    const scope = parseMediaScope(body.targetScope);
+    if (!body.itemId || !scope || scope === 'MEDIA') {
+      return jsonResponse({ ok: false, error: 'itemId e targetScope (WORSHIP_BG ou BIBLE_BG) são obrigatórios' }, 400);
+    }
+    const copied = context.mediaRepo.copyMediaToScope(body.itemId, scope as BackgroundMediaScope);
+    if (!copied) return jsonResponse({ ok: false, error: 'Mídia de origem não encontrada' }, 404);
+    return jsonResponse({ ok: true, data: copied });
+  } catch (error: unknown) {
+    return jsonResponse({ ok: false, error: errorMessage(error, 'Falha ao copiar mídia para fundos') }, 400);
   }
 }
 
@@ -197,28 +244,29 @@ export async function handleRenameMedia(request: Request, _targetUrl: URL, conte
 }
 
 /**
- * Reescaneia diretórios de mídias em disco.
+ * Reescaneia diretórios de mídias e fundos em disco.
  *
  * @param request - Requisição HTTP.
  * @param targetUrl - URL da requisição.
  * @param context - Contexto da API.
- * @returns Resposta HTTP com catálogo e pastas atualizados.
+ * @returns Resposta HTTP com catálogo atualizado.
  */
 export async function handleRescanMedia(request: Request, targetUrl: URL, context: ApiContext): Promise<Response> {
-  const body = (await request.json().catch(() => ({}))) as { type?: string };
+  const body = (await request.json().catch(() => ({}))) as { type?: string; scope?: string };
   const category = parseMediaCategory(body.type ?? targetUrl.searchParams.get('type'));
+  const scope = parseMediaScope(body.scope ?? targetUrl.searchParams.get('scope'));
   context.mediaRepo.scanMediaDirectory(true);
   return jsonResponse({
     ok: true,
     data: {
-      items: context.mediaRepo.listMedia(category ? { type: category } : undefined),
+      items: context.mediaRepo.listMedia({ type: category, scope }),
       folders: context.mediaRepo.listFolders(category),
     },
   });
 }
 
 /**
- * Abre pasta local de mídias no explorador do sistema operacional.
+ * Abre pasta local de mídias no explorador do sistema operacional com validação contra path traversal.
  *
  * @param request - Requisição HTTP.
  * @param _targetUrl - URL da requisição.
@@ -227,13 +275,16 @@ export async function handleRescanMedia(request: Request, targetUrl: URL, contex
  */
 export async function handleOpenMediaFolder(request: Request, _targetUrl: URL, context: ApiContext): Promise<Response> {
   try {
-    const body = (await request.json().catch(() => ({}))) as { folder?: string; type?: string };
-    const baseDir = context.mediaRepo.getMediaDirectory(parseMediaCategory(body.type));
-    const targetDir = body.folder ? join(baseDir, body.folder) : baseDir;
+    const body = (await request.json().catch(() => ({}))) as { folder?: string; type?: string; scope?: string };
+    const scope = parseMediaScope(body.scope) ?? 'MEDIA';
+    const baseDir = context.mediaRepo.getMediaDirectory(parseMediaCategory(body.type), scope);
+    const targetDir = body.folder ? resolveSafeMediaPath(baseDir, body.folder) : baseDir;
     openFolderInOs(targetDir);
     return jsonResponse({ ok: true, data: { path: targetDir } });
   } catch (error: unknown) {
-    return jsonResponse({ ok: false, error: errorMessage(error, 'Falha ao abrir pasta local') }, 500);
+    const message = errorMessage(error, 'Falha ao abrir pasta local');
+    const status = message.includes('fora do diretório') ? 400 : 500;
+    return jsonResponse({ ok: false, error: message }, status);
   }
 }
 

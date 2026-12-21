@@ -1,30 +1,35 @@
 /**
  * @module slices/navigation/ui/hooks/useProjectionThemeDraft
- * @description Hook de estado, carregamento de mídias visuais e persistência do Tema Global da projeção.
+ * @description Hook de estado, carregamento isolado de fundos (`WORSHIP_BG` / `BIBLE_BG`) e persistência do Tema Global.
  */
 
-import { useEffect } from 'react';
+import { useCallback, useEffect, useRef, type RefObject } from 'react';
 import { useSignal } from '@preact/signals-react';
 import { mediaService } from '@slices/media/ui/services/media-service';
-import type { MediaItem } from '@slices/media/contracts/media-contracts';
+import type { BackgroundMediaScope, MediaItem } from '@slices/media/contracts/media-contracts';
 import { DEFAULT_GLOBAL_THEME, type GlobalThemeConfig } from '../../contracts/projector-contracts';
 import { displayService } from '../services/display-service';
 
-/**
- * Estado e ações do editor de Tema Global da projeção.
- */
+/** Estado e ações do editor de Tema Global da projeção. */
 interface ProjectionThemeDraftState {
   draft: GlobalThemeConfig;
-  visualMedia: MediaItem[];
+  worshipBackgrounds: MediaItem[];
+  bibleBackgrounds: MediaItem[];
+  worshipInputRef: RefObject<HTMLInputElement | null>;
+  bibleInputRef: RefObject<HTMLInputElement | null>;
   isSaving: boolean;
+  isUploadingScope: BackgroundMediaScope | null;
   savedNotice: boolean;
   updateDraft: (updater: (prev: GlobalThemeConfig) => GlobalThemeConfig) => void;
+  uploadBackgrounds: (files: FileList | null, scope: BackgroundMediaScope) => Promise<void>;
+  deleteBackground: (itemId: string, scope: BackgroundMediaScope) => Promise<void>;
+  openBackgroundFolder: (scope: BackgroundMediaScope) => Promise<void>;
   resetDefaults: () => void;
   saveTheme: () => Promise<void>;
 }
 
 /**
- * Gerencia rascunho editável do Tema Global e lista de mídias visuais elegíveis.
+ * Gerencia rascunho editável do Tema Global e as bibliotecas isoladas de fundos de Louvor e Bíblia.
  *
  * @param isOpen - Indica se o modal de tema está aberto.
  * @param globalTheme - Tema global atual sincronizado pelo daemon.
@@ -32,30 +37,65 @@ interface ProjectionThemeDraftState {
  */
 export function useProjectionThemeDraft(isOpen: boolean, globalTheme: GlobalThemeConfig): ProjectionThemeDraftState {
   const draft = useSignal<GlobalThemeConfig>(globalTheme);
-  const visualMedia = useSignal<MediaItem[]>([]);
+  const worshipBackgrounds = useSignal<MediaItem[]>([]);
+  const bibleBackgrounds = useSignal<MediaItem[]>([]);
   const isSaving = useSignal(false);
+  const isUploadingScope = useSignal<BackgroundMediaScope | null>(null);
   const savedNotice = useSignal(false);
+  const worshipInputRef = useRef<HTMLInputElement | null>(null);
+  const bibleInputRef = useRef<HTMLInputElement | null>(null);
+
+  const loadScopeItems = useCallback(
+    async (scope: BackgroundMediaScope) => {
+      const items = await mediaService.listMedia(undefined, undefined, scope).catch(() => []);
+      const visuals = items.filter(entry => entry.type !== 'AUDIO');
+      if (scope === 'WORSHIP_BG') worshipBackgrounds.value = visuals;
+      else bibleBackgrounds.value = visuals;
+    },
+    [worshipBackgrounds, bibleBackgrounds],
+  );
 
   useEffect(() => {
     if (!isOpen) return;
     draft.value = globalTheme;
     savedNotice.value = false;
-    mediaService
-      .listMedia()
-      .then(items => {
-        visualMedia.value = items.filter(entry => entry.type !== 'AUDIO');
-      })
-      .catch(() => {
-        visualMedia.value = [];
-      });
-  }, [isOpen, globalTheme, draft, visualMedia, savedNotice]);
+    void loadScopeItems('WORSHIP_BG');
+    void loadScopeItems('BIBLE_BG');
+  }, [isOpen, globalTheme, draft, savedNotice, loadScopeItems]);
 
-  const updateDraft = (updater: (prev: GlobalThemeConfig) => GlobalThemeConfig) => {
-    draft.value = updater(draft.value);
+  const uploadBackgrounds = async (files: FileList | null, scope: BackgroundMediaScope) => {
+    if (!files || files.length === 0) return;
+    isUploadingScope.value = scope;
+    try {
+      let lastUploaded: MediaItem | null = null;
+      for (const file of Array.from(files)) {
+        lastUploaded = await mediaService.uploadFile(file, '', undefined, scope);
+      }
+      await loadScopeItems(scope);
+      if (lastUploaded) {
+        const layer = {
+          type: lastUploaded.type === 'VIDEO' ? ('video' as const) : ('image' as const),
+          source: `/api/media/stream/${encodeURIComponent(lastUploaded.id)}`,
+          loop: lastUploaded.type === 'VIDEO',
+          muted: true,
+        };
+        draft.value =
+          scope === 'WORSHIP_BG'
+            ? { ...draft.value, defaultBackground: layer }
+            : { ...draft.value, bibleBackground: layer };
+      }
+    } finally {
+      isUploadingScope.value = null;
+    }
   };
 
-  const resetDefaults = () => {
-    draft.value = { ...DEFAULT_GLOBAL_THEME };
+  const deleteBackground = async (itemId: string, scope: BackgroundMediaScope) => {
+    await mediaService.deleteItem(itemId);
+    await loadScopeItems(scope);
+  };
+
+  const openBackgroundFolder = async (scope: BackgroundMediaScope) => {
+    await mediaService.openLocalFolder(undefined, undefined, scope);
   };
 
   const saveTheme = async () => {
@@ -71,11 +111,22 @@ export function useProjectionThemeDraft(isOpen: boolean, globalTheme: GlobalThem
 
   return {
     draft: draft.value,
-    visualMedia: visualMedia.value,
+    worshipBackgrounds: worshipBackgrounds.value,
+    bibleBackgrounds: bibleBackgrounds.value,
+    worshipInputRef,
+    bibleInputRef,
     isSaving: isSaving.value,
+    isUploadingScope: isUploadingScope.value,
     savedNotice: savedNotice.value,
-    updateDraft,
-    resetDefaults,
+    updateDraft: updater => {
+      draft.value = updater(draft.value);
+    },
+    uploadBackgrounds,
+    deleteBackground,
+    openBackgroundFolder,
+    resetDefaults: () => {
+      draft.value = { ...DEFAULT_GLOBAL_THEME };
+    },
     saveTheme,
   };
 }
