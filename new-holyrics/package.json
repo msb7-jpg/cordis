@@ -13,6 +13,7 @@
     "dev": "bun run --filter \"@lumen/*\" --parallel dev",
     "tauri:dev": "bun run --filter @lumen/daemon dev & bun run --filter @lumen/ui tauri:dev",
     "tauri:build": "bun run --filter @lumen/ui tauri:build",
+    "prepare:win": "bun run scripts/prepare-windows-bundle.ts",
     "build": "bun run --filter \"@lumen/*\" build",
     "test": "bun test",
     "test:e2e": "bun x playwright test",

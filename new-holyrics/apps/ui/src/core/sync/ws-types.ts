@@ -97,16 +97,21 @@ export type WsServerMessage =
     };
 
 const HTTPS_PROTOCOL = 'https:' as const;
+const TAURI_PROTOCOL = 'tauri:' as const;
+const TAURI_HOSTNAME = 'tauri.localhost' as const;
 const VITE_DEV_PORTS: ReadonlySet<string> = new Set(['3000', '3001', '5173']);
 
 /**
- * Resolve a URL WebSocket dinamicamente com base no host atual para suportar clientes LAN.
+ * Resolve a URL WebSocket dinamicamente com base no host atual para suportar clientes LAN e Tauri.
  *
  * @param clientType - Tipo do cliente conectado ao daemon.
  * @returns Endereço WebSocket completo.
  */
 export function resolveWsUrl(clientType: 'operator' | 'broadcast' = 'operator'): string {
   if (typeof window !== 'undefined' && window.location?.hostname) {
+    if (window.location.protocol === TAURI_PROTOCOL || window.location.hostname === TAURI_HOSTNAME) {
+      return `ws://127.0.0.1:4040/ws?type=${clientType}`;
+    }
     const protocol = window.location.protocol === HTTPS_PROTOCOL ? 'wss:' : 'ws:';
     const host = VITE_DEV_PORTS.has(window.location.port) ? `${window.location.hostname}:4040` : window.location.host;
     return `${protocol}//${host}/ws?type=${clientType}`;

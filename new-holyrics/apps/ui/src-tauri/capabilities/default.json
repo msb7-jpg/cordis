@@ -3,10 +3,14 @@
   "identifier": "default",
   "description": "Permissoes padrao para controle multi-monitor e janelas do LumenLite",
   "windows": ["main", "projector", "stage"],
+  "remote": {
+    "urls": ["http://127.0.0.1:4040/*", "http://localhost:4040/*"]
+  },
   "permissions": [
     "core:default",
     "core:window:allow-show",
     "core:window:allow-hide",
+    "core:window:allow-close",
     "core:window:allow-set-focus",
     "core:window:allow-set-fullscreen",
     "core:window:allow-set-position",

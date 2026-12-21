@@ -4,7 +4,7 @@
  */
 
 import { jsonResponse, type ApiContext } from '../../../../apps/daemon/src/api/context';
-import { handleMediaStreamRequest, handleMediaThumbRequest } from './media-stream-handlers';
+import { handleMediaStreamRequest, handleMediaThumbRequest, handleMediaThumbUpload } from './media-stream-handlers';
 import {
   handleAddPlaylistTrack,
   handleCopyMediaToScope,
@@ -59,6 +59,25 @@ const EXACT_ROUTES: Record<string, MediaRouteHandler> = {
   'POST /api/media/delete-batch': handleDeleteMediaBatch,
 };
 
+function handleMediaThumbRoute(
+  method: HttpMethod | undefined,
+  pathname: string,
+  request: Request,
+  context: ApiContext,
+): Promise<Response> | null {
+  if (!pathname.startsWith('/api/media/thumb/')) {
+    return null;
+  }
+  const mediaId = decodeURIComponent(pathname.replace('/api/media/thumb/', ''));
+  if (method === 'GET') {
+    return handleMediaThumbRequest(mediaId, context);
+  }
+  if (method === 'POST') {
+    return handleMediaThumbUpload(request, mediaId, context);
+  }
+  return null;
+}
+
 async function handlePrefixMediaRoutes(
   method: HttpMethod | undefined,
   pathname: string,
@@ -72,9 +91,8 @@ async function handlePrefixMediaRoutes(
     return handleAddPlaylistTrack(request, playlistId, context);
   }
 
-  if (pathname.startsWith('/api/media/thumb/') && method === 'GET') {
-    return handleMediaThumbRequest(decodeURIComponent(pathname.replace('/api/media/thumb/', '')), context);
-  }
+  const thumbResponse = handleMediaThumbRoute(method, pathname, request, context);
+  if (thumbResponse) return thumbResponse;
 
   if (pathname.startsWith('/api/media/stream/') && method === 'GET') {
     return handleMediaStreamRequest(request, pathname.replace('/api/media/stream/', ''), context);

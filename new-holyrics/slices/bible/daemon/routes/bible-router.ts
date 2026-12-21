@@ -219,7 +219,7 @@ export async function handleBibleRoutes(url: URL, context: ApiContext, request?:
     return null;
   }
 
-  const downloader = new BibleDownloader(context.bibleRepo);
+  const downloader = new BibleDownloader(context.bibleRepo, context.bibleSeedPath);
   const method = request?.method || 'GET';
   const staticHandler = STATIC_ROUTES.get(`${method} ${url.pathname}`);
   if (staticHandler) {

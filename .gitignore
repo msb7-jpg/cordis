@@ -13,6 +13,9 @@ dist/
 # Rust / Tauri
 target/
 src-tauri/target/
+new-holyrics/apps/ui/src-tauri/binaries/
+new-holyrics/apps/ui/src-tauri/resources/
+new-holyrics/dist-release/
 
 # Ignorar arquivos binários pesados e redundantes da análise
 extracted_classes/

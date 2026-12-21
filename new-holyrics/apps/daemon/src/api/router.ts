@@ -20,6 +20,7 @@ import type { ApiContext } from './context';
 import { CORS_HEADERS } from './context';
 import { handleFsmRoutes } from './routes/fsm-router';
 import { handleStatusRoute } from './routes/status-router';
+import { handleStaticAssets } from './static-server';
 
 const HttpMethod = {
   OPTIONS: 'OPTIONS',
@@ -92,6 +93,9 @@ export function createApiRouter(context: ApiContext) {
         const response = await routeHandler(request, targetUrl, context);
         if (response) return response;
       }
+
+      const staticResponse = handleStaticAssets(request, targetUrl, context);
+      if (staticResponse) return staticResponse;
 
       return new Response('LumenLite Daemon Active', { status: 200, headers: CORS_HEADERS });
     },
