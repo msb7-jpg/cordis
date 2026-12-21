@@ -118,7 +118,7 @@ export function OperatorTopBar({
         >
           <span className="flex min-w-0 items-center gap-2 truncate">
             <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
-            <span className="truncate text-muted-foreground">Buscar hino, versículo ou mídia...</span>
+            <span className="truncate text-muted-foreground">Buscar louvor, versículo ou mídia...</span>
           </span>
           <Kbd variant="recessed" size="xs" className="ml-2">
             Ctrl+K

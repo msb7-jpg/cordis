@@ -1,13 +1,13 @@
 {
   "defaultBackground": {
-    "type": "color",
-    "source": "#0d4fe7",
+    "type": "none",
+    "source": "",
     "muted": true,
     "loop": false
   },
   "bibleBackground": {
-    "type": "color",
-    "source": "#1f290f",
+    "type": "none",
+    "source": "",
     "muted": true,
     "loop": false
   },

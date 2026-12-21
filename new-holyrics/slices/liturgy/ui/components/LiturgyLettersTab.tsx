@@ -59,7 +59,7 @@ export function LiturgyLettersTab({
         <SearchInput
           size="xs"
           containerClassName="flex-1 min-w-22"
-          placeholder="Filtrar hino ou versículo (ex: jo 3 16)..."
+          placeholder="Filtrar louvor ou versículo (ex: jo 3 16)..."
           value={songQuery}
           onChange={event => onChangeSongQuery?.(event.target.value)}
           trailing={isLoadingSongs ? <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" /> : undefined}
