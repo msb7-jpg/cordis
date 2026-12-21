@@ -65,13 +65,14 @@ export function useBibleSearchQuery(query: string, limit = 25, version = 'ACF', 
  * @param query - Texto digitado na busca unificada.
  * @param version - Tradução bíblica.
  * @param limit - Quantidade máxima de versículos.
+ * @param bookNumber - Número canônico opcional selecionado para desambiguação.
  * @returns Resultado da consulta progressiva.
  */
-export function useBibleSuggestQuery(query: string, version = 'ACF', limit = 25) {
+export function useBibleSuggestQuery(query: string, version = 'ACF', limit = 25, bookNumber?: number) {
   const cleanQuery = query.trim();
   return useQuery({
-    queryKey: bibleKeys.suggest(cleanQuery, limit, version),
-    queryFn: ({ signal }) => bibleService.suggest(cleanQuery, version, limit, signal),
+    queryKey: bibleKeys.suggest(cleanQuery, limit, version, bookNumber),
+    queryFn: ({ signal }) => bibleService.suggest(cleanQuery, version, limit, signal, bookNumber),
     enabled: cleanQuery.length >= 1,
     staleTime: 20 * 1000,
   });

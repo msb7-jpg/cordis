@@ -52,7 +52,7 @@ function isLiturgyItemLive(state: ScreenState, item: LiturgyItem): boolean {
 }
 
 function renderLettersTab(props: LiturgyScheduleTabContentProps) {
-  const { state } = props;
+  const { state, controller } = props;
   return (
     <LiturgyLettersTab
       songs={props.songs ?? []}
@@ -65,6 +65,16 @@ function renderLettersTab(props: LiturgyScheduleTabContentProps) {
       onSelectSong={props.onSelectSong}
       onProjectSong={props.onProjectSong}
       onSelectBible={props.onSelectBible}
+      onAddBibleToLiturgy={lookup =>
+        controller.handleAddCustomItem({
+          id: `item-bible-${Date.now()}`,
+          type: 'BIBLE',
+          title: `Leitura: ${lookup.reference}`,
+          reference: lookup.reference,
+          version: lookup.version,
+          dualVersion: lookup.dualVersion,
+        })
+      }
       onOpenSongImporter={props.onOpenSongImporter}
       onOpenSongHistory={props.onOpenSongHistory}
     />

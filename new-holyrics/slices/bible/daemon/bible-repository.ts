@@ -234,6 +234,10 @@ export class BibleRepository {
    * @returns Lista ordenada de versículos encontrados para a referência.
    */
   lookupReference(reference: ParsedVerseRef, versionId = 'ACF'): BibleVerse[] {
+    if (reference.isChapterOnly && reference.bookNumber !== undefined) {
+      return this.getChapterVerses(reference.bookNumber, reference.chapter, versionId);
+    }
+
     const endVerse = reference.verseEnd ?? reference.verseStart;
 
     let querySql = `
@@ -360,15 +364,22 @@ export class BibleRepository {
    * @param rawQuery - Texto digitado pelo operador ou pregador.
    * @param versionId - Sigla da tradução.
    * @param limit - Quantidade máxima de versículos sugeridos.
+   * @param preferredBookNumber - Número canônico opcional selecionado para desambiguação.
    * @returns Resposta estruturada com livros, versículos e lookup exato quando aplicável.
    */
-  suggest(rawQuery: string, versionId = 'ACF', limit = 25): BibleSuggestResponse {
-    return buildBibleSuggestions(rawQuery, versionId, limit, {
-      listBooks: ver => this.listBooks(ver),
-      lookupReference: (ref, ver) => this.lookupReference(ref, ver),
-      getChapterVerses: (book, chapter, ver) => this.getChapterVerses(book, chapter, ver),
-      search: (term, opts) => this.search(term, opts),
-    });
+  suggest(rawQuery: string, versionId = 'ACF', limit = 25, preferredBookNumber?: number): BibleSuggestResponse {
+    return buildBibleSuggestions(
+      rawQuery,
+      versionId,
+      limit,
+      {
+        listBooks: ver => this.listBooks(ver),
+        lookupReference: (ref, ver) => this.lookupReference(ref, ver),
+        getChapterVerses: (book, chapter, ver) => this.getChapterVerses(book, chapter, ver),
+        search: (term, opts) => this.search(term, opts),
+      },
+      preferredBookNumber,
+    );
   }
 
   /**

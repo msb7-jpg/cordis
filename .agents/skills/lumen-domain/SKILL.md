@@ -115,6 +115,7 @@ A interface principal do operador (`OperatorView.tsx`) é organizada em 3 coluna
 - `DiagnosticsModal`: `new-holyrics/slices/navigation/ui/components/DiagnosticsModal.tsx`
 - `SongImporterModal`: `new-holyrics/slices/songs/ui/components/SongImporterModal.tsx`
 - `SongHistoryModal`: `new-holyrics/slices/songs/ui/components/SongHistoryModal.tsx`
+- `BibleStudioModal`: `new-holyrics/slices/bible/ui/components/BibleStudioModal.tsx` (Diálogo amplo Slate Pro Studio aberto via `F7`: busca inteligente com desambiguação `Jó`/`João`, Busca Rápida 3 passos `Ctrl+B`, navegador 3 cliques e seleção contígua `X–Y` para o Roteiro)
 - `BibleDownloadModal`: `new-holyrics/slices/bible/ui/components/BibleDownloadModal.tsx`
 - `AutomationModal`: `new-holyrics/slices/automation/ui/components/AutomationModal.tsx`
 - `KeymapModal`: `new-holyrics/slices/keymap/ui/components/KeymapModal.tsx`

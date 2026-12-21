@@ -28,6 +28,7 @@ export const bibleService = {
    * @param version - Tradução bíblica principal (padrão: ACF).
    * @param signal - AbortSignal para cancelamento da requisição.
    * @param dualVersion - Segunda tradução opcional para tela dividida (RF-14).
+   * @param bookNumber - Número canônico opcional para desambiguação explícita.
    * @returns Objeto BibleLookupResponse ou null se inválida.
    */
   async lookup(
@@ -35,11 +36,17 @@ export const bibleService = {
     version = 'ACF',
     signal?: AbortSignal,
     dualVersion?: string,
+    bookNumber?: number,
   ): Promise<BibleLookupResponse | null> {
     if (!reference.trim()) return null;
     try {
       return await httpClient.get<BibleLookupResponse>('/api/bible/lookup', {
-        searchParams: { ref: reference.trim(), version, dualVersion: dualVersion || undefined },
+        searchParams: {
+          ref: reference.trim(),
+          version,
+          dualVersion: dualVersion || undefined,
+          book: bookNumber,
+        },
         signal,
         schema: BibleLookupResponseSchema,
       });
@@ -123,11 +130,18 @@ export const bibleService = {
    * @param version - Tradução bíblica.
    * @param limit - Máximo de versículos retornados.
    * @param signal - Sinal de cancelamento.
+   * @param bookNumber - Número canônico opcional para desambiguação explícita.
    * @returns Sugestões estruturadas.
    */
-  async suggest(query: string, version = 'ACF', limit = 25, signal?: AbortSignal): Promise<BibleSuggestResponse> {
+  async suggest(
+    query: string,
+    version = 'ACF',
+    limit = 25,
+    signal?: AbortSignal,
+    bookNumber?: number,
+  ): Promise<BibleSuggestResponse> {
     return httpClient.get<BibleSuggestResponse>('/api/bible/suggest', {
-      searchParams: { q: query.trim(), version, limit },
+      searchParams: { q: query.trim(), version, limit, book: bookNumber },
       signal,
       schema: BibleSuggestResponseSchema,
     });

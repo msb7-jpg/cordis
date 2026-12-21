@@ -31,10 +31,11 @@
    - Operator searches in the **Músicas** tab (debounced FTS5 query via `GET /api/songs?q=...`).
    - Selecting a song renders clean stanzas in `SongStanzaGrid` (no `[CORO]`/`[V1]` badges).
    - Opening the importer modal (`SongImporterModal`) searches/imports lyrics (Vagalume / manual editor), saves via `POST /api/songs`, invalidates `songs` query keys, and selects the song.
-2. **Bible Reference Lookup, Unified Smart Search & Add-to-Roteiro:**
-   - Operator clicks the fixed **`Bíblia (F7)`** button in `OperatorTopBar` (or chooses **Passagem Bíblica...** in the Roteiro context menu) to open `BibleWorkspacePanel` in the Center Workspace.
-   - `BibleSearchExplorer` (shared across desktop and `/remote/operator`) provides 3-click Book → Chapter browsing when empty and live compatible book/verse suggestions (`GET /api/bible/suggest`) when typing (book prefix, chapter, partial verse prefix, full ref, or FTS5 keyword).
-   - Desktop click loads a chapter/passage into `BibleVerseGrid` (double-click projects); mobile `/remote/operator` tap projects immediately with Prev/Next verse controls. **`+ Roteiro`** buttons add passages directly to `culto.json`.
+2. **Bible Studio Dialog (`F7`), Fast Lookup, Range Selection (`X–Y`) & Mobile Remote:**
+   - Operator clicks the fixed **`Bíblia (F7)`** button in `OperatorTopBar` (or presses `F7` / chooses **Passagem Bíblica...** in the Roteiro context menu) to open the wide **`BibleStudioModal`** (`Modal size="2xl" height="fixed-xl"`).
+   - Inside `BibleStudioModal`, the operator can: (a) type references, ranges, chapters, or keywords in `BibleStudioSearchBar` with explicit disambiguation chips (`Qual livro? [João] [Jó] ...`), while accented `"Jó 3"` resolves immediately to Jó; (b) open the 3-step **`Busca Rápida`** overlay (`Ctrl+B`, `Livro → Capítulo → Versículo/Intervalo`); or (c) browse side-by-side via `BibleThreeClickNavigator` (66 books in `Siglas`/`Nomes` + `Capítulos` + `Versículos`).
+   - Selecting contiguous verse ranges **`X–Y`** works identically via `Shift+Click` (reading pane or verse grid), `De–Até` controls, or typing `Jó 3:1-10`; clicking **`Roteiro · X–Y`** saves that exact range (and optional `dualVersion`) to `culto.json`.
+   - Selecting a Bible item from the Roteiro renders the lean `BibleWorkspacePanel` (`BibleVerseGrid` with sub-range selection and **`Abrir Bíblia (F7)`** shortcut). Mobile `/remote/operator` reuses the upgraded `BibleSearchExplorer` with disambiguation chips and range action cards.
 
 ---
 

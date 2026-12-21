@@ -26,6 +26,7 @@ interface LiturgyLettersTabProps {
   onSelectSong?: (songId: string) => void;
   onProjectSong?: (songId: string) => void;
   onSelectBible?: (lookup: BibleLookupResponse) => void;
+  onAddBibleToLiturgy?: (lookup: BibleLookupResponse) => void;
   onOpenSongImporter?: () => void;
   onOpenSongHistory?: () => void;
 }
@@ -44,6 +45,7 @@ export function LiturgyLettersTab({
   onSelectSong,
   onProjectSong,
   onSelectBible,
+  onAddBibleToLiturgy,
   onOpenSongImporter,
   onOpenSongHistory,
 }: LiturgyLettersTabProps) {
@@ -90,7 +92,11 @@ export function LiturgyLettersTab({
 
       <div className="flex flex-1 min-h-0 flex-col gap-1.5 overflow-y-auto p-2.5 text-xs">
         {bibleLookupResult && onSelectBible && (
-          <BibleQuickLookupCard lookup={bibleLookupResult} onProject={onSelectBible} />
+          <BibleQuickLookupCard
+            lookup={bibleLookupResult}
+            onProject={onSelectBible}
+            onAddToLiturgy={onAddBibleToLiturgy}
+          />
         )}
         <SongSearchList
           songs={songs}

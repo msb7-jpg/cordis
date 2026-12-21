@@ -6,6 +6,15 @@
 import { z } from 'zod';
 
 /**
+ * Candidato de livro bíblico retornado em casos de ambiguidade léxica (ex: "jo" → João / Jó).
+ */
+export interface AmbiguousBookCandidate {
+  number: number;
+  name: string;
+  abbreviation: string;
+}
+
+/**
  * Referência bíblica estruturada retornada pelo micro-parser léxico.
  */
 export interface ParsedVerseRef {
@@ -16,6 +25,9 @@ export interface ParsedVerseRef {
   chapter: number;
   verseStart: number;
   verseEnd?: number;
+  isChapterOnly?: boolean;
+  isAmbiguous?: boolean;
+  ambiguousBooks?: AmbiguousBookCandidate[];
 }
 
 const BibleVerseSchema = z.object({
@@ -103,6 +115,11 @@ export const BibleSuggestResponseSchema = z.object({
   books: z.array(BibleBookSummarySchema),
   verses: z.array(BibleSearchResultSchema),
   resolvedLookup: BibleLookupResponseSchema.optional(),
+  isAmbiguousBook: z.boolean().optional(),
+  selectedBookNumber: z.number().int().positive().optional(),
+  parsedChapter: z.number().int().positive().optional(),
+  parsedVerseStart: z.number().int().positive().optional(),
+  parsedVerseEnd: z.number().int().positive().optional(),
 });
 
 /** Resposta de sugestão inteligente para busca bíblica desktop e móvel. */

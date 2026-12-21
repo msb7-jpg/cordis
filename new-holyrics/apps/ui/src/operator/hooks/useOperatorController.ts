@@ -52,6 +52,7 @@ export function useOperatorController(options: UseOperatorControllerOptions) {
   const activeBible = useSignal<BibleLookupResponse | null>(null);
   const dualBibleVersion = useSignal<string | null>(null);
   const isSpotlightOpen = useSignal(false);
+  const isBibleStudioOpen = useSignal(false);
   const workspaceItem = useSignal<WorkspaceItem | null>(null);
   const workspaceFocusedIndex = useSignal(0);
 
@@ -86,11 +87,16 @@ export function useOperatorController(options: UseOperatorControllerOptions) {
     setWorkspace({ type: 'BIBLE', lookup }, null, lookup);
     workspaceFocusedIndex.value = focusVerseIndex;
   };
-  const handleOpenBibleExplorer = () =>
-    setWorkspace({ type: 'BIBLE', lookup: activeBible.value }, null, activeBible.value);
-  const handleAddBibleToLiturgy = (reference: string, version = 'ACF') =>
+  const handleAddBibleToLiturgy = (reference: string, version = 'ACF', dualVersion?: string) =>
     addLiturgyItem({
-      item: { id: `item-bible-${Date.now()}`, type: 'BIBLE', title: `Leitura: ${reference}`, reference, version },
+      item: {
+        id: `item-bible-${Date.now()}`,
+        type: 'BIBLE',
+        title: `Leitura: ${reference}`,
+        reference,
+        version,
+        dualVersion: dualVersion || undefined,
+      },
     });
   const handleSelectTextNote = (item: Extract<LiturgyItem, { type: 'TEXT' }>) =>
     setWorkspace(buildTextNoteWorkspaceItem(item));
@@ -170,8 +176,9 @@ export function useOperatorController(options: UseOperatorControllerOptions) {
 
   useOperatorShortcuts({
     isSpotlightOpen: isSpotlightOpen.value,
+    isModalOpen: isBibleStudioOpen.value,
     onToggleSpotlight: () => (isSpotlightOpen.value = !isSpotlightOpen.value),
-    onOpenBible: handleOpenBibleExplorer,
+    onOpenBible: () => (isBibleStudioOpen.value = !isBibleStudioOpen.value),
     onNavNext: () => dispatch({ type: 'NAV_NEXT' }),
     onNavPrev: () => dispatch({ type: 'NAV_PREV' }),
     onOutputBlackout: () => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'blackout' }),
@@ -192,6 +199,8 @@ export function useOperatorController(options: UseOperatorControllerOptions) {
     bibleLookupResult,
     isSpotlightOpen: isSpotlightOpen.value,
     setIsSpotlightOpen: (open: boolean) => (isSpotlightOpen.value = open),
+    isBibleStudioOpen: isBibleStudioOpen.value,
+    setIsBibleStudioOpen: (open: boolean) => (isBibleStudioOpen.value = open),
     workspaceItem: workspaceItem.value,
     workspaceFocusedIndex: workspaceFocusedIndex.value,
     setWorkspaceFocusedIndex: (updater: number | ((prev: number) => number)) => {
@@ -199,7 +208,6 @@ export function useOperatorController(options: UseOperatorControllerOptions) {
     },
     handleSelectSong,
     handleSelectBible,
-    handleOpenBibleExplorer,
     handleAddBibleToLiturgy,
     handleSelectTextNote,
     handleChangeDualVersion,
