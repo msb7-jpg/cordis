@@ -118,15 +118,17 @@ async function handleSaveGraph(request: Request, context: ApiContext): Promise<R
 
 async function handleTestTrigger(request: Request, context: ApiContext): Promise<Response> {
   try {
-    const body = (await request.json()) as { triggerType: TriggerType };
-    await context.dagRunner.executeTrigger(body.triggerType, {
+    const body = (await request.json()) as { triggerType: TriggerType; flowId?: string };
+    const result = await context.dagRunner.executeTrigger(body.triggerType, {
       triggerType: body.triggerType,
       state: context.fsm.getState(),
+      flowId: body.flowId,
     });
     const latest = context.dagRunner.getHistory()[0];
     return jsonResponse({
       ok: true,
       message: latest?.details || `Gatilho ${body.triggerType} executado`,
+      steps: result.steps,
       history: context.dagRunner.getHistory().slice(0, 10),
     });
   } catch (error: unknown) {

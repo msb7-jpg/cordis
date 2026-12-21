@@ -140,9 +140,11 @@
 ### BR-AUTO-01: Acyclic DAG Enforcement & Resilient Execution
 - Automation graphs must be strictly acyclic with valid `source`/`target` nodes and no self-loops (`validateGraphAcyclic`, 3-color DFS — `automation-contracts.ts:194-256`).
 - `AutomationRepository.save()` rejects cyclic or invalid graphs; `load()` falls back to `DEFAULT_AUTOMATION_GRAPH` on corruption (`automation-repository.ts:46-98`).
-- Disabled graphs or disabled flows are skipped; per-node execution errors are caught and logged in `history` (capped at 50 entries) without aborting sibling nodes (`dag-runner.ts:106-207`).
+- Disabled graphs or disabled flows are skipped; per-node execution errors are caught and logged in `history` (capped at 50 entries) without aborting sibling nodes (`dag-runner.ts`).
+- `DagRunner.executeTrigger` returns structured `ExecutionTraceResult` (`steps[]` with `nodeId`, `viaEdgeId`, `conditionResult`, `durationMs`, `summary`) for step-by-step playback animation (`POST /api/automation/test-trigger` accepts optional `flowId`).
+- Condition evaluator supports `regex`, `tag` (`title`/`reference`/`content`), and targeted `outputControl` mask flags (`any`, `blackout`, `clearText`, `clearBg`, `freeze`). `ACTION_FSM` supports `SET_BACKGROUND` alongside navigation and output controls.
+- `useAutomationModal` uses typed `automationService` (`httpClient` + Zod v4) and reads live `graph.value` on every flow CRUD action (no stale closure).
 - HTTP actions enforce `timeoutMs ∈ [50, 10000]` (default `500ms`); Delay actions enforce `durationMs ∈ [1, 60000]`; OBS requests enforce `1000ms` timeout (`automation-contracts.ts:82-106`, `obs-client.ts:210-242`).
-- **`[AUDIT GAP]`:** `AutomationModal` has a stale `flows` closure that reverts flow CRUD saves (`AutomationModal.tsx:84-140`), and `regex` condition operator is unimplemented in `DagRunner.evaluateCondition`.
 
 ### BR-STAGE-01: Alert Queue, Timer & Pastor Messages
 - **Alerts:** `message` must be non-empty, `durationSeconds ∈ [3, 600]` (`stage-contracts.ts:38-44`). Active alerts auto-dismiss via `setTimeout` and advance the FIFO `alertQueue` (`stage-engine.ts:107-171`).

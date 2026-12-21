@@ -7,23 +7,18 @@ import { useCallback, useEffect } from 'react';
 import { useComputed, useSignal } from '@preact/signals-react';
 import type { AutomationFlow, AutomationGraph } from '../../contracts/automation-contracts';
 import { DEFAULT_AUTOMATION_GRAPH } from '../../contracts/automation-contracts';
+import { automationService, type ExecutionHistoryItem, type TestTriggerResponse } from '../services/automation-service';
 
 const ESCAPE_KEY = 'Escape' as const;
 
-/**
- * Entrada de histórico de execução exibida na aba de histórico de automações.
- */
-export interface ExecutionHistoryItem {
-  id: string;
-  timestamp: number;
-  triggerType: string;
-  nodesExecuted: number;
-  status: 'success' | 'error' | 'skipped';
-  details: string;
+function resolveFlows(currentGraph: AutomationGraph): AutomationFlow[] {
+  return currentGraph.flows && currentGraph.flows.length > 0
+    ? currentGraph.flows
+    : [{ id: 'default', name: 'Fluxo Principal', enabled: true }];
 }
 
 /**
- * Gerencia carregamento de grafo, fluxos múltiplos, histórico e atalho Escape para `AutomationModal`.
+ * Gerencia carregamento de grafo, fluxos múltiplos sem closure stale, histórico e atalho Escape.
  *
  * @param isOpen - Indica se o modal de automações está aberto.
  * @param onClose - Callback para fechar o modal.
@@ -37,19 +32,13 @@ export function useAutomationModal(isOpen: boolean, onClose: () => void) {
   const activeFlowId = useSignal<string>('default');
   const history = useSignal<ExecutionHistoryItem[]>([]);
 
-  const flows = useComputed<AutomationFlow[]>(() => {
-    const currentFlows = graph.value.flows;
-    if (currentFlows && currentFlows.length > 0) return currentFlows;
-    return [{ id: 'default', name: 'Fluxo Principal', enabled: true }];
-  });
+  const flows = useComputed<AutomationFlow[]>(() => resolveFlows(graph.value));
 
   const loadHistory = useCallback(() => {
-    fetch('/api/automation/history')
-      .then(res => res.json())
-      .then((json: { ok: boolean; data?: ExecutionHistoryItem[] }) => {
-        if (json.ok && Array.isArray(json.data)) {
-          history.value = json.data;
-        }
+    void automationService
+      .getHistory()
+      .then(items => {
+        history.value = items;
       })
       .catch(() => {
         history.value = [];
@@ -58,24 +47,18 @@ export function useAutomationModal(isOpen: boolean, onClose: () => void) {
 
   useEffect(() => {
     if (!isOpen) return;
-
     loading.value = true;
-    fetch('/api/automation')
-      .then(res => res.json())
-      .then((json: { ok: boolean; data?: { graph: AutomationGraph; obsStatus: { connected: boolean } } }) => {
-        if (json.ok && json.data) {
-          graph.value = json.data.graph;
-          obsConnected.value = json.data.obsStatus.connected;
-          activeFlowId.value = json.data.graph.flows?.[0]?.id || 'default';
-        }
+    void automationService
+      .loadState()
+      .then(payload => {
+        graph.value = payload.graph;
+        obsConnected.value = payload.obsStatus.connected;
+        activeFlowId.value = resolveFlows(payload.graph)[0]?.id ?? 'default';
       })
-      .catch(() => {
-        // Mantém estado atual caso daemon esteja offline
-      })
+      .catch(() => undefined)
       .finally(() => {
         loading.value = false;
       });
-
     loadHistory();
   }, [isOpen, graph, obsConnected, loading, activeFlowId, loadHistory]);
 
@@ -91,77 +74,56 @@ export function useAutomationModal(isOpen: boolean, onClose: () => void) {
   const handleSaveGraph = async (updatedGraph: AutomationGraph) => {
     const withFlows: AutomationGraph = {
       ...updatedGraph,
-      flows: updatedGraph.flows && updatedGraph.flows.length > 0 ? updatedGraph.flows : flows.value,
+      flows: resolveFlows(updatedGraph.flows?.length ? updatedGraph : graph.value),
     };
-    const res = await fetch('/api/automation', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(withFlows),
-    });
-
-    if (!res.ok) {
-      const err = (await res.json()) as { error?: string };
-      throw new Error(err.error || 'Erro ao salvar automações');
-    }
-
-    graph.value = withFlows;
+    const saved = await automationService.saveGraph(withFlows);
+    graph.value = saved;
   };
 
   const handleCreateFlow = async () => {
     const name = window.prompt('Nome do novo fluxo de automação:');
     if (!name?.trim()) return;
-    const newFlow: AutomationFlow = {
-      id: `flow-${Date.now()}`,
-      name: name.trim(),
-      enabled: true,
-    };
-    const nextGraph: AutomationGraph = { ...graph.value, flows: [...flows.value, newFlow] };
+    const newFlow: AutomationFlow = { id: `flow-${Date.now()}`, name: name.trim(), enabled: true };
+    const latest = graph.value;
+    const nextGraph: AutomationGraph = { ...latest, flows: [...resolveFlows(latest), newFlow] };
     graph.value = nextGraph;
     activeFlowId.value = newFlow.id;
     await handleSaveGraph(nextGraph);
   };
 
   const handleToggleFlow = async (flowId: string) => {
-    const nextFlows = flows.value.map(flow => (flow.id === flowId ? { ...flow, enabled: !flow.enabled } : flow));
-    const nextGraph: AutomationGraph = { ...graph.value, flows: nextFlows };
+    const latest = graph.value;
+    const nextFlows = resolveFlows(latest).map(flow =>
+      flow.id === flowId ? { ...flow, enabled: !flow.enabled } : flow,
+    );
+    const nextGraph: AutomationGraph = { ...latest, flows: nextFlows };
     graph.value = nextGraph;
     await handleSaveGraph(nextGraph);
   };
 
   const handleDeleteFlow = async (flowId: string) => {
-    if (flows.value.length <= 1) return;
-    const nextFlows = flows.value.filter(flow => flow.id !== flowId);
-    const nextNodes = graph.value.nodes.filter(node => (node.flowId || 'default') !== flowId);
+    const latest = graph.value;
+    const currentFlows = resolveFlows(latest);
+    if (currentFlows.length <= 1) return;
+    const nextFlows = currentFlows.filter(flow => flow.id !== flowId);
+    const nextNodes = latest.nodes.filter(node => (node.flowId || 'default') !== flowId);
     const nextNodeIds = new Set(nextNodes.map(node => node.id));
-    const nextEdges = graph.value.edges.filter(edge => nextNodeIds.has(edge.source) && nextNodeIds.has(edge.target));
-    const nextGraph: AutomationGraph = {
-      ...graph.value,
-      flows: nextFlows,
-      nodes: nextNodes,
-      edges: nextEdges,
-    };
+    const nextEdges = latest.edges.filter(edge => nextNodeIds.has(edge.source) && nextNodeIds.has(edge.target));
+    const nextGraph: AutomationGraph = { ...latest, flows: nextFlows, nodes: nextNodes, edges: nextEdges };
     graph.value = nextGraph;
     activeFlowId.value = nextFlows[0]?.id ?? 'default';
     await handleSaveGraph(nextGraph);
   };
 
-  const handleTestTrigger = async (triggerType: string): Promise<string> => {
-    const res = await fetch('/api/automation/test-trigger', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ triggerType }),
-    });
-    const json = (await res.json()) as { ok: boolean; message?: string; history?: ExecutionHistoryItem[] };
-    if (json.history) {
-      history.value = json.history;
-    } else {
-      loadHistory();
-    }
-    return json.message || `Gatilho ${triggerType} testado!`;
+  const handleTestTrigger = async (triggerType: string): Promise<TestTriggerResponse> => {
+    const result = await automationService.testTrigger(triggerType, activeFlowId.value);
+    if (result.history.length > 0) history.value = result.history;
+    else loadHistory();
+    return result;
   };
 
   const handleClearHistory = async () => {
-    await fetch('/api/automation/history', { method: 'DELETE' });
+    await automationService.clearHistory();
     history.value = [];
   };
 

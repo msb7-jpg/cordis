@@ -1,33 +1,33 @@
 /**
  * @module slices/automation/ui/hooks/useAutomationCanvas
- * @description Headless controller para o editor visual de grafos DAG (`AutomationCanvas`).
+ * @description Headless controller para o editor visual de grafos DAG (`AutomationCanvas`) com playback passo a passo.
  */
 
 import { useCallback, useEffect } from 'react';
 import { useComputed, useSignal } from '@preact/signals-react';
 import {
-  applyNodeChanges,
-  applyEdgeChanges,
   addEdge,
-  type Node,
+  applyEdgeChanges,
+  applyNodeChanges,
   type Edge,
-  type OnNodesChange,
-  type OnEdgesChange,
+  type Node,
   type OnConnect,
+  type OnEdgesChange,
+  type OnNodesChange,
 } from '@xyflow/react';
 import type { AutomationGraph, AutomationNode } from '../../contracts/automation-contracts';
 import { validateGraphAcyclic } from '../../contracts/automation-contracts';
+import type { TestTriggerResponse } from '../services/automation-service';
 import {
-  toFlowNode,
-  resolveHandleStroke,
   buildFlowEdges,
   createNodeTemplate,
+  decoratePlaybackGraph,
   mergeFlowIntoGraph,
+  resolveHandleStroke,
+  toFlowNode,
 } from './automation-canvas-helpers';
+import { useAutomationExecutionPlayback } from './useAutomationExecutionPlayback';
 
-/**
- * Estado do menu de contexto sobre nós ou arestas do canvas DAG.
- */
 interface CanvasContextMenuState {
   posX: number;
   posY: number;
@@ -35,18 +35,15 @@ interface CanvasContextMenuState {
   edgeId?: string;
 }
 
-/**
- * Opções de configuração para o controlador do canvas de automação.
- */
 interface UseAutomationCanvasOptions {
   initialGraph: AutomationGraph;
   activeFlowId: string;
   onSaveGraph: (graph: AutomationGraph) => Promise<void>;
-  onTestTrigger?: (triggerType: string) => Promise<string | void>;
+  onTestTrigger?: (triggerType: string) => Promise<TestTriggerResponse>;
 }
 
 /**
- * Gerencia nós, arestas, inspector lateral, menu de contexto e persistência do canvas DAG.
+ * Gerencia nós, arestas, inspector lateral, menu de contexto, persistência e animação de execução do canvas DAG.
  *
  * @param options - Opções do grafo inicial, fluxo ativo e callbacks de salvamento/teste.
  * @returns Estado reativo e manipuladores para `AutomationCanvas`.
@@ -57,8 +54,7 @@ export function useAutomationCanvas(options: UseAutomationCanvasOptions) {
   const initialFlowNodes = initialGraph.nodes
     .filter(node => (node.flowId || 'default') === activeFlowId)
     .map(toFlowNode);
-  const initialNodeIds = new Set(initialFlowNodes.map(node => node.id));
-  const initialFlowEdges = buildFlowEdges(initialGraph, initialNodeIds);
+  const initialFlowEdges = buildFlowEdges(initialGraph, new Set(initialFlowNodes.map(node => node.id)));
 
   const nodes = useSignal<Node[]>(initialFlowNodes);
   const edges = useSignal<Edge[]>(initialFlowEdges);
@@ -66,12 +62,12 @@ export function useAutomationCanvas(options: UseAutomationCanvasOptions) {
   const contextMenu = useSignal<CanvasContextMenuState | null>(null);
   const saveStatus = useSignal<string | null>(null);
   const errorMessage = useSignal<string | null>(null);
+  const playback = useAutomationExecutionPlayback();
 
   useEffect(() => {
     const flowNodes = initialGraph.nodes.filter(node => (node.flowId || 'default') === activeFlowId).map(toFlowNode);
-    const nodeIds = new Set(flowNodes.map(node => node.id));
     nodes.value = flowNodes;
-    edges.value = buildFlowEdges(initialGraph, nodeIds);
+    edges.value = buildFlowEdges(initialGraph, new Set(flowNodes.map(node => node.id)));
     selectedNodeId.value = null;
   }, [initialGraph, activeFlowId, nodes, edges, selectedNodeId]);
 
@@ -102,7 +98,7 @@ export function useAutomationCanvas(options: UseAutomationCanvasOptions) {
       edges.value = addEdge(
         {
           ...connection,
-          animated: true,
+          animated: false,
           style: { stroke: resolveHandleStroke(connection.sourceHandle), strokeWidth: 2 },
         },
         edges.value,
@@ -112,17 +108,23 @@ export function useAutomationCanvas(options: UseAutomationCanvasOptions) {
   );
 
   const selectedNodeData = useComputed<AutomationNode | null>(() => {
-    const targetId = selectedNodeId.value;
-    if (!targetId) return null;
-    const found = nodes.value.find(node => node.id === targetId);
+    const found = nodes.value.find(node => node.id === selectedNodeId.value);
     return found ? (found.data as unknown as AutomationNode) : null;
   });
+
+  const { decoratedNodes, decoratedEdges } = decoratePlaybackGraph(
+    nodes.value,
+    edges.value,
+    playback.hasPlaybackState,
+    playback.nodeStatuses,
+    playback.activeEdgeIds,
+    playback.completedEdges,
+  );
 
   const updateNodeData = (nodeId: string, updater: (prev: AutomationNode) => AutomationNode) => {
     nodes.value = nodes.value.map(node => {
       if (node.id !== nodeId) return node;
-      const updated = updater(node.data as unknown as AutomationNode);
-      return { ...node, data: updated as unknown as Record<string, unknown> };
+      return { ...node, data: updater(node.data as unknown as AutomationNode) as unknown as Record<string, unknown> };
     });
   };
 
@@ -148,29 +150,15 @@ export function useAutomationCanvas(options: UseAutomationCanvasOptions) {
     selectedNodeId.value = newId;
   };
 
-  const handleDeleteNode = (nodeId: string) => {
-    nodes.value = nodes.value.filter(node => node.id !== nodeId);
-    edges.value = edges.value.filter(edge => edge.source !== nodeId && edge.target !== nodeId);
-    if (selectedNodeId.value === nodeId) {
-      selectedNodeId.value = null;
-    }
-  };
-
-  const handleDeleteEdge = (edgeId: string) => {
-    edges.value = edges.value.filter(edge => edge.id !== edgeId);
-  };
-
   const handleSave = async () => {
     errorMessage.value = null;
     saveStatus.value = null;
-
     const mergedGraph = mergeFlowIntoGraph(initialGraph, activeFlowId, nodes.value, edges.value);
     const acyclicCheck = validateGraphAcyclic(mergedGraph.nodes, mergedGraph.edges);
     if (!acyclicCheck.isValid) {
       errorMessage.value = acyclicCheck.error || 'Grafo possui ciclos inválidos';
       return;
     }
-
     try {
       await onSaveGraph(mergedGraph);
       saveStatus.value = 'Automações salvas com sucesso!';
@@ -188,8 +176,9 @@ export function useAutomationCanvas(options: UseAutomationCanvasOptions) {
     try {
       const firstTrigger = nodes.value.find(node => (node.data as unknown as AutomationNode).kind === 'TRIGGER');
       const triggerType = (firstTrigger?.data as unknown as AutomationNode)?.triggerConfig?.type || 'ON_SLIDE_CHANGE';
-      const message = await onTestTrigger(triggerType);
-      saveStatus.value = typeof message === 'string' && message ? message : `Teste "${triggerType}" disparado!`;
+      const result = await onTestTrigger(triggerType);
+      playback.startPlayback(result.steps);
+      saveStatus.value = result.message;
       setTimeout(() => {
         saveStatus.value = null;
       }, 3500);
@@ -199,8 +188,10 @@ export function useAutomationCanvas(options: UseAutomationCanvasOptions) {
   };
 
   return {
-    nodes: nodes.value,
-    edges: edges.value,
+    nodes: decoratedNodes,
+    edges: decoratedEdges,
+    isPlaying: playback.isPlaying,
+    stopPlayback: playback.stopPlayback,
     selectedNodeData: selectedNodeData.value,
     contextMenu: contextMenu.value,
     saveStatus: saveStatus.value,
@@ -217,8 +208,14 @@ export function useAutomationCanvas(options: UseAutomationCanvasOptions) {
     updateNodeData,
     handleAddNode,
     handleDuplicateNode,
-    handleDeleteNode,
-    handleDeleteEdge,
+    handleDeleteNode: (nodeId: string) => {
+      nodes.value = nodes.value.filter(node => node.id !== nodeId);
+      edges.value = edges.value.filter(edge => edge.source !== nodeId && edge.target !== nodeId);
+      if (selectedNodeId.value === nodeId) selectedNodeId.value = null;
+    },
+    handleDeleteEdge: (edgeId: string) => {
+      edges.value = edges.value.filter(edge => edge.id !== edgeId);
+    },
     handleSave,
     handleRunTest,
   };

@@ -6,6 +6,13 @@ import {
   type AutomationNode,
   type AutomationEdge,
 } from '../automation-contracts';
+import {
+  CONDITION_FIELD_CATALOG,
+  FSM_COMMAND_CATALOG,
+  MASTER_MODE_OPTIONS,
+  OBS_REQUEST_CATALOG,
+  TRIGGER_CATALOG,
+} from '../automation-field-catalog';
 
 describe('Automation Contracts & DAG Validation (slices/automation)', () => {
   it('valida o grafo padrão inicial com o Zod v4 Schema', () => {
@@ -86,5 +93,21 @@ describe('Automation Contracts & DAG Validation (slices/automation)', () => {
     const result = validateGraphAcyclic(nodes, edges);
     expect(result.isValid).toBe(false);
     expect(result.error).toContain('destino inexistente');
+  });
+
+  it('cobre todos os MasterModes e metadados tipados no automation-field-catalog', () => {
+    expect(MASTER_MODE_OPTIONS.map(option => option.value)).toEqual([
+      'SONG',
+      'BIBLE',
+      'PPTX',
+      'MEDIA',
+      'COUNTDOWN',
+      'TEXT',
+      'EMPTY',
+    ]);
+    expect(Object.keys(TRIGGER_CATALOG).length).toBe(4);
+    expect(CONDITION_FIELD_CATALOG.some(field => field.id === 'mode')).toBe(true);
+    expect(Object.keys(OBS_REQUEST_CATALOG).length).toBe(9);
+    expect(Object.keys(FSM_COMMAND_CATALOG).length).toBe(5);
   });
 });

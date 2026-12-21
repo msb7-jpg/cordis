@@ -1,18 +1,13 @@
 /**
  * @module slices/automation/ui/hooks/automation-canvas-helpers
- * @description Funções puras auxiliares de conversão e templates de nós para o canvas ReactFlow DAG.
+ * @description Funções puras auxiliares de conversão, templates e visualização de execução para o canvas ReactFlow DAG.
  */
 
 import type { Edge, Node } from '@xyflow/react';
 import type { AutomationGraph, AutomationNode } from '../../contracts/automation-contracts';
+import type { NodeExecutionState } from './useAutomationExecutionPlayback';
 
-/**
- * Identificadores de handles de saída para nós condicionais no canvas DAG.
- */
-const SOURCE_HANDLE = {
-  TRUE: 'true',
-  FALSE: 'false',
-} as const;
+const SOURCE_HANDLE = { TRUE: 'true', FALSE: 'false' } as const;
 
 /**
  * Converte um nó de domínio `AutomationNode` em nó do ReactFlow.
@@ -56,11 +51,8 @@ export function buildFlowEdges(graph: AutomationGraph, nodeIds: ReadonlySet<stri
       source: edge.source,
       target: edge.target,
       sourceHandle: edge.conditionOutcome !== 'always' ? edge.conditionOutcome : undefined,
-      animated: true,
-      style: {
-        stroke: resolveHandleStroke(edge.conditionOutcome),
-        strokeWidth: 2,
-      },
+      animated: false,
+      style: { stroke: resolveHandleStroke(edge.conditionOutcome), strokeWidth: 2 },
     }));
 }
 
@@ -88,7 +80,7 @@ export function createNodeTemplate(kind: AutomationNode['kind'], newId: string, 
       id: newId,
       flowId: activeFlowId,
       kind: 'CONDITION',
-      label: 'Verificar Louvor',
+      label: 'Verificar Modo',
       position: { x: 280, y: 150 },
       conditionConfig: { field: 'mode', operator: 'equals', value: 'SONG' },
     };
@@ -101,6 +93,16 @@ export function createNodeTemplate(kind: AutomationNode['kind'], newId: string, 
       label: 'Trocar Cena OBS',
       position: { x: 500, y: 120 },
       actionObsConfig: { requestType: 'SetCurrentProgramScene', sceneName: 'Cena Louvor' },
+    };
+  }
+  if (kind === 'ACTION_FSM') {
+    return {
+      id: newId,
+      flowId: activeFlowId,
+      kind: 'ACTION_FSM',
+      label: 'Ação Projeção',
+      position: { x: 500, y: 200 },
+      actionFsmConfig: { commandType: 'TOGGLE_OUTPUT_CONTROL', outputControlTarget: 'clearText' },
     };
   }
   if (kind === 'ACTION_DELAY') {
@@ -138,11 +140,11 @@ export function mergeFlowIntoGraph(
   flowNodes: Node[],
   flowEdges: Edge[],
 ): AutomationGraph {
-  const currentFlowNodes: AutomationNode[] = flowNodes.map(node => ({
-    ...(node.data as unknown as AutomationNode),
-    flowId: activeFlowId,
-    position: node.position,
-  }));
+  const currentFlowNodes: AutomationNode[] = flowNodes.map(node => {
+    const raw = { ...(node.data as unknown as Record<string, unknown>) };
+    delete raw.execState;
+    return { ...(raw as unknown as AutomationNode), flowId: activeFlowId, position: node.position };
+  });
 
   const currentFlowEdges = flowEdges.map(edge => ({
     id: edge.id,
@@ -164,4 +166,49 @@ export function mergeFlowIntoGraph(
     nodes: [...otherNodes, ...currentFlowNodes],
     edges: [...otherEdges, ...currentFlowEdges],
   };
+}
+
+/**
+ * Decora nós e arestas com o estado visual da simulação passo a passo (n8n / Power Automate).
+ *
+ * @param nodes - Nós atuais do ReactFlow.
+ * @param edges - Arestas atuais do ReactFlow.
+ * @param hasPlayback - Se há uma simulação ativa ou recém-executada.
+ * @param nodeStatuses - Mapa de status por `nodeId`.
+ * @param activeEdgeIds - Arestas em travessia neste instante.
+ * @param completedEdges - Arestas já concluídas (`success` ou `error`).
+ * @returns Nós e arestas decorados para renderização no canvas.
+ */
+export function decoratePlaybackGraph(
+  nodes: Node[],
+  edges: Edge[],
+  hasPlayback: boolean,
+  nodeStatuses: Record<string, NodeExecutionState>,
+  activeEdgeIds: string[],
+  completedEdges: Record<string, 'success' | 'error'>,
+): { decoratedNodes: Node[]; decoratedEdges: Edge[] } {
+  if (!hasPlayback) return { decoratedNodes: nodes, decoratedEdges: edges };
+  const activeSet = new Set(activeEdgeIds);
+
+  const decoratedNodes = nodes.map(node => ({
+    ...node,
+    data: { ...node.data, execState: nodeStatuses[node.id] },
+  }));
+
+  const decoratedEdges = edges.map(edge => {
+    const isActive = activeSet.has(edge.id);
+    const completed = completedEdges[edge.id];
+    if (isActive) {
+      return { ...edge, animated: true, style: { stroke: '#38bdf8', strokeWidth: 3 } };
+    }
+    if (completed === 'error') {
+      return { ...edge, animated: false, style: { stroke: '#f43f5e', strokeWidth: 2.5 } };
+    }
+    if (completed === 'success') {
+      return { ...edge, animated: true, style: { stroke: '#34d399', strokeWidth: 2.5 } };
+    }
+    return { ...edge, animated: false, style: { stroke: '#52525b', strokeWidth: 1.5, opacity: 0.4 } };
+  });
+
+  return { decoratedNodes, decoratedEdges };
 }

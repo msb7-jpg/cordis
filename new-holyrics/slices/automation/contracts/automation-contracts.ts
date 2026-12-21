@@ -196,6 +196,32 @@ const AutomationFlowSchema = z.object({
 export type AutomationFlow = z.infer<typeof AutomationFlowSchema>;
 
 /**
+ * Registro estruturado de cada etapa executada pelo `DagRunner` para visualização passo a passo.
+ */
+export const ExecutionTraceStepSchema = z.object({
+  nodeId: z.string(),
+  viaEdgeId: z.string().optional(),
+  kind: AutomationNodeKindSchema,
+  label: z.string(),
+  status: z.enum(['success', 'error', 'skipped']),
+  conditionResult: z.boolean().optional(),
+  durationMs: z.number().nonnegative(),
+  summary: z.string(),
+});
+
+/** Etapa individual de rastreamento de execução DAG. */
+export type ExecutionTraceStep = z.infer<typeof ExecutionTraceStepSchema>;
+
+/**
+ * Resultado consolidado da execução de um gatilho DAG.
+ */
+export interface ExecutionTraceResult {
+  steps: ExecutionTraceStep[];
+  executed: number;
+  errors: number;
+}
+
+/**
  * Schema Zod para o grafo completo de automação serializável em `automation.json`.
  */
 export const AutomationGraphSchema = z.object({

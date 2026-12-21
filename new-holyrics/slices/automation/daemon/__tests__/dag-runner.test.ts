@@ -172,13 +172,63 @@ describe('DagRunner (slices/automation/daemon)', () => {
     repository.save(testGraph);
     const runner = new DagRunner(repository, null, null);
 
-    // Deve resolver sem estourar exceção não tratada
-    await expect(
-      runner.executeTrigger('ON_OUTPUT_CONTROL', {
-        triggerType: 'ON_OUTPUT_CONTROL',
-        state: INITIAL_SCREEN_STATE,
-      }),
-    ).resolves.toBeUndefined();
+    // Deve resolver sem estourar exceção não tratada e registrar o trace
+    const result = await runner.executeTrigger('ON_OUTPUT_CONTROL', {
+      triggerType: 'ON_OUTPUT_CONTROL',
+      state: INITIAL_SCREEN_STATE,
+    });
+    expect(result.executed).toBe(2);
+    expect(result.steps.length).toBe(2);
+  });
+
+  it('retorna steps estruturados com viaEdgeId e avalia outputControl específico', async () => {
+    const dispatchedCommands: ActionCommand[] = [];
+    const testGraph: AutomationGraph = {
+      version: 1,
+      enabled: true,
+      obsConnection: { host: 'localhost', port: 4455, autoReconnect: false },
+      nodes: [
+        {
+          id: 'trig-out',
+          kind: 'TRIGGER',
+          label: 'Saída',
+          position: { x: 0, y: 0 },
+          triggerConfig: { type: 'ON_OUTPUT_CONTROL' },
+        },
+        {
+          id: 'cond-blackout',
+          kind: 'CONDITION',
+          label: 'Blackout Ativo?',
+          position: { x: 100, y: 0 },
+          conditionConfig: { field: 'outputControl', operator: 'equals', value: 'blackout' },
+        },
+        {
+          id: 'act-bg',
+          kind: 'ACTION_FSM',
+          label: 'Trocar Fundo',
+          position: { x: 200, y: 0 },
+          actionFsmConfig: { commandType: 'SET_BACKGROUND', backgroundSource: '#10203A' },
+        },
+      ],
+      edges: [
+        { id: 'e-t-c', source: 'trig-out', target: 'cond-blackout', conditionOutcome: 'always' },
+        { id: 'e-c-a', source: 'cond-blackout', target: 'act-bg', conditionOutcome: 'true' },
+      ],
+    };
+
+    repository.save(testGraph);
+    const runner = new DagRunner(repository, null, cmd => dispatchedCommands.push(cmd));
+    const trace = await runner.executeTrigger('ON_OUTPUT_CONTROL', {
+      triggerType: 'ON_OUTPUT_CONTROL',
+      state: { ...INITIAL_SCREEN_STATE, outputControl: { ...INITIAL_SCREEN_STATE.outputControl, blackout: true } },
+    });
+
+    expect(trace.executed).toBe(3);
+    expect(trace.errors).toBe(0);
+    expect(trace.steps[1]?.viaEdgeId).toBe('e-t-c');
+    expect(trace.steps[1]?.conditionResult).toBe(true);
+    expect(trace.steps[2]?.viaEdgeId).toBe('e-c-a');
+    expect(dispatchedCommands[0]?.type).toBe('SET_BACKGROUND');
   });
 
   it('avalia corretamente o operador condicional regex em nós CONDITION', async () => {
