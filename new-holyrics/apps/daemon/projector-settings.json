@@ -19,7 +19,7 @@
   "videoCrossfadeDurationMs": 200,
   "calibration": {
     "offsetX": 0,
-    "offsetY": 0,
+    "offsetY": -5,
     "scaleX": 1,
     "scaleY": 1
   }
