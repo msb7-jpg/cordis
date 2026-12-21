@@ -125,17 +125,27 @@ export function SongHistoryModal({ isOpen, onClose, onSelectSong }: SongHistoryM
           </div>
         ) : (
           <div className="flex flex-col gap-2">
-            {entries.map(entry => (
-              <Card key={entry.id} variant="muted" padding="sm" gap="md" className="flex items-center justify-between">
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-semibold text-foreground-strong">{entry.title}</p>
-                  <p className="truncate text-caption text-muted-foreground">{entry.artist}</p>
-                </div>
-                <span className="shrink-0 font-mono text-caption text-muted-foreground">
-                  {new Date(entry.playedAt).toLocaleString('pt-BR')}
-                </span>
-              </Card>
-            ))}
+            {entries.length === 0 ? (
+              <EmptyState title="Nenhuma música registrada na linha do tempo." />
+            ) : (
+              entries.map(entry => (
+                <Card
+                  key={entry.id}
+                  variant="muted"
+                  padding="sm"
+                  gap="md"
+                  className="flex items-center justify-between"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-semibold text-foreground-strong">{entry.title}</p>
+                    <p className="truncate text-caption text-muted-foreground">{entry.artist}</p>
+                  </div>
+                  <span className="shrink-0 font-mono text-caption text-muted-foreground">
+                    {new Date(entry.playedAt).toLocaleString('pt-BR')}
+                  </span>
+                </Card>
+              ))
+            )}
           </div>
         )}
       </ModalBody>

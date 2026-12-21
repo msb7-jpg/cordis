@@ -3,6 +3,7 @@
  * @description Modal de automações DAG com múltiplas regras/fluxos, editor interativo e histórico de execuções.
  */
 
+import { useSignal } from '@preact/signals-react';
 import { Cpu, Plus, Trash2, History, Workflow } from 'lucide-react';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
@@ -29,6 +30,7 @@ interface AutomationModalProps {
  * Diálogo modal padronizado no Design System Slate Pro Studio para automações DAG e histórico.
  */
 export function AutomationModal({ isOpen, onClose }: AutomationModalProps) {
+  const confirmDeleteFlowId = useSignal<string | null>(null);
   const {
     graph,
     obsConnected,
@@ -126,14 +128,27 @@ export function AutomationModal({ isOpen, onClose }: AutomationModalProps) {
                     trailing={
                       flows.length > 1 ? (
                         <Button
-                          variant="ghost"
-                          size="icon-xs"
-                          reveal="hover"
-                          onClick={() => void handleDeleteFlow(flow.id)}
+                          variant={confirmDeleteFlowId.value === flow.id ? 'destructive' : 'ghost'}
+                          size={confirmDeleteFlowId.value === flow.id ? 'xs' : 'icon-xs'}
+                          reveal={confirmDeleteFlowId.value === flow.id ? undefined : 'hover'}
+                          onClick={() => {
+                            if (confirmDeleteFlowId.value !== flow.id) {
+                              confirmDeleteFlowId.value = flow.id;
+                              return;
+                            }
+                            confirmDeleteFlowId.value = null;
+                            void handleDeleteFlow(flow.id);
+                          }}
                           aria-label={`Excluir ${flow.name}`}
-                          title="Excluir Fluxo"
+                          title={
+                            confirmDeleteFlowId.value === flow.id ? 'Clique novamente para excluir' : 'Excluir Fluxo'
+                          }
                         >
-                          <Trash2 className="h-3 w-3" />
+                          {confirmDeleteFlowId.value === flow.id ? (
+                            <span>Excluir?</span>
+                          ) : (
+                            <Trash2 className="h-3 w-3" />
+                          )}
                         </Button>
                       ) : undefined
                     }

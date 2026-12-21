@@ -4,6 +4,7 @@
  */
 
 import { Pencil } from 'lucide-react';
+import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import { LiveIndicator } from '@ui/components/ui/live-indicator';
@@ -40,9 +41,16 @@ export function SongStanzaGrid({
   return (
     <div className="flex flex-col gap-1.5">
       <div className="mb-1 flex items-center justify-between gap-2 text-xs">
-        <span className="truncate font-semibold uppercase tracking-wide text-foreground">
-          {song.title} <span className="font-normal text-muted-foreground">— {song.artist}</span>
-        </span>
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="truncate font-semibold uppercase tracking-wide text-foreground">
+            {song.title} <span className="font-normal text-muted-foreground">— {song.artist}</span>
+          </span>
+          {song.defaultBackground && (
+            <Badge variant="secondary" size="xs" className="shrink-0">
+              Fundo personalizado
+            </Badge>
+          )}
+        </div>
         <Button
           variant="ghost"
           size="sm"

@@ -4,6 +4,7 @@
  * controle de ligar/desligar servidor e inicialização automática.
  */
 
+import { useSignal } from '@preact/signals-react';
 import { QrCode, Smartphone, RefreshCw, ExternalLink, Copy, Check } from 'lucide-react';
 import { Button } from '@ui/components/ui/button';
 import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
@@ -47,6 +48,7 @@ function RemoteQrCodeBox({ qrMatrix, enabled }: { qrMatrix: boolean[][]; enabled
  * Modal de pareamento e configuração do Controle Remoto Mobile.
  */
 export function RemotePairingModal({ isOpen, onClose }: RemotePairingModalProps) {
+  const confirmRotateToken = useSignal(false);
   const {
     pairingInfo,
     selectedRole,
@@ -112,9 +114,20 @@ export function RemotePairingModal({ isOpen, onClose }: RemotePairingModalProps)
               <span>Abrir em Nova Aba</span>
             </Button>
 
-            <Button variant="ghost" onClick={() => void handleRotateTokens()} title="Gerar novo token de segurança">
+            <Button
+              variant={confirmRotateToken.value ? 'destructive' : 'ghost'}
+              onClick={() => {
+                if (!confirmRotateToken.value) {
+                  confirmRotateToken.value = true;
+                  return;
+                }
+                confirmRotateToken.value = false;
+                void handleRotateTokens();
+              }}
+              title="Gerar novo token de segurança (desconecta dispositivos atuais)"
+            >
               <RefreshCw className="h-3.5 w-3.5" />
-              <span>Renovar Token</span>
+              <span>{confirmRotateToken.value ? 'Confirmar Renovação?' : 'Renovar Token'}</span>
             </Button>
           </div>
         </div>

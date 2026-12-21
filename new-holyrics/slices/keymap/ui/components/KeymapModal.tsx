@@ -3,6 +3,7 @@
  * @description Modal para consulta e gerenciamento dos atalhos de teclado (keybindings.json) no padrão Slate Pro Studio.
  */
 
+import { useSignal } from '@preact/signals-react';
 import { Keyboard, RotateCcw, Check } from 'lucide-react';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
@@ -26,6 +27,7 @@ interface KeymapModalProps {
  * Diálogo modal para consulta e restauração dos atalhos de teclado.
  */
 export function KeymapModal({ isOpen, onClose }: KeymapModalProps) {
+  const confirmReset = useSignal(false);
   const { searchQuery, setSearchQuery, resetFeedback, isApple, filteredBindings, handleReset } = useKeymapModal(
     isOpen,
     onClose,
@@ -35,8 +37,8 @@ export function KeymapModal({ isOpen, onClose }: KeymapModalProps) {
     <Modal isOpen={isOpen} onClose={onClose} size="xl" height="fixed-lg" testId="keymap-modal">
       <ModalHeader
         icon={<Keyboard className="h-4 w-4" strokeWidth={1.75} />}
-        title="Atalhos de Teclado (keybindings.json)"
-        description="Mapeamento declarativo de teclas para operação sem mouse e suporte a Stream Deck"
+        title="Atalhos de Teclado"
+        description="Teclas rápidas para operação sem mouse e suporte a Stream Deck"
         onClose={onClose}
       />
 
@@ -51,12 +53,23 @@ export function KeymapModal({ isOpen, onClose }: KeymapModalProps) {
           variant="default"
           size="sm"
           containerClassName="w-80"
-          placeholder="Filtrar por ação, tecla ou descrição..."
+          placeholder="Filtrar por tecla ou descrição..."
           value={searchQuery}
           onChange={event => setSearchQuery(event.target.value)}
         />
 
-        <Button variant="secondary" size="sm" onClick={() => void handleReset()}>
+        <Button
+          variant={confirmReset.value ? 'destructive' : 'secondary'}
+          size="sm"
+          onClick={() => {
+            if (!confirmReset.value && !resetFeedback) {
+              confirmReset.value = true;
+              return;
+            }
+            confirmReset.value = false;
+            void handleReset();
+          }}
+        >
           {resetFeedback ? (
             <>
               <Check className="h-3.5 w-3.5 text-live-foreground" />
@@ -65,7 +78,7 @@ export function KeymapModal({ isOpen, onClose }: KeymapModalProps) {
           ) : (
             <>
               <RotateCcw className="h-3.5 w-3.5 text-warning-foreground" />
-              <span>Restaurar Padrões</span>
+              <span>{confirmReset.value ? 'Confirmar Restauração?' : 'Restaurar Padrões'}</span>
             </>
           )}
         </Button>
@@ -75,7 +88,6 @@ export function KeymapModal({ isOpen, onClose }: KeymapModalProps) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Ação</TableHead>
               <TableHead>Descrição</TableHead>
               <TableHead>Escopo</TableHead>
               <TableHead className="text-right">Atalho</TableHead>
@@ -84,9 +96,6 @@ export function KeymapModal({ isOpen, onClose }: KeymapModalProps) {
           <TableBody>
             {filteredBindings.map(item => (
               <TableRow key={item.id}>
-                <TableCell mono tone="muted">
-                  {item.action}
-                </TableCell>
                 <TableCell tone="soft">{item.description}</TableCell>
                 <TableCell>
                   <Badge variant="secondary" size="xs">

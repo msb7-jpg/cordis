@@ -99,12 +99,7 @@ export function MonitorConfigModal({
           <MonitorCalibrationSection
             calibration={draft.calibration}
             onNudge={nudgeCalibration}
-            onCenterOffsets={() =>
-              void persistDraft({
-                ...draft,
-                calibration: { ...draft.calibration, offsetX: 0, offsetY: 0 },
-              })
-            }
+            onCenterOffsets={() => updateCalibration({ offsetX: 0, offsetY: 0 })}
             onResetCalibration={resetCalibration}
             onUpdateCalibration={updateCalibration}
           />
