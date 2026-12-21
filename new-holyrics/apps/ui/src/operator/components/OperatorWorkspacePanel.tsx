@@ -6,7 +6,7 @@
 import { Loader2 } from 'lucide-react';
 import type { ActionCommand, ScreenState } from '@lumen/core';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
-import { BibleVerseGrid } from '@slices/bible/ui/components/BibleVerseGrid';
+import { BibleWorkspacePanel } from '@slices/bible/ui/components/BibleWorkspacePanel';
 import type { LiturgyItem } from '@slices/liturgy/contracts/liturgy-schema';
 import { TextNoteWorkspacePanel } from '@slices/liturgy/ui/components/TextNoteWorkspacePanel';
 import type { Song } from '@slices/songs/contracts/song-contracts';
@@ -27,7 +27,9 @@ interface OperatorWorkspacePanelProps {
   isLoadingSongDetail: boolean;
   dispatch: (cmd: ActionCommand) => void;
   onChangeDualVersion: (nextDualVersion: string | null) => Promise<void>;
+  onSelectBible: (lookup: BibleLookupResponse, focusVerseIndex?: number) => void;
   onProjectBibleVerse: (lookup: BibleLookupResponse, verseIndex: number) => void;
+  onAddBibleToLiturgy: (reference: string, version: string) => void;
   onProjectSongStanza: (song: Song, stanzaIndex: number) => void;
   onProjectTextSlide: (item: Extract<WorkspaceItem, { type: 'TEXT' }>, slideIndex: number) => void;
   onEditSong: (song: Song) => void;
@@ -37,7 +39,9 @@ interface OperatorWorkspacePanelProps {
 
 function matchesWorkspaceItemId(workspaceItem: WorkspaceItem, activeItemId: string | null): boolean {
   if (workspaceItem.type === 'SONG') return activeItemId === workspaceItem.songId;
-  if (workspaceItem.type === 'BIBLE') return activeItemId === `bible_${workspaceItem.lookup.reference}`;
+  if (workspaceItem.type === 'BIBLE') {
+    return workspaceItem.lookup !== null && activeItemId === `bible_${workspaceItem.lookup.reference}`;
+  }
   if (workspaceItem.type === 'TEXT') return activeItemId === workspaceItem.itemId;
   return !workspaceItem.deckId || activeItemId === workspaceItem.deckId;
 }
@@ -68,32 +72,81 @@ function resolvePptxData(workspaceItem: WorkspaceItem | null, state: ScreenState
 function resolveTargetBible(
   workspaceItem: WorkspaceItem | null,
   activeBible: BibleLookupResponse | null,
-): BibleLookupResponse | null {
-  if (workspaceItem?.type === 'BIBLE') return workspaceItem.lookup;
-  return workspaceItem ? null : activeBible;
+): { shouldShowExplorer: boolean; lookup: BibleLookupResponse | null } {
+  if (workspaceItem?.type === 'BIBLE') return { shouldShowExplorer: true, lookup: workspaceItem.lookup };
+  if (!workspaceItem && activeBible) return { shouldShowExplorer: true, lookup: activeBible };
+  return { shouldShowExplorer: false, lookup: null };
+}
+
+function renderTextNoteWorkspace(
+  textItem: Extract<WorkspaceItem, { type: 'TEXT' }>,
+  props: OperatorWorkspacePanelProps,
+) {
+  const { state, workspaceFocusedIndex, setWorkspaceFocusedIndex, onProjectTextSlide, onEditNote } = props;
+  return (
+    <TextNoteWorkspacePanel
+      title={textItem.title}
+      category={textItem.category}
+      slides={textItem.slides}
+      isLiveOnScreen={isWorkspaceItemLive(textItem, state)}
+      activeSlideIndex={state.foreground.slideIndex}
+      focusedIndex={workspaceFocusedIndex}
+      onSelectSlide={slideIdx => setWorkspaceFocusedIndex(slideIdx)}
+      onProjectSlide={slideIdx => {
+        setWorkspaceFocusedIndex(slideIdx);
+        onProjectTextSlide(textItem, slideIdx);
+      }}
+      onEditNote={() =>
+        onEditNote({
+          id: textItem.itemId,
+          type: 'TEXT',
+          title: textItem.title,
+          content: textItem.rawContent,
+          category: textItem.category,
+        })
+      }
+    />
+  );
+}
+
+function renderSongWorkspace(props: OperatorWorkspacePanelProps) {
+  const { state, currentSong, isLoadingSongDetail, workspaceFocusedIndex, setWorkspaceFocusedIndex } = props;
+  if (isLoadingSongDetail) {
+    return (
+      <div className="flex flex-1 items-center justify-center">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+  if (!currentSong) {
+    return (
+      <EmptyState
+        title="Selecione uma música, passagem bíblica ou apresentação para preparar no workspace"
+        className="flex-1"
+      />
+    );
+  }
+  return (
+    <SongStanzaGrid
+      song={currentSong}
+      activeSlideIndex={state.foreground.slideIndex}
+      isLiveOnScreen={state.mode === 'SONG' && state.activeItemId === currentSong.id}
+      focusedIndex={workspaceFocusedIndex}
+      onSelectStanza={stanzaIdx => setWorkspaceFocusedIndex(stanzaIdx)}
+      onProjectStanza={stanzaIdx => {
+        setWorkspaceFocusedIndex(stanzaIdx);
+        props.onProjectSongStanza(currentSong, stanzaIdx);
+      }}
+      onEditSong={props.onEditSong}
+    />
+  );
 }
 
 /**
- * Renderiza o conteúdo ativo no Workspace central (PPTX, Bíblia ou Música).
+ * Renderiza o conteúdo ativo no Workspace central (PPTX, Texto, Bíblia ou Música).
  */
-export function OperatorWorkspacePanel({
-  state,
-  workspaceItem,
-  workspaceFocusedIndex,
-  setWorkspaceFocusedIndex,
-  activeBible,
-  dualBibleVersion,
-  currentSong,
-  isLoadingSongDetail,
-  dispatch,
-  onChangeDualVersion,
-  onProjectBibleVerse,
-  onProjectSongStanza,
-  onProjectTextSlide,
-  onEditSong,
-  onEditNote,
-  onDeckRerendered,
-}: OperatorWorkspacePanelProps) {
+export function OperatorWorkspacePanel(props: OperatorWorkspacePanelProps) {
+  const { state, workspaceItem, workspaceFocusedIndex, setWorkspaceFocusedIndex, activeBible, dispatch } = props;
   const pptxData = resolvePptxData(workspaceItem, state);
   if (pptxData) {
     return (
@@ -106,84 +159,40 @@ export function OperatorWorkspacePanel({
         workspaceFocusedIndex={workspaceFocusedIndex}
         setWorkspaceFocusedIndex={setWorkspaceFocusedIndex}
         dispatch={dispatch}
-        onDeckRerendered={onDeckRerendered}
+        onDeckRerendered={props.onDeckRerendered}
       />
     );
   }
 
   if (workspaceItem?.type === 'TEXT') {
-    return (
-      <TextNoteWorkspacePanel
-        title={workspaceItem.title}
-        category={workspaceItem.category}
-        slides={workspaceItem.slides}
-        isLiveOnScreen={isWorkspaceItemLive(workspaceItem, state)}
-        activeSlideIndex={state.foreground.slideIndex}
-        focusedIndex={workspaceFocusedIndex}
-        onSelectSlide={slideIdx => setWorkspaceFocusedIndex(slideIdx)}
-        onProjectSlide={slideIdx => {
-          setWorkspaceFocusedIndex(slideIdx);
-          onProjectTextSlide(workspaceItem, slideIdx);
-        }}
-        onEditNote={() =>
-          onEditNote({
-            id: workspaceItem.itemId,
-            type: 'TEXT',
-            title: workspaceItem.title,
-            content: workspaceItem.rawContent,
-            category: workspaceItem.category,
-          })
-        }
-      />
-    );
+    return renderTextNoteWorkspace(workspaceItem, props);
   }
 
-  const targetBible = resolveTargetBible(workspaceItem, activeBible);
-  if (targetBible) {
+  const bibleTarget = resolveTargetBible(workspaceItem, activeBible);
+  if (bibleTarget.shouldShowExplorer) {
     return (
-      <Surface as="section" tone="canvas" padding="md" overflow="y-auto" className="flex h-full flex-col">
-        <BibleVerseGrid
-          activeBible={targetBible}
-          activeSlideIndex={state.foreground.slideIndex}
-          isLiveOnScreen={state.mode === 'BIBLE' && state.activeItemId === `bible_${targetBible.reference}`}
-          focusedIndex={workspaceFocusedIndex}
-          dualVersion={dualBibleVersion}
-          onChangeDualVersion={onChangeDualVersion}
-          onSelectVerse={verseIdx => setWorkspaceFocusedIndex(verseIdx)}
-          onProjectVerse={verseIdx => {
-            setWorkspaceFocusedIndex(verseIdx);
-            onProjectBibleVerse(targetBible, verseIdx);
-          }}
-        />
-      </Surface>
+      <BibleWorkspacePanel
+        activeBible={bibleTarget.lookup}
+        liveItemId={state.activeItemId}
+        liveSlideIndex={state.foreground.slideIndex}
+        isBibleLive={state.mode === 'BIBLE'}
+        focusedIndex={workspaceFocusedIndex}
+        dualVersion={props.dualBibleVersion}
+        onChangeDualVersion={props.onChangeDualVersion}
+        onSelectLookup={props.onSelectBible}
+        onProjectVerse={(lookup, verseIdx) => {
+          setWorkspaceFocusedIndex(verseIdx);
+          props.onProjectBibleVerse(lookup, verseIdx);
+        }}
+        onSelectVerse={verseIdx => setWorkspaceFocusedIndex(verseIdx)}
+        onAddVerseToLiturgy={props.onAddBibleToLiturgy}
+      />
     );
   }
 
   return (
     <Surface as="section" tone="canvas" padding="md" overflow="y-auto" className="flex h-full flex-col">
-      {isLoadingSongDetail ? (
-        <div className="flex flex-1 items-center justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-        </div>
-      ) : currentSong ? (
-        <SongStanzaGrid
-          song={currentSong}
-          activeSlideIndex={state.foreground.slideIndex}
-          isLiveOnScreen={state.mode === 'SONG' && state.activeItemId === currentSong.id}
-          focusedIndex={workspaceFocusedIndex}
-          onSelectStanza={stanzaIdx => setWorkspaceFocusedIndex(stanzaIdx)}
-          onProjectStanza={stanzaIdx => {
-            setWorkspaceFocusedIndex(stanzaIdx);
-            onProjectSongStanza(currentSong, stanzaIdx);
-          }}
-          onEditSong={onEditSong}
-        />
-      ) : (
-        <EmptyState
-          title="Selecione uma música, passagem bíblica ou apresentação para preparar no workspace"
-          className="flex-1"
-        />
-      )}
+      {renderSongWorkspace(props)}
     </Surface>
   );
 }

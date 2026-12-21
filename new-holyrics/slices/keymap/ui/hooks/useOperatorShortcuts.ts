@@ -13,12 +13,16 @@ import { useKeybindings } from './useKeybindings';
 import type { KeyActionId, Keybinding, KeymapConfig } from '../../contracts/keymap-contracts';
 import { DEFAULT_KEYBINDINGS } from '../../contracts/keymap-contracts';
 
+const BIBLE_SHORTCUT_KEY = 'F7' as const;
+const EDITABLE_TAGS: ReadonlySet<string> = new Set(['INPUT', 'TEXTAREA']);
+
 /**
  * Callbacks e estado modal para conectar atalhos declarativos ao console do operador.
  */
 interface OperatorShortcutsOptions {
   isSpotlightOpen: boolean;
   onToggleSpotlight: () => void;
+  onOpenBible?: () => void;
   onNavNext: () => void;
   onNavPrev: () => void;
   onOutputBlackout?: () => void;
@@ -38,6 +42,7 @@ export function useOperatorShortcuts(options: OperatorShortcutsOptions): void {
   const {
     isSpotlightOpen,
     onToggleSpotlight,
+    onOpenBible,
     onNavNext,
     onNavPrev,
     onOutputBlackout,
@@ -89,6 +94,19 @@ export function useOperatorShortcuts(options: OperatorShortcutsOptions): void {
     OPEN_AUTOMATION: onOpenAutomation,
     OPEN_KEYMAP: onOpenKeymap,
   };
+
+  useEffect(() => {
+    if (!onOpenBible) return;
+    const handleBibleKey = (event: KeyboardEvent) => {
+      if (event.key !== BIBLE_SHORTCUT_KEY) return;
+      const target = event.target as HTMLElement | null;
+      if ((target !== null && EDITABLE_TAGS.has(target.tagName)) || target?.isContentEditable) return;
+      event.preventDefault();
+      onOpenBible();
+    };
+    window.addEventListener('keydown', handleBibleKey);
+    return () => window.removeEventListener('keydown', handleBibleKey);
+  }, [onOpenBible]);
 
   useKeybindings({
     bindings: bindings.value,

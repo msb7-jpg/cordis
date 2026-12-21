@@ -102,7 +102,7 @@ export function OperatorRemoteView({
             dispatch={dispatch}
           />
         ) : (
-          <OperatorRemoteSecondaryTabs activeTab={activeTab.value} dispatch={dispatch} />
+          <OperatorRemoteSecondaryTabs activeTab={activeTab.value} state={state} dispatch={dispatch} />
         )}
       </main>
 

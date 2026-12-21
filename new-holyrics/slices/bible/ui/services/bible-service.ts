@@ -1,24 +1,28 @@
 /**
  * @module slices/bible/ui/services/bible-service
- * @description Serviço de rede para lookup de referências (simples e Dual Version - RF-14), busca FTS5 e gerenciador de downloads bíblicos (RF-17).
+ * @description Serviço de rede para lookup de referências, livros, capítulos, sugestões inteligentes e downloads bíblicos.
  */
 
 import { z } from 'zod';
 import { httpClient } from '@ui/core/network/http-client';
 import {
   AvailableBibleDownloadItemSchema,
+  BibleBookSummarySchema,
   BibleLookupResponseSchema,
   BibleSearchResultSchema,
+  BibleSuggestResponseSchema,
   BibleVersionSummarySchema,
   type AvailableBibleDownloadItem,
+  type BibleBookSummary,
   type BibleLookupResponse,
   type BibleSearchResult,
+  type BibleSuggestResponse,
   type BibleVersionSummary,
 } from '../../contracts/bible-contracts';
 
 export const bibleService = {
   /**
-   * Tenta resolver uma referência bíblica (ex: "jo 3 16", "sl 23:1-4") com suporte opcional a 2ª versão (Dual Version).
+   * Tenta resolver uma referência bíblica com suporte opcional a 2ª versão (Dual Version).
    *
    * @param reference - Texto digitado da referência bíblica.
    * @param version - Tradução bíblica principal (padrão: ACF).
@@ -33,14 +37,9 @@ export const bibleService = {
     dualVersion?: string,
   ): Promise<BibleLookupResponse | null> {
     if (!reference.trim()) return null;
-
     try {
       return await httpClient.get<BibleLookupResponse>('/api/bible/lookup', {
-        searchParams: {
-          ref: reference.trim(),
-          version,
-          dualVersion: dualVersion || undefined,
-        },
+        searchParams: { ref: reference.trim(), version, dualVersion: dualVersion || undefined },
         signal,
         schema: BibleLookupResponseSchema,
       });
@@ -71,11 +70,66 @@ export const bibleService = {
    */
   async search(query: string, limit = 25, version = 'ACF', signal?: AbortSignal): Promise<BibleSearchResult[]> {
     if (!query.trim()) return [];
-
     return httpClient.get<BibleSearchResult[]>('/api/bible/search', {
       searchParams: { q: query.trim(), limit, version },
       signal,
       schema: z.array(BibleSearchResultSchema),
+    });
+  },
+
+  /**
+   * Lista os 66 livros bíblicos com contagem de capítulos para navegação guiada.
+   *
+   * @param version - Tradução bíblica.
+   * @param signal - Sinal de cancelamento.
+   * @returns Lista de livros disponíveis.
+   */
+  async listBooks(version = 'ACF', signal?: AbortSignal): Promise<BibleBookSummary[]> {
+    return httpClient.get<BibleBookSummary[]>('/api/bible/books', {
+      searchParams: { version },
+      signal,
+      schema: z.array(BibleBookSummarySchema),
+    });
+  },
+
+  /**
+   * Carrega todos os versículos de um livro e capítulo no formato `BibleLookupResponse`.
+   *
+   * @param bookNumber - Número canônico do livro (1–66).
+   * @param chapter - Número do capítulo.
+   * @param version - Tradução principal.
+   * @param dualVersion - Tradução secundária opcional.
+   * @param signal - Sinal de cancelamento.
+   * @returns Resposta completa do capítulo.
+   */
+  async getChapter(
+    bookNumber: number,
+    chapter: number,
+    version = 'ACF',
+    dualVersion?: string,
+    signal?: AbortSignal,
+  ): Promise<BibleLookupResponse> {
+    return httpClient.get<BibleLookupResponse>('/api/bible/chapter', {
+      searchParams: { book: bookNumber, chapter, version, dualVersion: dualVersion || undefined },
+      signal,
+      schema: BibleLookupResponseSchema,
+    });
+  },
+
+  /**
+   * Sugere livros compatíveis e versículos em tempo real para buscas parciais, referências e termos.
+   *
+   * @param query - Texto parcial digitado pelo usuário.
+   * @param version - Tradução bíblica.
+   * @param limit - Máximo de versículos retornados.
+   * @param signal - Sinal de cancelamento.
+   * @returns Sugestões estruturadas.
+   */
+  async suggest(query: string, version = 'ACF', limit = 25, signal?: AbortSignal): Promise<BibleSuggestResponse> {
+    return httpClient.get<BibleSuggestResponse>('/api/bible/suggest', {
+      searchParams: { q: query.trim(), version, limit },
+      signal,
+      schema: BibleSuggestResponseSchema,
     });
   },
 
@@ -108,7 +162,7 @@ export const bibleService = {
   /**
    * Instala uma nova tradução bíblica em tempo de execução sem reiniciar a aplicação (RF-17).
    *
-   * @param versionId - Sigla da versão (ex: 'NVI', 'ARA', 'NAA').
+   * @param versionId - Sigla da versão.
    * @param versionName - Nome opcional da versão.
    * @returns Dados da versão instalada.
    */

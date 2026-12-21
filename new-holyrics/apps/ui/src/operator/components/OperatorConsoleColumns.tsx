@@ -1,0 +1,103 @@
+/**
+ * @module ui/operator/components/OperatorConsoleColumns
+ * @description Layout de 3 colunas redimensionáveis do console do operador (Navegação | Workspace | Saída).
+ */
+
+import type { ActionCommand, ScreenState } from '@lumen/core';
+import { LiturgyScheduleColumn } from '@slices/liturgy/ui/components/LiturgyScheduleColumn';
+import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigation/contracts/projector-contracts';
+import { OutputMonitorPanel } from '@slices/navigation/ui/components/OutputMonitorPanel';
+import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
+import { ResizableSplitPane } from '@ui/components/ui/ResizableSplitPane';
+import type { useOperatorController } from '../hooks/useOperatorController';
+import type { useOperatorModalsAndLiturgy } from '../hooks/useOperatorModalsAndLiturgy';
+import { OperatorWorkspacePanel } from './OperatorWorkspacePanel';
+
+/**
+ * Propriedades das três colunas principais do console do operador.
+ */
+interface OperatorConsoleColumnsProps {
+  state: ScreenState;
+  stageState: LiveStageState;
+  projectorConfig?: ProjectorDisplayConfig;
+  globalTheme?: GlobalThemeConfig;
+  dispatch: (cmd: ActionCommand) => void;
+  controller: ReturnType<typeof useOperatorController>;
+  modals: ReturnType<typeof useOperatorModalsAndLiturgy>;
+}
+
+/**
+ * Renderiza o split-pane horizontal com Coluna 1 (Liturgia/Mídias), Coluna 2 (Workspace) e Coluna 3 (Monitor/Player).
+ */
+export function OperatorConsoleColumns({
+  state,
+  stageState,
+  projectorConfig,
+  globalTheme,
+  dispatch,
+  controller,
+  modals,
+}: OperatorConsoleColumnsProps) {
+  return (
+    <main className="flex flex-1 min-h-0 overflow-hidden">
+      <ResizableSplitPane
+        direction="horizontal"
+        initialSizes={[27, 47, 26]}
+        minSizes={[18, 28, 18]}
+        storageKey="lumen-split-operator-cols"
+        className="h-full w-full"
+      >
+        <LiturgyScheduleColumn
+          state={state}
+          selectedSong={controller.currentSong}
+          activeBible={controller.activeBible}
+          selectedLiturgyItemId={modals.selectedLiturgyItemId}
+          onSelectItem={modals.handleSelectItemFromRoteiro}
+          onProjectItem={modals.handleProjectItemFromRoteiro}
+          onProjectMedia={controller.handleProjectMediaFullscreen}
+          onSelectBackground={background => dispatch({ type: 'SET_BACKGROUND', background })}
+          onSelectPptxDeck={controller.handleInspectPptxDeck}
+          songs={controller.songs}
+          songQuery={controller.query}
+          onChangeSongQuery={controller.setQuery}
+          isLoadingSongs={controller.isLoadingSongs}
+          selectedSongId={controller.selectedSongId}
+          bibleLookupResult={controller.bibleLookupResult}
+          onSelectSong={controller.handleSelectSong}
+          onProjectSong={controller.handleProjectSongById}
+          onSelectBible={controller.handleSelectBible}
+          onOpenBibleExplorer={controller.handleOpenBibleExplorer}
+          onOpenSongImporter={() => modals.openSongImporter(null)}
+          onOpenSongHistory={() => (modals.isSongHistoryOpen.value = true)}
+        />
+        <OperatorWorkspacePanel
+          state={state}
+          workspaceItem={controller.workspaceItem}
+          workspaceFocusedIndex={controller.workspaceFocusedIndex}
+          setWorkspaceFocusedIndex={controller.setWorkspaceFocusedIndex}
+          activeBible={controller.activeBible}
+          dualBibleVersion={controller.dualBibleVersion}
+          currentSong={controller.currentSong}
+          isLoadingSongDetail={controller.isLoadingSongDetail}
+          dispatch={dispatch}
+          onChangeDualVersion={controller.handleChangeDualVersion}
+          onSelectBible={controller.handleSelectBible}
+          onProjectBibleVerse={controller.handleProjectBibleVerse}
+          onAddBibleToLiturgy={controller.handleAddBibleToLiturgy}
+          onProjectSongStanza={controller.handleProjectSongStanza}
+          onProjectTextSlide={controller.handleProjectTextSlide}
+          onEditSong={modals.openSongImporter}
+          onEditNote={modals.openNoteEditor}
+          onDeckRerendered={controller.handleInspectPptxDeck}
+        />
+        <OutputMonitorPanel
+          state={state}
+          stageState={stageState}
+          projectorConfig={projectorConfig}
+          globalTheme={globalTheme}
+          onToggleOutputControl={target => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target })}
+        />
+      </ResizableSplitPane>
+    </main>
+  );
+}

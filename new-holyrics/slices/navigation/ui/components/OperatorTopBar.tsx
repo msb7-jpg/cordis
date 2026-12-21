@@ -3,7 +3,7 @@
  * @description Barra superior do console do operador com identidade limpa, título editável do evento, busca global centralizada e controles críticos de saída.
  */
 
-import { Search, WifiOff } from 'lucide-react';
+import { BookOpen, Search, WifiOff } from 'lucide-react';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Kbd } from '@ui/components/ui/kbd';
@@ -26,6 +26,8 @@ interface OperatorTopBarProps {
   onExportLiturgy?: () => void;
   onImportLiturgy?: (file: File) => void;
   onNewLiturgy?: () => void;
+  isBibleActive?: boolean;
+  onOpenBible?: () => void;
   onOpenSpotlight: () => void;
   onOpenKeymap?: () => void;
   onOpenAutomation?: () => void;
@@ -49,6 +51,8 @@ export function OperatorTopBar({
   onExportLiturgy,
   onImportLiturgy,
   onNewLiturgy,
+  isBibleActive = false,
+  onOpenBible,
   onOpenSpotlight,
   onOpenKeymap,
   onOpenAutomation,
@@ -108,13 +112,13 @@ export function OperatorTopBar({
         )}
       </div>
 
-      <div className="flex max-w-md flex-1 justify-center">
+      <div className="flex max-w-lg flex-1 items-center justify-center gap-2">
         <Button
           variant="secondary"
           size="default"
           onClick={onOpenSpotlight}
           title="Busca rápida de músicas, versículos e ações (Ctrl+K)"
-          className="w-full justify-between"
+          className="min-w-0 flex-1 justify-between"
         >
           <span className="flex min-w-0 items-center gap-2 truncate">
             <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
@@ -124,6 +128,23 @@ export function OperatorTopBar({
             Ctrl+K
           </Kbd>
         </Button>
+
+        {onOpenBible && (
+          <Button
+            variant={isBibleActive ? 'accent' : 'secondary'}
+            size="default"
+            data-testid="topbar-bible-button"
+            onClick={onOpenBible}
+            title="Abrir Bíblia Sagrada no Workspace (F7)"
+            className="shrink-0"
+          >
+            <BookOpen className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+            <span>Bíblia</span>
+            <Kbd variant="recessed" size="xs" className="hidden sm:inline-flex">
+              F7
+            </Kbd>
+          </Button>
+        )}
       </div>
 
       <div className="flex shrink-0 items-center gap-2">

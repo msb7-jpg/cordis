@@ -40,6 +40,7 @@ interface LiturgyScheduleColumnProps {
   onSelectSong?: (songId: string) => void;
   onProjectSong?: (songId: string) => void;
   onSelectBible?: (lookup: BibleLookupResponse) => void;
+  onOpenBibleExplorer?: () => void;
   onOpenSongImporter?: () => void;
   onOpenSongHistory?: () => void;
 }
@@ -132,6 +133,7 @@ export function LiturgyScheduleColumn(props: LiturgyScheduleColumnProps) {
           onDeleteItem={controller.handleRemoveItem}
           onAddSelectedSong={handleAddSelectedSong}
           onAddSelectedBible={handleAddSelectedBible}
+          onOpenBibleExplorer={props.onOpenBibleExplorer}
           onOpenQuickText={() => controller.setIsQuickTextOpen(true)}
           onAddCountdown={controller.handleAddCountdown}
           onAddNote={controller.handleAddNote}

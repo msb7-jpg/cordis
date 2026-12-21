@@ -133,6 +133,12 @@ export function buildAddActions(props: LiturgyContextMenuProps): MenuActionEntry
     { key: 'bible', label: 'Leitura Bíblica Atual', icon: BookOpen, iconClass: 'text-warning-foreground' },
     Boolean(props.hasSelectedBible),
   );
+  pushAction(entries, props.onOpenBibleExplorer, {
+    key: 'bible-explorer',
+    label: 'Passagem Bíblica...',
+    icon: BookOpen,
+    iconClass: 'text-accent',
+  });
   pushAction(entries, props.onOpenQuickText, {
     key: 'quick-text',
     label: 'Aviso Rápido / Texto',

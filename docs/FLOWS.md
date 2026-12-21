@@ -30,10 +30,10 @@
    - Operator searches in the **Músicas** tab (debounced FTS5 query via `GET /api/songs?q=...`).
    - Selecting a song renders clean stanzas in `SongStanzaGrid` (no `[CORO]`/`[V1]` badges).
    - Opening the importer modal (`SongImporterModal`) searches/imports lyrics (Vagalume / manual editor), saves via `POST /api/songs`, invalidates `songs` query keys, and selects the song.
-2. **Bible Reference Lookup & Search:**
-   - Operator types a reference (e.g. `João 3:16`) or keyword in the **Bíblia** tab.
-   - Reference lookup resolves via `GET /api/bible/lookup`; keyword search resolves via `GET /api/bible/search`.
-   - Clicking any verse projects it immediately and supports next/previous verse navigation.
+2. **Bible Reference Lookup, Unified Smart Search & Add-to-Roteiro:**
+   - Operator clicks the fixed **`Bíblia (F7)`** button in `OperatorTopBar` (or chooses **Passagem Bíblica...** in the Roteiro context menu) to open `BibleWorkspacePanel` in the Center Workspace.
+   - `BibleSearchExplorer` (shared across desktop and `/remote/operator`) provides 3-click Book → Chapter browsing when empty and live compatible book/verse suggestions (`GET /api/bible/suggest`) when typing (book prefix, chapter, partial verse prefix, full ref, or FTS5 keyword).
+   - Desktop click loads a chapter/passage into `BibleVerseGrid` (double-click projects); mobile `/remote/operator` tap projects immediately with Prev/Next verse controls. **`+ Roteiro`** buttons add passages directly to `culto.json`.
 
 ---
 

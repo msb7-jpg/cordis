@@ -57,7 +57,7 @@ A interface principal do operador (`OperatorView.tsx`) é organizada em 3 coluna
 
 1. **Topo (`OperatorTopBar`):**
    - Título do evento editável inline e menu de criação/importação/exportação do roteiro.
-   - Busca global centralizada (`SpotlightDialog` via `Cmd+K` / `Ctrl+K`).
+   - Busca global centralizada (`SpotlightDialog` via `Cmd+K` / `Ctrl+K`) e botão fixo **`Bíblia (F7)`** abrindo `BibleWorkspacePanel` diretamente no Workspace central.
    - Indicador discreto de conexão com o daemon e menu `Ferramentas`:
      - Sub-itens diretos com indicadores ativos ao vivo para **Palco (Recado)**, **Cronômetros** e **Alertas Lower Third** (`StageControlModal` em 3 abas), além de PowerPoint/PDF, Controle Remoto (QR Code), Atalhos, Versões Bíblicas, Automação e Diagnóstico.
 

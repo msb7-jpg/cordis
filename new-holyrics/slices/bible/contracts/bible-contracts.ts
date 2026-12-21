@@ -81,6 +81,34 @@ export const BibleLookupResponseSchema = z.object({
 export type BibleLookupResponse = z.infer<typeof BibleLookupResponseSchema>;
 
 /**
+ * Resumo de um livro bíblico instalado com a contagem de capítulos.
+ */
+export const BibleBookSummarySchema = z.object({
+  number: z.number().int().positive(),
+  name: z.string(),
+  abbrev: z.string(),
+  testament: z.string(),
+  chaptersCount: z.number().int().nonnegative(),
+});
+
+/** Metadados resumidos de um livro bíblico para navegação guiada. */
+export type BibleBookSummary = z.infer<typeof BibleBookSummarySchema>;
+
+/**
+ * Resposta de sugestão progressiva unificada (livros compatíveis, versículos e referência resolvida).
+ */
+export const BibleSuggestResponseSchema = z.object({
+  query: z.string(),
+  version: z.string(),
+  books: z.array(BibleBookSummarySchema),
+  verses: z.array(BibleSearchResultSchema),
+  resolvedLookup: BibleLookupResponseSchema.optional(),
+});
+
+/** Resposta de sugestão inteligente para busca bíblica desktop e móvel. */
+export type BibleSuggestResponse = z.infer<typeof BibleSuggestResponseSchema>;
+
+/**
  * Item do catálogo de traduções bíblicas disponíveis para download/instalação (baseado em `AvailableDownloads.java` - RF-17).
  */
 export const AvailableBibleDownloadItemSchema = z.object({

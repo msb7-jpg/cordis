@@ -86,8 +86,9 @@
 - When the FSM enters or updates `mode === 'SONG'` with an `activeItemId`, `songHistoryRepo.recordPlay` records a play in `song_history` (`apps/daemon/src/index.ts:117-124`).
 - Plays for the same `songId` within **30 minutes** (`HISTORY_DEDUP_WINDOW_MS = 1_800_000`) are deduplicated (`song-history-repository.ts:15, 71-73`).
 
-### BR-BIBLE-01: Reference Parsing & Minimum Installed Version Guard
+### BR-BIBLE-01: Reference Parsing, Smart Suggest & Minimum Installed Version Guard
 - `parseVerseReference` (`slices/bible/daemon/verse-parser.ts:185-215`) validates against all 66 canonical Portuguese books and requires `chapter > 0`, `verseStart > 0`, and `verseEnd >= verseStart`.
+- Progressive discovery endpoints (`GET /api/bible/books`, `GET /api/bible/chapter`, `GET /api/bible/suggest`) resolve full references, partial book+chapter+verse prefixes, book prefixes, and FTS5 keywords cleanly for both desktop (`BibleWorkspacePanel`) and mobile remote (`OperatorRemoteSecondaryTabs`).
 - `BibleRepository.removeVersion` (`bible-repository.ts:358-363`) **forbids removing the last remaining Bible version** (`totalVersions <= 1` returns `false`).
 - `.bib` files are decrypted via AES-128-CBC (SHA-256 derived key of `'$%#@keyOBJ*&¨bib'`, IV `'AAAAAAAAAAAAAAAA'`) + `zlib.inflateSync` (`bib-extractor.ts:20-98`).
 - **`[AUDIT GAP]`:** `BibleDownloader.installVersion` (`bible-downloader.ts:111-120`) currently falls back to `pt_acrf.bib` when no buffer is supplied, seeding ACF text under other version IDs; `GET /api/bible/lookup` (`bible-router.ts:54-60`) clones primary verses when `dualVersion` is not installed.

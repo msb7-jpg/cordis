@@ -120,9 +120,82 @@ async function handleInstallDownload(
   }
 }
 
+function handleBibleBooks(url: URL, context: ApiContext): Response {
+  const versionId = (url.searchParams.get('version') || 'ACF').toUpperCase();
+  return jsonResponse({ ok: true, data: context.bibleRepo.listBooks(versionId) });
+}
+
+function parsePositiveIntParam(raw: string | null): number | null {
+  const parsed = Number.parseInt(raw || '0', 10);
+  return Number.isFinite(parsed) && parsed >= 1 ? parsed : null;
+}
+
+function resolveDualChapterVerses(
+  context: ApiContext,
+  bookNumber: number,
+  chapter: number,
+  versionId: string,
+  dualVersionId?: string,
+) {
+  if (!dualVersionId || dualVersionId === versionId) return undefined;
+  const dualVerses = context.bibleRepo.getChapterVerses(bookNumber, chapter, dualVersionId);
+  return dualVerses.length > 0 ? { dualVersion: dualVersionId, secondaryVerses: dualVerses } : undefined;
+}
+
+function handleBibleChapter(url: URL, context: ApiContext): Response {
+  const bookNumber = parsePositiveIntParam(url.searchParams.get('book'));
+  const chapter = parsePositiveIntParam(url.searchParams.get('chapter'));
+  if (bookNumber === null || chapter === null) {
+    return jsonResponse({ ok: false, error: 'Parâmetros "book" e "chapter" são obrigatórios' }, 400);
+  }
+
+  const versionId = (url.searchParams.get('version') || 'ACF').toUpperCase();
+  const verses = context.bibleRepo.getChapterVerses(bookNumber, chapter, versionId);
+  const firstVerse = verses[0];
+  const lastVerse = verses[verses.length - 1];
+  if (!firstVerse || !lastVerse) {
+    return jsonResponse({ ok: false, error: 'Capítulo não encontrado' }, 404);
+  }
+
+  const dualPayload = resolveDualChapterVerses(
+    context,
+    bookNumber,
+    chapter,
+    versionId,
+    url.searchParams.get('dualVersion')?.trim().toUpperCase(),
+  );
+
+  return jsonResponse({
+    ok: true,
+    data: {
+      reference: `${firstVerse.bookName} ${chapter}:${firstVerse.verse}-${lastVerse.verse}`,
+      book: firstVerse.bookName,
+      chapter,
+      verseStart: firstVerse.verse,
+      verseEnd: lastVerse.verse,
+      version: versionId,
+      verses,
+      ...dualPayload,
+    },
+  });
+}
+
+function handleBibleSuggest(url: URL, context: ApiContext): Response {
+  const query = url.searchParams.get('q') || '';
+  const versionId = (url.searchParams.get('version') || 'ACF').toUpperCase();
+  const limit = Number.parseInt(url.searchParams.get('limit') || '25', 10);
+  return jsonResponse({
+    ok: true,
+    data: context.bibleRepo.suggest(query, versionId, Number.isFinite(limit) ? limit : 25),
+  });
+}
+
 const STATIC_ROUTES = new Map<string, RouteHandler>([
   ['GET /api/bible/lookup', (url, context) => handleBibleLookup(url, context)],
   ['GET /api/bible/search', (url, context) => handleBibleSearch(url, context)],
+  ['GET /api/bible/books', (url, context) => handleBibleBooks(url, context)],
+  ['GET /api/bible/chapter', (url, context) => handleBibleChapter(url, context)],
+  ['GET /api/bible/suggest', (url, context) => handleBibleSuggest(url, context)],
   ['GET /api/bible/versions', (_url, context) => jsonResponse({ ok: true, data: context.bibleRepo.listVersions() })],
   [
     'GET /api/bible/downloads',

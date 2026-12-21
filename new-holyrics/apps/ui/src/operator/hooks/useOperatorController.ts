@@ -11,6 +11,7 @@ import { useSongSearchQuery, useSongDetailQuery } from '@slices/songs/ui/queries
 import { songsService } from '@slices/songs/ui/services/songs-service';
 import { useBibleLookupQuery } from '@slices/bible/ui/queries/bible-queries';
 import { bibleService } from '@slices/bible/ui/services/bible-service';
+import { useAddLiturgyItemMutation } from '@slices/liturgy/ui/queries/liturgy-queries';
 import { useOperatorShortcuts } from '@slices/keymap/ui/hooks/useOperatorShortcuts';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
 import type { LiturgyItem } from '@slices/liturgy/contracts/liturgy-schema';
@@ -55,6 +56,7 @@ export function useOperatorController(options: UseOperatorControllerOptions) {
   const workspaceFocusedIndex = useSignal(0);
 
   const { data: songs = [], isLoading: isLoadingSongs } = useSongSearchQuery(debouncedQuery);
+  const { mutate: addLiturgyItem } = useAddLiturgyItemMutation();
   const activeSongId = workspaceItem.value?.type === 'SONG' ? workspaceItem.value.songId : selectedSongId.value;
   const { data: currentSong, isLoading: isLoadingSongDetail } = useSongDetailQuery(activeSongId);
   const { data: bibleLookupResult } = useBibleLookupQuery(debouncedQuery, 'ACF');
@@ -80,7 +82,16 @@ export function useOperatorController(options: UseOperatorControllerOptions) {
   };
 
   const handleSelectSong = (songId: string) => setWorkspace({ type: 'SONG', songId }, songId, null);
-  const handleSelectBible = (lookup: BibleLookupResponse) => setWorkspace({ type: 'BIBLE', lookup }, null, lookup);
+  const handleSelectBible = (lookup: BibleLookupResponse, focusVerseIndex = 0) => {
+    setWorkspace({ type: 'BIBLE', lookup }, null, lookup);
+    workspaceFocusedIndex.value = focusVerseIndex;
+  };
+  const handleOpenBibleExplorer = () =>
+    setWorkspace({ type: 'BIBLE', lookup: activeBible.value }, null, activeBible.value);
+  const handleAddBibleToLiturgy = (reference: string, version = 'ACF') =>
+    addLiturgyItem({
+      item: { id: `item-bible-${Date.now()}`, type: 'BIBLE', title: `Leitura: ${reference}`, reference, version },
+    });
   const handleSelectTextNote = (item: Extract<LiturgyItem, { type: 'TEXT' }>) =>
     setWorkspace(buildTextNoteWorkspaceItem(item));
   const handleInspectPptxDeck = (deck: PptxPresentation | { id?: string; title?: string; slides: SlideItem[] }) =>
@@ -160,6 +171,7 @@ export function useOperatorController(options: UseOperatorControllerOptions) {
   useOperatorShortcuts({
     isSpotlightOpen: isSpotlightOpen.value,
     onToggleSpotlight: () => (isSpotlightOpen.value = !isSpotlightOpen.value),
+    onOpenBible: handleOpenBibleExplorer,
     onNavNext: () => dispatch({ type: 'NAV_NEXT' }),
     onNavPrev: () => dispatch({ type: 'NAV_PREV' }),
     onOutputBlackout: () => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'blackout' }),
@@ -187,6 +199,8 @@ export function useOperatorController(options: UseOperatorControllerOptions) {
     },
     handleSelectSong,
     handleSelectBible,
+    handleOpenBibleExplorer,
+    handleAddBibleToLiturgy,
     handleSelectTextNote,
     handleChangeDualVersion,
     handleInspectPptxDeck,
