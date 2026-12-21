@@ -11,6 +11,7 @@ import { Surface } from '@ui/components/ui/surface';
 import type { StageModalTab } from '@slices/stage/contracts/stage-contracts';
 import { useTopBarMenus } from '../hooks/useTopBarMenus';
 import { TopBarEventMenu } from './TopBarEventMenu';
+import { TopBarStageStatusButtons } from './TopBarStageStatusButtons';
 import { TopBarToolsMenu } from './TopBarToolsMenu';
 
 /**
@@ -148,6 +149,12 @@ export function OperatorTopBar({
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
+        <TopBarStageStatusButtons
+          hasRunningTimer={hasRunningTimer}
+          hasActivePastorMessage={hasActivePastorMessage}
+          hasActiveAlert={hasActiveAlert}
+          onOpenStageControl={onOpenStageControl}
+        />
         <TopBarToolsMenu
           isOpen={menus.isToolsMenuOpen}
           menuRef={menus.toolsMenuRef}

@@ -16,6 +16,7 @@ interface StageHeaderProps {
   reference?: string;
   blackout: boolean;
   clearText: boolean;
+  freeze?: boolean;
   timerLabel: string;
   isRunning: boolean;
   isOvertime: boolean;
@@ -51,6 +52,7 @@ export function StageHeader(props: StageHeaderProps) {
         {props.reference && <span className="shrink-0 text-base font-medium text-accent">{props.reference}</span>}
         {props.blackout && <Badge variant="destructive">TELÃO EM BLACKOUT</Badge>}
         {props.clearText && <Badge variant="destructive">TEXTO OCULTO NO TELÃO</Badge>}
+        {props.freeze && <Badge variant="warning">TELÃO CONGELADO</Badge>}
       </div>
 
       <div className="flex shrink-0 items-center gap-6">
