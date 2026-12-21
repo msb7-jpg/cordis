@@ -48,14 +48,14 @@ function BookButtonsGrid({
   displayMode: BibleBookDisplayMode;
   onSelectBook: (book: BibleBookSummary) => void;
 }) {
-  const gridClass = displayMode === 'ABBREV' ? 'grid grid-cols-6 gap-1' : 'grid grid-cols-2 gap-1';
+  const gridClass = displayMode === 'ABBREV' ? 'grid grid-cols-8 gap-1' : 'grid grid-cols-2 gap-1';
   return (
     <div className={gridClass}>
       {books.map(book => (
         <Button
           key={book.number}
           size="xs"
-          variant={activeBookNumber === book.number ? 'accent' : 'secondary'}
+          variant={activeBookNumber === book.number ? 'default' : 'secondary'}
           title={`${book.name} (${book.chaptersCount} cap.)`}
           onClick={() => onSelectBook(book)}
           className="min-w-0 justify-center"
@@ -84,7 +84,7 @@ export function BibleBookGridSection({
   const newTestament = books.filter(book => book.number >= 40);
 
   return (
-    <div className="flex min-h-0 basis-7/12 flex-col gap-2">
+    <div className="flex min-h-0 basis-3/5 flex-col gap-2">
       <div className="flex shrink-0 items-center justify-between gap-2">
         <SegmentedControl tone="recessed" layout="inline">
           {TESTAMENT_OPTIONS.map(option => (

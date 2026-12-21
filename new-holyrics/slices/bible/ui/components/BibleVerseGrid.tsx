@@ -124,7 +124,7 @@ export function BibleVerseGrid(props: BibleVerseGridProps) {
           {onAddToLiturgy && (
             <Button
               size="sm"
-              variant="accent-subtle"
+              variant="secondary"
               onClick={() => onAddToLiturgy(targetRef, activeBible.version, dualVersion || undefined)}
               title={`Adicionar ${targetRef} ao Roteiro de Culto`}
             >
@@ -149,13 +149,7 @@ export function BibleVerseGrid(props: BibleVerseGridProps) {
       {activeBible.verses.map((verseItem, index) => {
         const isCurrentLive = Boolean(isLiveOnScreen && activeSlideIndex === index);
         const isInRange = range.isVerseInRange(verseItem.verse);
-        const variant = isCurrentLive
-          ? 'positive'
-          : isInRange
-            ? 'selected'
-            : focusedIndex === index
-              ? 'active'
-              : 'default';
+        const variant = isCurrentLive ? 'positive' : isInRange || focusedIndex === index ? 'active' : 'default';
         const verseRef = `${activeBible.book} ${activeBible.chapter}:${verseItem.verse}`;
         return (
           <BibleVerseRowCard

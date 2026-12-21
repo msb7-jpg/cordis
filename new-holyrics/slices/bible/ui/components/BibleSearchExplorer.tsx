@@ -159,9 +159,7 @@ export function BibleSearchExplorer({
                 <Button
                   key={book.number}
                   variant={
-                    explorer.preferredBookNumber === book.number && !explorer.isAmbiguousBook
-                      ? 'accent-subtle'
-                      : 'outline'
+                    explorer.preferredBookNumber === book.number && !explorer.isAmbiguousBook ? 'subtle' : 'outline'
                   }
                   size="xs"
                   onClick={() => explorer.handlePickBookChip(book)}

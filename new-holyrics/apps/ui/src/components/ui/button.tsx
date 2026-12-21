@@ -38,7 +38,7 @@ export const buttonVariants = cva(
         icon: 'h-8 w-8 p-0',
         'icon-lg': 'h-9 w-9 p-0',
         menu: 'h-auto px-3 py-1.5 text-xs gap-2',
-        fill: 'h-auto w-full p-0 text-left',
+        fill: 'h-auto w-full justify-start p-0 text-left',
       },
       reveal: {
         always: '',
