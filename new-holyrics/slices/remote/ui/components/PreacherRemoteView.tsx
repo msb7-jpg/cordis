@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight, Timer, ArrowRight, AlertCircle } from 'lucid
 import type { ActionCommand, ScreenState } from '@lumen/core';
 import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigation/contracts/projector-contracts';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
+import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import { Surface } from '@ui/components/ui/surface';
@@ -68,6 +69,45 @@ function PreacherTimerPill({ labelSeconds, isOvertime }: { labelSeconds: number;
   );
 }
 
+function PreacherOutputStatusBadges({ blackout, clearText }: { blackout: boolean; clearText: boolean }) {
+  if (!blackout && !clearText) return null;
+  return (
+    <div className="flex flex-wrap gap-2 px-4 pt-3">
+      {blackout && <Badge variant="destructive">TELÃO EM BLACKOUT</Badge>}
+      {clearText && <Badge variant="warning">TEXTO OCULTO NO TELÃO</Badge>}
+    </div>
+  );
+}
+
+function PreacherFooterNav({
+  slideIndex,
+  totalSlides,
+  dispatch,
+}: {
+  slideIndex: number;
+  totalSlides: number;
+  dispatch: (command: ActionCommand) => void;
+}) {
+  return (
+    <Surface as="footer" tone="canvas" border="top" padding="md" gap="md" className="grid grid-cols-2">
+      <Button variant="secondary" size="xl" disabled={slideIndex <= 0} onClick={() => dispatch({ type: 'NAV_PREV' })}>
+        <ChevronLeft className="h-4 w-4" />
+        <span>Slide Anterior</span>
+      </Button>
+
+      <Button
+        variant="default"
+        size="xl"
+        disabled={totalSlides > 0 && slideIndex >= totalSlides - 1}
+        onClick={() => dispatch({ type: 'NAV_NEXT' })}
+      >
+        <span>Próximo Slide</span>
+        <ChevronRight className="h-4 w-4" />
+      </Button>
+    </Surface>
+  );
+}
+
 /**
  * Interface Web do Púlpito do Pregador (`/remote/preacher`).
  */
@@ -106,6 +146,8 @@ export function PreacherRemoteView({
         <PreacherTimerPill labelSeconds={remainingSeconds} isOvertime={isOvertime} />
       </Surface>
 
+      <PreacherOutputStatusBadges blackout={state.outputControl.blackout} clearText={state.outputControl.clearText} />
+
       {stageState.pastorMessage && (
         <Surface
           tone="warning"
@@ -124,7 +166,7 @@ export function PreacherRemoteView({
       <main className="flex flex-1 flex-col gap-4 overflow-y-auto p-4">
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between text-caption text-muted-foreground">
-            <span className="font-mono uppercase">Preview do Telão (16:9)</span>
+            <span className="font-mono uppercase">Preview do Telão</span>
             {foreground.reference && (
               <span className="max-w-44 truncate font-medium text-accent">{foreground.reference}</span>
             )}
@@ -147,17 +189,7 @@ export function PreacherRemoteView({
         <PreacherNextSlideCard nextLines={nextLines} />
       </main>
 
-      <Surface as="footer" tone="canvas" border="top" padding="md" gap="md" className="grid grid-cols-2">
-        <Button variant="secondary" size="xl" onClick={() => dispatch({ type: 'NAV_PREV' })}>
-          <ChevronLeft className="h-4 w-4" />
-          <span>Slide Anterior</span>
-        </Button>
-
-        <Button variant="default" size="xl" onClick={() => dispatch({ type: 'NAV_NEXT' })}>
-          <span>Próximo Slide</span>
-          <ChevronRight className="h-4 w-4" />
-        </Button>
-      </Surface>
+      <PreacherFooterNav slideIndex={foreground.slideIndex} totalSlides={foreground.totalSlides} dispatch={dispatch} />
     </Surface>
   );
 }

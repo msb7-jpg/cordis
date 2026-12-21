@@ -49,6 +49,9 @@ export function RemoteTokenGate(props: RemoteTokenGateProps) {
           </Surface>
           <h1 className="text-base font-semibold text-foreground-strong">Acesso Restrito</h1>
           <p className="mt-1.5 text-xs text-muted-foreground">{errorReason}</p>
+          <p className="mt-1 text-2xs text-subtle-foreground">
+            Caminho no console do operador: Ferramentas → Controle Remoto via QR Code.
+          </p>
           <form
             onSubmit={event => {
               event.preventDefault();
@@ -60,6 +63,9 @@ export function RemoteTokenGate(props: RemoteTokenGateProps) {
               value={draftToken}
               onChange={event => setDraftToken(event.target.value)}
               placeholder="Digite o token de acesso..."
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
             />
             <Button type="submit" variant="accent">
               Validar Token
