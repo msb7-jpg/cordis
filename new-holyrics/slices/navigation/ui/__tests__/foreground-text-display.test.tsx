@@ -41,5 +41,6 @@ describe('ForegroundTextDisplay', () => {
     expect(html).toContain('Te amo, ó Deus');
     expect(html).toContain('Tua graça nunca falha');
     expect(html).toContain('2 / 5');
+    expect(html).not.toContain('transition-all');
   });
 });

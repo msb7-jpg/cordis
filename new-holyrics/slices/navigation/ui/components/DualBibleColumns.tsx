@@ -16,6 +16,7 @@ interface DualBibleColumnsProps {
   secondaryReference?: string;
   scaledFontSize: number;
   config: ProjectorDisplayConfig;
+  isReady?: boolean;
 }
 
 /**
@@ -28,11 +29,15 @@ export function DualBibleColumns({
   secondaryReference,
   scaledFontSize,
   config,
+  isReady = true,
 }: DualBibleColumnsProps) {
   const columnFontSize = `${Math.max(20, Math.round(scaledFontSize * 0.82))}px`;
 
   return (
-    <div className="grid h-full w-full grid-cols-2 items-center gap-8 divide-x divide-border-subtle">
+    <div
+      className="grid h-full w-full grid-cols-2 items-center gap-8 divide-x divide-border-subtle"
+      style={{ opacity: isReady ? 1 : 0 }}
+    >
       <div className="flex flex-col items-center justify-center pr-4 text-center">
         {primaryReference && (
           <Surface
@@ -50,7 +55,7 @@ export function DualBibleColumns({
           </Surface>
         )}
         <div
-          className="w-full font-bold tracking-tight transition-all duration-150"
+          className="w-full font-bold tracking-tight"
           style={{
             fontSize: columnFontSize,
             lineHeight: 1.3,
@@ -86,7 +91,7 @@ export function DualBibleColumns({
           </Surface>
         )}
         <div
-          className="w-full font-bold tracking-tight text-foreground transition-all duration-150"
+          className="w-full font-bold tracking-tight text-foreground"
           style={{
             fontSize: columnFontSize,
             lineHeight: 1.3,

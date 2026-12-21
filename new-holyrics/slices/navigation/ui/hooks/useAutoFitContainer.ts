@@ -14,6 +14,9 @@ interface UseAutoFitContainerOptions {
   minFontSize?: number;
   maxFontSize?: number;
   lineHeightMultiplier?: number;
+  letterSpacing?: string;
+  paragraphGapPx?: number;
+  reservedVerticalPx?: number;
 }
 
 /**
@@ -32,7 +35,8 @@ interface UseAutoFitContainerResult {
  * @returns Referência do container e métricas de fonte calculadas.
  */
 export function useAutoFitContainer(options: UseAutoFitContainerOptions): UseAutoFitContainerResult {
-  const { content, minFontSize, maxFontSize, lineHeightMultiplier } = options;
+  const { content, minFontSize, maxFontSize, lineHeightMultiplier, letterSpacing, paragraphGapPx, reservedVerticalPx } =
+    options;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const { fontSize, isReady } = useAutoFitText({
     containerRef,
@@ -40,6 +44,9 @@ export function useAutoFitContainer(options: UseAutoFitContainerOptions): UseAut
     minFontSize,
     maxFontSize,
     lineHeightMultiplier,
+    letterSpacing,
+    paragraphGapPx,
+    reservedVerticalPx,
   });
 
   return { containerRef, fontSize, isReady };
