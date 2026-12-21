@@ -1,6 +1,6 @@
 /**
  * @module slices/bible/ui/components/BibleSearchExplorer
- * @description Explorador bíblico unificado e responsivo (desktop e mobile) com sugestões em tempo real e navegação 3-cliques.
+ * @description Explorador bíblico unificado e responsivo (mobile) com desambiguação, intervalos e navegação 3-cliques.
  */
 
 import { BookOpen, Plus } from 'lucide-react';
@@ -9,6 +9,7 @@ import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { SearchInput } from '@ui/components/ui/input';
+import { Label } from '@ui/components/ui/label';
 import { LiveIndicator } from '@ui/components/ui/live-indicator';
 import { Select } from '@ui/components/ui/select';
 import { Skeleton } from '@ui/components/ui/skeleton';
@@ -16,9 +17,10 @@ import { Surface } from '@ui/components/ui/surface';
 import type { BibleLookupResponse, BibleSearchResult } from '../../contracts/bible-contracts';
 import { useBibleExplorer } from '../hooks/useBibleExplorer';
 import { BibleBookChapterBrowser } from './BibleBookChapterBrowser';
+import { BibleSearchRangeCard } from './BibleSearchRangeCard';
 
 /**
- * Propriedades do explorador bíblico compartilhado entre desktop e controle remoto móvel.
+ * Propriedades do explorador bíblico compartilhado (remoto móvel e compatibilidade desktop).
  */
 interface BibleSearchExplorerProps {
   layout?: 'desktop' | 'mobile';
@@ -48,11 +50,10 @@ function VerseSuggestionList({
       <EmptyState
         icon={<BookOpen className="h-5 w-5 text-subtle-foreground" />}
         title="Nenhum versículo compatível"
-        description="Tente livro e capítulo (ex: jo 3), referência (jo 3 16) ou palavra-chave (amor)."
+        description="Tente livro e capítulo (ex: Jó 3), intervalo (Jó 3:1-10) ou palavra-chave."
       />
     );
   }
-
   return (
     <div className="flex flex-col gap-1.5">
       {verses.map(item => {
@@ -98,7 +99,7 @@ function VerseSuggestionList({
 }
 
 /**
- * Busca e navegação bíblica inteligente padronizada para o Workspace desktop e console remoto móvel.
+ * Busca e navegação bíblica inteligente padronizada para o console remoto móvel.
  */
 export function BibleSearchExplorer({
   layout = 'desktop',
@@ -110,6 +111,7 @@ export function BibleSearchExplorer({
   const isMobile = layout === 'mobile';
   const explorer = useBibleExplorer({ onSelectLookup, onProjectLookup });
   const hasSearch = explorer.searchQuery.trim().length > 0;
+  const versions = explorer.versions.length > 0 ? explorer.versions : [{ id: 'ACF', abbrev: 'ACF' }];
 
   return (
     <Surface
@@ -125,7 +127,7 @@ export function BibleSearchExplorer({
         <SearchInput
           size={isMobile ? 'default' : 'sm'}
           containerClassName="flex-1 min-w-0"
-          placeholder="Livro, cap:vers ou palavra (ex: jo 3 16, amor)..."
+          placeholder="Livro, intervalo ou palavra (ex: Jó 3:1-10)..."
           value={explorer.searchQuery}
           onChange={event => explorer.setSearchQuery(event.target.value)}
         />
@@ -136,7 +138,7 @@ export function BibleSearchExplorer({
           onChange={event => explorer.setSelectedVersion(event.target.value)}
           className="w-24 shrink-0"
         >
-          {(explorer.versions.length > 0 ? explorer.versions : [{ id: 'ACF', abbrev: 'ACF' }]).map(ver => (
+          {versions.map(ver => (
             <option key={ver.id} value={ver.id}>
               {ver.abbrev}
             </option>
@@ -147,13 +149,35 @@ export function BibleSearchExplorer({
       {hasSearch ? (
         <div className="flex max-h-72 flex-col gap-2 overflow-y-auto pr-0.5">
           {explorer.suggestedBooks.length > 0 && (
-            <div className="flex flex-wrap gap-1">
+            <div className="flex flex-wrap items-center gap-1">
+              {explorer.isAmbiguousBook && (
+                <Label size="caption" tone="muted">
+                  Qual livro?
+                </Label>
+              )}
               {explorer.suggestedBooks.map(book => (
-                <Button key={book.number} variant="outline" size="xs" onClick={() => explorer.handlePickBookChip(book)}>
+                <Button
+                  key={book.number}
+                  variant={
+                    explorer.preferredBookNumber === book.number && !explorer.isAmbiguousBook
+                      ? 'accent-subtle'
+                      : 'outline'
+                  }
+                  size="xs"
+                  onClick={() => explorer.handlePickBookChip(book)}
+                >
                   {book.name}
                 </Button>
               ))}
             </div>
+          )}
+          {explorer.resolvedRangeLookup && (
+            <BibleSearchRangeCard
+              lookup={explorer.resolvedRangeLookup}
+              version={explorer.selectedVersion}
+              onAddToLiturgy={onAddVerseToLiturgy}
+              onProject={onProjectLookup}
+            />
           )}
           {explorer.isLoadingSuggest && explorer.suggestedVerses.length === 0 ? (
             <Skeleton className="h-14 w-full" />

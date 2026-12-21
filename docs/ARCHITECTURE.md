@@ -45,7 +45,7 @@ Each slice encapsulates `contracts/` (Zod v4 schemas), `daemon/` (persistence & 
 | Slice | Domain Responsibility | Persistence |
 | --- | --- | --- |
 | `songs` | Song library, FTS5 search, Vagalume import, song history | SQLite (`songs`, `songs_fts`, `song_history`) |
-| `bible` | Bible `.bib` ingestion, version management, reference lookup, `/api/bible/books`, `/chapter`, progressive `/suggest`, FTS5 search | SQLite (`bibles`, `bible_books`, `bible_verses`, `bible_verses_fts`) |
+| `bible` | Bible `.bib` ingestion, version management, Unicode catalog/parser with `Jó`/`João` disambiguation, `/api/bible/books`, `/chapter`, `/lookup?book=`, `/suggest?book=`, `BibleStudioModal` (`F7`) + 3-step Fast Lookup + `X–Y` range selection, FTS5 search | SQLite (`bibles`, `bible_books`, `bible_verses`, `bible_verses_fts`) |
 | `liturgy` | Service schedule (`Roteiro Litúrgico`), item ordering, quick presentation | JSON (`culto.json`) |
 | `media` | Service media (`images/`, `videos/`, `audios/`), isolated theme backgrounds (`backgrounds/worship/`, `backgrounds/bible/`), playlists, playback store, EQ | Filesystem (`assets/media/`) + JSON (`media-playlists.json`) |
 | `pptx` | Native OpenXML metadata extraction, convert-once rasterization (`PowerPoint COM` / `LibreOffice + PDF rasterizer`), HTTP slide serving (`/api/pptx/slides/:deckId/:slideIndex`, `/capabilities`, `/rerender`), deck folders | Filesystem (`assets/media/files/` & `.renders/`) + JSON (`data/pptx-decks.json`) |

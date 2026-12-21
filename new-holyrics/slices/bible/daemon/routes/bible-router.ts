@@ -3,7 +3,7 @@
  * @description Roteador REST para operações do motor bíblico: lookup simples e Dual Version (RF-14), busca FTS5, versões e gerenciador de downloads (RF-17).
  */
 
-import { parseVerseReference } from '../verse-parser';
+import { parseChapterOrVerseReference } from '../verse-parser';
 import { BibleDownloader } from '../bible-downloader';
 import { jsonResponse } from '../../../../apps/daemon/src/api/context';
 import type { ApiContext } from '../../../../apps/daemon/src/api/context';
@@ -16,43 +16,55 @@ type RouteHandler = (
   request?: Request,
 ) => Promise<Response> | Response;
 
+function buildLookupResponsePayload(
+  parsedReference: NonNullable<ReturnType<typeof parseChapterOrVerseReference>>,
+  verses: ReturnType<ApiContext['bibleRepo']['lookupReference']>,
+  versionId: string,
+  dualVersionId: string | undefined,
+  secondaryVerses: ReturnType<ApiContext['bibleRepo']['lookupReference']> | undefined,
+) {
+  const firstVerse = verses[0];
+  const lastVerse = verses[verses.length - 1];
+  const isChapter = Boolean(parsedReference.isChapterOnly && firstVerse && lastVerse);
+  return {
+    reference: isChapter
+      ? `${firstVerse!.bookName} ${firstVerse!.chapter}:${firstVerse!.verse}-${lastVerse!.verse}`
+      : parsedReference.normalized,
+    book: parsedReference.book,
+    chapter: parsedReference.chapter,
+    verseStart: isChapter ? firstVerse!.verse : parsedReference.verseStart,
+    verseEnd: isChapter ? lastVerse!.verse : parsedReference.verseEnd,
+    version: versionId,
+    verses,
+    dualVersion: dualVersionId || undefined,
+    secondaryVerses,
+  };
+}
+
 function handleBibleLookup(url: URL, context: ApiContext): Response {
   const rawReference = url.searchParams.get('ref') || '';
-  const versionId = (url.searchParams.get('version') || 'ACF').toUpperCase();
-  const dualVersionId = url.searchParams.get('dualVersion')?.trim().toUpperCase();
-
   if (!rawReference.trim()) {
     return jsonResponse({ ok: false, error: 'Parâmetro "ref" é obrigatório' }, 400);
   }
 
-  const parsedReference = parseVerseReference(rawReference);
+  const versionId = (url.searchParams.get('version') || 'ACF').toUpperCase();
+  const dualVersionId = url.searchParams.get('dualVersion')?.trim().toUpperCase();
+  const preferredBookNumber = parsePositiveIntParam(url.searchParams.get('book')) ?? undefined;
+  const parsedReference = parseChapterOrVerseReference(rawReference, preferredBookNumber);
   if (!parsedReference) {
     return jsonResponse({ ok: false, error: 'Referência bíblica não reconhecida' }, 400);
   }
 
   const verses = context.bibleRepo.lookupReference(parsedReference, versionId);
-  let secondaryVerses = undefined;
-
-  if (dualVersionId && dualVersionId !== versionId) {
-    const dualResult = context.bibleRepo.lookupReference(parsedReference, dualVersionId);
-    if (dualResult.length > 0) {
-      secondaryVerses = dualResult;
-    }
-  }
+  const dualResult =
+    dualVersionId && dualVersionId !== versionId
+      ? context.bibleRepo.lookupReference(parsedReference, dualVersionId)
+      : [];
+  const secondaryVerses = dualResult.length > 0 ? dualResult : undefined;
 
   return jsonResponse({
     ok: true,
-    data: {
-      reference: parsedReference.normalized,
-      book: parsedReference.book,
-      chapter: parsedReference.chapter,
-      verseStart: parsedReference.verseStart,
-      verseEnd: parsedReference.verseEnd,
-      version: versionId,
-      verses,
-      dualVersion: dualVersionId || undefined,
-      secondaryVerses,
-    },
+    data: buildLookupResponsePayload(parsedReference, verses, versionId, dualVersionId, secondaryVerses),
   });
 }
 
@@ -184,9 +196,10 @@ function handleBibleSuggest(url: URL, context: ApiContext): Response {
   const query = url.searchParams.get('q') || '';
   const versionId = (url.searchParams.get('version') || 'ACF').toUpperCase();
   const limit = Number.parseInt(url.searchParams.get('limit') || '25', 10);
+  const preferredBookNumber = parsePositiveIntParam(url.searchParams.get('book')) ?? undefined;
   return jsonResponse({
     ok: true,
-    data: context.bibleRepo.suggest(query, versionId, Number.isFinite(limit) ? limit : 25),
+    data: context.bibleRepo.suggest(query, versionId, Number.isFinite(limit) ? limit : 25, preferredBookNumber),
   });
 }
 

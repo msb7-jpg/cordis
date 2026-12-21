@@ -7,6 +7,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { ActionCommand, ScreenState } from '@lumen/core';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
 import { BibleDownloadModal } from '@slices/bible/ui/components/BibleDownloadModal';
+import { BibleStudioModal } from '@slices/bible/ui/components/BibleStudioModal';
 import { AutomationModal } from '@slices/automation/ui/components/AutomationModal';
 import { KeymapModal } from '@slices/keymap/ui/components/KeymapModal';
 import { LiturgyNoteModal } from '@slices/liturgy/ui/components/LiturgyNoteModal';
@@ -31,8 +32,15 @@ interface OperatorModalsStackProps {
   dispatch: (cmd: ActionCommand) => void;
   isSpotlightOpen: boolean;
   setIsSpotlightOpen: (open: boolean) => void;
+  isBibleStudioOpen: boolean;
+  setIsBibleStudioOpen: (open: boolean) => void;
   onSelectSong: (songId: string) => void;
-  onSelectBible: (lookup: BibleLookupResponse) => void;
+  onSelectBible: (lookup: BibleLookupResponse, focusVerseIndex?: number) => void;
+  onProjectBibleVerse: (lookup: BibleLookupResponse, verseIndex: number) => void;
+  onAddBibleToLiturgy: (reference: string, version: string, dualVersion?: string) => void;
+  onChangeDualVersion: (nextDualVersion: string | null) => Promise<void>;
+  activeBible: BibleLookupResponse | null;
+  dualBibleVersion: string | null;
   modals: ReturnType<typeof useOperatorModalsAndLiturgy>;
 }
 
@@ -46,8 +54,15 @@ export function OperatorModalsStack({
   dispatch,
   isSpotlightOpen,
   setIsSpotlightOpen,
+  isBibleStudioOpen,
+  setIsBibleStudioOpen,
   onSelectSong,
   onSelectBible,
+  onProjectBibleVerse,
+  onAddBibleToLiturgy,
+  onChangeDualVersion,
+  activeBible,
+  dualBibleVersion,
   modals,
 }: OperatorModalsStackProps) {
   const queryClient = useQueryClient();
@@ -94,6 +109,23 @@ export function OperatorModalsStack({
           modals.isPptxOpen.value = false;
         }}
         dispatch={dispatch}
+      />
+      <BibleStudioModal
+        isOpen={isBibleStudioOpen}
+        state={state}
+        initialLookup={activeBible}
+        dualVersion={dualBibleVersion}
+        onClose={() => setIsBibleStudioOpen(false)}
+        dispatch={dispatch}
+        onSelectWorkspaceLookup={onSelectBible}
+        onProjectLookup={onProjectBibleVerse}
+        onAddToLiturgy={onAddBibleToLiturgy}
+        onChangeDualVersion={nextDual => {
+          void onChangeDualVersion(nextDual);
+        }}
+        onOpenBibleDownloads={() => {
+          modals.isBibleDownloadsOpen.value = true;
+        }}
       />
       <BibleDownloadModal
         isOpen={modals.isBibleDownloadsOpen.value}

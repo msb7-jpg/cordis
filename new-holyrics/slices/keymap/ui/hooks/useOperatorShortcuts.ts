@@ -21,6 +21,7 @@ const EDITABLE_TAGS: ReadonlySet<string> = new Set(['INPUT', 'TEXTAREA']);
  */
 interface OperatorShortcutsOptions {
   isSpotlightOpen: boolean;
+  isModalOpen?: boolean;
   onToggleSpotlight: () => void;
   onOpenBible?: () => void;
   onNavNext: () => void;
@@ -41,6 +42,7 @@ interface OperatorShortcutsOptions {
 export function useOperatorShortcuts(options: OperatorShortcutsOptions): void {
   const {
     isSpotlightOpen,
+    isModalOpen = false,
     onToggleSpotlight,
     onOpenBible,
     onNavNext,
@@ -111,7 +113,7 @@ export function useOperatorShortcuts(options: OperatorShortcutsOptions): void {
   useKeybindings({
     bindings: bindings.value,
     enabled: true,
-    isModalOpen: isSpotlightOpen,
+    isModalOpen: isSpotlightOpen || isModalOpen,
     onAction: actionId => {
       actionMap[actionId]?.();
     },

@@ -32,6 +32,7 @@ const EDITABLE_TAGS: ReadonlySet<string> = new Set(['INPUT', 'TEXTAREA']);
 /** Dependências externas do hook de modais e ações litúrgicas do operador. */
 interface UseOperatorModalsAndLiturgyOptions {
   dispatch: (cmd: ActionCommand) => void;
+  isBibleStudioOpen: boolean;
   handleProjectWorkspaceCurrent: () => void;
   handleSelectLiturgyItem: (item: LiturgyItem) => void;
   handleProjectMediaFullscreen: (media: MediaProjectInput) => void;
@@ -68,6 +69,7 @@ export function useOperatorModalsAndLiturgy(options: UseOperatorModalsAndLiturgy
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== ENTER_KEY) return;
+      if (options.isBibleStudioOpen || isBibleDownloadsOpen.value || isPptxOpen.value) return;
       const target = event.target as HTMLElement | null;
       if ((target !== null && EDITABLE_TAGS.has(target.tagName)) || target?.isContentEditable) return;
       event.preventDefault();
@@ -75,7 +77,7 @@ export function useOperatorModalsAndLiturgy(options: UseOperatorModalsAndLiturgy
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [options]);
+  }, [options, isBibleDownloadsOpen, isPptxOpen]);
 
   const handleImportLiturgy = async (file: File) => {
     try {

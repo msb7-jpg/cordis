@@ -66,7 +66,7 @@ export function OperatorConsoleColumns({
           onSelectSong={controller.handleSelectSong}
           onProjectSong={controller.handleProjectSongById}
           onSelectBible={controller.handleSelectBible}
-          onOpenBibleExplorer={controller.handleOpenBibleExplorer}
+          onOpenBibleExplorer={() => controller.setIsBibleStudioOpen(true)}
           onOpenSongImporter={() => modals.openSongImporter(null)}
           onOpenSongHistory={() => (modals.isSongHistoryOpen.value = true)}
         />
@@ -84,6 +84,7 @@ export function OperatorConsoleColumns({
           onSelectBible={controller.handleSelectBible}
           onProjectBibleVerse={controller.handleProjectBibleVerse}
           onAddBibleToLiturgy={controller.handleAddBibleToLiturgy}
+          onOpenBibleStudio={() => controller.setIsBibleStudioOpen(true)}
           onProjectSongStanza={controller.handleProjectSongStanza}
           onProjectTextSlide={controller.handleProjectTextSlide}
           onEditSong={modals.openSongImporter}

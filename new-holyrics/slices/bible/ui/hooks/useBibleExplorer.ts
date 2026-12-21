@@ -1,6 +1,6 @@
 /**
  * @module slices/bible/ui/hooks/useBibleExplorer
- * @description Headless controller compartilhado entre desktop e mobile para busca inteligente e navegação 3-cliques na Bíblia.
+ * @description Headless controller compartilhado para busca inteligente com desambiguação e navegação 3-cliques (mobile).
  */
 
 import { useEffect } from 'react';
@@ -34,7 +34,7 @@ function matchesTestament(testament: string, filter: TestamentFilter): boolean {
 }
 
 /**
- * Gerencia consulta progressiva, seleção de tradução, livros, capítulos e abertura/projeção de versículos.
+ * Gerencia consulta progressiva, desambiguação sem redigitar, tradução, livros, capítulos e intervalos.
  *
  * @param options - Callbacks opcionais de abertura no workspace ou projeção imediata.
  * @returns Estado reativo e ações do explorador bíblico.
@@ -42,6 +42,7 @@ function matchesTestament(testament: string, filter: TestamentFilter): boolean {
 export function useBibleExplorer(options: UseBibleExplorerOptions) {
   const searchQuery = useSignal('');
   const debouncedQuery = useSignal('');
+  const preferredBookNumber = useSignal<number | undefined>(undefined);
   const selectedVersion = useSignal(options.initialVersion ?? 'ACF');
   const testamentFilter = useSignal<TestamentFilter>('ALL');
   const selectedBook = useSignal<BibleBookSummary | null>(null);
@@ -58,7 +59,7 @@ export function useBibleExplorer(options: UseBibleExplorerOptions) {
 
   const versionsQuery = useBibleVersionsQuery();
   const booksQuery = useBibleBooksQuery(selectedVersion.value);
-  const suggestQuery = useBibleSuggestQuery(debouncedQuery.value, selectedVersion.value, 25);
+  const suggestQuery = useBibleSuggestQuery(debouncedQuery.value, selectedVersion.value, 25, preferredBookNumber.value);
 
   const filteredBooks = (booksQuery.data ?? []).filter(book => matchesTestament(book.testament, testamentFilter.value));
 
@@ -104,14 +105,23 @@ export function useBibleExplorer(options: UseBibleExplorerOptions) {
 
   const handlePickBookChip = (book: BibleBookSummary) => {
     selectedBook.value = book;
+    preferredBookNumber.value = book.number;
+    if (suggestQuery.data?.parsedChapter) {
+      selectedChapter.value = suggestQuery.data.parsedChapter;
+      return;
+    }
     selectedChapter.value = null;
     searchQuery.value = `${book.abbrev} `;
   };
+
+  const resolvedRangeLookup =
+    suggestQuery.data?.parsedVerseEnd !== undefined ? (suggestQuery.data.resolvedLookup ?? null) : null;
 
   return {
     searchQuery: searchQuery.value,
     setSearchQuery: (value: string) => {
       searchQuery.value = value;
+      preferredBookNumber.value = undefined;
     },
     selectedVersion: selectedVersion.value,
     setSelectedVersion: (version: string) => {
@@ -130,6 +140,9 @@ export function useBibleExplorer(options: UseBibleExplorerOptions) {
     filteredBooks,
     suggestedBooks: suggestQuery.data?.books ?? [],
     suggestedVerses: suggestQuery.data?.verses ?? [],
+    isAmbiguousBook: Boolean(suggestQuery.data?.isAmbiguousBook),
+    preferredBookNumber: preferredBookNumber.value ?? suggestQuery.data?.selectedBookNumber,
+    resolvedRangeLookup,
     openChapter,
     handleSelectVerse,
     handlePickBookChip,

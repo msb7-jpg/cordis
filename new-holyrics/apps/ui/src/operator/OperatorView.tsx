@@ -39,8 +39,8 @@ export function OperatorView(props: OperatorViewProps) {
         hasRunningTimer={stageState.timer.isRunning}
         hasActiveAlert={Boolean(stageState.activeAlert)}
         eventTitle={modals.currentLiturgy?.title || 'Culto de Celebração'}
-        isBibleActive={controller.workspaceItem?.type === 'BIBLE'}
-        onOpenBible={controller.handleOpenBibleExplorer}
+        isBibleActive={controller.isBibleStudioOpen}
+        onOpenBible={() => controller.setIsBibleStudioOpen(!controller.isBibleStudioOpen)}
         onChangeEventTitle={modals.updateLiturgyTitle}
         onExportLiturgy={modals.handleExportLiturgy}
         onImportLiturgy={modals.handleImportLiturgy}
@@ -74,8 +74,15 @@ export function OperatorView(props: OperatorViewProps) {
         dispatch={dispatch}
         isSpotlightOpen={controller.isSpotlightOpen}
         setIsSpotlightOpen={controller.setIsSpotlightOpen}
+        isBibleStudioOpen={controller.isBibleStudioOpen}
+        setIsBibleStudioOpen={controller.setIsBibleStudioOpen}
         onSelectSong={controller.handleSelectSong}
         onSelectBible={controller.handleSelectBible}
+        onProjectBibleVerse={controller.handleProjectBibleVerse}
+        onAddBibleToLiturgy={controller.handleAddBibleToLiturgy}
+        onChangeDualVersion={controller.handleChangeDualVersion}
+        activeBible={controller.activeBible}
+        dualBibleVersion={controller.dualBibleVersion}
         modals={modals}
       />
     </Surface>

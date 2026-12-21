@@ -29,7 +29,8 @@ interface OperatorWorkspacePanelProps {
   onChangeDualVersion: (nextDualVersion: string | null) => Promise<void>;
   onSelectBible: (lookup: BibleLookupResponse, focusVerseIndex?: number) => void;
   onProjectBibleVerse: (lookup: BibleLookupResponse, verseIndex: number) => void;
-  onAddBibleToLiturgy: (reference: string, version: string) => void;
+  onAddBibleToLiturgy: (reference: string, version: string, dualVersion?: string) => void;
+  onOpenBibleStudio?: () => void;
   onProjectSongStanza: (song: Song, stanzaIndex: number) => void;
   onProjectTextSlide: (item: Extract<WorkspaceItem, { type: 'TEXT' }>, slideIndex: number) => void;
   onEditSong: (song: Song) => void;
@@ -179,13 +180,13 @@ export function OperatorWorkspacePanel(props: OperatorWorkspacePanelProps) {
         focusedIndex={workspaceFocusedIndex}
         dualVersion={props.dualBibleVersion}
         onChangeDualVersion={props.onChangeDualVersion}
-        onSelectLookup={props.onSelectBible}
         onProjectVerse={(lookup, verseIdx) => {
           setWorkspaceFocusedIndex(verseIdx);
           props.onProjectBibleVerse(lookup, verseIdx);
         }}
         onSelectVerse={verseIdx => setWorkspaceFocusedIndex(verseIdx)}
         onAddVerseToLiturgy={props.onAddBibleToLiturgy}
+        onOpenBibleStudio={props.onOpenBibleStudio}
       />
     );
   }

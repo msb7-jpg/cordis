@@ -1,17 +1,17 @@
 /**
  * @module slices/bible/ui/components/BibleWorkspacePanel
- * @description Workspace central dedicado à Bíblia Sagrada (busca inteligente + grade de versículos).
+ * @description Workspace central enxuto dedicado à exibição de leituras bíblicas do Roteiro.
  */
 
-import type { BibleLookupResponse } from '../../contracts/bible-contracts';
-import { BibleSearchExplorer } from './BibleSearchExplorer';
-import { BibleVerseGrid } from './BibleVerseGrid';
+import { BookOpen } from 'lucide-react';
+import { Button } from '@ui/components/ui/button';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { Surface } from '@ui/components/ui/surface';
-import { BookOpen } from 'lucide-react';
+import type { BibleLookupResponse } from '../../contracts/bible-contracts';
+import { BibleVerseGrid } from './BibleVerseGrid';
 
 /**
- * Propriedades do painel central dedicado de leitura e projeção bíblica.
+ * Propriedades do painel central enxuto de leitura bíblica.
  */
 interface BibleWorkspacePanelProps {
   activeBible: BibleLookupResponse | null;
@@ -21,14 +21,14 @@ interface BibleWorkspacePanelProps {
   focusedIndex: number;
   dualVersion: string | null;
   onChangeDualVersion: (dualVersion: string | null) => void;
-  onSelectLookup: (lookup: BibleLookupResponse, focusVerseIndex?: number) => void;
   onProjectVerse: (lookup: BibleLookupResponse, verseIndex: number) => void;
   onSelectVerse: (index: number) => void;
-  onAddVerseToLiturgy: (reference: string, version: string) => void;
+  onAddVerseToLiturgy: (reference: string, version: string, dualVersion?: string) => void;
+  onOpenBibleStudio?: () => void;
 }
 
 /**
- * Combina o explorador progressivo (livros/capítulos/busca) com o grid de versículos no console desktop.
+ * Exibe apenas a passagem bíblica selecionada no Roteiro ou convida a abrir o `BibleStudioModal (F7)`.
  */
 export function BibleWorkspacePanel({
   activeBible,
@@ -38,21 +38,13 @@ export function BibleWorkspacePanel({
   focusedIndex,
   dualVersion,
   onChangeDualVersion,
-  onSelectLookup,
   onProjectVerse,
   onSelectVerse,
   onAddVerseToLiturgy,
+  onOpenBibleStudio,
 }: BibleWorkspacePanelProps) {
   return (
     <Surface as="section" tone="canvas" padding="md" gap="md" overflow="y-auto" className="flex h-full flex-col">
-      <BibleSearchExplorer
-        layout="desktop"
-        liveReference={isBibleLive ? liveItemId : null}
-        onSelectLookup={onSelectLookup}
-        onProjectLookup={onProjectVerse}
-        onAddVerseToLiturgy={onAddVerseToLiturgy}
-      />
-
       {activeBible ? (
         <BibleVerseGrid
           activeBible={activeBible}
@@ -63,13 +55,22 @@ export function BibleWorkspacePanel({
           onChangeDualVersion={onChangeDualVersion}
           onSelectVerse={onSelectVerse}
           onProjectVerse={index => onProjectVerse(activeBible, index)}
-          onAddToLiturgy={() => onAddVerseToLiturgy(activeBible.reference, activeBible.version)}
+          onAddToLiturgy={onAddVerseToLiturgy}
+          onOpenBibleStudio={onOpenBibleStudio}
         />
       ) : (
         <EmptyState
           icon={<BookOpen className="h-7 w-7 text-subtle-foreground" />}
-          title="Busque uma referência ou navegue pelos livros acima"
-          description="Clique em um versículo para focar, duplo clique para projetar ou use + Roteiro."
+          title="Nenhuma leitura bíblica selecionada"
+          description="Use o botão abaixo ou pressione F7 para pesquisar, navegar em 3 cliques ou adicionar intervalos ao roteiro."
+          action={
+            onOpenBibleStudio ? (
+              <Button variant="default" size="sm" onClick={onOpenBibleStudio}>
+                <BookOpen className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <span>Abrir Bíblia (F7)</span>
+              </Button>
+            ) : undefined
+          }
           className="flex-1"
         />
       )}
