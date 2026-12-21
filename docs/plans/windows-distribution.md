@@ -53,7 +53,7 @@ LumenLite Install Directory
 - Writable runtime state (`lumenlite.db`, `culto.json`, `automation.json`, `keybindings.json`, `media-playlists.json`, `broadcast-settings.json`, `projector-settings.json`, `theme-settings.json`, `data/remote-config.json`, `data/pptx-decks.json`, `assets/media/`, `.lumen-cache/thumbs/`) **never** resides inside `Program Files`.
 - Resolution rules:
   1. **Portable override:** If `portable.txt` exists beside `LumenLite.exe`, `LUMEN_DATA_DIR` resolves to `<exe_dir>/data`.
-  2. **Standard install:** Otherwise, `LUMEN_DATA_DIR` resolves to Tauri's `app.path().app_data_dir()` (`%APPDATA%\com.lumenlite.app` on Windows).
+  2. **Standard install:** Otherwise, `LUMEN_DATA_DIR` resolves to Tauri's `app.path().app_data_dir()` (`%APPDATA%\com.lumenlite.desktop` on Windows).
   3. **Daemon dev fallback:** When `LUMEN_DATA_DIR` is unset (local dev), the daemon falls back to `process.cwd()`.
 
 ---
