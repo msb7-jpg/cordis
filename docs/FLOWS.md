@@ -42,6 +42,7 @@
 1. Operator adds songs, Bible passages, media, or PPTX items to the **Roteiro** (`culto.json` via `PUT /api/liturgy`).
 2. Reordering or clicking an item in `LiturgyScheduleColumn` focuses it in the Workspace or projects it directly.
 3. ReturnStack (`PUSH_INTERRUPT` / `POP_RETURN`) allows interrupting a liturgy item with an urgent notice or verse and returning to the exact previous slide.
+4. **Service Notes (`Anotação de Culto`):** Right-clicking the Roteiro and selecting **Anotação de Culto** opens `LiturgyNoteModal` to create a `TEXT` item (blank lines split multiple slides). Clicking a `TEXT` item opens `TextNoteWorkspacePanel` in the center Workspace (focus/double-click project with `mode: 'TEXT'`, `Editar`, or `Enviar ao Palco`). `QuickTextModal` also supports optional *"Adicionar também ao Roteiro"*.
 
 ---
 

@@ -56,6 +56,7 @@ export const QuickTextPayloadSchema = z.object({
   text: z.string().min(1, 'O texto da projeção não pode ser vazio'),
   category: z.enum(['ANNOUNCEMENT', 'PASTORAL_NOTE', 'ALERT', 'FREE_TEXT']).default('FREE_TEXT'),
   broadcastOnly: z.boolean().default(false),
+  addToLiturgy: z.boolean().default(false),
 });
 
 /**

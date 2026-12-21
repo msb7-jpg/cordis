@@ -15,6 +15,8 @@ import {
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
 import { parseDroppedBatch, parseDroppedLumenItem } from '../utils/liturgy-drop-parser';
 
+type LiturgyTextItem = Extract<LiturgyItem, { type: 'TEXT' }>;
+
 interface ContextMenuState {
   isOpen: boolean;
   posX: number;
@@ -25,7 +27,7 @@ interface ContextMenuState {
 /**
  * Hook orquestrador do roteiro litúrgico na UI com Drag & Drop universal e menu de contexto.
  *
- * @returns Estados e manipuladores de Drag & Drop, menu de contexto e adições.
+ * @returns Estados e manipuladores de Drag & Drop, menu de contexto, notas e adições.
  */
 export function useLiturgyController() {
   const { data: liturgy, isLoading } = useCurrentLiturgyQuery();
@@ -36,13 +38,10 @@ export function useLiturgyController() {
   const { mutate: updateTitle } = useUpdateLiturgyTitleMutation();
 
   const draggedIndex = useSignal<number | null>(null);
-  const contextMenu = useSignal<ContextMenuState>({
-    isOpen: false,
-    posX: 0,
-    posY: 0,
-    item: null,
-  });
+  const contextMenu = useSignal<ContextMenuState>({ isOpen: false, posX: 0, posY: 0, item: null });
   const isQuickTextOpen = useSignal(false);
+  const isNoteModalOpen = useSignal(false);
+  const editingNoteItem = useSignal<LiturgyTextItem | null>(null);
 
   const handleDragStart = (event: React.DragEvent, index: number) => {
     draggedIndex.value = index;
@@ -65,10 +64,7 @@ export function useLiturgyController() {
       return;
     }
     for (const [offset, droppedItem] of newItems.entries()) {
-      addItem({
-        item: droppedItem,
-        insertIndex: typeof dropIndex === 'number' ? dropIndex + offset : undefined,
-      });
+      addItem({ item: droppedItem, insertIndex: typeof dropIndex === 'number' ? dropIndex + offset : undefined });
     }
   };
 
@@ -79,20 +75,15 @@ export function useLiturgyController() {
       insertBatchItems(batchItems, dropIndex);
       return true;
     }
-
     const customPayload = dataTransfer.getData('application/lumen-item');
     if (!customPayload) return false;
     const newItem = parseDroppedLumenItem(customPayload);
-    if (newItem) {
-      addItem({ item: newItem, insertIndex: dropIndex });
-    }
+    if (newItem) addItem({ item: newItem, insertIndex: dropIndex });
     return true;
   };
 
   const reorderDroppedItem = (sourceIndex: number | null, dropIndex?: number) => {
-    if (sourceIndex === null || typeof dropIndex !== 'number' || sourceIndex === dropIndex || !liturgy) {
-      return;
-    }
+    if (sourceIndex === null || typeof dropIndex !== 'number' || sourceIndex === dropIndex || !liturgy) return;
     const items = [...liturgy.items];
     const [moved] = items.splice(sourceIndex, 1);
     if (!moved) return;
@@ -111,16 +102,7 @@ export function useLiturgyController() {
   const handleOpenContextMenu = (event: React.MouseEvent, item?: LiturgyItem | null) => {
     event.preventDefault();
     event.stopPropagation();
-    contextMenu.value = {
-      isOpen: true,
-      posX: event.clientX,
-      posY: event.clientY,
-      item: item || null,
-    };
-  };
-
-  const handleCloseContextMenu = () => {
-    contextMenu.value = { ...contextMenu.value, isOpen: false };
+    contextMenu.value = { isOpen: true, posX: event.clientX, posY: event.clientY, item: item || null };
   };
 
   const handleAddCountdown = () => {
@@ -135,26 +117,23 @@ export function useLiturgyController() {
     });
   };
 
-  const handleAddNote = () => {
-    addItem({
-      item: {
-        id: `item-note-${Date.now()}`,
-        type: 'TEXT',
-        title: 'Anotação de Culto',
-        content: ['Avisos e observações para a celebração.'],
-        category: 'PASTORAL_NOTE',
-      },
-    });
+  const handleOpenNewNote = () => {
+    editingNoteItem.value = null;
+    isNoteModalOpen.value = true;
   };
 
-  const handleDuplicateItem = (target: LiturgyItem) => {
-    addItem({
-      item: {
-        ...target,
-        id: `${target.id}-copy-${Date.now()}`,
-        title: `${target.title} (Cópia)`,
-      },
-    });
+  const handleOpenEditNote = (item: LiturgyTextItem) => {
+    editingNoteItem.value = item;
+    isNoteModalOpen.value = true;
+  };
+
+  const handleSaveNoteItem = (noteItem: LiturgyTextItem) => {
+    if (liturgy && liturgy.items.some(existing => existing.id === noteItem.id)) {
+      const nextItems = liturgy.items.map(existing => (existing.id === noteItem.id ? noteItem : existing));
+      saveLiturgy({ ...liturgy, items: nextItems });
+      return;
+    }
+    addItem({ item: noteItem });
   };
 
   const handleMoveItemRelative = (target: LiturgyItem, delta: -1 | 1) => {
@@ -163,7 +142,6 @@ export function useLiturgyController() {
     const currentIndex = items.findIndex(entry => entry.id === target.id);
     const nextIndex = currentIndex + delta;
     if (currentIndex < 0 || nextIndex < 0 || nextIndex >= items.length) return;
-
     const [moved] = items.splice(currentIndex, 1);
     if (!moved) return;
     items.splice(nextIndex, 0, moved);
@@ -179,14 +157,25 @@ export function useLiturgyController() {
     setIsQuickTextOpen: (open: boolean) => {
       isQuickTextOpen.value = open;
     },
+    isNoteModalOpen: isNoteModalOpen.value,
+    editingNoteItem: editingNoteItem.value,
+    closeNoteModal: () => {
+      isNoteModalOpen.value = false;
+      editingNoteItem.value = null;
+    },
     handleDragStart,
     handleDragOver,
     handleDrop,
     handleOpenContextMenu,
-    handleCloseContextMenu,
+    handleCloseContextMenu: () => {
+      contextMenu.value = { ...contextMenu.value, isOpen: false };
+    },
     handleAddCountdown,
-    handleAddNote,
-    handleDuplicateItem,
+    handleAddNote: handleOpenNewNote,
+    handleEditNote: handleOpenEditNote,
+    handleSaveNoteItem,
+    handleDuplicateItem: (target: LiturgyItem) =>
+      addItem({ item: { ...target, id: `${target.id}-copy-${Date.now()}`, title: `${target.title} (Cópia)` } }),
     handleMoveItemUp: (target: LiturgyItem) => handleMoveItemRelative(target, -1),
     handleMoveItemDown: (target: LiturgyItem) => handleMoveItemRelative(target, 1),
     handleAddCustomItem: (item: LiturgyItem, insertIndex?: number) => addItem({ item, insertIndex }),

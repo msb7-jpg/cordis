@@ -118,4 +118,43 @@ describe('Liturgy Router (daemon)', () => {
       unlinkSync(testFilePath);
     }
   });
+
+  it('POST /api/liturgy/quick-text divide múltiplos slides e adiciona ao roteiro quando addToLiturgy=true', async () => {
+    const dispatchedCommands: Array<{
+      type: string;
+      mode?: string;
+      foreground?: { totalSlides?: number; slides?: Array<{ content: string[] }> };
+    }> = [];
+    const repo = new LiturgyRepository(testFilePath);
+    const localContext = {
+      liturgyRepo: repo,
+      fsm: {
+        dispatch: (command: (typeof dispatchedCommands)[number]) => {
+          dispatchedCommands.push(command);
+        },
+      },
+    } as unknown as ApiContext;
+
+    const quickRequest = new Request('http://localhost:4040/api/liturgy/quick-text', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: 'Avisos',
+        text: 'Slide 1 linha A\nSlide 1 linha B\n\nSlide 2 único',
+        category: 'ANNOUNCEMENT',
+        addToLiturgy: true,
+      }),
+    });
+    const quickResponse = await handleLiturgyRoutes(quickRequest, new URL(quickRequest.url), localContext);
+
+    expect(quickResponse?.status).toBe(200);
+    expect(dispatchedCommands[0]?.mode).toBe('TEXT');
+    expect(dispatchedCommands[0]?.foreground?.totalSlides).toBe(2);
+    expect(dispatchedCommands[0]?.foreground?.slides?.[1]?.content).toEqual(['Slide 2 único']);
+    expect(repo.getCurrentLiturgy().items.some(item => item.title === 'Avisos' && item.type === 'TEXT')).toBe(true);
+
+    if (existsSync(testFilePath)) {
+      unlinkSync(testFilePath);
+    }
+  });
 });

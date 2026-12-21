@@ -103,7 +103,9 @@ export function OperatorView(props: OperatorViewProps) {
             onChangeDualVersion={controller.handleChangeDualVersion}
             onProjectBibleVerse={controller.handleProjectBibleVerse}
             onProjectSongStanza={controller.handleProjectSongStanza}
+            onProjectTextSlide={controller.handleProjectTextSlide}
             onEditSong={modals.openSongImporter}
+            onEditNote={modals.openNoteEditor}
             onDeckRerendered={controller.handleInspectPptxDeck}
           />
 

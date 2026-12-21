@@ -4,14 +4,17 @@
  */
 
 import { useSignal } from '@preact/signals-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { MessageSquareText, Send } from 'lucide-react';
 import { Button } from '@ui/components/ui/button';
+import { Checkbox } from '@ui/components/ui/checkbox';
 import { Input } from '@ui/components/ui/input';
-import { Field } from '@ui/components/ui/label';
+import { Field, Label } from '@ui/components/ui/label';
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '@ui/components/ui/modal';
 import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
 import { Textarea } from '@ui/components/ui/textarea';
 import { useQuickTextMutation } from '../queries/liturgy-queries';
+import { liturgyKeys } from '../queries/liturgy-query-keys';
 
 const ENTER_KEY = 'Enter' as const;
 
@@ -24,12 +27,14 @@ interface QuickTextModalProps {
 }
 
 /**
- * Diálogo de texto avulso de emergência.
+ * Diálogo de texto avulso de emergência com opção de salvar também no Roteiro.
  */
 export function QuickTextModal({ isOpen, onClose }: QuickTextModalProps) {
+  const queryClient = useQueryClient();
   const title = useSignal('Aviso Importante');
   const text = useSignal('');
   const category = useSignal<'ALERT' | 'ANNOUNCEMENT' | 'PASTORAL_NOTE'>('ALERT');
+  const addToLiturgy = useSignal(false);
 
   const { mutate: sendQuickText, isPending } = useQuickTextMutation();
 
@@ -42,10 +47,15 @@ export function QuickTextModal({ isOpen, onClose }: QuickTextModalProps) {
         text: text.value.trim(),
         category: category.value,
         broadcastOnly: false,
+        addToLiturgy: addToLiturgy.value,
       },
       {
         onSuccess: () => {
+          if (addToLiturgy.value) {
+            void queryClient.invalidateQueries({ queryKey: liturgyKeys.current() });
+          }
           text.value = '';
+          addToLiturgy.value = false;
           onClose();
         },
       },
@@ -81,7 +91,7 @@ export function QuickTextModal({ isOpen, onClose }: QuickTextModalProps) {
 
           <Field
             label="Conteúdo do Recado"
-            hint="Dica: Linhas separadas formam parágrafos no slide. Pressione Ctrl+Enter para projetar."
+            hint="Dica: Linha em branco separa em múltiplos slides. Pressione Ctrl+Enter para projetar."
           >
             <Textarea
               rows={4}
@@ -122,6 +132,20 @@ export function QuickTextModal({ isOpen, onClose }: QuickTextModalProps) {
                 Pastoral
               </SegmentedControlItem>
             </SegmentedControl>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id="quick-text-add-liturgy"
+              size="sm"
+              checked={addToLiturgy.value}
+              onChange={event => {
+                addToLiturgy.value = event.target.checked;
+              }}
+            />
+            <Label htmlFor="quick-text-add-liturgy" size="caption" tone="default">
+              Adicionar também ao Roteiro
+            </Label>
           </div>
         </div>
       </ModalBody>

@@ -18,6 +18,7 @@ export interface LiturgyContextMenuProps {
   hasSelectedBible?: boolean;
   onClose: () => void;
   onProjectItem?: (item: LiturgyItem) => void;
+  onEditNote?: (item: Extract<LiturgyItem, { type: 'TEXT' }>) => void;
   onDuplicateItem?: (item: LiturgyItem) => void;
   onMoveItemUp?: (item: LiturgyItem) => void;
   onMoveItemDown?: (item: LiturgyItem) => void;

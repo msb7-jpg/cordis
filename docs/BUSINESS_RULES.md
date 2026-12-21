@@ -96,8 +96,9 @@
 - `culto.json` must conform to `LiturgyFileSchema` (`liturgy-schema.ts:29-37`), where items conform to the 6-variant `HItemSchema` union (`SONG`, `BIBLE`, `MEDIA`, `PPTX`, `TEXT`, `COUNTDOWN` — `hitem-contracts.ts:16-117`).
 - `POST /api/liturgy/save` validates via `validateLiturgy` before writing (`liturgy-router.ts:50-71`).
 - `reorderItems` preserves any existing items omitted from `itemIds` by appending them (`liturgy-repository.ts:138-140`).
-- `POST /api/liturgy/quick-text` requires non-empty `text` and immediately dispatches `PRESENT_ITEM` (`mode: 'EMPTY'`) (`liturgy-router.ts:133-158`).
-- **`[AUDIT GAP]`:** `category` and `broadcastOnly` fields in `QuickTextPayloadSchema` are currently ignored on dispatch, and `LiturgyRepository` lacks concurrency locking for parallel multi-file drops.
+- `POST /api/liturgy/quick-text` requires non-empty `text`, splits blank-line-separated blocks into multi-slide `slides[]`, dispatches `PRESENT_ITEM` (`mode: 'TEXT'`), and optionally appends the note to `culto.json` when `addToLiturgy === true` (`liturgy-router.ts`).
+- Right-clicking the Liturgy and choosing **Anotação de Culto** opens `LiturgyNoteModal` (create/edit); selecting a `TEXT` item opens `TextNoteWorkspacePanel` in the center Workspace (with slide cards, `Editar`, and `Enviar ao Palco`). Projecting any `TEXT` item always dispatches `mode: 'TEXT'`.
+- **`[AUDIT GAP]`:** `broadcastOnly` field in `QuickTextPayloadSchema` is currently ignored on dispatch, and `LiturgyRepository` lacks concurrency locking for parallel multi-file drops.
 
 ---
 
