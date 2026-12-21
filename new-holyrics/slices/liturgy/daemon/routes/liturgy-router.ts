@@ -19,6 +19,7 @@ import {
   LiturgyItemSchema,
   QuickTextPayloadSchema,
 } from '../../contracts/liturgy-schema';
+import { normalizeNoteLines, parseNoteContentToSlides } from '../../contracts/note-slide-helpers';
 import { validateLiturgy } from '../preflight-validator';
 
 type LiturgyRouteHandler = (request: Request, context: ApiContext) => Promise<Response> | Response;
@@ -90,12 +91,25 @@ async function handleQuickText(request: Request, context: ApiContext): Promise<R
     const body = await request.json();
     const payload = QuickTextPayloadSchema.parse(body);
 
-    const lines = payload.text
-      .split('\n')
-      .map(line => line.trim())
-      .filter(line => line.length > 0);
+    const normalizedLines = normalizeNoteLines(payload.text);
+    const slides = parseNoteContentToSlides(normalizedLines);
+    const firstSlide = slides[0];
+    if (!firstSlide) {
+      return jsonResponse({ ok: false, error: 'O texto da projeção não pode ser vazio' }, 400);
+    }
 
     const itemId = `quick_text_${Date.now()}`;
+    const nonEmptyLines = normalizedLines.filter(line => line.length > 0);
+
+    if (payload.addToLiturgy) {
+      context.liturgyRepo.addItem({
+        id: itemId,
+        type: 'TEXT',
+        title: payload.title,
+        content: normalizedLines,
+        category: payload.category,
+      });
+    }
 
     context.fsm.dispatch({
       type: 'PRESENT_ITEM',
@@ -103,9 +117,10 @@ async function handleQuickText(request: Request, context: ApiContext): Promise<R
       mode: 'TEXT',
       foreground: {
         title: payload.title,
-        content: lines,
+        content: firstSlide.content,
+        slides,
         slideIndex: 0,
-        totalSlides: 1,
+        totalSlides: slides.length,
       },
     });
 
@@ -114,7 +129,9 @@ async function handleQuickText(request: Request, context: ApiContext): Promise<R
       data: {
         itemId,
         title: payload.title,
-        lines,
+        lines: nonEmptyLines,
+        totalSlides: slides.length,
+        addedToLiturgy: payload.addToLiturgy,
         dispatched: true,
       },
     });

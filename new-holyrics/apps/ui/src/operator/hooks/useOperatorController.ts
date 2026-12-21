@@ -20,16 +20,18 @@ import { mediaPlaybackStore } from '@slices/media/ui/store/media-playback-store'
 import {
   buildBiblePresentCommand,
   buildMediaPresentCommand,
-  buildPptxPresentCommand,
   buildSongPresentCommand,
-  convertPptxDeckSlides,
+  buildTextNotePresentCommand,
   type MediaProjectInput,
   type WorkspaceItem,
 } from './operator-projection-helpers';
+import {
+  buildPptxWorkspaceItem,
+  buildTextNoteWorkspaceItem,
+  resolveWorkspacePresentCommand,
+} from './operator-workspace-helpers';
 
-/**
- * Opções de configuração do controlador principal do operador.
- */
+/** Opções de configuração do controlador principal do operador. */
 interface UseOperatorControllerOptions {
   state: ScreenState;
   dispatch: (cmd: ActionCommand) => void;
@@ -43,10 +45,8 @@ interface UseOperatorControllerOptions {
  */
 export function useOperatorController(options: UseOperatorControllerOptions) {
   const { dispatch } = options;
-
   const query = useSignal('');
   const debouncedQuery = useDebounce(query.value, 120);
-
   const selectedSongId = useSignal<string | null>(null);
   const activeBible = useSignal<BibleLookupResponse | null>(null);
   const dualBibleVersion = useSignal<string | null>(null);
@@ -55,9 +55,7 @@ export function useOperatorController(options: UseOperatorControllerOptions) {
   const workspaceFocusedIndex = useSignal(0);
 
   const { data: songs = [], isLoading: isLoadingSongs } = useSongSearchQuery(debouncedQuery);
-
-  const currentWorkspace = workspaceItem.value;
-  const activeSongId = currentWorkspace?.type === 'SONG' ? currentWorkspace.songId : selectedSongId.value;
+  const activeSongId = workspaceItem.value?.type === 'SONG' ? workspaceItem.value.songId : selectedSongId.value;
   const { data: currentSong, isLoading: isLoadingSongDetail } = useSongDetailQuery(activeSongId);
   const { data: bibleLookupResult } = useBibleLookupQuery(debouncedQuery, 'ACF');
 
@@ -70,33 +68,23 @@ export function useOperatorController(options: UseOperatorControllerOptions) {
     }
   }, [songs, selectedSongId, activeBible, workspaceItem, workspaceFocusedIndex]);
 
-  const handleSelectSong = (songId: string) => {
-    activeBible.value = null;
+  const setWorkspace = (
+    next: WorkspaceItem,
+    songId: string | null = null,
+    bible: BibleLookupResponse | null = null,
+  ) => {
     selectedSongId.value = songId;
-    workspaceItem.value = { type: 'SONG', songId };
+    activeBible.value = bible;
+    workspaceItem.value = next;
     workspaceFocusedIndex.value = 0;
   };
 
-  const handleSelectBible = (lookup: BibleLookupResponse) => {
-    selectedSongId.value = null;
-    activeBible.value = lookup;
-    workspaceItem.value = { type: 'BIBLE', lookup };
-    workspaceFocusedIndex.value = 0;
-  };
-
-  const handleInspectPptxDeck = (deck: PptxPresentation | { id?: string; title?: string; slides: SlideItem[] }) => {
-    selectedSongId.value = null;
-    activeBible.value = null;
-    workspaceItem.value = {
-      type: 'PPTX',
-      deckId: deck.id,
-      slides: convertPptxDeckSlides(deck),
-      title: deck.title,
-      renderEngine: 'renderEngine' in deck ? deck.renderEngine : undefined,
-      renderWarning: 'renderWarning' in deck ? deck.renderWarning : undefined,
-    };
-    workspaceFocusedIndex.value = 0;
-  };
+  const handleSelectSong = (songId: string) => setWorkspace({ type: 'SONG', songId }, songId, null);
+  const handleSelectBible = (lookup: BibleLookupResponse) => setWorkspace({ type: 'BIBLE', lookup }, null, lookup);
+  const handleSelectTextNote = (item: Extract<LiturgyItem, { type: 'TEXT' }>) =>
+    setWorkspace(buildTextNoteWorkspaceItem(item));
+  const handleInspectPptxDeck = (deck: PptxPresentation | { id?: string; title?: string; slides: SlideItem[] }) =>
+    setWorkspace(buildPptxWorkspaceItem(deck));
 
   const handleProjectSongStanza = useCallback(
     (song: Song, stanzaIndex: number) => {
@@ -108,20 +96,22 @@ export function useOperatorController(options: UseOperatorControllerOptions) {
 
   const handleProjectSongById = async (songId: string) => {
     handleSelectSong(songId);
-    let songToProject: Song | null = currentSong && currentSong.id === songId ? currentSong : null;
-    if (!songToProject) {
-      try {
-        songToProject = await songsService.getById(songId);
-      } catch {
-        // Fallback silencioso em caso de falha de rede/busca
-      }
-    }
+    const cached = currentSong?.id === songId ? currentSong : null;
+    const songToProject = cached ?? (await songsService.getById(songId).catch(() => null));
     if (songToProject) handleProjectSongStanza(songToProject, 0);
   };
 
   const handleProjectBibleVerse = useCallback(
     (lookup: BibleLookupResponse, verseIndex: number) => {
       const command = buildBiblePresentCommand(lookup, verseIndex);
+      if (command) dispatch(command);
+    },
+    [dispatch],
+  );
+
+  const handleProjectTextSlide = useCallback(
+    (item: Extract<WorkspaceItem, { type: 'TEXT' }>, slideIndex: number) => {
+      const command = buildTextNotePresentCommand(item, slideIndex);
       if (command) dispatch(command);
     },
     [dispatch],
@@ -135,51 +125,35 @@ export function useOperatorController(options: UseOperatorControllerOptions) {
   };
 
   const handleProjectWorkspaceCurrent = useCallback(() => {
-    const item = workspaceItem.value;
-    if (!item) return;
-
-    if (item.type === 'SONG') {
-      if (currentSong) handleProjectSongStanza(currentSong, workspaceFocusedIndex.value);
-    } else if (item.type === 'BIBLE') {
-      handleProjectBibleVerse(item.lookup, workspaceFocusedIndex.value);
-    } else if (item.type === 'PPTX') {
-      const command = buildPptxPresentCommand(item, workspaceFocusedIndex.value);
-      if (command) dispatch(command);
-    }
-  }, [workspaceItem, currentSong, workspaceFocusedIndex, handleProjectSongStanza, handleProjectBibleVerse, dispatch]);
+    const command = resolveWorkspacePresentCommand(workspaceItem.value, currentSong, workspaceFocusedIndex.value);
+    if (command) dispatch(command);
+  }, [workspaceItem, currentSong, workspaceFocusedIndex, dispatch]);
 
   const handleChangeDualVersion = async (nextDualVersion: string | null) => {
     dualBibleVersion.value = nextDualVersion;
-    const item = workspaceItem.value;
-    const currentBible = item?.type === 'BIBLE' ? item.lookup : activeBible.value;
+    const currentBible = workspaceItem.value?.type === 'BIBLE' ? workspaceItem.value.lookup : activeBible.value;
     if (!currentBible) return;
-
-    const updatedLookup = await bibleService.lookup(
+    const updated = await bibleService.lookup(
       currentBible.reference,
       currentBible.version,
       undefined,
       nextDualVersion || undefined,
     );
-    if (updatedLookup) {
-      handleSelectBible(updatedLookup);
-    }
+    if (updated) handleSelectBible(updated);
   };
 
   const handleSelectLiturgyItem = (item: LiturgyItem) => {
-    if (item.type === 'SONG') {
-      handleSelectSong(item.songId);
-    } else if (item.type === 'BIBLE') {
-      bibleService
+    if (item.type === 'SONG') handleSelectSong(item.songId);
+    else if (item.type === 'TEXT') handleSelectTextNote(item);
+    else if (item.type === 'BIBLE') {
+      void bibleService
         .lookup(item.reference, item.version || 'ACF', undefined, item.dualVersion)
         .then(lookup => {
-          if (lookup) {
-            dualBibleVersion.value = item.dualVersion || null;
-            handleSelectBible(lookup);
-          }
+          if (!lookup) return;
+          dualBibleVersion.value = item.dualVersion || null;
+          handleSelectBible(lookup);
         })
-        .catch(() => {
-          // Fallback local silencioso
-        });
+        .catch(() => undefined);
     }
   };
 
@@ -193,19 +167,9 @@ export function useOperatorController(options: UseOperatorControllerOptions) {
     onOutputFreeze: () => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'freeze' }),
   });
 
-  const setQuery = (value: string) => {
-    query.value = value;
-  };
-  const setIsSpotlightOpen = (open: boolean) => {
-    isSpotlightOpen.value = open;
-  };
-  const setWorkspaceFocusedIndex = (updater: number | ((prev: number) => number)) => {
-    workspaceFocusedIndex.value = typeof updater === 'function' ? updater(workspaceFocusedIndex.value) : updater;
-  };
-
   return {
     query: query.value,
-    setQuery,
+    setQuery: (value: string) => (query.value = value),
     songs,
     isLoadingSongs,
     currentSong,
@@ -215,17 +179,21 @@ export function useOperatorController(options: UseOperatorControllerOptions) {
     dualBibleVersion: dualBibleVersion.value,
     bibleLookupResult,
     isSpotlightOpen: isSpotlightOpen.value,
-    setIsSpotlightOpen,
+    setIsSpotlightOpen: (open: boolean) => (isSpotlightOpen.value = open),
     workspaceItem: workspaceItem.value,
     workspaceFocusedIndex: workspaceFocusedIndex.value,
-    setWorkspaceFocusedIndex,
+    setWorkspaceFocusedIndex: (updater: number | ((prev: number) => number)) => {
+      workspaceFocusedIndex.value = typeof updater === 'function' ? updater(workspaceFocusedIndex.value) : updater;
+    },
     handleSelectSong,
     handleSelectBible,
+    handleSelectTextNote,
     handleChangeDualVersion,
     handleInspectPptxDeck,
     handleProjectSongById,
     handleProjectSongStanza,
     handleProjectBibleVerse,
+    handleProjectTextSlide,
     handleProjectMediaFullscreen,
     handleProjectWorkspaceCurrent,
     handleSelectLiturgyItem,

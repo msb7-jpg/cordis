@@ -5,6 +5,7 @@
 
 import type { ActionCommand, SlideItem } from '@lumen/core';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
+import type { TextNoteCategory } from '@slices/liturgy/contracts/note-slide-helpers';
 import type { PptxPresentation, PptxRenderEngine } from '@slices/pptx/contracts/pptx-contracts';
 import type { Song } from '@slices/songs/contracts/song-contracts';
 
@@ -26,7 +27,15 @@ export type WorkspaceItem =
       renderEngine?: PptxRenderEngine;
       renderWarning?: string;
     }
-  | { type: 'BIBLE'; lookup: BibleLookupResponse };
+  | { type: 'BIBLE'; lookup: BibleLookupResponse }
+  | {
+      type: 'TEXT';
+      itemId: string;
+      title: string;
+      rawContent: string[];
+      slides: SlideItem[];
+      category: TextNoteCategory;
+    };
 
 /**
  * Entrada flexível para projeção em tela cheia de imagens ou vídeos.
@@ -187,6 +196,36 @@ export function buildMediaPresentCommand(
         slideIndex: 0,
         totalSlides: 0,
       },
+    },
+  };
+}
+
+/**
+ * Monta o comando `PRESENT_ITEM` para um slide específico de anotação de culto (`mode: 'TEXT'`).
+ *
+ * @param item - Item `TEXT` carregado no Workspace.
+ * @param slideIndex - Índice do slide alvo.
+ * @returns Comando `ActionCommand` pronto para despacho ou null se não houver slides.
+ */
+export function buildTextNotePresentCommand(
+  item: Extract<WorkspaceItem, { type: 'TEXT' }>,
+  slideIndex: number,
+): ActionCommand | null {
+  if (item.slides.length === 0) return null;
+  const targetIndex = Math.max(0, Math.min(slideIndex, item.slides.length - 1));
+  const targetSlide = item.slides[targetIndex];
+  if (!targetSlide) return null;
+
+  return {
+    type: 'PRESENT_ITEM',
+    itemId: item.itemId,
+    mode: 'TEXT',
+    foreground: {
+      title: item.title,
+      content: targetSlide.content,
+      slides: item.slides,
+      slideIndex: targetIndex,
+      totalSlides: item.slides.length,
     },
   };
 }

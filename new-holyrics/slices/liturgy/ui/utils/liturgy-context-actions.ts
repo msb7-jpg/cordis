@@ -6,6 +6,7 @@
 import {
   Trash2,
   Play,
+  Pencil,
   Clock,
   FileText,
   MessageSquare,
@@ -49,6 +50,15 @@ export function buildTargetItemActions(props: LiturgyContextMenuProps, targetIte
           icon: Play,
           iconClass: 'text-live-foreground',
           onClick: () => props.onProjectItem?.(targetItem),
+        }
+      : null,
+    targetItem.type === 'TEXT' && props.onEditNote
+      ? {
+          key: 'edit-note',
+          label: 'Editar Anotação',
+          icon: Pencil,
+          iconClass: 'text-accent',
+          onClick: () => props.onEditNote?.(targetItem),
         }
       : null,
     props.onDuplicateItem

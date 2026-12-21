@@ -3,9 +3,14 @@
  * @description Funções auxiliares para exportação, criação e projeção de itens do roteiro litúrgico.
  */
 
+import type { ActionCommand } from '@lumen/core';
+import { bibleService } from '@slices/bible/ui/services/bible-service';
+import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
 import type { LiturgyFile, LiturgyItem } from '@slices/liturgy/contracts/liturgy-schema';
+import { parseNoteContentToSlides } from '@slices/liturgy/contracts/note-slide-helpers';
 import { mediaPlaybackStore } from '@slices/media/ui/store/media-playback-store';
 import { stageService } from '@slices/stage/ui/services/stage-service';
+import type { MediaProjectInput } from './operator-projection-helpers';
 
 /**
  * Exporta o roteiro litúrgico atual como arquivo JSON para download no navegador.
@@ -55,12 +60,7 @@ export function playRoteiroAudio(item: Extract<LiturgyItem, { type: 'MEDIA' }>):
   });
 }
 
-/**
- * Inicia a contagem regressiva de um item `COUNTDOWN` do roteiro no monitor de palco e telão.
- *
- * @param item - Item de contagem regressiva do roteiro.
- */
-export function startRoteiroCountdown(item: Extract<LiturgyItem, { type: 'COUNTDOWN' }>): void {
+function startRoteiroCountdown(item: Extract<LiturgyItem, { type: 'COUNTDOWN' }>): void {
   void stageService.controlTimer({
     action: 'start',
     mode: 'DURATION',
@@ -69,4 +69,106 @@ export function startRoteiroCountdown(item: Extract<LiturgyItem, { type: 'COUNTD
     textBefore: item.description || 'Início em',
     projectOnScreen: true,
   });
+}
+
+interface ProjectRoteiroDeps {
+  dispatch: (cmd: ActionCommand) => void;
+  handleProjectMediaFullscreen: (media: MediaProjectInput) => void;
+  handleProjectSongById: (songId: string) => Promise<void>;
+  handleChangeDualVersion: (nextDualVersion: string | null) => Promise<void>;
+  handleSelectBible: (lookup: BibleLookupResponse) => void;
+  handleProjectBibleVerse: (lookup: BibleLookupResponse, verseIndex: number) => void;
+  handleSelectTextNote: (item: Extract<LiturgyItem, { type: 'TEXT' }>) => void;
+  openPptxModal: () => void;
+}
+
+function projectRoteiroMedia(item: Extract<LiturgyItem, { type: 'MEDIA' }>, deps: ProjectRoteiroDeps): void {
+  if (item.mediaType === 'AUDIO') {
+    playRoteiroAudio(item);
+    return;
+  }
+  deps.handleProjectMediaFullscreen({
+    id: item.id,
+    title: item.title,
+    mediaSrc: item.mediaSrc,
+    mediaType: item.mediaType,
+  });
+}
+
+function projectRoteiroBible(item: Extract<LiturgyItem, { type: 'BIBLE' }>, deps: ProjectRoteiroDeps): void {
+  void bibleService
+    .lookup(item.reference, item.version || 'ACF', undefined, item.dualVersion)
+    .then(lookup => {
+      if (!lookup) return;
+      void deps.handleChangeDualVersion(item.dualVersion || null);
+      deps.handleSelectBible(lookup);
+      deps.handleProjectBibleVerse(lookup, 0);
+    })
+    .catch(() => undefined);
+}
+
+function projectRoteiroText(item: Extract<LiturgyItem, { type: 'TEXT' }>, deps: ProjectRoteiroDeps): void {
+  const slides = parseNoteContentToSlides(item.content);
+  const firstSlide = slides[0];
+  deps.handleSelectTextNote(item);
+  if (!firstSlide) return;
+  deps.dispatch({
+    type: 'PRESENT_ITEM',
+    itemId: item.id,
+    mode: 'TEXT',
+    foreground: {
+      title: item.title,
+      content: firstSlide.content,
+      slides,
+      slideIndex: 0,
+      totalSlides: slides.length,
+    },
+  });
+}
+
+/**
+ * Executa a ação de projeção adequada para qualquer variante polimórfica de `LiturgyItem`.
+ *
+ * @param item - Item selecionado no roteiro.
+ * @param deps - Callbacks de despacho e navegação do operador.
+ */
+export function projectRoteiroItem(item: LiturgyItem, deps: ProjectRoteiroDeps): void {
+  switch (item.type) {
+    case 'MEDIA':
+      projectRoteiroMedia(item, deps);
+      return;
+    case 'SONG':
+      void deps.handleProjectSongById(item.songId);
+      return;
+    case 'BIBLE':
+      projectRoteiroBible(item, deps);
+      return;
+    case 'PPTX':
+      deps.openPptxModal();
+      return;
+    case 'TEXT':
+      projectRoteiroText(item, deps);
+      return;
+    case 'COUNTDOWN':
+      startRoteiroCountdown(item);
+      return;
+  }
+}
+
+/**
+ * Atualiza ou insere uma anotação de texto na lista de itens de um roteiro.
+ *
+ * @param liturgy - Roteiro atual carregado.
+ * @param noteItem - Anotação criada ou editada.
+ * @returns Novo documento `LiturgyFile` com a anotação atualizada.
+ */
+export function upsertTextNoteInLiturgy(
+  liturgy: LiturgyFile,
+  noteItem: Extract<LiturgyItem, { type: 'TEXT' }>,
+): LiturgyFile {
+  const exists = liturgy.items.some(existing => existing.id === noteItem.id);
+  const items = exists
+    ? liturgy.items.map(existing => (existing.id === noteItem.id ? noteItem : existing))
+    : [...liturgy.items, noteItem];
+  return { ...liturgy, items };
 }

@@ -11,6 +11,7 @@ import type { PptxPresentation } from '@slices/pptx/contracts/pptx-contracts';
 import type { MediaItem } from '@slices/media/contracts/media-contracts';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
 import { LiturgyContextMenu } from './LiturgyContextMenu';
+import { LiturgyNoteModal } from './LiturgyNoteModal';
 import { QuickTextModal } from './QuickTextModal';
 import { LiturgyColumnTabsBar } from './LiturgyColumnTabsBar';
 import { LiturgyScheduleTabContent } from './LiturgyScheduleTabContent';
@@ -124,6 +125,7 @@ export function LiturgyScheduleColumn(props: LiturgyScheduleColumnProps) {
           hasSelectedBible={Boolean(activeBible)}
           onClose={controller.handleCloseContextMenu}
           onProjectItem={item => (onProjectItem ? onProjectItem(item) : onSelectItem?.(item))}
+          onEditNote={controller.handleEditNote}
           onDuplicateItem={controller.handleDuplicateItem}
           onMoveItemUp={controller.handleMoveItemUp}
           onMoveItemDown={controller.handleMoveItemDown}
@@ -143,6 +145,15 @@ export function LiturgyScheduleColumn(props: LiturgyScheduleColumnProps) {
       )}
 
       <QuickTextModal isOpen={controller.isQuickTextOpen} onClose={() => controller.setIsQuickTextOpen(false)} />
+      <LiturgyNoteModal
+        isOpen={controller.isNoteModalOpen}
+        noteToEdit={controller.editingNoteItem}
+        onClose={controller.closeNoteModal}
+        onSave={noteItem => {
+          controller.handleSaveNoteItem(noteItem);
+          onSelectItem?.(noteItem);
+        }}
+      />
     </Surface>
   );
 }

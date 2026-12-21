@@ -9,6 +9,7 @@ import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contract
 import { BibleDownloadModal } from '@slices/bible/ui/components/BibleDownloadModal';
 import { AutomationModal } from '@slices/automation/ui/components/AutomationModal';
 import { KeymapModal } from '@slices/keymap/ui/components/KeymapModal';
+import { LiturgyNoteModal } from '@slices/liturgy/ui/components/LiturgyNoteModal';
 import { DiagnosticsModal } from '@slices/navigation/ui/components/DiagnosticsModal';
 import { PptxDeckModal } from '@slices/pptx/ui/components/PptxDeckModal';
 import { RemotePairingModal } from '@slices/remote/ui/components/RemotePairingModal';
@@ -125,6 +126,15 @@ export function OperatorModalsStack({
         onClose={() => {
           modals.isDiagnosticsOpen.value = false;
         }}
+      />
+      <LiturgyNoteModal
+        isOpen={modals.isNoteModalOpen.value}
+        noteToEdit={modals.noteBeingEdited.value}
+        onClose={() => {
+          modals.isNoteModalOpen.value = false;
+          modals.noteBeingEdited.value = null;
+        }}
+        onSave={modals.handleSaveEditedNote}
       />
     </>
   );

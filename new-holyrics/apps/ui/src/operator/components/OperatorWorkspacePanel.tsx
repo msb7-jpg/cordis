@@ -7,6 +7,8 @@ import { Loader2 } from 'lucide-react';
 import type { ActionCommand, ScreenState } from '@lumen/core';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
 import { BibleVerseGrid } from '@slices/bible/ui/components/BibleVerseGrid';
+import type { LiturgyItem } from '@slices/liturgy/contracts/liturgy-schema';
+import { TextNoteWorkspacePanel } from '@slices/liturgy/ui/components/TextNoteWorkspacePanel';
 import type { Song } from '@slices/songs/contracts/song-contracts';
 import { SongStanzaGrid } from '@slices/songs/ui/components/SongStanzaGrid';
 import { EmptyState } from '@ui/components/ui/empty-state';
@@ -27,20 +29,22 @@ interface OperatorWorkspacePanelProps {
   onChangeDualVersion: (nextDualVersion: string | null) => Promise<void>;
   onProjectBibleVerse: (lookup: BibleLookupResponse, verseIndex: number) => void;
   onProjectSongStanza: (song: Song, stanzaIndex: number) => void;
+  onProjectTextSlide: (item: Extract<WorkspaceItem, { type: 'TEXT' }>, slideIndex: number) => void;
   onEditSong: (song: Song) => void;
+  onEditNote: (note: Extract<LiturgyItem, { type: 'TEXT' }>) => void;
   onDeckRerendered?: (deck: import('@slices/pptx/contracts/pptx-contracts').PptxPresentation) => void;
+}
+
+function matchesWorkspaceItemId(workspaceItem: WorkspaceItem, activeItemId: string | null): boolean {
+  if (workspaceItem.type === 'SONG') return activeItemId === workspaceItem.songId;
+  if (workspaceItem.type === 'BIBLE') return activeItemId === `bible_${workspaceItem.lookup.reference}`;
+  if (workspaceItem.type === 'TEXT') return activeItemId === workspaceItem.itemId;
+  return !workspaceItem.deckId || activeItemId === workspaceItem.deckId;
 }
 
 function isWorkspaceItemLive(workspaceItem: WorkspaceItem | null, state: ScreenState): boolean {
   if (!workspaceItem) return state.mode !== 'EMPTY';
-  switch (workspaceItem.type) {
-    case 'SONG':
-      return state.mode === 'SONG' && state.activeItemId === workspaceItem.songId;
-    case 'BIBLE':
-      return state.mode === 'BIBLE' && state.activeItemId === `bible_${workspaceItem.lookup.reference}`;
-    case 'PPTX':
-      return state.mode === 'PPTX' && (!workspaceItem.deckId || state.activeItemId === workspaceItem.deckId);
-  }
+  return state.mode === workspaceItem.type && matchesWorkspaceItemId(workspaceItem, state.activeItemId);
 }
 
 function resolvePptxData(workspaceItem: WorkspaceItem | null, state: ScreenState) {
@@ -85,7 +89,9 @@ export function OperatorWorkspacePanel({
   onChangeDualVersion,
   onProjectBibleVerse,
   onProjectSongStanza,
+  onProjectTextSlide,
   onEditSong,
+  onEditNote,
   onDeckRerendered,
 }: OperatorWorkspacePanelProps) {
   const pptxData = resolvePptxData(workspaceItem, state);
@@ -101,6 +107,33 @@ export function OperatorWorkspacePanel({
         setWorkspaceFocusedIndex={setWorkspaceFocusedIndex}
         dispatch={dispatch}
         onDeckRerendered={onDeckRerendered}
+      />
+    );
+  }
+
+  if (workspaceItem?.type === 'TEXT') {
+    return (
+      <TextNoteWorkspacePanel
+        title={workspaceItem.title}
+        category={workspaceItem.category}
+        slides={workspaceItem.slides}
+        isLiveOnScreen={isWorkspaceItemLive(workspaceItem, state)}
+        activeSlideIndex={state.foreground.slideIndex}
+        focusedIndex={workspaceFocusedIndex}
+        onSelectSlide={slideIdx => setWorkspaceFocusedIndex(slideIdx)}
+        onProjectSlide={slideIdx => {
+          setWorkspaceFocusedIndex(slideIdx);
+          onProjectTextSlide(workspaceItem, slideIdx);
+        }}
+        onEditNote={() =>
+          onEditNote({
+            id: workspaceItem.itemId,
+            type: 'TEXT',
+            title: workspaceItem.title,
+            content: workspaceItem.rawContent,
+            category: workspaceItem.category,
+          })
+        }
       />
     );
   }
