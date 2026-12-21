@@ -4,15 +4,15 @@
  */
 
 import { ChevronLeft, ChevronRight, Timer, ArrowRight, AlertCircle } from 'lucide-react';
-import type { ActionCommand, ScreenState, SlideItem } from '@lumen/core';
+import type { ActionCommand, ScreenState } from '@lumen/core';
 import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigation/contracts/projector-contracts';
-import { ProjectorScreen } from '@slices/navigation/ui/components/ProjectorScreen';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
-import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import { Surface } from '@ui/components/ui/surface';
 import { usePreacherTimer } from '../hooks/usePreacherTimer';
+import { SlideStageCarousel } from './SlideStageCarousel';
+import { RemoteSlideStrip } from './RemoteSlideStrip';
 
 interface PreacherRemoteViewProps {
   state: ScreenState;
@@ -28,61 +28,6 @@ function formatPreacherTimer(rawSeconds: number): string {
   const minutes = Math.floor(absSeconds / 60);
   const seconds = absSeconds % 60;
   return `${isNegative ? '-' : ''}${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-}
-
-function PreacherSlideCarousel({
-  slides,
-  activeSlideIndex,
-  dispatch,
-}: {
-  slides: SlideItem[];
-  activeSlideIndex: number;
-  dispatch: (command: ActionCommand) => void;
-}) {
-  if (slides.length === 0) return null;
-
-  return (
-    <div className="flex flex-col gap-1.5">
-      <span className="font-mono text-caption uppercase text-muted-foreground">
-        Slides ({activeSlideIndex + 1}/{slides.length})
-      </span>
-      <div className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-2">
-        {slides.map((slide, idx) => {
-          const isActive = activeSlideIndex === idx;
-          return (
-            <Card
-              key={idx}
-              variant={isActive ? 'positive' : 'default'}
-              padding="sm"
-              interactive
-              onClick={() => dispatch({ type: 'NAV_GOTO', slideIndex: idx })}
-              className="w-44 shrink-0 snap-center text-left"
-            >
-              <div className="mb-1 flex items-center justify-between text-2xs">
-                <span className="font-semibold text-foreground-soft">Slide {idx + 1}</span>
-                {isActive && (
-                  <Badge variant="positive" size="xs">
-                    AO VIVO
-                  </Badge>
-                )}
-              </div>
-              {slide.imageUrl ? (
-                <img
-                  src={slide.imageUrl}
-                  alt={`Slide ${idx + 1}`}
-                  className="aspect-video w-full rounded bg-scrim object-contain"
-                />
-              ) : (
-                <p className="line-clamp-3 text-caption leading-snug text-foreground-secondary">
-                  {slide.content.join(' ')}
-                </p>
-              )}
-            </Card>
-          );
-        })}
-      </div>
-    </div>
-  );
 }
 
 function PreacherNextSlideCard({ nextLines }: { nextLines?: string[] }) {
@@ -184,25 +129,21 @@ export function PreacherRemoteView({
               <span className="max-w-44 truncate font-medium text-accent">{foreground.reference}</span>
             )}
           </div>
-          <Surface
-            tone="canvas"
-            border="all"
-            radius="xl"
-            shadow="2xl"
-            overflow="hidden"
-            className="relative aspect-video w-full"
-          >
-            <ProjectorScreen
-              state={state}
-              stageState={stageState}
-              config={projectorConfig}
-              globalTheme={globalTheme}
-              isPreview={true}
-            />
-          </Surface>
+          <SlideStageCarousel
+            state={state}
+            stageState={stageState}
+            projectorConfig={projectorConfig}
+            globalTheme={globalTheme}
+            dispatch={dispatch}
+          />
         </div>
 
-        <PreacherSlideCarousel slides={slides} activeSlideIndex={foreground.slideIndex} dispatch={dispatch} />
+        <RemoteSlideStrip
+          slides={slides}
+          activeSlideIndex={foreground.slideIndex}
+          liveBadgeLabel="AO VIVO"
+          dispatch={dispatch}
+        />
         <PreacherNextSlideCard nextLines={nextLines} />
       </main>
 

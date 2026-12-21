@@ -64,5 +64,5 @@
 
 1. **Spotlight (`Cmd/Ctrl+K`):** Opens quick command & content search (`useSpotlightController`), allowing keyboard-only jump to songs, Bible verses, or output commands.
 2. **Stage Display & Alerts:** Operator sends preacher messages or countdown timers from Stage controls (`STAGE_STATE_CHANGED`), rendered on `/stage` and `/preacher`.
-3. **LAN Remotes:** Operator opens QR pairing modal (`RemotePairingModal`), generating role-scoped tokens (`OPERATOR` vs `PREACHER`). Remotes authenticate via `RemoteAuthManager` and dispatch authorized commands only.
+3. **LAN Remotes:** Operator opens QR pairing modal (`RemotePairingModal`), generating role-scoped tokens (`OPERATOR` vs `PREACHER`). Remotes authenticate via `RemoteAuthManager` and dispatch authorized commands only. Both `/remote/operator` and `/remote/preacher` display a 16:9 `SlideStageCarousel` with peeking adjacent slides and horizontal swipe navigation synchronized with `RemoteSlideStrip` and `Anterior`/`Próximo` buttons.
 4. **Automation DAG:** Operator edits visual trigger→action graphs in `AutomationModal` (`AutomationCanvas`), saved atomically to `automation.json` (`PUT /api/automation`) and executed on FSM events by `dag-runner.ts`.

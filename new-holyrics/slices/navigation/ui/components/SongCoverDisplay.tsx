@@ -14,6 +14,7 @@ interface SongCoverDisplayProps {
   scaledFontSize: number;
   config: ProjectorDisplayConfig;
   isPreview: boolean;
+  isReady?: boolean;
 }
 
 /**
@@ -25,11 +26,12 @@ export function SongCoverDisplay({
   scaledFontSize,
   config,
   isPreview,
+  isReady = true,
 }: SongCoverDisplayProps) {
   return (
-    <div className="flex max-w-5xl flex-col items-center justify-center px-4">
+    <div className="flex max-w-5xl flex-col items-center justify-center px-4" style={{ opacity: isReady ? 1 : 0 }}>
       <h1
-        className="font-extrabold tracking-tight transition-all duration-150"
+        className="font-extrabold tracking-tight"
         style={{
           fontSize: `${scaledFontSize}px`,
           lineHeight: 1.2,
@@ -43,7 +45,7 @@ export function SongCoverDisplay({
       </h1>
       {cleanSecondaryLines.length > 0 && (
         <p
-          className={`font-medium tracking-wide text-accent-soft transition-all duration-150 ${
+          className={`font-medium tracking-wide text-accent-soft ${
             isPreview ? 'mt-1.5 text-caption' : 'mt-4 text-2xl md:text-3xl'
           }`}
           style={{

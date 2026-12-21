@@ -1,17 +1,15 @@
 /**
  * @module slices/remote/ui/components/OperatorRemoteControlTab
- * @description Aba principal de controle de saída, preview 16:9 e carrossel de slides do console móvel do operador.
+ * @description Aba principal de controle de saída, carrossel 16:9 com swipe e miniaturas do console móvel do operador.
  */
 
 import { EyeOff, FileText, ImageOff, Snowflake, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { ActionCommand, ScreenState } from '@lumen/core';
 import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigation/contracts/projector-contracts';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
-import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
-import { Card } from '@ui/components/ui/card';
-import { Surface } from '@ui/components/ui/surface';
-import { ProjectorScreen } from '@slices/navigation/ui/components/ProjectorScreen';
+import { SlideStageCarousel } from './SlideStageCarousel';
+import { RemoteSlideStrip } from './RemoteSlideStrip';
 
 /**
  * Propriedades da aba de saída do console móvel do operador.
@@ -25,7 +23,7 @@ interface OperatorRemoteControlTabProps {
 }
 
 /**
- * Exibe o preview 16:9 ao vivo, carrossel de slides e botões de controle de saída.
+ * Exibe o preview 16:9 ao vivo com swipe lateral, carrossel de miniaturas e botões de controle de saída.
  */
 export function OperatorRemoteControlTab({
   state,
@@ -62,66 +60,21 @@ export function OperatorRemoteControlTab({
             </Button>
           </div>
         </div>
-        <Surface
-          tone="canvas"
-          border="all"
-          radius="xl"
-          shadow="2xl"
-          overflow="hidden"
-          className="relative aspect-video w-full"
-        >
-          <ProjectorScreen
-            state={state}
-            stageState={stageState}
-            config={projectorConfig}
-            globalTheme={globalTheme}
-            isPreview={true}
-          />
-        </Surface>
+        <SlideStageCarousel
+          state={state}
+          stageState={stageState}
+          projectorConfig={projectorConfig}
+          globalTheme={globalTheme}
+          dispatch={dispatch}
+        />
       </div>
 
-      {slides.length > 0 && (
-        <div className="flex flex-col gap-1.5">
-          <span className="font-mono text-caption uppercase text-muted-foreground">
-            Slides ({state.foreground.slideIndex + 1}/{slides.length})
-          </span>
-          <div className="flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-2">
-            {slides.map((slide, idx) => {
-              const isActive = state.foreground.slideIndex === idx;
-              return (
-                <Card
-                  key={idx}
-                  variant={isActive ? 'positive' : 'default'}
-                  padding="sm"
-                  interactive
-                  onClick={() => dispatch({ type: 'NAV_GOTO', slideIndex: idx })}
-                  className="w-44 shrink-0 snap-center text-left"
-                >
-                  <div className="mb-1 flex items-center justify-between text-2xs">
-                    <span className="font-semibold text-foreground-soft">Slide {idx + 1}</span>
-                    {isActive && (
-                      <Badge variant="positive" size="xs">
-                        NO AR
-                      </Badge>
-                    )}
-                  </div>
-                  {slide.imageUrl ? (
-                    <img
-                      src={slide.imageUrl}
-                      alt={`Slide ${idx + 1}`}
-                      className="aspect-video w-full rounded bg-scrim object-contain"
-                    />
-                  ) : (
-                    <p className="line-clamp-3 text-caption leading-snug text-foreground-secondary">
-                      {slide.content.join(' ')}
-                    </p>
-                  )}
-                </Card>
-              );
-            })}
-          </div>
-        </div>
-      )}
+      <RemoteSlideStrip
+        slides={slides}
+        activeSlideIndex={state.foreground.slideIndex}
+        liveBadgeLabel="NO AR"
+        dispatch={dispatch}
+      />
 
       <div className="grid grid-cols-2 gap-3">
         <Button

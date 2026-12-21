@@ -49,9 +49,17 @@ interface StandardTextContentProps {
   reference?: string;
   scaledFontSize: number;
   config: ProjectorDisplayConfig;
+  isReady: boolean;
 }
 
-function StandardTextContent({ cleanLines, mode, reference, scaledFontSize, config }: StandardTextContentProps) {
+function StandardTextContent({
+  cleanLines,
+  mode,
+  reference,
+  scaledFontSize,
+  config,
+  isReady,
+}: StandardTextContentProps) {
   return (
     <>
       {mode === 'BIBLE' && reference && (
@@ -71,7 +79,7 @@ function StandardTextContent({ cleanLines, mode, reference, scaledFontSize, conf
       )}
 
       <div
-        className="w-full font-bold tracking-tight transition-all duration-150"
+        className="w-full font-bold tracking-tight"
         style={{
           fontSize: `${scaledFontSize}px`,
           lineHeight: 1.3,
@@ -81,6 +89,7 @@ function StandardTextContent({ cleanLines, mode, reference, scaledFontSize, conf
           letterSpacing: config.letterSpacing,
           whiteSpace: 'pre-wrap',
           wordBreak: 'break-word',
+          opacity: isReady ? 1 : 0,
         }}
       >
         {cleanLines.map((line, index) => (
@@ -131,11 +140,15 @@ export function ForegroundTextDisplay({
 }: ForegroundTextDisplayProps) {
   const layout = resolveForegroundLayout(foreground, mode, isPreview);
 
-  const { containerRef, fontSize } = useAutoFitContainer({
+  const hasReferenceBadge = mode === 'BIBLE' && Boolean(foreground.reference);
+  const { containerRef, fontSize, isReady } = useAutoFitContainer({
     content: layout.longestColumnLines,
     minFontSize: layout.minFontSize,
     maxFontSize: layout.maxFontSize,
     lineHeightMultiplier: layout.lineHeightMultiplier,
+    letterSpacing: config.letterSpacing,
+    paragraphGapPx: layout.isSongCover ? 0 : 8,
+    reservedVerticalPx: hasReferenceBadge ? (isPreview ? 28 : 56) : 0,
   });
 
   if (foreground.imageUrl) {
@@ -170,6 +183,7 @@ export function ForegroundTextDisplay({
           scaledFontSize={scaledFontSize}
           config={config}
           isPreview={isPreview}
+          isReady={isReady}
         />
       ) : layout.isDualBible ? (
         <DualBibleColumns
@@ -179,6 +193,7 @@ export function ForegroundTextDisplay({
           secondaryReference={foreground.secondaryReference}
           scaledFontSize={scaledFontSize}
           config={config}
+          isReady={isReady}
         />
       ) : (
         <StandardTextContent
@@ -187,6 +202,7 @@ export function ForegroundTextDisplay({
           reference={foreground.reference}
           scaledFontSize={scaledFontSize}
           config={config}
+          isReady={isReady}
         />
       )}
 
