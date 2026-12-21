@@ -7,6 +7,7 @@ import { jsonResponse, type ApiContext } from '../../../../apps/daemon/src/api/c
 import { handleMediaStreamRequest, handleMediaThumbRequest } from './media-stream-handlers';
 import {
   handleAddPlaylistTrack,
+  handleCopyMediaToScope,
   handleCreateMediaFolder,
   handleDeleteMediaBatch,
   handleDeleteMediaFolder,
@@ -18,6 +19,7 @@ import {
   handleUploadMedia,
   handleUpsertPlaylist,
   parseMediaCategory,
+  parseMediaScope,
 } from './media-mutation-handlers';
 
 type HttpMethod = 'GET' | 'POST' | 'DELETE';
@@ -32,8 +34,9 @@ type MediaRouteHandler = (request: Request, targetUrl: URL, context: ApiContext)
 
 function handleListMedia(_request: Request, targetUrl: URL, context: ApiContext): Response {
   const filteredType = parseMediaCategory(targetUrl.searchParams.get('type'));
+  const filteredScope = parseMediaScope(targetUrl.searchParams.get('scope'));
   const query = targetUrl.searchParams.get('q') || undefined;
-  const items = context.mediaRepo.listMedia({ type: filteredType, query });
+  const items = context.mediaRepo.listMedia({ type: filteredType, scope: filteredScope, query });
   return jsonResponse({ ok: true, data: items, total: items.length });
 }
 
@@ -43,6 +46,7 @@ const EXACT_ROUTES: Record<string, MediaRouteHandler> = {
     jsonResponse({ ok: true, data: ctx.mediaRepo.listPlaylists() }),
   'POST /api/media/audio/playlists': handleUpsertPlaylist,
   'POST /api/media/upload': handleUploadMedia,
+  'POST /api/media/copy-to-scope': handleCopyMediaToScope,
   'GET /api/media/folders': (_req, url, ctx) =>
     jsonResponse({ ok: true, data: ctx.mediaRepo.listFolders(parseMediaCategory(url.searchParams.get('type'))) }),
   'POST /api/media/folders': handleCreateMediaFolder,

@@ -1,12 +1,19 @@
 /**
  * @module slices/media/daemon/media-fs-helpers
- * @description Utilitários de sistema de arquivos, resolução MIME/tipo e varredura isolada de mídias.
+ * @description Utilitários de sistema de arquivos, resolução MIME/tipo e varredura isolada de mídias e fundos de tema.
  */
 
 import { existsSync, mkdirSync, readdirSync, renameSync, statSync } from 'node:fs';
 import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { createLogger } from '@lumen/core';
-import { MEDIA_CATEGORY_DIRS, type MediaItem, type MediaType } from '../contracts/media-contracts';
+import {
+  BACKGROUND_SCOPE_DIRS,
+  MEDIA_CATEGORY_DIRS,
+  type BackgroundMediaScope,
+  type MediaItem,
+  type MediaScope,
+  type MediaType,
+} from '../contracts/media-contracts';
 
 const logger = createLogger('media-repo');
 
@@ -80,23 +87,27 @@ export function sanitizeMediaFolderPath(folderPath: string): string {
 }
 
 /**
- * Garante e retorna o diretório raiz de mídias ou da categoria especificada.
+ * Garante e retorna o diretório raiz de mídias, categoria ou escopo de fundo isolado.
  *
  * @param mediaDirectory - Diretório base de mídias.
  * @param category - Categoria opcional (`IMAGE`, `VIDEO`, `AUDIO`).
+ * @param scope - Escopo lógico (`MEDIA`, `WORSHIP_BG`, `BIBLE_BG`).
  * @returns Caminho absoluto validado no disco.
  */
-export function ensureMediaDirectory(mediaDirectory: string, category?: MediaType): string {
-  if (!existsSync(mediaDirectory)) {
-    mkdirSync(mediaDirectory, { recursive: true });
+export function ensureMediaDirectory(
+  mediaDirectory: string,
+  category?: MediaType,
+  scope: MediaScope = 'MEDIA',
+): string {
+  if (!existsSync(mediaDirectory)) mkdirSync(mediaDirectory, { recursive: true });
+  if (scope !== 'MEDIA') {
+    const scopeDir = join(mediaDirectory, BACKGROUND_SCOPE_DIRS[scope]);
+    if (!existsSync(scopeDir)) mkdirSync(scopeDir, { recursive: true });
+    return scopeDir;
   }
-  if (!category) {
-    return mediaDirectory;
-  }
+  if (!category) return mediaDirectory;
   const categoryDir = join(mediaDirectory, MEDIA_CATEGORY_DIRS[category]);
-  if (!existsSync(categoryDir)) {
-    mkdirSync(categoryDir, { recursive: true });
-  }
+  if (!existsSync(categoryDir)) mkdirSync(categoryDir, { recursive: true });
   return categoryDir;
 }
 
@@ -125,19 +136,16 @@ export function resolveSafeMediaPath(baseDirectory: string, relativePath: string
 export function migrateLegacyRootFiles(mediaDirectory: string): void {
   if (!existsSync(mediaDirectory)) return;
   try {
-    const entries = readdirSync(mediaDirectory, { withFileTypes: true });
-    for (const entry of entries) {
+    for (const entry of readdirSync(mediaDirectory, { withFileTypes: true })) {
       if (!entry.isFile()) continue;
       const fileExt = extname(entry.name).toLowerCase();
       const mediaType = resolveMediaType(fileExt);
       if (!mediaType) continue;
-
       const sourcePath = join(mediaDirectory, entry.name);
       const targetDir = ensureMediaDirectory(mediaDirectory, mediaType);
       let targetPath = join(targetDir, entry.name);
       if (existsSync(targetPath)) {
-        const base = basename(entry.name, fileExt);
-        targetPath = join(targetDir, `${base}-${Date.now()}${fileExt}`);
+        targetPath = join(targetDir, `${basename(entry.name, fileExt)}-${Date.now()}${fileExt}`);
       }
       renameSync(sourcePath, targetPath);
       logger.info({ from: sourcePath, to: targetPath }, 'Arquivo de mídia migrado para pasta isolada');
@@ -148,13 +156,14 @@ export function migrateLegacyRootFiles(mediaDirectory: string): void {
 }
 
 /**
- * Gera um identificador determinístico para um item de mídia com base em pasta, nome base e categoria.
+ * Gera um identificador determinístico para um item de mídia com prefixo isolado por escopo.
  *
  * @param existingItems - Itens já indexados no catálogo.
- * @param folder - Subpasta relativa dentro da categoria.
+ * @param folder - Subpasta relativa.
  * @param fileBaseName - Nome do arquivo sem extensão.
- * @param category - Categoria de mídia (`IMAGE`, `VIDEO`, `AUDIO`).
- * @param excludePath - Caminho opcional a ignorar ao verificar colisões de ID.
+ * @param category - Categoria de mídia.
+ * @param excludePath - Caminho opcional a ignorar ao verificar colisões.
+ * @param scope - Escopo lógico (`MEDIA`, `WORSHIP_BG`, `BIBLE_BG`).
  * @returns Identificador determinístico estável entre upload e rescan.
  */
 export function buildDeterministicMediaId(
@@ -163,8 +172,10 @@ export function buildDeterministicMediaId(
   fileBaseName: string,
   category: MediaType,
   excludePath?: string,
+  scope: MediaScope = 'MEDIA',
 ): string {
-  const baseId = `media-${folder ? `${folder}-` : ''}${fileBaseName}`.toLowerCase().replace(/[^a-z0-9_-]/g, '-');
+  const prefix = scope === 'WORSHIP_BG' ? 'bg-worship' : scope === 'BIBLE_BG' ? 'bg-bible' : 'media';
+  const baseId = `${prefix}-${folder ? `${folder}-` : ''}${fileBaseName}`.toLowerCase().replace(/[^a-z0-9_-]/g, '-');
   const hasCollision = existingItems.some(item => item.id === baseId && (!excludePath || item.path !== excludePath));
   return hasCollision ? `${baseId}-${category.toLowerCase()}` : baseId;
 }
@@ -178,8 +189,7 @@ export function buildDeterministicMediaId(
 export function listSubfolders(rootDir: string): string[] {
   const folders: string[] = [];
   const walk = (dir: string) => {
-    const entries = readdirSync(dir, { withFileTypes: true });
-    for (const entry of entries) {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
       if (!entry.isDirectory()) continue;
       const full = join(dir, entry.name);
       folders.push(relative(rootDir, full).split(sep).join('/'));
@@ -190,8 +200,44 @@ export function listSubfolders(rootDir: string): string[] {
   return folders.sort();
 }
 
+function scanDirectoryIntoCatalog(
+  rootDir: string,
+  scope: MediaScope,
+  targetItems: MediaItem[],
+  fixedCategory?: MediaType,
+): void {
+  if (!existsSync(rootDir)) return;
+  for (const entry of readdirSync(rootDir, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile()) continue;
+    const filePath = join(entry.parentPath ?? rootDir, entry.name);
+    const fileExt = extname(entry.name).toLowerCase();
+    const detectedType = resolveMediaType(fileExt);
+    if (!detectedType) continue;
+    if (scope !== 'MEDIA' && detectedType === 'AUDIO') continue;
+    if (targetItems.some(item => item.path === filePath)) continue;
+
+    const category = fixedCategory ?? detectedType;
+    const stats = statSync(filePath);
+    const fileBaseName = basename(entry.name, fileExt);
+    const folder = relative(rootDir, dirname(filePath)).split(sep).join('/').replace(/^\.$/, '');
+
+    targetItems.push({
+      id: buildDeterministicMediaId(targetItems, folder, fileBaseName, category, filePath, scope),
+      name: fileBaseName.replace(/[-_]/g, ' '),
+      path: filePath,
+      folder,
+      type: category,
+      scope,
+      sizeBytes: stats.size,
+      mimeType: resolveMimeType(fileExt),
+      resolution: category === 'AUDIO' ? undefined : '1920x1080',
+      tags: [category.toLowerCase(), scope.toLowerCase(), fileExt.replace('.', '')],
+    });
+  }
+}
+
 /**
- * Varre todas as categorias isoladas (`images/`, `videos/`, `audios/`) anexando novos arquivos ao catálogo.
+ * Varre todas as categorias de culto (`images/`, `videos/`, `audios/`) e os escopos de fundo isolados (`backgrounds/`).
  *
  * @param mediaDirectory - Diretório base de mídias.
  * @param targetItems - Lista mutável onde novos itens serão adicionados.
@@ -199,37 +245,12 @@ export function listSubfolders(rootDir: string): string[] {
 export function scanMediaCategories(mediaDirectory: string, targetItems: MediaItem[]): void {
   try {
     for (const category of Object.keys(MEDIA_CATEGORY_DIRS) as MediaType[]) {
-      const categoryRoot = ensureMediaDirectory(mediaDirectory, category);
-      if (!existsSync(categoryRoot)) continue;
-
-      const entries = readdirSync(categoryRoot, { recursive: true, withFileTypes: true });
-      for (const entry of entries) {
-        if (!entry.isFile()) continue;
-
-        const filePath = join(entry.parentPath ?? categoryRoot, entry.name);
-        const fileExt = extname(entry.name).toLowerCase();
-        if (!resolveMediaType(fileExt)) continue;
-        if (targetItems.some(item => item.path === filePath)) continue;
-
-        const stats = statSync(filePath);
-        const fileBaseName = basename(entry.name, fileExt);
-        const relDir = relative(categoryRoot, dirname(filePath)).split(sep).join('/');
-        const folder = relDir.replace(/^\.$/, '');
-
-        targetItems.push({
-          id: buildDeterministicMediaId(targetItems, folder, fileBaseName, category, filePath),
-          name: fileBaseName.replace(/[-_]/g, ' '),
-          path: filePath,
-          folder,
-          type: category,
-          sizeBytes: stats.size,
-          mimeType: resolveMimeType(fileExt),
-          resolution: category === 'AUDIO' ? undefined : '1920x1080',
-          tags: [category.toLowerCase(), fileExt.replace('.', '')],
-        });
-      }
+      scanDirectoryIntoCatalog(ensureMediaDirectory(mediaDirectory, category, 'MEDIA'), 'MEDIA', targetItems, category);
     }
-    logger.info({ totalMedia: targetItems.length }, 'Varredura de mídias isoladas concluída');
+    for (const scope of Object.keys(BACKGROUND_SCOPE_DIRS) as BackgroundMediaScope[]) {
+      scanDirectoryIntoCatalog(ensureMediaDirectory(mediaDirectory, undefined, scope), scope, targetItems);
+    }
+    logger.info({ totalMedia: targetItems.length }, 'Varredura de mídias e fundos isolados concluída');
   } catch (error) {
     logger.warn({ error, dir: mediaDirectory }, 'Varredura de diretório de mídias não pôde ser completada');
   }

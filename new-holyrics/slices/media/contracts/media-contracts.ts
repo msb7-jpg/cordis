@@ -21,12 +21,30 @@ export const MediaTypeSchema = z.enum(['IMAGE', 'VIDEO', 'AUDIO']);
 export type MediaType = z.infer<typeof MediaTypeSchema>;
 
 /**
+ * Escopo lógico/físico de armazenamento para separar mídias do culto de fundos de tema.
+ */
+export const MediaScopeSchema = z.enum(['MEDIA', 'WORSHIP_BG', 'BIBLE_BG']);
+/** União tipada de escopos de armazenamento de mídia. */
+export type MediaScope = z.infer<typeof MediaScopeSchema>;
+
+/** Escopos dedicados exclusivamente a fundos de projeção (imagens e loops de vídeo). */
+export type BackgroundMediaScope = Exclude<MediaScope, 'MEDIA'>;
+
+/**
  * Mapeamento canônico de diretórios isolados por tipo de mídia em `assets/media/`.
  */
 export const MEDIA_CATEGORY_DIRS: Record<MediaType, string> = {
   IMAGE: 'images',
   VIDEO: 'videos',
   AUDIO: 'audios',
+};
+
+/**
+ * Diretórios isolados em `assets/media/` reservados para fundos de louvor e leitura bíblica.
+ */
+export const BACKGROUND_SCOPE_DIRS: Record<BackgroundMediaScope, string> = {
+  WORSHIP_BG: 'backgrounds/worship',
+  BIBLE_BG: 'backgrounds/bible',
 };
 
 /**
@@ -44,6 +62,7 @@ export const MediaItemSchema = z.object({
   path: z.string().min(1),
   folder: z.string().optional(),
   type: MediaTypeSchema,
+  scope: MediaScopeSchema.default('MEDIA'),
   sizeBytes: z.number().nonnegative(),
   mimeType: z.string().min(1),
   durationSeconds: z.number().nonnegative().optional(),

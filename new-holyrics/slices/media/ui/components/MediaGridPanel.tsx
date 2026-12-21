@@ -206,6 +206,7 @@ export function MediaGridPanel({
         }
         onProjectMedia={onProjectMedia}
         onApplyBackground={actions.handleApplyBackground}
+        onCopyToScope={(item, targetScope) => void actions.handleCopyToScope(item, targetScope)}
         onRevealFile={itemId => void actions.handleRevealFile(itemId)}
         onRenameMedia={item => void actions.handleRenameMedia(item)}
         onDeleteMedia={itemId => void actions.handleDeleteMedia(itemId)}

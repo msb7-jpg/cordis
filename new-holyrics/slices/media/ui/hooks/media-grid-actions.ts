@@ -4,7 +4,7 @@
  */
 
 import type { BackgroundLayer } from '@lumen/core';
-import type { MediaItem, MediaType } from '../../contracts/media-contracts';
+import type { BackgroundMediaScope, MediaItem, MediaType } from '../../contracts/media-contracts';
 import { mediaPlaybackStore } from '../store/media-playback-store';
 import { mediaService } from '../services/media-service';
 import { parseMediaMoveIds, type MediaGridFilterType } from './media-grid-helpers';
@@ -121,12 +121,16 @@ export function createMediaGridActions(deps: MediaGridActionDeps) {
       deps.isUploading.value = true;
       try {
         for (const file of Array.from(files)) {
-          await mediaService.uploadFile(file, deps.currentFolder.value, deps.activeCategory);
+          await mediaService.uploadFile(file, deps.currentFolder.value, deps.activeCategory, 'MEDIA');
         }
         deps.invalidateCatalog();
       } finally {
         deps.isUploading.value = false;
       }
+    },
+    handleCopyToScope: async (item: MediaItem, targetScope: BackgroundMediaScope) => {
+      await mediaService.copyToScope(item.id, targetScope);
+      deps.invalidateCatalog();
     },
     handleDeleteMedia: async (itemId: string) => {
       await mediaService.deleteItem(itemId);
@@ -152,11 +156,11 @@ export function createMediaGridActions(deps: MediaGridActionDeps) {
     },
     handleMoveItems,
     handleRescan: async () => {
-      const refreshed = await mediaService.rescan(deps.activeCategory);
+      const refreshed = await mediaService.rescan(deps.activeCategory, 'MEDIA');
       deps.setCatalogData(refreshed);
     },
     handleOpenLocalFolder: (folderOverride?: string) =>
-      mediaService.openLocalFolder(folderOverride ?? deps.currentFolder.value, deps.activeCategory),
+      mediaService.openLocalFolder(folderOverride ?? deps.currentFolder.value, deps.activeCategory, 'MEDIA'),
     handleRevealFile: (itemId: string) => mediaService.revealFile(itemId),
     handleFolderDropMove: (event: React.DragEvent, targetFolder: string) => {
       const ids = parseMediaMoveIds(event.dataTransfer.getData('application/lumen-move-ids'));

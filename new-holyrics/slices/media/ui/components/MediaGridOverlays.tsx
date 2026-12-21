@@ -26,6 +26,7 @@ interface MediaGridOverlaysProps {
   onDeleteBatch: () => void;
   onProjectMedia?: (item: MediaItem) => void;
   onApplyBackground: (item: MediaItem) => void;
+  onCopyToScope?: (item: MediaItem, scope: 'WORSHIP_BG' | 'BIBLE_BG') => void;
   onRevealFile: (itemId: string) => void;
   onRenameMedia: (item: MediaItem) => void;
   onDeleteMedia: (itemId: string) => void;
@@ -40,6 +41,8 @@ function buildItemCallbacks(menuItem: MediaItem | undefined, props: MediaGridOve
     isAudioItem: menuItem.type === 'AUDIO',
     onProjectFullscreen: props.onProjectMedia ? () => props.onProjectMedia?.(menuItem) : undefined,
     onPrimaryAction: () => props.onApplyBackground(menuItem),
+    onCopyToWorshipBg: props.onCopyToScope ? () => props.onCopyToScope?.(menuItem, 'WORSHIP_BG') : undefined,
+    onCopyToBibleBg: props.onCopyToScope ? () => props.onCopyToScope?.(menuItem, 'BIBLE_BG') : undefined,
     onPreviewItem: () => props.onOpenPreview(menuItem),
     onRevealFile: () => props.onRevealFile(menuItem.id),
     onRenameItem: () => props.onRenameMedia(menuItem),

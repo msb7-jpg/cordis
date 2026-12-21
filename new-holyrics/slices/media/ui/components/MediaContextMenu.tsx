@@ -30,6 +30,8 @@ interface MediaContextMenuProps {
   onDeleteBatch?: () => void;
   onProjectFullscreen?: () => void;
   onPrimaryAction?: () => void;
+  onCopyToWorshipBg?: () => void;
+  onCopyToBibleBg?: () => void;
   onPreviewItem?: () => void;
   onAddToLiturgy?: () => void;
   onRevealFile?: () => void;
@@ -80,6 +82,8 @@ function renderMenuSection(props: MediaContextMenuProps, targetFolders: string[]
           onClose={props.onClose}
           onProjectFullscreen={props.onProjectFullscreen}
           onPrimaryAction={props.onPrimaryAction}
+          onCopyToWorshipBg={props.onCopyToWorshipBg}
+          onCopyToBibleBg={props.onCopyToBibleBg}
           onPreviewItem={props.onPreviewItem}
           onAddToLiturgy={props.onAddToLiturgy}
           onRevealFile={props.onRevealFile}
