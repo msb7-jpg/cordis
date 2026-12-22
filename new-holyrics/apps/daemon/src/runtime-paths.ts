@@ -9,7 +9,7 @@ import { join, resolve } from 'node:path';
 const WINDOWS_PLATFORM = 'win32' as const;
 
 /**
- * Caminhos absolutos resolvidos para persistência e recursos de runtime do daemon LumenLite.
+ * Caminhos absolutos resolvidos para persistência e recursos de runtime do daemon Cordis.
  */
 interface DaemonRuntimePaths {
   dataDir: string;
@@ -26,6 +26,7 @@ interface DaemonRuntimePaths {
   pptxDecksPath: string;
   pptxFilesDir: string;
   bibleSeedPath: string;
+  backgroundsSeedDir: string;
   uiDistDir: string | null;
   broadcastDistDir: string | null;
   ffmpegBinaryPath: string;
@@ -50,6 +51,16 @@ function resolveBibleSeedPath(resourcesDir: string | null): string {
     }
   }
   return resolve(import.meta.dir, '../../../slices/bible/pt_acrf.bib');
+}
+
+function resolveBackgroundsSeedDir(resourcesDir: string | null): string {
+  if (resourcesDir) {
+    const bundledBackgroundsDir = join(resourcesDir, 'backgrounds');
+    if (existsSync(bundledBackgroundsDir)) {
+      return bundledBackgroundsDir;
+    }
+  }
+  return resolve(import.meta.dir, '../../../assets/media/backgrounds');
 }
 
 function resolveFfmpegBinaryPath(dataDir: string): string {
@@ -92,6 +103,7 @@ export function resolveRuntimePaths(env: NodeJS.ProcessEnv = process.env): Daemo
     pptxDecksPath: join(dataDir, 'data', 'pptx-decks.json'),
     pptxFilesDir: join(dataDir, 'assets', 'media', 'files'),
     bibleSeedPath: resolveBibleSeedPath(resourcesDir),
+    backgroundsSeedDir: resolveBackgroundsSeedDir(resourcesDir),
     uiDistDir,
     broadcastDistDir,
     ffmpegBinaryPath: resolveFfmpegBinaryPath(dataDir),

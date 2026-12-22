@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" shape-rendering="geometricPrecision" role="img" aria-label="Cordis">
+  <!-- Clean rounded squircle badge (zero sub-pixel edges at 16px, 24px, 32px) -->
+  <rect x="0" y="0" width="32" height="32" rx="8" fill="#0F172A"/>
+
+  <!-- Bold symmetrical faceted outer prism (all integer coordinates, no tiny apex slit) -->
+  <polygon points="16,5 27,25 5,25" fill="#E2E8F0"/>
+  <polygon points="16,5 27,25 16,25" fill="#FFFFFF"/>
+
+  <!-- Clean dark inner cavity -->
+  <polygon points="16,11 22,22 10,22" fill="#0F172A"/>
+
+  <!-- Luminous amber-gold faceted core -->
+  <polygon points="16,14 12,22 16,22" fill="#FCD34D"/>
+  <polygon points="16,14 20,22 16,22" fill="#F59E0B"/>
+</svg>

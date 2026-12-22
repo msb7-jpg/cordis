@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-label="Cordis Logo Mode Resting Screen 16:9">
+  <defs>
+    <radialGradient id="ls-bg" cx="50%" cy="48%" r="65%">
+      <stop offset="0%" stop-color="#152440"/>
+      <stop offset="48%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#040811"/>
+    </radialGradient>
+
+    <linearGradient id="ls-beam-in" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="32%" stop-color="#CBD5E1" stop-opacity="0.32"/>
+      <stop offset="78%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.96"/>
+    </linearGradient>
+
+    <linearGradient id="ls-amber-outer" x1="955" y1="536" x2="620" y2="1080" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF3C7" stop-opacity="0.88"/>
+      <stop offset="18%" stop-color="#F59E0B" stop-opacity="0.56"/>
+      <stop offset="56%" stop-color="#B45309" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="ls-amber-inner" x1="956" y1="536" x2="778" y2="1080" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFBEB" stop-opacity="0.78"/>
+      <stop offset="32%" stop-color="#FBBF24" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#92400E" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="ls-rose-inner" x1="964" y1="536" x2="1142" y2="1080" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.52"/>
+      <stop offset="18%" stop-color="#E07A5F" stop-opacity="0.4"/>
+      <stop offset="58%" stop-color="#9A5B6B" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#9A5B6B" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="ls-sky-outer" x1="965" y1="536" x2="1300" y2="1080" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.8"/>
+      <stop offset="22%" stop-color="#38BDF8" stop-opacity="0.46"/>
+      <stop offset="60%" stop-color="#0284C7" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </linearGradient>
+
+    <radialGradient id="ls-core" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+      <stop offset="28%" stop-color="#FFFBEB" stop-opacity="0.58"/>
+      <stop offset="64%" stop-color="#60A5FA" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="ls-ambient-warm" cx="40%" cy="76%" r="36%">
+      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="ls-ambient-cool" cx="60%" cy="76%" r="36%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Deep navy sanctuary canvas -->
+  <rect width="1920" height="1080" fill="url(#ls-bg)"/>
+  <rect width="1920" height="1080" fill="url(#ls-ambient-warm)"/>
+  <rect width="1920" height="1080" fill="url(#ls-ambient-cool)"/>
+
+  <!-- Subtle architectural horizon & center guide lines -->
+  <line x1="0" y1="712" x2="1920" y2="712" stroke="#334155" stroke-opacity="0.18" stroke-width="1"/>
+  <line x1="960" y1="0" x2="960" y2="1080" stroke="#64748B" stroke-opacity="0.07" stroke-width="1"/>
+
+  <!-- Single descending column of white light -->
+  <rect x="938" y="0" width="44" height="332" fill="url(#ls-beam-in)"/>
+
+  <!-- Symmetrical refracted light rays -->
+  <polygon points="956,536 588,1080 760,1080" fill="url(#ls-amber-outer)"/>
+  <polygon points="957,536 760,1080 868,1080" fill="url(#ls-amber-inner)"/>
+  <line x1="956" y1="536" x2="670" y2="1080" stroke="#FDE68A" stroke-opacity="0.28" stroke-width="1.5"/>
+  <line x1="957" y1="536" x2="814" y2="1080" stroke="#FDE68A" stroke-opacity="0.22" stroke-width="1.2"/>
+
+  <polygon points="963,536 1052,1080 1160,1080" fill="url(#ls-rose-inner)"/>
+  <polygon points="964,536 1160,1080 1332,1080" fill="url(#ls-sky-outer)"/>
+  <line x1="963" y1="536" x2="1106" y2="1080" stroke="#FDBA74" stroke-opacity="0.2" stroke-width="1.2"/>
+  <line x1="964" y1="536" x2="1250" y2="1080" stroke="#BAE6FD" stroke-opacity="0.3" stroke-width="1.5"/>
+
+  <!-- Prism translucent glass planes -->
+  <polygon points="960,308 746,668 960,756" fill="#CBD5E1" fill-opacity="0.06"/>
+  <polygon points="960,308 1174,668 960,756" fill="#E2E8F0" fill-opacity="0.09"/>
+  <polygon points="960,308 938,536 982,536" fill="#FFFFFF" fill-opacity="0.56"/>
+
+  <!-- Soft inner luminous core flare -->
+  <ellipse cx="960" cy="530" rx="88" ry="104" fill="url(#ls-core)"/>
+
+  <!-- Sharp crystalline faceted wireframe prism -->
+  <g fill="none" stroke-linejoin="miter" stroke-linecap="square">
+    <polygon points="960,308 1174,668 960,756 746,668" stroke="#CBD5E1" stroke-opacity="0.86" stroke-width="3.6"/>
+    <polygon points="960,362 1114,644 960,710 806,644" stroke="#94A3B8" stroke-opacity="0.52" stroke-width="2.1"/>
+    <line x1="960" y1="308" x2="960" y2="756" stroke="#F8FAFC" stroke-opacity="0.88" stroke-width="2.6"/>
+
+    <line x1="853" y1="488" x2="960" y2="536" stroke="#CBD5E1" stroke-opacity="0.44" stroke-width="1.5"/>
+    <line x1="1067" y1="488" x2="960" y2="536" stroke="#CBD5E1" stroke-opacity="0.44" stroke-width="1.5"/>
+    <line x1="960" y1="308" x2="884" y2="492" stroke="#E2E8F0" stroke-opacity="0.46" stroke-width="1.6"/>
+    <line x1="960" y1="308" x2="1036" y2="492" stroke="#E2E8F0" stroke-opacity="0.46" stroke-width="1.6"/>
+    <line x1="884" y1="492" x2="806" y2="644" stroke="#CBD5E1" stroke-opacity="0.38" stroke-width="1.4"/>
+    <line x1="1036" y1="492" x2="1114" y2="644" stroke="#CBD5E1" stroke-opacity="0.38" stroke-width="1.4"/>
+    <line x1="746" y1="668" x2="806" y2="644" stroke="#CBD5E1" stroke-opacity="0.56" stroke-width="2"/>
+    <line x1="1174" y1="668" x2="1114" y2="644" stroke="#CBD5E1" stroke-opacity="0.56" stroke-width="2"/>
+    <polyline points="916,382 960,308 1004,382" stroke="#FFFFFF" stroke-width="3.6"/>
+  </g>
+</svg>

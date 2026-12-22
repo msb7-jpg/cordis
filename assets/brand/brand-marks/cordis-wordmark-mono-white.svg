@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 96" width="380" height="96" role="img" aria-label="Cordis Wordmark Monochrome White">
+  <g transform="translate(18, 12) scale(1.12)" fill="none" stroke="#FFFFFF" stroke-linejoin="miter">
+    <polygon points="32,6 55,44 32,57 9,44" stroke-width="3"/>
+    <polygon points="32,18 45,42 32,49 19,42" stroke-width="1.8" stroke-opacity="0.85"/>
+    <line x1="32" y1="6" x2="32" y2="57" stroke-width="2.2"/>
+    <line x1="20.5" y1="25" x2="32" y2="31" stroke-width="1.4" stroke-opacity="0.72"/>
+    <line x1="43.5" y1="25" x2="32" y2="31" stroke-width="1.4" stroke-opacity="0.72"/>
+    <line x1="9" y1="44" x2="19" y2="42" stroke-width="1.6"/>
+    <line x1="55" y1="44" x2="45" y2="42" stroke-width="1.6"/>
+  </g>
+  <text x="108" y="66"
+    font-family="'Outfit', 'Plus Jakarta Sans', 'Geist Variable', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif"
+    font-size="54"
+    font-weight="600"
+    letter-spacing="-0.03em"
+    fill="#FFFFFF">Cordis</text>
+</svg>

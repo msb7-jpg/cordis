@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Cordis Monochrome White Mark">
+  <g fill="none" stroke="#FFFFFF" stroke-linejoin="miter" stroke-linecap="square">
+    <!-- Outer faceted kite/pyramid -->
+    <polygon points="128,28 212,174 128,224 44,174" stroke-width="7"/>
+    <!-- Inner wireframe prism -->
+    <polygon points="128,54 182,164 128,196 74,164" stroke-width="3.5" stroke-opacity="0.88"/>
+    <!-- Central spine -->
+    <line x1="128" y1="28" x2="128" y2="224" stroke-width="4.5"/>
+    <!-- Faceted triangulation (symmetrical) -->
+    <line x1="86" y1="101" x2="128" y2="128" stroke-width="2.5" stroke-opacity="0.72"/>
+    <line x1="170" y1="101" x2="128" y2="128" stroke-width="2.5" stroke-opacity="0.72"/>
+    <line x1="128" y1="28" x2="98" y2="108" stroke-width="2.5" stroke-opacity="0.75"/>
+    <line x1="128" y1="28" x2="158" y2="108" stroke-width="2.5" stroke-opacity="0.75"/>
+    <line x1="98" y1="108" x2="74" y2="164" stroke-width="2.5" stroke-opacity="0.72"/>
+    <line x1="158" y1="108" x2="182" y2="164" stroke-width="2.5" stroke-opacity="0.72"/>
+    <line x1="44" y1="174" x2="74" y2="164" stroke-width="3.5"/>
+    <line x1="212" y1="174" x2="182" y2="164" stroke-width="3.5"/>
+    <line x1="128" y1="128" x2="74" y2="164" stroke-width="2.5" stroke-opacity="0.65"/>
+    <line x1="128" y1="128" x2="182" y2="164" stroke-width="2.5" stroke-opacity="0.65"/>
+  </g>
+</svg>

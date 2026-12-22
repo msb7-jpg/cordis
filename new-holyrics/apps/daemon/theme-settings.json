@@ -1,7 +1,7 @@
 {
   "defaultBackground": {
-    "type": "none",
-    "source": "",
+    "type": "image",
+    "source": "/api/media/stream/bg-worship-cordis-amber-horizon",
     "muted": true,
     "loop": false
   },
