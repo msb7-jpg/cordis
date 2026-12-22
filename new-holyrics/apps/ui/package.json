@@ -9,7 +9,8 @@
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
-    "tauri:build:nsis": "tauri build --bundles nsis"
+    "tauri:build:nsis": "tauri build --bundles nsis",
+    "tauri:build:linux": "tauri build --bundles appimage,deb"
   },
   "dependencies": {
     "@lumen/core": "workspace:*",
