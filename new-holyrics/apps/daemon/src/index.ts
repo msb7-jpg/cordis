@@ -17,6 +17,7 @@ import { BibleRepository } from '@slices/bible';
 import { KeymapRepository } from '@slices/keymap';
 import { LiturgyRepository } from '@slices/liturgy/daemon/liturgy-repository';
 import { MediaRepository } from '@slices/media';
+import { MediaPlayerStateRepository } from '@slices/media/daemon/media-player-state-repository';
 import { DisplayRepository } from '@slices/navigation';
 import { PptxRepository } from '@slices/pptx';
 import { RemoteAuthManager } from '@slices/remote';
@@ -47,6 +48,7 @@ const liturgyRepo = new LiturgyRepository(paths.liturgyPath);
 const automationRepo = new AutomationRepository(paths.automationPath);
 const keymapRepo = new KeymapRepository(paths.keymapPath);
 const mediaRepo = new MediaRepository(paths.mediaPlaylistsPath, paths.mediaDir);
+const playerStateRepo = new MediaPlayerStateRepository(paths.mediaPlayerStatePath);
 if (seedDefaultBackgrounds(paths.backgroundsSeedDir, paths.mediaDir, logger) > 0) {
   mediaRepo.scanMediaDirectory(true);
 }
@@ -82,6 +84,7 @@ const apiRouter = createApiRouter({
   dagRunner,
   keymapRepo,
   mediaRepo,
+  playerStateRepo,
   displayRepo,
   stageEngine,
   remoteAuth,

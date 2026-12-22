@@ -16,6 +16,7 @@ import {
   SlidersHorizontal,
   Activity,
   ChevronDown,
+  Trash2,
 } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { ContextMenuItem, ContextMenuLabel, ContextMenuSeparator } from '@ui/components/ui/context-menu';
@@ -40,6 +41,7 @@ interface TopBarToolsMenuProps {
   onOpenRemotePairing?: () => void;
   onOpenBibleDownloads?: () => void;
   onOpenPptxModal?: () => void;
+  onOpenTrash?: () => void;
   onOpenDiagnostics?: () => void;
 }
 
@@ -139,6 +141,12 @@ function buildSystemEntries(actions: ToolsMenuActionProps): ToolsMenuEntry[] {
       icon: <Workflow className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />,
       label: 'Automações & OBS Studio',
       onSelect: actions.onOpenAutomation,
+    },
+    {
+      key: 'trash',
+      icon: <Trash2 className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />,
+      label: 'Lixeira',
+      onSelect: actions.onOpenTrash,
     },
     {
       key: 'diagnostics',

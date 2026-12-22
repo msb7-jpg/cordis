@@ -7,6 +7,7 @@ import { Button } from '@ui/components/ui/button';
 import { Label } from '@ui/components/ui/label';
 import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
 import { Skeleton } from '@ui/components/ui/skeleton';
+import { Surface } from '@ui/components/ui/surface';
 import type { BibleBookSummary } from '../../contracts/bible-contracts';
 import type { BibleBookDisplayMode, BibleTestamentFilter } from '../hooks/bible-studio-helpers';
 
@@ -48,19 +49,21 @@ function BookButtonsGrid({
   displayMode: BibleBookDisplayMode;
   onSelectBook: (book: BibleBookSummary) => void;
 }) {
-  const gridClass = displayMode === 'ABBREV' ? 'grid grid-cols-8 gap-1' : 'grid grid-cols-2 gap-1';
+  const isAbbrev = displayMode === 'ABBREV';
+  const gridClass = isAbbrev ? 'grid grid-cols-6 gap-0.5' : 'grid grid-cols-2 gap-0.5';
+  const alignClass = isAbbrev ? 'min-w-0 justify-center' : 'min-w-0 justify-start';
   return (
     <div className={gridClass}>
       {books.map(book => (
         <Button
           key={book.number}
           size="xs"
-          variant={activeBookNumber === book.number ? 'default' : 'secondary'}
+          variant={activeBookNumber === book.number ? 'default' : 'ghost'}
           title={`${book.name} (${book.chaptersCount} cap.)`}
           onClick={() => onSelectBook(book)}
-          className="min-w-0 justify-center"
+          className={alignClass}
         >
-          <span className="truncate">{displayMode === 'ABBREV' ? book.abbrev : book.name}</span>
+          <span className="truncate">{isAbbrev ? book.abbrev : book.name}</span>
         </Button>
       ))}
     </div>
@@ -68,7 +71,7 @@ function BookButtonsGrid({
 }
 
 /**
- * Renderiza filtros AT/NT, alternância Siglas/Nomes e grade responsiva dos 66 livros.
+ * Renderiza filtros AT/NT, alternância Siglas/Nomes e grade borderless dos 66 livros.
  */
 export function BibleBookGridSection({
   books,
@@ -84,7 +87,7 @@ export function BibleBookGridSection({
   const newTestament = books.filter(book => book.number >= 40);
 
   return (
-    <div className="flex min-h-0 basis-3/5 flex-col gap-2">
+    <div className="flex min-h-0 basis-3/5 flex-col gap-2.5">
       <div className="flex shrink-0 items-center justify-between gap-2">
         <SegmentedControl tone="recessed" layout="inline">
           {TESTAMENT_OPTIONS.map(option => (
@@ -111,7 +114,7 @@ export function BibleBookGridSection({
         </SegmentedControl>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto pr-0.5">
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-0.5">
         {isLoadingBooks ? (
           <div className="grid grid-cols-6 gap-1">
             {SKELETON_BOOK_SLOTS.map(slot => (
@@ -120,8 +123,8 @@ export function BibleBookGridSection({
           </div>
         ) : testamentFilter === 'ALL' ? (
           <>
-            <div className="flex flex-col gap-1">
-              <Label size="2xs" tone="subtle" uppercase>
+            <div className="flex flex-col gap-1.5">
+              <Label size="2xs" tone="muted" uppercase>
                 Antigo Testamento
               </Label>
               <BookButtonsGrid
@@ -131,8 +134,8 @@ export function BibleBookGridSection({
                 onSelectBook={onSelectBook}
               />
             </div>
-            <div className="flex flex-col gap-1">
-              <Label size="2xs" tone="subtle" uppercase>
+            <Surface border="top" padding="t-sm" gap="xs" className="flex flex-col">
+              <Label size="2xs" tone="muted" uppercase>
                 Novo Testamento
               </Label>
               <BookButtonsGrid
@@ -141,7 +144,7 @@ export function BibleBookGridSection({
                 displayMode={displayMode}
                 onSelectBook={onSelectBook}
               />
-            </div>
+            </Surface>
           </>
         ) : (
           <BookButtonsGrid

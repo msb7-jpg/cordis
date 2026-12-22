@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect } from 'react';
 import { useComputed, useSignal } from '@preact/signals-react';
-import { dialogStore, promptDialog } from '@ui/core/dialog/dialog-store';
+import { confirmDialog, dialogStore, promptDialog } from '@ui/core/dialog/dialog-store';
 import type { AutomationFlow, AutomationGraph, ObsConnectionConfig } from '../../contracts/automation-contracts';
 import { DEFAULT_AUTOMATION_GRAPH } from '../../contracts/automation-contracts';
 import {
@@ -141,6 +141,13 @@ export function useAutomationModal(isOpen: boolean, onClose: () => void) {
   };
 
   const handleClearHistory = async () => {
+    const confirmed = await confirmDialog({
+      title: 'Limpar Histórico de Execuções',
+      description: 'Deseja limpar todo o histórico de execuções das automações?',
+      confirmLabel: 'Limpar Histórico',
+      destructive: true,
+    });
+    if (!confirmed) return;
     await automationService.clearHistory();
     history.value = [];
   };

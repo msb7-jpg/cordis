@@ -43,6 +43,7 @@ export function OperatorView(props: OperatorViewProps) {
     modals.isRemotePairingOpen.value,
     modals.isPptxOpen.value,
     modals.isBibleDownloadsOpen.value,
+    modals.isTrashOpen.value,
     modals.isDiagnosticsOpen.value,
   ].some(Boolean);
   useTypeToSearch(!hasAnyModalOpen, () => controller.setIsSpotlightOpen(true));
@@ -70,6 +71,7 @@ export function OperatorView(props: OperatorViewProps) {
         onOpenRemotePairing={() => (modals.isRemotePairingOpen.value = true)}
         onOpenPptxModal={() => (modals.isPptxOpen.value = true)}
         onOpenBibleDownloads={() => (modals.isBibleDownloadsOpen.value = true)}
+        onOpenTrash={() => (modals.isTrashOpen.value = true)}
         onOpenDiagnostics={() => (modals.isDiagnosticsOpen.value = true)}
       />
 

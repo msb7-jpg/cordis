@@ -153,3 +153,42 @@ export const DEFAULT_AUDIO_PLAYLISTS: AudioPlaylist[] = [];
  * Banco inicial de mídias visuais (vazio por padrão — populado por arquivos reais em disco).
  */
 export const DEFAULT_MEDIA_ITEMS: MediaItem[] = [];
+
+/**
+ * Último vídeo de introdução projetado para retomada rápida no player.
+ */
+const LastIntroVideoSchema = z.object({
+  source: z.string(),
+  title: z.string(),
+  loop: z.boolean(),
+});
+/** Último vídeo de introdução salvo em disco. */
+export type LastIntroVideo = z.infer<typeof LastIntroVideoSchema>;
+
+/**
+ * Estado persistido do player de mídia (`data/media-player-state.json`).
+ */
+export const MediaPlayerStateSchema = z.object({
+  lastAudioTrack: AudioTrackSchema.nullable(),
+  audioQueue: z.array(AudioTrackSchema),
+  lastIntroVideo: LastIntroVideoSchema.nullable(),
+  repeatMode: RepeatModeSchema,
+  shuffle: z.boolean(),
+  volume: z.number().min(0).max(1),
+  updatedAt: z.string(),
+});
+/** Snapshot persistível do estado do player de mídia. */
+export type MediaPlayerState = z.infer<typeof MediaPlayerStateSchema>;
+
+/**
+ * Estado padrão do player de mídia quando nenhum arquivo de persistência existe.
+ */
+export const DEFAULT_MEDIA_PLAYER_STATE: MediaPlayerState = {
+  lastAudioTrack: null,
+  audioQueue: [],
+  lastIntroVideo: null,
+  repeatMode: 'all',
+  shuffle: false,
+  volume: 0.8,
+  updatedAt: new Date(0).toISOString(),
+};

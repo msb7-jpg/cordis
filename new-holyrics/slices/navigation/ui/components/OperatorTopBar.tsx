@@ -38,6 +38,7 @@ interface OperatorTopBarProps {
   onOpenRemotePairing?: () => void;
   onOpenBibleDownloads?: () => void;
   onOpenPptxModal?: () => void;
+  onOpenTrash?: () => void;
   onOpenDiagnostics?: () => void;
 }
 
@@ -133,6 +134,7 @@ export function OperatorTopBar({
   onOpenRemotePairing,
   onOpenBibleDownloads,
   onOpenPptxModal,
+  onOpenTrash,
   onOpenDiagnostics,
 }: OperatorTopBarProps) {
   const menus = useTopBarMenus(eventTitle, onChangeEventTitle);
@@ -207,6 +209,7 @@ export function OperatorTopBar({
           onOpenRemotePairing={onOpenRemotePairing}
           onOpenBibleDownloads={onOpenBibleDownloads}
           onOpenPptxModal={onOpenPptxModal}
+          onOpenTrash={onOpenTrash}
           onOpenDiagnostics={onOpenDiagnostics}
         />
       </div>

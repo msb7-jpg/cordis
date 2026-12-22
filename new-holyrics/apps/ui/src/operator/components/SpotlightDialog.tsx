@@ -23,9 +23,20 @@ interface SpotlightDialogProps {
   onSelectSong: (songId: string) => void;
   onSelectBible: (lookup: BibleLookupResponse) => void;
   onToggleOutputControl?: (target: 'blackout' | 'clearText' | 'freeze') => void;
+  onOpenTrash?: () => void;
 }
 
-const QUICK_ACTION_KEYWORDS = ['blackout', 'ocultar', 'congelar', 'tela', 'limpar', 'f1', 'f2', 'f4'] as const;
+const QUICK_ACTION_KEYWORDS = [
+  'blackout',
+  'ocultar',
+  'congelar',
+  'tela',
+  'limpar',
+  'lixeira',
+  'f1',
+  'f2',
+  'f4',
+] as const;
 
 /**
  * Diálogo modal de Command Palette limpo e desacoplado.
@@ -36,6 +47,7 @@ export function SpotlightDialog({
   onSelectSong,
   onSelectBible,
   onToggleOutputControl,
+  onOpenTrash,
 }: SpotlightDialogProps) {
   const {
     searchTerm,
@@ -48,12 +60,14 @@ export function SpotlightDialog({
     handleSelectSongItem,
     handleSelectBibleSearchItem,
     handleExecuteOutputControl,
+    handleOpenTrash,
   } = useSpotlightController({
     isOpen,
     onClose,
     onSelectSong,
     onSelectBible,
     onToggleOutputControl,
+    onOpenTrash,
   });
 
   const normalizedSearch = searchTerm.toLowerCase();
@@ -85,7 +99,9 @@ export function SpotlightDialog({
             Nenhum resultado encontrado para &quot;{searchTerm}&quot;
           </Command.Empty>
 
-          {isQuickActionsVisible && <SpotlightQuickActions onExecuteOutputControl={handleExecuteOutputControl} />}
+          {isQuickActionsVisible && (
+            <SpotlightQuickActions onExecuteOutputControl={handleExecuteOutputControl} onOpenTrash={handleOpenTrash} />
+          )}
 
           <SpotlightBibleResults
             bibleLookup={bibleLookup}

@@ -10,6 +10,7 @@ import type { LiturgyRepository } from '@slices/liturgy/daemon/liturgy-repositor
 import type { AutomationRepository, DagRunner, ObsClient } from '@slices/automation';
 import type { KeymapRepository } from '@slices/keymap';
 import type { MediaRepository } from '@slices/media';
+import type { MediaPlayerStateRepository } from '@slices/media/daemon/media-player-state-repository';
 import type { DisplayRepository } from '@slices/navigation';
 import type { StageEngine } from '@slices/stage';
 import type { RemoteAuthManager } from '@slices/remote';
@@ -29,6 +30,7 @@ export interface ApiContext {
   dagRunner: DagRunner;
   keymapRepo: KeymapRepository;
   mediaRepo: MediaRepository;
+  playerStateRepo?: MediaPlayerStateRepository;
   displayRepo: DisplayRepository;
   stageEngine?: StageEngine;
   remoteAuth?: RemoteAuthManager;

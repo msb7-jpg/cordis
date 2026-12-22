@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useRef, type RefObject } from 'react';
 import { useSignal } from '@preact/signals-react';
+import { confirmDialog } from '@ui/core/dialog/dialog-store';
 import { mediaService } from '@slices/media/ui/services/media-service';
 import type { BackgroundMediaScope, MediaItem } from '@slices/media/contracts/media-contracts';
 import { DEFAULT_GLOBAL_THEME, type GlobalThemeConfig } from '../../contracts/projector-contracts';
@@ -90,6 +91,13 @@ export function useProjectionThemeDraft(isOpen: boolean, globalTheme: GlobalThem
   };
 
   const deleteBackground = async (itemId: string, scope: BackgroundMediaScope) => {
+    const confirmed = await confirmDialog({
+      title: 'Excluir Fundo',
+      description: 'Deseja excluir este plano de fundo?',
+      confirmLabel: 'Excluir',
+      destructive: true,
+    });
+    if (!confirmed) return;
     await mediaService.deleteItem(itemId);
     await loadScopeItems(scope);
   };

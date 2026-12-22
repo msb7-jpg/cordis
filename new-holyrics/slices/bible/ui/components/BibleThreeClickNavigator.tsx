@@ -60,22 +60,14 @@ export function BibleThreeClickNavigator(props: BibleThreeClickNavigatorProps) {
         onSelectBook={props.onSelectBook}
       />
 
-      <div className="grid min-h-0 basis-2/5 grid-cols-2 gap-2">
-        <Surface
-          tone="canvas"
-          border="all"
-          radius="md"
-          padding="xs"
-          gap="xs"
-          overflow="hidden"
-          className="flex min-h-0 flex-col"
-        >
+      <Surface border="top" padding="t-sm" gap="md" className="grid min-h-0 basis-2/5 grid-cols-2">
+        <div className="flex min-h-0 min-w-0 flex-col gap-1.5">
           <div className="flex shrink-0 items-center justify-between px-1">
             <Label size="2xs" tone="muted" uppercase>
               Capítulos ({chapters.length})
             </Label>
           </div>
-          <div className="grid min-h-0 flex-1 grid-cols-5 content-start gap-1 overflow-y-auto pr-0.5">
+          <div className="grid min-h-0 flex-1 grid-cols-5 content-start gap-0.5 overflow-y-auto pr-0.5">
             {chapters.map(chapter => (
               <Button
                 key={chapter}
@@ -88,23 +80,15 @@ export function BibleThreeClickNavigator(props: BibleThreeClickNavigatorProps) {
               </Button>
             ))}
           </div>
-        </Surface>
+        </div>
 
-        <Surface
-          tone="canvas"
-          border="all"
-          radius="md"
-          padding="xs"
-          gap="xs"
-          overflow="hidden"
-          className="flex min-h-0 flex-col"
-        >
+        <Surface border="left" padding="px-sm" gap="xs" className="flex min-h-0 min-w-0 flex-col">
           <div className="flex shrink-0 items-center justify-between px-1">
             <Label size="2xs" tone="muted" uppercase>
               Versículos ({verses.length})
             </Label>
           </div>
-          <div className="grid min-h-0 flex-1 grid-cols-5 content-start gap-1 overflow-y-auto pr-0.5">
+          <div className="grid min-h-0 flex-1 grid-cols-5 content-start gap-0.5 overflow-y-auto pr-0.5">
             {verses.map((verseItem, index) => {
               const isLive = liveVerseNumber === verseItem.verse;
               const isInRange = isVerseInRange(verseItem.verse);
@@ -125,7 +109,7 @@ export function BibleThreeClickNavigator(props: BibleThreeClickNavigatorProps) {
             })}
           </div>
         </Surface>
-      </div>
+      </Surface>
     </Surface>
   );
 }

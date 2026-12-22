@@ -3,8 +3,8 @@
  * @description Modal de automações DAG com múltiplas regras/fluxos, editor interativo e histórico de execuções.
  */
 
-import { useSignal } from '@preact/signals-react';
 import { Cpu, Plus, Trash2, History, Workflow } from '@ui/components/ui/icons';
+import { confirmDialog } from '@ui/core/dialog/dialog-store';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Checkbox } from '@ui/components/ui/checkbox';
@@ -31,7 +31,6 @@ interface AutomationModalProps {
  * Diálogo modal padronizado no Design System Slate Pro Studio para automações DAG e histórico.
  */
 export function AutomationModal({ isOpen, onClose }: AutomationModalProps) {
-  const confirmDeleteFlowId = useSignal<string | null>(null);
   const {
     graph,
     obsConnected,
@@ -133,27 +132,23 @@ export function AutomationModal({ isOpen, onClose }: AutomationModalProps) {
                     trailing={
                       flows.length > 1 ? (
                         <Button
-                          variant={confirmDeleteFlowId.value === flow.id ? 'destructive' : 'ghost'}
-                          size={confirmDeleteFlowId.value === flow.id ? 'xs' : 'icon-xs'}
-                          reveal={confirmDeleteFlowId.value === flow.id ? undefined : 'hover'}
+                          variant="ghost"
+                          size="icon-xs"
+                          reveal="hover"
                           onClick={() => {
-                            if (confirmDeleteFlowId.value !== flow.id) {
-                              confirmDeleteFlowId.value = flow.id;
-                              return;
-                            }
-                            confirmDeleteFlowId.value = null;
-                            void handleDeleteFlow(flow.id);
+                            void confirmDialog({
+                              title: 'Excluir Fluxo',
+                              description: `Deseja excluir o fluxo "${flow.name}"?`,
+                              confirmLabel: 'Excluir',
+                              destructive: true,
+                            }).then(confirmed => {
+                              if (confirmed) void handleDeleteFlow(flow.id);
+                            });
                           }}
                           aria-label={`Excluir ${flow.name}`}
-                          title={
-                            confirmDeleteFlowId.value === flow.id ? 'Clique novamente para excluir' : 'Excluir Fluxo'
-                          }
+                          title="Excluir Fluxo"
                         >
-                          {confirmDeleteFlowId.value === flow.id ? (
-                            <span>Excluir?</span>
-                          ) : (
-                            <Trash2 className="h-3 w-3" />
-                          )}
+                          <Trash2 className="h-3 w-3" />
                         </Button>
                       ) : undefined
                     }
