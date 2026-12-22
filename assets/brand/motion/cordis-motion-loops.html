@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cordis — Motion Backgrounds (Canvas Loops 16:9)</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #060b16;
+        color: #f8fafc;
+        overflow: hidden;
+        font-family: 'Plus Jakarta Sans', 'Geist Variable', -apple-system, sans-serif;
+      }
+      canvas {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+      }
+      .scrim {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(ellipse at center, rgba(6, 11, 22, 0.36) 0%, rgba(6, 11, 22, 0.12) 60%, rgba(6, 11, 22, 0.45) 100%);
+      }
+      .sample-lyric {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 40px;
+        pointer-events: none;
+        transition: opacity 250ms ease;
+      }
+      .sample-lyric.hidden {
+        opacity: 0;
+      }
+      .sample-lyric p {
+        margin: 0;
+        font-size: clamp(24px, 4vw, 56px);
+        font-weight: 600;
+        line-height: 1.24;
+        letter-spacing: -0.02em;
+        color: #ffffff;
+        text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55);
+      }
+      .hud {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        background: rgba(15, 23, 42, 0.84);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        backdrop-filter: blur(10px);
+      }
+      button {
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        background: rgba(30, 41, 59, 0.72);
+        color: #e2e8f0;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      button.active {
+        background: #f59e0b;
+        color: #0f172a;
+        border-color: #fbbf24;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage"></canvas>
+    <div class="scrim"></div>
+    <div id="lyric" class="sample-lyric">
+      <p>Refletindo como um espelho<br />a glória que vem de Ti</p>
+    </div>
+    <div class="hud">
+      <button data-mode="rays" class="active">1 · Feixes Prismáticos</button>
+      <button data-mode="horizon">2 · Horizonte Âmbar</button>
+      <button data-mode="dust">3 · Luz &amp; Partículas</button>
+      <button data-mode="lattice">4 · Malha Cristalina</button>
+      <button id="toggle-lyric">Ocultar Letra</button>
+    </div>
+    <script>
+      const canvas = document.getElementById('stage');
+      const ctx = canvas.getContext('2d');
+      let width = 0;
+      let height = 0;
+      let mode = 'rays';
+      let start = performance.now();
+
+      const particles = Array.from({ length: 42 }, (_, idx) => ({
+        x: (idx * 73.13) % 100 / 100,
+        y: (idx * 41.77) % 100 / 100,
+        radius: 1 + (idx % 4) * 0.65,
+        speed: 0.008 + (idx % 5) * 0.003,
+        drift: (idx % 2 === 0 ? 1 : -1) * 0.015,
+        warm: idx % 3 !== 0,
+      }));
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function drawBase() {
+        const grad = ctx.createRadialGradient(width * 0.5, height * 0.48, 0, width * 0.5, height * 0.5, width * 0.72);
+        grad.addColorStop(0, '#121E36');
+        grad.addColorStop(0.6, '#0F172A');
+        grad.addColorStop(1, '#050912');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, width, height);
+      }
+
+      function drawRays(sec) {
+        const sway = Math.sin(sec * 0.24) * 0.08;
+        ctx.save();
+        // Left warm amber refraction beam (kept near outer edges)
+        const leftGrad = ctx.createLinearGradient(0, height * 0.1, width * 0.42, height);
+        leftGrad.addColorStop(0, 'rgba(245, 158, 11, 0.16)');
+        leftGrad.addColorStop(0.5, 'rgba(217, 119, 6, 0.06)');
+        leftGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+        ctx.fillStyle = leftGrad;
+        ctx.beginPath();
+        ctx.moveTo(width * (0.04 + sway), 0);
+        ctx.lineTo(width * (0.28 + sway), 0);
+        ctx.lineTo(width * (0.5 + sway * 0.6), height);
+        ctx.lineTo(0, height);
+        ctx.closePath();
+        ctx.fill();
+
+        // Right cool sky-blue refraction beam
+        const rightGrad = ctx.createLinearGradient(width, height * 0.1, width * 0.58, height);
+        rightGrad.addColorStop(0, 'rgba(56, 189, 248, 0.15)');
+        rightGrad.addColorStop(0.5, 'rgba(2, 132, 199, 0.05)');
+        rightGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+        ctx.fillStyle = rightGrad;
+        ctx.beginPath();
+        ctx.moveTo(width * (0.72 - sway), 0);
+        ctx.lineTo(width * (0.96 - sway), 0);
+        ctx.lineTo(width, height);
+        ctx.lineTo(width * (0.5 - sway * 0.6), height);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawHorizon(sec) {
+        const pulse = 0.24 + Math.sin(sec * 0.36) * 0.06;
+        const glow = ctx.createRadialGradient(width * 0.5, height * 1.05, 0, width * 0.5, height * 1.05, width * 0.62);
+        glow.addColorStop(0, `rgba(245, 158, 11, ${pulse.toFixed(3)})`);
+        glow.addColorStop(0.45, 'rgba(180, 83, 9, 0.09)');
+        glow.addColorStop(1, 'rgba(15, 23, 42, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, width, height);
+
+        const shift = Math.sin(sec * 0.2) * 18;
+        ctx.strokeStyle = 'rgba(252, 211, 77, 0.12)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(0, height);
+        ctx.lineTo(width * 0.24, height * 0.8 + shift * 0.4);
+        ctx.lineTo(width * 0.5, height * 0.88 - shift * 0.3);
+        ctx.lineTo(width * 0.76, height * 0.79 + shift * 0.4);
+        ctx.lineTo(width, height);
+        ctx.stroke();
+      }
+
+      function drawDust(sec) {
+        drawRays(sec);
+        for (const particle of particles) {
+          const posY = (1 - ((particle.y + sec * particle.speed) % 1)) * height;
+          const posX = ((particle.x + Math.sin(sec * 0.35 + particle.y * 10) * particle.drift + 1) % 1) * width;
+          const alpha = 0.16 + 0.18 * Math.sin(sec * 0.9 + particle.x * 20);
+          ctx.fillStyle = particle.warm
+            ? `rgba(252, 211, 77, ${alpha.toFixed(3)})`
+            : `rgba(125, 211, 252, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(posX, posY, particle.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawLattice(sec) {
+        const breath = Math.sin(sec * 0.32) * 12;
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        ctx.lineWidth = 1;
+        // Left symmetrical crystalline wing
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(width * 0.16 + breath, height * 0.24);
+        ctx.lineTo(0, height * 0.52);
+        ctx.moveTo(width * 0.16 + breath, height * 0.24);
+        ctx.lineTo(width * 0.22 - breath * 0.6, height * 0.64);
+        ctx.lineTo(0, height * 0.52);
+        ctx.moveTo(width * 0.22 - breath * 0.6, height * 0.64);
+        ctx.lineTo(width * 0.1, height);
+        // Right mirrored wing
+        ctx.moveTo(width, 0);
+        ctx.lineTo(width * 0.84 - breath, height * 0.24);
+        ctx.lineTo(width, height * 0.52);
+        ctx.moveTo(width * 0.84 - breath, height * 0.24);
+        ctx.lineTo(width * 0.78 + breath * 0.6, height * 0.64);
+        ctx.lineTo(width, height * 0.52);
+        ctx.moveTo(width * 0.78 + breath * 0.6, height * 0.64);
+        ctx.lineTo(width * 0.9, height);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.42)';
+        ctx.beginPath();
+        ctx.arc(width * 0.16 + breath, height * 0.24, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.42)';
+        ctx.beginPath();
+        ctx.arc(width * 0.84 - breath, height * 0.24, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function render(now) {
+        const sec = (now - start) / 1000;
+        drawBase();
+        if (mode === 'rays') drawRays(sec);
+        else if (mode === 'horizon') drawHorizon(sec);
+        else if (mode === 'dust') drawDust(sec);
+        else if (mode === 'lattice') drawLattice(sec);
+        requestAnimationFrame(render);
+      }
+
+      window.addEventListener('resize', resize);
+      document.querySelectorAll('button[data-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          mode = btn.dataset.mode;
+          document.querySelectorAll('button[data-mode]').forEach(el => el.classList.remove('active'));
+          btn.classList.add('active');
+        });
+      });
+      document.getElementById('toggle-lyric').addEventListener('click', event => {
+        const lyric = document.getElementById('lyric');
+        const hidden = lyric.classList.toggle('hidden');
+        event.target.textContent = hidden ? 'Mostrar Letra' : 'Ocultar Letra';
+      });
+      resize();
+      requestAnimationFrame(render);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-label="Wallpaper Amber Horizon 16:9">
+  <defs>
+    <linearGradient id="wah-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#070C18"/>
+      <stop offset="56%" stop-color="#0F172A"/>
+      <stop offset="82%" stop-color="#1E1B24"/>
+      <stop offset="100%" stop-color="#3B2112"/>
+    </linearGradient>
+    <radialGradient id="wah-glow" cx="50%" cy="102%" r="58%">
+      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.34"/>
+      <stop offset="36%" stop-color="#D97706" stop-opacity="0.16"/>
+      <stop offset="72%" stop-color="#78350F" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wah-facet" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1920" height="1080" fill="url(#wah-sky)"/>
+  <rect width="1920" height="1080" fill="url(#wah-glow)"/>
+
+  <!-- Subtle architectural horizon facets rising cleanly along bottom edge -->
+  <polygon points="0,1080 420,860 960,940 1500,850 1920,1080" fill="url(#wah-facet)" opacity="0.5"/>
+  <polygon points="240,1080 960,820 1680,1080" fill="url(#wah-facet)" opacity="0.35"/>
+
+  <g fill="none" stroke="#FCD34D" stroke-opacity="0.1" stroke-width="1.2">
+    <polyline points="0,1080 420,860 960,940 1500,850 1920,1080"/>
+    <polyline points="240,1080 960,820 1680,1080"/>
+    <line x1="960" y1="820" x2="960" y2="1080"/>
+  </g>
+</svg>

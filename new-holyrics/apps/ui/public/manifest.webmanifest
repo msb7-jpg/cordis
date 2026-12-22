@@ -1,11 +1,11 @@
 {
-  "name": "LumenLite",
-  "short_name": "LumenLite",
+  "name": "Cordis",
+  "short_name": "Cordis",
   "description": "Console de projeção e operação ao vivo para igrejas",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#09090b",
-  "theme_color": "#09090b",
+  "background_color": "#0F172A",
+  "theme_color": "#0F172A",
   "icons": [
     {
       "src": "/icon-192.png",

@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="Cordis Open Graph Banner">
+  <defs>
+    <radialGradient id="og-bg" cx="28%" cy="46%" r="78%">
+      <stop offset="0%" stop-color="#172746"/>
+      <stop offset="52%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#060B16"/>
+    </radialGradient>
+
+    <linearGradient id="og-beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.88"/>
+    </linearGradient>
+
+    <linearGradient id="og-amber" x1="252" y1="312" x2="108" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF3C7" stop-opacity="0.85"/>
+      <stop offset="30%" stop-color="#F59E0B" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="og-sky" x1="264" y1="312" x2="408" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.82"/>
+      <stop offset="30%" stop-color="#38BDF8" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </linearGradient>
+
+    <radialGradient id="og-core" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+      <stop offset="40%" stop-color="#FEF3C7" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0"/>
+    </radialGradient>
+
+    <pattern id="og-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#94A3B8" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="630" fill="url(#og-bg)"/>
+  <rect width="1200" height="630" fill="url(#og-grid)"/>
+
+  <!-- Top accent line -->
+  <rect x="0" y="0" width="1200" height="3" fill="#1E293B"/>
+  <rect x="0" y="0" width="258" height="3" fill="#F59E0B" fill-opacity="0.85"/>
+
+  <!-- Left: Full Cordis Prism Hero -->
+  <g transform="translate(0, 0)">
+    <rect x="244" y="0" width="28" height="196" fill="url(#og-beam)"/>
+    <polygon points="256,312 104,630 218,630" fill="url(#og-amber)"/>
+    <polygon points="260,312 298,630 412,630" fill="url(#og-sky)"/>
+    <line x1="256" y1="312" x2="158" y2="630" stroke="#FDE68A" stroke-opacity="0.32" stroke-width="1.3"/>
+    <line x1="260" y1="312" x2="358" y2="630" stroke="#BAE6FD" stroke-opacity="0.34" stroke-width="1.3"/>
+
+    <polygon points="258,186 138,392 258,442" fill="#CBD5E1" fill-opacity="0.07"/>
+    <polygon points="258,186 378,392 258,442" fill="#E2E8F0" fill-opacity="0.11"/>
+    <polygon points="258,186 246,314 270,314" fill="#FFFFFF" fill-opacity="0.62"/>
+    <ellipse cx="258" cy="312" rx="48" ry="56" fill="url(#og-core)"/>
+
+    <g fill="none" stroke-linejoin="miter" stroke-linecap="square">
+      <polygon points="258,186 378,392 258,442 138,392" stroke="#E2E8F0" stroke-width="2.8"/>
+      <polygon points="258,218 344,376 258,414 172,376" stroke="#94A3B8" stroke-opacity="0.58" stroke-width="1.8"/>
+      <line x1="258" y1="186" x2="258" y2="442" stroke="#FFFFFF" stroke-width="2.2"/>
+      <line x1="198" y1="289" x2="258" y2="314" stroke="#CBD5E1" stroke-opacity="0.48" stroke-width="1.3"/>
+      <line x1="318" y1="289" x2="258" y2="314" stroke="#CBD5E1" stroke-opacity="0.48" stroke-width="1.3"/>
+      <line x1="138" y1="392" x2="172" y2="376" stroke="#CBD5E1" stroke-opacity="0.6" stroke-width="1.6"/>
+      <line x1="378" y1="392" x2="344" y2="376" stroke="#CBD5E1" stroke-opacity="0.6" stroke-width="1.6"/>
+      <polyline points="232,231 258,186 284,231" stroke="#FFFFFF" stroke-width="2.8"/>
+    </g>
+  </g>
+
+  <!-- Right: Wordmark, positioning & minimalist operator console mockup -->
+  <g transform="translate(492, 130)">
+    <!-- Pill badge -->
+    <rect x="0" y="0" width="212" height="28" rx="6" fill="#1E293B" stroke="#334155" stroke-width="1"/>
+    <circle cx="16" cy="14" r="4" fill="#F59E0B"/>
+    <text x="30" y="18"
+      font-family="'Geist Mono Variable', ui-monospace, monospace"
+      font-size="11"
+      font-weight="500"
+      letter-spacing="0.14em"
+      fill="#CBD5E1">2 CORÍNTIOS 3:18</text>
+
+    <!-- Main Brand Name -->
+    <text x="0" y="108"
+      font-family="'Outfit', 'Plus Jakarta Sans', 'Geist Variable', 'Inter', -apple-system, sans-serif"
+      font-size="88"
+      font-weight="600"
+      letter-spacing="-0.035em"
+      fill="#F8FAFC">Cordis</text>
+
+    <!-- Subtitle -->
+    <text x="2" y="152"
+      font-family="'Plus Jakarta Sans', 'Geist Variable', 'Inter', -apple-system, sans-serif"
+      font-size="22"
+      font-weight="400"
+      fill="#94A3B8">Projeção litúrgica minimalista de alta performance</text>
+
+    <!-- Minimal console wireframe card preview -->
+    <g transform="translate(0, 192)">
+      <rect x="0" y="0" width="628" height="224" rx="12" fill="#0B1120" stroke="#334155" stroke-width="1.2"/>
+      <!-- Topbar -->
+      <rect x="0" y="0" width="628" height="32" rx="12" fill="#111A2E"/>
+      <rect x="0" y="20" width="628" height="12" fill="#111A2E"/>
+      <line x1="0" y1="32" x2="628" y2="32" stroke="#1E293B" stroke-width="1"/>
+      <circle cx="18" cy="16" r="3.5" fill="#F59E0B" fill-opacity="0.8"/>
+      <rect x="30" y="12" width="54" height="8" rx="2" fill="#475569"/>
+      <rect x="210" y="9" width="208" height="14" rx="4" fill="#1E293B" stroke="#334155" stroke-width="0.8"/>
+      <rect x="572" y="10" width="40" height="12" rx="3" fill="#10B981" fill-opacity="0.2" stroke="#10B981" stroke-width="0.8"/>
+
+      <!-- Left Liturgy column -->
+      <line x1="156" y1="32" x2="156" y2="188" stroke="#1E293B" stroke-width="1"/>
+      <rect x="14" y="48" width="128" height="22" rx="4" fill="#1E293B" stroke="#475569" stroke-width="0.8"/>
+      <rect x="14" y="78" width="128" height="22" rx="4" fill="#0F172A" stroke="#1E293B" stroke-width="0.8"/>
+      <rect x="14" y="108" width="128" height="22" rx="4" fill="#0F172A" stroke="#1E293B" stroke-width="0.8"/>
+      <rect x="14" y="138" width="128" height="22" rx="4" fill="#0F172A" stroke="#1E293B" stroke-width="0.8"/>
+
+      <!-- Center Workspace stanzas -->
+      <line x1="422" y1="32" x2="422" y2="188" stroke="#1E293B" stroke-width="1"/>
+      <rect x="172" y="48" width="112" height="60" rx="6" fill="#0F2622" stroke="#10B981" stroke-width="1.2"/>
+      <rect x="184" y="64" width="84" height="6" rx="2" fill="#E2E8F0" fill-opacity="0.85"/>
+      <rect x="184" y="76" width="66" height="6" rx="2" fill="#94A3B8" fill-opacity="0.65"/>
+      <rect x="294" y="48" width="112" height="60" rx="6" fill="#111A2E" stroke="#334155" stroke-width="0.8"/>
+      <rect x="172" y="118" width="112" height="60" rx="6" fill="#111A2E" stroke="#334155" stroke-width="0.8"/>
+      <rect x="294" y="118" width="112" height="60" rx="6" fill="#111A2E" stroke="#334155" stroke-width="0.8"/>
+
+      <!-- Right 16:9 Live Preview -->
+      <rect x="438" y="48" width="174" height="98" rx="6" fill="#0F172A" stroke="#334155" stroke-width="1"/>
+      <polygon points="525,68 552,114 525,126 498,114" fill="none" stroke="#CBD5E1" stroke-opacity="0.55" stroke-width="1.2"/>
+      <line x1="525" y1="68" x2="525" y2="126" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1"/>
+      <rect x="478" y="92" width="94" height="6" rx="2" fill="#FFFFFF" fill-opacity="0.88"/>
+      <rect x="494" y="104" width="62" height="5" rx="2" fill="#CBD5E1" fill-opacity="0.6"/>
+      <!-- Output control pills -->
+      <rect x="438" y="156" width="52" height="20" rx="4" fill="#1E293B"/>
+      <rect x="498" y="156" width="52" height="20" rx="4" fill="#1E293B"/>
+      <rect x="558" y="156" width="54" height="20" rx="4" fill="#1E293B"/>
+
+      <!-- Bottom Live Slide Strip -->
+      <line x1="0" y1="188" x2="628" y2="188" stroke="#1E293B" stroke-width="1"/>
+      <rect x="14" y="198" width="44" height="18" rx="3" fill="#0F2622" stroke="#10B981" stroke-width="1"/>
+      <rect x="66" y="198" width="44" height="18" rx="3" fill="#1E293B"/>
+      <rect x="118" y="198" width="44" height="18" rx="3" fill="#1E293B"/>
+      <rect x="170" y="198" width="44" height="18" rx="3" fill="#1E293B"/>
+      <rect x="222" y="198" width="44" height="18" rx="3" fill="#1E293B"/>
+    </g>
+
+    <!-- Bottom platform metadata -->
+    <text x="2" y="454"
+      font-family="'Geist Mono Variable', ui-monospace, monospace"
+      font-size="13"
+      letter-spacing="0.08em"
+      fill="#64748B">WINDOWS · LINUX · TAURI V2 · REACT 19 · DARK-FIRST</text>
+  </g>
+</svg>

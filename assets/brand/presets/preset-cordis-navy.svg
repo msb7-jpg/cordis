@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" role="img" aria-label="Preset Cordis Noite">
+  <defs>
+    <radialGradient id="pn-bg" cx="50%" cy="48%" r="72%">
+      <stop offset="0%" stop-color="#152440"/>
+      <stop offset="62%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#060B16"/>
+    </radialGradient>
+  </defs>
+  <rect width="320" height="180" fill="url(#pn-bg)"/>
+  <polygon points="160,18 228,136 160,162 92,136" fill="none" stroke="#CBD5E1" stroke-opacity="0.18" stroke-width="1.2"/>
+  <line x1="160" y1="0" x2="160" y2="162" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1"/>
+  <rect x="78" y="76" width="164" height="8" rx="2" fill="#F8FAFC" fill-opacity="0.9"/>
+  <rect x="102" y="94" width="116" height="8" rx="2" fill="#CBD5E1" fill-opacity="0.7"/>
+  <text x="16" y="164" font-family="'Geist Mono Variable', ui-monospace, monospace" font-size="10" fill="#94A3B8" letter-spacing="0.12em">NOITE CORDIS</text>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" role="img" aria-label="Preset Santuário Frio (Bíblia)">
+  <defs>
+    <radialGradient id="pb-bg" cx="50%" cy="44%" r="74%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#060A14"/>
+    </radialGradient>
+    <radialGradient id="pb-top" cx="50%" cy="0%" r="60%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="320" height="180" fill="url(#pb-bg)"/>
+  <rect width="320" height="180" fill="url(#pb-top)"/>
+  <polygon points="34,0 64,0 50,180 20,180" fill="#38BDF8" fill-opacity="0.06"/>
+  <polygon points="256,0 286,0 300,180 270,180" fill="#38BDF8" fill-opacity="0.06"/>
+  <rect x="64" y="60" width="192" height="6" rx="2" fill="#F8FAFC" fill-opacity="0.9"/>
+  <rect x="64" y="76" width="176" height="6" rx="2" fill="#E2E8F0" fill-opacity="0.78"/>
+  <rect x="64" y="92" width="142" height="6" rx="2" fill="#CBD5E1" fill-opacity="0.65"/>
+  <rect x="116" y="114" width="88" height="4" rx="2" fill="#38BDF8" fill-opacity="0.75"/>
+  <text x="16" y="164" font-family="'Geist Mono Variable', ui-monospace, monospace" font-size="10" fill="#7DD3FC" fill-opacity="0.85" letter-spacing="0.12em">BÍBLIA · CLARO</text>
+</svg>

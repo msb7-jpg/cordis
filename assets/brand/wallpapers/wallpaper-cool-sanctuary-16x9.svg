@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-label="Wallpaper Cool Sanctuary 16:9">
+  <defs>
+    <radialGradient id="wcs-bg" cx="50%" cy="44%" r="74%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="65%" stop-color="#0B1324"/>
+      <stop offset="100%" stop-color="#060A14"/>
+    </radialGradient>
+    <radialGradient id="wcs-top" cx="50%" cy="0%" r="58%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.14"/>
+      <stop offset="50%" stop-color="#0284C7" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wcs-shaft" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1920" height="1080" fill="url(#wcs-bg)"/>
+  <rect width="1920" height="1080" fill="url(#wcs-top)"/>
+
+  <!-- Contemplative vertical light pillars (ideal for Bible reading) -->
+  <polygon points="180,0 380,0 300,1080 100,1080" fill="url(#wcs-shaft)" opacity="0.4"/>
+  <polygon points="1540,0 1740,0 1820,1080 1620,1080" fill="url(#wcs-shaft)" opacity="0.4"/>
+  <polygon points="780,0 1140,0 1020,760 900,760" fill="url(#wcs-shaft)" opacity="0.22"/>
+
+  <!-- Ultra-subtle crystalline outline framing outer margins -->
+  <g fill="none" stroke="#93C5FD" stroke-opacity="0.09" stroke-width="1.2">
+    <polygon points="960,-120 1760,1080 160,1080"/>
+    <line x1="0" y1="540" x2="180" y2="540"/>
+    <line x1="1740" y1="540" x2="1920" y2="540"/>
+  </g>
+</svg>

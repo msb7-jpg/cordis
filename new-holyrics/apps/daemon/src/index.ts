@@ -1,6 +1,6 @@
 /**
  * @module lumen/daemon
- * @description Ponto de entrada e orquestrador central do servidor de aplicação e WebSocket nativo do LumenLite.
+ * @description Ponto de entrada e orquestrador central do servidor de aplicação e WebSocket nativo do Cordis.
  *
  * ## Responsabilidades:
  * - Inicializar persistência SQLite WAL e semente do acervo musical offline.
@@ -28,6 +28,7 @@ import { createApiRouter } from './api/router';
 import { DbClient } from './db/db-client';
 import { bindFsmLifecycle } from './fsm-lifecycle';
 import { resolveRuntimePaths } from './runtime-paths';
+import { seedDefaultBackgrounds } from './seed-backgrounds';
 import type { WebSocketData } from './ws/ws-handler';
 import { createWebSocketHandler } from './ws/ws-handler';
 
@@ -46,6 +47,9 @@ const liturgyRepo = new LiturgyRepository(paths.liturgyPath);
 const automationRepo = new AutomationRepository(paths.automationPath);
 const keymapRepo = new KeymapRepository(paths.keymapPath);
 const mediaRepo = new MediaRepository(paths.mediaPlaylistsPath, paths.mediaDir);
+if (seedDefaultBackgrounds(paths.backgroundsSeedDir, paths.mediaDir, logger) > 0) {
+  mediaRepo.scanMediaDirectory(true);
+}
 const displayRepo = new DisplayRepository(paths.displaySettingsPath);
 const stageEngine = new StageEngine();
 const remoteAuth = new RemoteAuthManager(PORT, uiPort, paths.remoteConfigPath);
@@ -91,7 +95,7 @@ const apiRouter = createApiRouter({
 });
 const wsHandler = createWebSocketHandler({ fsm, stageEngine, displayRepo, logger });
 
-logger.info({ port: PORT }, 'Inicializando Daemon LumenLite...');
+logger.info({ port: PORT }, 'Inicializando Daemon Cordis...');
 const server = Bun.serve<WebSocketData>({
   hostname: '0.0.0.0',
   port: PORT,
@@ -104,4 +108,4 @@ const server = Bun.serve<WebSocketData>({
 wsHandler.bindFsm(server);
 bindFsmLifecycle({ fsm, songRepo, songHistoryRepo, dagRunner, logger });
 
-logger.info({ port: server.port, url: `http://localhost:${server.port}` }, 'Daemon LumenLite ativo e pronto');
+logger.info({ port: server.port, url: `http://localhost:${server.port}` }, 'Daemon Cordis ativo e pronto');
