@@ -1,4 +1,4 @@
-# Business Rules & Domain Invariants — LumenLite (`new-holyrics`)
+# Business Rules & Domain Invariants — Cordis (`new-holyrics`)
 
 > Canonical specification of enforced business rules, state transitions, validation bounds, and operational invariants for `new-holyrics/`.
 > All `file:line` citations are relative to `new-holyrics/`. Known implementation gaps flagged during the Stage 01 audit are marked explicitly with **`[AUDIT GAP]`**.
@@ -110,10 +110,10 @@
 
 ### BR-MEDIA-01: Category & Scope Isolation & Filesystem Security
 - Service media files (`scope: 'MEDIA'`) are segregated into `assets/media/images/`, `videos/`, and `audios/`; legacy root files are auto-migrated on daemon startup (`media-repository.ts`).
-- Theme background libraries are isolated into `assets/media/backgrounds/worship/` (`scope: 'WORSHIP_BG'`) and `assets/media/backgrounds/bible/` (`scope: 'BIBLE_BG'`), accepting only visual media (`IMAGE`/`VIDEO`). Deterministic IDs are prefixed by scope (`media-*`, `bg-worship-*`, `bg-bible-*`) to prevent collisions.
+- Theme background libraries are isolated into `assets/media/backgrounds/worship/` (`scope: 'WORSHIP_BG'`) and `assets/media/backgrounds/bible/` (`scope: 'BIBLE_BG'`), accepting only visual media (`IMAGE`/`VIDEO`). Deterministic IDs are prefixed by scope (`media-*`, `bg-worship-*`, `bg-bible-*`) to prevent collisions. On first boot (whenever a scope directory is empty), `seedDefaultBackgrounds` copies the bundled Cordis default wallpapers (`worship/`: Prism Deep, Amber Horizon, Logo Screen, Faceted Minimal; `bible/`: Cool Sanctuary, Faceted Minimal).
 - Supported extensions: Video (`.mp4/.webm/.mov/.mkv`), Image (`.png/.jpg/.jpeg/.webp/.svg`), Audio (`.mp3/.wav/.ogg/.flac/.m4a/.aac`).
 - Path operations (including `POST /api/media/open-folder`) must stay inside the resolved media/scope root (`resolveSafeMediaPath`); category root directories cannot be deleted.
-- **Writable Data Directory & Portable Mode:** In packaged builds, all daemon state (`lumenlite.db`, JSON configs, `assets/media/`, `.lumen-cache/thumbs/`) is rooted at `LUMEN_DATA_DIR` (`%APPDATA%\com.lumenlite.desktop` by default, or `<exe_dir>/data` when `portable.txt` sits beside `LumenLite.exe`), never inside `Program Files`.
+- **Writable Data Directory & Portable Mode:** In packaged builds, all daemon state (`lumenlite.db`, JSON configs, `assets/media/`, `.lumen-cache/thumbs/`) is rooted at `LUMEN_DATA_DIR` (`%APPDATA%\com.lumenlite.desktop` by default, or `<exe_dir>/data` when `portable.txt` sits beside `Cordis.exe`), never inside `Program Files`.
 - **Client Thumbnail Cache Upload (`POST /api/media/thumb/:id`):** Accepts only existing `VIDEO`/`IMAGE` items, MIME prefixes `image/jpeg`, `image/png`, or `image/webp`, and payloads in `(0, 512 KB]`, written atomically (`.tmp` + rename) to `.lumen-cache/thumbs/<safeId>.jpg`.
 - **`[AUDIT GAP]`:** `POST /api/media/rescan` may reassign IDs only if duplicate filenames collide across folders.
 

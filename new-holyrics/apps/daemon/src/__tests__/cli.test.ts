@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'bun:test';
 import { spawn } from 'node:child_process';
 import { resolve } from 'node:path';
 
-describe('LumenLite Headless CLI (apps/daemon/src/cli.ts)', () => {
+describe('Cordis Headless CLI (apps/daemon/src/cli.ts)', () => {
   const cliPath = resolve(import.meta.dir, '../cli.ts');
   let mockDaemonServer: ReturnType<typeof Bun.serve>;
   const mockPort = 4991;
@@ -86,7 +86,7 @@ describe('LumenLite Headless CLI (apps/daemon/src/cli.ts)', () => {
   it('exibe ajuda detalhada com lumen --help', async () => {
     const { stdout, code } = await runCli(['--help']);
     expect(code).toBe(0);
-    expect(stdout).toContain('LumenLite CLI');
+    expect(stdout).toContain('Cordis CLI');
     expect(stdout).toContain('COMANDOS DIRETOS');
     expect(stdout).toContain('SUBCOMANDOS POR FATIA');
   });

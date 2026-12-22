@@ -163,7 +163,7 @@ describe('Daemon API Router', () => {
 
     expect(response?.status).toBe(200);
     const text = await response?.text();
-    expect(text).toBe('LumenLite Daemon Active');
+    expect(text).toBe('Cordis Daemon Active');
   });
 
   it('deve realizar lookup bíblico via GET /api/bible/lookup', async () => {

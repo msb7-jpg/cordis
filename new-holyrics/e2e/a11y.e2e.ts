@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { expectNoA11yViolations } from './helpers';
 
-test.describe('Accessibility (WCAG 2.1 A/AA) across LumenLite views', () => {
+test.describe('Accessibility (WCAG 2.1 A/AA) across Cordis views', () => {
   test('Given Operator Console, When auditing main workspace and tabs, Then axe-core reports zero violations', async ({
     page,
   }) => {

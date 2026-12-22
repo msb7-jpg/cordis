@@ -72,7 +72,7 @@ async function handleStatus(context: CliContext): Promise<boolean> {
   if (context.isJson) {
     console.log(JSON.stringify(result, null, 2));
   } else {
-    console.log('\n\x1b[1m--- TELEMETRIA DO LUMENLITE ---\x1b[0m');
+    console.log('\n\x1b[1m--- TELEMETRIA DO CORDIS ---\x1b[0m');
     console.log(`Modo Master:       \x1b[36m${result.state.mode}\x1b[0m`);
     console.log(`Clientes WS:       \x1b[32m${result.clients}\x1b[0m`);
     console.log(`Acervo de Hinos:   \x1b[33m${result.songsCount}\x1b[0m`);

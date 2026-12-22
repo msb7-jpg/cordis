@@ -97,7 +97,7 @@ export function createApiRouter(context: ApiContext) {
       const staticResponse = handleStaticAssets(request, targetUrl, context);
       if (staticResponse) return staticResponse;
 
-      return new Response('LumenLite Daemon Active', { status: 200, headers: CORS_HEADERS });
+      return new Response('Cordis Daemon Active', { status: 200, headers: CORS_HEADERS });
     },
   };
 }

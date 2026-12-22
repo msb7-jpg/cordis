@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('LumenLite Commercial Product & UI/UX Suite', () => {
+test.describe('Cordis Commercial Product & UI/UX Suite', () => {
   test('1. Zero vazamentos técnicos, cabeçalho de monitores e controles de saída abaixo do preview', async ({
     page,
   }) => {
@@ -8,7 +8,7 @@ test.describe('LumenLite Commercial Product & UI/UX Suite', () => {
     page.on('pageerror', err => consoleErrors.push(err.message));
 
     await page.goto('/');
-    await expect(page).toHaveTitle('LumenLite');
+    await expect(page).toHaveTitle('Cordis');
 
     // Aguarda carregamento de música no workspace central (botão minimalista Editar visível)
     await expect(page.getByTitle('Editar letra, título e fundo desta música')).toBeVisible({
@@ -142,7 +142,7 @@ test.describe('LumenLite Commercial Product & UI/UX Suite', () => {
     // Abre menu Ferramentas -> Diagnóstico / Sobre
     await page.getByRole('button', { name: /Ferramentas/i }).click();
     await page.getByRole('menuitem', { name: /Diagnóstico \/ Sobre/i }).click();
-    await expect(page.getByText('Diagnóstico & Sobre o LumenLite')).toBeVisible();
+    await expect(page.getByText('Diagnóstico & Sobre o Cordis')).toBeVisible();
     await expect(page.getByText('Renderizador PPTX')).toBeVisible();
     await page.getByTitle('Fechar diagnóstico').click();
   });

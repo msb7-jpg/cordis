@@ -1,6 +1,6 @@
 <div align="center">
 
-# LumenLite
+# Cordis
 
 **Projeção litúrgica de alta performance (Windows & Linux) + engenharia reversa de referência do Holyrics**
 
@@ -42,13 +42,13 @@ Todos os artefatos oficiais são gerados via GitHub Actions e publicados em [**G
   - **ffmpeg** no `PATH` ou em `<dados>/bin/ffmpeg.exe` (caso ausente, thumbnails de vídeo são geradas pelo próprio WebView2)
 
 ### Passo a passo
-1. Baixe `LumenLite_<versão>_x64-setup.exe` na página de [Releases](https://github.com/msb7-jpg/holyrics-analysis/releases/latest).
+1. Baixe `Cordis_<versão>_x64-setup.exe` na página de [Releases](https://github.com/msb7-jpg/holyrics-analysis/releases/latest).
 2. Execute o instalador e escolha instalação **para o usuário atual** (não exige administrador) ou **para todos os usuários** (`Program Files`).
-3. Abra o **LumenLite** pelo menu Iniciar ou atalho da área de trabalho.
+3. Abra o **Cordis** pelo menu Iniciar ou atalho da área de trabalho.
 
 ### Onde ficam os dados?
 - **Instalação padrão:** `%APPDATA%\com.lumenlite.desktop`
-- **Modo portátil:** crie um arquivo vazio chamado `portable.txt` ao lado de `LumenLite.exe` para armazenar banco SQLite, roteiros e mídias em `./data`.
+- **Modo portátil:** crie um arquivo vazio chamado `portable.txt` ao lado de `Cordis.exe` para armazenar banco SQLite, roteiros e mídias em `./data`.
 
 ---
 
@@ -71,31 +71,31 @@ Todos os artefatos oficiais são gerados via GitHub Actions e publicados em [**G
   > O WebKitGTK usa **GStreamer** para reproduzir vídeos MP4/H.264 e gerar miniaturas. Sem esses plugins, vídeos de fundo podem não decodificar.
 
 ### Opção 1: Pacote `.deb` (Debian, Ubuntu, Mint, Pop!_OS)
-1. Baixe `LumenLite_<versão>_amd64.deb` em [Releases](https://github.com/msb7-jpg/holyrics-analysis/releases/latest).
+1. Baixe `Cordis_<versão>_amd64.deb` em [Releases](https://github.com/msb7-jpg/holyrics-analysis/releases/latest).
 2. Instale usando `apt` (resolve dependências e pacotes recomendados automaticamente):
    ```bash
-   sudo apt install ./LumenLite_*_amd64.deb
+   sudo apt install ./Cordis_*_amd64.deb
    ```
 3. Inicie pelo menu de aplicativos ou pelo terminal (`lumen-lite`).
 
 ### Opção 2: `.AppImage` (Universal, com auto-update)
-1. Baixe `LumenLite_<versão>_amd64.AppImage` em [Releases](https://github.com/msb7-jpg/holyrics-analysis/releases/latest).
+1. Baixe `Cordis_<versão>_amd64.AppImage` em [Releases](https://github.com/msb7-jpg/holyrics-analysis/releases/latest).
 2. Conceda permissão de execução e execute:
    ```bash
-   chmod +x LumenLite_*_amd64.AppImage
-   ./LumenLite_*_amd64.AppImage
+   chmod +x Cordis_*_amd64.AppImage
+   ./Cordis_*_amd64.AppImage
    ```
 3. **Se aparecer erro de FUSE** em Ubuntu 22.04/24.04:
    - Ubuntu 22.04: `sudo apt install libfuse2`
    - Ubuntu 24.04+: `sudo apt install libfuse2t64`
-   - Alternativa sem instalar FUSE: `./LumenLite_*_amd64.AppImage --appimage-extract-and-run`
+   - Alternativa sem instalar FUSE: `./Cordis_*_amd64.AppImage --appimage-extract-and-run`
 
 ### Multi-monitor em Wayland vs X11
 As janelas **Projetor** e **Stage View** usam posicionamento programático e tela cheia entre monitores. Em sessões **Wayland**, alguns compositores restringem o posicionamento entre telas. Se o projetor abrir no monitor errado, inicie forçando X11:
 ```bash
 GDK_BACKEND=x11 lumen-lite
 # ou com AppImage:
-GDK_BACKEND=x11 ./LumenLite_*_amd64.AppImage
+GDK_BACKEND=x11 ./Cordis_*_amd64.AppImage
 ```
 
 ### Onde ficam os dados?
@@ -118,17 +118,17 @@ GDK_BACKEND=x11 ./LumenLite_*_amd64.AppImage
 
 ## 🔄 Atualizações Automáticas
 
-O LumenLite verifica atualizações via **Tauri v2 Updater** consultando o manifesto unificado `latest.json` publicado em cada [GitHub Release](https://github.com/msb7-jpg/holyrics-analysis/releases/latest):
+O Cordis verifica atualizações via **Tauri v2 Updater** consultando o manifesto unificado `latest.json` publicado em cada [GitHub Release](https://github.com/msb7-jpg/holyrics-analysis/releases/latest):
 
 - **Windows (`.exe` NSIS):** baixa e instala automaticamente após encerrar o daemon.
 - **Linux (`.AppImage`):** baixa, valida a assinatura criptográfica (`.sig`) e substitui o `.AppImage` em execução.
-- **Linux (`.deb`):** atualizações automáticas in-app não são suportadas pelo Tauri Updater para pacotes do sistema; baixe e instale o novo `.deb` com `sudo apt install ./LumenLite_*_amd64.deb`.
+- **Linux (`.deb`):** atualizações automáticas in-app não são suportadas pelo Tauri Updater para pacotes do sistema; baixe e instale o novo `.deb` com `sudo apt install ./Cordis_*_amd64.deb`.
 
 ---
 
 ## 🏛️ Estrutura do Repositório
 
-- **`new-holyrics/` (LumenLite — Aplicação Principal):**
+- **`new-holyrics/` (Cordis — Aplicação Principal):**
   - Arquitetura em fatias verticais (`slices/*`), núcleo determinístico puro (`packages/core`), daemon HTTP/WebSocket + SQLite WAL/FTS5 (`apps/daemon`), interface React 19 + Signals (`apps/ui`), shell Tauri v2 (`apps/ui/src-tauri`) e overlay transparente OBS (`apps/broadcast`).
 - **`docs/` (Documentação Técnica e Planos):**
   - [Arquitetura (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md)
@@ -188,9 +188,9 @@ sudo apt-get update && sudo apt-get install -y \
 
 ---
 
-## ⚖️ Comparativo: Holyrics Original vs. LumenLite
+## ⚖️ Comparativo: Holyrics Original vs. Cordis
 
-| Dimensão | Holyrics Original (Legado) | LumenLite |
+| Dimensão | Holyrics Original (Legado) | Cordis |
 |---|---|---|
 | **Runtime** | Java 8/21 + Wrapper PE32 (.exe) | **Tauri v2 (Rust) + React 19 + Bun** |
 | **Plataformas** | Somente Windows | **Windows x64 & Linux x64** |

@@ -13,7 +13,7 @@ const PORTABLE_MARKER: &str = "portable.txt";
 
 pub struct DaemonProcess(pub Mutex<Option<CommandChild>>);
 
-/// Resolves a writable data directory for LumenLite.
+/// Resolves a writable data directory for Cordis.
 /// Uses `<exe_dir>/data` when `portable.txt` sits next to the executable,
 /// otherwise uses the OS app-data directory (`%APPDATA%\com.lumenlite.desktop` on Windows).
 pub fn resolve_data_dir(app: &AppHandle) -> Result<PathBuf, String> {
@@ -63,7 +63,7 @@ pub fn spawn_daemon(app: &AppHandle) -> Result<CommandChild, String> {
 
     let (_rx, child) = sidecar_cmd
         .spawn()
-        .map_err(|err| format!("Falha ao iniciar o daemon LumenLite: {err}"))?;
+        .map_err(|err| format!("Falha ao iniciar o daemon Cordis: {err}"))?;
 
     Ok(child)
 }

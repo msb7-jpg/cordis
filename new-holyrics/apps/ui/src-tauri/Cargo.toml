@@ -1,8 +1,8 @@
 [package]
 name = "lumen-lite"
 version = "1.0.0"
-description = "LumenLite - Projecao Liturgica de Alta Performance"
-authors = ["LumenLite Team"]
+description = "Cordis - Projecao Liturgica de Alta Performance"
+authors = ["Cordis Team"]
 edition = "2021"
 
 [lib]

@@ -1,6 +1,6 @@
 # Architecture Decision Records (ADRs)
 
-Index of major architectural and tooling decisions for LumenLite (`new-holyrics`). Each milestone lives in `docs/adr/`.
+Index of major architectural and tooling decisions for Cordis (`new-holyrics`). Each milestone lives in `docs/adr/`.
 
 | ADR | Title | Status |
 | --- | --- | --- |

@@ -69,7 +69,7 @@ pub fn run() {
             }
         })
         .build(tauri::generate_context!())
-        .expect("erro ao inicializar a aplicacao Tauri do LumenLite");
+        .expect("erro ao inicializar a aplicacao Tauri do Cordis");
 
     app.run(|app_handle, event| {
         if let RunEvent::Exit = event {

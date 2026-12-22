@@ -3,7 +3,7 @@ import { createLogger } from '../logger/logger';
 const logger = createLogger('event-bus');
 
 /**
- * Função ouvinte registrada no barramento de eventos do LumenLite.
+ * Função ouvinte registrada no barramento de eventos do Cordis.
  */
 export type EventBusListener<T> = (event: T) => void;
 
@@ -17,7 +17,7 @@ export interface StateTransitionEvent {
 }
 
 /**
- * Emissor e barramento de eventos desacoplado do LumenLite.
+ * Emissor e barramento de eventos desacoplado do Cordis.
  * Permite que subsistemas reajam a transições litúrgicas sem acoplamento direto.
  */
 export class LumenEventBus {
