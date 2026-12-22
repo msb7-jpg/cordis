@@ -30,7 +30,7 @@
 1. **Song Search & Import:**
    - Operator searches in the **Músicas** tab (debounced FTS5 query via `GET /api/songs?q=...`).
    - Selecting a song renders clean stanzas in `SongStanzaGrid` (no `[CORO]`/`[V1]` badges).
-   - Opening the importer modal (`SongImporterModal`) searches/imports lyrics (Vagalume / manual editor), saves via `POST /api/songs`, invalidates `songs` query keys, and selects the song.
+   - Opening the importer modal (`SongImporterModal`) in Create mode exposes `Editor / Nova Música`, `Buscar na Internet`, and `Importar Backup (.zip)`; in Edit mode (`songToEdit`), header import tabs are hidden, saved `defaultBackground` is pre-selected in the horizontal 16:9 `SongBackgroundCarousel` (and can be cleared via **Nenhum**), saving calls `POST /api/songs`, invalidates `songs` query keys, and selects the song.
 2. **Bible Studio Dialog (`F7`), Fast Lookup, Range Selection (`X–Y`) & Mobile Remote:**
    - Operator clicks the fixed **`Bíblia (F7)`** button in `OperatorTopBar` (or presses `F7` / chooses **Passagem Bíblica...** in the Roteiro context menu) to open the wide **`BibleStudioModal`** (`Modal size="2xl" height="fixed-xl"`).
    - Inside `BibleStudioModal`, the operator can: (a) type references, ranges, chapters, or keywords in `BibleStudioSearchBar` with explicit disambiguation chips (`Qual livro? [João] [Jó] ...`), while accented `"Jó 3"` resolves immediately to Jó; (b) open the 3-step **`Busca Rápida`** overlay (`Ctrl+B`, `Livro → Capítulo → Versículo/Intervalo`); or (c) browse side-by-side via `BibleThreeClickNavigator` (66 books in `Siglas`/`Nomes` + `Capítulos` + `Versículos`).
@@ -68,7 +68,7 @@
 
 ## 5. Spotlight, Remotes, Stage & Automation Flows
 
-1. **Spotlight (`Cmd/Ctrl+K`):** Opens quick command & content search (`useSpotlightController`), allowing keyboard-only jump to songs, Bible verses, or output commands.
+1. **Spotlight (`Cmd/Ctrl+K` or start typing):** Opens quick command & content search (`useSpotlightController`, plus `useTypeToSearch` when typing printable characters outside inputs/modals), allowing keyboard-only jump to songs, Bible verses, or output commands.
 2. **Stage Display & Alerts:** Operator sends preacher messages or countdown timers from Stage controls (`STAGE_STATE_CHANGED`), rendered on `/stage` and `/preacher`.
 3. **LAN Remotes:** Operator opens QR pairing modal (`RemotePairingModal`), generating role-scoped tokens (`OPERATOR` vs `PREACHER`). Remotes authenticate via `RemoteAuthManager` and dispatch authorized commands only. Both `/remote/operator` and `/remote/preacher` display a 16:9 `SlideStageCarousel` with peeking adjacent slides and horizontal swipe navigation synchronized with `RemoteSlideStrip` and `Anterior`/`Próximo` buttons.
 4. **Automation DAG:** Operator edits visual trigger→action graphs in `AutomationModal` (`AutomationCanvas`), saved atomically to `automation.json` (`PUT /api/automation`) and executed on FSM events by `dag-runner.ts`. The Inspector uses `automation-field-catalog.ts` for typed selectors (`MasterMode`, `OutputControlMask`, contextual `ACTION_OBS`, complete `ACTION_FSM`), operator filtering, descriptions, and quick suggestions. Clicking **Testar Fluxo** replays `ExecutionTraceStep[]` sequentially (~500ms per node) with animated dashed edges, pulsing running nodes, emerald/rose completion badges, duration, and dimmed non-taken branches.

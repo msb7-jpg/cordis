@@ -14,6 +14,7 @@ import { OperatorConsoleColumns } from './components/OperatorConsoleColumns';
 import { OperatorModalsStack } from './components/OperatorModalsStack';
 import { useOperatorController } from './hooks/useOperatorController';
 import { useOperatorModalsAndLiturgy } from './hooks/useOperatorModalsAndLiturgy';
+import { useTypeToSearch } from './hooks/useTypeToSearch';
 
 interface OperatorViewProps {
   state: ScreenState;
@@ -32,6 +33,18 @@ export function OperatorView(props: OperatorViewProps) {
   const controller = useOperatorController({ state, dispatch });
   const modals = useOperatorModalsAndLiturgy({ dispatch, ...controller });
   const updater = useAppUpdater();
+  const hasAnyModalOpen =
+    controller.isSpotlightOpen ||
+    controller.isBibleStudioOpen ||
+    modals.isSongImporterOpen.value ||
+    modals.isSongHistoryOpen.value ||
+    modals.isAutomationOpen.value ||
+    modals.isKeymapOpen.value ||
+    modals.isRemotePairingOpen.value ||
+    modals.isPptxOpen.value ||
+    modals.isBibleDownloadsOpen.value ||
+    modals.isDiagnosticsOpen.value;
+  useTypeToSearch(!hasAnyModalOpen, () => controller.setIsSpotlightOpen(true));
 
   return (
     <Surface tone="canvas" overflow="hidden" className="flex h-screen w-screen flex-col select-none">

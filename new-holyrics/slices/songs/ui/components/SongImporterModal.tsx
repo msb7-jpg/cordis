@@ -156,17 +156,19 @@ export function SongImporterModal({ isOpen, onClose, onImported, songToEdit }: S
         title={modalTitle}
         onClose={onClose}
         actions={
-          <SegmentedControl tone="recessed">
-            {IMPORTER_TABS.map(tab => {
-              const Icon = tab.icon;
-              return (
-                <SegmentedControlItem key={tab.id} active={activeTab === tab.id} onClick={() => selectTab(tab.id)}>
-                  {Icon && <Icon className="h-3.5 w-3.5" />}
-                  <span>{tab.label}</span>
-                </SegmentedControlItem>
-              );
-            })}
-          </SegmentedControl>
+          songToEdit ? undefined : (
+            <SegmentedControl tone="recessed">
+              {IMPORTER_TABS.map(tab => {
+                const Icon = tab.icon;
+                return (
+                  <SegmentedControlItem key={tab.id} active={activeTab === tab.id} onClick={() => selectTab(tab.id)}>
+                    {Icon && <Icon className="h-3.5 w-3.5" />}
+                    <span>{tab.label}</span>
+                  </SegmentedControlItem>
+                );
+              })}
+            </SegmentedControl>
+          )
         }
       />
 
