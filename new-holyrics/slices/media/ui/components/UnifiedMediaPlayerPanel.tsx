@@ -1,6 +1,6 @@
 /**
  * @module slices/media/ui/components/UnifiedMediaPlayerPanel
- * @description Player unificado de Áudio de Fundo e Vídeo em Tela Cheia com waveform estilo Spotify/WhatsApp.
+ * @description Player unificado de Áudio de Fundo e Vídeo em Tela Cheia com barra de progresso linear.
  */
 
 import { useSyncExternalStore } from 'react';
@@ -9,20 +9,19 @@ import { Sliders, Music, Film } from '@ui/components/ui/icons';
 import type { ScreenState } from '@lumen/core';
 import { Button } from '@ui/components/ui/button';
 import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
+import { Slider } from '@ui/components/ui/slider';
 import { Surface } from '@ui/components/ui/surface';
 import { mediaPlaybackStore } from '../store/media-playback-store';
-import { deriveUnifiedPlayerViewModel, formatPlaybackTime } from '../store/media-playback-helpers';
-import { WaveformProgressBar } from './WaveformProgressBar';
+import { formatPlaybackTime } from '../store/media-playback-helpers';
 import { PlayerTransportControls } from './PlayerTransportControls';
 import { PlayerEqualizerDrawer } from './PlayerEqualizerDrawer';
+import { createTransportHandlers, resolvePlayerView } from './unified-player-helpers';
 
 /** Propriedades do painel unificado de player de mídia. */
 interface UnifiedMediaPlayerPanelProps {
   state: ScreenState;
   className?: string;
 }
-
-const NEXT_REPEAT_MODE = { all: 'one', one: 'off', off: 'all' } as const;
 
 function renderPlayerHeader(params: {
   isVideoMode: boolean;
@@ -32,19 +31,15 @@ function renderPlayerHeader(params: {
   onToggleEq: () => void;
 }) {
   const { isVideoMode, canSwitchMode, isEqExpanded, onSelectView, onToggleEq } = params;
+  const Icon = isVideoMode ? Film : Music;
   return (
     <Surface tone="canvas-subtle" border="bottom" padding="x-sm" className="flex items-center justify-between">
       <div className="flex min-w-0 items-center gap-1.5">
-        {isVideoMode ? (
-          <Film className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
-        ) : (
-          <Music className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
-        )}
+        <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
         <span className="truncate text-caption font-semibold text-foreground-secondary">
           {isVideoMode ? 'Player de Vídeo' : 'Player de Áudio'}
         </span>
       </div>
-
       <div className="flex shrink-0 items-center gap-1">
         {canSwitchMode && (
           <SegmentedControl>
@@ -56,7 +51,6 @@ function renderPlayerHeader(params: {
             </SegmentedControlItem>
           </SegmentedControl>
         )}
-
         {!isVideoMode && (
           <Button
             size="icon-xs"
@@ -73,23 +67,6 @@ function renderPlayerHeader(params: {
   );
 }
 
-function toggleAudioMuteState(audioVolume: number, previousAudioVolume: { value: number }) {
-  if (audioVolume > 0) {
-    previousAudioVolume.value = audioVolume;
-    mediaPlaybackStore.setAudioVolume(0);
-    return;
-  }
-  mediaPlaybackStore.setAudioVolume(previousAudioVolume.value || 0.8);
-}
-
-function dispatchPlaybackAction(isVideoMode: boolean, videoCommand: () => void, audioCommand: () => void) {
-  if (isVideoMode) {
-    videoCommand();
-    return;
-  }
-  audioCommand();
-}
-
 /**
  * Player unificado de áudio ambiente e vídeo projetado em tela cheia para a coluna direita.
  */
@@ -97,10 +74,21 @@ export function UnifiedMediaPlayerPanel({ state, className = '' }: UnifiedMediaP
   const snapshot = useSyncExternalStore(mediaPlaybackStore.subscribe, mediaPlaybackStore.getSnapshot);
   const isEqExpanded = useSignal(false);
   const previousAudioVolume = useSignal(0.8);
-  const manualView = useSignal<'AUTO' | 'AUDIO' | 'VIDEO'>('AUTO');
+  const manualViewOverride = useSignal<{ key: string; view: 'AUDIO' | 'VIDEO' } | null>(null);
 
-  const view = deriveUnifiedPlayerViewModel(state, snapshot, manualView.value);
   const videoSource = state.background.source;
+  const { view, activeMediaKey, sliderKey, isSeekDisabled } = resolvePlayerView(
+    state,
+    snapshot,
+    manualViewOverride.value,
+  );
+  const handlers = createTransportHandlers(
+    view,
+    videoSource,
+    snapshot.audioVolume,
+    snapshot.repeatMode,
+    previousAudioVolume,
+  );
 
   return (
     <Surface
@@ -116,7 +104,7 @@ export function UnifiedMediaPlayerPanel({ state, className = '' }: UnifiedMediaP
         canSwitchMode: Boolean(view.isVideoProjected && snapshot.currentTrack),
         isEqExpanded: isEqExpanded.value,
         onSelectView: nextView => {
-          manualView.value = nextView;
+          manualViewOverride.value = { key: activeMediaKey, view: nextView };
         },
         onToggleEq: () => {
           isEqExpanded.value = !isEqExpanded.value;
@@ -130,22 +118,16 @@ export function UnifiedMediaPlayerPanel({ state, className = '' }: UnifiedMediaP
         </div>
 
         <div className="flex flex-col gap-1">
-          <WaveformProgressBar
-            sourceUrl={view.sourceUrl}
-            currentTime={view.currentTime}
-            duration={view.duration}
-            isPlaying={view.isPlaying}
-            accentColor={view.accentColor}
-            getFrequencyData={view.isVideoMode ? undefined : mediaPlaybackStore.getFrequencyData}
-            onDurationDecoded={view.isVideoMode ? undefined : mediaPlaybackStore.applyDecodedAudioDuration}
-            disabled={!view.isVideoMode && !snapshot.currentTrack}
-            onSeek={seconds =>
-              dispatchPlaybackAction(
-                view.isVideoMode,
-                () => mediaPlaybackStore.sendVideoCommand('seek', { source: videoSource, time: seconds }),
-                () => mediaPlaybackStore.seekAudioTo(seconds),
-              )
-            }
+          <Slider
+            key={sliderKey}
+            min={0}
+            max={Math.max(view.duration, 0.1)}
+            step={0.1}
+            value={Math.min(view.currentTime, view.duration || 0)}
+            disabled={isSeekDisabled}
+            aria-label={view.isVideoMode ? 'Progresso do vídeo' : 'Progresso do áudio'}
+            data-testid="unified-player-progress"
+            onChange={event => handlers.onSeek(parseFloat(event.target.value))}
           />
           <div className="flex justify-between font-mono text-2xs tabular-nums text-muted-foreground">
             <span>{formatPlaybackTime(view.currentTime)}</span>
@@ -163,36 +145,15 @@ export function UnifiedMediaPlayerPanel({ state, className = '' }: UnifiedMediaP
           shuffle={snapshot.shuffle}
           volume={view.volume}
           isMuted={view.isMuted}
-          onToggleVideoLoop={() =>
-            mediaPlaybackStore.sendVideoCommand('setLoop', { source: videoSource, loop: !view.videoLoop })
-          }
-          onCycleRepeat={() => mediaPlaybackStore.setRepeatMode(NEXT_REPEAT_MODE[snapshot.repeatMode])}
+          onToggleVideoLoop={handlers.onToggleVideoLoop}
+          onCycleRepeat={handlers.onCycleRepeat}
           onToggleShuffle={mediaPlaybackStore.toggleShuffle}
           onPrevTrack={mediaPlaybackStore.prevAudioTrack}
           onNextTrack={mediaPlaybackStore.nextAudioTrack}
-          onTogglePlay={() =>
-            dispatchPlaybackAction(
-              view.isVideoMode,
-              () => mediaPlaybackStore.sendVideoCommand(view.isPlaying ? 'pause' : 'play', { source: videoSource }),
-              () => {
-                void mediaPlaybackStore.toggleAudioPlay();
-              },
-            )
-          }
-          onToggleMute={() =>
-            dispatchPlaybackAction(
-              view.isVideoMode,
-              () => mediaPlaybackStore.sendVideoCommand('setMuted', { source: videoSource, muted: !view.isMuted }),
-              () => toggleAudioMuteState(snapshot.audioVolume, previousAudioVolume),
-            )
-          }
-          onVolumeChange={nextLevel =>
-            dispatchPlaybackAction(
-              view.isVideoMode,
-              () => mediaPlaybackStore.sendVideoCommand('setVolume', { source: videoSource, volume: nextLevel }),
-              () => mediaPlaybackStore.setAudioVolume(nextLevel),
-            )
-          }
+          onTogglePlay={handlers.onTogglePlay}
+          onStop={handlers.onStop}
+          onToggleMute={handlers.onToggleMute}
+          onVolumeChange={handlers.onVolumeChange}
         />
       </div>
 

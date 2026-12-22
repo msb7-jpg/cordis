@@ -3,6 +3,7 @@
  * @description Barra superior de busca inteligente do `BibleStudioModal` com chips de desambiguação e gatilho da Busca Rápida.
  */
 
+import type { Ref } from 'react';
 import { X, Zap } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { SearchInput } from '@ui/components/ui/input';
@@ -20,6 +21,8 @@ interface BibleStudioSearchBarProps {
   isAmbiguousBook: boolean;
   selectedBookNumber?: number;
   isFastLookupOpen: boolean;
+  inputRef?: Ref<HTMLInputElement>;
+  autoFocus?: boolean;
   onChangeQuery: (value: string) => void;
   onClearQuery: () => void;
   onPickBook: (book: BibleBookSummary) => void;
@@ -35,6 +38,8 @@ export function BibleStudioSearchBar({
   isAmbiguousBook,
   selectedBookNumber,
   isFastLookupOpen,
+  inputRef,
+  autoFocus,
   onChangeQuery,
   onClearQuery,
   onPickBook,
@@ -47,6 +52,8 @@ export function BibleStudioSearchBar({
     <Surface tone="base" border="bottom" padding="bar-md" gap="sm" className="flex shrink-0 flex-col">
       <div className="flex items-center gap-2">
         <SearchInput
+          ref={inputRef}
+          autoFocus={autoFocus}
           size="default"
           containerClassName="min-w-0 flex-1"
           placeholder="Ex: Jó 3:1-10, Jo 3 16, Salmos 23 ou palavra-chave..."

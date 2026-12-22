@@ -1,6 +1,6 @@
 /**
  * @module slices/media/ui/store/web-audio-graph
- * @description Encapsula o grafo Web Audio API (3-band EQ, GainNode e AnalyserNode FFT) para o player de áudio.
+ * @description Encapsula o grafo Web Audio API (3-band EQ e GainNode) para o player de áudio.
  */
 
 import type { EqualizerSettings } from '../../contracts/media-contracts';
@@ -26,7 +26,6 @@ export class WebAudioGraph {
   private midFilter: BiquadFilterNode | null = null;
   private highFilter: BiquadFilterNode | null = null;
   private masterGain: GainNode | null = null;
-  private analyserNode: AnalyserNode | null = null;
   private loadedTrackUrl: string | null = null;
   private pendingSeekSeconds: number | null = null;
 
@@ -70,17 +69,12 @@ export class WebAudioGraph {
     const masterGain = context.createGain();
     masterGain.gain.value = initialVolume;
 
-    const analyser = context.createAnalyser();
-    analyser.fftSize = 64;
-    analyser.smoothingTimeConstant = 0.8;
-
     const source = context.createMediaElementSource(audioElement);
     source.connect(lowFilter);
     lowFilter.connect(midFilter);
     midFilter.connect(highFilter);
     highFilter.connect(masterGain);
-    masterGain.connect(analyser);
-    analyser.connect(context.destination);
+    masterGain.connect(context.destination);
 
     this.audioContext = context;
     this.audioElement = audioElement;
@@ -88,7 +82,6 @@ export class WebAudioGraph {
     this.midFilter = midFilter;
     this.highFilter = highFilter;
     this.masterGain = masterGain;
-    this.analyserNode = analyser;
 
     const emitDuration = () => {
       const duration = resolveFiniteDuration(audioElement.duration);
@@ -195,19 +188,5 @@ export class WebAudioGraph {
     if (this.lowFilter) this.lowFilter.gain.value = settings.low;
     if (this.midFilter) this.midFilter.gain.value = settings.mid;
     if (this.highFilter) this.highFilter.gain.value = settings.high;
-  }
-
-  /**
-   * Preenche o buffer fornecido com dados de frequência FFT.
-   *
-   * @param outputArray - Array Uint8Array de saída.
-   * @param isPlaying - Indica se há reprodução ativa.
-   */
-  public getFrequencyData(outputArray: Uint8Array<ArrayBuffer>, isPlaying: boolean): void {
-    if (this.analyserNode && isPlaying) {
-      this.analyserNode.getByteFrequencyData(outputArray);
-    } else {
-      outputArray.fill(0);
-    }
   }
 }

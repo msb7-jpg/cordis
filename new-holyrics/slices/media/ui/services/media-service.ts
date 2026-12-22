@@ -7,8 +7,10 @@ import { z } from 'zod';
 import { httpClient, rawKy } from '@ui/core/network/http-client';
 import {
   MediaItemSchema,
+  MediaPlayerStateSchema,
   type BackgroundMediaScope,
   type MediaItem,
+  type MediaPlayerState,
   type MediaScope,
   type MediaType,
 } from '../../contracts/media-contracts';
@@ -195,5 +197,33 @@ export const mediaService = {
    */
   async revealFile(itemId: string): Promise<{ path: string }> {
     return httpClient.post('/api/media/reveal-file', { itemId });
+  },
+
+  /**
+   * Carrega o último estado persistido do player de mídia.
+   *
+   * @param signal - Sinal de cancelamento opcional.
+   * @returns Estado validado do player de mídia.
+   */
+  async getPlayerState(signal?: AbortSignal): Promise<MediaPlayerState> {
+    return httpClient.get('/api/media/player-state', { signal, schema: MediaPlayerStateSchema });
+  },
+
+  /**
+   * Persiste atomicamente o estado do player de mídia no daemon.
+   *
+   * @param state - Snapshot atual do player a salvar.
+   * @returns Estado validado confirmado pelo daemon.
+   */
+  async savePlayerState(state: MediaPlayerState): Promise<MediaPlayerState> {
+    const response = await rawKy.put('api/media/player-state', {
+      json: state,
+      throwHttpErrors: false,
+    });
+    const payload = (await response.json()) as { ok: boolean; data?: MediaPlayerState; error?: string };
+    if (!response.ok || !payload.ok || !payload.data) {
+      throw new Error(payload.error || 'Falha ao salvar estado do player');
+    }
+    return MediaPlayerStateSchema.parse(payload.data);
   },
 };

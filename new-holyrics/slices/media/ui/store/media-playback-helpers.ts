@@ -5,7 +5,13 @@
 
 import type { ScreenState } from '@lumen/core';
 import type { MediaPlaybackStatus } from '@ui/core/sync/ws-client';
-import type { AudioTrack, EqualizerSettings, MediaItem, RepeatMode } from '../../contracts/media-contracts';
+import type {
+  AudioTrack,
+  EqualizerSettings,
+  MediaItem,
+  MediaPlayerState,
+  RepeatMode,
+} from '../../contracts/media-contracts';
 import { getMediaStreamUrl } from '../services/media-urls';
 import type { MediaPlaybackSnapshot } from './media-playback-store';
 
@@ -38,6 +44,11 @@ export function formatPlaybackTime(seconds: number): string {
   return `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
 }
 
+function sanitizePlaybackNumber(rawValue: number | undefined, strictPositive = false): number {
+  if (typeof rawValue !== 'number' || !Number.isFinite(rawValue)) return 0;
+  return strictPositive ? (rawValue > 0 ? rawValue : 0) : rawValue >= 0 ? rawValue : 0;
+}
+
 function deriveVideoViewModel(state: ScreenState, snapshot: MediaPlaybackSnapshot): UnifiedPlayerViewModel {
   const videoStatus = snapshot.videoStatus;
   const videoMuted = videoStatus?.muted ?? Boolean(state.background.muted);
@@ -47,8 +58,8 @@ function deriveVideoViewModel(state: ScreenState, snapshot: MediaPlaybackSnapsho
     title: state.foreground.title || 'Vídeo em Tela Cheia',
     subtitle: videoMuted ? 'Vídeo no telão (áudio mudo)' : 'Reproduzindo no telão',
     sourceUrl: state.background.source,
-    currentTime: videoStatus?.currentTime ?? 0,
-    duration: videoStatus?.duration ?? 0,
+    currentTime: sanitizePlaybackNumber(videoStatus?.currentTime),
+    duration: sanitizePlaybackNumber(videoStatus?.duration, true),
     isPlaying: videoStatus?.isPlaying ?? true,
     volume: videoStatus?.volume ?? 1,
     isMuted: videoMuted,
@@ -185,4 +196,42 @@ export function resolveNextTrackOnEnd(
     else return null;
   }
   return queue[nextIdx] ?? null;
+}
+
+/**
+ * Converte o snapshot atual do player no payload JSON persistível em disco.
+ *
+ * @param snapshot - Snapshot atual da store de reprodução.
+ * @returns Objeto validável por `MediaPlayerStateSchema`.
+ */
+export function buildPlayerStatePayload(snapshot: MediaPlaybackSnapshot): MediaPlayerState {
+  return {
+    lastAudioTrack: snapshot.currentTrack,
+    audioQueue: snapshot.audioQueue,
+    lastIntroVideo: snapshot.lastIntroVideo,
+    repeatMode: snapshot.repeatMode,
+    shuffle: snapshot.shuffle,
+    volume: snapshot.audioVolume,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+/**
+ * Converte um estado persistido em um patch parcial de snapshot sem iniciar autoplay.
+ *
+ * @param saved - Estado carregado de `media-player-state.json`.
+ * @returns Patch seguro para hidratação da store.
+ */
+export function hydratedStateToSnapshotPatch(saved: MediaPlayerState): Partial<MediaPlaybackSnapshot> {
+  return {
+    audioQueue: saved.audioQueue,
+    currentTrack: saved.lastAudioTrack,
+    audioDuration: saved.lastAudioTrack?.durationSeconds ?? 0,
+    audioCurrentTime: 0,
+    isAudioPlaying: false,
+    lastIntroVideo: saved.lastIntroVideo,
+    repeatMode: saved.repeatMode,
+    shuffle: saved.shuffle,
+    audioVolume: saved.volume,
+  };
 }

@@ -1,21 +1,35 @@
 /**
  * @module slices/media/ui/store/media-playback-store
- * @description Store singleton agnóstica do React para reprodução unificada de áudio de fundo e sincronização de vídeo em tela cheia.
+ * @description Store singleton agnóstica do React para reprodução unificada de áudio de fundo e vídeo em tela cheia.
  */
 
 import type { ScreenState } from '@lumen/core';
 import { wsStore, type MediaPlaybackStatus } from '@ui/core/sync/ws-client';
-import type { AudioTrack, EqualizerSettings, MediaItem, RepeatMode } from '../../contracts/media-contracts';
-import { DEFAULT_EQUALIZER_SETTINGS } from '../../contracts/media-contracts';
+import {
+  DEFAULT_EQUALIZER_SETTINGS,
+  type AudioTrack,
+  type EqualizerSettings,
+  type LastIntroVideo,
+  type MediaItem,
+  type MediaPlayerState,
+  type RepeatMode,
+} from '../../contracts/media-contracts';
 import { WebAudioGraph } from './web-audio-graph';
 import {
   applyOptimisticVideoStatus,
   clampEqualizerSettings,
+  hydratedStateToSnapshotPatch,
   resolveNextTrackOnEnd,
-  toAudioTrack,
   type VideoCommandOptions,
   type VideoControlAction,
 } from './media-playback-helpers';
+import {
+  buildAudioQueueFromSelection,
+  extractProjectedIntroVideo,
+  INITIAL_MEDIA_PLAYBACK_SNAPSHOT,
+  MediaPlayerPersistenceController,
+  resolveAdjacentTrack,
+} from './media-playback-persistence';
 
 /** Snapshot consolidado de estado do player unificado de áudio e vídeo. */
 export interface MediaPlaybackSnapshot {
@@ -28,57 +42,43 @@ export interface MediaPlaybackSnapshot {
   equalizer: EqualizerSettings;
   repeatMode: RepeatMode;
   shuffle: boolean;
+  lastIntroVideo: LastIntroVideo | null;
   videoStatus: MediaPlaybackStatus | null;
 }
 
-type SnapshotListener = () => void;
-
-/**
- * Store externa singleton para reprodução contínua de áudio de fundo e controle remoto do vídeo em tela cheia.
- */
+/** Store externa singleton para áudio de fundo e controle remoto do vídeo em tela cheia. */
 export class MediaPlaybackStore {
-  private snapshot: MediaPlaybackSnapshot = {
-    audioQueue: [],
-    currentTrack: null,
-    isAudioPlaying: false,
-    audioCurrentTime: 0,
-    audioDuration: 0,
-    audioVolume: 0.8,
-    equalizer: { ...DEFAULT_EQUALIZER_SETTINGS },
-    repeatMode: 'all',
-    shuffle: false,
-    videoStatus: null,
-  };
-
-  private listeners = new Set<SnapshotListener>();
+  private snapshot: MediaPlaybackSnapshot = { ...INITIAL_MEDIA_PLAYBACK_SNAPSHOT };
+  private listeners = new Set<() => void>();
   private audioGraph = new WebAudioGraph();
+  private persistence = new MediaPlayerPersistenceController();
   private wsBound = false;
 
-  /**
-   * Conecta listeners do WebSocket uma única vez para refletir telemetria de vídeo e evitar conflito de áudio.
-   */
+  /** Conecta listeners WebSocket e hidrata o último estado persistido uma única vez. */
   public ensureWsListeners(): void {
     if (this.wsBound || typeof window === 'undefined') return;
     this.wsBound = true;
-
+    this.persistence.hydrateOnce(saved => this.applyHydratedState(saved));
     wsStore.subscribeMediaStatus(status => {
       this.updateSnapshot({ videoStatus: status });
       if (status.isPlaying && !status.muted && this.snapshot.isAudioPlaying) this.pauseAudio();
     });
+    wsStore.subscribeState((nextState: ScreenState) => this.handleScreenStateUpdate(nextState));
+  }
 
-    wsStore.subscribeState((nextState: ScreenState) => {
-      if (nextState.mode !== 'MEDIA' || nextState.background.type !== 'video') {
-        if (this.snapshot.videoStatus !== null) this.updateSnapshot({ videoStatus: null });
-      } else if (!nextState.background.muted && this.snapshot.isAudioPlaying) {
-        this.pauseAudio();
-      }
-    });
+  /**
+   * Aplica estado hidratado caso não tenha havido mutação local prévia.
+   *
+   * @param saved - Estado validado carregado do daemon.
+   */
+  public applyHydratedState(saved: MediaPlayerState): void {
+    if (!this.persistence.isDirty()) this.updateSnapshot(hydratedStateToSnapshotPatch(saved));
   }
 
   /**
    * Retorna o snapshot atual para consumo via `useSyncExternalStore`.
    *
-   * @returns Estado consolidado de reprodução de áudio e vídeo.
+   * @returns Snapshot atual da store.
    */
   public getSnapshot = (): MediaPlaybackSnapshot => this.snapshot;
 
@@ -88,38 +88,30 @@ export class MediaPlaybackStore {
    * @param listener - Callback disparado em mudanças de estado.
    * @returns Função para cancelar a inscrição.
    */
-  public subscribe = (listener: SnapshotListener): (() => void) => {
+  public subscribe = (listener: () => void): (() => void) => {
     this.ensureWsListeners();
     this.listeners.add(listener);
-    return () => {
-      this.listeners.delete(listener);
-    };
+    return () => this.listeners.delete(listener);
   };
 
   /**
-   * Carrega e inicia imediatamente a reprodução de um item de áudio clicado na coluna esquerda.
+   * Carrega e inicia a reprodução de um item de áudio e compõe a fila.
    *
-   * @param item - Item de mídia do tipo `AUDIO`.
-   * @param siblingItems - Demais áudios visíveis para compor a fila contínua.
+   * @param item - Item de áudio selecionado.
+   * @param siblingItems - Demais áudios visíveis para fila contínua.
    */
   public loadAndPlayAudio = (item: MediaItem, siblingItems: MediaItem[] = []): void => {
     if (item.type !== 'AUDIO') return;
-    const tracks =
-      siblingItems.length > 0
-        ? siblingItems.filter(entry => entry.type === 'AUDIO').map(toAudioTrack)
-        : [toAudioTrack(item)];
-    const targetTrack = tracks.find(entry => entry.id === item.id) ?? toAudioTrack(item);
-    const nextQueue = tracks.some(entry => entry.id === targetTrack.id) ? tracks : [targetTrack, ...tracks];
-    this.updateSnapshot({ audioQueue: nextQueue });
+    const { queue, targetTrack } = buildAudioQueueFromSelection(item, siblingItems);
+    this.updateSnapshot({ audioQueue: queue });
     this.selectAudioTrack(targetTrack, true, false);
   };
 
-  /** Inicia ou retoma a faixa de áudio atualmente carregada. */
+  /** Inicia ou retoma a faixa de áudio carregada. */
   public playAudio = async (): Promise<void> => {
     this.initGraph();
     await this.audioGraph.resumeContext();
-    const track = this.snapshot.currentTrack;
-    const audioEl = track ? this.audioGraph.loadSource(track.url) : null;
+    const audioEl = this.snapshot.currentTrack ? this.audioGraph.loadSource(this.snapshot.currentTrack.url) : null;
     if (!audioEl) return;
     try {
       await audioEl.play();
@@ -129,10 +121,17 @@ export class MediaPlaybackStore {
     }
   };
 
-  /** Pausa a reprodução do áudio de fundo sem reiniciar a posição atual. */
+  /** Pausa a reprodução do áudio sem reiniciar a posição atual. */
   public pauseAudio = (): void => {
     this.audioGraph.pause();
     if (this.snapshot.isAudioPlaying) this.updateSnapshot({ isAudioPlaying: false });
+  };
+
+  /** Pausa o áudio e reinicia a posição para 0 mantendo a faixa carregada. */
+  public stopAudio = (): void => {
+    this.audioGraph.pause();
+    this.audioGraph.seek(0);
+    this.updateSnapshot({ isAudioPlaying: false, audioCurrentTime: 0 });
   };
 
   /** Alterna entre reproduzir e pausar a faixa de áudio atual. */
@@ -143,21 +142,18 @@ export class MediaPlaybackStore {
 
   /** Avança para a próxima faixa da fila de áudio. */
   public nextAudioTrack = (): void => {
-    const queue = this.snapshot.audioQueue;
-    if (queue.length === 0) return;
-    const currentIdx = queue.findIndex(entry => entry.id === this.snapshot.currentTrack?.id);
-    const nextIdx = this.snapshot.shuffle ? Math.floor(Math.random() * queue.length) : (currentIdx + 1) % queue.length;
-    const nextTrack = queue[nextIdx];
+    const nextTrack = resolveAdjacentTrack(
+      this.snapshot.audioQueue,
+      this.snapshot.currentTrack?.id,
+      'next',
+      this.snapshot.shuffle,
+    );
     if (nextTrack) this.selectAudioTrack(nextTrack, true);
   };
 
   /** Retorna para a faixa anterior da fila de áudio. */
   public prevAudioTrack = (): void => {
-    const queue = this.snapshot.audioQueue;
-    if (queue.length === 0) return;
-    const currentIdx = queue.findIndex(entry => entry.id === this.snapshot.currentTrack?.id);
-    const prevIdx = currentIdx <= 0 ? queue.length - 1 : currentIdx - 1;
-    const prevTrack = queue[prevIdx];
+    const prevTrack = resolveAdjacentTrack(this.snapshot.audioQueue, this.snapshot.currentTrack?.id, 'prev', false);
     if (prevTrack) this.selectAudioTrack(prevTrack, true);
   };
 
@@ -166,19 +162,19 @@ export class MediaPlaybackStore {
    *
    * @param track - Faixa alvo.
    * @param autoplay - Se deve iniciar reprodução automaticamente.
-   * @param forceReload - Quando verdadeiro, força recarregamento mesmo para a mesma URL.
+   * @param forceReload - Força recarga mesmo para a mesma URL.
    */
   public selectAudioTrack = (track: AudioTrack, autoplay = true, forceReload = true): void => {
     this.initGraph();
     void this.audioGraph.resumeContext().catch(() => {});
     this.updateSnapshot({ currentTrack: track, audioCurrentTime: 0, audioDuration: track.durationSeconds });
+    this.persistence.schedule(this.getSnapshot);
     const audioEl = this.audioGraph.loadSource(track.url, forceReload);
-    if (audioEl && autoplay) {
-      audioEl
-        .play()
-        .then(() => this.updateSnapshot({ isAudioPlaying: true }))
-        .catch(() => this.updateSnapshot({ isAudioPlaying: false }));
-    }
+    if (!audioEl || !autoplay) return;
+    audioEl
+      .play()
+      .then(() => this.updateSnapshot({ isAudioPlaying: true }))
+      .catch(() => this.updateSnapshot({ isAudioPlaying: false }));
   };
 
   /**
@@ -194,15 +190,14 @@ export class MediaPlaybackStore {
   };
 
   /**
-   * Atualiza a duração da faixa atual a partir do áudio decodificado pela waveform quando o metadado ainda não chegou.
+   * Atualiza a duração da faixa quando o metadado ainda é zero.
    *
    * @param sourceUrl - URL da faixa decodificada.
    * @param durationSeconds - Duração medida em segundos.
    */
   public applyDecodedAudioDuration = (sourceUrl: string, durationSeconds: number): void => {
     if (!Number.isFinite(durationSeconds) || durationSeconds <= 0) return;
-    if (this.snapshot.currentTrack?.url !== sourceUrl) return;
-    if (this.snapshot.audioDuration > 0) return;
+    if (this.snapshot.currentTrack?.url !== sourceUrl || this.snapshot.audioDuration > 0) return;
     this.updateSnapshot({ audioDuration: durationSeconds });
   };
 
@@ -215,6 +210,7 @@ export class MediaPlaybackStore {
     const clamped = Math.max(0, Math.min(1, level));
     this.updateSnapshot({ audioVolume: clamped });
     this.audioGraph.setVolume(clamped);
+    this.persistence.schedule(this.getSnapshot);
   };
 
   /**
@@ -240,27 +236,20 @@ export class MediaPlaybackStore {
    */
   public setRepeatMode = (mode: RepeatMode): void => {
     this.updateSnapshot({ repeatMode: mode });
+    this.persistence.schedule(this.getSnapshot);
   };
 
   /** Alterna o modo aleatório na fila de áudio. */
   public toggleShuffle = (): void => {
     this.updateSnapshot({ shuffle: !this.snapshot.shuffle });
-  };
-
-  /**
-   * Preenche o buffer fornecido com dados de frequência FFT do áudio ativo.
-   *
-   * @param outputArray - Array Uint8Array a ser preenchido.
-   */
-  public getFrequencyData = (outputArray: Uint8Array<ArrayBuffer>): void => {
-    this.audioGraph.getFrequencyData(outputArray, this.snapshot.isAudioPlaying);
+    this.persistence.schedule(this.getSnapshot);
   };
 
   /**
    * Envia comando remoto de controle do vídeo em tela cheia no projetor.
    *
    * @param action - Ação de controle de vídeo.
-   * @param options - Parâmetros extras como tempo, volume, mudo ou loop.
+   * @param options - Parâmetros extras do comando.
    */
   public sendVideoCommand = (action: VideoControlAction, options: VideoCommandOptions = {}): void => {
     if (action === 'play' && this.snapshot.isAudioPlaying) this.pauseAudio();
@@ -270,25 +259,37 @@ export class MediaPlaybackStore {
     }
   };
 
+  private handleScreenStateUpdate(nextState: ScreenState): void {
+    if (nextState.mode !== 'MEDIA' || nextState.background.type !== 'video') {
+      if (this.snapshot.videoStatus !== null) this.updateSnapshot({ videoStatus: null });
+      return;
+    }
+    const nextIntro = extractProjectedIntroVideo(nextState, this.snapshot.lastIntroVideo);
+    if (nextIntro) {
+      this.updateSnapshot({ lastIntroVideo: nextIntro });
+      this.persistence.schedule(this.getSnapshot);
+    }
+    if (!nextState.background.muted && this.snapshot.isAudioPlaying) this.pauseAudio();
+  }
+
   private initGraph(): void {
     this.audioGraph.ensureInitialized(this.snapshot.audioVolume, this.snapshot.equalizer, {
       onTimeUpdate: currentTime => this.updateSnapshot({ audioCurrentTime: currentTime }),
       onLoadedMetadata: duration => {
-        if (Number.isFinite(duration) && duration > 0) {
-          this.updateSnapshot({ audioDuration: duration });
-        }
+        if (Number.isFinite(duration) && duration > 0) this.updateSnapshot({ audioDuration: duration });
       },
       onEnded: () => this.handleTrackEnded(),
     });
   }
 
   private handleTrackEnded(): void {
-    const { repeatMode, audioQueue, currentTrack, shuffle } = this.snapshot;
-    if (repeatMode === 'one') {
-      this.audioGraph.restartCurrent();
-      return;
-    }
-    const nextTrack = resolveNextTrackOnEnd(audioQueue, currentTrack?.id, repeatMode, shuffle);
+    if (this.snapshot.repeatMode === 'one') return this.audioGraph.restartCurrent();
+    const nextTrack = resolveNextTrackOnEnd(
+      this.snapshot.audioQueue,
+      this.snapshot.currentTrack?.id,
+      this.snapshot.repeatMode,
+      this.snapshot.shuffle,
+    );
     if (nextTrack) this.selectAudioTrack(nextTrack, true);
     else this.updateSnapshot({ isAudioPlaying: false });
   }

@@ -5,6 +5,7 @@
 
 import { jsonResponse, type ApiContext } from '../../../../apps/daemon/src/api/context';
 import { handleMediaStreamRequest, handleMediaThumbRequest, handleMediaThumbUpload } from './media-stream-handlers';
+import { handleGetPlayerState, handleSavePlayerState } from './media-player-state-handlers';
 import {
   handleAddPlaylistTrack,
   handleCopyMediaToScope,
@@ -22,12 +23,13 @@ import {
   parseMediaScope,
 } from './media-mutation-handlers';
 
-type HttpMethod = 'GET' | 'HEAD' | 'POST' | 'DELETE';
+type HttpMethod = 'GET' | 'HEAD' | 'POST' | 'PUT' | 'DELETE';
 
 const HTTP_METHOD_MAP: Record<string, HttpMethod> = {
   GET: 'GET',
   HEAD: 'HEAD',
   POST: 'POST',
+  PUT: 'PUT',
   DELETE: 'DELETE',
 };
 
@@ -43,6 +45,8 @@ function handleListMedia(_request: Request, targetUrl: URL, context: ApiContext)
 
 const EXACT_ROUTES: Record<string, MediaRouteHandler> = {
   'GET /api/media': handleListMedia,
+  'GET /api/media/player-state': handleGetPlayerState,
+  'PUT /api/media/player-state': handleSavePlayerState,
   'GET /api/media/audio/playlists': (_req, _url, ctx) =>
     jsonResponse({ ok: true, data: ctx.mediaRepo.listPlaylists() }),
   'POST /api/media/audio/playlists': handleUpsertPlaylist,

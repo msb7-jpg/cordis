@@ -19,6 +19,7 @@ interface DaemonRuntimePaths {
   automationPath: string;
   keymapPath: string;
   mediaPlaylistsPath: string;
+  mediaPlayerStatePath: string;
   mediaDir: string;
   thumbCacheDir: string;
   displaySettingsPath: string;
@@ -96,6 +97,7 @@ export function resolveRuntimePaths(env: NodeJS.ProcessEnv = process.env): Daemo
     automationPath: join(dataDir, 'automation.json'),
     keymapPath: join(dataDir, 'keybindings.json'),
     mediaPlaylistsPath: join(dataDir, 'media-playlists.json'),
+    mediaPlayerStatePath: join(dataDir, 'data', 'media-player-state.json'),
     mediaDir: join(dataDir, 'assets', 'media'),
     thumbCacheDir: join(dataDir, '.lumen-cache', 'thumbs'),
     displaySettingsPath: join(dataDir, 'broadcast-settings.json'),

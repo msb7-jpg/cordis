@@ -94,8 +94,17 @@ function applyMediaBackground(
   });
 }
 
+async function confirmDeleteSingleMedia(): Promise<boolean> {
+  return confirmDialog({
+    title: 'Excluir Mídia',
+    description: 'Deseja excluir este item de mídia?',
+    confirmLabel: 'Excluir',
+    destructive: true,
+  });
+}
+
 /**
- * Exclui um ou mais itens de mídia solicitando confirmação em exclusões em lote.
+ * Exclui um ou mais itens de mídia solicitando confirmação do operador.
  *
  * @param ids - IDs dos itens a excluir.
  * @param onReload - Callback para recarregar o catálogo após exclusão.
@@ -103,15 +112,16 @@ function applyMediaBackground(
 export async function deleteMediaBatchWithConfirm(ids: string[], onReload: () => void) {
   const firstId = ids[0];
   if (!firstId) return;
-  if (ids.length > 1) {
-    const confirmed = await confirmDialog({
-      title: 'Excluir Mídias',
-      description: `Excluir ${ids.length} itens selecionados? Esta ação não pode ser desfeita.`,
-      confirmLabel: 'Excluir Itens',
-      destructive: true,
-    });
-    if (!confirmed) return;
-  }
+  const confirmed =
+    ids.length === 1
+      ? await confirmDeleteSingleMedia()
+      : await confirmDialog({
+          title: 'Excluir Mídias',
+          description: `Excluir ${ids.length} itens selecionados?`,
+          confirmLabel: 'Excluir Itens',
+          destructive: true,
+        });
+  if (!confirmed) return;
   if (ids.length === 1) await mediaService.deleteItem(firstId);
   else await mediaService.deleteBatch(ids);
   onReload();
@@ -163,6 +173,7 @@ export function createMediaGridActions(deps: MediaGridActionDeps) {
       deps.invalidateCatalog();
     },
     handleDeleteMedia: async (itemId: string) => {
+      if (!(await confirmDeleteSingleMedia())) return;
       await mediaService.deleteItem(itemId);
       deps.clearSelection();
       deps.invalidateCatalog();

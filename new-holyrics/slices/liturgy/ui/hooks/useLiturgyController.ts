@@ -4,6 +4,7 @@
  */
 
 import { useSignal } from '@preact/signals-react';
+import { confirmDialog } from '@ui/core/dialog/dialog-store';
 import {
   useCurrentLiturgyQuery,
   useReorderLiturgyMutation,
@@ -179,7 +180,16 @@ export function useLiturgyController() {
     handleMoveItemUp: (target: LiturgyItem) => handleMoveItemRelative(target, -1),
     handleMoveItemDown: (target: LiturgyItem) => handleMoveItemRelative(target, 1),
     handleAddCustomItem: (item: LiturgyItem, insertIndex?: number) => addItem({ item, insertIndex }),
-    handleRemoveItem: (id: string) => removeItem(id),
+    handleRemoveItem: async (id: string) => {
+      const confirmed = await confirmDialog({
+        title: 'Remover Item do Roteiro',
+        description: 'Deseja remover este item do roteiro?',
+        confirmLabel: 'Remover',
+        destructive: true,
+      });
+      if (!confirmed) return;
+      removeItem(id);
+    },
     handleUpdateTitle: (title: string) => updateTitle(title),
   };
 }

@@ -20,6 +20,7 @@ import { SongImporterModal } from '@slices/songs/ui/components/SongImporterModal
 import { songKeys } from '@slices/songs/ui/queries/songs-query-keys';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
 import { StageControlModal } from '@slices/stage/ui/components/StageControlModal';
+import { TrashModal } from '@slices/trash/ui/components/TrashModal';
 import type { useOperatorModalsAndLiturgy } from '../hooks/useOperatorModalsAndLiturgy';
 import { SpotlightDialog } from './SpotlightDialog';
 
@@ -78,6 +79,9 @@ export function OperatorModalsStack({
         onSelectSong={onSelectSong}
         onSelectBible={onSelectBible}
         onToggleOutputControl={target => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target })}
+        onOpenTrash={() => {
+          modals.isTrashOpen.value = true;
+        }}
       />
       <AutomationModal
         isOpen={modals.isAutomationOpen.value}
@@ -170,6 +174,12 @@ export function OperatorModalsStack({
           modals.noteBeingEdited.value = null;
         }}
         onSave={modals.handleSaveEditedNote}
+      />
+      <TrashModal
+        isOpen={modals.isTrashOpen.value}
+        onClose={() => {
+          modals.isTrashOpen.value = false;
+        }}
       />
     </>
   );

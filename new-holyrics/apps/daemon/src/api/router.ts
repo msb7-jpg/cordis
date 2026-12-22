@@ -14,6 +14,7 @@ import { handleRemoteRoutes } from '@slices/remote';
 import { handleSongsRoute } from '@slices/songs/daemon/routes/songs-router';
 import { handleVagalumeRoute } from '@slices/songs/daemon/routes/vagalume-router';
 import { handleStageRoutes } from '@slices/stage';
+import { handleTrashRoutes } from '@slices/trash';
 import type { Server } from 'bun';
 import type { WebSocketData } from '../ws/ws-handler';
 import type { ApiContext } from './context';
@@ -49,6 +50,7 @@ const SLICE_ROUTE_HANDLERS: readonly SliceRouteHandler[] = [
   handleLiturgyRoutes,
   handleAutomationRoutes,
   handleKeymapRoutes,
+  handleTrashRoutes,
   handleMediaRoutes,
 ];
 

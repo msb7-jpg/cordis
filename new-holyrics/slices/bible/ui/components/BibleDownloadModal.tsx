@@ -11,6 +11,7 @@ import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
 import { Surface } from '@ui/components/ui/surface';
+import { confirmDialog } from '@ui/core/dialog/dialog-store';
 import type { AvailableBibleDownloadItem } from '../../contracts/bible-contracts';
 import { bibleService } from '../services/bible-service';
 import { bibleKeys } from '../queries/bible-query-keys';
@@ -31,13 +32,12 @@ function formatBibleAvailability(item: AvailableBibleDownloadItem): string {
 interface BibleDownloadRowProps {
   item: AvailableBibleDownloadItem;
   isBusy: boolean;
-  isConfirming: boolean;
   canRemove: boolean;
   onInstall: (item: AvailableBibleDownloadItem) => void;
-  onRemove: (versionId: string) => void;
+  onRemove: (item: AvailableBibleDownloadItem) => void;
 }
 
-function BibleDownloadRow({ item, isBusy, isConfirming, canRemove, onInstall, onRemove }: BibleDownloadRowProps) {
+function BibleDownloadRow({ item, isBusy, canRemove, onInstall, onRemove }: BibleDownloadRowProps) {
   return (
     <div className="flex items-center justify-between gap-3 px-2 py-2.5">
       <div className="flex flex-col min-w-0">
@@ -61,14 +61,14 @@ function BibleDownloadRow({ item, isBusy, isConfirming, canRemove, onInstall, on
             </span>
             {canRemove && (
               <Button
-                size={isConfirming ? 'sm' : 'icon'}
-                variant={isConfirming ? 'destructive' : 'ghost'}
+                size="icon"
+                variant="ghost"
                 disabled={isBusy}
-                onClick={() => onRemove(item.id)}
+                onClick={() => onRemove(item)}
                 aria-label={`Remover ${item.name}`}
-                title={isConfirming ? 'Clique novamente para confirmar' : 'Remover tradução'}
+                title="Remover tradução"
               >
-                {isConfirming ? <span>Confirmar?</span> : <Trash2 className="h-3.5 w-3.5" />}
+                <Trash2 className="h-3.5 w-3.5" />
               </Button>
             )}
           </>
@@ -89,7 +89,6 @@ function BibleDownloadRow({ item, isBusy, isConfirming, canRemove, onInstall, on
 export function BibleDownloadModal({ isOpen, onClose }: BibleDownloadModalProps) {
   const queryClient = useQueryClient();
   const loadingId = useSignal<string | null>(null);
-  const confirmingRemoveId = useSignal<string | null>(null);
   const actionError = useSignal<string | null>(null);
 
   const downloadsQuery = useQuery({
@@ -115,20 +114,22 @@ export function BibleDownloadModal({ isOpen, onClose }: BibleDownloadModalProps)
     }
   };
 
-  const handleRemove = async (versionId: string) => {
-    if (confirmingRemoveId.value !== versionId) {
-      confirmingRemoveId.value = versionId;
-      return;
-    }
-    confirmingRemoveId.value = null;
-    loadingId.value = versionId;
+  const handleRemove = async (item: AvailableBibleDownloadItem) => {
+    const confirmed = await confirmDialog({
+      title: 'Remover Tradução Bíblica',
+      description: `Remover a tradução "${item.name}" (${item.id}) instalada offline?`,
+      confirmLabel: 'Remover',
+      destructive: true,
+    });
+    if (!confirmed) return;
+    loadingId.value = item.id;
     actionError.value = null;
     try {
-      const updated = await bibleService.removeVersion(versionId);
+      const updated = await bibleService.removeVersion(item.id);
       queryClient.setQueryData([...bibleKeys.all, 'downloads'], updated);
       await queryClient.invalidateQueries({ queryKey: bibleKeys.versions() });
     } catch (error) {
-      actionError.value = error instanceof Error ? error.message : `Falha ao remover ${versionId}.`;
+      actionError.value = error instanceof Error ? error.message : `Falha ao remover ${item.id}.`;
     } finally {
       loadingId.value = null;
     }
@@ -164,10 +165,9 @@ export function BibleDownloadModal({ isOpen, onClose }: BibleDownloadModalProps)
                 key={item.id}
                 item={item}
                 isBusy={loadingId.value === item.id}
-                isConfirming={confirmingRemoveId.value === item.id}
                 canRemove={installedCount > 1}
                 onInstall={entry => void handleInstall(entry)}
-                onRemove={versionId => void handleRemove(versionId)}
+                onRemove={entry => void handleRemove(entry)}
               />
             ))}
           </Surface>
