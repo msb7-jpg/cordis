@@ -33,7 +33,7 @@ export function toFlowNode(node: AutomationNode): Node {
 export function resolveHandleStroke(sourceHandle: string | null | undefined): string {
   if (sourceHandle === SOURCE_HANDLE.TRUE) return '#34d399';
   if (sourceHandle === SOURCE_HANDLE.FALSE) return '#f43f5e';
-  return '#38bdf8';
+  return '#e4e4e7';
 }
 
 /**
@@ -199,7 +199,7 @@ export function decoratePlaybackGraph(
     const isActive = activeSet.has(edge.id);
     const completed = completedEdges[edge.id];
     if (isActive) {
-      return { ...edge, animated: true, style: { stroke: '#38bdf8', strokeWidth: 3 } };
+      return { ...edge, animated: true, style: { stroke: '#ffffff', strokeWidth: 3 } };
     }
     if (completed === 'error') {
       return { ...edge, animated: false, style: { stroke: '#f43f5e', strokeWidth: 2.5 } };

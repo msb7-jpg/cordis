@@ -5,7 +5,6 @@
 
 import { Card } from '@ui/components/ui/card';
 import { EmptyState } from '@ui/components/ui/empty-state';
-import { LiveIndicator } from '@ui/components/ui/live-indicator';
 import { Skeleton } from '@ui/components/ui/skeleton';
 import type { SongSearchResult } from '../../contracts/song-contracts';
 
@@ -64,7 +63,7 @@ export function SongSearchList({
         return (
           <Card
             key={song.id}
-            variant={isLive ? 'default' : isSelected ? 'muted' : 'ghost'}
+            variant={isLive ? 'positive' : isSelected ? 'muted' : 'ghost'}
             padding="sm"
             gap="2xs"
             interactive
@@ -87,7 +86,6 @@ export function SongSearchList({
           >
             <div className="flex items-center justify-between gap-2">
               <span className="truncate text-xs font-medium text-foreground">{song.title}</span>
-              {isLive && <LiveIndicator variant="dot" />}
             </div>
             {song.artist && <span className="truncate text-caption text-muted-foreground">{song.artist}</span>}
             {song.snippet && (

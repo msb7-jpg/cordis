@@ -59,17 +59,17 @@ describe('SongStanzaGrid', () => {
     expect(html).toContain('Editar letra, título e fundo desta música');
   });
 
-  it('deve exibir indicador de live no card da capa quando activeSlideIndex for 0 e isLiveOnScreen for true', () => {
+  it('deve destacar o card da capa com borda verde sem LiveIndicator redundante quando activeSlideIndex for 0 e isLiveOnScreen for true', () => {
     const html = renderToString(<SongStanzaGrid song={mockSong} activeSlideIndex={0} isLiveOnScreen={true} />);
 
-    expect(html).toContain('data-testid="live-indicator"');
-    expect(html).toContain('aria-label="Ao vivo"');
+    expect(html).toContain('border-live/60');
+    expect(html).not.toContain('data-testid="live-indicator"');
   });
 
-  it('deve exibir indicador de live na estrofe quando activeSlideIndex for 1 e isLiveOnScreen for true', () => {
+  it('deve destacar o card da estrofe com borda verde sem LiveIndicator redundante quando activeSlideIndex for 1 e isLiveOnScreen for true', () => {
     const html = renderToString(<SongStanzaGrid song={mockSong} activeSlideIndex={1} isLiveOnScreen={true} />);
 
-    expect(html).toContain('data-testid="live-indicator"');
-    expect(html).toContain('aria-label="Ao vivo"');
+    expect(html).toContain('border-live/60');
+    expect(html).not.toContain('data-testid="live-indicator"');
   });
 });

@@ -12,12 +12,13 @@ LumenLite is operated in **dark church A/V booths** under live time pressure. Ev
 - **Typography:** `Geist Variable` (`--font-sans`) for UI chrome and lyrics; `Geist Mono Variable` (`--font-mono`) for timers, slide counters, shortcuts, and technical metadata; micro scale tokens `text-3xs` (`8px`), `text-2xs` (`10px`), `text-caption` (`11px`). Every custom `--text-*` token in `@theme` **must** be registered in `extendTailwindMerge` inside [`new-holyrics/apps/ui/src/lib/utils.ts`](../new-holyrics/apps/ui/src/lib/utils.ts) and covered by `utils.test.ts` so `cn()` never strips custom font sizes when merged with `text-*` color classes.
 - **Icons:** Exclusively `lucide-react` at consistent stroke weight (`1.5`–`1.75`).
 - **Color Semantics (Zero Traffic-Light Clutter):**
-  - **`live` (Emerald `#10B981` / `<LiveIndicator />`):** Reserved **exclusively** for "Live on Projector" (`No ar`).
-  - **`accent` (Sky `#38BDF8` / `#0EA5E9`):** Reserved for Workspace focus, active selection, and marquee multi-selection.
+  - **`live` (Emerald `#10B981` / `Card variant="positive"`):** Reserved **exclusively** for "Live on Projector" (`No ar`).
+  - **`accent` (High-Contrast White `#F4F4F5` / `#FFFFFF`):** Reserved for Workspace focus, active selection, marquee multi-selection, and automation playback focus.
   - **`destructive` (Red/Rose):** Reserved strictly for destructive confirmations, blackout active, and error states.
   - **`warning` (Amber):** Reserved for cautionary alerts, fallback warnings, and reconnecting states.
   - Never decorate idle buttons or lyric tags with loud rainbow colors.
-- **Clean Lyric Presentation:** Strip legacy `[CORO]` / `[V1]` tags and omit noisy stanza index badges (`00`, `01`) in `SongStanzaGrid`.
+- **Zero Visual Redundancy:** Never repeat the same semantic state with two simultaneous indicators on the same surface. When a card already conveys live state via the green `variant="positive"` border (`SongSearchList`, `SongStanzaGrid`, `LiturgyItemCard`, `BibleVerseGrid`, `BibleSearchExplorer`, `SlidePreviewCard`, `TextNoteWorkspacePanel`, `MediaGridCard`), do **not** render a duplicate `<LiveIndicator />`, green badge, or pulsing icon alongside it. Reserve `<LiveIndicator />` strictly for compact inline headers or strips without a green card border.
+- **Clean Lyric & Scripture Presentation:** Strip legacy `[CORO]` / `[V1]` tags and omit noisy stanza index badges (`00`, `01`) in `SongStanzaGrid`. On the projector, format Bible references cleanly (`João 3:8 · ACF`, never chapter ranges like `3:1-36 (v.8)`) as an understated typographic signature beneath the text with a subtle radial legibility scrim over photo/video backgrounds.
 
 ---
 

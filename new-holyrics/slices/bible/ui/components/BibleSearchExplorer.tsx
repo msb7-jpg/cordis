@@ -10,7 +10,6 @@ import { Card } from '@ui/components/ui/card';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { SearchInput } from '@ui/components/ui/input';
 import { Label } from '@ui/components/ui/label';
-import { LiveIndicator } from '@ui/components/ui/live-indicator';
 import { Select } from '@ui/components/ui/select';
 import { Skeleton } from '@ui/components/ui/skeleton';
 import { Surface } from '@ui/components/ui/surface';
@@ -70,10 +69,9 @@ function VerseSuggestionList({
               >
                 <span className="flex min-w-0 flex-col gap-1 text-left">
                   <span className="flex items-center gap-1.5">
-                    <Badge variant={isLive ? 'positive' : 'secondary'} size="xs">
+                    <Badge variant="secondary" size="xs">
                       {item.reference}
                     </Badge>
-                    {isLive && <LiveIndicator variant="dot" />}
                   </span>
                   <span className="line-clamp-2 text-caption leading-relaxed text-foreground-soft">{item.text}</span>
                 </span>

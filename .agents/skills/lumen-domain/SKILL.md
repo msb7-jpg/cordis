@@ -19,7 +19,7 @@ O LumenLite foi projetado especificamente para a **cabine multimídia de igreja*
 1. **Design System "Slate Pro Studio Refined":**
    - Hierarquia de superfícies por luminosidade contínua em tons neutros (`zinc-950`, `zinc-900`, `zinc-800/80`) com eliminação de caixas redundantes.
    - Tipografia limpa sem poluição visual: estrofes minimalistas em `SongStanzaGrid` sem numeração (`00`, `01`) nem contagem de estrofes, e destaque por fundo cinza semitransparente (`bg-zinc-500/15`).
-   - Semântica clara de estado: indicador verde esmeralda (`#10B981` via `<LiveIndicator />`) sinaliza exclusivamente "Ao Vivo no Telão" e o destaque neutro/azul (`sky-400`) sinaliza seleção/foco de Workspace e seleção múltipla (Marquee).
+   - Semântica clara de estado: borda verde esmeralda (`border-live/60` via `Card variant="positive"`, sem ícone `<LiveIndicator />` redundante) sinaliza exclusivamente "Ao Vivo no Telão" e o destaque branco de alto contraste (`accent` `#F4F4F5` / `#FFFFFF`) sinaliza seleção/foco de Workspace e seleção múltipla (Marquee).
    - **Exclusividade de Stream Principal (`FEAT-009`, `BUG-023`):** apenas **um stream visual principal** ocupa a projeção ao mesmo tempo (Vídeo em tela cheia, Imagem, Letra, Bíblia, Slides ou Contagem Regressiva). Apenas **Áudio** reproduz em segundo plano junto com letras/slides/Bíblia (e pausa automaticamente ao projetar vídeo com som em tela cheia).
 2. **Determinismo e Tolerância a Falhas:**
    - O núcleo do sistema (`@lumen/core`) opera como uma Máquina de Estados Finita (FSM) imutável e determinística.

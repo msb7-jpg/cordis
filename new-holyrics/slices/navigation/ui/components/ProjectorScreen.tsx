@@ -61,6 +61,14 @@ function ProjectorForegroundLayer({
 
 function ProjectorStageLayers(props: ProjectorStageLayersProps) {
   const showBackground = !props.clearBg && props.mode !== 'PPTX';
+  const showLegibilityScrim =
+    showBackground &&
+    !props.clearText &&
+    props.mode !== 'MEDIA' &&
+    props.mode !== 'EMPTY' &&
+    props.effectiveBackground.type !== 'color' &&
+    props.foreground.content.length > 0;
+
   return (
     <>
       {showBackground ? (
@@ -72,6 +80,18 @@ function ProjectorStageLayers(props: ProjectorStageLayersProps) {
         />
       ) : (
         <Surface tone="scrim" className="absolute inset-0" />
+      )}
+
+      {showLegibilityScrim && (
+        <div
+          aria-hidden="true"
+          data-testid="projector-legibility-scrim"
+          className="pointer-events-none absolute inset-0 z-20"
+          style={{
+            background:
+              'radial-gradient(ellipse at center, rgba(0,0,0,0.52) 0%, rgba(0,0,0,0.34) 65%, rgba(0,0,0,0.58) 100%)',
+          }}
+        />
       )}
 
       <ProjectorForegroundLayer

@@ -22,7 +22,7 @@ interface UnifiedPlayerViewModel {
   volume: number;
   isMuted: boolean;
   videoLoop: boolean;
-  accentColor: 'emerald' | 'sky';
+  accentColor: 'emerald' | 'accent';
 }
 
 /**
@@ -70,7 +70,7 @@ function deriveAudioViewModel(isVideoProjected: boolean, snapshot: MediaPlayback
     volume: snapshot.audioVolume,
     isMuted: snapshot.audioVolume === 0,
     videoLoop: false,
-    accentColor: 'sky',
+    accentColor: 'accent',
   };
 }
 
