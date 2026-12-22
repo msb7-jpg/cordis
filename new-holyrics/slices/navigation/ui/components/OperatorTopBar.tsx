@@ -3,7 +3,7 @@
  * @description Barra superior do console do operador com identidade limpa, título editável do evento, busca global centralizada e controles críticos de saída.
  */
 
-import { BookOpen, Search, WifiOff } from 'lucide-react';
+import { BookOpen, Download, Search, WifiOff } from 'lucide-react';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Kbd } from '@ui/components/ui/kbd';
@@ -28,7 +28,9 @@ interface OperatorTopBarProps {
   onImportLiturgy?: (file: File) => void;
   onNewLiturgy?: () => void;
   isBibleActive?: boolean;
+  availableUpdateVersion?: string | null;
   onOpenBible?: () => void;
+  onOpenUpdate?: () => void;
   onOpenSpotlight: () => void;
   onOpenKeymap?: () => void;
   onOpenAutomation?: () => void;
@@ -37,6 +39,74 @@ interface OperatorTopBarProps {
   onOpenBibleDownloads?: () => void;
   onOpenPptxModal?: () => void;
   onOpenDiagnostics?: () => void;
+}
+
+function TopBarUpdateButton({
+  availableUpdateVersion,
+  onOpenUpdate,
+}: {
+  availableUpdateVersion: string | null;
+  onOpenUpdate?: () => void;
+}) {
+  if (!availableUpdateVersion || !onOpenUpdate) return null;
+  return (
+    <Button
+      variant="positive"
+      size="default"
+      onClick={onOpenUpdate}
+      title={`Nova versão v${availableUpdateVersion} disponível`}
+    >
+      <Download className="h-3.5 w-3.5" strokeWidth={1.75} />
+      <span>Atualização v{availableUpdateVersion}</span>
+    </Button>
+  );
+}
+
+function TopBarSearchCenter({
+  isBibleActive,
+  onOpenBible,
+  onOpenSpotlight,
+}: {
+  isBibleActive: boolean;
+  onOpenBible?: () => void;
+  onOpenSpotlight: () => void;
+}) {
+  return (
+    <div className="flex max-w-lg flex-1 items-center justify-center gap-2">
+      <Button
+        variant="secondary"
+        size="default"
+        onClick={onOpenSpotlight}
+        title="Busca rápida de músicas, versículos e ações (Ctrl+K)"
+        className="min-w-0 flex-1 justify-between"
+      >
+        <span className="flex min-w-0 items-center gap-2 truncate">
+          <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+          <span className="truncate text-muted-foreground">Buscar louvor, versículo ou mídia...</span>
+        </span>
+        <Kbd variant="recessed" size="xs" className="ml-2">
+          Ctrl+K
+        </Kbd>
+      </Button>
+
+      {onOpenBible && (
+        <Button
+          variant={isBibleActive ? 'default' : 'secondary'}
+          size="default"
+          data-testid="topbar-bible-button"
+          onClick={onOpenBible}
+          title="Abrir Bíblia Sagrada no Workspace (F7)"
+          className="shrink-0"
+        >
+          <BookOpen className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+          <span>Bíblia</span>
+          <Kbd variant="recessed" size="xs" className="hidden sm:inline-flex">
+            F7
+          </Kbd>
+        </Button>
+      )}
+    </div>
+  );
 }
 
 /**
@@ -53,7 +123,9 @@ export function OperatorTopBar({
   onImportLiturgy,
   onNewLiturgy,
   isBibleActive = false,
+  availableUpdateVersion = null,
   onOpenBible,
+  onOpenUpdate,
   onOpenSpotlight,
   onOpenKeymap,
   onOpenAutomation,
@@ -113,42 +185,10 @@ export function OperatorTopBar({
         )}
       </div>
 
-      <div className="flex max-w-lg flex-1 items-center justify-center gap-2">
-        <Button
-          variant="secondary"
-          size="default"
-          onClick={onOpenSpotlight}
-          title="Busca rápida de músicas, versículos e ações (Ctrl+K)"
-          className="min-w-0 flex-1 justify-between"
-        >
-          <span className="flex min-w-0 items-center gap-2 truncate">
-            <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
-            <span className="truncate text-muted-foreground">Buscar louvor, versículo ou mídia...</span>
-          </span>
-          <Kbd variant="recessed" size="xs" className="ml-2">
-            Ctrl+K
-          </Kbd>
-        </Button>
-
-        {onOpenBible && (
-          <Button
-            variant={isBibleActive ? 'default' : 'secondary'}
-            size="default"
-            data-testid="topbar-bible-button"
-            onClick={onOpenBible}
-            title="Abrir Bíblia Sagrada no Workspace (F7)"
-            className="shrink-0"
-          >
-            <BookOpen className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-            <span>Bíblia</span>
-            <Kbd variant="recessed" size="xs" className="hidden sm:inline-flex">
-              F7
-            </Kbd>
-          </Button>
-        )}
-      </div>
+      <TopBarSearchCenter isBibleActive={isBibleActive} onOpenBible={onOpenBible} onOpenSpotlight={onOpenSpotlight} />
 
       <div className="flex shrink-0 items-center gap-2">
+        <TopBarUpdateButton availableUpdateVersion={availableUpdateVersion} onOpenUpdate={onOpenUpdate} />
         <TopBarStageStatusButtons
           hasRunningTimer={hasRunningTimer}
           hasActivePastorMessage={hasActivePastorMessage}
