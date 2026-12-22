@@ -7,6 +7,7 @@ import { Button } from '@ui/components/ui/button';
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '@ui/components/ui/modal';
 import { Surface } from '@ui/components/ui/surface';
 import type { MediaItem } from '../../contracts/media-contracts';
+import { getMediaStreamUrl } from '../services/media-urls';
 
 /** Propriedades do modal de preview ampliado de mídia. */
 interface MediaPreviewModalProps {
@@ -19,7 +20,7 @@ interface MediaPreviewModalProps {
  * Modal Lightbox para visualização e projeção rápida de um item de mídia.
  */
 export function MediaPreviewModal({ item, onClose, onApplyBackground }: MediaPreviewModalProps) {
-  const streamUrl = `/api/media/stream/${encodeURIComponent(item.id)}`;
+  const streamUrl = getMediaStreamUrl(item.id);
 
   return (
     <Modal isOpen onClose={onClose} size="xl" testId="media-preview-modal">

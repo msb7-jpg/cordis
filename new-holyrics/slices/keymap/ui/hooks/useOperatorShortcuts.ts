@@ -10,8 +10,9 @@
 import { useEffect } from 'react';
 import { useSignal } from '@preact/signals-react';
 import { useKeybindings } from './useKeybindings';
-import type { KeyActionId, Keybinding, KeymapConfig } from '../../contracts/keymap-contracts';
+import type { KeyActionId, Keybinding } from '../../contracts/keymap-contracts';
 import { DEFAULT_KEYBINDINGS } from '../../contracts/keymap-contracts';
+import { keymapService } from '../services/keymap-service';
 
 const BIBLE_SHORTCUT_KEY = 'F7' as const;
 const EDITABLE_TAGS: ReadonlySet<string> = new Set(['INPUT', 'TEXTAREA']);
@@ -60,11 +61,11 @@ export function useOperatorShortcuts(options: OperatorShortcutsOptions): void {
     let isActive = true;
 
     const loadKeymap = () => {
-      fetch('/api/keymap')
-        .then(res => res.json())
-        .then((json: { ok: boolean; data?: KeymapConfig }) => {
-          if (isActive && json.ok && Array.isArray(json.data?.bindings) && json.data.bindings.length > 0) {
-            bindings.value = json.data.bindings;
+      keymapService
+        .getKeymap()
+        .then(config => {
+          if (isActive && Array.isArray(config?.bindings) && config.bindings.length > 0) {
+            bindings.value = config.bindings;
           }
         })
         .catch(() => {

@@ -34,19 +34,19 @@ export const remoteService = {
   async verifyToken(
     token: string,
   ): Promise<{ valid: boolean; role: RemoteRole | null; enabled: boolean; reason?: string }> {
-    const res = await fetch(`/api/remote/verify?token=${encodeURIComponent(token)}`);
-    const json = (await res.json()) as {
-      ok: boolean;
-      data?: { valid: boolean; role: RemoteRole | null; enabled: boolean; reason?: string };
-    };
-    return (
-      json.data ?? {
+    try {
+      return await httpClient.get<{ valid: boolean; role: RemoteRole | null; enabled: boolean; reason?: string }>(
+        '/api/remote/verify',
+        { searchParams: { token } },
+      );
+    } catch {
+      return {
         valid: false,
         role: null,
         enabled: true,
         reason: 'Token inválido',
-      }
-    );
+      };
+    }
   },
 
   async updateConfig(partial: Partial<RemoteServerConfig>): Promise<RemotePairingInfo> {

@@ -3,6 +3,7 @@
  * @description Funções auxiliares puras e chamadas de API para o editor e importador de músicas.
  */
 
+import { httpClient } from '@ui/core/network/http-client';
 import type { MediaItem } from '@slices/media/contracts/media-contracts';
 import type { Song } from '../../contracts/song-contracts';
 
@@ -99,12 +100,9 @@ export function buildEditorSongPayload(draft: EditorSongDraft): Song {
  * @returns Lista de resultados encontrados online.
  */
 export async function searchOnlineSongs(query: string): Promise<OnlineSearchResult[]> {
-  const res = await fetch(`/api/vagalume/search?q=${encodeURIComponent(query.trim())}`);
-  const json = (await res.json()) as { ok: boolean; data?: OnlineSearchResult[]; error?: string };
-  if (!res.ok || !json.ok) {
-    throw new Error(json.error || 'Falha ao buscar letras online.');
-  }
-  return json.data || [];
+  return httpClient.get<OnlineSearchResult[]>('/api/vagalume/search', {
+    searchParams: { q: query.trim() },
+  });
 }
 
 /**
@@ -114,10 +112,7 @@ export async function searchOnlineSongs(query: string): Promise<OnlineSearchResu
  * @returns Música estruturada pronta para pré-visualização ou importação.
  */
 export async function fetchOnlineSong(musId: string): Promise<Song> {
-  const res = await fetch(`/api/vagalume/fetch?musId=${encodeURIComponent(musId)}`);
-  const json = (await res.json()) as { ok: boolean; data?: Song; error?: string };
-  if (!res.ok || !json.ok || !json.data) {
-    throw new Error(json.error || 'Não foi possível carregar a letra desta música.');
-  }
-  return json.data;
+  return httpClient.get<Song>('/api/vagalume/fetch', {
+    searchParams: { musId },
+  });
 }

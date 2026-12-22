@@ -13,6 +13,7 @@ import { FileInput } from '@ui/components/ui/file-input';
 import { Label } from '@ui/components/ui/label';
 import { Surface } from '@ui/components/ui/surface';
 import type { MediaItem } from '@slices/media/contracts/media-contracts';
+import { getMediaThumbUrl } from '@slices/media/ui/services/media-urls';
 import type { ThemeBackgroundLayer } from '../../contracts/projector-contracts';
 
 const STUDIO_COLOR_PRESETS: readonly { label: string; hex: string }[] = [
@@ -155,11 +156,7 @@ export function ThemeBackgroundPicker({
                     className="relative flex h-12 w-full items-center justify-center"
                   >
                     {item.type === 'IMAGE' ? (
-                      <img
-                        src={`/api/media/thumb/${encodeURIComponent(item.id)}`}
-                        alt={item.name}
-                        className="h-full w-full object-cover"
-                      />
+                      <img src={getMediaThumbUrl(item.id)} alt={item.name} className="h-full w-full object-cover" />
                     ) : (
                       <Film className="h-4 w-4 text-muted-foreground" />
                     )}

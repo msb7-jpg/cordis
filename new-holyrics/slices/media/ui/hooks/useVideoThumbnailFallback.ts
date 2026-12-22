@@ -5,7 +5,7 @@
 
 import { useEffect } from 'react';
 import { useSignal } from '@preact/signals-react';
-import { resolveApiBaseUrl } from '@ui/core/network/http-client';
+import { getMediaStreamUrl, getMediaThumbUrl } from '../services/media-urls';
 
 const THUMB_WIDTH = 480;
 const THUMB_HEIGHT = 270;
@@ -98,12 +98,12 @@ function captureVideoFrameBlob(mediaId: string): Promise<Blob | null> {
     };
 
     video.onerror = () => finish(null);
-    video.src = `${resolveApiBaseUrl()}/api/media/stream/${encodeURIComponent(mediaId)}`;
+    video.src = getMediaStreamUrl(mediaId);
   });
 }
 
 function uploadCachedThumbnail(mediaId: string, blob: Blob): void {
-  void fetch(`${resolveApiBaseUrl()}/api/media/thumb/${encodeURIComponent(mediaId)}`, {
+  void fetch(getMediaThumbUrl(mediaId), {
     method: 'POST',
     headers: { 'Content-Type': 'image/jpeg' },
     body: blob,
