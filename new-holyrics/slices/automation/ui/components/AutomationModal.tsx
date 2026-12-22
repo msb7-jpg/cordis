@@ -176,7 +176,12 @@ export function AutomationModal({ isOpen, onClose }: AutomationModalProps) {
             </div>
           </>
         ) : (
-          <AutomationHistoryPanel history={history} onRefresh={loadHistory} onClear={() => void handleClearHistory()} />
+          <AutomationHistoryPanel
+            history={history}
+            graph={graph}
+            onRefresh={loadHistory}
+            onClear={() => void handleClearHistory()}
+          />
         )}
       </div>
 

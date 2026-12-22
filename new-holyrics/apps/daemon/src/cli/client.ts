@@ -67,8 +67,15 @@ export function printHelp(): void {
   \x1b[33mliturgy\x1b[0m
     lumen liturgy show           Exibe o roteiro do culto ativo (culto.json)
     lumen liturgy quick-text <t> Projeta texto livre de emergência imediatamente
+    lumen liturgy add-note <t>   Adiciona nota ao roteiro e projeta imediatamente
+    lumen liturgy remove <id>    Remove um item do roteiro pelo ID
 
   \x1b[33mautomation\x1b[0m
+    lumen automation list        Lista todos os fluxos de automação configurados
+    lumen automation get <id>    Exibe nós e arestas de um fluxo específico
+    lumen automation run [id]    Executa/testa um fluxo ou gatilho padrão
+    lumen automation logs        Exibe o histórico de execuções (alias: history)
+    lumen automation node <f> <n> Inspeciona configuração e I/O recente de um nó
     lumen automation status      Exibe o grafo ativo e status do OBS v5
     lumen automation trigger <t> Dispara gatilho de teste (ex: ON_SLIDE_CHANGE)
 

@@ -10,6 +10,7 @@
  */
 
 import { parseArgs } from 'node:util';
+import { AUTOMATION_COMMANDS } from './cli/automation-commands';
 import type { CliCommandHandler, CliContext } from './cli/client';
 import { printHelp } from './cli/client';
 import { CONTENT_COMMANDS } from './cli/content-commands';
@@ -45,6 +46,7 @@ const COMMAND_REGISTRY: Record<string, CliCommandHandler> = {
   ...PROJECTION_COMMANDS,
   ...CONTENT_COMMANDS,
   ...SYSTEM_COMMANDS,
+  ...AUTOMATION_COMMANDS,
 };
 
 const handler = COMMAND_REGISTRY[context.primary];

@@ -44,6 +44,7 @@ export function OperatorView(props: OperatorViewProps) {
     modals.isPptxOpen.value,
     modals.isBibleDownloadsOpen.value,
     modals.isTrashOpen.value,
+    modals.isSkillsOpen.value,
     modals.isDiagnosticsOpen.value,
   ].some(Boolean);
   useTypeToSearch(!hasAnyModalOpen, () => controller.setIsSpotlightOpen(true));
@@ -66,6 +67,7 @@ export function OperatorView(props: OperatorViewProps) {
         onNewLiturgy={modals.handleNewLiturgy}
         onOpenSpotlight={() => controller.setIsSpotlightOpen(true)}
         onOpenAutomation={() => (modals.isAutomationOpen.value = true)}
+        onOpenSkills={() => (modals.isSkillsOpen.value = true)}
         onOpenKeymap={() => (modals.isKeymapOpen.value = true)}
         onOpenStageControl={modals.openStageControl}
         onOpenRemotePairing={() => (modals.isRemotePairingOpen.value = true)}

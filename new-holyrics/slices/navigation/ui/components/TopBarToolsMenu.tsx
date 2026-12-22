@@ -37,6 +37,7 @@ interface TopBarToolsMenuProps {
   onClose: () => void;
   onOpenKeymap?: () => void;
   onOpenAutomation?: () => void;
+  onOpenSkills?: () => void;
   onOpenStageControl?: (tab?: StageModalTab) => void;
   onOpenRemotePairing?: () => void;
   onOpenBibleDownloads?: () => void;
@@ -141,6 +142,12 @@ function buildSystemEntries(actions: ToolsMenuActionProps): ToolsMenuEntry[] {
       icon: <Workflow className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />,
       label: 'Automações & OBS Studio',
       onSelect: actions.onOpenAutomation,
+    },
+    {
+      key: 'skills',
+      icon: <Keyboard className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />,
+      label: 'Skills & CLI',
+      onSelect: actions.onOpenSkills,
     },
     {
       key: 'trash',

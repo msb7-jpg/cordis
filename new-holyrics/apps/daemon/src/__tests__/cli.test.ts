@@ -56,6 +56,65 @@ describe('Cordis Headless CLI (apps/daemon/src/cli.ts)', () => {
           });
         }
 
+        if (url.pathname === '/api/automation' && req.method === 'GET') {
+          return Response.json({
+            ok: true,
+            data: {
+              graph: {
+                enabled: true,
+                flows: [{ id: 'flow-obs', name: 'Cena OBS Louvor', enabled: true }],
+                nodes: [
+                  {
+                    id: 'node-trigger',
+                    flowId: 'flow-obs',
+                    kind: 'TRIGGER',
+                    label: 'Troca de Slide',
+                    triggerConfig: { type: 'ON_SLIDE_CHANGE' },
+                  },
+                ],
+                edges: [],
+              },
+              obsStatus: { connected: true, host: 'localhost', port: 4455 },
+            },
+          });
+        }
+
+        if (url.pathname === '/api/automation/history' && req.method === 'GET') {
+          return Response.json({
+            ok: true,
+            data: [
+              {
+                id: 'run-1',
+                timestamp: 1700000000000,
+                triggerType: 'ON_SLIDE_CHANGE',
+                flowId: 'flow-obs',
+                nodesExecuted: 1,
+                status: 'success',
+                details: 'OK',
+                steps: [
+                  {
+                    nodeId: 'node-trigger',
+                    kind: 'TRIGGER',
+                    label: 'Troca de Slide',
+                    status: 'success',
+                    durationMs: 2,
+                    summary: 'Disparado',
+                  },
+                ],
+              },
+            ],
+          });
+        }
+
+        if (url.pathname === '/api/automation/test-trigger' && req.method === 'POST') {
+          const body = (await req.json()) as { triggerType: string; flowId?: string };
+          return Response.json({
+            ok: true,
+            message: `Executado ${body.flowId ?? 'todos'} (${body.triggerType})`,
+            steps: [],
+          });
+        }
+
         return new Response('Not Found', { status: 404 });
       },
     });
@@ -140,5 +199,32 @@ describe('Cordis Headless CLI (apps/daemon/src/cli.ts)', () => {
     expect(json.ok).toBe(true);
     expect(json.data.length).toBe(1);
     expect(json.data[0].id).toBe('playlist-preludio');
+  });
+
+  it('lista fluxos de automação com lumen automation list --json', async () => {
+    const { stdout, code } = await runCli(['automation', 'list', '--json']);
+    expect(code).toBe(0);
+    const json = JSON.parse(stdout);
+    expect(json.ok).toBe(true);
+    expect(json.data.length).toBe(1);
+    expect(json.data[0].id).toBe('flow-obs');
+    expect(json.data[0].nodesCount).toBe(1);
+  });
+
+  it('lista histórico de automação com lumen automation logs --json', async () => {
+    const { stdout, code } = await runCli(['automation', 'logs', '--json']);
+    expect(code).toBe(0);
+    const json = JSON.parse(stdout);
+    expect(json.ok).toBe(true);
+    expect(json.data.length).toBe(1);
+    expect(json.data[0].id).toBe('run-1');
+  });
+
+  it('executa fluxo de automação com lumen automation run --json', async () => {
+    const { stdout, code } = await runCli(['automation', 'run', 'flow-obs', '--json']);
+    expect(code).toBe(0);
+    const json = JSON.parse(stdout);
+    expect(json.ok).toBe(true);
+    expect(json.message).toContain('flow-obs');
   });
 });

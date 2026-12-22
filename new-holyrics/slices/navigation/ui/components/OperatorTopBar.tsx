@@ -34,6 +34,7 @@ interface OperatorTopBarProps {
   onOpenSpotlight: () => void;
   onOpenKeymap?: () => void;
   onOpenAutomation?: () => void;
+  onOpenSkills?: () => void;
   onOpenStageControl?: (tab?: StageModalTab) => void;
   onOpenRemotePairing?: () => void;
   onOpenBibleDownloads?: () => void;
@@ -110,33 +111,21 @@ function TopBarSearchCenter({
   );
 }
 
+function TopBarConnectionBadge({ isConnected }: { isConnected: boolean }) {
+  if (isConnected) return null;
+  return (
+    <Badge variant="warning" size="sm" title="Reconectando ao serviço de projeção em segundo plano">
+      <WifiOff className="h-3 w-3 animate-pulse" />
+      <span>Reconectando...</span>
+    </Badge>
+  );
+}
+
 /**
  * Renderiza o cabeçalho superior do operador com hierarquia Preparar, Operar e Monitorar.
  */
-export function OperatorTopBar({
-  isConnected,
-  hasActivePastorMessage = false,
-  hasRunningTimer = false,
-  hasActiveAlert = false,
-  eventTitle = 'Culto de Celebração',
-  onChangeEventTitle,
-  onExportLiturgy,
-  onImportLiturgy,
-  onNewLiturgy,
-  isBibleActive = false,
-  availableUpdateVersion = null,
-  onOpenBible,
-  onOpenUpdate,
-  onOpenSpotlight,
-  onOpenKeymap,
-  onOpenAutomation,
-  onOpenStageControl,
-  onOpenRemotePairing,
-  onOpenBibleDownloads,
-  onOpenPptxModal,
-  onOpenTrash,
-  onOpenDiagnostics,
-}: OperatorTopBarProps) {
+export function OperatorTopBar(props: OperatorTopBarProps) {
+  const { isConnected, eventTitle = 'Culto de Celebração', onChangeEventTitle } = props;
   const menus = useTopBarMenus(eventTitle, onChangeEventTitle);
 
   return (
@@ -172,45 +161,48 @@ export function OperatorTopBar({
           onCommitTitle={menus.commitTitle}
           onToggleMenu={menus.toggleEventMenu}
           onCloseMenu={menus.closeEventMenu}
-          onExportLiturgy={onExportLiturgy}
-          onImportLiturgy={onImportLiturgy}
-          onNewLiturgy={onNewLiturgy}
+          onExportLiturgy={props.onExportLiturgy}
+          onImportLiturgy={props.onImportLiturgy}
+          onNewLiturgy={props.onNewLiturgy}
         />
 
-        {!isConnected && (
-          <Badge variant="warning" size="sm" title="Reconectando ao serviço de projeção em segundo plano">
-            <WifiOff className="h-3 w-3 animate-pulse" />
-            <span>Reconectando...</span>
-          </Badge>
-        )}
+        <TopBarConnectionBadge isConnected={isConnected} />
       </div>
 
-      <TopBarSearchCenter isBibleActive={isBibleActive} onOpenBible={onOpenBible} onOpenSpotlight={onOpenSpotlight} />
+      <TopBarSearchCenter
+        isBibleActive={Boolean(props.isBibleActive)}
+        onOpenBible={props.onOpenBible}
+        onOpenSpotlight={props.onOpenSpotlight}
+      />
 
       <div className="flex shrink-0 items-center gap-2">
-        <TopBarUpdateButton availableUpdateVersion={availableUpdateVersion} onOpenUpdate={onOpenUpdate} />
+        <TopBarUpdateButton
+          availableUpdateVersion={props.availableUpdateVersion ?? null}
+          onOpenUpdate={props.onOpenUpdate}
+        />
         <TopBarStageStatusButtons
-          hasRunningTimer={hasRunningTimer}
-          hasActivePastorMessage={hasActivePastorMessage}
-          hasActiveAlert={hasActiveAlert}
-          onOpenStageControl={onOpenStageControl}
+          hasRunningTimer={Boolean(props.hasRunningTimer)}
+          hasActivePastorMessage={Boolean(props.hasActivePastorMessage)}
+          hasActiveAlert={Boolean(props.hasActiveAlert)}
+          onOpenStageControl={props.onOpenStageControl}
         />
         <TopBarToolsMenu
           isOpen={menus.isToolsMenuOpen}
           menuRef={menus.toolsMenuRef}
-          hasActivePastorMessage={hasActivePastorMessage}
-          hasRunningTimer={hasRunningTimer}
-          hasActiveAlert={hasActiveAlert}
+          hasActivePastorMessage={Boolean(props.hasActivePastorMessage)}
+          hasRunningTimer={Boolean(props.hasRunningTimer)}
+          hasActiveAlert={Boolean(props.hasActiveAlert)}
           onToggle={menus.toggleToolsMenu}
           onClose={menus.closeToolsMenu}
-          onOpenKeymap={onOpenKeymap}
-          onOpenAutomation={onOpenAutomation}
-          onOpenStageControl={onOpenStageControl}
-          onOpenRemotePairing={onOpenRemotePairing}
-          onOpenBibleDownloads={onOpenBibleDownloads}
-          onOpenPptxModal={onOpenPptxModal}
-          onOpenTrash={onOpenTrash}
-          onOpenDiagnostics={onOpenDiagnostics}
+          onOpenKeymap={props.onOpenKeymap}
+          onOpenAutomation={props.onOpenAutomation}
+          onOpenSkills={props.onOpenSkills}
+          onOpenStageControl={props.onOpenStageControl}
+          onOpenRemotePairing={props.onOpenRemotePairing}
+          onOpenBibleDownloads={props.onOpenBibleDownloads}
+          onOpenPptxModal={props.onOpenPptxModal}
+          onOpenTrash={props.onOpenTrash}
+          onOpenDiagnostics={props.onOpenDiagnostics}
         />
       </div>
     </Surface>
