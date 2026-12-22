@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help dev build test test-e2e check typecheck format format-check lint analyze win-app win-tauri-dev win-tauri-build prepare-win-bundle win-exe tauri-dev tauri-build
+.PHONY: help dev build test test-e2e check typecheck format format-check lint analyze win-app win-tauri-dev win-tauri-build prepare-win-bundle win-exe prepare-linux-bundle linux-bundle tauri-dev tauri-build
 
 MONOREPO := new-holyrics
 UI_DIR := $(MONOREPO)/apps/ui
@@ -107,6 +107,21 @@ win-exe: prepare-win-bundle ## Gera instalador NSIS Windows (.exe) em new-holyri
 		cp src-tauri/target/release/bundle/nsis/*-setup.exe ../../dist-release/; \
 	fi
 	@echo "[OK] Instalador salvo em $(MONOREPO)/dist-release/"
+
+prepare-linux-bundle: ## Empacota UI, Broadcast, semente biblica e sidecar Linux (lumen-daemon)
+	cd $(MONOREPO) && bun run prepare:linux
+
+linux-bundle: prepare-linux-bundle ## Gera pacotes Linux (.AppImage e .deb) em new-holyrics/dist-release/
+	@mkdir -p $(MONOREPO)/dist-release
+	@UNAME_S=$$(uname -s); \
+	if [ "$$UNAME_S" != "Linux" ]; then \
+		echo "[ERRO] O empacotamento Linux (.AppImage/.deb) deve ser executado em host Linux."; \
+		exit 1; \
+	fi
+	cd $(UI_DIR) && cargo tauri build --bundles appimage,deb && \
+	cp src-tauri/target/release/bundle/appimage/*.AppImage ../../dist-release/ && \
+	cp src-tauri/target/release/bundle/deb/*.deb ../../dist-release/
+	@echo "[OK] Pacotes Linux salvos em $(MONOREPO)/dist-release/"
 
 tauri-dev: ## [Linux WSLg / macOS] Sobe Daemon + janela nativa Tauri v2
 	cd $(MONOREPO) && bun run tauri:dev
