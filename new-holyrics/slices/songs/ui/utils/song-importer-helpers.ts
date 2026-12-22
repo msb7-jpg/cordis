@@ -5,6 +5,7 @@
 
 import { httpClient } from '@ui/core/network/http-client';
 import type { MediaItem } from '@slices/media/contracts/media-contracts';
+import { extractMediaIdFromSrc } from '@slices/media/ui/services/media-urls';
 import type { Song } from '../../contracts/song-contracts';
 
 /**
@@ -115,4 +116,26 @@ export async function fetchOnlineSong(musId: string): Promise<Song> {
   return httpClient.get<Song>('/api/vagalume/fetch', {
     searchParams: { musId },
   });
+}
+
+/**
+ * Converte as seções estruturadas de uma música em texto plano separado por linhas em branco.
+ *
+ * @param song - Música a ser exibida no editor.
+ * @returns Letra formatada para o campo de texto do editor.
+ */
+export function formatSongLyrics(song: Song): string {
+  return song.sections.map(section => section.lines.join('\n')).join('\n\n');
+}
+
+/**
+ * Extrai o ID da mídia de fundo padrão configurada para a música, se houver.
+ *
+ * @param song - Música em edição (opcional).
+ * @returns ID da mídia ou string vazia.
+ */
+export function resolveSongBackgroundId(song: Song | null | undefined): string {
+  const source = song?.defaultBackground?.source;
+  if (!source) return '';
+  return extractMediaIdFromSrc(source) ?? '';
 }

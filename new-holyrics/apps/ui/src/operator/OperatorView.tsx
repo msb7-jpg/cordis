@@ -33,17 +33,18 @@ export function OperatorView(props: OperatorViewProps) {
   const controller = useOperatorController({ state, dispatch });
   const modals = useOperatorModalsAndLiturgy({ dispatch, ...controller });
   const updater = useAppUpdater();
-  const hasAnyModalOpen =
-    controller.isSpotlightOpen ||
-    controller.isBibleStudioOpen ||
-    modals.isSongImporterOpen.value ||
-    modals.isSongHistoryOpen.value ||
-    modals.isAutomationOpen.value ||
-    modals.isKeymapOpen.value ||
-    modals.isRemotePairingOpen.value ||
-    modals.isPptxOpen.value ||
-    modals.isBibleDownloadsOpen.value ||
-    modals.isDiagnosticsOpen.value;
+  const hasAnyModalOpen = [
+    controller.isSpotlightOpen,
+    controller.isBibleStudioOpen,
+    modals.isSongImporterOpen.value,
+    modals.isSongHistoryOpen.value,
+    modals.isAutomationOpen.value,
+    modals.isKeymapOpen.value,
+    modals.isRemotePairingOpen.value,
+    modals.isPptxOpen.value,
+    modals.isBibleDownloadsOpen.value,
+    modals.isDiagnosticsOpen.value,
+  ].some(Boolean);
   useTypeToSearch(!hasAnyModalOpen, () => controller.setIsSpotlightOpen(true));
 
   return (
