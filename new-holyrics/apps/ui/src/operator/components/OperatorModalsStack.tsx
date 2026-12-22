@@ -12,6 +12,7 @@ import { AutomationModal } from '@slices/automation/ui/components/AutomationModa
 import { KeymapModal } from '@slices/keymap/ui/components/KeymapModal';
 import { LiturgyNoteModal } from '@slices/liturgy/ui/components/LiturgyNoteModal';
 import { DiagnosticsModal } from '@slices/navigation/ui/components/DiagnosticsModal';
+import type { useAppUpdater } from '@slices/navigation/ui/hooks/useAppUpdater';
 import { PptxDeckModal } from '@slices/pptx/ui/components/PptxDeckModal';
 import { RemotePairingModal } from '@slices/remote/ui/components/RemotePairingModal';
 import { SongHistoryModal } from '@slices/songs/ui/components/SongHistoryModal';
@@ -41,6 +42,7 @@ interface OperatorModalsStackProps {
   onChangeDualVersion: (nextDualVersion: string | null) => Promise<void>;
   activeBible: BibleLookupResponse | null;
   dualBibleVersion: string | null;
+  updater: ReturnType<typeof useAppUpdater>;
   modals: ReturnType<typeof useOperatorModalsAndLiturgy>;
 }
 
@@ -63,6 +65,7 @@ export function OperatorModalsStack({
   onChangeDualVersion,
   activeBible,
   dualBibleVersion,
+  updater,
   modals,
 }: OperatorModalsStackProps) {
   const queryClient = useQueryClient();
@@ -155,6 +158,7 @@ export function OperatorModalsStack({
         isOpen={modals.isDiagnosticsOpen.value}
         isConnected={connected}
         state={state}
+        updater={updater}
         onClose={() => {
           modals.isDiagnosticsOpen.value = false;
         }}

@@ -9,6 +9,7 @@ import { INITIAL_LIVE_STAGE_STATE, type LiveStageState } from '@slices/stage/con
 import { OperatorTopBar } from '@slices/navigation/ui/components/OperatorTopBar';
 import { LiveSlideStrip } from '@slices/navigation/ui/components/LiveSlideStrip';
 import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigation/contracts/projector-contracts';
+import { useAppUpdater } from '@slices/navigation/ui/hooks/useAppUpdater';
 import { OperatorConsoleColumns } from './components/OperatorConsoleColumns';
 import { OperatorModalsStack } from './components/OperatorModalsStack';
 import { useOperatorController } from './hooks/useOperatorController';
@@ -30,6 +31,7 @@ export function OperatorView(props: OperatorViewProps) {
   const { state, stageState = INITIAL_LIVE_STAGE_STATE, projectorConfig, globalTheme, connected, dispatch } = props;
   const controller = useOperatorController({ state, dispatch });
   const modals = useOperatorModalsAndLiturgy({ dispatch, ...controller });
+  const updater = useAppUpdater();
 
   return (
     <Surface tone="canvas" overflow="hidden" className="flex h-screen w-screen flex-col select-none">
@@ -40,7 +42,9 @@ export function OperatorView(props: OperatorViewProps) {
         hasActiveAlert={Boolean(stageState.activeAlert)}
         eventTitle={modals.currentLiturgy?.title || 'Culto de Celebração'}
         isBibleActive={controller.isBibleStudioOpen}
+        availableUpdateVersion={updater.availableVersion}
         onOpenBible={() => controller.setIsBibleStudioOpen(!controller.isBibleStudioOpen)}
+        onOpenUpdate={() => (modals.isDiagnosticsOpen.value = true)}
         onChangeEventTitle={modals.updateLiturgyTitle}
         onExportLiturgy={modals.handleExportLiturgy}
         onImportLiturgy={modals.handleImportLiturgy}
@@ -83,6 +87,7 @@ export function OperatorView(props: OperatorViewProps) {
         onChangeDualVersion={controller.handleChangeDualVersion}
         activeBible={controller.activeBible}
         dualBibleVersion={controller.dualBibleVersion}
+        updater={updater}
         modals={modals}
       />
     </Surface>

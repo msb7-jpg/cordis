@@ -35,6 +35,11 @@ fn bootstrap_production_daemon(app_handle: tauri::AppHandle) {
     });
 }
 
+#[tauri::command]
+fn prepare_app_update(app_handle: tauri::AppHandle) {
+    daemon::stop_daemon(&app_handle);
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let app = tauri::Builder::default()
@@ -46,6 +51,8 @@ pub fn run() {
             }
         }))
         .plugin(tauri_plugin_shell::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .invoke_handler(tauri::generate_handler![prepare_app_update])
         .manage(daemon::DaemonProcess(Mutex::new(None)))
         .setup(|app| {
             #[cfg(not(debug_assertions))]
