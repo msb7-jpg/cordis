@@ -80,17 +80,29 @@ export function LiveSlideThumbCard({
     >
       <Surface
         tone="canvas"
-        padding="sm"
+        padding="none"
         overflow="hidden"
         className="relative flex aspect-video w-full items-center justify-center text-center"
       >
+        <Surface
+          tone="canvas-subtle"
+          textSize="2xs"
+          mono
+          weight="medium"
+          radius="full"
+          padding="px-xs"
+          className="pointer-events-none absolute top-1 left-1 z-20 flex h-4 items-center"
+        >
+          <span className="tabular-nums">{label}</span>
+        </Surface>
+
         {slide.imageUrl ? (
           <img
             src={slide.imageUrl}
             alt={`Slide ${label}`}
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-contain"
+            className="h-full w-full object-cover"
           />
         ) : (
           <>
@@ -101,7 +113,7 @@ export function LiveSlideThumbCard({
                 color: config.textColor,
                 textShadow: config.textShadow,
               }}
-              className="relative z-10 flex max-h-full w-full flex-col items-center justify-center gap-0.5 overflow-hidden text-2xs font-semibold leading-tight"
+              className="relative z-10 flex max-h-full w-full flex-col items-center justify-center gap-0.5 overflow-hidden px-2 py-1 text-2xs font-semibold leading-tight"
             >
               {cleanLines.slice(0, 4).map((line, lineIdx) => (
                 <p key={`${line}-${lineIdx}`} className="w-full truncate">
@@ -114,17 +126,6 @@ export function LiveSlideThumbCard({
             </div>
           </>
         )}
-      </Surface>
-
-      <Surface
-        tone={isActive ? 'positive' : 'canvas-subtle'}
-        textSize="2xs"
-        mono
-        weight="medium"
-        padding="px-xs"
-        className="flex h-5 items-center justify-center"
-      >
-        {label}
       </Surface>
     </Card>
   );

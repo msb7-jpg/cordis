@@ -25,15 +25,7 @@ export function MonitorTypographySection({ draft, onUpdateDraft }: MonitorTypogr
   const selectedResolutionKey = `${draft.resolution.width}x${draft.resolution.height}`;
 
   return (
-    <Surface
-      as="section"
-      tone="base-subtle"
-      border="all"
-      radius="lg"
-      padding="md"
-      gap="lg"
-      className="grid grid-cols-1 sm:grid-cols-2"
-    >
+    <Surface as="section" gap="lg" className="grid grid-cols-1 sm:grid-cols-2">
       <Field label="Resolução e Proporção">
         <Select
           value={selectedResolutionKey}

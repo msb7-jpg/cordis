@@ -3,7 +3,7 @@
  * @description Card compacto de intervalo resolvido (ex: `Jó 3:1-10`) no explorador bíblico móvel.
  */
 
-import { Play, Plus } from '@ui/components/ui/icons';
+import { Plus, Tv } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import type { BibleLookupResponse } from '../../contracts/bible-contracts';
@@ -37,7 +37,7 @@ export function BibleSearchRangeCard({ lookup, version, onAddToLiturgy, onProjec
         )}
         {onProject && (
           <Button variant="default" size="xs" onClick={() => onProject(lookup, 0)}>
-            <Play className="h-3 w-3" />
+            <Tv className="h-3 w-3" />
             <span>Projetar</span>
           </Button>
         )}

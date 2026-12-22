@@ -335,6 +335,7 @@ const testsOverrideConfig = {
 
 const SHADCN_RESTYLE_OPTIONS = {
   allow: ['layout'],
+  ignoreImports: ['@ui/components/ui/icons'],
   contracts: [
     {
       pattern: '^(Surface|Container|Stack|Card|CardContent|ModalBody|AspectFitFrame)$',

@@ -5,7 +5,7 @@
 
 import { useSignal } from '@preact/signals-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { MessageSquareText, Send } from '@ui/components/ui/icons';
+import { MessageSquareText, Tv } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Checkbox } from '@ui/components/ui/checkbox';
 import { Input } from '@ui/components/ui/input';
@@ -155,7 +155,7 @@ export function QuickTextModal({ isOpen, onClose }: QuickTextModalProps) {
           Cancelar
         </Button>
         <Button size="sm" onClick={handleSend} disabled={!text.value.trim() || isPending}>
-          <Send className="h-3.5 w-3.5" />
+          <Tv className="h-3.5 w-3.5" />
           Lançar no Telão
         </Button>
       </ModalFooter>

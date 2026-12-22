@@ -5,7 +5,7 @@
 
 import {
   Trash2,
-  Presentation,
+  Tv,
   Image as ImageIcon,
   Headphones,
   Eye,
@@ -62,19 +62,19 @@ function buildItemMenuActions(props: MediaContextItemSectionProps): ItemMenuActi
   appendItemAction(
     actions,
     props.onProjectFullscreen,
-    { key: 'fullscreen', label: 'Projetar em Tela Cheia', icon: Presentation, iconClass: 'text-live-foreground' },
+    { key: 'fullscreen', label: 'Projetar em Tela Cheia', icon: Tv, iconClass: 'text-live-foreground' },
     !isAudio,
   );
   appendItemAction(actions, props.onPrimaryAction, {
     key: 'primary',
     label: primaryLabel,
     icon: isAudio ? Headphones : ImageIcon,
-    iconClass: isAudio ? 'text-accent' : 'text-muted-foreground',
+    iconClass: 'text-muted-foreground',
   });
   appendItemAction(
     actions,
     props.onCopyToWorshipBg,
-    { key: 'copy-worship-bg', label: 'Copiar para Fundo de Louvor', icon: Palette, iconClass: 'text-accent' },
+    { key: 'copy-worship-bg', label: 'Copiar para Fundo de Louvor', icon: Palette, iconClass: 'text-muted-foreground' },
     !isAudio,
   );
   appendItemAction(
@@ -84,7 +84,7 @@ function buildItemMenuActions(props: MediaContextItemSectionProps): ItemMenuActi
       key: 'copy-bible-bg',
       label: 'Copiar para Fundo da Bíblia',
       icon: BookOpen,
-      iconClass: 'text-warning-foreground',
+      iconClass: 'text-muted-foreground',
     },
     !isAudio,
   );
@@ -110,7 +110,7 @@ function buildItemMenuActions(props: MediaContextItemSectionProps): ItemMenuActi
     key: 'rename',
     label: 'Renomear',
     icon: Pencil,
-    iconClass: 'text-warning-foreground',
+    iconClass: 'text-muted-foreground',
   });
   appendItemAction(actions, props.onDeleteItem, {
     key: 'delete',

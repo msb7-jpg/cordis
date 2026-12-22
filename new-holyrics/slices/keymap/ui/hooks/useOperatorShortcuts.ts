@@ -33,6 +33,7 @@ interface OperatorShortcutsOptions {
   onOutputFreeze?: () => void;
   onOpenAutomation?: () => void;
   onOpenKeymap?: () => void;
+  onClearScreen?: () => void;
 }
 
 /**
@@ -54,6 +55,7 @@ export function useOperatorShortcuts(options: OperatorShortcutsOptions): void {
     onOutputFreeze,
     onOpenAutomation,
     onOpenKeymap,
+    onClearScreen,
   } = options;
   const bindings = useSignal<Keybinding[]>(DEFAULT_KEYBINDINGS);
 
@@ -92,6 +94,10 @@ export function useOperatorShortcuts(options: OperatorShortcutsOptions): void {
     NAV_CLEAR: () => {
       if (isSpotlightOpen) {
         onToggleSpotlight();
+        return;
+      }
+      if (!isModalOpen) {
+        onClearScreen?.();
       }
     },
     OPEN_AUTOMATION: onOpenAutomation,

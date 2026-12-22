@@ -91,7 +91,7 @@ function TopBarSearchCenter({
 
       {onOpenBible && (
         <Button
-          variant={isBibleActive ? 'default' : 'secondary'}
+          variant={isBibleActive ? 'default' : 'ghost'}
           size="default"
           data-testid="topbar-bible-button"
           onClick={onOpenBible}

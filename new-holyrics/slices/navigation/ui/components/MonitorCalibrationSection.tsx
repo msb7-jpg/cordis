@@ -31,7 +31,7 @@ export function MonitorCalibrationSection({
   onUpdateCalibration,
 }: MonitorCalibrationSectionProps) {
   return (
-    <Surface as="section" tone="base-subtle" border="all" radius="lg" padding="md" gap="md" className="flex flex-col">
+    <Surface as="section" gap="md" className="flex flex-col">
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-xs font-semibold text-foreground">Calibração Física do Projetor</h3>
@@ -47,8 +47,7 @@ export function MonitorCalibrationSection({
 
       <div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-12">
         <Surface
-          tone="canvas-subtle"
-          border="all"
+          tone="base-subtle"
           radius="lg"
           padding="sm"
           gap="xs"

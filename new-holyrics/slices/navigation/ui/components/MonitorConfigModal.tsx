@@ -8,6 +8,7 @@ import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import { Label } from '@ui/components/ui/label';
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '@ui/components/ui/modal';
+import { Surface } from '@ui/components/ui/surface';
 import type { ProjectorDisplayConfig } from '../../contracts/projector-contracts';
 import type { MonitorDeviceInfo } from '../hooks/useMultiMonitor';
 import { useMonitorConfigDraft } from '../hooks/useMonitorConfigDraft';
@@ -47,7 +48,7 @@ export function MonitorConfigModal({
   } = useMonitorConfigDraft(isOpen, config);
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="lg" testId="monitor-config-modal">
+    <Modal isOpen={isOpen} onClose={onClose} size="xl" testId="monitor-config-modal">
       <ModalHeader
         icon={<Monitor className="h-4 w-4" strokeWidth={1.75} />}
         title="Configuração de Monitores & Projetor"
@@ -87,22 +88,26 @@ export function MonitorConfigModal({
                         {monitorItem.isPrimary ? ' • Principal' : ' • Secundário'}
                       </p>
                     </div>
-                    {isActive && <Check className="h-4 w-4 shrink-0 text-accent" />}
+                    {isActive && <Check className="h-4 w-4 shrink-0" />}
                   </Card>
                 );
               })}
             </div>
           </section>
 
-          <MonitorTypographySection draft={draft} onUpdateDraft={updateDraft} />
+          <Surface border="top" padding="t-md">
+            <MonitorTypographySection draft={draft} onUpdateDraft={updateDraft} />
+          </Surface>
 
-          <MonitorCalibrationSection
-            calibration={draft.calibration}
-            onNudge={nudgeCalibration}
-            onCenterOffsets={() => updateCalibration({ offsetX: 0, offsetY: 0 })}
-            onResetCalibration={resetCalibration}
-            onUpdateCalibration={updateCalibration}
-          />
+          <Surface border="top" padding="t-md">
+            <MonitorCalibrationSection
+              calibration={draft.calibration}
+              onNudge={nudgeCalibration}
+              onCenterOffsets={() => updateCalibration({ offsetX: 0, offsetY: 0 })}
+              onResetCalibration={resetCalibration}
+              onUpdateCalibration={updateCalibration}
+            />
+          </Surface>
         </div>
       </ModalBody>
 

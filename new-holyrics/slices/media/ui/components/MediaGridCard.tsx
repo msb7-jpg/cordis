@@ -4,8 +4,7 @@
  */
 
 import { useSignal } from '@preact/signals-react';
-import { Film, Music, Trash2, Eye } from '@ui/components/ui/icons';
-import { Badge } from '@ui/components/ui/badge';
+import { Film, Image, Music, Trash2, Eye } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import { Surface } from '@ui/components/ui/surface';
@@ -136,14 +135,26 @@ export function MediaGridCard({
       }}
       className="group relative flex flex-col overflow-hidden"
     >
-      <Surface tone="canvas" overflow="hidden" className="relative flex h-16 w-full items-center justify-center">
+      <Surface tone="canvas" overflow="hidden" className="relative flex h-20 w-full items-center justify-center">
         <MediaThumb item={item} />
 
-        <Badge variant="default" size="xs" className="absolute top-1 left-1">
-          {item.type === 'VIDEO' ? 'VÍDEO' : item.type === 'AUDIO' ? 'ÁUDIO' : 'IMG'}
-        </Badge>
+        <Surface
+          tone="canvas-subtle"
+          radius="md"
+          padding="xs"
+          className="pointer-events-none absolute top-1 left-1 z-10 flex items-center justify-center"
+          aria-hidden="true"
+        >
+          {item.type === 'VIDEO' ? (
+            <Film className="h-3 w-3 text-foreground" />
+          ) : item.type === 'AUDIO' ? (
+            <Music className="h-3 w-3 text-foreground" />
+          ) : (
+            <Image className="h-3 w-3 text-foreground" />
+          )}
+        </Surface>
 
-        <div className="absolute top-1 right-1 flex items-center gap-1 opacity-0 transition group-hover:opacity-100">
+        <div className="absolute top-1 right-1 z-20 flex items-center gap-1 opacity-0 transition group-hover:opacity-100">
           <Button
             variant="secondary"
             size="icon-xs"
@@ -171,11 +182,15 @@ export function MediaGridCard({
             </Button>
           )}
         </div>
-      </Surface>
 
-      <div className="p-1.5">
-        <div className="truncate text-caption font-medium text-foreground-secondary">{item.name}</div>
-      </div>
+        <Surface
+          tone="canvas-subtle"
+          padding="px-xs"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex h-6 items-center"
+        >
+          <span className="block truncate text-caption font-medium text-foreground-strong">{item.name}</span>
+        </Surface>
+      </Surface>
     </Card>
   );
 }

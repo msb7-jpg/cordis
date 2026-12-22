@@ -161,7 +161,7 @@ export function TopBarToolsMenu({ isOpen, menuRef, onToggle, onClose, ...actions
   return (
     <div className="relative" ref={menuRef}>
       <Button
-        variant="secondary"
+        variant="ghost"
         onClick={onToggle}
         title="Abrir ferramentas de apoio, palco, controle remoto e configurações"
       >

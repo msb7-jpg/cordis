@@ -34,7 +34,7 @@ export function MediaContextBatchSection({
       {onMoveBatch && (
         <div className="max-h-40 overflow-y-auto py-0.5">
           <div className="flex items-center gap-1.5 px-3 py-1 text-2xs text-muted-foreground">
-            <FolderInput className="h-3 w-3 text-accent" />
+            <FolderInput className="h-3 w-3 text-muted-foreground" />
             <span>Mover {selectedCount} itens para...</span>
           </div>
           {currentFolder !== '' && (

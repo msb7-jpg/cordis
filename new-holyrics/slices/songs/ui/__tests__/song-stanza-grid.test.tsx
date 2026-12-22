@@ -49,7 +49,7 @@ describe('SongStanzaGrid', () => {
   it('deve destacar a estrofe focada apenas com fundo cinza semitransparente', () => {
     const html = renderToString(<SongStanzaGrid song={mockSong} focusedIndex={1} />);
 
-    expect(html).toContain('bg-elevated/70');
+    expect(html).toContain('bg-elevated/80');
   });
 
   it('deve renderizar o botão minimalista de Editar com texto e título corretos', () => {
@@ -62,14 +62,14 @@ describe('SongStanzaGrid', () => {
   it('deve destacar o card da capa com borda verde sem LiveIndicator redundante quando activeSlideIndex for 0 e isLiveOnScreen for true', () => {
     const html = renderToString(<SongStanzaGrid song={mockSong} activeSlideIndex={0} isLiveOnScreen={true} />);
 
-    expect(html).toContain('border-live/60');
+    expect(html).toContain('border-live/55');
     expect(html).not.toContain('data-testid="live-indicator"');
   });
 
   it('deve destacar o card da estrofe com borda verde sem LiveIndicator redundante quando activeSlideIndex for 1 e isLiveOnScreen for true', () => {
     const html = renderToString(<SongStanzaGrid song={mockSong} activeSlideIndex={1} isLiveOnScreen={true} />);
 
-    expect(html).toContain('border-live/60');
+    expect(html).toContain('border-live/55');
     expect(html).not.toContain('data-testid="live-indicator"');
   });
 });

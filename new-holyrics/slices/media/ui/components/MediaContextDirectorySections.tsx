@@ -30,7 +30,7 @@ export function MediaContextCanvasSection({
   return (
     <>
       <ContextMenuItem
-        icon={<FolderPlus className="h-3.5 w-3.5 text-accent" strokeWidth={1.75} />}
+        icon={<FolderPlus className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />}
         onClick={() => {
           onClose();
           onCreateFolder();
@@ -101,7 +101,7 @@ export function MediaContextFolderSection({
       </ContextMenuItem>
       {onRenameFolder && (
         <ContextMenuItem
-          icon={<Pencil className="h-3.5 w-3.5 text-warning-foreground" strokeWidth={1.75} />}
+          icon={<Pencil className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />}
           onClick={() => {
             onClose();
             onRenameFolder(folderPath);
