@@ -5,8 +5,9 @@
 
 import { useEffect } from 'react';
 import { useComputed, useSignal } from '@preact/signals-react';
-import type { Keybinding, KeymapConfig } from '../../contracts/keymap-contracts';
+import type { Keybinding } from '../../contracts/keymap-contracts';
 import { DEFAULT_KEYMAP_CONFIG } from '../../contracts/keymap-contracts';
+import { keymapService } from '../services/keymap-service';
 
 const ESCAPE_KEY = 'Escape' as const;
 
@@ -30,11 +31,11 @@ export function useKeymapModal(isOpen: boolean, onClose: () => void) {
   useEffect(() => {
     if (!isOpen) return;
 
-    fetch('/api/keymap')
-      .then(res => res.json())
-      .then((json: { ok: boolean; data?: KeymapConfig }) => {
-        if (json.ok && json.data?.bindings) {
-          bindings.value = json.data.bindings;
+    keymapService
+      .getKeymap()
+      .then(config => {
+        if (config?.bindings) {
+          bindings.value = config.bindings;
         }
       })
       .catch(() => {
@@ -69,10 +70,9 @@ export function useKeymapModal(isOpen: boolean, onClose: () => void) {
 
   const handleReset = async () => {
     try {
-      const res = await fetch('/api/keymap/reset', { method: 'POST' });
-      const json = (await res.json()) as { ok: boolean; data?: KeymapConfig };
-      if (json.ok && json.data?.bindings) {
-        bindings.value = json.data.bindings;
+      const config = await keymapService.resetKeymap();
+      if (config?.bindings) {
+        bindings.value = config.bindings;
         resetFeedback.value = true;
         setTimeout(() => {
           resetFeedback.value = false;
