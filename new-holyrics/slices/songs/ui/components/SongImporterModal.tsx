@@ -3,7 +3,7 @@
  * @description Editor Visual de Músicas (estilo MusicView.java) com preview 16:9 em tempo real, fundo associado, busca online sem API key e importação .zip.
  */
 
-import { CheckCircle2, AlertCircle, FileArchive, Globe, Music, Upload } from 'lucide-react';
+import { CheckCircle2, AlertCircle, FileArchive, Globe, Music, Upload } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { FileInput } from '@ui/components/ui/file-input';
 import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';

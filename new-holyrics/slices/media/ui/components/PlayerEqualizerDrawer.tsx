@@ -3,7 +3,7 @@
  * @description Gaveta do equalizador paramétrico de 3 bandas e lista da fila de áudio do player unificado.
  */
 
-import { RotateCcw } from 'lucide-react';
+import { RotateCcw } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Slider } from '@ui/components/ui/slider';
 import { Surface } from '@ui/components/ui/surface';

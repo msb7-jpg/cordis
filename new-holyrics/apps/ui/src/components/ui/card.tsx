@@ -4,7 +4,7 @@ import { cn } from '@ui/lib/utils';
 
 const ACTIVATION_KEYS = new Set(['Enter', ' ']);
 
-export const cardVariants = cva('rounded-lg border transition select-none', {
+export const cardVariants = cva('rounded-xl border transition select-none', {
   variants: {
     variant: {
       default: 'bg-surface border-border text-foreground',
@@ -12,13 +12,13 @@ export const cardVariants = cva('rounded-lg border transition select-none', {
       recessed: 'bg-canvas border-border text-foreground',
       selected: 'bg-elevated border-accent-strong/60 ring-1 ring-accent-strong/40 text-foreground',
       active: 'bg-elevated border-border-focus ring-1 ring-border-focus text-foreground',
-      positive: 'bg-surface border-live/60 ring-1 ring-live/40 text-foreground',
+      positive: 'bg-live/10 border-live/55 ring-1 ring-live/35 text-foreground',
       warning: 'bg-warning/10 border-warning/40 text-foreground',
       destructive: 'bg-destructive/10 border-destructive/40 text-foreground',
       info: 'bg-info/10 border-info/40 text-foreground',
       dashed: 'bg-transparent border-dashed border-border hover:border-border-strong text-muted-foreground',
-      ghost: 'bg-transparent border-transparent hover:bg-elevated/50 text-foreground-soft',
-      muted: 'bg-elevated/70 border-border-strong/60 text-foreground',
+      ghost: 'bg-transparent border-transparent hover:bg-elevated/60 text-foreground-soft',
+      muted: 'bg-elevated/80 border-transparent text-foreground',
       strong: 'bg-hover/50 border-muted-foreground/50 text-foreground-strong',
     },
     padding: {

@@ -1,6 +1,6 @@
 /**
  * @module slices/automation
- * @description Fatia de Automação Reativa Baseada em Grafo (DAG) do LumenLite.
+ * @description Fatia de Automação Reativa Baseada em Grafo (DAG) do Cordis.
  */
 
 export { ObsClient } from './daemon/obs-client';

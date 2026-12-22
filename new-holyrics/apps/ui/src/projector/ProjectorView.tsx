@@ -3,7 +3,7 @@
  * @description Janela dedicada de saída de projeção para o telão HDMI (`/projector`).
  */
 
-import { Maximize2 } from 'lucide-react';
+import { Maximize2 } from '@ui/components/ui/icons';
 import type { ScreenState, ActionCommand } from '@lumen/core';
 import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigation/contracts/projector-contracts';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';

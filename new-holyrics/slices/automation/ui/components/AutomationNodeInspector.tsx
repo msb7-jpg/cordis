@@ -3,7 +3,7 @@
  * @description Painel lateral Inspector com autocomplete tipado, operadores filtrados e descrições em português.
  */
 
-import { Trash2, Copy, Sliders, X } from 'lucide-react';
+import { Trash2, Copy, Sliders, X } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Input } from '@ui/components/ui/input';
 import { Field } from '@ui/components/ui/label';

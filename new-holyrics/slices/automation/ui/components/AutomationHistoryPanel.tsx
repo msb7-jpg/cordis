@@ -4,7 +4,7 @@
  */
 
 import { useSignal } from '@preact/signals-react';
-import { ChevronDown, ChevronRight, RefreshCw, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronRight, RefreshCw, Trash2 } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';

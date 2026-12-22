@@ -3,7 +3,7 @@
  * @description Barra de navegação com as 6 abas superiores da Coluna 1 (Roteiro, Letras, Imagens, Vídeos, Áudio, Arquivos).
  */
 
-import { Calendar, Image as ImageIcon, Film, Presentation, Music, Headphones } from 'lucide-react';
+import { Calendar, Image as ImageIcon, Film, Presentation, Music, Headphones } from '@ui/components/ui/icons';
 import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
 import type { LeftColumnTab } from '../hooks/useLeftColumnTabs';
 
@@ -65,7 +65,7 @@ export function LiturgyColumnTabsBar({
         onDrop={onRoteiroDrop}
         title="Ordem do Culto (arraste qualquer item ou arquivo para cá)"
       >
-        <Calendar className="h-4 w-4" strokeWidth={1.75} />
+        <Calendar size={18} />
         <span>Roteiro</span>
       </SegmentedControlItem>
 
@@ -79,7 +79,7 @@ export function LiturgyColumnTabsBar({
             onClick={() => onSelectTab(tab.id)}
             title={tab.title}
           >
-            <Icon className="h-4 w-4" strokeWidth={1.75} />
+            <Icon size={18} />
             <span>{tab.label}</span>
           </SegmentedControlItem>
         );

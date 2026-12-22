@@ -4,7 +4,7 @@
  */
 
 import { useSignal } from '@preact/signals-react';
-import { Tv, Timer, Bell } from 'lucide-react';
+import { Tv, Timer, Bell } from '@ui/components/ui/icons';
 import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
 import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
 import type { LiveStageState, StageModalTab } from '../../contracts/stage-contracts';

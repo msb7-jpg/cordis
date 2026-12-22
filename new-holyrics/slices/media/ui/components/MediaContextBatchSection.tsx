@@ -3,7 +3,7 @@
  * @description Seção de ações em lote (mover para pasta / excluir seleção) do menu de contexto de mídia.
  */
 
-import { FolderInput, Trash2 } from 'lucide-react';
+import { FolderInput, Trash2 } from '@ui/components/ui/icons';
 import { ContextMenuItem, ContextMenuLabel, ContextMenuSeparator } from '@ui/components/ui/context-menu';
 
 /** Propriedades da seção de ações em lote do menu de contexto. */

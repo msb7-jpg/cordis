@@ -3,7 +3,7 @@
  * @description Grid enxuto de versículos de uma leitura do Roteiro com suporte a intervalo X–Y e Tela Dividida (Dual Version).
  */
 
-import { BookOpen, Columns2, Plus } from 'lucide-react';
+import { BookOpen, Columns2, Plus } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
@@ -38,7 +38,7 @@ function BibleVerseRowCard({
   verseItem: BibleVerse;
   secondaryVerse?: BibleVerse;
   dualVersion?: string;
-  variant: 'positive' | 'selected' | 'active' | 'default';
+  variant: 'positive' | 'selected' | 'active' | 'muted' | 'ghost' | 'default';
   verseRef: string;
   onClick: (isShiftKey: boolean) => void;
   onDoubleClick: () => void;
@@ -101,7 +101,7 @@ export function BibleVerseGrid(props: BibleVerseGridProps) {
   const versionBadge = `${activeBible.version}${activeBible.dualVersion ? ` + ${activeBible.dualVersion}` : ''}`;
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-1">
       <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
         <span className="flex min-w-0 items-center gap-2 uppercase text-foreground">
           <BookOpen className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
@@ -145,7 +145,7 @@ export function BibleVerseGrid(props: BibleVerseGridProps) {
       {activeBible.verses.map((verseItem, index) => {
         const isCurrentLive = Boolean(isLiveOnScreen && activeSlideIndex === index);
         const isInRange = range.isVerseInRange(verseItem.verse);
-        const variant = isCurrentLive ? 'positive' : isInRange || focusedIndex === index ? 'active' : 'default';
+        const variant = isCurrentLive ? 'positive' : isInRange || focusedIndex === index ? 'muted' : 'ghost';
         const verseRef = `${activeBible.book} ${activeBible.chapter}:${verseItem.verse}`;
         return (
           <BibleVerseRowCard

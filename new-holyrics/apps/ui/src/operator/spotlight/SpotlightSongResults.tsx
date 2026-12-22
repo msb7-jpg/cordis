@@ -3,7 +3,7 @@
  * @description Grupo de louvores e canções para a Command Palette.
  */
 
-import { Music } from 'lucide-react';
+import { Music } from '@ui/components/ui/icons';
 import { Command } from 'cmdk';
 import type { SongSearchResult } from '@slices/songs/contracts/song-contracts';
 

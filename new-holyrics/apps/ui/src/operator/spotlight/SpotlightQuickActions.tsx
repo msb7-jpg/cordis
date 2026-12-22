@@ -3,7 +3,7 @@
  * @description Grupo de comandos de corte rápido de emergência para o Spotlight.
  */
 
-import { EyeOff, FileText, Snowflake } from 'lucide-react';
+import { EyeOff, FileText, Snowflake } from '@ui/components/ui/icons';
 import { Command } from 'cmdk';
 import { Kbd } from '@ui/components/ui/kbd';
 

@@ -4,7 +4,7 @@
  */
 
 import { useSignal } from '@preact/signals-react';
-import { ExternalLink, Monitor, Clock, Palette } from 'lucide-react';
+import { ExternalLink, Monitor, Clock, Palette } from '@ui/components/ui/icons';
 import type { ScreenState } from '@lumen/core';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
 import { UnifiedMediaPlayerPanel } from '@slices/media/ui/components/UnifiedMediaPlayerPanel';

@@ -3,7 +3,7 @@
  * @description Coluna central do console do operador exibindo preview de PPTX, Bíblia ou Música.
  */
 
-import { Loader2 } from 'lucide-react';
+import { Loader2 } from '@ui/components/ui/icons';
 import type { ActionCommand, ScreenState } from '@lumen/core';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
 import { BibleWorkspacePanel } from '@slices/bible/ui/components/BibleWorkspacePanel';

@@ -11,25 +11,25 @@
   --text-2xs: 0.625rem;
   --text-caption: 0.6875rem;
 
-  /* Neutral Studio Surfaces (1:1 zinc-950..zinc-100) */
-  --color-canvas: #09090b;
-  --color-surface: #18181b;
-  --color-elevated: #27272a;
-  --color-hover: #3f3f46;
-  --color-border: #27272a;
-  --color-border-strong: #3f3f46;
-  --color-border-focus: #52525b;
-  --color-border-subtle: rgba(255, 255, 255, 0.1);
+  /* Soft Studio Surfaces (Hex-inspired charcoal with translucent hairlines) */
+  --color-canvas: #0f0f12;
+  --color-surface: #16161a;
+  --color-elevated: #222227;
+  --color-hover: #32323a;
+  --color-border: rgba(255, 255, 255, 0.07);
+  --color-border-strong: rgba(255, 255, 255, 0.12);
+  --color-border-focus: rgba(255, 255, 255, 0.24);
+  --color-border-subtle: rgba(255, 255, 255, 0.05);
   --color-backdrop: rgba(0, 0, 0, 0.78);
   --color-scrim: #000000;
 
-  /* Foreground Hierarchy */
+  /* Foreground Hierarchy (WCAG AA+ on #0f0f12 / #16161a) */
   --color-foreground: #f4f4f5;
   --color-foreground-strong: #ffffff;
   --color-foreground-secondary: #e4e4e7;
   --color-foreground-soft: #d4d4d8;
-  --color-muted-foreground: #a1a1aa;
-  --color-subtle-foreground: #8e8e98;
+  --color-muted-foreground: #9b9ba5;
+  --color-subtle-foreground: #8a8a96;
   --color-faint-foreground: #52525b;
 
   /* Inverted / Primary CTA */
@@ -118,6 +118,11 @@
 }
 
 @layer components {
+  /* Smooth native anti-aliasing for Lucide icons (Hex studio feel) */
+  svg.lucide {
+    shape-rendering: auto;
+  }
+
   .react-flow__controls {
     background-color: var(--color-canvas);
     border: 1px solid var(--color-border);

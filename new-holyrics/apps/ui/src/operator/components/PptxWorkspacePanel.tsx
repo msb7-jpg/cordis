@@ -5,7 +5,7 @@
 
 import { useSignal } from '@preact/signals-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, ChevronLeft, ChevronRight, Presentation, RefreshCw } from 'lucide-react';
+import { AlertTriangle, ChevronLeft, ChevronRight, Presentation, RefreshCw } from '@ui/components/ui/icons';
 import type { ActionCommand, SlideItem } from '@lumen/core';
 import type { PptxPresentation } from '@slices/pptx/contracts/pptx-contracts';
 import { pptxService } from '@slices/pptx/ui/services/pptx-service';

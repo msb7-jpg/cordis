@@ -1,6 +1,6 @@
 /**
  * @module slices/navigation/ui/hooks/useAppUpdater
- * @description Controlador do Tauri Updater para verificar, baixar e instalar atualizações do LumenLite via GitHub Releases.
+ * @description Controlador do Tauri Updater para verificar, baixar e instalar atualizações do Cordis via GitHub Releases.
  */
 
 import { useEffect, useRef } from 'react';

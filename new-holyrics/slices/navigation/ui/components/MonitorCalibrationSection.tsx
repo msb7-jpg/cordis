@@ -3,7 +3,7 @@
  * @description Seção de calibração física (nudge direcional, deslocamento X/Y e zoom) do projetor.
  */
 
-import { ArrowUp, ArrowDown, ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react';
+import { ArrowUp, ArrowDown, ArrowLeft, ArrowRight, RotateCcw } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Slider } from '@ui/components/ui/slider';
 import { Surface } from '@ui/components/ui/surface';

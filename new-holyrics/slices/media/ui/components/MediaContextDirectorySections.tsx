@@ -3,7 +3,7 @@
  * @description Seções de ações de espaço vazio (canvas) e pasta do menu de contexto de mídias.
  */
 
-import { FolderPlus, FolderOpen, Upload, RefreshCw, Trash2, Pencil } from 'lucide-react';
+import { FolderPlus, FolderOpen, Upload, RefreshCw, Trash2, Pencil } from '@ui/components/ui/icons';
 import { ContextMenuItem } from '@ui/components/ui/context-menu';
 
 /** Propriedades da seção de ações no espaço vazio (canvas) do menu de contexto. */

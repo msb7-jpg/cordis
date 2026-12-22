@@ -4,7 +4,7 @@
  */
 
 import type { RefObject } from 'react';
-import { FolderPlus, FolderOpen, RefreshCw, Upload } from 'lucide-react';
+import { FolderPlus, FolderOpen, RefreshCw, Upload } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { FileInput } from '@ui/components/ui/file-input';
 import { SearchInput } from '@ui/components/ui/input';

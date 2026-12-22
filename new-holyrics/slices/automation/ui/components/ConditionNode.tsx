@@ -4,7 +4,7 @@
  */
 
 import { Handle, Position } from '@xyflow/react';
-import { GitBranch } from 'lucide-react';
+import { GitBranch } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Card } from '@ui/components/ui/card';
 import { Surface } from '@ui/components/ui/surface';

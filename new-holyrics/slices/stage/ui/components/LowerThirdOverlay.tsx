@@ -4,7 +4,7 @@
  * Renderizado tanto no telão principal (`/projector`) quanto na saída transparente do OBS (`/broadcast`).
  */
 
-import { Bell, AlertTriangle } from 'lucide-react';
+import { Bell, AlertTriangle } from '@ui/components/ui/icons';
 import { Surface, type SurfaceProps } from '@ui/components/ui/surface';
 import type { LowerThirdAlert } from '../../contracts/stage-contracts';
 

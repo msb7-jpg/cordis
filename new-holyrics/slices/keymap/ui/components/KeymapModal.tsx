@@ -4,7 +4,7 @@
  */
 
 import { useSignal } from '@preact/signals-react';
-import { Keyboard, RotateCcw, Check } from 'lucide-react';
+import { Keyboard, RotateCcw, Check } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { SearchInput } from '@ui/components/ui/input';

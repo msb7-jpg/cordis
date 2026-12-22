@@ -3,7 +3,7 @@
  * @description Barra de controles imediatos de saída ao vivo (F1, F2, F4).
  */
 
-import { EyeOff, FileText, Snowflake } from 'lucide-react';
+import { EyeOff, FileText, Snowflake } from '@ui/components/ui/icons';
 import type { OutputControlMask } from '@lumen/core';
 import { Button } from '@ui/components/ui/button';
 import { Kbd } from '@ui/components/ui/kbd';

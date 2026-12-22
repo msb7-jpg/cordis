@@ -3,7 +3,7 @@
  * @description Barra de navegação breadcrumb de subpastas com suporte a soltar itens arrastados.
  */
 
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Surface } from '@ui/components/ui/surface';

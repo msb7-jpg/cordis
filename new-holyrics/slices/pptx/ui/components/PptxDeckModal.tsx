@@ -4,7 +4,7 @@
  */
 
 import { useSignal } from '@preact/signals-react';
-import { Presentation, Upload, Play, Trash2 } from 'lucide-react';
+import { Presentation, Upload, Play, Trash2 } from '@ui/components/ui/icons';
 import type { ActionCommand, ScreenState } from '@lumen/core';
 import { Button } from '@ui/components/ui/button';
 import { EmptyState } from '@ui/components/ui/empty-state';

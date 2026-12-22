@@ -3,7 +3,7 @@
  * @description Barra de capítulo, seletor de intervalo `De–Até`, `Projetar` e `+ Roteiro` do `BibleStudioModal`.
  */
 
-import { ChevronLeft, ChevronRight, Play, Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Play, Plus } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Label } from '@ui/components/ui/label';

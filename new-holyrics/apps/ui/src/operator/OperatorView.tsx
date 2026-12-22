@@ -1,6 +1,6 @@
 /**
  * @module ui/operator/OperatorView
- * @description Console principal de operação litúrgica do LumenLite (Slate Pro Studio).
+ * @description Console principal de operação litúrgica do Cordis (Slate Pro Studio).
  */
 
 import { Surface } from '@ui/components/ui/surface';

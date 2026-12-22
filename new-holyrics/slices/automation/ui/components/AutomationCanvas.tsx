@@ -6,7 +6,7 @@
 
 import { ReactFlow, Controls, Background, BackgroundVariant } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { Trash2, Copy, Sliders } from 'lucide-react';
+import { Trash2, Copy, Sliders } from '@ui/components/ui/icons';
 import { ContextMenu, ContextMenuItem } from '@ui/components/ui/context-menu';
 import { Surface } from '@ui/components/ui/surface';
 import type { AutomationGraph } from '../../contracts/automation-contracts';

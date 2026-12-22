@@ -3,7 +3,7 @@
  * @description Aba de edição visual lado a lado de músicas com pré-visualização 16:9 em tempo real.
  */
 
-import { Music, Save } from 'lucide-react';
+import { Music, Save } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { Input } from '@ui/components/ui/input';

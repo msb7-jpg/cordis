@@ -38,7 +38,7 @@ interface MediaFilterOptions {
   query?: string;
 }
 
-/** Repositório atômico e indexador isolado de mídias e fundos do ecossistema LumenLite. */
+/** Repositório atômico e indexador isolado de mídias e fundos do ecossistema Cordis. */
 export class MediaRepository {
   private mediaItems: MediaItem[] = [];
   private playlists: AudioPlaylist[] = [];

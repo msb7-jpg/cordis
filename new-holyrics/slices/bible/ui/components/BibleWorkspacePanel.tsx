@@ -3,7 +3,7 @@
  * @description Workspace central enxuto dedicado à exibição de leituras bíblicas do Roteiro.
  */
 
-import { BookOpen } from 'lucide-react';
+import { BookOpen } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { Surface } from '@ui/components/ui/surface';

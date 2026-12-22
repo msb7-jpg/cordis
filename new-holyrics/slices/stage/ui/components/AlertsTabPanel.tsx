@@ -4,7 +4,7 @@
  */
 
 import { useSignal } from '@preact/signals-react';
-import { Bell, Trash2, CheckCircle2, Play } from 'lucide-react';
+import { Bell, Trash2, CheckCircle2, Play } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Input } from '@ui/components/ui/input';

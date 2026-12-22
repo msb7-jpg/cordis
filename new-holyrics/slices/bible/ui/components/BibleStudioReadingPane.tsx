@@ -3,7 +3,7 @@
  * @description Coluna esquerda de leitura, seleção de intervalo X–Y e projeção do `BibleStudioModal`.
  */
 
-import { BookOpen, Plus } from 'lucide-react';
+import { BookOpen, Plus } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import { EmptyState } from '@ui/components/ui/empty-state';

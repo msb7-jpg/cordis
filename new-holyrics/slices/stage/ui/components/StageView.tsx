@@ -3,7 +3,7 @@
  * @description Monitor de Retorno de Palco (`/stage` - RF-02, RF-25).
  */
 
-import { ArrowRight, AlertCircle } from 'lucide-react';
+import { ArrowRight, AlertCircle } from '@ui/components/ui/icons';
 import type { ScreenState } from '@lumen/core';
 import { Badge } from '@ui/components/ui/badge';
 import { Surface, type SurfaceProps } from '@ui/components/ui/surface';

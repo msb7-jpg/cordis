@@ -36,7 +36,7 @@ export const SongSchema = z.object({
 });
 
 /**
- * Entidade canônica de música no LumenLite.
+ * Entidade canônica de música no Cordis.
  */
 export type Song = z.infer<typeof SongSchema>;
 

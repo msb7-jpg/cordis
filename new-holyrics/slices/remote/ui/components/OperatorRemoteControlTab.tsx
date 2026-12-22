@@ -3,7 +3,7 @@
  * @description Aba principal de controle de saída, carrossel 16:9 com swipe e miniaturas do console móvel do operador.
  */
 
-import { EyeOff, FileText, ImageOff, Snowflake } from 'lucide-react';
+import { EyeOff, FileText, ImageOff, Snowflake } from '@ui/components/ui/icons';
 import type { ActionCommand, ScreenState } from '@lumen/core';
 import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigation/contracts/projector-contracts';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';

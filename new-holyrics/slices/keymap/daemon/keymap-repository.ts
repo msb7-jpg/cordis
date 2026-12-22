@@ -80,7 +80,7 @@ export class KeymapRepository {
   }
 
   /**
-   * Restaura os atalhos de teclado para os padrões de fábrica do LumenLite.
+   * Restaura os atalhos de teclado para os padrões de fábrica do Cordis.
    *
    * @returns Configuração padrão restaurada e persistida.
    */

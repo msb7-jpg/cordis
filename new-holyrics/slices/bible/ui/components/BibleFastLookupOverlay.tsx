@@ -3,7 +3,7 @@
  * @description Painel interno de Busca Rápida 3 passos (Livro → Capítulo → Versículo/Intervalo) no estilo Holyrics.
  */
 
-import { ArrowLeft, X, Zap } from 'lucide-react';
+import { ArrowLeft, X, Zap } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Input } from '@ui/components/ui/input';

@@ -17,8 +17,8 @@ import {
   Copy,
   ArrowUp,
   ArrowDown,
-  type LucideIcon,
-} from 'lucide-react';
+  type IconComponent,
+} from '@ui/components/ui/icons';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
 import type { LiturgyContextMenuProps } from '../components/LiturgyContextMenu';
 
@@ -28,7 +28,7 @@ import type { LiturgyContextMenuProps } from '../components/LiturgyContextMenu';
 export interface MenuActionEntry {
   key: string;
   label: string;
-  icon: LucideIcon;
+  icon: IconComponent;
   iconClass: string;
   destructive?: boolean;
   onClick: () => void;

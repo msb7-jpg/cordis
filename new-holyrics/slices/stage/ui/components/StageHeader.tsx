@@ -3,7 +3,7 @@
  * @description Cabeçalho superior do Monitor de Retorno de Palco com título, badges de status, cronômetro e relógio.
  */
 
-import { Clock, Timer } from 'lucide-react';
+import { Clock, Timer } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Surface } from '@ui/components/ui/surface';
 import { formatCountdownTime } from '../../contracts/stage-contracts';

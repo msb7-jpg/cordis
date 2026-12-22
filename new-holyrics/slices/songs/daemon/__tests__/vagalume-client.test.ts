@@ -3,7 +3,7 @@ import { VagalumeClient } from '../vagalume-client';
 import { SongSchema } from '../../contracts/song-contracts';
 
 describe('VagalumeClient', () => {
-  it('converte corretamente blocos de texto em seções semânticas do LumenLite', () => {
+  it('converte corretamente blocos de texto em seções semânticas do Cordis', () => {
     const rawLyrics = `
       Te amo, ó Deus
       Tua graça nunca falha

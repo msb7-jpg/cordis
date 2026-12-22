@@ -1,10 +1,10 @@
 /**
  * @module slices/navigation/ui/components/DiagnosticsModal
- * @description Modal de Diagnóstico, Informações Técnicas e Atualizações Desktop (Tauri Updater) do LumenLite.
+ * @description Modal de Diagnóstico, Informações Técnicas e Atualizações Desktop (Tauri Updater) do Cordis.
  */
 
 import { useSignal } from '@preact/signals-react';
-import { Activity, Check, Copy, Cpu, Download, Monitor, Presentation, RefreshCw, Wifi } from 'lucide-react';
+import { Activity, Check, Copy, Cpu, Download, Monitor, Presentation, RefreshCw, Wifi } from '@ui/components/ui/icons';
 import type { ScreenState } from '@lumen/core';
 import type { PptxRenderCapabilities } from '@slices/pptx/contracts/pptx-contracts';
 import { usePptxCapabilitiesQuery } from '@slices/pptx/ui/queries/pptx-queries';
@@ -109,7 +109,7 @@ function UpdaterSection({ updater }: { updater?: UpdaterControls }) {
 }
 
 /**
- * Modal de diagnóstico técnico e status de infraestrutura do LumenLite.
+ * Modal de diagnóstico técnico e status de infraestrutura do Cordis.
  */
 export function DiagnosticsModal({ isOpen, isConnected, state, updater, onClose }: DiagnosticsModalProps) {
   const { data: pptxCapabilities, isPending: isCheckingPptx } = usePptxCapabilitiesQuery(isOpen);
@@ -118,7 +118,7 @@ export function DiagnosticsModal({ isOpen, isConnected, state, updater, onClose 
 
   const handleCopyDiagnostics = async () => {
     const summary = [
-      `LumenLite Studio v1.0.0`,
+      `Cordis Studio v1.0.0`,
       `Conexão: ${isConnected ? 'Online' : 'Reconectando'}`,
       `Modo: ${state.mode} (v${state.version})`,
       `Slide: ${state.foreground.slideIndex + 1}/${Math.max(state.foreground.totalSlides, 1)}`,
@@ -135,7 +135,7 @@ export function DiagnosticsModal({ isOpen, isConnected, state, updater, onClose 
     <Modal isOpen={isOpen} onClose={onClose} size="sm" testId="diagnostics-modal">
       <ModalHeader
         icon={<Activity className="h-4 w-4" strokeWidth={1.75} />}
-        title="Diagnóstico & Sobre o LumenLite"
+        title="Diagnóstico & Sobre o Cordis"
         onClose={onClose}
         closeTitle="Fechar diagnóstico"
       />
@@ -191,7 +191,7 @@ export function DiagnosticsModal({ isOpen, isConnected, state, updater, onClose 
             textTone="muted"
             className="mt-1 flex items-center justify-between"
           >
-            <span>LumenLite v1.0.0</span>
+            <span>Cordis v1.0.0</span>
             <Button variant="secondary" size="xs" onClick={() => void handleCopyDiagnostics()}>
               {copied.value ? <Check className="h-3 w-3 text-live-foreground" /> : <Copy className="h-3 w-3" />}
               <span>{copied.value ? 'Copiado' : 'Copiar Diagnóstico'}</span>

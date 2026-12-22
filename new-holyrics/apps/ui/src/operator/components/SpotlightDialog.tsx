@@ -1,10 +1,10 @@
 /**
  * @module ui/operator/components/SpotlightDialog
- * @description Command Palette / Spotlight universal do LumenLite construído sobre cmdk e TanStack Query v5.
+ * @description Command Palette / Spotlight universal do Cordis construído sobre cmdk e TanStack Query v5.
  */
 
 import { Command } from 'cmdk';
-import { Search, Loader2 } from 'lucide-react';
+import { Search, Loader2 } from '@ui/components/ui/icons';
 import { Kbd } from '@ui/components/ui/kbd';
 import { Modal } from '@ui/components/ui/modal';
 import { Surface } from '@ui/components/ui/surface';

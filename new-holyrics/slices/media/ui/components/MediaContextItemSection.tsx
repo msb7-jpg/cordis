@@ -14,7 +14,7 @@ import {
   Plus,
   BookOpen,
   Palette,
-} from 'lucide-react';
+} from '@ui/components/ui/icons';
 import { ContextMenuItem, ContextMenuLabel, ContextMenuSeparator } from '@ui/components/ui/context-menu';
 
 /** Propriedades da seção de item individual do menu de contexto. */

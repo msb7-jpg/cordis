@@ -6,7 +6,7 @@
 
 import { useSignal } from '@preact/signals-react';
 import { useQuery } from '@tanstack/react-query';
-import { History, BarChart3, Clock } from 'lucide-react';
+import { History, BarChart3, Clock } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';

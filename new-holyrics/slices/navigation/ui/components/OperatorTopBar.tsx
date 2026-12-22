@@ -3,7 +3,7 @@
  * @description Barra superior do console do operador com identidade limpa, título editável do evento, busca global centralizada e controles críticos de saída.
  */
 
-import { BookOpen, Download, Search, WifiOff } from 'lucide-react';
+import { BookOpen, Download, Search, WifiOff } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Kbd } from '@ui/components/ui/kbd';
@@ -149,12 +149,10 @@ export function OperatorTopBar({
       <div className="flex min-w-0 items-center gap-3">
         <div
           className="flex shrink-0 items-center gap-2 text-xs font-semibold tracking-tight text-foreground"
-          title="LumenLite — Console de Projeção"
+          title="Cordis — Console de Projeção"
         >
-          <Surface tone="base" border="all" radius="md" className="flex h-6 w-6 items-center justify-center">
-            <Surface tone="contrast" radius="full" className="h-2 w-2" />
-          </Surface>
-          <span className="hidden font-medium text-foreground-soft sm:inline">LumenLite</span>
+          <img src="/favicon.svg?v=2" alt="" className="h-6 w-6 shrink-0 rounded-md" />
+          <span className="hidden font-medium text-foreground-soft sm:inline">Cordis</span>
         </div>
 
         <span className="text-hover">/</span>

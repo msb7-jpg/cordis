@@ -3,7 +3,7 @@
  * @description Barra superior de status OBS, criação de nós (incluindo FSM), controle de simulação e salvamento.
  */
 
-import { Plus, Save, Play, Square, CheckCircle2, AlertCircle, Clock, Layers } from 'lucide-react';
+import { Plus, Save, Play, Square, CheckCircle2, AlertCircle, Clock, Layers } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Surface } from '@ui/components/ui/surface';

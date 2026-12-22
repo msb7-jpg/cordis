@@ -3,7 +3,7 @@
  * @description Grade compacta de subpastas filhas com suporte a drag-and-drop e menu de contexto.
  */
 
-import { Folder } from 'lucide-react';
+import { Folder } from '@ui/components/ui/icons';
 import { ListItem } from '@ui/components/ui/list-item';
 
 /** Propriedades da grade de subpastas filhas na grade de mídias. */

@@ -3,7 +3,7 @@
  * @description Painel padronizado de Apresentações e PDFs com busca, pastas reais em disco, seleção em lote (Marquee), menu de contexto rico e abertura no SO (FEAT-006..008).
  */
 
-import { Folder } from 'lucide-react';
+import { Folder } from '@ui/components/ui/icons';
 import { ListItem } from '@ui/components/ui/list-item';
 import { Surface } from '@ui/components/ui/surface';
 import type { PptxPresentation } from '../../contracts/pptx-contracts';

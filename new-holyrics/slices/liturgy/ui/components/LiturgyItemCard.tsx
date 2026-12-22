@@ -3,7 +3,7 @@
  * @description Card individual de item polimórfico renderizado na coluna do roteiro litúrgico.
  */
 
-import { Music, BookOpen, Film, FileText, Clock, Presentation } from 'lucide-react';
+import { Music, BookOpen, Film, FileText, Clock, Presentation } from '@ui/components/ui/icons';
 import { Card } from '@ui/components/ui/card';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
 

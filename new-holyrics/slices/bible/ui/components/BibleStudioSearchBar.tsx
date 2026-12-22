@@ -3,7 +3,7 @@
  * @description Barra superior de busca inteligente do `BibleStudioModal` com chips de desambiguação e gatilho da Busca Rápida.
  */
 
-import { X, Zap } from 'lucide-react';
+import { X, Zap } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { SearchInput } from '@ui/components/ui/input';
 import { Kbd } from '@ui/components/ui/kbd';
