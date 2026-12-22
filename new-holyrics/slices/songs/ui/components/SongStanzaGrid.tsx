@@ -3,7 +3,7 @@
  * @description Grid central minimalista de estrofes da música selecionada na Coluna Central do Operador (FEAT-014).
  */
 
-import { Pencil } from 'lucide-react';
+import { Pencil } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';

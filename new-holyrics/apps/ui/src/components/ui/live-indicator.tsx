@@ -1,4 +1,4 @@
-import { Radio } from 'lucide-react';
+import { Radio } from '@ui/components/ui/icons';
 import { cn } from '@ui/lib/utils';
 
 export interface LiveIndicatorProps {

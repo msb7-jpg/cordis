@@ -4,7 +4,7 @@
  */
 
 import type { RefObject } from 'react';
-import { Film, Check, FolderOpen, Upload, Trash2 } from 'lucide-react';
+import { Film, Check, FolderOpen, Upload, Trash2 } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';

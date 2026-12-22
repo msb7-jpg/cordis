@@ -3,7 +3,7 @@
  * @description Controles de energia, inicialização automática e seleção de interface LAN do servidor remoto.
  */
 
-import { Power, Wifi } from 'lucide-react';
+import { Power, Wifi } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Select } from '@ui/components/ui/select';
 import { Surface } from '@ui/components/ui/surface';

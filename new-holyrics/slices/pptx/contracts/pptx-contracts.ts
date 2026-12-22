@@ -40,7 +40,7 @@ const PptxSlideSchema = z.object({
 export type PptxSlide = z.infer<typeof PptxSlideSchema>;
 
 /**
- * Apresentação completa (deck de slides) persistida no LumenLite.
+ * Apresentação completa (deck de slides) persistida no Cordis.
  */
 export const PptxPresentationSchema = z.object({
   id: z.string(),

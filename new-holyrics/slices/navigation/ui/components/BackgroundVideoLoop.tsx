@@ -134,6 +134,7 @@ export function BackgroundVideoLoop({
         src={background.source}
         alt=""
         decoding="async"
+        style={{ transform: 'translateZ(0)', backfaceVisibility: 'hidden' }}
         className="absolute inset-0 h-full w-full object-cover transition-opacity duration-500"
       />
     );

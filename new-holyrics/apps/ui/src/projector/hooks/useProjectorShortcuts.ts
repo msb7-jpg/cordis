@@ -18,7 +18,7 @@ const PROJECTOR_SHORTCUT_KEY = {
  */
 export function useProjectorShortcuts(dispatch?: (command: ActionCommand) => void): void {
   useEffect(() => {
-    document.title = 'LumenLite — Projetor HDMI';
+    document.title = 'Cordis — Projetor HDMI';
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === PROJECTOR_SHORTCUT_KEY.F1 && dispatch) {

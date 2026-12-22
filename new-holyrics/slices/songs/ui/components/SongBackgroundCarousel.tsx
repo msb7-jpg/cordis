@@ -3,7 +3,7 @@
  * @description Carrossel horizontal de miniaturas 16:9 para seleção intuitiva de fundo de música.
  */
 
-import { Film, Ban } from 'lucide-react';
+import { Film, Ban } from '@ui/components/ui/icons';
 import { Card } from '@ui/components/ui/card';
 import { Surface } from '@ui/components/ui/surface';
 import type { MediaItem } from '@slices/media/contracts/media-contracts';

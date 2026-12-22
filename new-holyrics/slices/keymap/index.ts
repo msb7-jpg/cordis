@@ -1,6 +1,6 @@
 /**
  * @module slices/keymap
- * @description Fatia de Mapeamento Declarativo de Atalhos de Teclado do LumenLite (`keybindings.json`).
+ * @description Fatia de Mapeamento Declarativo de Atalhos de Teclado do Cordis (`keybindings.json`).
  */
 
 export { KeymapRepository } from './daemon/keymap-repository';

@@ -4,7 +4,7 @@
  */
 
 import type { RefObject } from 'react';
-import { Film, Image as ImageIcon, Upload, FolderPlus, FolderOpen, RefreshCw } from 'lucide-react';
+import { Film, Image as ImageIcon, Upload, FolderPlus, FolderOpen, RefreshCw } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { FileInput } from '@ui/components/ui/file-input';
 import { SearchInput } from '@ui/components/ui/input';

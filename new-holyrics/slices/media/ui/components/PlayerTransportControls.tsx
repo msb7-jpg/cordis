@@ -3,7 +3,7 @@
  * @description Barra de controles de transporte (play/pause, navegação, repetição, shuffle e volume) do player unificado.
  */
 
-import { Play, Pause, SkipForward, SkipBack, Volume2, VolumeX, Repeat, Shuffle } from 'lucide-react';
+import { Play, Pause, SkipForward, SkipBack, Volume2, VolumeX, Repeat, Shuffle } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Slider } from '@ui/components/ui/slider';
 import type { RepeatMode } from '../../contracts/media-contracts';

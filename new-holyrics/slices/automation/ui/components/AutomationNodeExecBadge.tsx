@@ -3,7 +3,7 @@
  * @description Selo compacto e animado de status de execução passo a passo exibido nos nós do canvas DAG.
  */
 
-import { CheckCircle2, Loader2, XCircle } from 'lucide-react';
+import { CheckCircle2, Loader2, XCircle } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import type { NodeExecutionState } from '../hooks/useAutomationExecutionPlayback';
 

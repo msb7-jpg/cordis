@@ -3,7 +3,7 @@
  * @description Cabeçalho enxuto da faixa inferior de slides ao vivo (título, contador, Anterior/Próximo, ESC Sair e Minimizar).
  */
 
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Minus, Plus, X } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Minus, Plus, X } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Kbd } from '@ui/components/ui/kbd';
 import { LiveIndicator } from '@ui/components/ui/live-indicator';

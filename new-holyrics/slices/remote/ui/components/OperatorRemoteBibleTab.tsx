@@ -3,7 +3,7 @@
  * @description Aba de Bíblia inteligente do console remoto móvel com projeção imediata e controles de versículo.
  */
 
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from '@ui/components/ui/icons';
 import type { ActionCommand, ScreenState } from '@lumen/core';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
 import { BibleSearchExplorer } from '@slices/bible/ui/components/BibleSearchExplorer';

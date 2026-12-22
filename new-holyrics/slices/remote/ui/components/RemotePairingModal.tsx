@@ -5,7 +5,7 @@
  */
 
 import { useSignal } from '@preact/signals-react';
-import { QrCode, Smartphone, RefreshCw, ExternalLink, Copy, Check } from 'lucide-react';
+import { QrCode, Smartphone, RefreshCw, ExternalLink, Copy, Check } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
 import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';

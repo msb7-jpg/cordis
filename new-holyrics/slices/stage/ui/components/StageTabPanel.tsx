@@ -3,7 +3,7 @@
  * @description Aba de controle do Monitor de Palco e Recado Exclusivo ao Púlpito.
  */
 
-import { ExternalLink, MessageSquare, CheckCircle2, EyeOff, Play } from 'lucide-react';
+import { ExternalLink, MessageSquare, CheckCircle2, EyeOff, Play } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Input } from '@ui/components/ui/input';

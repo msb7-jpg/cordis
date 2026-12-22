@@ -3,7 +3,7 @@
  * @description Prévia ao vivo dos versículos na etapa 3 da Busca Rápida (`João 3:16` aparece enquanto digita).
  */
 
-import { Plus } from 'lucide-react';
+import { Plus } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';

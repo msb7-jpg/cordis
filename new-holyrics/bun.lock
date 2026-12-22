@@ -80,6 +80,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@lumen/core": "workspace:*",
+        "@material-symbols-svg/react": "^0.19.4",
         "@preact/signals-react": "^3.13.0",
         "@reactuses/core": "^6.7.0",
         "@tanstack/react-query": "^5.105.0",
@@ -344,6 +345,8 @@
     "@lumen/daemon": ["@lumen/daemon@workspace:apps/daemon"],
 
     "@lumen/ui": ["@lumen/ui@workspace:apps/ui"],
+
+    "@material-symbols-svg/react": ["@material-symbols-svg/react@0.19.4", "", { "peerDependencies": { "react": "^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0" } }, "sha512-5d3o1ojdo/9L5fNKD+a6mv6p2mbEgS3Jh7HdkotQLNQurL9QSHCPo0nog+wMaDSXlDQAn63pgt5kYKPJuUU1Ag=="],
 
     "@microsoft/fetch-event-source": ["@microsoft/fetch-event-source@2.0.1", "", {}, "sha512-W6CLUJ2eBMw3Rec70qrsEW0jOm/3twwJv21mrmj2yORiaVmVYGS4sSS5yUwvQc1ZlDLYGPnClVWmUUMagKNsfA=="],
 

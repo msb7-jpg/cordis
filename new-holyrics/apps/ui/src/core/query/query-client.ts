@@ -1,7 +1,7 @@
 import { QueryClient } from '@tanstack/react-query';
 
 /**
- * Instância centralizada do TanStack QueryClient otimizada para o Daemon LumenLite local.
+ * Instância centralizada do TanStack QueryClient otimizada para o Daemon Cordis local.
  * Como o banco de dados é SQLite local com latência sub-3ms, reduzimos re-fetchings desnecessários.
  */
 export const queryClient = new QueryClient({

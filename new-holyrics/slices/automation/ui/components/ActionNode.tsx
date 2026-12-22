@@ -4,7 +4,7 @@
  */
 
 import { Handle, Position } from '@xyflow/react';
-import { Video, Globe, Layers, Clock } from 'lucide-react';
+import { Video, Globe, Layers, Clock } from '@ui/components/ui/icons';
 import { Badge, type BadgeProps } from '@ui/components/ui/badge';
 import { Card, type CardProps } from '@ui/components/ui/card';
 import type { AutomationNode } from '../../contracts/automation-contracts';

@@ -4,7 +4,7 @@
  */
 
 import type { RefObject } from 'react';
-import { Check, ChevronDown, Pencil, Download, Upload, FilePlus2 } from 'lucide-react';
+import { Check, ChevronDown, Pencil, Download, Upload, FilePlus2 } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { ContextMenuItem, ContextMenuSeparator } from '@ui/components/ui/context-menu';
 import { FileInput } from '@ui/components/ui/file-input';

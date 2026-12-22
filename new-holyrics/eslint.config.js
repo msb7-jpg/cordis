@@ -182,6 +182,23 @@ const uiModulesConfig = {
             name: '@preact/signals-react/runtime',
             message: 'useSignals() is unnecessary with @preact/signals-react-transform.',
           },
+          {
+            name: 'lucide-react',
+            message:
+              "Import icons from '@ui/components/ui/icons' so icon libraries remain swappable in one place.",
+          },
+          {
+            name: '@material-symbols-svg/react',
+            message:
+              "Import icons from '@ui/components/ui/icons' so icon libraries remain swappable in one place.",
+          },
+        ],
+        patterns: [
+          {
+            group: ['@material-symbols-svg/*'],
+            message:
+              "Import icons from '@ui/components/ui/icons' so icon libraries remain swappable in one place.",
+          },
         ],
       },
     ],
@@ -210,6 +227,23 @@ const hooksAndStoresConfig = {
           {
             name: '@preact/signals-react/runtime',
             message: 'useSignals() is unnecessary with @preact/signals-react-transform.',
+          },
+          {
+            name: 'lucide-react',
+            message:
+              "Import icons from '@ui/components/ui/icons' so icon libraries remain swappable in one place.",
+          },
+          {
+            name: '@material-symbols-svg/react',
+            message:
+              "Import icons from '@ui/components/ui/icons' so icon libraries remain swappable in one place.",
+          },
+        ],
+        patterns: [
+          {
+            group: ['@material-symbols-svg/*'],
+            message:
+              "Import icons from '@ui/components/ui/icons' so icon libraries remain swappable in one place.",
           },
         ],
       },

@@ -3,7 +3,7 @@
  * @description Navegador em 3 cliques (AT/NT → Livro → Capítulo) inspirado no `BibleMain` do Holyrics legado.
  */
 
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
 import { Skeleton } from '@ui/components/ui/skeleton';

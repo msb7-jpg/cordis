@@ -3,7 +3,7 @@
  * @description Modal de configuração de monitores de saída, resolução, tipografia e calibração física do projetor (FEAT-010).
  */
 
-import { Monitor, ExternalLink, Check } from 'lucide-react';
+import { Monitor, ExternalLink, Check } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import { Label } from '@ui/components/ui/label';

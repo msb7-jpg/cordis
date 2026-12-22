@@ -14,7 +14,7 @@
 import { z } from 'zod';
 
 /**
- * Tipos de mídia suportados pelo ecossistema LumenLite.
+ * Tipos de mídia suportados pelo ecossistema Cordis.
  */
 export const MediaTypeSchema = z.enum(['IMAGE', 'VIDEO', 'AUDIO']);
 /** União tipada de categorias de mídia suportadas. */

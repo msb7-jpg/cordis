@@ -119,7 +119,7 @@ export class VagalumeClient {
       const url = `${this.baseUrl}/search.excerpt?q=${encodeURIComponent(trimmed)}&limit=10`;
       const res = await fetch(url, {
         signal,
-        headers: { Accept: 'application/json', 'User-Agent': 'LumenLite/1.0' },
+        headers: { Accept: 'application/json', 'User-Agent': 'Cordis/1.0' },
       });
       if (!res.ok) {
         throw new Error(`Vagalume API search failed with status ${res.status}`);
@@ -150,7 +150,7 @@ export class VagalumeClient {
     const url = `https://lrclib.net/api/search?q=${encodeURIComponent(query)}`;
     const res = await fetch(url, {
       signal,
-      headers: { Accept: 'application/json', 'User-Agent': 'LumenLite/1.0' },
+      headers: { Accept: 'application/json', 'User-Agent': 'Cordis/1.0' },
     });
     if (!res.ok) return [];
     const tracks = (await res.json()) as LrcLibTrack[];
@@ -185,7 +185,7 @@ export class VagalumeClient {
     const url = `${this.baseUrl}/search.php?musid=${encodeURIComponent(musId)}${apiKeyParam}`;
     const res = await fetch(url, {
       signal,
-      headers: { Accept: 'application/json', 'User-Agent': 'LumenLite/1.0' },
+      headers: { Accept: 'application/json', 'User-Agent': 'Cordis/1.0' },
     });
     if (!res.ok) {
       throw new Error(`Vagalume API get lyrics failed with status ${res.status}`);
@@ -209,7 +209,7 @@ export class VagalumeClient {
     const numericId = musId.replace('lrclib:', '');
     const res = await fetch(`https://lrclib.net/api/get/${encodeURIComponent(numericId)}`, {
       signal,
-      headers: { Accept: 'application/json', 'User-Agent': 'LumenLite/1.0' },
+      headers: { Accept: 'application/json', 'User-Agent': 'Cordis/1.0' },
     });
     if (!res.ok) return null;
     const track = (await res.json()) as LrcLibTrack;
@@ -228,7 +228,7 @@ export class VagalumeClient {
     const slug = musId.replace('letras:', '');
     const res = await fetch(`https://www.letras.mus.br/${slug}/`, {
       signal,
-      headers: { 'User-Agent': 'Mozilla/5.0 LumenLite/1.0' },
+      headers: { 'User-Agent': 'Mozilla/5.0 Cordis/1.0' },
     });
     if (!res.ok) return null;
     const html = await res.text();
@@ -250,7 +250,7 @@ export class VagalumeClient {
   }
 
   /**
-   * Obtém a letra completa de uma música e converte para o modelo Song do LumenLite.
+   * Obtém a letra completa de uma música e converte para o modelo Song do Cordis.
    *
    * @param musId - Identificador (`lrclib:...`, `letras:...` ou ID legado).
    * @param signal - Sinal de cancelamento AbortSignal opcional.

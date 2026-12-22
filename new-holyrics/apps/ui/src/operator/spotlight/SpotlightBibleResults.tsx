@@ -3,7 +3,7 @@
  * @description Grupos de resultados bíblicos (lookup pontual e busca FTS5) para o Spotlight.
  */
 
-import { BookOpen, CornerDownLeft } from 'lucide-react';
+import { BookOpen, CornerDownLeft } from '@ui/components/ui/icons';
 import { Command } from 'cmdk';
 import type { BibleLookupResponse, BibleSearchResult } from '@slices/bible/contracts/bible-contracts';
 

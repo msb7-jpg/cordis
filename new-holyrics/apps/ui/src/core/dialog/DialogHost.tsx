@@ -5,7 +5,7 @@
 
 import { useSyncExternalStore } from 'react';
 import { useSignal } from '@preact/signals-react';
-import { AlertTriangle, MessageSquareText } from 'lucide-react';
+import { AlertTriangle, MessageSquareText } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Input } from '@ui/components/ui/input';
 import { Label } from '@ui/components/ui/label';

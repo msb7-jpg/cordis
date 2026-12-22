@@ -3,7 +3,7 @@
  * @description Painel central do Workspace para visualizar, editar, enviar ao palco e projetar anotações de culto (`TEXT`).
  */
 
-import { FileText, Pencil, Send } from 'lucide-react';
+import { FileText, Pencil, Send } from '@ui/components/ui/icons';
 import type { SlideItem } from '@lumen/core';
 import { stageService } from '@slices/stage/ui/services/stage-service';
 import { Badge } from '@ui/components/ui/badge';

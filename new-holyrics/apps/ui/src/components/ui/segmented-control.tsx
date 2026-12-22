@@ -16,7 +16,7 @@ export const segmentedControlVariants = cva('rounded-lg border border-border bg-
       6: 'grid-cols-6',
     },
     tone: {
-      default: 'bg-surface border-border',
+      default: 'bg-surface/80 border-border-subtle',
       recessed: 'bg-canvas border-border',
     },
   },

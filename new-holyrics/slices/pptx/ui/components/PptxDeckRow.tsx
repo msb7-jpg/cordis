@@ -3,7 +3,7 @@
  * @description Item individual de apresentação PPTX/PDF na lista com drag-and-drop e menu de contexto.
  */
 
-import { AlertTriangle, RefreshCw, Trash2 } from 'lucide-react';
+import { AlertTriangle, RefreshCw, Trash2 } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { ListItem } from '@ui/components/ui/list-item';
 import type { PptxPresentation } from '../../contracts/pptx-contracts';

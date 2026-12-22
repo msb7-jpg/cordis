@@ -3,7 +3,7 @@
  * @description Card compacto exibido na Coluna 2 quando uma referência bíblica é reconhecida na busca.
  */
 
-import { BookOpen, CornerDownLeft, Plus } from 'lucide-react';
+import { BookOpen, CornerDownLeft, Plus } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';

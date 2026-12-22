@@ -4,7 +4,7 @@
  */
 
 import { useSignal } from '@preact/signals-react';
-import { AlertCircle, CheckCircle2, Plug, RefreshCw, Video } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Plug, RefreshCw, Video } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Checkbox } from '@ui/components/ui/checkbox';
 import { Input } from '@ui/components/ui/input';

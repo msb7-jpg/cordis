@@ -7,7 +7,7 @@ import type { ScreenState } from '@lumen/core';
 import { Button } from '@ui/components/ui/button';
 import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
 import { Select } from '@ui/components/ui/select';
-import { BookOpen, Download } from 'lucide-react';
+import { BookOpen, Download } from '@ui/components/ui/icons';
 import type { BibleLookupResponse } from '../../contracts/bible-contracts';
 import { resolveLiveVerseNumber } from '../hooks/bible-studio-helpers';
 import { useBibleStudioController } from '../hooks/useBibleStudioController';

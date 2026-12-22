@@ -3,7 +3,7 @@
  * @description Modal de configuração do Tema Global da projeção (fundo padrão, fundo bíblico e tipografia padrão - FEAT-013).
  */
 
-import { Palette } from 'lucide-react';
+import { Palette } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { ColorInput } from '@ui/components/ui/color-input';
 import { Field } from '@ui/components/ui/label';

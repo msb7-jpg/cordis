@@ -4,7 +4,7 @@
  */
 
 import { Handle, Position } from '@xyflow/react';
-import { Zap } from 'lucide-react';
+import { Zap } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Card } from '@ui/components/ui/card';
 import type { AutomationNode } from '../../contracts/automation-contracts';

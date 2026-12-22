@@ -67,7 +67,7 @@ function resolveDefaultArrangement(order: number[] | undefined, sections: SongSe
 }
 
 /**
- * Converte uma estrutura `LegacyHolyricsSong` (de JSON ou arquivo `.txt`/`.muf`) para o modelo canônico `Song` do LumenLite.
+ * Converte uma estrutura `LegacyHolyricsSong` (de JSON ou arquivo `.txt`/`.muf`) para o modelo canônico `Song` do Cordis.
  *
  * @param legacy - Objeto de música no formato do Holyrics original.
  * @returns Entidade `Song` higienizada e pronta para o SQLite FTS5.

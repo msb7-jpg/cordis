@@ -3,7 +3,7 @@
  * @description Painel de resultados FTS5 da busca textual no `BibleStudioModal`.
  */
 
-import { BookOpen, Plus } from 'lucide-react';
+import { BookOpen, Plus } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';

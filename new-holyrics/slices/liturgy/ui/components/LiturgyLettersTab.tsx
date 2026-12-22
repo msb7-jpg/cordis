@@ -3,7 +3,7 @@
  * @description Aba de Letras e Busca Bíblica Rápida da Coluna 1 do operador.
  */
 
-import { Loader2, Upload, History } from 'lucide-react';
+import { Loader2, Upload, History } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { SearchInput } from '@ui/components/ui/input';
 import { Surface } from '@ui/components/ui/surface';

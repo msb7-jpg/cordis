@@ -3,7 +3,7 @@
  * @description Card compacto de intervalo resolvido (ex: `Jó 3:1-10`) no explorador bíblico móvel.
  */
 
-import { Play, Plus } from 'lucide-react';
+import { Play, Plus } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import type { BibleLookupResponse } from '../../contracts/bible-contracts';

@@ -178,8 +178,10 @@ export function ProjectorScreen({
         style={{
           width: '1920px',
           height: '1080px',
-          transform: `scale(${previewScale})`,
+          transform: `translateZ(0) scale(${previewScale})`,
           transformOrigin: 'top left',
+          backfaceVisibility: 'hidden',
+          willChange: 'transform',
         }}
         className="relative"
       >

@@ -79,9 +79,9 @@ const DISPLAY_API_ROUTES: Record<string, DisplayApiHandler> = {
 };
 
 const STATIC_DISPLAY_PAGES: Record<string, string> = {
-  '/broadcast': 'LumenLite Broadcast',
-  '/stage': 'LumenLite Stage Monitor',
-  '/remote/preacher': 'LumenLite Preacher Remote',
+  '/broadcast': 'Cordis Broadcast',
+  '/stage': 'Cordis Stage Monitor',
+  '/remote/preacher': 'Cordis Preacher Remote',
 };
 
 /**

@@ -3,7 +3,7 @@
  * @description Conteúdo da aba Roteiro com lista reordenável de itens litúrgicos e área de drop.
  */
 
-import { Calendar } from 'lucide-react';
+import { Calendar } from '@ui/components/ui/icons';
 import { Card } from '@ui/components/ui/card';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { Label } from '@ui/components/ui/label';

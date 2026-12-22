@@ -3,8 +3,9 @@
  * @description Miniatura 16:9 clicável representando um slide da apresentação ao vivo na faixa inferior.
  */
 
-import { Film } from 'lucide-react';
+import { Film } from '@ui/components/ui/icons';
 import type { BackgroundLayer, SlideItem } from '@lumen/core';
+import { extractMediaIdFromSrc, getMediaThumbUrl } from '@slices/media/ui/services/media-urls';
 import { Card } from '@ui/components/ui/card';
 import { Surface } from '@ui/components/ui/surface';
 import type { ProjectorDisplayConfig } from '../../contracts/projector-contracts';
@@ -26,12 +27,15 @@ interface LiveSlideThumbCardProps {
 
 function SlideCardBackground({ background }: { background: BackgroundLayer }) {
   if (background.type === 'image') {
+    const mediaId = extractMediaIdFromSrc(background.source);
+    const imgSrc = mediaId ? getMediaThumbUrl(mediaId) : background.source;
     return (
       <img
-        src={background.source}
+        src={imgSrc}
         alt=""
         loading="lazy"
         decoding="async"
+        style={{ transform: 'translateZ(0)', backfaceVisibility: 'hidden' }}
         className="absolute inset-0 h-full w-full object-cover opacity-80"
       />
     );

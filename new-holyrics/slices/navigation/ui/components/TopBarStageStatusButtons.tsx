@@ -3,7 +3,7 @@
  * @description Indicadores clicáveis na barra superior para cronômetro, recado de palco ou alerta ativo.
  */
 
-import { Bell, Timer, Tv } from 'lucide-react';
+import { Bell, Timer, Tv } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import type { StageModalTab } from '@slices/stage/contracts/stage-contracts';
 

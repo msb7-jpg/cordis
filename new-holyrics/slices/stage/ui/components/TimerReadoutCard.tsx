@@ -3,7 +3,7 @@
  * @description Visor ao vivo tabular do cronômetro regressivo de palco.
  */
 
-import { Timer } from 'lucide-react';
+import { Timer } from '@ui/components/ui/icons';
 import { Badge, type BadgeProps } from '@ui/components/ui/badge';
 import { Surface, type SurfaceProps } from '@ui/components/ui/surface';
 import { formatCountdownTime, type StageTimerState } from '../../contracts/stage-contracts';

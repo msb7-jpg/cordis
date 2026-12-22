@@ -1,6 +1,6 @@
 /**
  * @module ui/core/network/http-client
- * @description Cliente HTTP universal baseado em Ky para consumo tipado das rotas do daemon LumenLite.
+ * @description Cliente HTTP universal baseado em Ky para consumo tipado das rotas do daemon Cordis.
  *
  * ## Responsabilidades:
  * - Prover métodos HTTP tipados (get, post, put, delete) com resolução automática de base URL.

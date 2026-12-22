@@ -72,7 +72,7 @@ export const KeymapConfigSchema = z.object({
 export type KeymapConfig = z.infer<typeof KeymapConfigSchema>;
 
 /**
- * Conjunto de atalhos padrão ergonômicos da cabine de operação do LumenLite.
+ * Conjunto de atalhos padrão ergonômicos da cabine de operação do Cordis.
  */
 export const DEFAULT_KEYBINDINGS: Keybinding[] = [
   {

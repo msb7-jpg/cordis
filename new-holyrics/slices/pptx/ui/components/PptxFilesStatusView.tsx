@@ -3,7 +3,7 @@
  * @description Estados visuais de carregamento (skeleton), erro com retry e vazio do painel de arquivos PPTX/PDF.
  */
 
-import { AlertCircle, Presentation, RefreshCw } from 'lucide-react';
+import { AlertCircle, Presentation, RefreshCw } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import { EmptyState } from '@ui/components/ui/empty-state';

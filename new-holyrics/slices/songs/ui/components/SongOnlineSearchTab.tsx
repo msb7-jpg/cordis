@@ -3,7 +3,7 @@
  * @description Aba de busca online de letras sem API key (LRCLIB + Letras) com pré-visualização e importação direta.
  */
 
-import { Search, Loader2, Upload } from 'lucide-react';
+import { Search, Loader2, Upload } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { EmptyState } from '@ui/components/ui/empty-state';

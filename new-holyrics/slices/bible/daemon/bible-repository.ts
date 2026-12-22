@@ -1,6 +1,6 @@
 /**
  * @module slices/bible/daemon/bible-repository
- * @description Repositório SQLite WAL e motor de busca FTS5 para Escrituras Sagradas do LumenLite.
+ * @description Repositório SQLite WAL e motor de busca FTS5 para Escrituras Sagradas do Cordis.
  *
  * ## Responsabilidades:
  * - Persistir traduções bíblicas completas (cânon de 66 livros e ~31.106 versículos por versão).

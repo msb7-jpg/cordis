@@ -6,7 +6,7 @@
 
 import { useSignal } from '@preact/signals-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertCircle, CircleCheck, Download, Trash2, BookOpen } from 'lucide-react';
+import { AlertCircle, CircleCheck, Download, Trash2, BookOpen } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';

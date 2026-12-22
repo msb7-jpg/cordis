@@ -1,6 +1,6 @@
 /**
  * @module slices/automation/contracts/automation-contracts
- * @description Esquemas Zod v4 e interfaces tipadas para o motor de automações por grafo acíclico dirigido (DAG) do LumenLite.
+ * @description Esquemas Zod v4 e interfaces tipadas para o motor de automações por grafo acíclico dirigido (DAG) do Cordis.
  *
  * ## Responsabilidades:
  * - Definir contratos isomórficos de nós de gatilho (Triggers), condições (Filters) e ações (Actions).

@@ -1,6 +1,6 @@
 import type { InputHTMLAttributes, ReactNode, Ref } from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { Search } from 'lucide-react';
+import { Search } from '@ui/components/ui/icons';
 import { cn } from '@ui/lib/utils';
 
 export const inputVariants = cva(
