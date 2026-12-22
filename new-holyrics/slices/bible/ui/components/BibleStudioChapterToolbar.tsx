@@ -99,7 +99,6 @@ export function BibleStudioChapterToolbar(props: BibleStudioChapterToolbarProps)
     selectedRange && selectedRange.start < selectedRange.end
       ? `Projetar ${selectedRange.start}–${selectedRange.end}`
       : 'Projetar';
-  const versionLabel = lookup ? `${lookup.version}${lookup.dualVersion ? ` + ${lookup.dualVersion}` : ''}` : '';
 
   return (
     <Surface tone="base-subtle" border="bottom" padding="bar-sm" gap="sm" className="flex shrink-0 flex-col">
@@ -117,11 +116,6 @@ export function BibleStudioChapterToolbar(props: BibleStudioChapterToolbarProps)
           <span className="truncate text-sm font-semibold text-foreground">
             {lookup ? `${lookup.book} ${lookup.chapter}` : 'Bíblia'}
           </span>
-          {lookup && (
-            <Badge variant="secondary" size="xs">
-              {versionLabel}
-            </Badge>
-          )}
           <Button
             size="icon-xs"
             variant="secondary"

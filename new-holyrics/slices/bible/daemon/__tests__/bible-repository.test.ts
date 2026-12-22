@@ -3,7 +3,7 @@ import { Database } from 'bun:sqlite';
 import { resolve } from 'node:path';
 import { existsSync } from 'node:fs';
 import { BibleRepository } from '../bible-repository';
-import { parseVerseReference } from '../verse-parser';
+import { parseVerseReference } from '../../contracts/verse-parser';
 import { extractHolyricsBibFile } from '../bib-extractor';
 
 describe('BibleRepository (FTS5 & SQLite WAL)', () => {

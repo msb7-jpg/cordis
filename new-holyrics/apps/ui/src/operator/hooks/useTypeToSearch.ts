@@ -15,7 +15,7 @@ const IGNORED_SINGLE_KEYS = new Set([' ']);
  * @param event - Evento `keydown` capturado na janela.
  * @returns `true` quando é uma tecla imprimível segura fora de campos editáveis.
  */
-export function shouldStartTypingSearch(event: KeyboardEvent): boolean {
+function shouldStartTypingSearch(event: KeyboardEvent): boolean {
   if (dialogStore.isOpen()) return false;
   if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return false;
   if (event.key.length !== 1 || IGNORED_SINGLE_KEYS.has(event.key)) return false;

@@ -7,10 +7,10 @@ import { BookOpen, Plus } from 'lucide-react';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import { EmptyState } from '@ui/components/ui/empty-state';
-import { LiveIndicator } from '@ui/components/ui/live-indicator';
 import { Skeleton } from '@ui/components/ui/skeleton';
 import { Surface } from '@ui/components/ui/surface';
 import type { BibleBookSummary, BibleLookupResponse, BibleSearchResult } from '../../contracts/bible-contracts';
+import { useScrollToSelectedVerse } from '../hooks/useScrollToSelectedVerse';
 import type { VerseRangeBounds } from '../hooks/verse-range-helpers';
 import { BibleStudioChapterToolbar } from './BibleStudioChapterToolbar';
 import { BibleStudioKeywordResults } from './BibleStudioKeywordResults';
@@ -48,6 +48,8 @@ const LOADING_ROWS = [0, 1, 2, 3, 4, 5] as const;
  */
 export function BibleStudioReadingPane(props: BibleStudioReadingPaneProps) {
   const { lookup, hasKeywordSearch, isLoadingChapter, selectedRange, liveVerseNumber } = props;
+  const chapterKey = lookup ? `${lookup.version}:${lookup.book}:${lookup.chapter}` : '';
+  const scrollContainerRef = useScrollToSelectedVerse(selectedRange?.start ?? null, chapterKey);
   if (hasKeywordSearch) {
     return (
       <BibleStudioKeywordResults
@@ -75,7 +77,7 @@ export function BibleStudioReadingPane(props: BibleStudioReadingPaneProps) {
         onAddSelectionToLiturgy={props.onAddSelectionToLiturgy}
       />
 
-      <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-3">
+      <div ref={scrollContainerRef} className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-3">
         {isLoadingChapter && !lookup ? (
           LOADING_ROWS.map(slot => <Skeleton key={slot} className="h-12 w-full" />)
         ) : !lookup || lookup.verses.length === 0 ? (
@@ -95,7 +97,14 @@ export function BibleStudioReadingPane(props: BibleStudioReadingPaneProps) {
             const cardVariant = isLive ? 'positive' : isInRange ? 'active' : 'ghost';
             const verseRef = `${lookup.book} ${lookup.chapter}:${verseItem.verse}`;
             return (
-              <Card key={verseItem.id} variant={cardVariant} padding="sm" gap="sm" className="group flex items-start">
+              <Card
+                key={verseItem.id}
+                variant={cardVariant}
+                padding="sm"
+                gap="sm"
+                data-verse-number={verseItem.verse}
+                className="group flex items-start"
+              >
                 <Button
                   variant="unstyled"
                   size="fill"
@@ -120,7 +129,6 @@ export function BibleStudioReadingPane(props: BibleStudioReadingPaneProps) {
                   </span>
                 </Button>
                 <div className="flex shrink-0 items-center gap-1 pt-0.5">
-                  {isLive && <LiveIndicator variant="dot" />}
                   <Button
                     variant="ghost"
                     size="icon-xs"

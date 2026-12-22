@@ -1,5 +1,5 @@
 /**
- * @module slices/bible/daemon/bible-books-catalog
+ * @module slices/bible/contracts/bible-books-catalog
  * @description Catálogo canônico único dos 66 livros bíblicos em português com resolução léxica determinística e desambiguação.
  */
 
@@ -23,7 +23,7 @@ interface BookCandidateResolution {
   isAmbiguous: boolean;
 }
 
-const CANONICAL_BOOK_LIST: readonly CanonicalBookEntry[] = [
+export const CANONICAL_BOOK_LIST: readonly CanonicalBookEntry[] = [
   // Antigo Testamento (1–39)
   { number: 1, name: 'Gênesis', abbreviation: 'Gn', testament: 'AT', aliases: ['gn', 'gen', 'genesis'] },
   { number: 2, name: 'Êxodo', abbreviation: 'Êx', testament: 'AT', aliases: ['ex', 'exo', 'exodo'] },
@@ -106,7 +106,7 @@ const CANONICAL_BOOK_LIST: readonly CanonicalBookEntry[] = [
     name: 'Cânticos',
     abbreviation: 'Ct',
     testament: 'AT',
-    aliases: ['ct', 'cant', 'cantares', 'canticos', 'canticodoscanticos'],
+    aliases: ['ct', 'cant', 'cantares', 'canticos', 'canticodoscanticos', 'canticosdoscanticos', 'cantaresdesalomao'],
   },
   { number: 23, name: 'Isaías', abbreviation: 'Is', testament: 'AT', aliases: ['is', 'isa', 'isaias'] },
   { number: 24, name: 'Jeremias', abbreviation: 'Jr', testament: 'AT', aliases: ['jr', 'jer', 'jeremias'] },
@@ -115,16 +115,16 @@ const CANONICAL_BOOK_LIST: readonly CanonicalBookEntry[] = [
     name: 'Lamentações',
     abbreviation: 'Lm',
     testament: 'AT',
-    aliases: ['lm', 'lam', 'lamentacoes'],
+    aliases: ['lm', 'lam', 'lamentacoes', 'lamentacoesdejeremias'],
   },
   { number: 26, name: 'Ezequiel', abbreviation: 'Ez', testament: 'AT', aliases: ['ez', 'eze', 'ezequiel'] },
   { number: 27, name: 'Daniel', abbreviation: 'Dn', testament: 'AT', aliases: ['dn', 'dan', 'daniel'] },
-  { number: 28, name: 'Oséias', abbreviation: 'Os', testament: 'AT', aliases: ['os', 'ose', 'oseias'] },
+  { number: 28, name: 'Oséias', abbreviation: 'Os', testament: 'AT', aliases: ['os', 'ose', 'oseias', 'oseas'] },
   { number: 29, name: 'Joel', abbreviation: 'Jl', testament: 'AT', aliases: ['jl', 'joe', 'joel'] },
   { number: 30, name: 'Amós', abbreviation: 'Am', testament: 'AT', aliases: ['am', 'amo', 'amos'] },
   { number: 31, name: 'Obadias', abbreviation: 'Ob', testament: 'AT', aliases: ['ob', 'oba', 'obadias'] },
   { number: 32, name: 'Jonas', abbreviation: 'Jn', testament: 'AT', aliases: ['jn', 'jon', 'jonas'] },
-  { number: 33, name: 'Miquéias', abbreviation: 'Mq', testament: 'AT', aliases: ['mq', 'miq', 'miqueias'] },
+  { number: 33, name: 'Miquéias', abbreviation: 'Mq', testament: 'AT', aliases: ['mq', 'miq', 'miqueias', 'miqueas'] },
   { number: 34, name: 'Naum', abbreviation: 'Na', testament: 'AT', aliases: ['na', 'nau', 'naum'] },
   { number: 35, name: 'Habacuque', abbreviation: 'Hc', testament: 'AT', aliases: ['hc', 'hab', 'habacuque'] },
   { number: 36, name: 'Sofonias', abbreviation: 'Sf', testament: 'AT', aliases: ['sf', 'sof', 'sofonias'] },
@@ -137,7 +137,7 @@ const CANONICAL_BOOK_LIST: readonly CanonicalBookEntry[] = [
   { number: 41, name: 'Marcos', abbreviation: 'Mc', testament: 'NT', aliases: ['mc', 'mar', 'marcos'] },
   { number: 42, name: 'Lucas', abbreviation: 'Lc', testament: 'NT', aliases: ['lc', 'luc', 'lucas'] },
   { number: 43, name: 'João', abbreviation: 'Jo', testament: 'NT', aliases: ['jo', 'joa', 'joao'] },
-  { number: 44, name: 'Atos', abbreviation: 'At', testament: 'NT', aliases: ['at', 'ato', 'atos'] },
+  { number: 44, name: 'Atos', abbreviation: 'At', testament: 'NT', aliases: ['at', 'ato', 'atos', 'atosdosapostolos'] },
   { number: 45, name: 'Romanos', abbreviation: 'Rm', testament: 'NT', aliases: ['rm', 'rom', 'romanos'] },
   {
     number: 46,
@@ -227,6 +227,11 @@ const CANONICAL_BOOK_LIST: readonly CanonicalBookEntry[] = [
     aliases: ['ap', 'apo', 'apoc', 'apocalipse'],
   },
 ];
+
+/**
+ * Livros com capítulo único (Obadias, Filemom, 2 João, 3 João, Judas): aceitam `Judas 24` como `Judas 1:24`.
+ */
+export const SINGLE_CHAPTER_BOOK_NUMBERS: ReadonlySet<number> = new Set([31, 57, 63, 64, 65]);
 
 const BOOK_BY_NUMBER = new Map<number, CanonicalBookEntry>(CANONICAL_BOOK_LIST.map(entry => [entry.number, entry]));
 

@@ -38,8 +38,7 @@ interface ResolvedSlideCardProps {
   lines: string[];
   imageUrl?: string;
   backgroundThumbUrl?: string;
-  isLive: boolean;
-  isFocused: boolean;
+  badgeVariant: 'secondary' | 'default';
   cardVariant: 'positive' | 'active' | 'default';
   isInteractive: boolean;
   className: string;
@@ -60,7 +59,7 @@ function DetailedSlideCard(props: ResolvedSlideCardProps) {
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Badge variant={props.isFocused ? 'secondary' : 'default'} size="xs">
+          <Badge variant={props.badgeVariant} size="xs">
             SLIDE {String(props.slideNumber).padStart(2, '0')}
           </Badge>
         </div>
@@ -177,8 +176,7 @@ export function SlidePreviewCard({
     lines,
     imageUrl,
     backgroundThumbUrl,
-    isLive,
-    isFocused,
+    badgeVariant: isFocused ? 'secondary' : 'default',
     cardVariant: isLive ? 'positive' : isFocused ? 'active' : 'default',
     isInteractive: Boolean(onClick || onDoubleClick),
     className,

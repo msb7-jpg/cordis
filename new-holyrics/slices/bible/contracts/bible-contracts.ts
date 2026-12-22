@@ -135,6 +135,7 @@ export const AvailableBibleDownloadItemSchema = z.object({
   language: z.string(),
   installed: z.boolean(),
   verseCount: z.number().int(),
+  source: z.enum(['BUNDLED', 'ONLINE', 'CUSTOM']).optional(),
 });
 
 /**

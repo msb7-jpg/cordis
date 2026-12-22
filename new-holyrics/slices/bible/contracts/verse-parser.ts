@@ -1,31 +1,81 @@
 /**
- * @module slices/bible/daemon/verse-parser
- * @description Micro-parser sintático Unicode e determinístico para referências bíblicas em português.
+ * @module slices/bible/contracts/verse-parser
+ * @description Micro-parser sintático Unicode e determinístico para referências bíblicas em português (compartilhado por daemon e UI).
  *
  * ## Responsabilidades:
  * - Analisar referências completas, intervalos ("Jó 3:1-10", "1o Cor 13 4 a 8", "Jo 3,16-18") e capítulos ("Jó 3").
+ * - Aceitar referências sem espaço ("joao3:16", "1co13:4-8"), numerais romanos ("II Reis 2:1"), travessões ("3:1–10")
+ *   e nomes compostos ("Atos dos Apóstolos 2:1").
+ * - Resolver livros de capítulo único sem capítulo explícito ("Judas 24" → "Judas 1:24").
  * - Preservar acentos na desambiguação ("Jó" vs "jo" → João/Jó) usando o catálogo canônico dos 66 livros.
- * - Fornecer helper de detecção rápida para roteamento no console do operador e Spotlight.
  */
 
-import type { AmbiguousBookCandidate, ParsedVerseRef } from '../contracts/bible-contracts';
-import { findCanonicalBookByNumber, resolveBookCandidates, type CanonicalBookEntry } from './bible-books-catalog';
+import type { AmbiguousBookCandidate, ParsedVerseRef } from './bible-contracts';
+import {
+  findCanonicalBookByNumber,
+  resolveBookCandidates,
+  SINGLE_CHAPTER_BOOK_NUMBERS,
+  type CanonicalBookEntry,
+} from './bible-books-catalog';
 
-const VERSE_REF_REGEX = /^([1-3]?\s?[\p{L}]+)\.?\s+(\d+)\s*[:.,\s]+\s*(\d+)(?:\s*(?:-|a|ate|até)\s*(\d+))?$/iu;
-const CHAPTER_REF_REGEX = /^([1-3]?\s?[\p{L}]+)\.?\s+(\d+)$/iu;
+const BOOK_PATTERN = String.raw`([1-3]?\s?\p{L}+(?:\s+\p{L}+){0,2})`;
+const RANGE_SEPARATOR = String.raw`\s*(?:-|a|ate|até)\s*`;
+const OPTIONAL_RANGE = String.raw`(?:${RANGE_SEPARATOR}(\d+))?`;
+
+const EXPLICIT_VERSE_REGEX = new RegExp(String.raw`^${BOOK_PATTERN}\s*(\d+)\s*[:.,]\s*(\d+)${OPTIONAL_RANGE}$`, 'iu');
+const SPACED_VERSE_REGEX = new RegExp(String.raw`^${BOOK_PATTERN}\s+(\d+)\s+(\d+)${OPTIONAL_RANGE}$`, 'iu');
+const SINGLE_CHAPTER_RANGE_REGEX = new RegExp(String.raw`^${BOOK_PATTERN}\s*(\d+)${RANGE_SEPARATOR}(\d+)$`, 'iu');
+const BOOK_AND_NUMBER_REGEX = new RegExp(String.raw`^${BOOK_PATTERN}\s*(\d+)$`, 'iu');
+
+interface RawReferenceMatch {
+  rawBook: string;
+  rawChapter: string;
+  rawVerseStart: string;
+  rawVerseEnd?: string;
+  requiresSingleChapterBook: boolean;
+}
+
+interface ResolvedBook {
+  book: CanonicalBookEntry;
+  isAmbiguous: boolean;
+  ambiguousBooks?: AmbiguousBookCandidate[];
+}
 
 function preNormalizeInput(rawInput: string): string {
   return rawInput
     .trim()
     .replace(/\s+/g, ' ')
+    .replace(/[–—]/g, '-')
+    .replace(/^iii\s+/iu, '3 ')
+    .replace(/^ii\s+/iu, '2 ')
+    .replace(/^i\s+(?=\p{L})/iu, '1 ')
     .replace(/^([1-3])\s*[ºªo]\s+/iu, '$1 ')
-    .replace(/^([1-3]?[\p{L}]+)\.\s*/iu, '$1 ');
+    .replace(/^([1-3])\.\s*(?=\p{L})/iu, '$1 ')
+    .replace(/^([1-3]?\s?\p{L}+)\.\s*/iu, '$1 ');
 }
 
-function resolveTargetBook(
-  rawBook: string,
-  preferredBookNumber?: number,
-): { book: CanonicalBookEntry; isAmbiguous: boolean; ambiguousBooks?: AmbiguousBookCandidate[] } | null {
+function matchVerseShape(cleanInput: string): RawReferenceMatch | null {
+  const fullMatch = cleanInput.match(EXPLICIT_VERSE_REGEX) ?? cleanInput.match(SPACED_VERSE_REGEX);
+  if (fullMatch) {
+    const [, rawBook, rawChapter, rawVerseStart, rawVerseEnd] = fullMatch;
+    if (!rawBook || !rawChapter || !rawVerseStart) return null;
+    return { rawBook, rawChapter, rawVerseStart, rawVerseEnd, requiresSingleChapterBook: false };
+  }
+
+  const shortRange = cleanInput.match(SINGLE_CHAPTER_RANGE_REGEX);
+  if (shortRange) {
+    const [, rawBook, rawVerseStart, rawVerseEnd] = shortRange;
+    if (!rawBook || !rawVerseStart) return null;
+    return { rawBook, rawChapter: '1', rawVerseStart, rawVerseEnd, requiresSingleChapterBook: true };
+  }
+
+  const shortVerse = cleanInput.match(BOOK_AND_NUMBER_REGEX);
+  const [, rawBook, rawNumber] = shortVerse ?? [];
+  if (!rawBook || !rawNumber || Number.parseInt(rawNumber, 10) <= 1) return null;
+  return { rawBook, rawChapter: '1', rawVerseStart: rawNumber, requiresSingleChapterBook: true };
+}
+
+function resolveTargetBook(rawBook: string, preferredBookNumber?: number): ResolvedBook | null {
   if (preferredBookNumber !== undefined) {
     const preferred = findCanonicalBookByNumber(preferredBookNumber);
     if (preferred) {
@@ -60,25 +110,25 @@ function parsePositiveVerseBounds(
   const verseEnd = rawVerseEnd ? Number.parseInt(rawVerseEnd, 10) : undefined;
   if (!Number.isFinite(chapter) || !Number.isFinite(verseStart) || chapter <= 0 || verseStart <= 0) return null;
   if (verseEnd !== undefined && (!Number.isFinite(verseEnd) || verseEnd < verseStart)) return null;
-  return { chapter, verseStart, verseEnd };
+  return { chapter, verseStart, verseEnd: verseEnd === verseStart ? undefined : verseEnd };
 }
 
 /**
  * Micro-parser léxico Unicode de referências bíblicas com versículo único ou intervalo.
- * Suporta "Jó 3:1", "jo 3 16", "jo 3,16-18", "1 Coríntios 13:4-8", "1o Cor 13 4 a 8", "sal 23:1-6".
+ * Suporta "Jó 3:1", "jo 3 16", "joao3:16", "jo 3,16-18", "1 Coríntios 13:4-8", "I Co 13:4–8", "Judas 24".
  *
  * @param input - String de entrada informal informada pelo usuário.
  * @param preferredBookNumber - Número canônico opcional para desambiguar explicitamente o livro.
  * @returns Objeto estruturado com referência normalizada ou null se não corresponder.
  */
 export function parseVerseReference(input: string, preferredBookNumber?: number): ParsedVerseRef | null {
-  const matchResult = preNormalizeInput(input).match(VERSE_REF_REGEX);
-  const [, rawBook, rawChapter, rawVerseStart, rawVerseEnd] = matchResult ?? [];
-  if (!rawBook || !rawChapter || !rawVerseStart) return null;
+  const shape = matchVerseShape(preNormalizeInput(input));
+  if (!shape) return null;
 
-  const resolvedBook = resolveTargetBook(rawBook, preferredBookNumber);
-  const bounds = parsePositiveVerseBounds(rawChapter, rawVerseStart, rawVerseEnd);
+  const resolvedBook = resolveTargetBook(shape.rawBook, preferredBookNumber);
+  const bounds = parsePositiveVerseBounds(shape.rawChapter, shape.rawVerseStart, shape.rawVerseEnd);
   if (!resolvedBook || !bounds) return null;
+  if (shape.requiresSingleChapterBook && !SINGLE_CHAPTER_BOOK_NUMBERS.has(resolvedBook.book.number)) return null;
 
   const suffix = bounds.verseEnd !== undefined ? `-${bounds.verseEnd}` : '';
   return {
@@ -95,7 +145,7 @@ export function parseVerseReference(input: string, preferredBookNumber?: number)
 }
 
 /**
- * Analisa tanto referências completas com versículo/intervalo quanto referências apenas de capítulo (ex: "Jó 3", "Salmos 23").
+ * Analisa tanto referências completas com versículo/intervalo quanto referências apenas de capítulo (ex: "Jó 3", "joao3").
  *
  * @param input - String digitada pelo operador.
  * @param preferredBookNumber - Número canônico opcional para desambiguar explicitamente o livro.
@@ -105,11 +155,8 @@ export function parseChapterOrVerseReference(input: string, preferredBookNumber?
   const verseRef = parseVerseReference(input, preferredBookNumber);
   if (verseRef) return verseRef;
 
-  const cleanInput = preNormalizeInput(input);
-  const matchResult = cleanInput.match(CHAPTER_REF_REGEX);
-  if (!matchResult) return null;
-
-  const [, rawBook, rawChapter] = matchResult;
+  const matchResult = preNormalizeInput(input).match(BOOK_AND_NUMBER_REGEX);
+  const [, rawBook, rawChapter] = matchResult ?? [];
   if (!rawBook || !rawChapter) return null;
 
   const resolvedBook = resolveTargetBook(rawBook, preferredBookNumber);

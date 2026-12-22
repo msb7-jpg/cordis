@@ -3,15 +3,19 @@
  * @description Headless controller do `BibleStudioModal` (busca, desambiguação, 3 cliques, intervalo X–Y e projeção).
  */
 
-import { useSignal, type Signal } from '@preact/signals-react';
-import type { BibleBookSummary, BibleLookupResponse, BibleSuggestResponse } from '../../contracts/bible-contracts';
+import { useSignal } from '@preact/signals-react';
+import type { BibleLookupResponse } from '../../contracts/bible-contracts';
 import { useBibleBooksQuery, useBibleSuggestQuery, useBibleVersionsQuery } from '../queries/bible-queries';
-import { bibleService } from '../services/bible-service';
-import { buildBibleStudioActions, type OpenChapterOptions } from './bible-studio-actions';
+import { buildBibleStudioActions } from './bible-studio-actions';
+import {
+  createOpenChapterHandler,
+  createVersionSetter,
+  resolveLookupMeta,
+  resolveSuggestViewFields,
+} from './bible-studio-controller-helpers';
 import { filterBooksByTestament, type BibleBookDisplayMode, type BibleTestamentFilter } from './bible-studio-helpers';
 import { useBibleStudioEffects } from './useBibleStudioEffects';
 import { useVerseRangeSelection } from './useVerseRangeSelection';
-import { formatVerseSelectionReference } from './verse-range-helpers';
 
 interface UseBibleStudioControllerOptions {
   isOpen: boolean;
@@ -21,93 +25,6 @@ interface UseBibleStudioControllerOptions {
   onProjectLookup: (lookup: BibleLookupResponse, verseIndex: number) => void;
   onAddToLiturgy: (reference: string, version: string, dualVersion?: string) => void;
   onChangeDualVersion: (nextDualVersion: string | null) => void;
-}
-
-function applyChapterRangeSelection(
-  range: ReturnType<typeof useVerseRangeSelection>,
-  totalVerses: number,
-  opts?: OpenChapterOptions,
-): void {
-  if (opts?.focusVerse !== undefined && opts.rangeEnd !== undefined) {
-    range.setRange(opts.focusVerse, opts.rangeEnd, totalVerses);
-  } else if (opts?.focusVerse !== undefined) {
-    range.selectSingle(opts.focusVerse);
-  } else {
-    range.clearRange();
-  }
-}
-
-function createOpenChapterHandler(params: {
-  isLoadingChapter: Signal<boolean>;
-  currentLookup: Signal<BibleLookupResponse | null>;
-  selectedVersion: Signal<string>;
-  dualVersion: Signal<string | null>;
-  range: ReturnType<typeof useVerseRangeSelection>;
-  onProjectLookup: (lookup: BibleLookupResponse, verseIndex: number) => void;
-}) {
-  return async (bookNumber: number, chapter: number, opts?: OpenChapterOptions) => {
-    params.isLoadingChapter.value = true;
-    try {
-      const activeDual = opts?.dual !== undefined ? opts.dual : params.dualVersion.value;
-      const lookup = await bibleService.getChapter(
-        bookNumber,
-        chapter,
-        opts?.version ?? params.selectedVersion.value,
-        activeDual || undefined,
-      );
-      params.currentLookup.value = lookup;
-      applyChapterRangeSelection(params.range, lookup.verses.length, opts);
-      if (opts?.projectIndex !== undefined) params.onProjectLookup(lookup, opts.projectIndex);
-    } finally {
-      params.isLoadingChapter.value = false;
-    }
-  };
-}
-
-function createVersionSetter(
-  selectedVersion: Signal<string>,
-  dualVersion: Signal<string | null>,
-  onChangeDualVersion: (nextDual: string | null) => void,
-) {
-  return (nextVersion: string) => {
-    selectedVersion.value = nextVersion;
-    if (dualVersion.value === nextVersion) {
-      dualVersion.value = null;
-      onChangeDualVersion(null);
-    }
-  };
-}
-
-function resolveLookupMeta(
-  lookup: BibleLookupResponse | null,
-  allBooks: BibleBookSummary[],
-  range: ReturnType<typeof useVerseRangeSelection>,
-) {
-  if (!lookup) {
-    return { activeBook: null, activeChapter: null, totalVerses: 0, targetReferenceLabel: '' };
-  }
-  const activeBook = allBooks.find(book => book.name.toLowerCase() === lookup.book.toLowerCase()) ?? null;
-  const totalVerses = lookup.verses.length;
-  return {
-    activeBook,
-    activeChapter: lookup.chapter,
-    totalVerses,
-    targetReferenceLabel: formatVerseSelectionReference(lookup.book, lookup.chapter, range.selectedRange, totalVerses),
-  };
-}
-
-function resolveSuggestViewFields(
-  searchQuery: string,
-  preferredBookNumber: number | undefined,
-  suggestData: BibleSuggestResponse | undefined,
-) {
-  return {
-    hasKeywordSearch: searchQuery.trim().length > 0 && !suggestData?.parsedChapter,
-    suggestedBooks: suggestData?.books ?? [],
-    suggestedVerses: suggestData?.verses ?? [],
-    isAmbiguousBook: Boolean(suggestData?.isAmbiguousBook),
-    preferredBookNumber: preferredBookNumber ?? suggestData?.selectedBookNumber,
-  };
 }
 
 /**
@@ -142,6 +59,7 @@ export function useBibleStudioController(options: UseBibleStudioControllerOption
     selectedVersion,
     dualVersion,
     range,
+    onSelectWorkspaceLookup: options.onSelectWorkspaceLookup,
     onProjectLookup: options.onProjectLookup,
   });
 

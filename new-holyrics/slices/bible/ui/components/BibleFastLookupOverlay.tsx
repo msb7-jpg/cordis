@@ -12,6 +12,7 @@ import { Surface } from '@ui/components/ui/surface';
 import type { BibleBookSummary } from '../../contracts/bible-contracts';
 import type { FastLookupState } from '../hooks/fast-lookup-machine';
 import { useBibleFastLookup, type FastLookupCommitAction } from '../hooks/useBibleFastLookup';
+import { BibleFastLookupPreview } from './BibleFastLookupPreview';
 import { BibleShortcutHint } from './BibleShortcutHint';
 
 interface BibleFastLookupOverlayProps {
@@ -31,8 +32,8 @@ interface BibleFastLookupOverlayProps {
 }
 
 const STEP_PLACEHOLDERS = {
-  BOOK: 'Digite o livro (ex: Jó, Sal, 1Co)...',
-  CHAPTER: 'Digite o capítulo e pressione Enter ou Espaço...',
+  BOOK: 'Livro ou referência completa (ex: Jó, 1 Co, joao 3:16)...',
+  CHAPTER: 'Capítulo (Enter/Espaço) ou capítulo:versículo (ex: 3:16)...',
   VERSE: 'Versículo ou intervalo (ex: 16 ou 1-10)...',
 } as const;
 
@@ -172,6 +173,17 @@ export function BibleFastLookupOverlay({ isOpen, books, version, onClose, onComm
               </Button>
             ))}
           </div>
+        )}
+        {state.step === 'VERSE' && state.selectedBook && state.chapter !== null && (
+          <BibleFastLookupPreview
+            bookName={state.selectedBook.name}
+            chapter={state.chapter}
+            verses={fast.previewVerses}
+            verseStart={state.verseStart}
+            verseEnd={state.verseEnd}
+            isLoading={fast.isLoadingVerses}
+            onPickVerse={fast.handlePickPreviewVerse}
+          />
         )}
       </div>
 

@@ -119,7 +119,6 @@ export function OperatorModalsStack({
         initialLookup={activeBible}
         dualVersion={dualBibleVersion}
         onClose={() => setIsBibleStudioOpen(false)}
-        dispatch={dispatch}
         onSelectWorkspaceLookup={onSelectBible}
         onProjectLookup={onProjectBibleVerse}
         onAddToLiturgy={onAddBibleToLiturgy}
