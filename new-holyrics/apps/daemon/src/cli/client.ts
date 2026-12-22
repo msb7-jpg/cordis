@@ -1,6 +1,6 @@
 /**
  * @module lumen/daemon/cli/client
- * @description Cliente HTTP, helpers de despacho FSM e texto de ajuda do CLI headless do LumenLite.
+ * @description Cliente HTTP, helpers de despacho FSM e texto de ajuda do CLI headless do Cordis.
  */
 
 /**
@@ -25,7 +25,7 @@ export type CliCommandHandler = (context: CliContext) => Promise<boolean>;
  */
 export function printHelp(): void {
   console.log(`
-\x1b[1m\x1b[36mLumenLite CLI (lumen)\x1b[0m - Controle Headless de Projeção Litúrgica
+\x1b[1m\x1b[36mCordis CLI (lumen)\x1b[0m - Controle Headless de Projeção Litúrgica
 
 \x1b[1mUSO:\x1b[0m
   lumen <categoria|comando> [subcomando] [argumentos...] [opções]
@@ -93,7 +93,7 @@ export function printHelp(): void {
 
 \x1b[1mOPÇÕES:\x1b[0m
   -j, --json                     Retorna a saída formatada em JSON estruturado
-  --url <daemonUrl>              URL do daemon LumenLite (padrão: http://localhost:4040)
+  --url <daemonUrl>              URL do daemon Cordis (padrão: http://localhost:4040)
   -h, --help                     Exibe este manual
 `);
 }

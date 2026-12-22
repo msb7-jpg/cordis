@@ -1,4 +1,4 @@
-# Screen Flows & User Journeys — LumenLite (`new-holyrics`)
+# Screen Flows & User Journeys — Cordis (`new-holyrics`)
 
 > Canonical source of truth for end-to-end flows between screens, modals, remotes, and projection outputs.
 > Per [`GEMINI.md`](../GEMINI.md), consult this document before changing any screen transition or business rule, and update it alongside the corresponding E2E tests whenever behavior changes.
@@ -9,7 +9,7 @@
 
 1. **Startup & Initial Sync:**
    - **Dev mode:** Operator opens `/` (`OperatorView`), Projector opens `/projector`, Stage opens `/stage`, Broadcast opens `:5174`.
-   - **Packaged Desktop (Windows):** `LumenLite.exe` enforces single-instance, shows the embedded splash page (`src-tauri/splash/index.html`), spawns the `lumen-daemon` sidecar with `LUMEN_DATA_DIR` and `LUMEN_RESOURCES_DIR`, polls `GET http://127.0.0.1:4040/api/status`, and navigates `main`, `projector`, and `stage` to the same-origin daemon server (which also serves `/broadcast/` for OBS and `/remote/*` for LAN devices). Closing `main` exits Tauri and terminates the daemon.
+   - **Packaged Desktop (Windows):** `Cordis.exe` enforces single-instance, shows the embedded Cordis Prism splash page (`src-tauri/splash/index.html`), spawns the `lumen-daemon` sidecar with `LUMEN_DATA_DIR` and `LUMEN_RESOURCES_DIR`, polls `GET http://127.0.0.1:4040/api/status`, and navigates `main`, `projector`, and `stage` to the same-origin daemon server (which also serves `/broadcast/` for OBS and `/remote/*` for LAN devices). Closing `main` exits Tauri and terminates the daemon.
    - `LumenWebSocketStore` connects to `ws://<host>:4040/ws` and receives `SYNC_STATE` (`state`, `stageState`, `projectorConfig`, `globalTheme`).
 2. **Workspace Preview vs. Live Projection:**
    - Selecting a song, Bible passage, media item, or PPTX deck in the left catalog loads it into the center **Workspace** without affecting the live projector.

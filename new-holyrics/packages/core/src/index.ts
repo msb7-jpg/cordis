@@ -1,6 +1,6 @@
 /**
  * @module lumen/core
- * @description Núcleo Imutável da Máquina de Estados Finita (FSM) e Barramento de Eventos do LumenLite.
+ * @description Núcleo Imutável da Máquina de Estados Finita (FSM) e Barramento de Eventos do Cordis.
  *
  * ## Responsabilidades:
  * - Gerenciamento determinístico do estado completo da projeção (`ScreenState`: Background, Foreground, OutputControlMask e MasterMode).

@@ -122,7 +122,7 @@ function main(): void {
 
   const manifest = {
     version,
-    notes: `Atualização do LumenLite v${version}`,
+    notes: `Atualização do Cordis v${version}`,
     pub_date: new Date().toISOString(),
     platforms,
   };

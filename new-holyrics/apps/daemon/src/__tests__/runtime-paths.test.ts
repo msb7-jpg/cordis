@@ -44,11 +44,13 @@ describe('resolveRuntimePaths', () => {
     const uiDir = join(resourcesDir, 'ui');
     const broadcastDir = join(resourcesDir, 'broadcast');
     const seedsDir = join(resourcesDir, 'seeds');
+    const backgroundsDir = join(resourcesDir, 'backgrounds');
     const binDir = join(dataDir, 'bin');
 
     mkdirSync(uiDir, { recursive: true });
     mkdirSync(broadcastDir, { recursive: true });
     mkdirSync(seedsDir, { recursive: true });
+    mkdirSync(backgroundsDir, { recursive: true });
     mkdirSync(binDir, { recursive: true });
 
     const localFfmpeg = join(binDir, process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg');
@@ -65,6 +67,7 @@ describe('resolveRuntimePaths', () => {
     expect(paths.uiDistDir).toBe(uiDir);
     expect(paths.broadcastDistDir).toBe(broadcastDir);
     expect(paths.bibleSeedPath).toBe(join(seedsDir, 'pt_acrf.bib'));
+    expect(paths.backgroundsSeedDir).toBe(backgroundsDir);
     expect(paths.ffmpegBinaryPath).toBe(localFfmpeg);
   });
 

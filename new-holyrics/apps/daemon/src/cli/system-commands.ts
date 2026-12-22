@@ -89,7 +89,7 @@ async function handleMediaList(context: CliContext): Promise<boolean> {
   if (context.isJson) {
     console.log(JSON.stringify(result, null, 2));
   } else {
-    console.log('\n\x1b[1m--- ACERVO DE MÍDIAS DO LUMENLITE ---\x1b[0m');
+    console.log('\n\x1b[1m--- ACERVO DE MÍDIAS DO CORDIS ---\x1b[0m');
     for (const mediaItem of result.data) {
       console.log(
         `  [\x1b[33m${mediaItem.type.padEnd(5)}\x1b[0m] \x1b[1m${mediaItem.name}\x1b[0m (ID: ${mediaItem.id})`,

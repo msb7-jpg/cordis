@@ -99,6 +99,10 @@ function main(): void {
   cpSync(join(MONOREPO_ROOT, 'apps', 'ui', 'dist'), join(RESOURCES_DIR, 'ui'), { recursive: true });
   cpSync(join(MONOREPO_ROOT, 'apps', 'broadcast', 'dist'), join(RESOURCES_DIR, 'broadcast'), { recursive: true });
   cpSync(join(MONOREPO_ROOT, 'slices', 'bible', 'pt_acrf.bib'), join(RESOURCES_DIR, 'seeds', 'pt_acrf.bib'));
+  const backgroundsSeedSrc = join(MONOREPO_ROOT, 'assets', 'media', 'backgrounds');
+  if (existsSync(backgroundsSeedSrc)) {
+    cpSync(backgroundsSeedSrc, join(RESOURCES_DIR, 'backgrounds'), { recursive: true });
+  }
 
   runChecked(
     [

@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 /**
  * @module lumen/daemon/cli
- * @description Interface de linha de comando (CLI) headless para controle total e automação do LumenLite (RF-30).
+ * @description Interface de linha de comando (CLI) headless para controle total e automação do Cordis (RF-30).
  *
  * ## Responsabilidades:
  * - Operação pura via terminal para integração nativa com Stream Deck, scripts de shell e Bitfocus Companion.

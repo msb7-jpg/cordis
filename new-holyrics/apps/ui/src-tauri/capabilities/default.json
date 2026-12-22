@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Permissoes padrao para controle multi-monitor e janelas do LumenLite",
+  "description": "Permissoes padrao para controle multi-monitor e janelas do Cordis",
   "windows": ["main", "projector", "stage"],
   "remote": {
     "urls": ["http://127.0.0.1:4040/*", "http://localhost:4040/*"]

@@ -1,16 +1,17 @@
 # Design & UX Contract — Slate Pro Studio Refined (`new-holyrics`)
 
-> Canonical visual language, semantic token mapping, domain-agnostic primitive catalog, and Pre-Flight Design Checklist for all LumenLite UI screens (`apps/ui`, `slices/*/ui`).
+> Canonical visual language, semantic token mapping, domain-agnostic primitive catalog, and Pre-Flight Design Checklist for all Cordis UI screens (`apps/ui`, `slices/*/ui`).
 
 ---
 
 ## 1. Design Philosophy: "Slate Pro Studio Refined"
 
-LumenLite is operated in **dark church A/V booths** under live time pressure. Every pixel must prioritize legibility, calm hierarchy, and zero accidental clicks.
+Cordis is operated in **dark church A/V booths** under live time pressure. Every pixel must prioritize legibility, calm hierarchy, and zero accidental clicks.
 
-- **Canvas & Surfaces:** Neutral dark studio slate/zinc mapped to semantic `@theme` tokens (`canvas`, `surface`, `elevated`, `hover`, `border`, `border-subtle`).
+- **Canvas, Surfaces & Hairlines (Soft Studio / Hex-inspired):** Soft dark charcoal surfaces (`canvas: #0f0f12`, `surface: #16161a`, `elevated: #222227`, `hover: #32323a`) separated by **translucent hairlines** (`border: rgba(255,255,255,0.07)`, `border-strong: rgba(255,255,255,0.12)`, `border-subtle: rgba(255,255,255,0.05)`) rather than opaque hard box outlines.
+- **Borderless Idle Rows & Quiet Hierarchy:** Avoid wrapping every idle verse, stanza, or schedule row in a visible 1px border (`SongStanzaGrid`, `BibleVerseGrid`, `LiturgyItemCard` use `Card variant="ghost"` when idle and `variant="muted"` on hover/focus/selection; `Card` uses `rounded-xl`). Reserve visible colored borders strictly for semantic state (`variant="positive"` emerald for Live). Keep `subtle-foreground` at `#8a8a96` or lighter to preserve WCAG AA contrast on `#16161a`.
 - **Typography:** `Geist Variable` (`--font-sans`) for UI chrome and lyrics; `Geist Mono Variable` (`--font-mono`) for timers, slide counters, shortcuts, and technical metadata; micro scale tokens `text-3xs` (`8px`), `text-2xs` (`10px`), `text-caption` (`11px`). Every custom `--text-*` token in `@theme` **must** be registered in `extendTailwindMerge` inside [`new-holyrics/apps/ui/src/lib/utils.ts`](../new-holyrics/apps/ui/src/lib/utils.ts) and covered by `utils.test.ts` so `cn()` never strips custom font sizes when merged with `text-*` color classes.
-- **Icons:** Exclusively `lucide-react` at consistent stroke weight (`1.5`–`1.75`).
+- **Icons (Swappable Adapter):** All UI components **must** import icons exclusively from `@ui/components/ui/icons` (`new-holyrics/apps/ui/src/components/ui/icons.tsx`), enforced via ESLint `no-restricted-imports`. Never import directly from `lucide-react` or `@material-symbols-svg/react` outside `icons.tsx`. Currently backed by **Lucide** via `icons.tsx` with native smooth `round` caps/joins, `shape-rendering: auto` in `index.css`, and a **uniform locked `strokeWidth={1.5}`** across the entire UI (inspired by clean native consoles like Hex). Swapping libraries requires editing only `icons.tsx`.
 - **Color Semantics (Zero Traffic-Light Clutter):**
   - **`live` (Emerald `#10B981` / `Card variant="positive"`):** Reserved **exclusively** for "Live on Projector" (`No ar`).
   - **`accent` (High-Contrast White `#F4F4F5` / `#FFFFFF`):** Reserved for Workspace focus, active selection, marquee multi-selection, and automation playback focus.

@@ -1,4 +1,4 @@
-# Architecture & Engineering Patterns — LumenLite (`new-holyrics`)
+# Architecture & Engineering Patterns — Cordis (`new-holyrics`)
 
 > Canonical engineering patterns, zero-overlap mechanical gates, and documentation standard for `new-holyrics/`.
 > For hard bans and `make check`, see [`GEMINI.md`](../GEMINI.md) and [`new-holyrics/AGENTS.md`](../new-holyrics/AGENTS.md). For domain invariants, see [`docs/BUSINESS_RULES.md`](BUSINESS_RULES.md).
@@ -7,7 +7,7 @@
 
 ## 1. Monorepo & Vertical Slice Architecture
 
-LumenLite uses a **Vertical Slice (Full-Stack Slice)** monorepo layout:
+Cordis uses a **Vertical Slice (Full-Stack Slice)** monorepo layout:
 
 ```text
 new-holyrics/
