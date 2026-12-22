@@ -3,7 +3,6 @@
  * @description Card padronizado de pré-visualização de slides 16:9 (Slate Pro Studio Refined).
  */
 
-import { Badge } from '@ui/components/ui/badge';
 import { Card } from '@ui/components/ui/card';
 import { Surface } from '@ui/components/ui/surface';
 
@@ -38,7 +37,6 @@ interface ResolvedSlideCardProps {
   lines: string[];
   imageUrl?: string;
   backgroundThumbUrl?: string;
-  badgeVariant: 'secondary' | 'default';
   cardVariant: 'positive' | 'active' | 'default';
   isInteractive: boolean;
   className: string;
@@ -46,61 +44,67 @@ interface ResolvedSlideCardProps {
   onDoubleClick?: () => void;
 }
 
+function SlideIndexPill({ slideNumber }: { slideNumber: number }) {
+  return (
+    <Surface
+      tone="canvas-subtle"
+      textSize="2xs"
+      mono
+      weight="medium"
+      radius="full"
+      padding="px-xs"
+      className="pointer-events-none absolute top-1.5 left-1.5 z-20 flex h-4 items-center"
+    >
+      <span className="tabular-nums">{String(slideNumber).padStart(2, '0')}</span>
+    </Surface>
+  );
+}
+
 function DetailedSlideCard(props: ResolvedSlideCardProps) {
   return (
     <Card
       variant={props.cardVariant}
-      padding="md"
-      gap="sm"
+      padding="none"
       interactive={props.isInteractive}
       onClick={props.onClick}
       onDoubleClick={props.onDoubleClick}
-      className={`relative flex flex-col ${props.className}`}
+      className={`group relative overflow-hidden ${props.className}`}
     >
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Badge variant={props.badgeVariant} size="xs">
-            SLIDE {String(props.slideNumber).padStart(2, '0')}
-          </Badge>
-        </div>
-        <span className="font-mono text-caption text-muted-foreground">Clique para Projetar</span>
-      </div>
+      <SlideIndexPill slideNumber={props.slideNumber} />
 
-      {props.imageUrl ? (
-        <Surface tone="canvas" border="all" radius="lg" overflow="hidden">
+      <Surface
+        tone="canvas"
+        padding="none"
+        overflow="hidden"
+        className="relative flex aspect-video w-full items-center justify-center text-center"
+      >
+        {props.imageUrl ? (
           <img
             src={props.imageUrl}
             alt={`Slide ${props.slideNumber}`}
             loading="lazy"
             decoding="async"
-            className="max-h-56 w-full object-contain"
+            className="h-full w-full object-cover"
           />
-        </Surface>
-      ) : (
-        <Surface
-          tone="canvas-subtle"
-          border="all"
-          radius="lg"
-          padding="md"
-          overflow="hidden"
-          className="relative flex aspect-video w-full items-center justify-center text-center"
-        >
-          {props.backgroundThumbUrl && (
-            <img
-              src={props.backgroundThumbUrl}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className="absolute inset-0 h-full w-full object-cover opacity-45"
-            />
-          )}
-          <div className="relative z-10 text-sm font-semibold text-foreground-strong">
-            {props.lines.map((line, lineIdx) => (
-              <p key={lineIdx}>{line}</p>
-            ))}
-          </div>
-        </Surface>
-      )}
+        ) : (
+          <>
+            {props.backgroundThumbUrl && (
+              <img
+                src={props.backgroundThumbUrl}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 h-full w-full object-cover opacity-50"
+              />
+            )}
+            <div className="relative z-10 px-4 py-3 text-sm font-semibold text-foreground-strong">
+              {props.lines.map((line, lineIdx) => (
+                <p key={lineIdx}>{line}</p>
+              ))}
+            </div>
+          </>
+        )}
+      </Surface>
     </Card>
   );
 }
@@ -113,21 +117,17 @@ function CompactSlideCard(props: ResolvedSlideCardProps) {
       interactive={props.isInteractive}
       onClick={props.onClick}
       onDoubleClick={props.onDoubleClick}
-      className={`group relative flex flex-col overflow-hidden ${props.className}`}
+      className={`group relative overflow-hidden ${props.className}`}
     >
-      <Surface tone="canvas-subtle" textSize="2xs" padding="x-sm" className="flex items-center justify-between">
-        <span className="font-mono font-medium tabular-nums text-foreground-soft">
-          Slide {String(props.slideNumber).padStart(2, '0')}
-        </span>
-      </Surface>
+      <SlideIndexPill slideNumber={props.slideNumber} />
 
       <Surface
         tone="canvas"
-        padding="sm"
+        padding="none"
         overflow="hidden"
         className="relative flex aspect-video w-full items-center justify-center text-center"
       >
-        {props.backgroundThumbUrl && (
+        {props.backgroundThumbUrl && !props.imageUrl && (
           <img
             src={props.backgroundThumbUrl}
             alt=""
@@ -142,10 +142,10 @@ function CompactSlideCard(props: ResolvedSlideCardProps) {
             alt={`Slide ${props.slideNumber}`}
             loading="lazy"
             decoding="async"
-            className="relative z-10 h-full w-full object-contain"
+            className="relative z-10 h-full w-full object-cover"
           />
         ) : (
-          <div className="relative z-10 line-clamp-4 text-caption font-medium leading-snug text-foreground">
+          <div className="relative z-10 line-clamp-4 px-2.5 py-2 text-caption font-medium leading-snug text-foreground">
             {props.lines.map((line, lineIdx) => (
               <p key={lineIdx}>{line}</p>
             ))}
@@ -176,7 +176,6 @@ export function SlidePreviewCard({
     lines,
     imageUrl,
     backgroundThumbUrl,
-    badgeVariant: isFocused ? 'secondary' : 'default',
     cardVariant: isLive ? 'positive' : isFocused ? 'active' : 'default',
     isInteractive: Boolean(onClick || onDoubleClick),
     className,

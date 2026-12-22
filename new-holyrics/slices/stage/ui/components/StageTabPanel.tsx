@@ -3,7 +3,7 @@
  * @description Aba de controle do Monitor de Palco e Recado Exclusivo ao Púlpito.
  */
 
-import { ExternalLink, MessageSquare, CheckCircle2, EyeOff, Play } from '@ui/components/ui/icons';
+import { ExternalLink, MessageSquare, CheckCircle2, EyeOff, Tv } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Input } from '@ui/components/ui/input';
@@ -70,7 +70,7 @@ export function StageTabPanel({ stageState }: StageTabPanelProps) {
 
       <Surface tone="base" border="all" radius="xl" padding="md" gap="md" textSize="xs" className="flex flex-col">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 font-semibold uppercase tracking-wider text-warning-foreground">
+          <div className="flex items-center gap-2 font-semibold uppercase tracking-wider text-foreground-soft">
             <MessageSquare className="h-3.5 w-3.5" />
             <span>Recado Exclusivo para o Pastor</span>
           </div>
@@ -88,7 +88,7 @@ export function StageTabPanel({ stageState }: StageTabPanelProps) {
             className="flex items-center justify-between"
           >
             <div className="flex min-w-0 items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-live-foreground" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-muted-foreground" />
               <div className="min-w-0">
                 <p className="font-mono text-2xs uppercase tracking-wider text-live-soft">
                   Recado sendo exibido agora ({activeMessage.level})
@@ -130,7 +130,7 @@ export function StageTabPanel({ stageState }: StageTabPanelProps) {
             placeholder="Digite um recado visível apenas no palco e púlpito..."
           />
           <Button size="lg" className="shrink-0" disabled={isSending} onClick={() => void sendMessage()}>
-            <Play className="h-3.5 w-3.5" />
+            <Tv className="h-3.5 w-3.5" />
             <span>Projetar</span>
           </Button>
         </div>

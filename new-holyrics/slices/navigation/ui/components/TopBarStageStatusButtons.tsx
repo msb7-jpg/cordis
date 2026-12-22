@@ -34,7 +34,7 @@ export function TopBarStageStatusButtons({
           onClick={() => onOpenStageControl('timer')}
           title="Cronômetro em andamento — clique para controlar"
         >
-          <Timer className="h-3.5 w-3.5 text-live-foreground" strokeWidth={1.75} />
+          <Timer className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />
           <span className="hidden md:inline">Timer</span>
         </Button>
       )}
@@ -45,7 +45,7 @@ export function TopBarStageStatusButtons({
           onClick={() => onOpenStageControl('stage')}
           title="Recado ativo no palco — clique para gerenciar"
         >
-          <Tv className="h-3.5 w-3.5 text-warning-foreground" strokeWidth={1.75} />
+          <Tv className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />
           <span className="hidden md:inline">Recado</span>
         </Button>
       )}
@@ -56,7 +56,7 @@ export function TopBarStageStatusButtons({
           onClick={() => onOpenStageControl('alerts')}
           title="Alerta Lower Third ativo — clique para gerenciar"
         >
-          <Bell className="h-3.5 w-3.5 text-destructive-foreground" strokeWidth={1.75} />
+          <Bell className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />
           <span className="hidden md:inline">Alerta</span>
         </Button>
       )}

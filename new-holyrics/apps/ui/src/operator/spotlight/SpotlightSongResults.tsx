@@ -31,7 +31,7 @@ export function SpotlightSongResults({ songs = [], onSelectSong }: SpotlightSong
           className="flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-xs text-foreground-soft transition data-[selected=true]:bg-accent-strong/20 data-[selected=true]:text-foreground-strong"
         >
           <div className="flex items-center gap-2.5">
-            <Music className="h-4 w-4 shrink-0 text-accent" />
+            <Music className="h-4 w-4 shrink-0 text-muted-foreground" />
             <div>
               <p className="font-medium text-foreground">{song.title}</p>
               {song.artist && <p className="text-caption text-muted-foreground">{song.artist}</p>}

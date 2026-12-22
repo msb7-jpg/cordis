@@ -35,7 +35,7 @@ export function ContextMenu({ left, top, onClose, testId, width = 'md', classNam
         style={{ left, top }}
         onClick={event => event.stopPropagation()}
         className={cn(
-          'fixed z-50 rounded-lg border border-border bg-canvas py-1 text-xs shadow-2xl',
+          'fixed z-50 rounded-lg border border-border bg-canvas/85 backdrop-blur-md py-1 text-xs shadow-2xl',
           widthClass,
           className,
         )}

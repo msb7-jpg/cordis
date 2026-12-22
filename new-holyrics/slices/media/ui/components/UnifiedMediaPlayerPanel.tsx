@@ -36,7 +36,7 @@ function renderPlayerHeader(params: {
     <Surface tone="canvas-subtle" border="bottom" padding="x-sm" className="flex items-center justify-between">
       <div className="flex min-w-0 items-center gap-1.5">
         {isVideoMode ? (
-          <Film className="h-3.5 w-3.5 shrink-0 text-live-foreground" strokeWidth={1.75} />
+          <Film className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
         ) : (
           <Music className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
         )}

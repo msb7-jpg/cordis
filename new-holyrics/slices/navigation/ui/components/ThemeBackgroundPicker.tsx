@@ -4,8 +4,7 @@
  */
 
 import type { RefObject } from 'react';
-import { Film, Check, FolderOpen, Upload, Trash2 } from '@ui/components/ui/icons';
-import { Badge } from '@ui/components/ui/badge';
+import { Film, Image, Check, FolderOpen, Upload, Trash2 } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import { ColorInput } from '@ui/components/ui/color-input';
@@ -126,7 +125,7 @@ export function ThemeBackgroundPicker({
           Nenhum fundo importado nesta biblioteca. Use &quot;Importar Fundo&quot; ou copie uma imagem da aba lateral.
         </p>
       ) : (
-        <div className="grid max-h-36 grid-cols-3 gap-2 overflow-y-auto pr-1 sm:grid-cols-4">
+        <div className="grid max-h-56 grid-cols-2 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-3">
           {mediaItems.map(item => {
             const streamUrl = `/api/media/stream/${encodeURIComponent(item.id)}`;
             const isSelected = value.source === streamUrl && value.type !== 'none';
@@ -135,7 +134,7 @@ export function ThemeBackgroundPicker({
                 key={item.id}
                 variant={isSelected ? 'selected' : 'default'}
                 padding="none"
-                className="group relative flex flex-col overflow-hidden text-left"
+                className="group relative overflow-hidden text-left"
               >
                 <Button
                   variant="unstyled"
@@ -148,28 +147,49 @@ export function ThemeBackgroundPicker({
                       muted: true,
                     })
                   }
-                  className="flex w-full flex-col overflow-hidden text-left"
+                  className="block w-full overflow-hidden text-left"
                 >
                   <Surface
                     tone="canvas"
                     overflow="hidden"
-                    className="relative flex h-12 w-full items-center justify-center"
+                    className="relative flex aspect-video w-full items-center justify-center"
                   >
                     {item.type === 'IMAGE' ? (
                       <img src={getMediaThumbUrl(item.id)} alt={item.name} className="h-full w-full object-cover" />
                     ) : (
-                      <Film className="h-4 w-4 text-muted-foreground" />
+                      <Film className="h-5 w-5 text-muted-foreground" />
                     )}
-                    <Badge variant="default" size="xs" className="absolute top-1 left-1">
-                      {item.type === 'VIDEO' ? 'VÍDEO' : 'IMG'}
-                    </Badge>
+                    <Surface
+                      tone="canvas-subtle"
+                      radius="md"
+                      padding="xs"
+                      className="pointer-events-none absolute top-1.5 left-1.5 z-10 flex items-center justify-center"
+                      aria-hidden="true"
+                    >
+                      {item.type === 'VIDEO' ? (
+                        <Film className="h-3 w-3 text-foreground" />
+                      ) : (
+                        <Image className="h-3 w-3 text-foreground" />
+                      )}
+                    </Surface>
                     {isSelected && (
-                      <Surface tone="accent-solid" radius="full" padding="2xs" className="absolute right-1 bottom-1">
+                      <Surface
+                        tone="accent-solid"
+                        radius="full"
+                        padding="2xs"
+                        className="absolute right-1.5 bottom-7 z-20"
+                      >
                         <Check className="h-2.5 w-2.5" />
                       </Surface>
                     )}
+                    <Surface
+                      tone="canvas-subtle"
+                      padding="px-xs"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex h-6 items-center"
+                    >
+                      <span className="block truncate text-2xs font-medium text-foreground-strong">{item.name}</span>
+                    </Surface>
                   </Surface>
-                  <span className="w-full truncate px-1.5 py-1 text-2xs text-foreground-soft">{item.name}</span>
                 </Button>
                 <Button
                   variant="destructive"
@@ -178,7 +198,7 @@ export function ThemeBackgroundPicker({
                   aria-label={`Remover fundo ${item.name}`}
                   title="Remover desta biblioteca de fundos"
                   onClick={() => onDeleteItem(item.id)}
-                  className="absolute top-1 right-1"
+                  className="absolute top-1.5 right-1.5 z-20"
                 >
                   <Trash2 className="h-2.5 w-2.5" />
                 </Button>

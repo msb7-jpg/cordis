@@ -70,6 +70,7 @@ export function SpotlightDialog({
         <Surface tone="base-subtle" border="bottom" padding="bar-md" className="relative flex items-center">
           <Search className="mr-3 h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
           <Command.Input
+            autoFocus
             value={searchTerm}
             onValueChange={setSearchTerm}
             placeholder="Digite para buscar músicas, versículos (jo 3 16) ou ações (blackout)..."

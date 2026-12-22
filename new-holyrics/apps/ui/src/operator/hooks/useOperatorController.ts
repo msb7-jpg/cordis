@@ -184,6 +184,7 @@ export function useOperatorController(options: UseOperatorControllerOptions) {
     onOutputBlackout: () => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'blackout' }),
     onOutputClearText: () => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'clearText' }),
     onOutputFreeze: () => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'freeze' }),
+    onClearScreen: () => dispatch({ type: 'CLEAR_SCREEN' }),
   });
 
   return {

@@ -79,7 +79,7 @@ export function TimerReadoutCard({ timer, liveRemainingSeconds, isOvertime }: Ti
       className="flex items-center justify-between"
     >
       <div className="flex items-center gap-3">
-        <Timer className={`h-5 w-5 ${appearance.iconClass}`} />
+        <Timer className="h-5 w-5 text-muted-foreground" />
         <div className="flex flex-col">
           <span className="font-mono text-2xs uppercase tracking-wider text-muted-foreground">
             {formatTimerHeaderLabel(timer)}

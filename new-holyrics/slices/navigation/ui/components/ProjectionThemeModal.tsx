@@ -33,7 +33,7 @@ export function ProjectionThemeModal({ isOpen, onClose, globalTheme }: Projectio
   const { draft, isSaving, savedNotice, updateDraft, resetDefaults, saveTheme } = themeDraft;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="lg" testId="projection-theme-modal">
+    <Modal isOpen={isOpen} onClose={onClose} size="xl" testId="projection-theme-modal">
       <ModalHeader
         icon={<Palette className="h-4 w-4" strokeWidth={1.75} />}
         title="Tema Global da Projeção"
@@ -42,7 +42,7 @@ export function ProjectionThemeModal({ isOpen, onClose, globalTheme }: Projectio
       />
 
       <ModalBody padding="lg">
-        <div className="flex flex-col gap-4 text-xs">
+        <div className="flex flex-col gap-5 text-xs">
           <ThemeBackgroundPicker
             label="Fundo Padrão Global (Músicas & Textos sem Fundo)"
             value={draft.defaultBackground}
@@ -56,34 +56,29 @@ export function ProjectionThemeModal({ isOpen, onClose, globalTheme }: Projectio
             onOpenFolder={() => void themeDraft.openBackgroundFolder('WORSHIP_BG')}
           />
 
-          <ThemeBackgroundPicker
-            label="Fundo Específico para Leituras Bíblicas"
-            value={
-              draft.bibleBackground ?? {
-                type: 'none',
-                source: '',
-                muted: true,
-                loop: false,
+          <Surface border="top" padding="t-md">
+            <ThemeBackgroundPicker
+              label="Fundo Específico para Leituras Bíblicas"
+              value={
+                draft.bibleBackground ?? {
+                  type: 'none',
+                  source: '',
+                  muted: true,
+                  loop: false,
+                }
               }
-            }
-            mediaItems={themeDraft.bibleBackgrounds}
-            allowNoneLabel="Usar Fundo Global"
-            uploadInputRef={themeDraft.bibleInputRef}
-            isUploading={themeDraft.isUploadingScope === 'BIBLE_BG'}
-            onChange={bibleBackground => updateDraft(prev => ({ ...prev, bibleBackground }))}
-            onUploadFiles={files => void themeDraft.uploadBackgrounds(files, 'BIBLE_BG')}
-            onDeleteItem={itemId => void themeDraft.deleteBackground(itemId, 'BIBLE_BG')}
-            onOpenFolder={() => void themeDraft.openBackgroundFolder('BIBLE_BG')}
-          />
+              mediaItems={themeDraft.bibleBackgrounds}
+              allowNoneLabel="Usar Fundo Global"
+              uploadInputRef={themeDraft.bibleInputRef}
+              isUploading={themeDraft.isUploadingScope === 'BIBLE_BG'}
+              onChange={bibleBackground => updateDraft(prev => ({ ...prev, bibleBackground }))}
+              onUploadFiles={files => void themeDraft.uploadBackgrounds(files, 'BIBLE_BG')}
+              onDeleteItem={itemId => void themeDraft.deleteBackground(itemId, 'BIBLE_BG')}
+              onOpenFolder={() => void themeDraft.openBackgroundFolder('BIBLE_BG')}
+            />
+          </Surface>
 
-          <Surface
-            tone="base-subtle"
-            border="all"
-            radius="lg"
-            padding="md"
-            gap="md"
-            className="grid grid-cols-1 sm:grid-cols-2"
-          >
+          <Surface border="top" padding="t-md" gap="md" className="grid grid-cols-1 sm:grid-cols-2">
             <Field label="Fonte Padrão">
               <Select
                 value={draft.fontFamily}

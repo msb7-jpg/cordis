@@ -4,7 +4,7 @@
  */
 
 import { useSignal } from '@preact/signals-react';
-import { Play, Pause, RotateCcw } from '@ui/components/ui/icons';
+import { Pause, RotateCcw, Tv } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Input } from '@ui/components/ui/input';
 import { Field } from '@ui/components/ui/label';
@@ -155,7 +155,7 @@ export function TimerTabPanel({ stageState }: TimerTabPanelProps) {
 
         <div className="flex flex-wrap items-center gap-2 pt-1">
           <Button size="lg" className="shrink-0" onClick={() => void dispatchTimerAction('start', true)}>
-            <Play className="h-3.5 w-3.5" />
+            <Tv className="h-3.5 w-3.5" />
             <span>Projetar</span>
           </Button>
           <Button

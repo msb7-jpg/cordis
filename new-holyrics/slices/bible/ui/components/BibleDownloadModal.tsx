@@ -9,7 +9,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, CircleCheck, Download, Trash2, BookOpen } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
-import { Card } from '@ui/components/ui/card';
 import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
 import { Surface } from '@ui/components/ui/surface';
 import type { AvailableBibleDownloadItem } from '../../contracts/bible-contracts';
@@ -40,7 +39,7 @@ interface BibleDownloadRowProps {
 
 function BibleDownloadRow({ item, isBusy, isConfirming, canRemove, onInstall, onRemove }: BibleDownloadRowProps) {
   return (
-    <Card variant="default" padding="md" gap="md" className="flex items-center justify-between">
+    <div className="flex items-center justify-between gap-3 px-2 py-2.5">
       <div className="flex flex-col min-w-0">
         <div className="flex items-center gap-2">
           <span className="font-mono text-xs font-bold text-muted-foreground">{item.id}</span>
@@ -80,7 +79,7 @@ function BibleDownloadRow({ item, isBusy, isConfirming, canRemove, onInstall, on
           </Button>
         )}
       </div>
-    </Card>
+    </div>
   );
 }
 
@@ -159,17 +158,19 @@ export function BibleDownloadModal({ isOpen, onClose }: BibleDownloadModalProps)
               <span>{actionError.value}</span>
             </Surface>
           )}
-          {items.map(item => (
-            <BibleDownloadRow
-              key={item.id}
-              item={item}
-              isBusy={loadingId.value === item.id}
-              isConfirming={confirmingRemoveId.value === item.id}
-              canRemove={installedCount > 1}
-              onInstall={entry => void handleInstall(entry)}
-              onRemove={versionId => void handleRemove(versionId)}
-            />
-          ))}
+          <Surface divided className="flex flex-col">
+            {items.map(item => (
+              <BibleDownloadRow
+                key={item.id}
+                item={item}
+                isBusy={loadingId.value === item.id}
+                isConfirming={confirmingRemoveId.value === item.id}
+                canRemove={installedCount > 1}
+                onInstall={entry => void handleInstall(entry)}
+                onRemove={versionId => void handleRemove(versionId)}
+              />
+            ))}
+          </Surface>
         </div>
       </ModalBody>
     </Modal>

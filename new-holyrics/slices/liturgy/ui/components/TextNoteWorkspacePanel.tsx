@@ -3,7 +3,7 @@
  * @description Painel central do Workspace para visualizar, editar, enviar ao palco e projetar anotações de culto (`TEXT`).
  */
 
-import { FileText, Pencil, Send } from '@ui/components/ui/icons';
+import { FileText, Pencil, Tv } from '@ui/components/ui/icons';
 import type { SlideItem } from '@lumen/core';
 import { stageService } from '@slices/stage/ui/services/stage-service';
 import { Badge } from '@ui/components/ui/badge';
@@ -65,7 +65,7 @@ export function TextNoteWorkspacePanel({
             onClick={handleSendToStage}
             title="Enviar o slide selecionado como recado interno para o retorno de palco"
           >
-            <Send className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <Tv className="h-3.5 w-3.5" strokeWidth={1.75} />
             <span>Enviar ao Palco</span>
           </Button>
           <Button variant="ghost" size="sm" onClick={onEditNote} title="Editar esta anotação">

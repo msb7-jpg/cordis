@@ -16,7 +16,7 @@ export const modalDialogVariants = cva(
         lg: 'max-w-2xl',
         xl: 'max-w-4xl',
         '2xl': 'max-w-6xl',
-        spotlight: 'max-w-2xl',
+        spotlight: 'max-w-2xl bg-canvas/85 backdrop-blur-md',
       },
       height: {
         auto: 'max-h-[90vh]',

@@ -72,12 +72,12 @@ export function KeymapModal({ isOpen, onClose }: KeymapModalProps) {
         >
           {resetFeedback ? (
             <>
-              <Check className="h-3.5 w-3.5 text-live-foreground" />
+              <Check className="h-3.5 w-3.5 text-muted-foreground" />
               <span className="text-live-foreground">Restaurado!</span>
             </>
           ) : (
             <>
-              <RotateCcw className="h-3.5 w-3.5 text-warning-foreground" />
+              <RotateCcw className="h-3.5 w-3.5 text-muted-foreground" />
               <span>{confirmReset.value ? 'Confirmar Restauração?' : 'Restaurar Padrões'}</span>
             </>
           )}

@@ -3,7 +3,7 @@
  * @description Barra de capítulo, seletor de intervalo `De–Até`, `Projetar` e `+ Roteiro` do `BibleStudioModal`.
  */
 
-import { ChevronLeft, ChevronRight, Play, Plus } from '@ui/components/ui/icons';
+import { ChevronLeft, ChevronRight, Plus, Tv } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Label } from '@ui/components/ui/label';
@@ -137,7 +137,7 @@ export function BibleStudioChapterToolbar(props: BibleStudioChapterToolbarProps)
 
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" variant="default" disabled={!lookup} onClick={props.onProjectSelection}>
-          <Play className="h-3.5 w-3.5" strokeWidth={1.75} />
+          <Tv className="h-3.5 w-3.5" strokeWidth={1.75} />
           <span>{projectLabel}</span>
         </Button>
         <Button size="sm" variant="secondary" disabled={!lookup} onClick={props.onAddSelectionToLiturgy}>

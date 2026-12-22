@@ -9,7 +9,6 @@ import { useQuery } from '@tanstack/react-query';
 import { History, BarChart3, Clock } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
-import { Card } from '@ui/components/ui/card';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
 import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
@@ -80,18 +79,12 @@ export function SongHistoryModal({ isOpen, onClose, onSelectSong }: SongHistoryM
 
       <ModalBody padding="md">
         {viewMode.value === 'stats' ? (
-          <div className="flex flex-col gap-2">
-            {stats.length === 0 ? (
-              <EmptyState title="Nenhuma música executada ainda nos cultos registrados." />
-            ) : (
-              stats.map((stat, idx) => (
-                <Card
-                  key={stat.songId}
-                  variant="default"
-                  padding="sm"
-                  gap="md"
-                  className="flex items-center justify-between"
-                >
+          stats.length === 0 ? (
+            <EmptyState title="Nenhuma música executada ainda nos cultos registrados." />
+          ) : (
+            <Surface divided className="flex flex-col">
+              {stats.map((stat, idx) => (
+                <div key={stat.songId} className="flex items-center justify-between gap-3 px-2 py-2.5">
                   <div className="flex min-w-0 items-center gap-3">
                     <span className="w-5 shrink-0 font-mono text-xs tabular-nums text-subtle-foreground">
                       #{idx + 1}
@@ -119,34 +112,26 @@ export function SongHistoryModal({ isOpen, onClose, onSelectSong }: SongHistoryM
                       </Button>
                     )}
                   </div>
-                </Card>
-              ))
-            )}
-          </div>
+                </div>
+              ))}
+            </Surface>
+          )
+        ) : entries.length === 0 ? (
+          <EmptyState title="Nenhuma música registrada na linha do tempo." />
         ) : (
-          <div className="flex flex-col gap-2">
-            {entries.length === 0 ? (
-              <EmptyState title="Nenhuma música registrada na linha do tempo." />
-            ) : (
-              entries.map(entry => (
-                <Card
-                  key={entry.id}
-                  variant="muted"
-                  padding="sm"
-                  gap="md"
-                  className="flex items-center justify-between"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold text-foreground-strong">{entry.title}</p>
-                    <p className="truncate text-caption text-muted-foreground">{entry.artist}</p>
-                  </div>
-                  <span className="shrink-0 font-mono text-caption text-muted-foreground">
-                    {new Date(entry.playedAt).toLocaleString('pt-BR')}
-                  </span>
-                </Card>
-              ))
-            )}
-          </div>
+          <Surface divided className="flex flex-col">
+            {entries.map(entry => (
+              <div key={entry.id} className="flex items-center justify-between gap-3 px-2 py-2.5">
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-semibold text-foreground-strong">{entry.title}</p>
+                  <p className="truncate text-caption text-muted-foreground">{entry.artist}</p>
+                </div>
+                <span className="shrink-0 font-mono text-caption text-muted-foreground">
+                  {new Date(entry.playedAt).toLocaleString('pt-BR')}
+                </span>
+              </div>
+            ))}
+          </Surface>
         )}
       </ModalBody>
     </Modal>

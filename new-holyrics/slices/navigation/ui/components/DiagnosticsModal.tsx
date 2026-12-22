@@ -10,14 +10,10 @@ import type { PptxRenderCapabilities } from '@slices/pptx/contracts/pptx-contrac
 import { usePptxCapabilitiesQuery } from '@slices/pptx/ui/queries/pptx-queries';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
-import { Card } from '@ui/components/ui/card';
 import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
 import { Surface } from '@ui/components/ui/surface';
 import type { AppUpdaterStatus } from '../hooks/useAppUpdater';
 
-/**
- * Estado e ações do updater passados ao modal de diagnóstico.
- */
 interface UpdaterControls {
   isDesktopApp: boolean;
   status: AppUpdaterStatus;
@@ -28,9 +24,6 @@ interface UpdaterControls {
   installUpdate: () => Promise<void>;
 }
 
-/**
- * Propriedades do modal de diagnóstico técnico do sistema.
- */
 interface DiagnosticsModalProps {
   isOpen: boolean;
   isConnected: boolean;
@@ -65,10 +58,10 @@ function UpdaterSection({ updater }: { updater?: UpdaterControls }) {
   const isBusy = updater.status === UPDATER_STATUS.CHECKING || updater.status === UPDATER_STATUS.DOWNLOADING;
 
   return (
-    <Card variant="default" padding="sm" gap="xs" className="flex flex-col">
+    <Surface border="top" padding="t-md" gap="xs" className="flex flex-col">
       <div className="flex items-center justify-between gap-2">
         <span className="flex items-center gap-1.5 text-caption text-muted-foreground">
-          <Download className="h-3.5 w-3.5 text-muted-foreground" />
+          <Download className="h-3.5 w-3.5" />
           Atualizações (GitHub Releases)
         </span>
         {updater.status === UPDATER_STATUS.UP_TO_DATE && (
@@ -104,7 +97,7 @@ function UpdaterSection({ updater }: { updater?: UpdaterControls }) {
           </Button>
         )}
       </div>
-    </Card>
+    </Surface>
   );
 }
 
@@ -132,7 +125,7 @@ export function DiagnosticsModal({ isOpen, isConnected, state, updater, onClose 
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="sm" testId="diagnostics-modal">
+    <Modal isOpen={isOpen} onClose={onClose} size="md" testId="diagnostics-modal">
       <ModalHeader
         icon={<Activity className="h-4 w-4" strokeWidth={1.75} />}
         title="Diagnóstico & Sobre o Cordis"
@@ -142,45 +135,45 @@ export function DiagnosticsModal({ isOpen, isConnected, state, updater, onClose 
 
       <ModalBody padding="lg">
         <div className="flex flex-col gap-3 text-xs">
-          <div className="grid grid-cols-2 gap-2.5">
-            <Card variant="default" padding="sm" gap="xs" className="flex flex-col">
-              <span className="flex items-center gap-1.5 text-caption text-muted-foreground">
-                <Wifi className="h-3.5 w-3.5 text-live-foreground" />
+          <Surface divided className="flex flex-col">
+            <div className="flex items-center justify-between gap-4 py-2.5">
+              <span className="flex items-center gap-2 text-muted-foreground">
+                <Wifi className="h-3.5 w-3.5 shrink-0" />
                 Serviço Local
               </span>
-              <span className="font-mono text-xs font-semibold tabular-nums text-foreground">
+              <span className="font-mono font-medium tabular-nums text-foreground">
                 {isConnected ? 'Online (WebSocket Ativo)' : 'Reconectando...'}
               </span>
-            </Card>
+            </div>
 
-            <Card variant="default" padding="sm" gap="xs" className="flex flex-col">
-              <span className="flex items-center gap-1.5 text-caption text-muted-foreground">
-                <Cpu className="h-3.5 w-3.5 text-muted-foreground" />
+            <div className="flex items-center justify-between gap-4 py-2.5">
+              <span className="flex items-center gap-2 text-muted-foreground">
+                <Cpu className="h-3.5 w-3.5 shrink-0" />
                 Estado de Projeção
               </span>
-              <span className="font-mono text-xs font-semibold tabular-nums text-foreground">
+              <span className="font-mono font-medium tabular-nums text-foreground">
                 Revisão #{state.version} • &lt;1ms
               </span>
-            </Card>
-          </div>
+            </div>
 
-          <Card variant="default" padding="sm" gap="xs" className="flex flex-col">
-            <span className="flex items-center gap-1.5 text-caption text-muted-foreground">
-              <Monitor className="h-3.5 w-3.5 text-muted-foreground" />
-              Modo de Saída Atual
-            </span>
-            <span className="font-mono text-xs tabular-nums text-foreground-secondary">
-              Modo: {state.mode} | Slide: {state.foreground.slideIndex + 1}/{Math.max(state.foreground.totalSlides, 1)}
-            </span>
-          </Card>
+            <div className="flex items-center justify-between gap-4 py-2.5">
+              <span className="flex items-center gap-2 text-muted-foreground">
+                <Monitor className="h-3.5 w-3.5 shrink-0" />
+                Modo de Saída Atual
+              </span>
+              <span className="font-mono tabular-nums text-foreground-secondary">
+                {state.mode} • Slide {state.foreground.slideIndex + 1}/{Math.max(state.foreground.totalSlides, 1)}
+              </span>
+            </div>
 
-          <Card variant="default" padding="sm" gap="xs" className="flex flex-col">
-            <span className="flex items-center gap-1.5 text-caption text-muted-foreground">
-              <Presentation className="h-3.5 w-3.5 text-muted-foreground" />
-              Renderizador PPTX
-            </span>
-            <span className="font-mono text-xs tabular-nums text-foreground-secondary">{engineLabel}</span>
-          </Card>
+            <div className="flex items-center justify-between gap-4 py-2.5">
+              <span className="flex items-center gap-2 text-muted-foreground">
+                <Presentation className="h-3.5 w-3.5 shrink-0" />
+                Renderizador PPTX
+              </span>
+              <span className="text-right font-mono tabular-nums text-foreground-secondary">{engineLabel}</span>
+            </div>
+          </Surface>
 
           <UpdaterSection updater={updater} />
 
@@ -193,7 +186,7 @@ export function DiagnosticsModal({ isOpen, isConnected, state, updater, onClose 
           >
             <span>Cordis v1.0.0</span>
             <Button variant="secondary" size="xs" onClick={() => void handleCopyDiagnostics()}>
-              {copied.value ? <Check className="h-3 w-3 text-live-foreground" /> : <Copy className="h-3 w-3" />}
+              {copied.value ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
               <span>{copied.value ? 'Copiado' : 'Copiar Diagnóstico'}</span>
             </Button>
           </Surface>

@@ -4,7 +4,7 @@
  */
 
 import { useSignal } from '@preact/signals-react';
-import { Presentation, Upload, Play, Trash2 } from '@ui/components/ui/icons';
+import { Presentation, Upload, Tv, Trash2 } from '@ui/components/ui/icons';
 import type { ActionCommand, ScreenState } from '@lumen/core';
 import { Button } from '@ui/components/ui/button';
 import { EmptyState } from '@ui/components/ui/empty-state';
@@ -125,7 +125,7 @@ export function PptxDeckModal({ isOpen, state, onClose, dispatch }: PptxDeckModa
                   <p className="text-xs text-muted-foreground">Clique em qualquer slide para projetar no telão</p>
                 </div>
                 <Button size="sm" className="shrink-0" onClick={() => handleProjectSlide(selectedDeck, 0, true)}>
-                  <Play className="h-3.5 w-3.5" />
+                  <Tv className="h-3.5 w-3.5" />
                   <span>Iniciar Apresentação</span>
                 </Button>
               </Surface>

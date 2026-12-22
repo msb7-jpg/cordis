@@ -81,14 +81,15 @@ export function OutputMonitorPanel({
         >
           <div className="flex shrink-0 items-center justify-between gap-2">
             <Button
-              variant="secondary"
+              variant="ghost"
               size="sm"
               data-testid="monitor-config-button"
               onClick={() => {
                 isMonitorModalOpen.value = true;
               }}
-              title="Configurar monitores, resolução e calibração física do projetor"
-              className="min-w-0"
+              aria-label={monitorCountLabel}
+              title={`Configurar monitores (${monitorCountLabel}), resolução e calibração física do projetor`}
+              className="shrink-0"
             >
               <span
                 className={
@@ -100,7 +101,6 @@ export function OutputMonitorPanel({
                 }
               />
               <Monitor className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-              <span className="truncate">{monitorCountLabel}</span>
             </Button>
 
             <div className="flex shrink-0 items-center gap-1.5">

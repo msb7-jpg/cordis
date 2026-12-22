@@ -101,7 +101,7 @@ export function RemotePairingModal({ isOpen, onClose }: RemotePairingModalProps)
 
           <div className="flex w-full flex-wrap items-center justify-center gap-2 pt-1">
             <Button variant="secondary" onClick={() => void handleCopy()}>
-              {copied ? <Check className="h-3.5 w-3.5 text-live-foreground" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? <Check className="h-3.5 w-3.5 text-muted-foreground" /> : <Copy className="h-3.5 w-3.5" />}
               <span>{copied ? 'Link Copiado' : 'Copiar URL'}</span>
             </Button>
 

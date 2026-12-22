@@ -12,6 +12,7 @@
     "@typescript-eslint/utils",
     "class-variance-authority",
     "clsx",
+    "lucide-react",
     "pino-pretty",
     "tailwind-merge"
   ],
