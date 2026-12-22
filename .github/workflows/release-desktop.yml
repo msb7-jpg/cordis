@@ -198,11 +198,13 @@ jobs:
         run: |
           mkdir -p dist-release
           cp dist-staging/windows/* dist-release/
-          cp dist-staging/linux/* dist-release/
+          cp dist-staging/linux/appimage/* dist-release/
+          cp dist-staging/linux/deb/* dist-release/
           bun run updater:manifest -- \
             --windows-dir dist-staging/windows \
-            --linux-dir dist-staging/linux \
+            --linux-dir dist-staging/linux/appimage \
             --output dist-release/latest.json
+          cat dist-release/latest.json
 
       - name: Upload merged release bundle artifact
         uses: actions/upload-artifact@v7
