@@ -111,11 +111,10 @@ export function useMarqueeSelection(options: UseMarqueeSelectionOptions) {
         return { handledAsMultiSelect: true };
       }
 
-      if (selectedIds.value.size > 0) clearSelection();
-      lastSelectedId.value = itemId;
+      selectSingle(itemId);
       return { handledAsMultiSelect: false };
     },
-    [lastSelectedId, orderedIds, selectedIds, clearSelection],
+    [lastSelectedId, orderedIds, selectedIds, selectSingle],
   );
 
   const handlePointerDown = useCallback(

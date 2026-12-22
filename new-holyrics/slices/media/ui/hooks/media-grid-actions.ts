@@ -4,13 +4,19 @@
  */
 
 import type { BackgroundLayer } from '@lumen/core';
+import { confirmDialog, promptDialog } from '@ui/core/dialog/dialog-store';
 import type { BackgroundMediaScope, MediaItem, MediaType } from '../../contracts/media-contracts';
 import { mediaPlaybackStore } from '../store/media-playback-store';
 import { mediaService } from '../services/media-service';
 import { parseMediaMoveIds, type MediaGridFilterType } from './media-grid-helpers';
 
 async function promptCreateMediaFolder(currentFolder: string, activeCategory?: MediaType): Promise<boolean> {
-  const name = window.prompt('Nome da nova pasta:');
+  const name = await promptDialog({
+    title: 'Nova Pasta',
+    label: 'Nome da nova pasta',
+    placeholder: 'Ex: Fundos de Culto',
+    confirmLabel: 'Criar Pasta',
+  });
   if (!name?.trim()) return false;
   const nextPath = currentFolder ? `${currentFolder}/${name.trim()}` : name.trim();
   await mediaService.createFolder(nextPath, activeCategory ?? 'IMAGE');
@@ -18,7 +24,12 @@ async function promptCreateMediaFolder(currentFolder: string, activeCategory?: M
 }
 
 async function promptRenameMediaItem(item: MediaItem): Promise<boolean> {
-  const nextName = window.prompt('Novo nome do arquivo:', item.name);
+  const nextName = await promptDialog({
+    title: 'Renomear Arquivo',
+    label: 'Novo nome do arquivo',
+    defaultValue: item.name,
+    confirmLabel: 'Renomear',
+  });
   if (!nextName?.trim() || nextName.trim() === item.name) return false;
   await mediaService.renameItem(item.id, nextName.trim());
   return true;
@@ -26,14 +37,25 @@ async function promptRenameMediaItem(item: MediaItem): Promise<boolean> {
 
 async function promptRenameMediaFolder(folderPath: string, activeCategory?: MediaType): Promise<boolean> {
   const base = folderPath.split('/').pop() || folderPath;
-  const nextName = window.prompt('Novo nome da pasta:', base);
+  const nextName = await promptDialog({
+    title: 'Renomear Pasta',
+    label: 'Novo nome da pasta',
+    defaultValue: base,
+    confirmLabel: 'Renomear',
+  });
   if (!nextName?.trim() || nextName.trim() === base) return false;
   await mediaService.renameFolder(folderPath, nextName.trim(), activeCategory ?? 'IMAGE');
   return true;
 }
 
 async function confirmDeleteMediaFolder(folderPath: string, activeCategory?: MediaType): Promise<boolean> {
-  if (!window.confirm(`Excluir a pasta "${folderPath}" e todo o seu conteúdo?`)) return false;
+  const confirmed = await confirmDialog({
+    title: 'Excluir Pasta',
+    description: `Excluir a pasta "${folderPath}" e todo o seu conteúdo? Esta ação não pode ser desfeita.`,
+    confirmLabel: 'Excluir Pasta',
+    destructive: true,
+  });
+  if (!confirmed) return false;
   await mediaService.deleteFolder(folderPath, activeCategory ?? 'IMAGE');
   return true;
 }
@@ -81,7 +103,15 @@ function applyMediaBackground(
 export async function deleteMediaBatchWithConfirm(ids: string[], onReload: () => void) {
   const firstId = ids[0];
   if (!firstId) return;
-  if (ids.length > 1 && !window.confirm(`Excluir ${ids.length} itens selecionados?`)) return;
+  if (ids.length > 1) {
+    const confirmed = await confirmDialog({
+      title: 'Excluir Mídias',
+      description: `Excluir ${ids.length} itens selecionados? Esta ação não pode ser desfeita.`,
+      confirmLabel: 'Excluir Itens',
+      destructive: true,
+    });
+    if (!confirmed) return;
+  }
   if (ids.length === 1) await mediaService.deleteItem(firstId);
   else await mediaService.deleteBatch(ids);
   onReload();

@@ -8,6 +8,7 @@ import { bibleService } from '@slices/bible/ui/services/bible-service';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
 import type { LiturgyFile, LiturgyItem } from '@slices/liturgy/contracts/liturgy-schema';
 import { parseNoteContentToSlides } from '@slices/liturgy/contracts/note-slide-helpers';
+import { extractMediaIdFromSrc } from '@slices/media/ui/services/media-urls';
 import { mediaPlaybackStore } from '@slices/media/ui/store/media-playback-store';
 import { stageService } from '@slices/stage/ui/services/stage-service';
 import type { MediaProjectInput } from './operator-projection-helpers';
@@ -49,8 +50,9 @@ export function createEmptyLiturgy(): LiturgyFile {
  * @param item - Item de mídia do tipo `MEDIA` do roteiro.
  */
 export function playRoteiroAudio(item: Extract<LiturgyItem, { type: 'MEDIA' }>): void {
+  const realMediaId = extractMediaIdFromSrc(item.mediaSrc) ?? item.id;
   mediaPlaybackStore.loadAndPlayAudio({
-    id: item.id,
+    id: realMediaId,
     name: item.title,
     path: item.mediaSrc,
     type: 'AUDIO',

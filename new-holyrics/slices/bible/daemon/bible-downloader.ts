@@ -11,6 +11,7 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { BibleRepository } from './bible-repository';
 import { extractHolyricsBibBuffer, extractHolyricsBibFile } from './bib-extractor';
+import { fetchOnlineBibleData, ONLINE_BIBLE_SOURCES } from './bible-online-sources';
 import type { AvailableBibleDownloadItem, ExtractedBibleData } from '../contracts/bible-contracts';
 
 type CanonicalBibleId = 'ACF' | 'NVI' | 'ARA' | 'NAA' | 'NVT' | 'ARC' | 'KJV';
@@ -20,6 +21,7 @@ interface InstallVersionOptions {
   versionName?: string;
   bibBuffer?: Buffer;
   extractedData?: ExtractedBibleData;
+  fetcher?: typeof fetch;
 }
 
 interface CatalogBibleEntry {
@@ -68,13 +70,15 @@ export class BibleDownloader {
 
     const catalogItems: AvailableBibleDownloadItem[] = CANONICAL_BIBLE_CATALOG.map(entry => {
       const installed = installedMap.get(entry.id);
+      const source = entry.id === 'ACF' ? 'BUNDLED' : ONLINE_BIBLE_SOURCES[entry.id] ? 'ONLINE' : 'CUSTOM';
       return {
         id: entry.id,
         name: entry.name,
         abbrev: entry.abbrev,
         language: entry.language,
         installed: Boolean(installed),
-        verseCount: installed ? installed.verseCount : 31106,
+        verseCount: installed ? installed.verseCount : 0,
+        source,
       };
     });
 
@@ -88,6 +92,7 @@ export class BibleDownloader {
           language: installed.language,
           installed: true,
           verseCount: installed.verseCount,
+          source: 'CUSTOM',
         });
       }
     }
@@ -133,6 +138,30 @@ export class BibleDownloader {
       language: catalogMatch?.language || 'pt-BR',
       installed: true,
       verseCount: totalVerses,
+      source: catalogMatch?.id === 'ACF' ? 'BUNDLED' : options.bibBuffer ? 'CUSTOM' : 'ONLINE',
     };
+  }
+
+  /**
+   * Instala uma tradução bíblica tentando dados locais/buffer primeiro e, quando ausentes,
+   * realizando o download automático da fonte online configurada.
+   *
+   * @param options - Opções de instalação com `fetcher` opcional para testes.
+   * @returns Resumo da versão recém-instalada.
+   */
+  async installVersionAsync(options: InstallVersionOptions): Promise<AvailableBibleDownloadItem> {
+    const targetId = options.versionId.trim().toUpperCase();
+    const catalogMatch = CANONICAL_BIBLE_CATALOG.find(item => item.id === targetId);
+
+    if (options.extractedData || options.bibBuffer || catalogMatch?.id === 'ACF') {
+      return this.installVersion(options);
+    }
+
+    if (ONLINE_BIBLE_SOURCES[targetId]) {
+      const extractedData = await fetchOnlineBibleData(targetId, options.fetcher);
+      return this.installVersion({ ...options, extractedData });
+    }
+
+    throw new Error(`Pacote offline para a tradução ${targetId} não está disponível. Forneça um arquivo .bib válido.`);
   }
 }

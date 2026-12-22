@@ -9,6 +9,7 @@ import {
   buildPrimaryMonitorFallback,
   detectAvailableMonitors,
   isTauriRuntime,
+  resolveTauriMonitorId,
   type MonitorDeviceInfo,
 } from './monitor-detection';
 
@@ -30,7 +31,10 @@ async function openTauriProjectorWindow(targetMonitorId?: string): Promise<void>
     const { availableMonitors, PhysicalPosition } = await import('@tauri-apps/api/window');
     const { WebviewWindow } = await import('@tauri-apps/api/webviewWindow');
     const nativeList = await availableMonitors();
-    const matchedNative = nativeList.find(item => item.name === targetMonitorId) ?? nativeList[1] ?? nativeList[0];
+    const matchedNative =
+      nativeList.find((item, idx) => resolveTauriMonitorId(item.name, idx) === targetMonitorId) ??
+      nativeList[1] ??
+      nativeList[0];
     const projectorWin = await WebviewWindow.getByLabel('projector');
     if (!projectorWin) return;
 
@@ -40,8 +44,8 @@ async function openTauriProjectorWindow(targetMonitorId?: string): Promise<void>
     await projectorWin.setFullscreen(true);
     await projectorWin.show();
     await projectorWin.setFocus();
-  } catch {
-    // Falha nativa ignorada para preservar estabilidade da janela
+  } catch (error) {
+    console.error('[useMultiMonitor] Falha ao abrir janela do projetor Tauri:', error);
   }
 }
 
@@ -50,11 +54,12 @@ function openBrowserProjectorWindow(selectedMonitor?: MonitorDeviceInfo): void {
   const targetY = selectedMonitor?.posY ?? 0;
   const targetWidth = selectedMonitor?.width ?? 1280;
   const targetHeight = selectedMonitor?.height ?? 720;
-  window.open(
+  const popup = window.open(
     '/projector',
     'LumenProjectorWindow',
     `left=${targetX},top=${targetY},width=${targetWidth},height=${targetHeight},menubar=no,toolbar=no,location=no,status=no`,
   );
+  popup?.focus();
 }
 
 /**
@@ -98,6 +103,9 @@ export function useMultiMonitor() {
       }
       const selectedMonitor = selectTargetMonitor(monitors.value, targetMonitorId);
       openBrowserProjectorWindow(selectedMonitor);
+      void detectAvailableMonitors(true).then(detected => {
+        monitors.value = detected;
+      });
     },
     [monitors],
   );
@@ -112,8 +120,8 @@ export function useMultiMonitor() {
             await stageWin.show();
             await stageWin.setFocus();
           }
-        } catch {
-          // Falha nativa ignorada para preservar estabilidade da janela
+        } catch (error) {
+          console.error('[useMultiMonitor] Falha ao abrir janela de palco Tauri:', error);
         }
       })();
       return;

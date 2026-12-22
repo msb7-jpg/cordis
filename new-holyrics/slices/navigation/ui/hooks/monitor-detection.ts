@@ -72,6 +72,17 @@ function formatBrowserScreenLabel(screenItem: ScreenDetailedLike, idx: number): 
   return `Saída ${idx + 1} (${screenItem.width}×${screenItem.height})`;
 }
 
+/**
+ * Gera um identificador estável para um monitor nativo do Tauri.
+ *
+ * @param name - Nome reportado pelo SO (ou `null`).
+ * @param idx - Índice na lista retornada por `availableMonitors()`.
+ * @returns Identificador consistente para seleção e persistência.
+ */
+export function resolveTauriMonitorId(name: string | null, idx: number): string {
+  return name || `display-${idx}`;
+}
+
 async function detectTauriMonitors(): Promise<MonitorDeviceInfo[]> {
   try {
     const { availableMonitors } = await import('@tauri-apps/api/window');
@@ -80,7 +91,7 @@ async function detectTauriMonitors(): Promise<MonitorDeviceInfo[]> {
       return buildPrimaryMonitorFallback();
     }
     return nativeList.map((monitorItem, idx) => ({
-      id: monitorItem.name || `display-${idx}`,
+      id: resolveTauriMonitorId(monitorItem.name, idx),
       label: formatNativeMonitorLabel(monitorItem.name, idx),
       width: monitorItem.size.width,
       height: monitorItem.size.height,
@@ -88,12 +99,13 @@ async function detectTauriMonitors(): Promise<MonitorDeviceInfo[]> {
       posX: monitorItem.position.x,
       posY: monitorItem.position.y,
     }));
-  } catch {
+  } catch (error) {
+    console.error('[monitor-detection] Falha ao listar monitores Tauri:', error);
     return buildPrimaryMonitorFallback();
   }
 }
 
-async function detectBrowserMonitors(): Promise<MonitorDeviceInfo[]> {
+async function detectBrowserMonitors(requestPermission: boolean): Promise<MonitorDeviceInfo[]> {
   if (typeof window === 'undefined') {
     return buildPrimaryMonitorFallback();
   }
@@ -101,15 +113,19 @@ async function detectBrowserMonitors(): Promise<MonitorDeviceInfo[]> {
   const winWithScreenApi = window as unknown as {
     getScreenDetails?: () => Promise<WindowManagementDetails>;
   };
-  if (typeof winWithScreenApi.getScreenDetails !== 'function' || !navigator.permissions?.query) {
+  if (typeof winWithScreenApi.getScreenDetails !== 'function') {
     return buildPrimaryMonitorFallback();
   }
 
   try {
-    const perm = await navigator.permissions.query({
-      name: 'window-management' as PermissionName,
-    });
-    if (perm.state !== 'granted') {
+    if (!requestPermission && navigator.permissions?.query) {
+      const perm = await navigator.permissions.query({
+        name: 'window-management' as PermissionName,
+      });
+      if (perm.state !== 'granted') {
+        return buildPrimaryMonitorFallback();
+      }
+    } else if (!requestPermission) {
       return buildPrimaryMonitorFallback();
     }
     const details = await winWithScreenApi.getScreenDetails();
@@ -125,7 +141,8 @@ async function detectBrowserMonitors(): Promise<MonitorDeviceInfo[]> {
       posX: screenItem.left ?? 0,
       posY: screenItem.top ?? 0,
     }));
-  } catch {
+  } catch (error) {
+    console.error('[monitor-detection] Falha ao consultar monitores do navegador:', error);
     return buildPrimaryMonitorFallback();
   }
 }
@@ -133,11 +150,12 @@ async function detectBrowserMonitors(): Promise<MonitorDeviceInfo[]> {
 /**
  * Consulta os monitores conectados via API nativa Tauri ou Window Management API do navegador.
  *
+ * @param requestPermission - Quando verdadeiro, solicita permissão `window-management` em gesto do usuário.
  * @returns Lista de monitores detectados ou fallback primário.
  */
-export async function detectAvailableMonitors(): Promise<MonitorDeviceInfo[]> {
+export async function detectAvailableMonitors(requestPermission = false): Promise<MonitorDeviceInfo[]> {
   if (isTauriRuntime()) {
     return detectTauriMonitors();
   }
-  return detectBrowserMonitors();
+  return detectBrowserMonitors(requestPermission);
 }

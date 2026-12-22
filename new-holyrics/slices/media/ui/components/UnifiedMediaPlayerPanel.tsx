@@ -137,6 +137,7 @@ export function UnifiedMediaPlayerPanel({ state, className = '' }: UnifiedMediaP
             isPlaying={view.isPlaying}
             accentColor={view.accentColor}
             getFrequencyData={view.isVideoMode ? undefined : mediaPlaybackStore.getFrequencyData}
+            onDurationDecoded={view.isVideoMode ? undefined : mediaPlaybackStore.applyDecodedAudioDuration}
             disabled={!view.isVideoMode && !snapshot.currentTrack}
             onSeek={seconds =>
               dispatchPlaybackAction(

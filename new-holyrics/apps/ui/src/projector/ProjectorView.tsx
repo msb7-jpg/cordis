@@ -3,12 +3,15 @@
  * @description Janela dedicada de saída de projeção para o telão HDMI (`/projector`).
  */
 
+import { Maximize2 } from 'lucide-react';
 import type { ScreenState, ActionCommand } from '@lumen/core';
 import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigation/contracts/projector-contracts';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
 import { ProjectorScreen } from '@slices/navigation/ui/components/ProjectorScreen';
+import { Button } from '@ui/components/ui/button';
 import { Surface } from '@ui/components/ui/surface';
 import { useProjectorShortcuts } from './hooks/useProjectorShortcuts';
+import { useProjectorFullscreen } from './hooks/useProjectorFullscreen';
 
 /**
  * Propriedades da janela dedicada do Projetor HDMI.
@@ -30,9 +33,15 @@ interface ProjectorViewProps {
 export function ProjectorView(props: ProjectorViewProps) {
   const { state, stageState, projectorConfig, globalTheme, dispatch } = props;
   useProjectorShortcuts(dispatch);
+  const { isFullscreen, showFullscreenHint, toggleFullscreen } = useProjectorFullscreen();
 
   return (
-    <Surface tone="scrim" overflow="hidden" className="h-screen w-screen cursor-none select-none">
+    <Surface
+      tone="scrim"
+      overflow="hidden"
+      onDoubleClick={toggleFullscreen}
+      className={`relative h-screen w-screen select-none ${isFullscreen ? 'cursor-none' : 'cursor-pointer'}`}
+    >
       <ProjectorScreen
         state={state}
         stageState={stageState}
@@ -41,6 +50,14 @@ export function ProjectorView(props: ProjectorViewProps) {
         globalTheme={globalTheme}
         isPreview={false}
       />
+      {showFullscreenHint && (
+        <div className="fixed right-4 bottom-4 z-50">
+          <Button variant="secondary" size="xs" onClick={toggleFullscreen} data-testid="projector-fullscreen-btn">
+            <Maximize2 className="h-3 w-3" />
+            <span>Tela cheia</span>
+          </Button>
+        </div>
+      )}
     </Surface>
   );
 }

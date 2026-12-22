@@ -16,6 +16,7 @@ interface WaveformProgressBarProps {
   accentColor?: 'sky' | 'emerald';
   barCount?: number;
   getFrequencyData?: (outputArray: Uint8Array<ArrayBuffer>) => void;
+  onDurationDecoded?: (sourceUrl: string, durationSeconds: number) => void;
   onSeek: (seconds: number) => void;
   disabled?: boolean;
   disableDecode?: boolean;
@@ -32,6 +33,7 @@ export function WaveformProgressBar({
   accentColor = 'sky',
   barCount = 48,
   getFrequencyData,
+  onDurationDecoded,
   onSeek,
   disabled = false,
   disableDecode = false,
@@ -45,9 +47,9 @@ export function WaveformProgressBar({
     hoverProgress,
     setHoverProgress,
     computeRatioFromPointer,
-  } = useWaveformData({ sourceUrl, barCount, isPlaying, disableDecode, getFrequencyData });
+  } = useWaveformData({ sourceUrl, barCount, isPlaying, disableDecode, getFrequencyData, onDurationDecoded });
 
-  const safeDuration = duration > 0 ? duration : 0;
+  const safeDuration = Number.isFinite(duration) && duration > 0 ? duration : 0;
   const baseProgress = safeDuration > 0 ? Math.max(0, Math.min(1, currentTime / safeDuration)) : 0;
 
   const seekAtClientX = (clientX: number) => {

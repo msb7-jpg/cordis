@@ -6,7 +6,12 @@
 import { useEffect, useRef } from 'react';
 import { useComputed, useSignal } from '@preact/signals-react';
 
-const waveformPeakCache = new Map<string, number[]>();
+interface DecodedWaveformResult {
+  peaks: number[];
+  durationSeconds: number;
+}
+
+const waveformPeakCache = new Map<string, DecodedWaveformResult>();
 
 function buildFallbackPeaks(seedKey: string, count: number): number[] {
   let hash = 2166136261;
@@ -26,7 +31,7 @@ function buildFallbackPeaks(seedKey: string, count: number): number[] {
   return peaks;
 }
 
-async function decodeAudioPeaks(url: string, barCount: number, signal: AbortSignal): Promise<number[]> {
+async function decodeAudioPeaks(url: string, barCount: number, signal: AbortSignal): Promise<DecodedWaveformResult> {
   const cached = waveformPeakCache.get(`${url}:${barCount}`);
   if (cached) return cached;
 
@@ -36,7 +41,7 @@ async function decodeAudioPeaks(url: string, barCount: number, signal: AbortSign
   const arrayBuffer = await response.arrayBuffer();
   const AudioCtx =
     window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-  if (!AudioCtx) return buildFallbackPeaks(url, barCount);
+  if (!AudioCtx) return { peaks: buildFallbackPeaks(url, barCount), durationSeconds: 0 };
 
   const tempContext = new AudioCtx();
   try {
@@ -59,8 +64,12 @@ async function decodeAudioPeaks(url: string, barCount: number, signal: AbortSign
 
     const globalMax = Math.max(0.01, ...rawPeaks);
     const normalized = rawPeaks.map(peak => Math.max(0.16, Math.min(1, peak / globalMax)));
-    waveformPeakCache.set(`${url}:${barCount}`, normalized);
-    return normalized;
+    const result = {
+      peaks: normalized,
+      durationSeconds: Number.isFinite(audioBuffer.duration) ? audioBuffer.duration : 0,
+    };
+    waveformPeakCache.set(`${url}:${barCount}`, result);
+    return result;
   } finally {
     void tempContext.close().catch(() => {});
   }
@@ -73,6 +82,7 @@ interface UseWaveformDataOptions {
   isPlaying: boolean;
   disableDecode: boolean;
   getFrequencyData?: (outputArray: Uint8Array<ArrayBuffer>) => void;
+  onDurationDecoded?: (sourceUrl: string, durationSeconds: number) => void;
 }
 
 /**
@@ -82,7 +92,7 @@ interface UseWaveformDataOptions {
  * @returns Picos normalizados, energia ao vivo, ref do container e controle de ponteiro.
  */
 export function useWaveformData(options: UseWaveformDataOptions) {
-  const { sourceUrl, barCount, isPlaying, disableDecode, getFrequencyData } = options;
+  const { sourceUrl, barCount, isPlaying, disableDecode, getFrequencyData, onDurationDecoded } = options;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const isDragging = useSignal(false);
   const hoverProgress = useSignal<number | null>(null);
@@ -99,15 +109,19 @@ export function useWaveformData(options: UseWaveformDataOptions) {
 
     const controller = new AbortController();
     decodeAudioPeaks(sourceUrl, barCount, controller.signal)
-      .then(peaks => {
-        if (!controller.signal.aborted) decodedPeaks.value = peaks;
+      .then(result => {
+        if (controller.signal.aborted) return;
+        decodedPeaks.value = result.peaks;
+        if (result.durationSeconds > 0) {
+          onDurationDecoded?.(sourceUrl, result.durationSeconds);
+        }
       })
       .catch(() => {
         if (!controller.signal.aborted) decodedPeaks.value = null;
       });
 
     return () => controller.abort();
-  }, [sourceUrl, barCount, disableDecode, decodedPeaks]);
+  }, [sourceUrl, barCount, disableDecode, decodedPeaks, onDurationDecoded]);
 
   useEffect(() => {
     if (!isPlaying || !getFrequencyData) {

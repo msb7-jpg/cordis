@@ -6,7 +6,7 @@
 
 import { useSignal } from '@preact/signals-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertCircle, Download, Check, Trash2, BookOpen } from 'lucide-react';
+import { AlertCircle, CircleCheck, Download, Trash2, BookOpen } from 'lucide-react';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
@@ -108,17 +108,25 @@ export function BibleDownloadModal({ isOpen, onClose }: BibleDownloadModalProps)
                   <Badge variant="default">{item.language}</Badge>
                 </div>
                 <span className="mt-0.5 text-caption text-muted-foreground">
-                  {item.verseCount.toLocaleString('pt-BR')} versículos disponíveis offline
+                  {item.installed
+                    ? `${item.verseCount.toLocaleString('pt-BR')} versículos instalados offline`
+                    : item.source === 'ONLINE'
+                      ? 'Disponível para download online'
+                      : 'Requer arquivo .bib local'}
                 </span>
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
                 {item.installed ? (
                   <>
-                    <Badge variant="positive">
-                      <Check className="h-3 w-3" />
-                      <span>INSTALADA</span>
-                    </Badge>
+                    <span
+                      role="img"
+                      aria-label="Instalada"
+                      title="Tradução instalada offline"
+                      className="inline-flex h-7 w-7 items-center justify-center text-live-foreground"
+                    >
+                      <CircleCheck className="h-4 w-4" strokeWidth={1.75} />
+                    </span>
                     {installedCount > 1 && (
                       <Button
                         size={confirmingRemoveId.value === item.id ? 'sm' : 'icon'}

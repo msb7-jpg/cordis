@@ -221,14 +221,18 @@ export function handleMediaStreamRequest(request: Request, mediaId: string, cont
   const fileSize = statSync(mediaItem.path).size;
   const rangeHeader = request.headers.get('range');
   const bunFile = Bun.file(mediaItem.path);
+  const headMethod: string = 'HEAD';
+  const isHead = request.method === headMethod;
 
-  if (rangeHeader) {
+  if (rangeHeader && fileSize > 0) {
     const parts = rangeHeader.replace(/bytes=/, '').split('-');
-    const startByte = parseInt(parts[0] ?? '0', 10);
-    const endByte = parts[1] ? parseInt(parts[1], 10) : fileSize - 1;
+    const parsedStart = Number.parseInt(parts[0] ?? '', 10);
+    const parsedEnd = Number.parseInt(parts[1] ?? '', 10);
+    const startByte = Number.isFinite(parsedStart) ? Math.max(0, Math.min(parsedStart, fileSize - 1)) : 0;
+    const endByte = Number.isFinite(parsedEnd) ? Math.max(startByte, Math.min(parsedEnd, fileSize - 1)) : fileSize - 1;
     const chunkSize = endByte - startByte + 1;
 
-    return new Response(bunFile.slice(startByte, endByte + 1), {
+    return new Response(isHead ? null : bunFile.slice(startByte, endByte + 1), {
       status: 206,
       headers: {
         'Content-Range': `bytes ${startByte}-${endByte}/${fileSize}`,
@@ -240,7 +244,7 @@ export function handleMediaStreamRequest(request: Request, mediaId: string, cont
     });
   }
 
-  return new Response(bunFile, {
+  return new Response(isHead ? null : bunFile, {
     status: 200,
     headers: {
       'Content-Length': String(fileSize),

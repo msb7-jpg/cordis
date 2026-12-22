@@ -10,6 +10,7 @@ import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import { Surface } from '@ui/components/ui/surface';
 import type { MediaItem } from '../../contracts/media-contracts';
+import { getMediaThumbUrl } from '../services/media-urls';
 import { useVideoThumbnailFallback } from '../hooks/useVideoThumbnailFallback';
 
 /** Propriedades de um card de mídia na grade virtualizada. */
@@ -31,7 +32,7 @@ interface MediaGridCardProps {
 
 function MediaThumb({ item }: { item: MediaItem }) {
   const hasError = useSignal(false);
-  const thumbUrl = `/api/media/thumb/${encodeURIComponent(item.id)}`;
+  const thumbUrl = getMediaThumbUrl(item.id);
   const fallbackThumbUrl = useVideoThumbnailFallback(item.id, item.type === 'VIDEO', hasError.value);
 
   if (item.type === 'IMAGE' || (item.type === 'VIDEO' && !hasError.value)) {
@@ -122,7 +123,9 @@ export function MediaGridCard({
         if (isMarqueeActive) return;
         const { handledAsMultiSelect } = onItemClick(item.id, event);
         if (handledAsMultiSelect) return;
-        onApplyBackground(item);
+        if (item.type === 'AUDIO') {
+          onApplyBackground(item);
+        }
       }}
       onDoubleClick={() => onProjectMedia?.(item)}
       onContextMenu={event => {
