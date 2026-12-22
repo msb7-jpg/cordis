@@ -23,6 +23,39 @@ interface ObsConnectionModalProps {
   onSaveConfig: (nextConfig: ObsConnectionConfig) => Promise<void>;
 }
 
+interface ObsFeedbackState {
+  type: 'success' | 'error';
+  text: string;
+}
+
+function formatObsStatusDescription(status: ObsStatusPayload): string {
+  const endpoint = `${status.host}:${status.port}`;
+  if (status.connected) {
+    const versionSuffix = status.version ? ` (v${status.version})` : '';
+    return `Conectado em ${endpoint}${versionSuffix}`;
+  }
+  const errorSuffix = status.lastError ? ` · ${status.lastError}` : '';
+  return `Desconectado (${endpoint})${errorSuffix}`;
+}
+
+function ObsFeedbackBanner({ feedback }: { feedback: ObsFeedbackState }) {
+  const isError = feedback.type === 'error';
+  return (
+    <Surface
+      tone={isError ? 'destructive' : 'positive'}
+      border={isError ? 'destructive' : 'positive'}
+      radius="lg"
+      padding="bar-sm"
+      gap="sm"
+      textSize="caption"
+      className="flex items-center"
+    >
+      {isError ? <AlertCircle className="h-3.5 w-3.5 shrink-0" /> : <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />}
+      <span>{feedback.text}</span>
+    </Surface>
+  );
+}
+
 function ObsConnectionFormBody({
   initialConfig,
   status,
@@ -35,7 +68,7 @@ function ObsConnectionFormBody({
   const autoReconnect = useSignal(initialConfig.autoReconnect);
   const isTesting = useSignal(false);
   const isSaving = useSignal(false);
-  const feedback = useSignal<{ type: 'success' | 'error'; text: string } | null>(null);
+  const feedback = useSignal<ObsFeedbackState | null>(null);
 
   const buildConfig = (): ObsConnectionConfig => ({
     host: host.value.trim() || 'localhost',
@@ -77,11 +110,7 @@ function ObsConnectionFormBody({
       <ModalHeader
         icon={<Video className="h-4 w-4" strokeWidth={1.75} />}
         title="Conexão OBS Studio"
-        description={
-          status.connected
-            ? `Conectado em ${status.host}:${status.port}${status.version ? ` (v${status.version})` : ''}`
-            : `Desconectado (${status.host}:${status.port})${status.lastError ? ` · ${status.lastError}` : ''}`
-        }
+        description={formatObsStatusDescription(status)}
         onClose={onClose}
       />
 
@@ -138,24 +167,7 @@ function ObsConnectionFormBody({
             <Label htmlFor="obs-auto-reconnect">Reconectar automaticamente em segundo plano</Label>
           </div>
 
-          {feedback.value && (
-            <Surface
-              tone={feedback.value.type === 'error' ? 'destructive' : 'positive'}
-              border={feedback.value.type === 'error' ? 'destructive' : 'positive'}
-              radius="lg"
-              padding="bar-sm"
-              gap="sm"
-              textSize="caption"
-              className="flex items-center"
-            >
-              {feedback.value.type === 'error' ? (
-                <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-              ) : (
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-              )}
-              <span>{feedback.value.text}</span>
-            </Surface>
-          )}
+          {feedback.value && <ObsFeedbackBanner feedback={feedback.value} />}
         </div>
       </ModalBody>
 

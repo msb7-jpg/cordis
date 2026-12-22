@@ -7,14 +7,15 @@ import { useEffect, useRef } from 'react';
 import { useSignal, useComputed } from '@preact/signals-react';
 import type { MediaItem } from '@slices/media/contracts/media-contracts';
 import { mediaService } from '@slices/media/ui/services/media-service';
-import { extractMediaIdFromSrc } from '@slices/media/ui/services/media-urls';
 import type { Song } from '../../contracts/song-contracts';
 import { songsService } from '../services/songs-service';
 import {
   buildEditorSongPayload,
   encodeBytesToBase64,
   fetchOnlineSong,
+  formatSongLyrics,
   parseLyricsToBlocks,
+  resolveSongBackgroundId,
   searchOnlineSongs,
   type OnlineSearchResult,
 } from '../utils/song-importer-helpers';
@@ -57,12 +58,10 @@ export function useSongImporterController(isOpen: boolean, songToEdit?: Song | n
 
   useEffect(() => {
     if (!isOpen) return;
-    title.value = songToEdit ? songToEdit.title : '';
-    artist.value = songToEdit?.artist || '';
-    rawLyrics.value = songToEdit ? songToEdit.sections.map(section => section.lines.join('\n')).join('\n\n') : '';
-    selectedBgId.value = songToEdit?.defaultBackground?.source
-      ? (extractMediaIdFromSrc(songToEdit.defaultBackground.source) ?? '')
-      : '';
+    title.value = songToEdit?.title ?? '';
+    artist.value = songToEdit?.artist ?? '';
+    rawLyrics.value = songToEdit ? formatSongLyrics(songToEdit) : '';
+    selectedBgId.value = resolveSongBackgroundId(songToEdit);
     if (songToEdit) activeTab.value = 'EDITOR';
     status.value = null;
   }, [isOpen, songToEdit, activeTab, artist, rawLyrics, selectedBgId, status, title]);
@@ -162,7 +161,7 @@ export function useSongImporterController(isOpen: boolean, songToEdit?: Song | n
   const handleLoadOnlineIntoEditor = (song: Song) => {
     title.value = song.title;
     artist.value = song.artist || '';
-    rawLyrics.value = song.sections.map(section => section.lines.join('\n')).join('\n\n');
+    rawLyrics.value = formatSongLyrics(song);
     activeTab.value = 'EDITOR';
     status.value = { type: 'success', text: `Letra "${song.title}" carregada no editor!` };
   };

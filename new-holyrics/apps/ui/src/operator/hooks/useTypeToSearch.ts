@@ -9,6 +9,16 @@ import { dialogStore } from '@ui/core/dialog/dialog-store';
 const EDITABLE_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
 const IGNORED_SINGLE_KEYS = new Set([' ']);
 
+function hasBlockedModifier(event: KeyboardEvent): boolean {
+  return event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey;
+}
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  const element = target as HTMLElement | null;
+  if (!element) return false;
+  return EDITABLE_TAGS.has(element.tagName) || element.isContentEditable;
+}
+
 /**
  * Determina se um evento de teclado deve iniciar busca automática (onStartTyping).
  *
@@ -16,12 +26,9 @@ const IGNORED_SINGLE_KEYS = new Set([' ']);
  * @returns `true` quando é uma tecla imprimível segura fora de campos editáveis.
  */
 function shouldStartTypingSearch(event: KeyboardEvent): boolean {
-  if (dialogStore.isOpen()) return false;
-  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return false;
+  if (dialogStore.isOpen() || hasBlockedModifier(event)) return false;
   if (event.key.length !== 1 || IGNORED_SINGLE_KEYS.has(event.key)) return false;
-  const target = event.target as HTMLElement | null;
-  if (target && (EDITABLE_TAGS.has(target.tagName) || target.isContentEditable)) return false;
-  return true;
+  return !isEditableTarget(event.target);
 }
 
 /**

@@ -100,6 +100,27 @@ export class BibleDownloader {
     return catalogItems;
   }
 
+  private resolveExtractedData(
+    options: InstallVersionOptions,
+    targetId: string,
+    isBundledAcf: boolean,
+  ): ExtractedBibleData {
+    if (options.extractedData) {
+      return options.extractedData;
+    }
+    if (options.bibBuffer) {
+      return extractHolyricsBibBuffer(options.bibBuffer);
+    }
+    if (isBundledAcf) {
+      const localBibPath = this.seedBibPath ?? resolve(import.meta.dir, '../pt_acrf.bib');
+      if (existsSync(localBibPath)) {
+        return extractHolyricsBibFile(localBibPath);
+      }
+      throw new Error(`Arquivo base para instalação da versão ${targetId} não encontrado`);
+    }
+    throw new Error(`Pacote offline para a tradução ${targetId} não está disponível. Forneça um arquivo .bib válido.`);
+  }
+
   /**
    * Instala uma nova versão bíblica em tempo de execução a partir do catálogo, de um buffer `.bib` criptografado ou de dados extraídos.
    *
@@ -110,27 +131,13 @@ export class BibleDownloader {
     const targetId = options.versionId.trim().toUpperCase();
     const catalogMatch = CANONICAL_BIBLE_CATALOG.find(item => item.id === targetId);
     const displayName = options.versionName || catalogMatch?.name || `Bíblia ${targetId}`;
+    const isBundledAcf = catalogMatch?.id === 'ACF';
 
-    if (options.extractedData) {
-      this.bibleRepo.seedFromExtractedData(options.extractedData, targetId, displayName);
-    } else if (options.bibBuffer) {
-      const extracted = extractHolyricsBibBuffer(options.bibBuffer);
-      this.bibleRepo.seedFromExtractedData(extracted, targetId, displayName);
-    } else if (catalogMatch?.id === 'ACF') {
-      const localBibPath = this.seedBibPath ?? resolve(import.meta.dir, '../pt_acrf.bib');
-      if (existsSync(localBibPath)) {
-        const extracted = extractHolyricsBibFile(localBibPath);
-        this.bibleRepo.seedFromExtractedData(extracted, targetId, displayName);
-      } else {
-        throw new Error(`Arquivo base para instalação da versão ${targetId} não encontrado`);
-      }
-    } else {
-      throw new Error(
-        `Pacote offline para a tradução ${targetId} não está disponível. Forneça um arquivo .bib válido.`,
-      );
-    }
+    const extractedData = this.resolveExtractedData(options, targetId, isBundledAcf);
+    this.bibleRepo.seedFromExtractedData(extractedData, targetId, displayName);
 
     const totalVerses = this.bibleRepo.count(targetId);
+    const source = isBundledAcf ? 'BUNDLED' : options.bibBuffer ? 'CUSTOM' : 'ONLINE';
     return {
       id: targetId,
       name: displayName,
@@ -138,7 +145,7 @@ export class BibleDownloader {
       language: catalogMatch?.language || 'pt-BR',
       installed: true,
       verseCount: totalVerses,
-      source: catalogMatch?.id === 'ACF' ? 'BUNDLED' : options.bibBuffer ? 'CUSTOM' : 'ONLINE',
+      source,
     };
   }
 

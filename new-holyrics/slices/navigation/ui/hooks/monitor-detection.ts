@@ -105,6 +105,27 @@ async function detectTauriMonitors(): Promise<MonitorDeviceInfo[]> {
   }
 }
 
+async function hasWindowManagementPermission(requestPermission: boolean): Promise<boolean> {
+  if (requestPermission) return true;
+  if (!navigator.permissions?.query) return false;
+  const perm = await navigator.permissions.query({
+    name: 'window-management' as PermissionName,
+  });
+  return perm.state === 'granted';
+}
+
+function mapBrowserScreens(screens: ScreenDetailedLike[]): MonitorDeviceInfo[] {
+  return screens.map((screenItem, idx) => ({
+    id: `screen-${idx}-${screenItem.width}x${screenItem.height}`,
+    label: formatBrowserScreenLabel(screenItem, idx),
+    width: screenItem.width,
+    height: screenItem.height,
+    isPrimary: Boolean(screenItem.isPrimary ?? idx === 0),
+    posX: screenItem.left ?? 0,
+    posY: screenItem.top ?? 0,
+  }));
+}
+
 async function detectBrowserMonitors(requestPermission: boolean): Promise<MonitorDeviceInfo[]> {
   if (typeof window === 'undefined') {
     return buildPrimaryMonitorFallback();
@@ -118,29 +139,15 @@ async function detectBrowserMonitors(requestPermission: boolean): Promise<Monito
   }
 
   try {
-    if (!requestPermission && navigator.permissions?.query) {
-      const perm = await navigator.permissions.query({
-        name: 'window-management' as PermissionName,
-      });
-      if (perm.state !== 'granted') {
-        return buildPrimaryMonitorFallback();
-      }
-    } else if (!requestPermission) {
+    const allowed = await hasWindowManagementPermission(requestPermission);
+    if (!allowed) {
       return buildPrimaryMonitorFallback();
     }
     const details = await winWithScreenApi.getScreenDetails();
     if (!Array.isArray(details.screens) || details.screens.length === 0) {
       return buildPrimaryMonitorFallback();
     }
-    return details.screens.map((screenItem, idx) => ({
-      id: `screen-${idx}-${screenItem.width}x${screenItem.height}`,
-      label: formatBrowserScreenLabel(screenItem, idx),
-      width: screenItem.width,
-      height: screenItem.height,
-      isPrimary: Boolean(screenItem.isPrimary ?? idx === 0),
-      posX: screenItem.left ?? 0,
-      posY: screenItem.top ?? 0,
-    }));
+    return mapBrowserScreens(details.screens);
   } catch (error) {
     console.error('[monitor-detection] Falha ao consultar monitores do navegador:', error);
     return buildPrimaryMonitorFallback();

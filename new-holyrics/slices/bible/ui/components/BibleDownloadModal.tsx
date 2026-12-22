@@ -24,6 +24,66 @@ interface BibleDownloadModalProps {
   onClose: () => void;
 }
 
+function formatBibleAvailability(item: AvailableBibleDownloadItem): string {
+  if (item.installed) return `${item.verseCount.toLocaleString('pt-BR')} versículos instalados offline`;
+  return item.source === 'ONLINE' ? 'Disponível para download online' : 'Requer arquivo .bib local';
+}
+
+interface BibleDownloadRowProps {
+  item: AvailableBibleDownloadItem;
+  isBusy: boolean;
+  isConfirming: boolean;
+  canRemove: boolean;
+  onInstall: (item: AvailableBibleDownloadItem) => void;
+  onRemove: (versionId: string) => void;
+}
+
+function BibleDownloadRow({ item, isBusy, isConfirming, canRemove, onInstall, onRemove }: BibleDownloadRowProps) {
+  return (
+    <Card variant="default" padding="md" gap="md" className="flex items-center justify-between">
+      <div className="flex flex-col min-w-0">
+        <div className="flex items-center gap-2">
+          <span className="font-mono text-xs font-bold text-muted-foreground">{item.id}</span>
+          <span className="truncate text-xs font-semibold text-foreground-strong">{item.name}</span>
+          <Badge variant="default">{item.language}</Badge>
+        </div>
+        <span className="mt-0.5 text-caption text-muted-foreground">{formatBibleAvailability(item)}</span>
+      </div>
+      <div className="flex items-center gap-2 shrink-0">
+        {item.installed ? (
+          <>
+            <span
+              role="img"
+              aria-label="Instalada"
+              title="Tradução instalada offline"
+              className="inline-flex h-7 w-7 items-center justify-center text-live-foreground"
+            >
+              <CircleCheck className="h-4 w-4" strokeWidth={1.75} />
+            </span>
+            {canRemove && (
+              <Button
+                size={isConfirming ? 'sm' : 'icon'}
+                variant={isConfirming ? 'destructive' : 'ghost'}
+                disabled={isBusy}
+                onClick={() => onRemove(item.id)}
+                aria-label={`Remover ${item.name}`}
+                title={isConfirming ? 'Clique novamente para confirmar' : 'Remover tradução'}
+              >
+                {isConfirming ? <span>Confirmar?</span> : <Trash2 className="h-3.5 w-3.5" />}
+              </Button>
+            )}
+          </>
+        ) : (
+          <Button size="sm" disabled={isBusy} onClick={() => onInstall(item)}>
+            <Download className="h-3.5 w-3.5" />
+            <span>{isBusy ? 'Instalando...' : 'Instalar'}</span>
+          </Button>
+        )}
+      </div>
+    </Card>
+  );
+}
+
 /**
  * Modal de gerenciamento e instalação de traduções bíblicas (RF-17).
  */
@@ -100,60 +160,15 @@ export function BibleDownloadModal({ isOpen, onClose }: BibleDownloadModalProps)
             </Surface>
           )}
           {items.map(item => (
-            <Card key={item.id} variant="default" padding="md" gap="md" className="flex items-center justify-between">
-              <div className="flex flex-col min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-bold text-muted-foreground">{item.id}</span>
-                  <span className="truncate text-xs font-semibold text-foreground-strong">{item.name}</span>
-                  <Badge variant="default">{item.language}</Badge>
-                </div>
-                <span className="mt-0.5 text-caption text-muted-foreground">
-                  {item.installed
-                    ? `${item.verseCount.toLocaleString('pt-BR')} versículos instalados offline`
-                    : item.source === 'ONLINE'
-                      ? 'Disponível para download online'
-                      : 'Requer arquivo .bib local'}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2 shrink-0">
-                {item.installed ? (
-                  <>
-                    <span
-                      role="img"
-                      aria-label="Instalada"
-                      title="Tradução instalada offline"
-                      className="inline-flex h-7 w-7 items-center justify-center text-live-foreground"
-                    >
-                      <CircleCheck className="h-4 w-4" strokeWidth={1.75} />
-                    </span>
-                    {installedCount > 1 && (
-                      <Button
-                        size={confirmingRemoveId.value === item.id ? 'sm' : 'icon'}
-                        variant={confirmingRemoveId.value === item.id ? 'destructive' : 'ghost'}
-                        disabled={loadingId.value === item.id}
-                        onClick={() => void handleRemove(item.id)}
-                        aria-label={`Remover ${item.name}`}
-                        title={
-                          confirmingRemoveId.value === item.id ? 'Clique novamente para confirmar' : 'Remover tradução'
-                        }
-                      >
-                        {confirmingRemoveId.value === item.id ? (
-                          <span>Confirmar?</span>
-                        ) : (
-                          <Trash2 className="h-3.5 w-3.5" />
-                        )}
-                      </Button>
-                    )}
-                  </>
-                ) : (
-                  <Button size="sm" disabled={loadingId.value === item.id} onClick={() => void handleInstall(item)}>
-                    <Download className="h-3.5 w-3.5" />
-                    <span>{loadingId.value === item.id ? 'Instalando...' : 'Instalar'}</span>
-                  </Button>
-                )}
-              </div>
-            </Card>
+            <BibleDownloadRow
+              key={item.id}
+              item={item}
+              isBusy={loadingId.value === item.id}
+              isConfirming={confirmingRemoveId.value === item.id}
+              canRemove={installedCount > 1}
+              onInstall={entry => void handleInstall(entry)}
+              onRemove={versionId => void handleRemove(versionId)}
+            />
           ))}
         </div>
       </ModalBody>

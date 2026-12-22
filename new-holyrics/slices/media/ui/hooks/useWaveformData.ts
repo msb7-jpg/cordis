@@ -31,6 +31,26 @@ function buildFallbackPeaks(seedKey: string, count: number): number[] {
   return peaks;
 }
 
+function computeNormalizedPeaks(channelData: Float32Array, barCount: number): number[] {
+  const blockSize = Math.max(1, Math.floor(channelData.length / barCount));
+  const rawPeaks: number[] = [];
+
+  for (let barIdx = 0; barIdx < barCount; barIdx += 1) {
+    const start = barIdx * blockSize;
+    const end = Math.min(channelData.length, start + blockSize);
+    let maxAmp = 0;
+    const step = Math.max(1, Math.floor((end - start) / 64));
+    for (let sampleIdx = start; sampleIdx < end; sampleIdx += step) {
+      const sample = Math.abs(channelData[sampleIdx] || 0);
+      if (sample > maxAmp) maxAmp = sample;
+    }
+    rawPeaks.push(maxAmp);
+  }
+
+  const globalMax = Math.max(0.01, ...rawPeaks);
+  return rawPeaks.map(peak => Math.max(0.16, Math.min(1, peak / globalMax)));
+}
+
 async function decodeAudioPeaks(url: string, barCount: number, signal: AbortSignal): Promise<DecodedWaveformResult> {
   const cached = waveformPeakCache.get(`${url}:${barCount}`);
   if (cached) return cached;
@@ -46,26 +66,8 @@ async function decodeAudioPeaks(url: string, barCount: number, signal: AbortSign
   const tempContext = new AudioCtx();
   try {
     const audioBuffer = await tempContext.decodeAudioData(arrayBuffer);
-    const channelData = audioBuffer.getChannelData(0);
-    const blockSize = Math.max(1, Math.floor(channelData.length / barCount));
-    const rawPeaks: number[] = [];
-
-    for (let barIdx = 0; barIdx < barCount; barIdx += 1) {
-      const start = barIdx * blockSize;
-      const end = Math.min(channelData.length, start + blockSize);
-      let maxAmp = 0;
-      const step = Math.max(1, Math.floor((end - start) / 64));
-      for (let sampleIdx = start; sampleIdx < end; sampleIdx += step) {
-        const sample = Math.abs(channelData[sampleIdx] || 0);
-        if (sample > maxAmp) maxAmp = sample;
-      }
-      rawPeaks.push(maxAmp);
-    }
-
-    const globalMax = Math.max(0.01, ...rawPeaks);
-    const normalized = rawPeaks.map(peak => Math.max(0.16, Math.min(1, peak / globalMax)));
     const result = {
-      peaks: normalized,
+      peaks: computeNormalizedPeaks(audioBuffer.getChannelData(0), barCount),
       durationSeconds: Number.isFinite(audioBuffer.duration) ? audioBuffer.duration : 0,
     };
     waveformPeakCache.set(`${url}:${barCount}`, result);
