@@ -12,6 +12,10 @@ interface WebAudioGraphCallbacks {
   onEnded: () => void;
 }
 
+function resolveFiniteDuration(rawDuration: number): number {
+  return Number.isFinite(rawDuration) && rawDuration > 0 ? rawDuration : 0;
+}
+
 /**
  * Gerenciador lazy do grafo de nós Web Audio API com equalização paramétrica de 3 bandas.
  */
@@ -24,6 +28,7 @@ export class WebAudioGraph {
   private masterGain: GainNode | null = null;
   private analyserNode: AnalyserNode | null = null;
   private loadedTrackUrl: string | null = null;
+  private pendingSeekSeconds: number | null = null;
 
   /**
    * Inicializa o grafo Web Audio uma única vez sob demanda no navegador.
@@ -85,8 +90,16 @@ export class WebAudioGraph {
     this.masterGain = masterGain;
     this.analyserNode = analyser;
 
+    const emitDuration = () => {
+      const duration = resolveFiniteDuration(audioElement.duration);
+      if (duration > 0) callbacks.onLoadedMetadata(duration);
+      this.flushPendingSeek(audioElement);
+    };
+
     audioElement.addEventListener('timeupdate', () => callbacks.onTimeUpdate(audioElement.currentTime));
-    audioElement.addEventListener('loadedmetadata', () => callbacks.onLoadedMetadata(audioElement.duration || 0));
+    audioElement.addEventListener('loadedmetadata', emitDuration);
+    audioElement.addEventListener('durationchange', emitDuration);
+    audioElement.addEventListener('canplay', emitDuration);
     audioElement.addEventListener('ended', () => callbacks.onEnded());
   }
 
@@ -112,6 +125,7 @@ export class WebAudioGraph {
     if (!this.audioElement) return null;
     if (forceReload || this.loadedTrackUrl !== url) {
       this.loadedTrackUrl = url;
+      this.pendingSeekSeconds = null;
       this.audioElement.src = url;
       this.audioElement.load();
     }
@@ -131,9 +145,23 @@ export class WebAudioGraph {
    * @param seconds - Posição alvo em segundos.
    */
   public seek(seconds: number): void {
-    if (this.audioElement) {
-      this.audioElement.currentTime = seconds;
+    const safeSeconds = Math.max(0, seconds);
+    if (!this.audioElement) return;
+    if (this.audioElement.readyState <= 0) {
+      this.pendingSeekSeconds = safeSeconds;
+      return;
     }
+    const validDuration = resolveFiniteDuration(this.audioElement.duration);
+    this.audioElement.currentTime = validDuration > 0 ? Math.min(safeSeconds, validDuration) : safeSeconds;
+    this.pendingSeekSeconds = null;
+  }
+
+  private flushPendingSeek(audioElement: HTMLAudioElement): void {
+    if (this.pendingSeekSeconds === null || audioElement.readyState <= 0) return;
+    const validDuration = resolveFiniteDuration(audioElement.duration);
+    const target = validDuration > 0 ? Math.min(this.pendingSeekSeconds, validDuration) : this.pendingSeekSeconds;
+    audioElement.currentTime = target;
+    this.pendingSeekSeconds = null;
   }
 
   /**

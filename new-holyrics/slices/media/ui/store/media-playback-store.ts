@@ -110,23 +110,8 @@ export class MediaPlaybackStore {
         : [toAudioTrack(item)];
     const targetTrack = tracks.find(entry => entry.id === item.id) ?? toAudioTrack(item);
     const nextQueue = tracks.some(entry => entry.id === targetTrack.id) ? tracks : [targetTrack, ...tracks];
-
-    this.initGraph();
-    void this.audioGraph.resumeContext().catch(() => {});
-    this.updateSnapshot({
-      audioQueue: nextQueue,
-      currentTrack: targetTrack,
-      audioCurrentTime: 0,
-      audioDuration: targetTrack.durationSeconds,
-    });
-
-    const audioEl = this.audioGraph.loadSource(targetTrack.url);
-    if (audioEl) {
-      audioEl
-        .play()
-        .then(() => this.updateSnapshot({ isAudioPlaying: true }))
-        .catch(() => this.updateSnapshot({ isAudioPlaying: false }));
-    }
+    this.updateSnapshot({ audioQueue: nextQueue });
+    this.selectAudioTrack(targetTrack, true, false);
   };
 
   /** Inicia ou retoma a faixa de áudio atualmente carregada. */
@@ -181,12 +166,13 @@ export class MediaPlaybackStore {
    *
    * @param track - Faixa alvo.
    * @param autoplay - Se deve iniciar reprodução automaticamente.
+   * @param forceReload - Quando verdadeiro, força recarregamento mesmo para a mesma URL.
    */
-  public selectAudioTrack = (track: AudioTrack, autoplay = true): void => {
+  public selectAudioTrack = (track: AudioTrack, autoplay = true, forceReload = true): void => {
     this.initGraph();
     void this.audioGraph.resumeContext().catch(() => {});
     this.updateSnapshot({ currentTrack: track, audioCurrentTime: 0, audioDuration: track.durationSeconds });
-    const audioEl = this.audioGraph.loadSource(track.url, true);
+    const audioEl = this.audioGraph.loadSource(track.url, forceReload);
     if (audioEl && autoplay) {
       audioEl
         .play()
@@ -201,9 +187,23 @@ export class MediaPlaybackStore {
    * @param seconds - Posição alvo em segundos.
    */
   public seekAudioTo = (seconds: number): void => {
-    const clamped = Math.max(0, seconds);
+    const duration = this.snapshot.audioDuration;
+    const clamped = duration > 0 ? Math.max(0, Math.min(seconds, duration)) : Math.max(0, seconds);
     this.audioGraph.seek(clamped);
     this.updateSnapshot({ audioCurrentTime: clamped });
+  };
+
+  /**
+   * Atualiza a duração da faixa atual a partir do áudio decodificado pela waveform quando o metadado ainda não chegou.
+   *
+   * @param sourceUrl - URL da faixa decodificada.
+   * @param durationSeconds - Duração medida em segundos.
+   */
+  public applyDecodedAudioDuration = (sourceUrl: string, durationSeconds: number): void => {
+    if (!Number.isFinite(durationSeconds) || durationSeconds <= 0) return;
+    if (this.snapshot.currentTrack?.url !== sourceUrl) return;
+    if (this.snapshot.audioDuration > 0) return;
+    this.updateSnapshot({ audioDuration: durationSeconds });
   };
 
   /**
@@ -273,7 +273,11 @@ export class MediaPlaybackStore {
   private initGraph(): void {
     this.audioGraph.ensureInitialized(this.snapshot.audioVolume, this.snapshot.equalizer, {
       onTimeUpdate: currentTime => this.updateSnapshot({ audioCurrentTime: currentTime }),
-      onLoadedMetadata: duration => this.updateSnapshot({ audioDuration: duration }),
+      onLoadedMetadata: duration => {
+        if (Number.isFinite(duration) && duration > 0) {
+          this.updateSnapshot({ audioDuration: duration });
+        }
+      },
       onEnded: () => this.handleTrackEnded(),
     });
   }

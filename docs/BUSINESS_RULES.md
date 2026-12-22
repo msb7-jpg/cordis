@@ -45,9 +45,9 @@
 ## 2. Operator Workspace vs. Live Projection
 
 ### BR-OPS-01: Workspace Isolation (Prepare vs. Project)
-- Single-clicking an item in `LiturgyScheduleColumn`, `SongStanzaGrid`, `BibleVerseGrid`, or `PptxFilesPanel` loads/focuses it in the central **Workspace** (`workspaceItem`, `workspaceFocusedIndex`) without altering the live projector (`apps/ui/src/operator/OperatorView.tsx:185-206`).
-- Double-clicking an item/stanza/verse/slide or pressing global `Enter` (outside `INPUT`/`TEXTAREA`/`contentEditable`) dispatches `PRESENT_ITEM` or `NAV_GOTO` to the live projector (`OperatorView.tsx:168-182, 209-280, 435-502`).
-- Exception: Single-clicking an `AUDIO` item in `LiturgyScheduleColumn` or `MediaGridPanel` starts audio playback immediately (`useOperatorController.ts:375-380`, `MediaGridPanel.tsx:232-246`).
+- Single-clicking an item in `LiturgyScheduleColumn`, `SongStanzaGrid`, `BibleVerseGrid`, `PptxFilesPanel`, or visual `MediaGridPanel` items (`IMAGE`/`VIDEO`) selects/focuses it without altering the live projector or `worshipBackground` (`apps/ui/src/operator/OperatorView.tsx:185-206`, `slices/media/ui/components/MediaGridCard.tsx`).
+- Double-clicking an item/stanza/verse/slide/image/video or pressing global `Enter` (outside `INPUT`/`TEXTAREA`/`contentEditable`) dispatches `PRESENT_ITEM` (`mode: 'MEDIA'` for visual media) or `NAV_GOTO` to the live projector. Setting a worship background from the media grid requires the explicit context menu action **Definir como Fundo de Louvor** (`SET_BACKGROUND`).
+- Exception: Single-clicking an `AUDIO` item in `LiturgyScheduleColumn` or `MediaGridPanel` starts audio playback immediately (`useOperatorController.ts:375-380`, `MediaGridCard.tsx`).
 - **`[AUDIT GAP]`:** `SpotlightDialog` labels say `"Projetar"`, but selecting a result only loads it into the Workspace (`useSpotlightController.ts:80-101`).
 
 ### BR-OPS-02: Song Cover Slide Generation
@@ -93,7 +93,8 @@
 - Desktop `BibleStudioModal (F7)` combines unified search, disambiguation chips, a 3-step Fast Lookup overlay (`BibleFastLookupOverlay`, `Ctrl+B`), a 3-click navigator (`Livros | Capítulos | Versículos`), and contiguous range selection `X–Y` (`Shift+Click`, `De–Até` controls, or typed range). Adding a passage to the Roteiro preserves the exact range `X–Y` and optional `dualVersion`.
 - `BibleRepository.removeVersion` (`bible-repository.ts:358-363`) **forbids removing the last remaining Bible version** (`totalVersions <= 1` returns `false`).
 - `.bib` files are decrypted via AES-128-CBC (SHA-256 derived key of `'$%#@keyOBJ*&¨bib'`, IV `'AAAAAAAAAAAAAAAA'`) + `zlib.inflateSync` (`bib-extractor.ts:20-98`).
-- **`[AUDIT GAP]`:** `BibleDownloader.installVersion` (`bible-downloader.ts:111-120`) currently falls back to `pt_acrf.bib` when no buffer is supplied, seeding ACF text under other version IDs; `GET /api/bible/lookup` (`bible-router.ts:54-60`) clones primary verses when `dualVersion` is not installed.
+- `BibleDownloader.installVersionAsync` installs bundled `ACF` (`pt_acrf.bib`), uploaded `.bib` buffers, or fetches supported online translations (`NVI`, `ARA`, `NAA`, `NVT`, `ARC`, `KJV`) via `bible-online-sources.ts` (`fetchOnlineBibleData`). Uninstalled catalog items report `verseCount: 0` and their `source` (`ONLINE` / `BUNDLED` / `CUSTOM`) rather than hardcoded counts.
+- `GET /api/bible/lookup` leaves `secondaryVerses` undefined when `dualVersion` is not installed.
 
 ### BR-LIT-01: Liturgy Persistence & Preflight Validation
 - `culto.json` must conform to `LiturgyFileSchema` (`liturgy-schema.ts:29-37`), where items conform to the 6-variant `HItemSchema` union (`SONG`, `BIBLE`, `MEDIA`, `PPTX`, `TEXT`, `COUNTDOWN` — `hitem-contracts.ts:16-117`).

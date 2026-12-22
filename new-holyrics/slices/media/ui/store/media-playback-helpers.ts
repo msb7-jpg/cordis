@@ -6,6 +6,7 @@
 import type { ScreenState } from '@lumen/core';
 import type { MediaPlaybackStatus } from '@ui/core/sync/ws-client';
 import type { AudioTrack, EqualizerSettings, MediaItem, RepeatMode } from '../../contracts/media-contracts';
+import { getMediaStreamUrl } from '../services/media-urls';
 import type { MediaPlaybackSnapshot } from './media-playback-store';
 
 /** Modelo derivado pronto para renderização no player unificado de áudio e vídeo. */
@@ -115,7 +116,7 @@ export function toAudioTrack(item: MediaItem): AudioTrack {
     title: item.name,
     artist: item.folder ? item.folder : 'Biblioteca de Áudio',
     durationSeconds: item.durationSeconds ?? 0,
-    url: `/api/media/stream/${encodeURIComponent(item.id)}`,
+    url: getMediaStreamUrl(item.id),
     tags: item.tags,
   };
 }

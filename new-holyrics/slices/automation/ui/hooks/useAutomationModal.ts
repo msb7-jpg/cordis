@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect } from 'react';
 import { useComputed, useSignal } from '@preact/signals-react';
+import { dialogStore, promptDialog } from '@ui/core/dialog/dialog-store';
 import type { AutomationFlow, AutomationGraph } from '../../contracts/automation-contracts';
 import { DEFAULT_AUTOMATION_GRAPH } from '../../contracts/automation-contracts';
 import { automationService, type ExecutionHistoryItem, type TestTriggerResponse } from '../services/automation-service';
@@ -65,7 +66,7 @@ export function useAutomationModal(isOpen: boolean, onClose: () => void) {
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === ESCAPE_KEY) onClose();
+      if (event.key === ESCAPE_KEY && !dialogStore.isOpen()) onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
@@ -81,7 +82,12 @@ export function useAutomationModal(isOpen: boolean, onClose: () => void) {
   };
 
   const handleCreateFlow = async () => {
-    const name = window.prompt('Nome do novo fluxo de automação:');
+    const name = await promptDialog({
+      title: 'Novo Fluxo de Automação',
+      label: 'Nome do fluxo',
+      placeholder: 'Ex: Culto de Domingo',
+      confirmLabel: 'Criar Fluxo',
+    });
     if (!name?.trim()) return;
     const newFlow: AutomationFlow = { id: `flow-${Date.now()}`, name: name.trim(), enabled: true };
     const latest = graph.value;

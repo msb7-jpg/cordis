@@ -22,10 +22,11 @@ import {
   parseMediaScope,
 } from './media-mutation-handlers';
 
-type HttpMethod = 'GET' | 'POST' | 'DELETE';
+type HttpMethod = 'GET' | 'HEAD' | 'POST' | 'DELETE';
 
 const HTTP_METHOD_MAP: Record<string, HttpMethod> = {
   GET: 'GET',
+  HEAD: 'HEAD',
   POST: 'POST',
   DELETE: 'DELETE',
 };
@@ -94,8 +95,9 @@ async function handlePrefixMediaRoutes(
   const thumbResponse = handleMediaThumbRoute(method, pathname, request, context);
   if (thumbResponse) return thumbResponse;
 
-  if (pathname.startsWith('/api/media/stream/') && method === 'GET') {
-    return handleMediaStreamRequest(request, pathname.replace('/api/media/stream/', ''), context);
+  if (pathname.startsWith('/api/media/stream/') && (method === 'GET' || method === 'HEAD')) {
+    const mediaId = decodeURIComponent(pathname.replace('/api/media/stream/', ''));
+    return handleMediaStreamRequest(request, mediaId, context);
   }
 
   if (pathname.startsWith('/api/media/') && method === 'DELETE') {

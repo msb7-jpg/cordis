@@ -6,6 +6,13 @@
 import { useEffect, useRef, useCallback } from 'react';
 import { useSignal } from '@preact/signals-react';
 import { useQueryClient } from '@tanstack/react-query';
+import {
+  confirmDeletePptxFolder,
+  deletePptxBatchWithConfirm,
+  promptCreatePptxFolder,
+  promptRenamePptxDeck,
+  promptRenamePptxFolder,
+} from './pptx-files-actions';
 import type { PptxPresentation } from '../../contracts/pptx-contracts';
 import { pptxService } from '../services/pptx-service';
 import { pptxQueryKeys, usePptxCatalogQuery } from '../queries/pptx-queries';
@@ -69,12 +76,7 @@ export function usePptxFilesController() {
 
   const handleDeleteBatch = useCallback(
     async (ids: string[]) => {
-      const firstId = ids[0];
-      if (!firstId) return;
-      if (ids.length > 1 && !window.confirm(`Excluir ${ids.length} apresentações selecionadas?`)) return;
-      if (ids.length === 1) await pptxService.deletePresentation(firstId);
-      else await pptxService.deleteBatch(ids);
-      invalidateCatalog();
+      if (await deletePptxBatchWithConfirm(ids)) invalidateCatalog();
     },
     [invalidateCatalog],
   );
@@ -116,27 +118,19 @@ export function usePptxFilesController() {
   };
 
   const handleCreateFolder = async () => {
-    const name = window.prompt('Nome da nova pasta:');
-    if (!name?.trim()) return;
-    await pptxService.createFolder(currentFolder.value ? `${currentFolder.value}/${name.trim()}` : name.trim());
-    invalidateCatalog();
+    if (await promptCreatePptxFolder(currentFolder.value)) invalidateCatalog();
   };
 
   const handleRenameDeck = async (deck: PptxPresentation) => {
-    const nextTitle = window.prompt('Novo nome da apresentação:', deck.title);
-    if (!nextTitle?.trim() || nextTitle.trim() === deck.title) return;
-    await pptxService.renamePresentation(deck.id, nextTitle.trim());
-    invalidateCatalog();
+    if (await promptRenamePptxDeck(deck)) invalidateCatalog();
   };
 
   const handleRenameFolder = async (folderPath: string) => {
-    const base = folderPath.split('/').pop() || folderPath;
-    const nextName = window.prompt('Novo nome da pasta:', base);
-    if (!nextName?.trim() || nextName.trim() === base) return;
-    await pptxService.renameFolder(folderPath, nextName.trim());
+    const nextName = await promptRenamePptxFolder(folderPath);
+    if (!nextName) return;
     if (currentFolder.value === folderPath) {
       const parent = folderPath.includes('/') ? folderPath.slice(0, folderPath.lastIndexOf('/')) : '';
-      currentFolder.value = parent ? `${parent}/${nextName.trim()}` : nextName.trim();
+      currentFolder.value = parent ? `${parent}/${nextName}` : nextName;
     }
     invalidateCatalog();
   };
@@ -148,7 +142,7 @@ export function usePptxFilesController() {
   };
 
   const handleDeleteFolder = async (folderPath: string) => {
-    if (!window.confirm(`Remover a pasta "${folderPath}" e todo o seu conteúdo?`)) return;
+    if (!(await confirmDeletePptxFolder(folderPath))) return;
     await pptxService.deleteFolder(folderPath);
     if (currentFolder.value === folderPath || currentFolder.value.startsWith(`${folderPath}/`)) {
       currentFolder.value = '';

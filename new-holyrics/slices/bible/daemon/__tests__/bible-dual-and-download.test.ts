@@ -110,5 +110,29 @@ describe('Bible Dual Version & Downloader (RF-14, RF-17)', () => {
 
     // Installing non-ACF version without .bib buffer or extractedData must throw instead of cloning ACF
     expect(() => downloader.installVersion({ versionId: 'NVI' })).toThrow();
+
+    // Uninstalled catalog entries must report 0 verses (never hardcoded 31106) and source metadata
+    const araEntry = initialCatalog.find(entry => entry.id === 'ARA');
+    expect(araEntry?.installed).toBe(false);
+    expect(araEntry?.verseCount).toBe(0);
+    expect(araEntry?.source).toBe('ONLINE');
+
+    // installVersionAsync fetches and seeds online translations via injected fetcher
+    const mockOnlineVerses = Array.from({ length: 20_005 }, (_, idx) => ({
+      book: 43,
+      chapter: 3,
+      verse: idx + 1,
+      text: idx === 15 ? 'Porque Deus amou o mundo ARA' : `Versículo ${idx + 1}`,
+    }));
+    const mockFetcher = (async () =>
+      new Response(JSON.stringify(mockOnlineVerses), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })) as unknown as typeof fetch;
+
+    const installedAra = await downloader.installVersionAsync({ versionId: 'ARA', fetcher: mockFetcher });
+    expect(installedAra.installed).toBe(true);
+    expect(installedAra.verseCount).toBe(20_005);
+    expect(installedAra.source).toBe('ONLINE');
   });
 });

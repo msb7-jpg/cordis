@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { MediaPlaybackStore } from '../store/media-playback-store';
+import { extractMediaIdFromSrc } from '../services/media-urls';
 import type { MediaItem } from '../../contracts/media-contracts';
 
 describe('MediaPlaybackStore (BUG-023, FEAT-009)', () => {
@@ -34,7 +35,7 @@ describe('MediaPlaybackStore (BUG-023, FEAT-009)', () => {
     const snapshot = store.getSnapshot();
     expect(snapshot.currentTrack?.id).toBe('audio-preludio-1');
     expect(snapshot.currentTrack?.title).toBe('Piano Suave');
-    expect(snapshot.currentTrack?.url).toBe('/api/media/stream/audio-preludio-1');
+    expect(snapshot.currentTrack?.url).toBe('http://localhost:4040/api/media/stream/audio-preludio-1');
     expect(snapshot.audioQueue.length).toBe(2);
   });
 
@@ -57,5 +58,30 @@ describe('MediaPlaybackStore (BUG-023, FEAT-009)', () => {
 
     store.resetEqualizer();
     expect(store.getSnapshot().equalizer).toEqual({ low: 0, mid: 0, high: 0 });
+  });
+
+  it('aplica duração decodificada da waveform apenas quando metadado ainda é zero e limita seek', () => {
+    const store = new MediaPlaybackStore();
+    store.loadAndPlayAudio({ ...sampleAudio, durationSeconds: 0 });
+    expect(store.getSnapshot().audioDuration).toBe(0);
+
+    const trackUrl = store.getSnapshot().currentTrack?.url ?? '';
+    store.applyDecodedAudioDuration(trackUrl, 212.5);
+    expect(store.getSnapshot().audioDuration).toBe(212.5);
+
+    store.seekAudioTo(999);
+    expect(store.getSnapshot().audioCurrentTime).toBe(212.5);
+
+    store.seekAudioTo(-10);
+    expect(store.getSnapshot().audioCurrentTime).toBe(0);
+
+    store.applyDecodedAudioDuration(trackUrl, 50);
+    expect(store.getSnapshot().audioDuration).toBe(212.5);
+  });
+
+  it('extrai mediaId real de URLs relativas ou absolutas do roteiro', () => {
+    expect(extractMediaIdFromSrc('/api/media/stream/media-piano%20suave')).toBe('media-piano suave');
+    expect(extractMediaIdFromSrc('http://127.0.0.1:4040/api/media/stream/audio-123?t=1')).toBe('audio-123');
+    expect(extractMediaIdFromSrc('/invalid/path')).toBeNull();
   });
 });

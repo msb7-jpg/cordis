@@ -6,6 +6,7 @@
 import type { BackgroundLayer } from '@lumen/core';
 import type { MediaItem } from '../../contracts/media-contracts';
 import type { VirtualRowItem } from '../hooks/useFixedRowVirtualizer';
+import { getMediaStreamUrl } from '../services/media-urls';
 import { MediaGridCard } from './MediaGridCard';
 
 /** Propriedades da grade virtualizada de linhas de mídia. */
@@ -66,11 +67,13 @@ export function MediaVirtualizedRows({
             className="grid grid-cols-2 gap-2 pb-2"
           >
             {pair.map(item => {
-              const streamUrl = `/api/media/stream/${encodeURIComponent(item.id)}`;
+              const relativeStreamUrl = `/api/media/stream/${encodeURIComponent(item.id)}`;
+              const resolvedStreamUrl = getMediaStreamUrl(item.id);
               const isCurrentlyActive =
                 (item.type === 'AUDIO' && currentAudioTrackId === item.id) ||
                 activeBackground?.source === item.path ||
-                activeBackground?.source === streamUrl;
+                activeBackground?.source === relativeStreamUrl ||
+                activeBackground?.source === resolvedStreamUrl;
               return (
                 <MediaGridCard
                   key={item.id}

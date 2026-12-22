@@ -14,6 +14,7 @@ import {
 import { OperatorView } from './operator/OperatorView';
 import { ProjectorView } from './projector/ProjectorView';
 import { RemoteTokenGate } from './remote/RemoteTokenGate';
+import { DialogHost } from './core/dialog/DialogHost';
 import { StageView } from '@slices/stage/ui/components/StageView';
 import { PreacherRemoteView } from '@slices/remote/ui/components/PreacherRemoteView';
 import { OperatorRemoteView } from '@slices/remote/ui/components/OperatorRemoteView';
@@ -86,13 +87,16 @@ export function App() {
   }
 
   return (
-    <OperatorView
-      state={state}
-      stageState={stageState}
-      projectorConfig={projectorConfig}
-      globalTheme={globalTheme}
-      connected={connected}
-      dispatch={dispatch}
-    />
+    <>
+      <OperatorView
+        state={state}
+        stageState={stageState}
+        projectorConfig={projectorConfig}
+        globalTheme={globalTheme}
+        connected={connected}
+        dispatch={dispatch}
+      />
+      <DialogHost />
+    </>
   );
 }

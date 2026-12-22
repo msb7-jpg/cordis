@@ -3,7 +3,7 @@
  * @description Roteador REST para operações do motor bíblico: lookup simples e Dual Version (RF-14), busca FTS5, versões e gerenciador de downloads (RF-17).
  */
 
-import { parseChapterOrVerseReference } from '../verse-parser';
+import { parseChapterOrVerseReference } from '../../contracts/verse-parser';
 import { BibleDownloader } from '../bible-downloader';
 import { jsonResponse } from '../../../../apps/daemon/src/api/context';
 import type { ApiContext } from '../../../../apps/daemon/src/api/context';
@@ -110,7 +110,7 @@ async function handleInstallDownload(
       return jsonResponse({ ok: false, error: 'versionId é obrigatório' }, 400);
     }
 
-    const installed = downloader.installVersion({
+    const installed = await downloader.installVersionAsync({
       versionId: body.versionId,
       versionName: body.versionName,
       bibBuffer: body.bibBase64 ? Buffer.from(body.bibBase64, 'base64') : undefined,
