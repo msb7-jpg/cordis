@@ -1,30 +1,27 @@
 /**
  * @module slices/automation/ui/components/AutomationHistoryPanel
- * @description Painel de histórico e inspeção detalhada de entradas/saídas por nó (estilo Power Automate).
+ * @description Visualizador de histórico de execuções em 3 painéis (lista de runs, grafo somente-leitura e inspetor I/O).
  */
 
-import { useSignal } from '@preact/signals-react';
-import { ChevronDown, ChevronRight, RefreshCw, Trash2 } from '@ui/components/ui/icons';
+import { useComputed, useSignal } from '@preact/signals-react';
+import { RefreshCw, Trash2 } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
-import { Card } from '@ui/components/ui/card';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { Surface } from '@ui/components/ui/surface';
-import type { ExecutionTraceStep } from '../../contracts/automation-contracts';
+import type { AutomationGraph, ExecutionTraceStep } from '../../contracts/automation-contracts';
 import type { ExecutionHistoryItem } from '../services/automation-service';
+import { AutomationHistoryGraphView } from './AutomationHistoryGraphView';
+import { AutomationHistoryInspector } from './AutomationHistoryInspector';
+import { HISTORY_STATUS_LABELS, resolveHistoryStatusBadgeVariant } from './automation-history-helpers';
 
 /** Propriedades do painel de histórico de execuções DAG. */
 interface AutomationHistoryPanelProps {
   history: ExecutionHistoryItem[];
+  graph?: AutomationGraph;
   onRefresh: () => void;
   onClear: () => void;
 }
-
-const STATUS_LABELS: Record<'success' | 'error' | 'skipped', string> = {
-  success: 'Concluído',
-  error: 'Erro',
-  skipped: 'Ignorado',
-};
 
 const TRIGGER_LABELS: Record<string, string> = {
   ON_SLIDE_CHANGE: 'Troca de Slide',
@@ -33,59 +30,71 @@ const TRIGGER_LABELS: Record<string, string> = {
   ON_HTTP_WEBHOOK: 'Webhook HTTP',
 };
 
-function TraceJsonBlock({ title, data }: { title: string; data?: Record<string, unknown> }) {
-  if (!data || Object.keys(data).length === 0) return null;
-  return (
-    <div className="flex flex-col gap-1 min-w-0">
-      <span className="font-mono text-2xs font-semibold uppercase tracking-wider text-subtle-foreground">{title}</span>
-      <Surface tone="canvas" border="all" radius="md" padding="xs" overflow="auto" className="max-h-40">
-        <pre className="font-mono text-2xs leading-relaxed text-foreground-soft whitespace-pre-wrap break-all">
-          {JSON.stringify(data, null, 2)}
-        </pre>
-      </Surface>
-    </div>
-  );
-}
+function RunListItem({
+  entry,
+  isSelected,
+  onSelect,
+}: {
+  entry: ExecutionHistoryItem;
+  isSelected: boolean;
+  onSelect: () => void;
+}) {
+  const triggerLabel = TRIGGER_LABELS[entry.triggerType] ?? entry.triggerType;
+  const stepCount = entry.steps?.length ?? entry.nodesExecuted;
 
-function TraceStepDetailCard({ step }: { step: ExecutionTraceStep }) {
-  const badgeVariant = step.status === 'success' ? 'positive' : step.status === 'error' ? 'destructive' : 'secondary';
   return (
-    <Card variant="recessed" padding="sm" gap="xs" className="flex flex-col">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <Badge variant={badgeVariant} size="xs">
-            {STATUS_LABELS[step.status]}
-          </Badge>
-          <span className="truncate font-semibold text-foreground">{step.label}</span>
+    <Surface tone={isSelected ? 'elevated' : 'transparent'} motion="colors">
+      <Button variant="unstyled" size="fill" onClick={onSelect} data-testid={`history-entry-${entry.id}`}>
+        <div className="flex w-full flex-col gap-1 px-3 py-2.5 text-left">
+          <div className="flex w-full items-center justify-between gap-2">
+            <span className="truncate text-xs font-semibold text-foreground">{triggerLabel}</span>
+            <span className="shrink-0 font-mono text-2xs tabular-nums text-subtle-foreground">
+              {new Date(entry.timestamp).toLocaleTimeString()}
+            </span>
+          </div>
+          <div className="flex w-full items-center justify-between gap-2">
+            <Badge variant={resolveHistoryStatusBadgeVariant(entry.status)} size="xs">
+              {HISTORY_STATUS_LABELS[entry.status]}
+            </Badge>
+            <span className="font-mono text-2xs tabular-nums text-muted-foreground">
+              {stepCount} {stepCount === 1 ? 'etapa' : 'etapas'}
+            </span>
+          </div>
         </div>
-        <span className="shrink-0 font-mono text-2xs tabular-nums text-muted-foreground">{step.durationMs}ms</span>
-      </div>
-      <p className="text-caption text-muted-foreground">{step.summary}</p>
-      {step.error && (
-        <Surface tone="destructive" border="destructive" radius="md" padding="xs" textSize="2xs">
-          {step.error}
-        </Surface>
-      )}
-      <div className="mt-1 grid grid-cols-1 gap-2 md:grid-cols-2">
-        <TraceJsonBlock title="Entrada (Input)" data={step.input} />
-        <TraceJsonBlock title="Saída (Output)" data={step.output} />
-      </div>
-    </Card>
+      </Button>
+    </Surface>
   );
 }
 
 /**
- * Exibe a lista cronológica de execuções com inspeção expansível de Entrada/Saída por nó.
+ * Exibe execuções passadas no padrão Power Automate: seletor à esquerda, grafo somente-leitura ao centro e I/O à direita.
  *
- * @param props - Entradas de histórico e callbacks de atualização/limpeza.
- * @returns Painel interativo de histórico de execuções.
+ * @param props - Entradas de histórico, grafo opcional e callbacks de atualização/limpeza.
+ * @returns Painel interativo de histórico de execuções em 3 painéis.
  */
-export function AutomationHistoryPanel({ history, onRefresh, onClear }: AutomationHistoryPanelProps) {
-  const expandedId = useSignal<string | null>(null);
+export function AutomationHistoryPanel({ history, graph, onRefresh, onClear }: AutomationHistoryPanelProps) {
+  const selectedRunId = useSignal<string | null>(null);
+  const selectedNodeId = useSignal<string | null>(null);
+
+  const selectedRun = useComputed<ExecutionHistoryItem | null>(() => {
+    if (history.length === 0) return null;
+    return history.find(entry => entry.id === selectedRunId.value) ?? history[0] ?? null;
+  });
+
+  const selectedStep = useComputed<ExecutionTraceStep | null>(() => {
+    const steps = selectedRun.value?.steps ?? [];
+    if (steps.length === 0) return null;
+    return steps.find(step => step.nodeId === selectedNodeId.value) ?? steps[0] ?? null;
+  });
+
+  const handleSelectRun = (run: ExecutionHistoryItem) => {
+    selectedRunId.value = run.id;
+    selectedNodeId.value = run.steps?.[0]?.nodeId ?? null;
+  };
 
   return (
-    <div className="flex flex-1 flex-col gap-3 overflow-y-auto p-5 text-xs">
-      <div className="flex items-center justify-between">
+    <div className="flex min-h-0 flex-1 flex-col text-xs">
+      <Surface border="bottom" padding="bar-lg" className="flex items-center justify-between">
         <span className="font-semibold text-foreground-soft">Últimas Execuções ({history.length})</span>
         <div className="flex items-center gap-2">
           <Button variant="secondary" size="xs" onClick={onRefresh}>
@@ -95,78 +104,37 @@ export function AutomationHistoryPanel({ history, onRefresh, onClear }: Automati
             <Trash2 className="h-3 w-3" /> Limpar
           </Button>
         </div>
-      </div>
+      </Surface>
 
-      {history.length === 0 ? (
+      {!selectedRun.value ? (
         <EmptyState
           title="Nenhuma execução registrada nesta sessão."
           description='Clique em "Testar Fluxo" ou projete um slide.'
           className="flex-1"
         />
       ) : (
-        <div className="flex flex-col gap-2">
-          {history.map(entry => {
-            const isExpanded = expandedId.value === entry.id;
-            const steps = entry.steps ?? [];
-            const triggerLabel = TRIGGER_LABELS[entry.triggerType] ?? entry.triggerType;
-            return (
-              <Card key={entry.id} variant="default" padding="sm" gap="sm" className="flex flex-col">
-                <Button
-                  variant="unstyled"
-                  size="fill"
-                  onClick={() => {
-                    expandedId.value = isExpanded ? null : entry.id;
-                  }}
-                  data-testid={`history-entry-${entry.id}`}
-                >
-                  <div className="flex w-full items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      {isExpanded ? (
-                        <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                      ) : (
-                        <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                      )}
-                      <Badge
-                        variant={
-                          entry.status === 'success'
-                            ? 'positive'
-                            : entry.status === 'error'
-                              ? 'destructive'
-                              : 'secondary'
-                        }
-                        size="xs"
-                      >
-                        {STATUS_LABELS[entry.status]}
-                      </Badge>
-                      <div className="min-w-0 text-left">
-                        <p className="truncate font-semibold text-foreground">{triggerLabel}</p>
-                        <p className="truncate text-caption text-muted-foreground">{entry.details}</p>
-                      </div>
-                    </div>
-                    <span className="shrink-0 font-mono text-2xs text-subtle-foreground tabular-nums">
-                      {new Date(entry.timestamp).toLocaleTimeString()}
-                    </span>
-                  </div>
-                </Button>
+        <div className="flex min-h-0 flex-1 overflow-hidden">
+          <Surface as="aside" tone="canvas" border="right" divided overflow="y-auto" className="w-72 shrink-0">
+            {history.map(entry => (
+              <RunListItem
+                key={entry.id}
+                entry={entry}
+                isSelected={entry.id === selectedRun.value?.id}
+                onSelect={() => handleSelectRun(entry)}
+              />
+            ))}
+          </Surface>
 
-                {isExpanded && (
-                  <Surface
-                    border="top"
-                    padding="t-sm"
-                    gap="sm"
-                    className="flex flex-col"
-                    data-testid="history-trace-steps"
-                  >
-                    {steps.length === 0 ? (
-                      <p className="text-caption text-muted-foreground">Nenhum nó executado neste evento.</p>
-                    ) : (
-                      steps.map((step, idx) => <TraceStepDetailCard key={`${step.nodeId}-${idx}`} step={step} />)
-                    )}
-                  </Surface>
-                )}
-              </Card>
-            );
-          })}
+          <AutomationHistoryGraphView
+            entry={selectedRun.value}
+            graph={graph}
+            selectedNodeId={selectedStep.value?.nodeId ?? null}
+            onSelectNode={nodeId => {
+              selectedNodeId.value = nodeId;
+            }}
+          />
+
+          <AutomationHistoryInspector step={selectedStep.value} />
         </div>
       )}
     </div>

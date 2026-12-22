@@ -42,15 +42,22 @@ const SONG_SUBCOMMANDS: Record<string, CliCommandHandler> = {
     }>(context, `/api/songs/${encodeURIComponent(songId)}`);
 
     const sections = songData.data.sections;
-    const initialLines = sections[slideIdx]?.lines || sections[0]?.lines || [];
+    const slides = sections.map((section, index) => ({
+      slideIndex: index,
+      content: section.lines,
+    }));
+    const initialLines = slides[slideIdx]?.content ?? slides[0]?.content ?? [];
 
     await dispatchFsm(context, {
       type: 'PRESENT_ITEM',
       itemId: songData.data.id,
       mode: 'SONG',
       foreground: {
+        title: songData.data.title,
         content: initialLines,
+        slides,
         slideIndex: slideIdx,
+        totalSlides: slides.length,
       },
     });
     return true;
@@ -130,6 +137,39 @@ const LITURGY_SUBCOMMANDS: Record<string, CliCommandHandler> = {
       console.log(JSON.stringify(result));
     } else {
       console.log(`\x1b[32m✔\x1b[0m Texto de emergência projetado com sucesso: "${text}"`);
+    }
+    return true;
+  },
+  'add-note': async context => {
+    const text = context.positionals.slice(2).join(' ');
+    if (!text) {
+      console.error('Uso: lumen liturgy add-note "<texto da nota>"');
+      process.exit(1);
+    }
+    const result = await requestApi<{ ok: boolean; data?: { itemId?: string } }>(context, '/api/liturgy/quick-text', {
+      method: 'POST',
+      body: JSON.stringify({ text, addToLiturgy: true }),
+    });
+    if (context.isJson) {
+      console.log(JSON.stringify(result));
+    } else {
+      console.log(`\x1b[32m✔\x1b[0m Nota adicionada ao roteiro e projetada: "${text}"`);
+    }
+    return true;
+  },
+  remove: async context => {
+    const itemId = context.positionals[2];
+    if (!itemId) {
+      console.error('Uso: lumen liturgy remove <itemId>');
+      process.exit(1);
+    }
+    const result = await requestApi<{ ok: boolean }>(context, `/api/liturgy/item/${encodeURIComponent(itemId)}`, {
+      method: 'DELETE',
+    });
+    if (context.isJson) {
+      console.log(JSON.stringify(result));
+    } else {
+      console.log(`\x1b[32m✔\x1b[0m Item "${itemId}" removido do roteiro.`);
     }
     return true;
   },

@@ -11,6 +11,7 @@ import { BibleStudioModal } from '@slices/bible/ui/components/BibleStudioModal';
 import { AutomationModal } from '@slices/automation/ui/components/AutomationModal';
 import { KeymapModal } from '@slices/keymap/ui/components/KeymapModal';
 import { LiturgyNoteModal } from '@slices/liturgy/ui/components/LiturgyNoteModal';
+import { AgentSkillsModal } from '@slices/navigation/ui/components/AgentSkillsModal';
 import { DiagnosticsModal } from '@slices/navigation/ui/components/DiagnosticsModal';
 import type { useAppUpdater } from '@slices/navigation/ui/hooks/useAppUpdater';
 import { PptxDeckModal } from '@slices/pptx/ui/components/PptxDeckModal';
@@ -179,6 +180,12 @@ export function OperatorModalsStack({
         isOpen={modals.isTrashOpen.value}
         onClose={() => {
           modals.isTrashOpen.value = false;
+        }}
+      />
+      <AgentSkillsModal
+        isOpen={modals.isSkillsOpen.value}
+        onClose={() => {
+          modals.isSkillsOpen.value = false;
         }}
       />
     </>
