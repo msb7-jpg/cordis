@@ -104,9 +104,9 @@ redundância e o usuário já consegue entender só com a borda verde. E acho qu
   - A **Lixeira** deve ficar acessível pelo menu **Ferramentas** e também pelo **Command Palette (`SpotlightDialog`)**.
   - Pontos hoje sem confirmação: `media-grid-actions.ts` (delete individual), `useProjectionThemeDraft.ts` (delete fundo), `useLiturgyController.ts` (remover item roteiro), `BibleDownloadModal.tsx` (remover versão), `useAutomationModal.ts` (limpar histórico), e alinhar `AutomationModal.tsx` (hoje usa duplo clique inline).
 
-- [ ] **Slide Cards — Protótipo interativo com 3 abordagens (`slide-big.png`, `slide-small.png`)**
-  - Reduzir padding interno em volta da imagem (`SlidePreviewCard.tsx`, `LiveSlideThumbCard.tsx`) para preencher mais o card e avaliar colocar o número dentro da imagem.
-  - **Decisão:** Criar primeiro um **MVP/protótipo interativo comparando 3 abordagens** lado a lado para ambos os tamanhos (`slide-big` e `slide-small`) antes de alterar os componentes reais.
+- [ ] **Slide Cards — Implementar Opção A (Full-Bleed + Pílula) (`slide-big.png`, `slide-small.png`)**
+  - Reduzir padding interno em volta da imagem (`SlidePreviewCard.tsx`, `LiveSlideThumbCard.tsx`) para preencher mais o card e colocar o número dentro da imagem.
+  - **Decisão:** Protótipo `slide-card-mvp.html` aprovado com **Opção A — Full-Bleed + Pílula** (zero padding interno, imagem 100%, pílula escura translúcida discreta no canto superior esquerdo com o índice numérico).
 
 - [ ] **Glassmorphism estilo VS Code em menus de contexto e Command Palette**
   - Aplicar efeito translúcido/`backdrop-blur` inspirado no VS Code em `context-menu.tsx` (right-click) e `SpotlightDialog` (`modal.tsx`).
