@@ -25,6 +25,14 @@ interface ObsClientStatus {
   host: string;
   port: number;
   version?: string;
+  lastError?: string;
+}
+
+/** Resultado de um teste pontual de conexão com OBS Studio WebSocket v5. */
+interface ObsConnectionTestResult {
+  ok: boolean;
+  version?: string;
+  error?: string;
 }
 
 interface PendingRequest {
@@ -46,6 +54,7 @@ export class ObsClient {
   private reconnectAttempts = 0;
   private hasLoggedOffline = false;
   private isDisposed = false;
+  private lastError: string | undefined;
 
   /**
    * Inicializa o cliente OBS com configurações de host, porta e credenciais.
@@ -84,6 +93,7 @@ export class ObsClient {
       };
 
       this.socket.onerror = () => {
+        this.lastError = `Não foi possível conectar em ${targetUrl}`;
         if (!this.hasLoggedOffline) {
           this.hasLoggedOffline = true;
           logger.info(
@@ -134,6 +144,7 @@ export class ObsClient {
         this.connected = true;
         this.reconnectAttempts = 0;
         this.hasLoggedOffline = false;
+        this.lastError = undefined;
         logger.info({ version: this.obsVersion }, 'Handshake concluído. Conectado ao OBS Studio v5!');
         return;
       }
@@ -294,7 +305,93 @@ export class ObsClient {
       host: this.config.host,
       port: this.config.port,
       version: this.obsVersion,
+      lastError: this.lastError,
     };
+  }
+
+  /**
+   * Atualiza parâmetros de conexão do OBS em tempo de execução e tenta reconectar imediatamente.
+   *
+   * @param nextConfig - Nova configuração de host, porta, senha e reconexão.
+   */
+  public reconfigure(nextConfig: ObsConnectionConfig): void {
+    this.config = nextConfig;
+    this.hasLoggedOffline = false;
+    this.reconnectAttempts = 0;
+    this.lastError = undefined;
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+    this.rejectAllPending(new Error('Reconfigurando conexão com OBS Studio'));
+    if (this.socket) {
+      this.socket.close();
+      this.socket = null;
+    }
+    this.connected = false;
+    this.isDisposed = false;
+    this.connect();
+  }
+
+  /**
+   * Executa um teste isolado de conexão e autenticação contra um servidor OBS WebSocket v5.
+   *
+   * @param config - Parâmetros de conexão a validar.
+   * @param timeoutMs - Tempo limite do teste em ms.
+   * @returns Resultado indicando sucesso e versão ou mensagem de erro.
+   */
+  public static testConnection(config: ObsConnectionConfig, timeoutMs = 2000): Promise<ObsConnectionTestResult> {
+    const targetUrl = `ws://${config.host}:${config.port}`;
+    return new Promise<ObsConnectionTestResult>(resolve => {
+      let settled = false;
+      let detectedVersion: string | undefined;
+      const finish = (result: ObsConnectionTestResult, socket?: WebSocket) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        socket?.close();
+        resolve(result);
+      };
+
+      const timer = setTimeout(() => {
+        finish({ ok: false, error: `Tempo limite esgotado ao conectar em ${targetUrl}` });
+      }, timeoutMs);
+
+      let testSocket: WebSocket;
+      try {
+        testSocket = new WebSocket(targetUrl);
+      } catch (error: unknown) {
+        finish({ ok: false, error: error instanceof Error ? error.message : 'Falha ao abrir WebSocket' });
+        return;
+      }
+
+      testSocket.onerror = () => {
+        finish({ ok: false, error: `OBS Studio inacessível em ${targetUrl}` }, testSocket);
+      };
+      testSocket.onmessage = (event: MessageEvent) => {
+        try {
+          const msg = JSON.parse(String(event.data)) as { op: number; d?: Record<string, unknown> };
+          if (msg.op === 0 && msg.d) {
+            detectedVersion = String(msg.d.obsWebSocketVersion || '5.x');
+            const auth = msg.d.authentication as { challenge: string; salt: string } | undefined;
+            const payload: Record<string, unknown> = { rpcVersion: 1, eventSubscriptions: 0 };
+            if (auth && config.password) {
+              const secret = createHash('sha256')
+                .update(config.password + auth.salt)
+                .digest('base64');
+              payload.authentication = createHash('sha256')
+                .update(secret + auth.challenge)
+                .digest('base64');
+            }
+            testSocket.send(JSON.stringify({ op: 1, d: payload }));
+          } else if (msg.op === 2) {
+            finish({ ok: true, version: detectedVersion }, testSocket);
+          }
+        } catch (error: unknown) {
+          finish({ ok: false, error: error instanceof Error ? error.message : 'Resposta inválida do OBS' }, testSocket);
+        }
+      };
+    });
   }
 
   /**

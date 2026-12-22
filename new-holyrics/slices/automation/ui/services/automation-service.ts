@@ -7,28 +7,45 @@ import { z } from 'zod';
 import { httpClient, rawKy } from '@ui/core/network/http-client';
 import {
   AutomationGraphSchema,
+  ExecutionHistoryEntrySchema,
   ExecutionTraceStepSchema,
   type AutomationGraph,
+  type ExecutionHistoryEntry,
   type ExecutionTraceStep,
+  type ObsConnectionConfig,
 } from '../../contracts/automation-contracts';
-
-const HistoryItemSchema = z.object({
-  id: z.string(),
-  timestamp: z.number(),
-  triggerType: z.string(),
-  nodesExecuted: z.number(),
-  status: z.enum(['success', 'error', 'skipped']),
-  details: z.string(),
-});
 
 /**
  * Entrada de histórico de execução exibida na aba de histórico de automações.
  */
-export type ExecutionHistoryItem = z.infer<typeof HistoryItemSchema>;
+export type ExecutionHistoryItem = ExecutionHistoryEntry;
+
+/** Status detalhado da conexão com OBS Studio. */
+export interface ObsStatusPayload {
+  connected: boolean;
+  host: string;
+  port: number;
+  version?: string;
+  lastError?: string;
+}
+
+const ObsStatusSchema = z.object({
+  connected: z.boolean(),
+  host: z.string().default('localhost'),
+  port: z.number().default(4455),
+  version: z.string().optional(),
+  lastError: z.string().optional(),
+});
+
+const ObsTestResultSchema = z.object({
+  ok: z.boolean(),
+  version: z.string().optional(),
+  error: z.string().optional(),
+});
 
 const AutomationStatePayloadSchema = z.object({
   graph: AutomationGraphSchema,
-  obsStatus: z.object({ connected: z.boolean() }),
+  obsStatus: ObsStatusSchema,
 });
 
 /**
@@ -47,8 +64,27 @@ export const automationService = {
    * @param signal - Sinal de cancelamento opcional.
    * @returns Grafo validado e status do OBS.
    */
-  async loadState(signal?: AbortSignal): Promise<{ graph: AutomationGraph; obsStatus: { connected: boolean } }> {
+  async loadState(signal?: AbortSignal): Promise<{ graph: AutomationGraph; obsStatus: ObsStatusPayload }> {
     return httpClient.get('/api/automation', { signal, schema: AutomationStatePayloadSchema });
+  },
+
+  /**
+   * Testa conexão e autenticação com OBS Studio sem salvar alterações.
+   *
+   * @param config - Parâmetros de host, porta e senha.
+   * @returns Resultado do handshake de teste.
+   */
+  async testObsConnection(config: ObsConnectionConfig): Promise<{ ok: boolean; version?: string; error?: string }> {
+    return httpClient.post('/api/automation/obs/test', config, { schema: ObsTestResultSchema });
+  },
+
+  /**
+   * Força reconexão do daemon ao OBS Studio com a configuração salva.
+   *
+   * @returns Status atualizado da conexão OBS.
+   */
+  async reconnectObs(): Promise<ObsStatusPayload> {
+    return httpClient.post('/api/automation/obs/reconnect', {}, { schema: ObsStatusSchema });
   },
 
   /**
@@ -73,7 +109,7 @@ export const automationService = {
    * @returns Lista de execuções recentes.
    */
   async getHistory(signal?: AbortSignal): Promise<ExecutionHistoryItem[]> {
-    return httpClient.get('/api/automation/history', { signal, schema: z.array(HistoryItemSchema) });
+    return httpClient.get('/api/automation/history', { signal, schema: z.array(ExecutionHistoryEntrySchema) });
   },
 
   /**
@@ -106,7 +142,7 @@ export const automationService = {
       throw new Error(json.error || 'Erro ao testar fluxo');
     }
     const steps = z.array(ExecutionTraceStepSchema).safeParse(json.steps ?? []);
-    const history = z.array(HistoryItemSchema).safeParse(json.history ?? []);
+    const history = z.array(ExecutionHistoryEntrySchema).safeParse(json.history ?? []);
     return {
       message: json.message || `Gatilho ${triggerType} testado!`,
       steps: steps.success ? steps.data : [],

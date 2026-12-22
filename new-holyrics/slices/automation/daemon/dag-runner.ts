@@ -7,12 +7,14 @@ import { createLogger, type ActionCommand, type ScreenState } from '@lumen/core'
 import type {
   AutomationGraph,
   AutomationNode,
+  ExecutionHistoryEntry,
   ExecutionTraceResult,
   ExecutionTraceStep,
   TriggerType,
 } from '../contracts/automation-contracts';
 import type { AutomationRepository } from './automation-repository';
 import { evaluateConditionNode } from './dag-condition-evaluator';
+import { buildNodeInputSnapshot, truncateTraceText } from './dag-trace-helpers';
 import type { ObsClient } from './obs-client';
 
 const logger = createLogger('dag-runner');
@@ -23,15 +25,6 @@ interface AutomationExecutionContext {
   previousState?: ScreenState;
   webhookTriggerId?: string;
   flowId?: string;
-}
-
-interface ExecutionHistoryEntry {
-  id: string;
-  timestamp: number;
-  triggerType: TriggerType;
-  nodesExecuted: number;
-  status: 'success' | 'error' | 'skipped';
-  details: string;
 }
 
 interface ExecutionTrace {
@@ -134,9 +127,11 @@ export class DagRunner {
     if (!graph.enabled || graph.nodes.length === 0) {
       this.recordHistory({
         triggerType,
+        flowId: context.flowId,
         nodesExecuted: 0,
         status: 'skipped',
         details: 'Motor de automações desativado ou sem nós.',
+        steps: [],
       });
       return { steps: [], executed: 0, errors: 0 };
     }
@@ -154,9 +149,11 @@ export class DagRunner {
     if (matchedTriggers.length === 0) {
       this.recordHistory({
         triggerType,
+        flowId: context.flowId,
         nodesExecuted: 0,
         status: 'skipped',
         details: 'Nenhum gatilho ativo correspondente.',
+        steps: [],
       });
       return { steps: [], executed: 0, errors: 0 };
     }
@@ -169,12 +166,14 @@ export class DagRunner {
 
     this.recordHistory({
       triggerType,
+      flowId: context.flowId,
       nodesExecuted: trace.executed,
       status: trace.errors > 0 ? 'error' : 'success',
       details:
         trace.errors > 0
           ? `${trace.executed} nó(s) executado(s), ${trace.errors} falha(s).`
           : `${trace.executed} nó(s) executado(s) com sucesso.`,
+      steps: trace.steps,
     });
 
     return { steps: trace.steps, executed: trace.executed, errors: trace.errors };
@@ -190,12 +189,16 @@ export class DagRunner {
     const currentNode = graph.nodes.find(node => node.id === nodeId);
     if (!currentNode) return;
 
-    const startedAt = Date.now();
+    const startedAtMs = Date.now();
+    const startedAtIso = new Date(startedAtMs).toISOString();
+    const inputSnapshot = buildNodeInputSnapshot(currentNode, context.triggerType, context.state);
     let conditionResult: boolean | null = null;
     trace.executed += 1;
 
     try {
-      conditionResult = await this.executeNodeAction(currentNode, context);
+      const actionResult = await this.executeNodeAction(currentNode, context);
+      conditionResult = actionResult.conditionResult;
+      const finishedAtMs = Date.now();
       trace.steps.push({
         nodeId: currentNode.id,
         viaEdgeId,
@@ -203,19 +206,29 @@ export class DagRunner {
         label: currentNode.label,
         status: 'success',
         conditionResult: conditionResult ?? undefined,
-        durationMs: Math.max(0, Date.now() - startedAt),
+        durationMs: Math.max(0, finishedAtMs - startedAtMs),
         summary: summarizeNodeResult(currentNode, conditionResult),
+        startedAt: startedAtIso,
+        finishedAt: new Date(finishedAtMs).toISOString(),
+        input: inputSnapshot,
+        output: actionResult.output,
       });
     } catch (nodeError) {
       trace.errors += 1;
+      const finishedAtMs = Date.now();
+      const errorMessage = nodeError instanceof Error ? nodeError.message : 'Falha na execução';
       trace.steps.push({
         nodeId: currentNode.id,
         viaEdgeId,
         kind: currentNode.kind,
         label: currentNode.label,
         status: 'error',
-        durationMs: Math.max(0, Date.now() - startedAt),
-        summary: nodeError instanceof Error ? nodeError.message : 'Falha na execução',
+        durationMs: Math.max(0, finishedAtMs - startedAtMs),
+        summary: errorMessage,
+        startedAt: startedAtIso,
+        finishedAt: new Date(finishedAtMs).toISOString(),
+        input: inputSnapshot,
+        error: errorMessage,
       });
       logger.error({ error: nodeError, nodeId: currentNode.id, kind: currentNode.kind }, 'Falha não fatal no nó DAG');
     }
@@ -237,25 +250,38 @@ export class DagRunner {
   private async executeNodeAction(
     currentNode: AutomationNode,
     context: AutomationExecutionContext,
-  ): Promise<boolean | null> {
-    if (currentNode.kind === 'CONDITION') return evaluateConditionNode(currentNode, context.state);
-    if (currentNode.kind === 'ACTION_OBS') await this.executeObsAction(currentNode);
-    else if (currentNode.kind === 'ACTION_HTTP') await this.executeHttpAction(currentNode);
-    else if (currentNode.kind === 'ACTION_FSM') this.executeFsmAction(currentNode);
-    else if (currentNode.kind === 'ACTION_DELAY') {
+  ): Promise<{ conditionResult: boolean | null; output: Record<string, unknown> }> {
+    if (currentNode.kind === 'CONDITION') {
+      const verdict = evaluateConditionNode(currentNode, context.state);
+      return { conditionResult: verdict, output: { result: verdict } };
+    }
+    if (currentNode.kind === 'ACTION_OBS') {
+      const output = await this.executeObsAction(currentNode);
+      return { conditionResult: null, output };
+    }
+    if (currentNode.kind === 'ACTION_HTTP') {
+      const output = await this.executeHttpAction(currentNode);
+      return { conditionResult: null, output };
+    }
+    if (currentNode.kind === 'ACTION_FSM') {
+      const output = this.executeFsmAction(currentNode);
+      return { conditionResult: null, output };
+    }
+    if (currentNode.kind === 'ACTION_DELAY') {
       const delayMs = currentNode.actionDelayConfig?.durationMs ?? 100;
       await new Promise(resolve => setTimeout(resolve, delayMs));
+      return { conditionResult: null, output: { waitedMs: delayMs } };
     }
-    return null;
+    return { conditionResult: null, output: { triggered: true, triggerType: context.triggerType } };
   }
 
-  private async executeObsAction(node: AutomationNode): Promise<void> {
+  private async executeObsAction(node: AutomationNode): Promise<Record<string, unknown>> {
     if (!this.obsClient || !this.obsClient.getStatus().connected) {
       logger.debug('Ação OBS ignorada: OBS Studio desconectado');
-      return;
+      return { skipped: true, reason: 'OBS Studio desconectado' };
     }
     const config = node.actionObsConfig;
-    if (!config) return;
+    if (!config) return { skipped: true, reason: 'Configuração OBS ausente' };
     const payload: Record<string, unknown> = {};
     if (config.sceneName) payload.sceneName = config.sceneName;
     if (config.sceneItemId !== undefined) payload.sceneItemId = config.sceneItemId;
@@ -263,12 +289,13 @@ export class DagRunner {
     if (config.inputName) payload.inputName = config.inputName;
     if (config.inputMuted !== undefined) payload.inputMuted = config.inputMuted;
     logger.info({ operation: config.requestType, payload }, 'Despachando comando OBS v5');
-    await this.obsClient.sendRequest(config.requestType, payload, 1000);
+    const responseData = await this.obsClient.sendRequest(config.requestType, payload, 1000);
+    return { sent: true, requestType: config.requestType, response: responseData ?? null };
   }
 
-  private async executeHttpAction(node: AutomationNode): Promise<void> {
+  private async executeHttpAction(node: AutomationNode): Promise<Record<string, unknown>> {
     const config = node.actionHttpConfig;
-    if (!config) return;
+    if (!config) return { skipped: true, reason: 'Configuração HTTP ausente' };
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), config.timeoutMs || 500);
     try {
@@ -278,15 +305,17 @@ export class DagRunner {
         body: config.body && config.method !== 'GET' ? config.body : undefined,
         signal: controller.signal,
       });
+      const responseText = await response.text().catch(() => '');
       logger.debug({ status: response.status }, 'Resposta do webhook HTTP recebida');
+      return { status: response.status, ok: response.ok, body: responseText ? truncateTraceText(responseText) : '' };
     } finally {
       clearTimeout(timer);
     }
   }
 
-  private executeFsmAction(node: AutomationNode): void {
+  private executeFsmAction(node: AutomationNode): Record<string, unknown> {
     const config = node.actionFsmConfig;
-    if (!this.fsmDispatch || !config) return;
+    if (!this.fsmDispatch || !config) return { skipped: true, reason: 'Despachante ou configuração ausente' };
     if (config.commandType === 'TOGGLE_OUTPUT_CONTROL' && config.outputControlTarget) {
       this.fsmDispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: config.outputControlTarget });
     } else if (config.commandType === 'SET_BACKGROUND' && config.backgroundSource) {
@@ -298,5 +327,6 @@ export class DagRunner {
     } else if (config.commandType === 'CLEAR_SCREEN') {
       this.fsmDispatch({ type: 'CLEAR_SCREEN' });
     }
+    return { dispatched: true, commandType: config.commandType, target: config.outputControlTarget ?? null };
   }
 }

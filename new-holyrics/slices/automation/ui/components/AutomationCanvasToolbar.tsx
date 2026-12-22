@@ -11,10 +11,12 @@ import type { AutomationNode } from '../../contracts/automation-contracts';
 
 interface AutomationCanvasToolbarProps {
   obsConnected: boolean;
+  obsPort?: number;
   saveStatus: string | null;
   errorMessage: string | null;
   hasTestTrigger: boolean;
   isPlaying?: boolean;
+  onOpenObsConfig?: () => void;
   onAddNode: (kind: AutomationNode['kind']) => void;
   onRunTest: () => void;
   onStopTest?: () => void;
@@ -24,21 +26,32 @@ interface AutomationCanvasToolbarProps {
 const NODE_ADD_ITEMS: readonly { kind: AutomationNode['kind']; label: string; Icon: typeof Plus }[] = [
   { kind: 'TRIGGER', label: 'Gatilho', Icon: Plus },
   { kind: 'CONDITION', label: 'Condição', Icon: Plus },
-  { kind: 'ACTION_OBS', label: 'Ação OBS', Icon: Plus },
-  { kind: 'ACTION_FSM', label: 'Ação FSM', Icon: Layers },
-  { kind: 'ACTION_HTTP', label: 'HTTP', Icon: Plus },
-  { kind: 'ACTION_DELAY', label: 'Delay', Icon: Clock },
+  { kind: 'ACTION_OBS', label: 'OBS Studio', Icon: Plus },
+  { kind: 'ACTION_FSM', label: 'Ação no Telão', Icon: Layers },
+  { kind: 'ACTION_HTTP', label: 'Requisição HTTP', Icon: Plus },
+  { kind: 'ACTION_DELAY', label: 'Aguardar', Icon: Clock },
 ];
 
 function ToolbarStatusBadges({
   obsConnected,
+  obsPort = 4455,
   isPlaying,
   saveStatus,
   errorMessage,
-}: Pick<AutomationCanvasToolbarProps, 'obsConnected' | 'isPlaying' | 'saveStatus' | 'errorMessage'>) {
+  onOpenObsConfig,
+}: Pick<
+  AutomationCanvasToolbarProps,
+  'obsConnected' | 'obsPort' | 'isPlaying' | 'saveStatus' | 'errorMessage' | 'onOpenObsConfig'
+>) {
   return (
     <div className="flex items-center gap-3">
-      <Badge variant={obsConnected ? 'positive' : 'default'} size="pill">
+      <Button
+        variant={obsConnected ? 'subtle' : 'outline'}
+        size="xs"
+        onClick={onOpenObsConfig}
+        title="Configurar e testar conexão com OBS Studio"
+        data-testid="obs-status-btn"
+      >
         <span
           className={
             obsConnected
@@ -46,8 +59,8 @@ function ToolbarStatusBadges({
               : 'h-1.5 w-1.5 rounded-full bg-faint-foreground'
           }
         />
-        {obsConnected ? 'OBS Conectado (4455)' : 'OBS Desconectado'}
-      </Badge>
+        <span>{obsConnected ? `OBS Conectado (${obsPort})` : `OBS Desconectado · Configurar`}</span>
+      </Button>
       {isPlaying && (
         <Badge variant="accent" size="xs">
           Executando...
@@ -84,9 +97,11 @@ export function AutomationCanvasToolbar(props: AutomationCanvasToolbarProps) {
     >
       <ToolbarStatusBadges
         obsConnected={props.obsConnected}
+        obsPort={props.obsPort}
         isPlaying={isPlaying}
         saveStatus={props.saveStatus}
         errorMessage={props.errorMessage}
+        onOpenObsConfig={props.onOpenObsConfig}
       />
 
       <div className="flex flex-wrap items-center gap-1.5">
