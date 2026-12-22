@@ -52,6 +52,15 @@ interface StandardTextContentProps {
   isReady: boolean;
 }
 
+const CINEMATIC_TEXT_SHADOW = '0 2px 24px rgba(0, 0, 0, 0.72), 0 1px 6px rgba(0, 0, 0, 0.85)';
+
+function parseBibleReferenceParts(rawReference: string): { citation: string; version: string | null } {
+  const sep = rawReference.lastIndexOf(' · ');
+  if (sep > 0)
+    return { citation: rawReference.slice(0, sep).trim(), version: rawReference.slice(sep + 3).trim() || null };
+  return { citation: rawReference.trim(), version: null };
+}
+
 function StandardTextContent({
   cleanLines,
   mode,
@@ -60,32 +69,20 @@ function StandardTextContent({
   config,
   isReady,
 }: StandardTextContentProps) {
-  return (
-    <>
-      {mode === 'BIBLE' && reference && (
-        <Surface
-          tone="base-subtle"
-          textTone="soft"
-          weight="semibold"
-          border="subtle"
-          radius="full"
-          shadow="lg"
-          padding="x-lg"
-          className="mb-6 inline-flex items-center"
-          style={{ fontSize: `${Math.max(22, Math.round(scaledFontSize * 0.42))}px` }}
-        >
-          {reference}
-        </Surface>
-      )}
+  const isBible = mode === 'BIBLE';
+  const refParts = isBible && reference ? parseBibleReferenceParts(reference) : null;
+  const refFontSize = Math.max(18, Math.round(scaledFontSize * 0.36));
 
+  return (
+    <div className="flex w-full max-w-6xl flex-col items-center">
       <div
-        className="w-full font-bold tracking-tight"
+        className={`w-full text-balance ${isBible ? 'font-semibold tracking-normal' : 'font-bold tracking-tight'}`}
         style={{
           fontSize: `${scaledFontSize}px`,
-          lineHeight: 1.3,
+          lineHeight: isBible ? 1.38 : 1.3,
           color: config.textColor,
           textAlign: config.alignment.horizontal,
-          textShadow: config.textShadow,
+          textShadow: isBible ? CINEMATIC_TEXT_SHADOW : config.textShadow,
           letterSpacing: config.letterSpacing,
           whiteSpace: 'pre-wrap',
           wordBreak: 'break-word',
@@ -98,7 +95,23 @@ function StandardTextContent({
           </p>
         ))}
       </div>
-    </>
+
+      {refParts && (
+        <div
+          className="mt-8 inline-flex items-baseline gap-3 uppercase tracking-widest"
+          style={{
+            fontSize: `${refFontSize}px`,
+            color: config.textColor,
+            textShadow: CINEMATIC_TEXT_SHADOW,
+            opacity: isReady ? 0.9 : 0,
+          }}
+          data-testid="bible-reference-caption"
+        >
+          <span className="font-semibold">{refParts.citation}</span>
+          {refParts.version && <span className="font-mono font-normal opacity-65">{refParts.version}</span>}
+        </div>
+      )}
+    </div>
   );
 }
 

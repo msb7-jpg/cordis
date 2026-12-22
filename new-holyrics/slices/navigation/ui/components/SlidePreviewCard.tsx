@@ -5,7 +5,6 @@
 
 import { Badge } from '@ui/components/ui/badge';
 import { Card } from '@ui/components/ui/card';
-import { LiveIndicator } from '@ui/components/ui/live-indicator';
 import { Surface } from '@ui/components/ui/surface';
 
 /**
@@ -49,7 +48,6 @@ interface ResolvedSlideCardProps {
 }
 
 function DetailedSlideCard(props: ResolvedSlideCardProps) {
-  const badgeVariant = props.isLive ? 'positive' : props.isFocused ? 'secondary' : 'default';
   return (
     <Card
       variant={props.cardVariant}
@@ -62,10 +60,9 @@ function DetailedSlideCard(props: ResolvedSlideCardProps) {
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Badge variant={badgeVariant} size="xs">
+          <Badge variant={props.isFocused ? 'secondary' : 'default'} size="xs">
             SLIDE {String(props.slideNumber).padStart(2, '0')}
           </Badge>
-          {props.isLive && <LiveIndicator variant="icon" />}
         </div>
         <span className="font-mono text-caption text-muted-foreground">Clique para Projetar</span>
       </div>
@@ -123,12 +120,6 @@ function CompactSlideCard(props: ResolvedSlideCardProps) {
         <span className="font-mono font-medium tabular-nums text-foreground-soft">
           Slide {String(props.slideNumber).padStart(2, '0')}
         </span>
-        {props.isLive && <LiveIndicator variant="icon" />}
-        {!props.isLive && props.isFocused && (
-          <Badge variant="secondary" size="xs">
-            FOCADO
-          </Badge>
-        )}
       </Surface>
 
       <Surface

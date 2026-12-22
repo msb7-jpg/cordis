@@ -9,7 +9,6 @@ import { stageService } from '@slices/stage/ui/services/stage-service';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
-import { LiveIndicator } from '@ui/components/ui/live-indicator';
 import { Surface } from '@ui/components/ui/surface';
 import { TEXT_NOTE_CATEGORY_LABELS, type TextNoteCategory } from '../../contracts/note-slide-helpers';
 
@@ -92,7 +91,6 @@ export function TextNoteWorkspacePanel({
               onDoubleClick={() => onProjectSlide(index)}
               className="group relative flex flex-col"
             >
-              {isCurrentLive && <LiveIndicator variant="icon" className="absolute top-3 right-3" />}
               {slide.content.map((line, lineIdx) => (
                 <p key={lineIdx} className="font-sans text-sm leading-relaxed text-foreground">
                   {line}

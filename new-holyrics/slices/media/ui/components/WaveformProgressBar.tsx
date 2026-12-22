@@ -13,7 +13,7 @@ interface WaveformProgressBarProps {
   currentTime: number;
   duration: number;
   isPlaying: boolean;
-  accentColor?: 'sky' | 'emerald';
+  accentColor?: 'accent' | 'emerald';
   barCount?: number;
   getFrequencyData?: (outputArray: Uint8Array<ArrayBuffer>) => void;
   onDurationDecoded?: (sourceUrl: string, durationSeconds: number) => void;
@@ -30,7 +30,7 @@ export function WaveformProgressBar({
   currentTime,
   duration,
   isPlaying,
-  accentColor = 'sky',
+  accentColor = 'accent',
   barCount = 48,
   getFrequencyData,
   onDurationDecoded,

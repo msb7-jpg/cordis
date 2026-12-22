@@ -4,7 +4,7 @@
  */
 
 import { useSignal } from '@preact/signals-react';
-import { Film, Music, Radio, Trash2, Eye } from 'lucide-react';
+import { Film, Music, Trash2, Eye } from 'lucide-react';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
@@ -85,7 +85,8 @@ export function MediaGridCard({
     <Card
       role="group"
       data-selectable-id={item.id}
-      variant={isCardSelected ? 'selected' : isCurrentlyActive ? 'active' : 'default'}
+      data-live={isCurrentlyActive ? 'true' : undefined}
+      variant={isCurrentlyActive ? 'positive' : isCardSelected ? 'selected' : 'default'}
       padding="none"
       interactive
       draggable
@@ -170,21 +171,6 @@ export function MediaGridCard({
             </Button>
           )}
         </div>
-
-        {isCurrentlyActive && (
-          <Surface
-            tone="canvas-subtle"
-            border="positive"
-            radius="full"
-            padding="2xs"
-            data-testid="live-indicator"
-            aria-label="Ao vivo"
-            title="Fundo ao vivo no telão"
-            className="absolute right-1 bottom-1 inline-flex items-center justify-center"
-          >
-            <Radio className="h-2.5 w-2.5 animate-pulse text-live-foreground" strokeWidth={2} />
-          </Surface>
-        )}
       </Surface>
 
       <div className="p-1.5">

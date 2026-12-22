@@ -5,7 +5,6 @@
 
 import { Music, BookOpen, Film, FileText, Clock, Presentation } from 'lucide-react';
 import { Card } from '@ui/components/ui/card';
-import { LiveIndicator } from '@ui/components/ui/live-indicator';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
 
 /**
@@ -89,7 +88,7 @@ export function LiturgyItemCard({
 
   return (
     <Card
-      variant={isLive ? 'default' : isSelected ? 'muted' : 'ghost'}
+      variant={isLive ? 'positive' : isSelected ? 'muted' : 'ghost'}
       padding="sm"
       dimmed={isDragging}
       interactive
@@ -115,7 +114,6 @@ export function LiturgyItemCard({
           <Icon className="h-3 w-3" strokeWidth={1.75} />
           {meta.label}
         </span>
-        {isLive && <LiveIndicator variant="dot" />}
       </div>
 
       <p className="mt-1 truncate text-xs font-medium text-foreground">

@@ -7,7 +7,6 @@ import { Pencil } from 'lucide-react';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
-import { LiveIndicator } from '@ui/components/ui/live-indicator';
 import type { Song } from '../../contracts/song-contracts';
 
 /**
@@ -65,16 +64,14 @@ export function SongStanzaGrid({
 
       {/* Slide 0: Capa da Música (Título & Artista) */}
       <Card
-        variant={isCoverLive ? 'strong' : isCoverFocused ? 'muted' : 'ghost'}
+        variant={isCoverLive ? 'positive' : isCoverFocused ? 'muted' : 'ghost'}
         padding="md"
         interactive
         onClick={() => onSelectStanza?.(0)}
         onDoubleClick={() => onProjectStanza?.(0)}
         className="group relative flex"
       >
-        {isCoverLive && <LiveIndicator variant="icon" className="absolute top-3 right-3" />}
-
-        <div className="flex-1 min-w-0 pr-7">
+        <div className="flex-1 min-w-0">
           <span className="mb-0.5 block text-2xs font-medium uppercase tracking-wider text-subtle-foreground">
             Título
           </span>
@@ -91,16 +88,14 @@ export function SongStanzaGrid({
         return (
           <Card
             key={section.id}
-            variant={isCurrentLive ? 'strong' : isFocused ? 'muted' : 'ghost'}
+            variant={isCurrentLive ? 'positive' : isFocused ? 'muted' : 'ghost'}
             padding="md"
             interactive
             onClick={() => onSelectStanza?.(slideIndex)}
             onDoubleClick={() => onProjectStanza?.(slideIndex)}
             className="group relative flex"
           >
-            {isCurrentLive && <LiveIndicator variant="icon" className="absolute top-3 right-3" />}
-
-            <p className="flex-1 whitespace-pre-line pr-7 font-sans text-sm leading-relaxed text-foreground">
+            <p className="flex-1 whitespace-pre-line font-sans text-sm leading-relaxed text-foreground">
               {section.lines.join('\n')}
             </p>
           </Card>

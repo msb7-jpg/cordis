@@ -50,6 +50,10 @@ export interface MediaProjectInput {
   mediaType?: string;
 }
 
+function formatSingleVerseReference(book: string, chapter: number, verseNumber: number, version: string): string {
+  return `${book} ${chapter}:${verseNumber} · ${version}`;
+}
+
 /**
  * Monta o vetor indexado `SlideItem[]` a partir de uma consulta bíblica (suportando Dual Version - RF-14).
  *
@@ -62,10 +66,10 @@ function buildBibleSlides(lookup: BibleLookupResponse): SlideItem[] {
     return {
       content: [verseItem.text],
       secondaryContent: secondaryVerse ? [secondaryVerse.text] : undefined,
-      reference: `${lookup.reference} (v.${verseItem.verse}) [${lookup.version}]`,
+      reference: formatSingleVerseReference(lookup.book, lookup.chapter, verseItem.verse, lookup.version),
       secondaryReference:
         secondaryVerse && lookup.dualVersion
-          ? `${lookup.reference} (v.${secondaryVerse.verse}) [${lookup.dualVersion}]`
+          ? formatSingleVerseReference(lookup.book, lookup.chapter, secondaryVerse.verse, lookup.dualVersion)
           : undefined,
     };
   });

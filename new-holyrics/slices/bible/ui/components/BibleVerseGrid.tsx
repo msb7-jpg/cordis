@@ -7,7 +7,6 @@ import { BookOpen, Columns2, Plus } from 'lucide-react';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
-import { LiveIndicator } from '@ui/components/ui/live-indicator';
 import { Surface } from '@ui/components/ui/surface';
 import type { BibleLookupResponse, BibleVerse } from '../../contracts/bible-contracts';
 import { useVerseRangeSelection } from '../hooks/useVerseRangeSelection';
@@ -31,7 +30,6 @@ function BibleVerseRowCard({
   secondaryVerse,
   dualVersion,
   variant,
-  isCurrentLive,
   verseRef,
   onClick,
   onDoubleClick,
@@ -41,7 +39,6 @@ function BibleVerseRowCard({
   secondaryVerse?: BibleVerse;
   dualVersion?: string;
   variant: 'positive' | 'selected' | 'active' | 'default';
-  isCurrentLive: boolean;
   verseRef: string;
   onClick: (isShiftKey: boolean) => void;
   onDoubleClick: () => void;
@@ -74,7 +71,6 @@ function BibleVerseRowCard({
       </Button>
 
       <div className="flex shrink-0 items-center gap-1 pt-0.5">
-        {isCurrentLive && <LiveIndicator variant="dot" />}
         {onAddSingle && (
           <Button
             variant="ghost"
@@ -158,7 +154,6 @@ export function BibleVerseGrid(props: BibleVerseGridProps) {
             secondaryVerse={activeBible.secondaryVerses?.[index]}
             dualVersion={activeBible.dualVersion}
             variant={variant}
-            isCurrentLive={isCurrentLive}
             verseRef={verseRef}
             onClick={shift => {
               props.onSelectVerse?.(index);

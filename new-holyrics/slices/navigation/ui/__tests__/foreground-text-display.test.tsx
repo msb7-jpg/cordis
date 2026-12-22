@@ -43,4 +43,22 @@ describe('ForegroundTextDisplay', () => {
     expect(html).toContain('2 / 5');
     expect(html).not.toContain('transition-all');
   });
+
+  it('deve renderizar versículo bíblico com assinatura tipográfica limpa abaixo do texto sem pill', () => {
+    const bibleForeground: ForegroundLayer = {
+      title: 'João 3:8',
+      reference: 'João 3:8 · ACF',
+      content: ['O vento assopra onde quer'],
+      slideIndex: 0,
+      totalSlides: 1,
+    };
+
+    const html = renderToString(<ForegroundTextDisplay foreground={bibleForeground} mode="BIBLE" />);
+
+    expect(html).toContain('O vento assopra onde quer');
+    expect(html).toContain('bible-reference-caption');
+    expect(html).toContain('João 3:8');
+    expect(html).toContain('ACF');
+    expect(html).not.toContain('rounded-full');
+  });
 });
