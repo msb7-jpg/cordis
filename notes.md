@@ -61,8 +61,69 @@ redundância e o usuário já consegue entender só com a borda verde. E acho qu
 - [x] ![alt text](native-input.png) And it seems almost kind of like a joke that it's using a native. Prompt input where I have to type the name of the new automation flow which is very ugly and it's not following our design.md and our patterns.
   - **Done (`740c973`):** Replaced all 11 native `window.prompt()` / `window.confirm()` calls (automation, media, PPTX) with the global Slate Pro Studio `DialogHost`.
 
-- [ ] I would like to start adding a built-in connection to LumKit. For that I will download and you have to inspect the source code to find the endpoints and how they are mapped.
-  - **Open (blocked on docs):** Do not reverse-engineer `LumikitSHOW2027.exe`. Need Lumikit SHOW's official WebServices / HTTP API docs or sample WebRemote URLs to build the built-in adapter.
+- [~] I would like to start adding a built-in connection to LumKit. For that I will download and you have to inspect the source code to find the endpoints and how they are mapped.
+  - **Deferred (out of scope):** User decided to leave Lumikit integration out for now.
 
 - [ ] revisar a linguagem onipresente do sistema como um todo
   - **Open (partially done):** Automation jargon was cleaned up (`9730384`). Remaining mixed PT/EN terms (`Blackout`, `Lower Third`, `Reset`, `Preview`, `fallback`, `Timer`) still need a final consistency pass.
+
+- [ ] **Media Player — Reverter waveform para barra linear + corrigir bug de estado vídeo ↔ áudio**
+  - Eu queria reverter a situação do player de áudio barra vídeo, não tá tão legal essa questão das ondas. Eu prefiro só voltar pro controle nativo da linha reta estilo barra progresso com bolinha no final.
+  - **Bug reportado:** Não mostrava o estado corretamente — o vídeo já estava passando e a barra continuava vazia, além de continuar exibindo modo Áudio quando era Vídeo (e vice-versa).
+  - **Pontos mapeados:** `UnifiedMediaPlayerPanel.tsx` (`WaveformProgressBar` + `manualView` que não reseta para `'AUTO'` ao trocar mídia) e `media-playback-helpers.ts`.
+
+- [ ] **Media Card — Redesign do card de mídia + confirmação ao deletar (`file-card.png`)**
+  - Remover badge texto `"VÍDEO"`/`"IMG"`/`"ÁUDIO"` e trocar por ícones de imagem/vídeo/áudio.
+  - Remover o footer separado e exibir o título sobre fundo preto bem transparente/semitransparente dentro da própria imagem.
+  - Replicar padrão onde houver card semelhante (`MediaGridCard.tsx`, `ThemeBackgroundPicker.tsx`).
+  - Adicionar `confirmDialog` ao deletar mídia individual (`media-grid-actions.ts`: `ids.length === 1` e `handleDeleteMedia` deletam direto hoje).
+
+- [ ] **Modais & Excesso de Cards — Auditar com screenshots + simplificar com container e dividers (`monitor-view-cards.md`)**
+  - Remover excesso de cards/caixas aninhadas nos modais e telas, trocando por container principal + `border-t` dividers (`MonitorConfigModal.tsx`, `MonitorTypographySection.tsx`, `MonitorCalibrationSection.tsx`, `ProjectionThemeModal.tsx`, `DiagnosticsModal.tsx`, `AutomationHistoryPanel.tsx`).
+  - **Decisão:** Não fixar tamanho padrão agora — tirar screenshots dos modais e avaliar quais estão pequenos pelo conteúdo real dentro.
+
+- [ ] **Media Player — Persistência de estado em JSON + botão quadrado de Stop**
+  - Persistir último áudio/vídeo de introdução carregado entre sessões (como no Holyrics).
+  - **Decisão:** Persistir em arquivo **JSON** no daemon (ex.: `media-player-state.json`, validado com Zod v4) para facilitar inspeção.
+  - Adicionar botão quadrado de **Stop** em `PlayerTransportControls.tsx`.
+
+- [ ] **CLI + Skills para Agentes — Comandos de automação/busca + tela em Ferramentas**
+  - Expandir a CLI do Cordis (`apps/daemon/src/cli.ts`) priorizando: **`automation`** (incluindo **inspeção de logs**), **busca de músicas**, **roteiro de culto**, etc.
+  - Criar tela dentro do menu **Ferramentas** com *skills*/prompts copiáveis (e caminhos) para o usuário colar no agente e automatizar fluxos.
+
+- [ ] **Histórico de Automação — Visualização read-only estilo Power Automate**
+  - Trocar a inspeção apenas em lista JSON (`AutomationHistoryPanel.tsx`) por um preview do grafo em modo **read-only**, onde clicar em cada node abre seus logs (`input`/`output`/`error`/`durationMs`) no painel direito.
+
+- [ ] **Ícones — Padronizar cor (apenas 2 exceções) e unificar ícone de "Projetar"**
+  - Remover cores decorativas em ícones, mantendo **apenas 2 exceções coloridas**: **projetar agora** (verde) e **deletar** (vermelho).
+  - Pontos encontrados com cores extras: `MediaContextItemSection.tsx`, `MediaContextDirectorySections.tsx`, `MediaContextBatchSection.tsx`, `DiagnosticsModal.tsx`, `TopBarStageStatusButtons.tsx`, `MonitorConfigModal.tsx`, `UnifiedMediaPlayerPanel.tsx`, `SpotlightSongResults.tsx`, `SpotlightBibleResults.tsx`, `KeymapModal.tsx`, `RemotePairingModal.tsx`.
+  - **Decisão (linguagem ubíqua):** Padronizar o ícone de **"Projetar / Enviar ao Palco"** para o **ícone da TV (`Tv`)** em todo o app (substituindo `Presentation` em mídia, `Play` na Bíblia/PPTX e `Send` em anotações de culto).
+
+- [ ] **Confirmação + Lixeira recuperável (soft-delete)**
+  - **Decisão:** Usar **`confirmDialog` + Lixeira** (recuperável).
+  - A **Lixeira** deve ficar acessível pelo menu **Ferramentas** e também pelo **Command Palette (`SpotlightDialog`)**.
+  - Pontos hoje sem confirmação: `media-grid-actions.ts` (delete individual), `useProjectionThemeDraft.ts` (delete fundo), `useLiturgyController.ts` (remover item roteiro), `BibleDownloadModal.tsx` (remover versão), `useAutomationModal.ts` (limpar histórico), e alinhar `AutomationModal.tsx` (hoje usa duplo clique inline).
+
+- [ ] **Slide Cards — Protótipo interativo com 3 abordagens (`slide-big.png`, `slide-small.png`)**
+  - Reduzir padding interno em volta da imagem (`SlidePreviewCard.tsx`, `LiveSlideThumbCard.tsx`) para preencher mais o card e avaliar colocar o número dentro da imagem.
+  - **Decisão:** Criar primeiro um **MVP/protótipo interativo comparando 3 abordagens** lado a lado para ambos os tamanhos (`slide-big` e `slide-small`) antes de alterar os componentes reais.
+
+- [ ] **Glassmorphism estilo VS Code em menus de contexto e Command Palette**
+  - Aplicar efeito translúcido/`backdrop-blur` inspirado no VS Code em `context-menu.tsx` (right-click) e `SpotlightDialog` (`modal.tsx`).
+
+- [ ] **Botões isolados sem borda (`variant="ghost"`)**
+  - Remover bordas de botões isolados seguindo o padrão de `TopBarEventMenu.tsx` (`variant="ghost"`).
+  - Exemplos: `Ferramentas` (`TopBarToolsMenu.tsx`), `Bíblia` (`OperatorTopBar.tsx`), `Monitor` (`OutputMonitorPanel.tsx` — também remover o texto `"1 Monitor"` e deixar apenas o ícone).
+
+- [ ] **Tecla `ESC` — Sair da projeção (espelhar Holyrics original)**
+  - **Bug atual:** `useOperatorShortcuts.ts` (`NAV_CLEAR`) só fecha o Spotlight; nunca despacha `CLEAR_SCREEN`.
+  - **Evidência no histórico git (`e295f7b~1`, Holyrics legado):**
+    - `PresentationControl.java:157`, `BiblePresentationControl.java:108`, `AutomaticShowControl.java:175`: `ESC (27) -> t::exit`.
+    - `VLCView.java:34`: `ESC (27) -> this::stop`.
+    - `PresentationJDialog.java:516-540`: `exit()` para mídia/áudio da apresentação, fecha a sobreposição e restaura `WallpaperView.update()` (fundo padrão global), distinto de `F8` (wallpaper), `F9` (sem letra) e `F10` (tela preta).
+  - **Ajuste necessário:** Quando nenhum modal/Spotlight estiver aberto, `ESC` deve despachar `CLEAR_SCREEN` e garantir retorno ao fundo padrão global (`EMPTY`).
+
+- [ ] **On-start-typing — Foco no Spotlight + redesign da navegação da Bíblia**
+  - **Bug confirmado:** `<Command.Input>` em `SpotlightDialog.tsx:72` não tem `autoFocus`.
+  - Na tela da Bíblia (`F7`), digitar deve acionar a busca de versículo.
+  - **Decisão:** A coluna direita `BibleThreeClickNavigator` está ocupando muito espaço e visualmente poluída — repensar o layout antes de implementar.
