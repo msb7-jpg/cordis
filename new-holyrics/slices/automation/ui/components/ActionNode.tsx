@@ -8,6 +8,7 @@ import { Video, Globe, Layers, Clock } from 'lucide-react';
 import { Badge, type BadgeProps } from '@ui/components/ui/badge';
 import { Card, type CardProps } from '@ui/components/ui/card';
 import type { AutomationNode } from '../../contracts/automation-contracts';
+import { FSM_COMMAND_CATALOG, OUTPUT_CONTROL_OPTIONS } from '../../contracts/automation-field-catalog';
 import type { NodeExecutionState } from '../hooks/useAutomationExecutionPlayback';
 import { AutomationNodeExecBadge } from './AutomationNodeExecBadge';
 
@@ -28,10 +29,10 @@ interface ActionNodeMeta {
 }
 
 const ACTION_NODE_META: Record<ActionKind, ActionNodeMeta> = {
-  ACTION_OBS: { cardVariant: 'positive', badgeVariant: 'positive', label: 'OBS v5', Icon: Video },
-  ACTION_HTTP: { cardVariant: 'info', badgeVariant: 'info', label: 'HTTP REST', Icon: Globe },
-  ACTION_FSM: { cardVariant: 'selected', badgeVariant: 'accent', label: 'FSM Projeção', Icon: Layers },
-  ACTION_DELAY: { cardVariant: 'default', badgeVariant: 'secondary', label: 'Delay', Icon: Clock },
+  ACTION_OBS: { cardVariant: 'positive', badgeVariant: 'positive', label: 'OBS Studio', Icon: Video },
+  ACTION_HTTP: { cardVariant: 'info', badgeVariant: 'info', label: 'Requisição HTTP', Icon: Globe },
+  ACTION_FSM: { cardVariant: 'selected', badgeVariant: 'accent', label: 'Telão', Icon: Layers },
+  ACTION_DELAY: { cardVariant: 'default', badgeVariant: 'secondary', label: 'Aguardar', Icon: Clock },
 };
 
 function formatObsSubtitle(obs: AutomationNode['actionObsConfig']): string | null {
@@ -41,7 +42,13 @@ function formatObsSubtitle(obs: AutomationNode['actionObsConfig']): string | nul
 
 function formatFsmSubtitle(fsm: AutomationNode['actionFsmConfig']): string | null {
   if (!fsm) return null;
-  return fsm.outputControlTarget ? `${fsm.commandType} → ${fsm.outputControlTarget}` : fsm.commandType;
+  const cmdLabel = FSM_COMMAND_CATALOG[fsm.commandType]?.label ?? fsm.commandType;
+  if (fsm.outputControlTarget) {
+    const targetLabel =
+      OUTPUT_CONTROL_OPTIONS.find(option => option.value === fsm.outputControlTarget)?.label ?? fsm.outputControlTarget;
+    return `${cmdLabel} → ${targetLabel}`;
+  }
+  return cmdLabel;
 }
 
 function resolveActionSubtitle(data: AutomationNode): { text: string; tone: string } | null {

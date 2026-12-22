@@ -6,9 +6,14 @@
 import { useCallback, useEffect } from 'react';
 import { useComputed, useSignal } from '@preact/signals-react';
 import { dialogStore, promptDialog } from '@ui/core/dialog/dialog-store';
-import type { AutomationFlow, AutomationGraph } from '../../contracts/automation-contracts';
+import type { AutomationFlow, AutomationGraph, ObsConnectionConfig } from '../../contracts/automation-contracts';
 import { DEFAULT_AUTOMATION_GRAPH } from '../../contracts/automation-contracts';
-import { automationService, type ExecutionHistoryItem, type TestTriggerResponse } from '../services/automation-service';
+import {
+  automationService,
+  type ExecutionHistoryItem,
+  type ObsStatusPayload,
+  type TestTriggerResponse,
+} from '../services/automation-service';
 
 const ESCAPE_KEY = 'Escape' as const;
 
@@ -27,7 +32,8 @@ function resolveFlows(currentGraph: AutomationGraph): AutomationFlow[] {
  */
 export function useAutomationModal(isOpen: boolean, onClose: () => void) {
   const graph = useSignal<AutomationGraph>(DEFAULT_AUTOMATION_GRAPH);
-  const obsConnected = useSignal(false);
+  const obsStatus = useSignal<ObsStatusPayload>({ connected: false, host: 'localhost', port: 4455 });
+  const isObsConfigOpen = useSignal(false);
   const loading = useSignal(false);
   const activeTab = useSignal<'EDITOR' | 'HISTORY'>('EDITOR');
   const activeFlowId = useSignal<string>('default');
@@ -53,7 +59,7 @@ export function useAutomationModal(isOpen: boolean, onClose: () => void) {
       .loadState()
       .then(payload => {
         graph.value = payload.graph;
-        obsConnected.value = payload.obsStatus.connected;
+        obsStatus.value = payload.obsStatus;
         activeFlowId.value = resolveFlows(payload.graph)[0]?.id ?? 'default';
       })
       .catch(() => undefined)
@@ -61,16 +67,16 @@ export function useAutomationModal(isOpen: boolean, onClose: () => void) {
         loading.value = false;
       });
     loadHistory();
-  }, [isOpen, graph, obsConnected, loading, activeFlowId, loadHistory]);
+  }, [isOpen, graph, obsStatus, loading, activeFlowId, loadHistory]);
 
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === ESCAPE_KEY && !dialogStore.isOpen()) onClose();
+      if (event.key === ESCAPE_KEY && !dialogStore.isOpen() && !isObsConfigOpen.value) onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, isObsConfigOpen, onClose]);
 
   const handleSaveGraph = async (updatedGraph: AutomationGraph) => {
     const withFlows: AutomationGraph = {
@@ -79,6 +85,12 @@ export function useAutomationModal(isOpen: boolean, onClose: () => void) {
     };
     const saved = await automationService.saveGraph(withFlows);
     graph.value = saved;
+  };
+
+  const handleSaveObsConfig = async (nextObsConfig: ObsConnectionConfig) => {
+    const nextGraph: AutomationGraph = { ...graph.value, obsConnection: nextObsConfig };
+    await handleSaveGraph(nextGraph);
+    obsStatus.value = await automationService.reconnectObs();
   };
 
   const handleCreateFlow = async () => {
@@ -135,7 +147,12 @@ export function useAutomationModal(isOpen: boolean, onClose: () => void) {
 
   return {
     graph: graph.value,
-    obsConnected: obsConnected.value,
+    obsConnected: obsStatus.value.connected,
+    obsStatus: obsStatus.value,
+    isObsConfigOpen: isObsConfigOpen.value,
+    setIsObsConfigOpen: (open: boolean) => {
+      isObsConfigOpen.value = open;
+    },
     loading: loading.value,
     activeTab: activeTab.value,
     setActiveTab: (tab: 'EDITOR' | 'HISTORY') => {
@@ -149,6 +166,7 @@ export function useAutomationModal(isOpen: boolean, onClose: () => void) {
     history: history.value,
     loadHistory,
     handleSaveGraph,
+    handleSaveObsConfig,
     handleCreateFlow,
     handleToggleFlow,
     handleDeleteFlow,

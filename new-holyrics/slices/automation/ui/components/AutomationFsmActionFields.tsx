@@ -34,7 +34,7 @@ export function AutomationFsmActionFields({ node, onUpdateNode }: AutomationFsmA
 
   return (
     <>
-      <Field label="Comando da Projeção (FSM)" hint={meta.description}>
+      <Field label="Comando do Telão" hint={meta.description}>
         <Select
           variant="recessed"
           size="sm"

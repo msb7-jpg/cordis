@@ -5,8 +5,14 @@
 
 import { jsonResponse } from '../../../../apps/daemon/src/api/context';
 import type { ApiContext } from '../../../../apps/daemon/src/api/context';
-import { AutomationGraphSchema, validateGraphAcyclic, type TriggerType } from '../../contracts/automation-contracts';
+import {
+  AutomationGraphSchema,
+  ObsConnectionConfigSchema,
+  validateGraphAcyclic,
+  type TriggerType,
+} from '../../contracts/automation-contracts';
 import type { DagRunner } from '../dag-runner';
+import { ObsClient } from '../obs-client';
 
 const HTTP_METHOD = {
   GET: 'GET',
@@ -19,6 +25,8 @@ const AUTOMATION_ROUTE = {
   ROOT: '/api/automation',
   TEST_TRIGGER: '/api/automation/test-trigger',
   HISTORY: '/api/automation/history',
+  OBS_TEST: '/api/automation/obs/test',
+  OBS_RECONNECT: '/api/automation/obs/reconnect',
   WEBHOOK_PREFIX: '/api/automation/webhook/',
 } as const;
 
@@ -28,6 +36,8 @@ const AUTOMATION_ROUTE_HANDLERS: ReadonlyMap<string, AutomationRouteHandler> = n
   [`${HTTP_METHOD.GET}:${AUTOMATION_ROUTE.ROOT}`, (_request, context) => handleGetGraph(context)],
   [`${HTTP_METHOD.PUT}:${AUTOMATION_ROUTE.ROOT}`, (request, context) => handleSaveGraph(request, context)],
   [`${HTTP_METHOD.POST}:${AUTOMATION_ROUTE.TEST_TRIGGER}`, (request, context) => handleTestTrigger(request, context)],
+  [`${HTTP_METHOD.POST}:${AUTOMATION_ROUTE.OBS_TEST}`, request => handleObsTest(request)],
+  [`${HTTP_METHOD.POST}:${AUTOMATION_ROUTE.OBS_RECONNECT}`, (_request, context) => handleObsReconnect(context)],
   [
     `${HTTP_METHOD.GET}:${AUTOMATION_ROUTE.HISTORY}`,
     (_request, context) => jsonResponse({ ok: true, data: context.dagRunner.getHistory() }),
@@ -106,7 +116,18 @@ async function handleSaveGraph(request: Request, context: ApiContext): Promise<R
       return jsonResponse({ ok: false, error: `Grafo inválido: ${validation.error}` }, 400);
     }
 
+    const previousGraph = context.automationRepo.load();
     context.automationRepo.save(parsedGraph);
+    const prevObs = previousGraph.obsConnection;
+    const nextObs = parsedGraph.obsConnection;
+    if (
+      prevObs.host !== nextObs.host ||
+      prevObs.port !== nextObs.port ||
+      prevObs.password !== nextObs.password ||
+      prevObs.autoReconnect !== nextObs.autoReconnect
+    ) {
+      context.obsClient?.reconfigure(nextObs);
+    }
     return jsonResponse({ ok: true, data: parsedGraph });
   } catch (error: unknown) {
     return jsonResponse(
@@ -114,6 +135,31 @@ async function handleSaveGraph(request: Request, context: ApiContext): Promise<R
       400,
     );
   }
+}
+
+async function handleObsTest(request: Request): Promise<Response> {
+  try {
+    const body = await request.json();
+    const config = ObsConnectionConfigSchema.parse(body);
+    const result = await ObsClient.testConnection(config, 2500);
+    return jsonResponse({ ok: true, data: result });
+  } catch (error: unknown) {
+    return jsonResponse(
+      { ok: false, error: error instanceof Error ? error.message : 'Falha ao testar conexão com OBS' },
+      400,
+    );
+  }
+}
+
+function handleObsReconnect(context: ApiContext): Response {
+  const graph = context.automationRepo.load();
+  context.obsClient?.reconfigure(graph.obsConnection);
+  const obsStatus = context.obsClient?.getStatus() ?? {
+    connected: false,
+    host: graph.obsConnection.host,
+    port: graph.obsConnection.port,
+  };
+  return jsonResponse({ ok: true, data: obsStatus });
 }
 
 async function handleTestTrigger(request: Request, context: ApiContext): Promise<Response> {

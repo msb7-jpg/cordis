@@ -16,6 +16,7 @@ import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmen
 import { Surface } from '@ui/components/ui/surface';
 import { AutomationCanvas } from './AutomationCanvas';
 import { AutomationHistoryPanel } from './AutomationHistoryPanel';
+import { ObsConnectionModal } from './ObsConnectionModal';
 import { useAutomationModal } from '../hooks/useAutomationModal';
 
 /**
@@ -34,6 +35,9 @@ export function AutomationModal({ isOpen, onClose }: AutomationModalProps) {
   const {
     graph,
     obsConnected,
+    obsStatus,
+    isObsConfigOpen,
+    setIsObsConfigOpen,
     loading,
     activeTab,
     setActiveTab,
@@ -43,6 +47,7 @@ export function AutomationModal({ isOpen, onClose }: AutomationModalProps) {
     history,
     loadHistory,
     handleSaveGraph,
+    handleSaveObsConfig,
     handleCreateFlow,
     handleToggleFlow,
     handleDeleteFlow,
@@ -167,6 +172,8 @@ export function AutomationModal({ isOpen, onClose }: AutomationModalProps) {
                   initialGraph={graph}
                   activeFlowId={activeFlowId}
                   obsConnected={obsConnected}
+                  obsPort={obsStatus.port}
+                  onOpenObsConfig={() => setIsObsConfigOpen(true)}
                   onSaveGraph={handleSaveGraph}
                   onTestTrigger={handleTestTrigger}
                 />
@@ -177,6 +184,14 @@ export function AutomationModal({ isOpen, onClose }: AutomationModalProps) {
           <AutomationHistoryPanel history={history} onRefresh={loadHistory} onClear={() => void handleClearHistory()} />
         )}
       </div>
+
+      <ObsConnectionModal
+        isOpen={isObsConfigOpen}
+        initialConfig={graph.obsConnection}
+        status={obsStatus}
+        onClose={() => setIsObsConfigOpen(false)}
+        onSaveConfig={handleSaveObsConfig}
+      />
     </Modal>
   );
 }

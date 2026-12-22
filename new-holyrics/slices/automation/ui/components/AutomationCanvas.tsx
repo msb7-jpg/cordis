@@ -31,6 +31,8 @@ interface AutomationCanvasProps {
   initialGraph: AutomationGraph;
   activeFlowId?: string;
   obsConnected?: boolean;
+  obsPort?: number;
+  onOpenObsConfig?: () => void;
   onSaveGraph: (graph: AutomationGraph) => Promise<void>;
   onTestTrigger?: (triggerType: string) => Promise<TestTriggerResponse>;
 }
@@ -42,6 +44,8 @@ export function AutomationCanvas({
   initialGraph,
   activeFlowId = 'default',
   obsConnected = false,
+  obsPort,
+  onOpenObsConfig,
   onSaveGraph,
   onTestTrigger,
 }: AutomationCanvasProps) {
@@ -77,10 +81,12 @@ export function AutomationCanvas({
     <Surface tone="canvas" className="flex h-full w-full flex-col select-none">
       <AutomationCanvasToolbar
         obsConnected={obsConnected}
+        obsPort={obsPort}
         saveStatus={saveStatus}
         errorMessage={errorMessage}
         hasTestTrigger={Boolean(onTestTrigger)}
         isPlaying={isPlaying}
+        onOpenObsConfig={onOpenObsConfig}
         onAddNode={handleAddNode}
         onRunTest={() => void handleRunTest()}
         onStopTest={stopPlayback}

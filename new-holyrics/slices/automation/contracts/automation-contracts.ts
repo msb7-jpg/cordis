@@ -65,7 +65,7 @@ export type ObsRequestType = z.infer<typeof ObsRequestTypeSchema>;
 /**
  * Schema Zod para configuração de conexão com OBS WebSocket v5.
  */
-const ObsConnectionConfigSchema = z.object({
+export const ObsConnectionConfigSchema = z.object({
   host: z.string().default('localhost'),
   port: z.number().int().min(1).max(65535).default(4455),
   password: z.string().optional(),
@@ -207,10 +207,32 @@ export const ExecutionTraceStepSchema = z.object({
   conditionResult: z.boolean().optional(),
   durationMs: z.number().nonnegative(),
   summary: z.string(),
+  startedAt: z.string().optional(),
+  finishedAt: z.string().optional(),
+  input: z.record(z.string(), z.unknown()).optional(),
+  output: z.record(z.string(), z.unknown()).optional(),
+  error: z.string().optional(),
 });
 
 /** Etapa individual de rastreamento de execução DAG. */
 export type ExecutionTraceStep = z.infer<typeof ExecutionTraceStepSchema>;
+
+/**
+ * Entrada completa do histórico de execução com steps inspecionáveis (estilo Power Automate).
+ */
+export const ExecutionHistoryEntrySchema = z.object({
+  id: z.string(),
+  timestamp: z.number(),
+  triggerType: TriggerTypeSchema,
+  flowId: z.string().optional(),
+  nodesExecuted: z.number(),
+  status: z.enum(['success', 'error', 'skipped']),
+  details: z.string(),
+  steps: z.array(ExecutionTraceStepSchema).default([]),
+});
+
+/** Entrada persistida em memória do histórico de execuções DAG. */
+export type ExecutionHistoryEntry = z.infer<typeof ExecutionHistoryEntrySchema>;
 
 /**
  * Resultado consolidado da execução de um gatilho DAG.
