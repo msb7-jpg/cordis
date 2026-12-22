@@ -92,10 +92,10 @@ export function LiveSlideStripHeader({
 
         <Button variant="subtle" size="xs" onClick={onClearScreen} aria-label="Sair" title="Limpar tela ao vivo (ESC)">
           <X className="h-3 w-3" />
+          <span>Sair</span>
           <Kbd variant="recessed" size="xs" aria-hidden="true">
             ESC
           </Kbd>
-          <span>Sair</span>
         </Button>
 
         {!isMinimized && (

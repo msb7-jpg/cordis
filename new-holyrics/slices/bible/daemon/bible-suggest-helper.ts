@@ -12,8 +12,8 @@ import type {
   BibleVerse,
   ParsedVerseRef,
 } from '../contracts/bible-contracts';
-import { resolveBookCandidates } from './bible-books-catalog';
-import { parseChapterOrVerseReference, parseVerseReference } from './verse-parser';
+import { resolveBookCandidates } from '../contracts/bible-books-catalog';
+import { parseChapterOrVerseReference, parseVerseReference } from '../contracts/verse-parser';
 
 /**
  * Dependências mínimas de leitura para montar sugestões bíblicas progressivas.

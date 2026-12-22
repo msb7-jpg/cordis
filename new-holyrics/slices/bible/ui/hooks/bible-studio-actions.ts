@@ -16,6 +16,7 @@ export interface OpenChapterOptions {
   version?: string;
   dual?: string | null;
   projectIndex?: number;
+  projectSelection?: boolean;
 }
 
 interface StudioActionDeps {
@@ -114,7 +115,7 @@ export function buildBibleStudioActions(deps: StudioActionDeps) {
       void deps.openChapter(payload.book.number, payload.chapter, {
         focusVerse: payload.verseStart,
         rangeEnd: payload.verseEnd,
-        projectIndex: action === 'PROJECT' ? Math.max(0, (payload.verseStart ?? 1) - 1) : undefined,
+        projectSelection: action === 'PROJECT',
       });
     },
     handleChangeVersion: (nextVersion: string) => {

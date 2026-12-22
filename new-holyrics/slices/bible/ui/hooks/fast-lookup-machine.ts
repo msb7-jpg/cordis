@@ -1,9 +1,14 @@
 /**
  * @module slices/bible/ui/hooks/fast-lookup-machine
  * @description Máquina de estados pura de 3 passos (Livro → Capítulo → Versículo/Intervalo) inspirada no `BibleFastSearchView.java` do Holyrics.
+ *
+ * Usa o mesmo catálogo canônico e parser do daemon (`slices/bible/contracts`) para que aliases, ordem `João`/`Jó`
+ * e referências coladas (`"joao 3:16"`, `"1 co 13:4-8"`) se comportem igual à busca principal.
  */
 
-import type { BibleBookSummary } from '../../contracts/bible-contracts';
+import { resolveBookCandidates } from '../../contracts/bible-books-catalog';
+import type { BibleBookSummary, BibleVerse } from '../../contracts/bible-contracts';
+import { applyFastLookupCompoundReference, lockFastLookupBook } from './fast-lookup-book-helpers';
 
 /**
  * Etapa ativa do fluxo de Busca Rápida 3 passos.
@@ -40,40 +45,14 @@ export const INITIAL_FAST_LOOKUP_STATE: FastLookupState = {
   errorMessage: null,
 };
 
-function normalizeSearchKey(rawText: string): string {
-  return rawText
-    .trim()
-    .toLowerCase()
-    .replace(/^([1-3])[ºªo]\s*/u, '$1')
-    .replace(/[.\s]+/g, '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '');
-}
-
-function getBookKeys(book: BibleBookSummary): string[] {
-  const keys = [normalizeSearchKey(book.abbrev), normalizeSearchKey(book.name)];
-  return keys;
-}
-
-function lockBook(state: FastLookupState, book: BibleBookSummary): FastLookupState {
-  return {
-    ...state,
-    step: 'CHAPTER',
-    input: '',
-    selectedBook: book,
-    candidates: [],
-    candidateIndex: 0,
-    chapter: null,
-    verseStart: null,
-    verseEnd: null,
-    errorMessage: null,
-  };
-}
-
-const JOB_ACCENTED_KEY = 'jó' as const;
+const MAX_CANDIDATES = 12;
+const DEFAULT_VERSE_LIMIT = 176;
+const LETTER_THEN_DIGIT_REGEX = /\p{L}.*\d/u;
+const CHAPTER_AND_VERSE_REGEX = /^(\d+)\s*[:.,\s]\s*(\d.*)$/;
 
 /**
- * Aplica digitação na etapa `BOOK`, travando imediatamente `Jó` acentuado e evitando hijack em prefixos ambíguos como `jo`.
+ * Aplica digitação na etapa `BOOK`: trava `Jó` acentuado, mantém ambíguos (`jo`) abertos e aceita referências
+ * completas coladas ou digitadas (`"joao 3:16"`, `"joao3:16"`, `"Jó 3:1-10"`), avançando direto para a etapa certa.
  *
  * @param state - Estado atual da Busca Rápida.
  * @param nextInput - Texto digitado no campo.
@@ -85,52 +64,32 @@ export function applyFastLookupBookInput(
   nextInput: string,
   allBooks: readonly BibleBookSummary[],
 ): FastLookupState {
-  const trimmedLower = nextInput.trim().toLowerCase();
-  if (!trimmedLower) {
+  if (!nextInput.trim()) {
     return { ...INITIAL_FAST_LOOKUP_STATE };
   }
 
-  // Preserva "jó" acentuado com prioridade absoluta (como no Holyrics legado).
-  if (trimmedLower === JOB_ACCENTED_KEY) {
-    const jobBook = allBooks.find(book => book.name.trim().toLowerCase() === JOB_ACCENTED_KEY);
-    if (jobBook) return lockBook(state, jobBook);
+  if (LETTER_THEN_DIGIT_REGEX.test(nextInput)) {
+    const compound = applyFastLookupCompoundReference(state, nextInput, allBooks);
+    if (compound) return compound;
   }
 
-  const normalized = normalizeSearchKey(nextInput);
-  if (!normalized) {
-    return { ...state, input: nextInput, candidates: [], candidateIndex: 0, errorMessage: null };
+  const resolution = resolveBookCandidates(nextInput);
+  const installedByNumber = new Map(allBooks.map(book => [book.number, book]));
+  const candidates = resolution.books
+    .map(entry => installedByNumber.get(entry.number))
+    .filter((book): book is BibleBookSummary => book !== undefined)
+    .slice(0, MAX_CANDIDATES);
+
+  if (candidates.length === 0) {
+    return { ...state, input: nextInput, candidates: [], candidateIndex: 0, errorMessage: 'Nenhum livro encontrado' };
   }
 
-  const exactMatches = allBooks.filter(book => getBookKeys(book).some(key => key === normalized));
-  const prefixMatches = allBooks.filter(
-    book =>
-      !exactMatches.some(exact => exact.number === book.number) &&
-      getBookKeys(book).some(key => key.startsWith(normalized)),
-  );
-  const combined = [...exactMatches, ...prefixMatches];
-
-  if (combined.length === 0) {
-    return {
-      ...state,
-      input: nextInput,
-      candidates: [],
-      candidateIndex: 0,
-      errorMessage: 'Nenhum livro encontrado',
-    };
+  const [onlyCandidate] = candidates;
+  if (candidates.length === 1 && onlyCandidate && !resolution.isAmbiguous) {
+    return lockFastLookupBook(state, onlyCandidate);
   }
 
-  // Só trava automaticamente quando existe exatamente 1 correspondência inequívoca.
-  if (combined.length === 1 && combined[0]) {
-    return lockBook(state, combined[0]);
-  }
-
-  return {
-    ...state,
-    input: nextInput,
-    candidates: combined.slice(0, 12),
-    candidateIndex: 0,
-    errorMessage: null,
-  };
+  return { ...state, input: nextInput, candidates, candidateIndex: 0, errorMessage: null };
 }
 
 /**
@@ -143,37 +102,52 @@ export function applyFastLookupBookInput(
 export function confirmFastLookupCandidate(state: FastLookupState, explicitBook?: BibleBookSummary): FastLookupState {
   const target = explicitBook ?? state.candidates[state.candidateIndex];
   if (!target) return state;
-  return lockBook(state, target);
+  return lockFastLookupBook(state, target);
 }
 
 /**
- * Valida e aplica a entrada numérica na etapa `CHAPTER`.
+ * Avança da etapa `CHAPTER` para `VERSE` limpando o campo de digitação.
+ *
+ * @param state - Estado atual com capítulo válido.
+ * @returns Novo estado na etapa `VERSE`.
+ */
+export function advanceFastLookupToVerse(state: FastLookupState): FastLookupState {
+  if (state.chapter === null) return state;
+  return { ...state, step: 'VERSE', input: '', verseStart: null, verseEnd: null, errorMessage: null };
+}
+
+/**
+ * Valida a entrada na etapa `CHAPTER`, aceitando também capítulo+versículo colados (`"3:16"`, `"3 16"`, `"3:1-10"`).
  *
  * @param state - Estado atual (com `selectedBook` definido).
- * @param nextInput - Dígitos digitados pelo usuário.
+ * @param nextInput - Texto digitado pelo usuário.
  * @returns Novo estado com validação de limite `[1, chaptersCount]`.
  */
 export function applyFastLookupChapterInput(state: FastLookupState, nextInput: string): FastLookupState {
   const book = state.selectedBook;
   if (!book) return state;
+
+  const compound = nextInput.trim().match(CHAPTER_AND_VERSE_REGEX);
+  const [, rawChapter, rawVerse] = compound ?? [];
+  if (rawChapter && rawVerse) {
+    const chapterState = applyFastLookupChapterInput(state, rawChapter);
+    if (chapterState.chapter === null) return chapterState;
+    return applyFastLookupVerseInput(advanceFastLookupToVerse(chapterState), rawVerse, 0);
+  }
+
   const digits = nextInput.replace(/[^\d]/g, '');
   if (!digits) {
     return { ...state, input: '', chapter: null, errorMessage: null };
   }
   const parsed = Number.parseInt(digits, 10);
-  if (!Number.isFinite(parsed) || parsed <= 0 || parsed > book.chaptersCount) {
-    return {
-      ...state,
-      input: digits,
-      chapter: null,
-      errorMessage: `Capítulo inválido (1–${book.chaptersCount})`,
-    };
+  if (parsed <= 0 || parsed > book.chaptersCount) {
+    return { ...state, input: digits, chapter: null, errorMessage: `Capítulo inválido (1–${book.chaptersCount})` };
   }
   return { ...state, input: digits, chapter: parsed, errorMessage: null };
 }
 
 /**
- * Valida e aplica entrada na etapa `VERSE` aceitando versículo único (`"16"`) ou intervalo (`"1-10"`).
+ * Valida e aplica entrada na etapa `VERSE` aceitando versículo único (`"16"`) ou intervalo (`"1-10"`, `"1–10"`).
  *
  * @param state - Estado atual.
  * @param nextInput - Texto digitado no campo.
@@ -185,17 +159,16 @@ export function applyFastLookupVerseInput(
   nextInput: string,
   maxVerses: number,
 ): FastLookupState {
-  const cleaned = nextInput.replace(/[^\d-]/g, '');
+  const cleaned = nextInput.replace(/[–—]/g, '-').replace(/[^\d-]/g, '');
   if (!cleaned) {
     return { ...state, input: '', verseStart: null, verseEnd: null, errorMessage: null };
   }
-  const match = cleaned.match(/^(\d+)(?:-(\d*))?$/);
-  if (!match) {
+  const [, rawStart, rawEnd] = cleaned.match(/^(\d+)(?:-(\d*))?$/) ?? [];
+  if (!rawStart) {
     return { ...state, input: cleaned, verseStart: null, verseEnd: null, errorMessage: 'Use "16" ou "1-10"' };
   }
-  const [, rawStart, rawEnd] = match;
-  const startNum = rawStart ? Number.parseInt(rawStart, 10) : 0;
-  const limit = maxVerses > 0 ? maxVerses : 176;
+  const startNum = Number.parseInt(rawStart, 10);
+  const limit = maxVerses > 0 ? maxVerses : DEFAULT_VERSE_LIMIT;
   if (startNum <= 0 || startNum > limit) {
     return {
       ...state,
@@ -219,6 +192,32 @@ export function applyFastLookupVerseInput(
     };
   }
   return { ...state, input: cleaned, verseStart: startNum, verseEnd: endNum, errorMessage: null };
+}
+
+/**
+ * Filtra os versículos do capítulo exibidos como prévia ao vivo na etapa `VERSE`.
+ *
+ * @param chapterVerses - Versículos carregados do capítulo.
+ * @param state - Estado atual (usa `verseStart`/`verseEnd`).
+ * @param limit - Máximo de versículos quando não há intervalo explícito.
+ * @returns Intervalo completo, versículo exato seguido de prefixos, ou os primeiros versículos.
+ */
+export function filterFastLookupPreviewVerses(
+  chapterVerses: readonly BibleVerse[],
+  state: Pick<FastLookupState, 'verseStart' | 'verseEnd'>,
+  limit = 6,
+): BibleVerse[] {
+  const { verseStart, verseEnd } = state;
+  if (verseStart !== null && verseEnd !== null) {
+    return chapterVerses.filter(item => item.verse >= verseStart && item.verse <= verseEnd);
+  }
+  if (verseStart !== null) {
+    const prefix = String(verseStart);
+    const exact = chapterVerses.filter(item => item.verse === verseStart);
+    const prefixed = chapterVerses.filter(item => item.verse !== verseStart && String(item.verse).startsWith(prefix));
+    return [...exact, ...prefixed].slice(0, limit);
+  }
+  return chapterVerses.slice(0, limit);
 }
 
 /**
@@ -252,9 +251,7 @@ export function stepBackFastLookup(state: FastLookupState): FastLookupState {
     };
   }
   if (state.step === 'CHAPTER') {
-    return {
-      ...INITIAL_FAST_LOOKUP_STATE,
-    };
+    return { ...INITIAL_FAST_LOOKUP_STATE };
   }
   return state;
 }

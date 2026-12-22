@@ -21,7 +21,6 @@ describe('BibleStudioModal', () => {
           initialLookup={null}
           dualVersion={null}
           onClose={() => undefined}
-          dispatch={() => undefined}
           onSelectWorkspaceLookup={() => undefined}
           onProjectLookup={() => undefined}
           onAddToLiturgy={() => undefined}

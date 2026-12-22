@@ -3,11 +3,11 @@
  * @description Diálogo amplo e padronizado (Slate Pro Studio) para busca inteligente, navegação 3 cliques, Busca Rápida e seleção X–Y da Bíblia Sagrada.
  */
 
-import { BookOpen, Download } from 'lucide-react';
-import type { ActionCommand, ScreenState } from '@lumen/core';
+import type { ScreenState } from '@lumen/core';
 import { Button } from '@ui/components/ui/button';
 import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
 import { Select } from '@ui/components/ui/select';
+import { BookOpen, Download } from 'lucide-react';
 import type { BibleLookupResponse } from '../../contracts/bible-contracts';
 import { resolveLiveVerseNumber } from '../hooks/bible-studio-helpers';
 import { useBibleStudioController } from '../hooks/useBibleStudioController';
@@ -26,7 +26,6 @@ interface BibleStudioModalProps {
   initialLookup: BibleLookupResponse | null;
   dualVersion: string | null;
   onClose: () => void;
-  dispatch: (command: ActionCommand) => void;
   onSelectWorkspaceLookup: (lookup: BibleLookupResponse, focusVerseIndex?: number) => void;
   onProjectLookup: (lookup: BibleLookupResponse, verseIndex: number) => void;
   onAddToLiturgy: (reference: string, version: string, dualVersion?: string) => void;
@@ -38,7 +37,7 @@ interface BibleStudioModalProps {
  * Modal studio dedicado à Bíblia Sagrada (2 colunas: Leitura/Projeção + Navegador 3 cliques).
  */
 export function BibleStudioModal(props: BibleStudioModalProps) {
-  const { isOpen, state, onClose, dispatch, onOpenBibleDownloads } = props;
+  const { isOpen, state, onClose, onOpenBibleDownloads } = props;
   const ctrl = useBibleStudioController({
     isOpen,
     initialLookup: props.initialLookup,
@@ -175,8 +174,7 @@ export function BibleStudioModal(props: BibleStudioModalProps) {
           />
         </div>
       </ModalBody>
-
-      <BibleStudioFooter state={state} dispatch={dispatch} />
+      <BibleStudioFooter />
     </Modal>
   );
 }
