@@ -80,7 +80,7 @@ export function buildEditorSongPayload(draft: EditorSongDraft): Song {
         loop: draft.chosenBg.type === 'VIDEO',
         muted: true,
       }
-    : draft.songToEdit?.defaultBackground;
+    : undefined;
 
   return {
     id: songId,

@@ -7,6 +7,7 @@ import { useEffect, useRef } from 'react';
 import { useSignal, useComputed } from '@preact/signals-react';
 import type { MediaItem } from '@slices/media/contracts/media-contracts';
 import { mediaService } from '@slices/media/ui/services/media-service';
+import { extractMediaIdFromSrc } from '@slices/media/ui/services/media-urls';
 import type { Song } from '../../contracts/song-contracts';
 import { songsService } from '../services/songs-service';
 import {
@@ -59,7 +60,9 @@ export function useSongImporterController(isOpen: boolean, songToEdit?: Song | n
     title.value = songToEdit ? songToEdit.title : '';
     artist.value = songToEdit?.artist || '';
     rawLyrics.value = songToEdit ? songToEdit.sections.map(section => section.lines.join('\n')).join('\n\n') : '';
-    selectedBgId.value = '';
+    selectedBgId.value = songToEdit?.defaultBackground?.source
+      ? (extractMediaIdFromSrc(songToEdit.defaultBackground.source) ?? '')
+      : '';
     if (songToEdit) activeTab.value = 'EDITOR';
     status.value = null;
   }, [isOpen, songToEdit, activeTab, artist, rawLyrics, selectedBgId, status, title]);

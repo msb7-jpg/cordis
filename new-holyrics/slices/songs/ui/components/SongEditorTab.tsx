@@ -8,11 +8,12 @@ import { Button } from '@ui/components/ui/button';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { Input } from '@ui/components/ui/input';
 import { Field, Label } from '@ui/components/ui/label';
-import { Select } from '@ui/components/ui/select';
 import { Surface } from '@ui/components/ui/surface';
 import { Textarea } from '@ui/components/ui/textarea';
 import { SlidePreviewCard } from '@slices/navigation/ui/components/SlidePreviewCard';
 import type { MediaItem } from '@slices/media/contracts/media-contracts';
+import { getMediaThumbUrl } from '@slices/media/ui/services/media-urls';
+import { SongBackgroundCarousel } from './SongBackgroundCarousel';
 
 /**
  * Propriedades da aba de edição visual de músicas.
@@ -77,14 +78,11 @@ export function SongEditorTab({
           label="Fundo Associado à Música (Opcional)"
           hint={mediaItems.length === 0 ? 'Adicione fundos em Tema → Fundo Padrão Global (Louvor).' : undefined}
         >
-          <Select value={selectedBgId} onChange={event => onChangeSelectedBgId(event.target.value)}>
-            <option value="">Nenhum (manter fundo atual do telão)</option>
-            {mediaItems.map(media => (
-              <option key={media.id} value={media.id}>
-                [{media.type === 'VIDEO' ? 'Vídeo' : 'Imagem'}] {media.name}
-              </option>
-            ))}
-          </Select>
+          <SongBackgroundCarousel
+            mediaItems={mediaItems}
+            selectedBgId={selectedBgId}
+            onSelectBgId={onChangeSelectedBgId}
+          />
         </Field>
 
         <div className="flex flex-1 flex-col gap-1">
@@ -130,9 +128,7 @@ export function SongEditorTab({
                 slideNumber={idx + 1}
                 lines={lines}
                 backgroundThumbUrl={
-                  selectedMediaBg && selectedMediaBg.type !== 'AUDIO'
-                    ? `/api/media/thumb/${encodeURIComponent(selectedMediaBg.id)}`
-                    : undefined
+                  selectedMediaBg && selectedMediaBg.type !== 'AUDIO' ? getMediaThumbUrl(selectedMediaBg.id) : undefined
                 }
               />
             ))}
