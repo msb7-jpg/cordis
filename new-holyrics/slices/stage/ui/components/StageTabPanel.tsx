@@ -46,7 +46,9 @@ export function StageTabPanel({ stageState }: StageTabPanelProps) {
         className="flex flex-wrap items-center justify-between"
       >
         <div className="flex flex-col gap-0.5">
-          <h3 className="text-xs font-semibold text-foreground">Monitor de Retorno (`/stage`)</h3>
+          <h3 className="text-xs font-semibold text-foreground">
+            Monitor de Retorno <span className="font-mono font-normal text-muted-foreground">(/stage)</span>
+          </h3>
           <p className="text-caption text-muted-foreground">
             Exibe slide atual, próximo slide, relógio, cronômetro e recados exclusivos no púlpito.
           </p>

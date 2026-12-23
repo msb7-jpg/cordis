@@ -82,7 +82,7 @@ export function BibleThreeClickNavigator(props: BibleThreeClickNavigatorProps) {
           </div>
         </div>
 
-        <Surface border="left" padding="px-md" gap="sm" className="flex min-h-0 min-w-0 flex-col">
+        <Surface border="left" padding="pl-md" gap="sm" className="flex min-h-0 min-w-0 flex-col">
           <div className="flex shrink-0 items-center justify-between">
             <Label size="2xs" tone="muted" uppercase>
               Versículos ({verses.length})

@@ -77,7 +77,7 @@ export function BibleStudioReadingPane(props: BibleStudioReadingPaneProps) {
         onAddSelectionToLiturgy={props.onAddSelectionToLiturgy}
       />
 
-      <div ref={scrollContainerRef} className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-3">
+      <div ref={scrollContainerRef} className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2.5 py-3">
         {isLoadingChapter && !lookup ? (
           LOADING_ROWS.map(slot => <Skeleton key={slot} className="h-12 w-full" />)
         ) : !lookup || lookup.verses.length === 0 ? (

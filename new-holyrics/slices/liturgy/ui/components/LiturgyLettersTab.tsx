@@ -59,7 +59,7 @@ export function LiturgyLettersTab({
         className="flex items-center justify-between shrink-0"
       >
         <SearchInput
-          size="xs"
+          size="sm"
           containerClassName="flex-1 min-w-22"
           placeholder="Filtrar louvor ou versículo (ex: jo 3 16)..."
           value={songQuery}
@@ -70,21 +70,21 @@ export function LiturgyLettersTab({
         <div className="flex shrink-0 items-center gap-1">
           <Button
             variant="secondary"
-            size="icon-xs"
+            size="icon-sm"
             onClick={onOpenSongHistory}
             title="Histórico e músicas mais cantadas"
             aria-label="Histórico"
           >
-            <History className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <History className="h-3.5 w-3.5" />
           </Button>
           <Button
             variant="secondary"
-            size="xs"
+            size="sm"
             onClick={onOpenSongImporter}
             title="Importar ou cadastrar música"
             className="shrink-0"
           >
-            <Upload className="h-3 w-3" strokeWidth={1.75} />
+            <Upload className="h-3 w-3" />
             <span>Importar</span>
           </Button>
         </div>

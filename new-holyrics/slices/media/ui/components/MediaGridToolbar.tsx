@@ -101,7 +101,7 @@ export function MediaGridToolbar({
         {showTypeTabs && <MediaTypeFilterTabs selectedType={selectedType} onSelectType={onSelectType} />}
 
         <SearchInput
-          size="xs"
+          size="sm"
           containerClassName="flex-1 min-w-22"
           placeholder="Filtrar..."
           value={searchQuery}
@@ -111,30 +111,30 @@ export function MediaGridToolbar({
         <div className="flex items-center gap-1 shrink-0">
           <Button
             variant="secondary"
-            size="icon-xs"
+            size="icon-sm"
             onClick={onCreateFolder}
             title="Nova Pasta"
             aria-label="Nova Pasta"
           >
-            <FolderPlus className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <FolderPlus className="h-3.5 w-3.5" />
           </Button>
           <Button
             variant="secondary"
-            size="icon-xs"
+            size="icon-sm"
             onClick={onOpenLocalFolder}
             title="Abrir Pasta Local no Explorador do Computador"
             aria-label="Abrir Pasta Local"
           >
-            <FolderOpen className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <FolderOpen className="h-3.5 w-3.5" />
           </Button>
           <Button
             variant="secondary"
-            size="icon-xs"
+            size="icon-sm"
             onClick={onRescan}
             title="Atualizar / Reescanear Pasta"
             aria-label="Atualizar Pasta"
           >
-            <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.75} />
+            <RefreshCw className="h-3.5 w-3.5" />
           </Button>
 
           <FileInput
@@ -150,13 +150,13 @@ export function MediaGridToolbar({
           />
           <Button
             variant="secondary"
-            size="xs"
+            size="sm"
             disabled={isUploading}
             onClick={() => fileInputRef.current?.click()}
             title={uploadTitle}
             className="shrink-0"
           >
-            <Upload className="h-3 w-3" strokeWidth={1.75} />
+            <Upload className="h-3 w-3" />
             <span>{isUploading ? 'Enviando...' : 'Importar'}</span>
           </Button>
         </div>

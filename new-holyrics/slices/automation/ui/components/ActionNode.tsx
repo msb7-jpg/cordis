@@ -29,7 +29,7 @@ interface ActionNodeMeta {
 }
 
 const ACTION_NODE_META: Record<ActionKind, ActionNodeMeta> = {
-  ACTION_OBS: { cardVariant: 'positive', badgeVariant: 'positive', label: 'OBS Studio', Icon: Video },
+  ACTION_OBS: { cardVariant: 'default', badgeVariant: 'secondary', label: 'OBS Studio', Icon: Video },
   ACTION_HTTP: { cardVariant: 'info', badgeVariant: 'info', label: 'Requisição HTTP', Icon: Globe },
   ACTION_FSM: { cardVariant: 'selected', badgeVariant: 'accent', label: 'Telão', Icon: Layers },
   ACTION_DELAY: { cardVariant: 'default', badgeVariant: 'secondary', label: 'Aguardar', Icon: Clock },
@@ -54,7 +54,7 @@ function formatFsmSubtitle(fsm: AutomationNode['actionFsmConfig']): string | nul
 function resolveActionSubtitle(data: AutomationNode): { text: string; tone: string } | null {
   if (data.kind === 'ACTION_OBS') {
     const text = formatObsSubtitle(data.actionObsConfig);
-    return text ? { text, tone: 'text-live-soft' } : null;
+    return text ? { text, tone: 'text-muted-foreground' } : null;
   }
   if (data.kind === 'ACTION_HTTP' && data.actionHttpConfig) {
     return { text: `${data.actionHttpConfig.method} ${data.actionHttpConfig.url}`, tone: 'text-info-foreground' };
@@ -73,7 +73,7 @@ function ActionNodeSubtitle({ data }: { data: AutomationNode }) {
   const subtitle = resolveActionSubtitle(data);
   if (!subtitle) return null;
   if (data.kind === 'ACTION_OBS') {
-    return <p className="mt-1 truncate font-mono text-2xs text-live-soft">{subtitle.text}</p>;
+    return <p className="mt-1 truncate font-mono text-2xs text-muted-foreground">{subtitle.text}</p>;
   }
   if (data.kind === 'ACTION_HTTP') {
     return <p className="mt-1 truncate font-mono text-2xs text-info-foreground">{subtitle.text}</p>;

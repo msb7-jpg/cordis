@@ -58,7 +58,7 @@ function TopBarUpdateButton({
       onClick={onOpenUpdate}
       title={`Nova versão v${availableUpdateVersion} disponível`}
     >
-      <Download className="h-3.5 w-3.5" strokeWidth={1.75} />
+      <Download className="h-3.5 w-3.5" />
       <span>Atualização v{availableUpdateVersion}</span>
     </Button>
   );
@@ -83,7 +83,7 @@ function TopBarSearchCenter({
         className="min-w-0 flex-1 justify-between"
       >
         <span className="flex min-w-0 items-center gap-2 truncate">
-          <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+          <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
           <span className="truncate text-muted-foreground">Buscar louvor, versículo ou mídia...</span>
         </span>
         <Kbd variant="recessed" size="xs" className="ml-2">
@@ -100,7 +100,7 @@ function TopBarSearchCenter({
           title="Abrir Bíblia Sagrada no Workspace (F7)"
           className="shrink-0"
         >
-          <BookOpen className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+          <BookOpen className="h-3.5 w-3.5 shrink-0" />
           <span>Bíblia</span>
           <Kbd variant="recessed" size="xs" className="hidden sm:inline-flex">
             F7
@@ -135,7 +135,7 @@ export function OperatorTopBar(props: OperatorTopBarProps) {
       border="bottom"
       padding="px-md"
       gap="lg"
-      className="relative z-30 flex h-12 items-center justify-between select-none"
+      className="relative z-30 grid h-12 grid-cols-[1fr_auto_1fr] items-center select-none"
     >
       <div className="flex min-w-0 items-center gap-3">
         <div
@@ -175,7 +175,7 @@ export function OperatorTopBar(props: OperatorTopBarProps) {
         onOpenSpotlight={props.onOpenSpotlight}
       />
 
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="flex shrink-0 items-center justify-end gap-2">
         <TopBarUpdateButton
           availableUpdateVersion={props.availableUpdateVersion ?? null}
           onOpenUpdate={props.onOpenUpdate}
