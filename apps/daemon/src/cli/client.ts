@@ -25,10 +25,10 @@ export type CliCommandHandler = (context: CliContext) => Promise<boolean>;
  */
 export function printHelp(): void {
   console.log(`
-\x1b[1m\x1b[36mCordis CLI (lumen)\x1b[0m - Controle Headless de Projeção Litúrgica
+\x1b[1m\x1b[36mCordis CLI\x1b[0m - Controle Headless de Projeção
 
 \x1b[1mUSO:\x1b[0m
-  lumen <categoria|comando> [subcomando] [argumentos...] [opções]
+  cordis <categoria|comando> [subcomando] [argumentos...] [opções]
 
 \x1b[1mCOMANDOS DIRETOS (ATALHOS STREAM DECK):\x1b[0m
   next                           Avança para o próximo slide
@@ -43,60 +43,60 @@ export function printHelp(): void {
 
 \x1b[1mSUBCOMANDOS POR FATIA:\x1b[0m
   \x1b[33mnav\x1b[0m
-    lumen nav next               Avança para o próximo slide
-    lumen nav prev               Retorna ao slide anterior
-    lumen nav goto <índice>      Navega para slide específico
-    lumen nav clear              Limpa o conteúdo do telão
+    cordis nav next              Avança para o próximo slide
+    cordis nav prev              Retorna ao slide anterior
+    cordis nav goto <índice>     Navega para slide específico
+    cordis nav clear             Limpa o conteúdo do telão
 
   \x1b[33moutput\x1b[0m
-    lumen output blackout        Alterna tela preta total
-    lumen output clear-text      Alterna ocultação de texto
-    lumen output clear-bg        Alterna fundo preto sólido
-    lumen output freeze          Alterna congelamento de tela
-    lumen output clear           Desativa todos os controles de saída ativos
+    cordis output blackout       Alterna tela preta total
+    cordis output clear-text     Alterna ocultação de texto
+    cordis output clear-bg       Alterna fundo preto sólido
+    cordis output freeze         Alterna congelamento de tela
+    cordis output clear          Desativa todos os controles de saída ativos
 
   \x1b[33msong\x1b[0m
-    lumen song search <termo>    Busca músicas no banco offline FTS5
-    lumen song play <id> [idx]   Projeta uma música pelo ID no slide indicado
+    cordis song search <termo>   Busca músicas no banco offline FTS5
+    cordis song play <id> [idx]  Projeta uma música pelo ID no slide indicado
 
   \x1b[33mbible\x1b[0m
-    lumen bible quick <ref>      Busca rápida por referência (ex: "jo 3 16")
-    lumen bible search <termo>   Busca textual no acervo bíblico
-    lumen bible project <v> <l> <c> <versículo>  Projeta versículo específico
+    cordis bible quick <ref>     Busca rápida por referência (ex: "jo 3 16")
+    cordis bible search <termo>  Busca textual no acervo bíblico
+    cordis bible project <v> <l> <c> <versículo>  Projeta versículo específico
 
   \x1b[33mliturgy\x1b[0m
-    lumen liturgy show           Exibe o roteiro do culto ativo (culto.json)
-    lumen liturgy quick-text <t> Projeta texto livre de emergência imediatamente
-    lumen liturgy add-note <t>   Adiciona nota ao roteiro e projeta imediatamente
-    lumen liturgy remove <id>    Remove um item do roteiro pelo ID
+    cordis liturgy show          Exibe o roteiro do culto ativo (culto.json)
+    cordis liturgy quick-text <t> Projeta texto livre de emergência imediatamente
+    cordis liturgy add-note <t>  Adiciona nota ao roteiro e projeta imediatamente
+    cordis liturgy remove <id>   Remove um item do roteiro pelo ID
 
   \x1b[33mautomation\x1b[0m
-    lumen automation list        Lista todos os fluxos de automação configurados
-    lumen automation get <id>    Exibe nós e arestas de um fluxo específico
-    lumen automation run [id]    Executa/testa um fluxo ou gatilho padrão
-    lumen automation logs        Exibe o histórico de execuções (alias: history)
-    lumen automation node <f> <n> Inspeciona configuração e I/O recente de um nó
-    lumen automation status      Exibe o grafo ativo e status do OBS v5
-    lumen automation trigger <t> Dispara gatilho de teste (ex: ON_SLIDE_CHANGE)
+    cordis automation list       Lista todos os fluxos de automação configurados
+    cordis automation get <id>   Exibe nós e arestas de um fluxo específico
+    cordis automation run [id]   Executa/testa um fluxo ou gatilho padrão
+    cordis automation logs       Exibe o histórico de execuções (alias: history)
+    cordis automation node <f> <n> Inspeciona configuração e I/O recente de um nó
+    cordis automation status     Exibe o grafo ativo e status do OBS v5
+    cordis automation trigger <t> Dispara gatilho de teste (ex: ON_SLIDE_CHANGE)
 
   \x1b[33mkeymap\x1b[0m
-    lumen keymap list            Lista todos os atalhos declarativos ativos
-    lumen keymap reset           Restaura atalhos para padrões de fábrica
+    cordis keymap list           Lista todos os atalhos declarativos ativos
+    cordis keymap reset          Restaura atalhos para padrões de fábrica
 
   \x1b[33mmedia\x1b[0m
-    lumen media list [tipo]      Lista itens de mídia (todos, video, image)
-    lumen media bg <id>          Aplica item como fundo da projeção no telão
+    cordis media list [tipo]     Lista itens de mídia (todos, video, image)
+    cordis media bg <id>         Aplica item como fundo da projeção no telão
 
   \x1b[33maudio\x1b[0m
-    lumen audio playlists        Lista as playlists litúrgicas de áudio ativas
+    cordis audio playlists       Lista as playlists litúrgicas de áudio ativas
 
   \x1b[33mstage\x1b[0m
-    lumen stage alert <texto>    Envia alerta Lower Third para telão/palco
-    lumen stage countdown <seg>  Inicia cronômetro regressivo de culto
-    lumen stage message <texto>  Envia mensagem privada ao monitor do pastor
+    cordis stage alert <texto>   Envia alerta Lower Third para telão/palco
+    cordis stage countdown <seg> Inicia cronômetro regressivo de culto
+    cordis stage message <texto> Envia mensagem privada ao monitor do pastor
 
   \x1b[33mremote\x1b[0m
-    lumen remote info            Exibe tokens e URLs LAN para pareamento mobile
+    cordis remote info           Exibe tokens e URLs LAN para pareamento mobile
 
 \x1b[1mOPÇÕES:\x1b[0m
   -j, --json                     Retorna a saída formatada em JSON estruturado

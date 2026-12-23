@@ -55,6 +55,6 @@ if (handler && (await handler(context))) {
 }
 
 console.error(
-  `\x1b[31mComando desconhecido:\x1b[0m "${context.primary} ${context.secondary}". Digite \x1b[1mlumen --help\x1b[0m para ver a lista de comandos.`,
+  `\x1b[31mComando desconhecido:\x1b[0m "${context.primary} ${context.secondary}". Digite \x1b[1mcordis --help\x1b[0m para ver a lista de comandos.`,
 );
 process.exit(1);
