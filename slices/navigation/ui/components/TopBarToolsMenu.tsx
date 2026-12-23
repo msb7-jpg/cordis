@@ -17,6 +17,7 @@ import {
   Activity,
   ChevronDown,
   Trash2,
+  FileArchive,
 } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { ContextMenuItem, ContextMenuLabel, ContextMenuSeparator } from '@ui/components/ui/context-menu';
@@ -42,6 +43,7 @@ interface TopBarToolsMenuProps {
   onOpenRemotePairing?: () => void;
   onOpenBibleDownloads?: () => void;
   onOpenPptxModal?: () => void;
+  onOpenHolyricsImport?: () => void;
   onOpenTrash?: () => void;
   onOpenDiagnostics?: () => void;
 }
@@ -148,6 +150,12 @@ function buildSystemEntries(actions: ToolsMenuActionProps): ToolsMenuEntry[] {
       icon: <Keyboard className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />,
       label: 'Skills & CLI',
       onSelect: actions.onOpenSkills,
+    },
+    {
+      key: 'holyrics-import',
+      icon: <FileArchive className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />,
+      label: 'Importar do Holyrics',
+      onSelect: actions.onOpenHolyricsImport,
     },
     {
       key: 'trash',
