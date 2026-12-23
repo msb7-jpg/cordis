@@ -3,10 +3,9 @@
  * @description Grid central minimalista de estrofes da música selecionada na Coluna Central do Operador (FEAT-014).
  */
 
-import { Pencil } from '@ui/components/ui/icons';
-import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
+import { Pencil } from '@ui/components/ui/icons';
 import type { Song } from '../../contracts/song-contracts';
 
 /**
@@ -44,11 +43,6 @@ export function SongStanzaGrid({
           <span className="truncate font-semibold uppercase tracking-wide text-foreground">
             {song.title} <span className="font-normal text-muted-foreground">— {song.artist}</span>
           </span>
-          {song.defaultBackground && (
-            <Badge variant="secondary" size="xs" className="shrink-0">
-              Fundo personalizado
-            </Badge>
-          )}
         </div>
         <Button
           variant="ghost"
