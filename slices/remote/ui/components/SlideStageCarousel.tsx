@@ -3,7 +3,7 @@
  * @description Carrossel 16:9 com peek dos slides anterior/próximo e suporte a swipe horizontal para controles remotos móveis.
  */
 
-import type { ActionCommand, ScreenState, SlideItem } from '@lumen/core';
+import type { ActionCommand, ScreenState, SlideItem } from '@cordis/core';
 import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigation/contracts/projector-contracts';
 import { ProjectorScreen } from '@slices/navigation/ui/components/ProjectorScreen';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';

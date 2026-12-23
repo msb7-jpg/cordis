@@ -39,7 +39,7 @@ export function MediaGridFolderList({
             active={dropTargetFolder === folderPath}
             onSelect={() => onSelectFolder(folderPath)}
             onDragOver={event => {
-              if (event.dataTransfer.types.includes('application/lumen-move-ids')) {
+              if (event.dataTransfer.types.includes('application/cordis-move-ids')) {
                 event.preventDefault();
                 event.stopPropagation();
                 onDropTargetChange(folderPath);

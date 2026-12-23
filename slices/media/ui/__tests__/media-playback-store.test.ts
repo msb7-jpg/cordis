@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { INITIAL_SCREEN_STATE } from '@lumen/core';
+import { INITIAL_SCREEN_STATE } from '@cordis/core';
 import { MediaPlaybackStore } from '../store/media-playback-store';
 import { deriveUnifiedPlayerViewModel } from '../store/media-playback-helpers';
 import { extractMediaIdFromSrc } from '../services/media-urls';

@@ -5,7 +5,7 @@
 
 import { useSignal } from '@preact/signals-react';
 import { ExternalLink, Monitor, Clock, Palette } from '@ui/components/ui/icons';
-import type { ScreenState } from '@lumen/core';
+import type { ScreenState } from '@cordis/core';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
 import { UnifiedMediaPlayerPanel } from '@slices/media/ui/components/UnifiedMediaPlayerPanel';
 import { AspectFitFrame } from '@ui/components/ui/aspect-fit-frame';
@@ -72,7 +72,7 @@ export function OutputMonitorPanel({
         direction="vertical"
         initialSizes={[42, 58]}
         minSizes={[25, 25]}
-        storageKey="lumen-split-output-vertical"
+        storageKey="cordis-split-output-vertical"
         className="flex-1"
       >
         <div

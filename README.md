@@ -36,15 +36,16 @@
 
 Escolha a última versão para instalação padrão ou uma versão específica abaixo.
 
-### Última versão (`v0.5.0-beta.1`)
+### Última versão (`v0.5.0-beta.2`)
 
-- **Windows 10 / 11 (x64):** [Baixar instalador (`Cordis_0.5.0-beta.1_x64-setup.exe`)](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.1/Cordis_0.5.0-beta.1_x64-setup.exe)
-- **Linux Debian / Ubuntu (x64):** [Baixar pacote `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.1/Cordis_0.5.0-beta.1_amd64.deb)
-- **Linux Universal (x64):** [Baixar `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.1/Cordis_0.5.0-beta.1_amd64.AppImage)
+- **Windows 10 / 11 (x64):** [Baixar instalador (`Cordis_0.5.0-beta.2_x64-setup.exe`)](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.2/Cordis_0.5.0-beta.2_x64-setup.exe)
+- **Linux Debian / Ubuntu (x64):** [Baixar pacote `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.2/Cordis_0.5.0-beta.2_amd64.deb)
+- **Linux Universal (x64):** [Baixar `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.2/Cordis_0.5.0-beta.2_amd64.AppImage)
 
 <details>
 <summary>Versões específicas</summary>
 
+- **v0.5.0-beta.2:** [Página da release](https://github.com/msb7-jpg/cordis/releases/tag/v0.5.0-beta.2) · [Windows `.exe`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.2/Cordis_0.5.0-beta.2_x64-setup.exe) · [Linux `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.2/Cordis_0.5.0-beta.2_amd64.deb) · [Linux `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.2/Cordis_0.5.0-beta.2_amd64.AppImage)
 - **v0.5.0-beta.1:** [Página da release](https://github.com/msb7-jpg/cordis/releases/tag/v0.5.0-beta.1) · [Windows `.exe`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.1/Cordis_0.5.0-beta.1_x64-setup.exe) · [Linux `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.1/Cordis_0.5.0-beta.1_amd64.deb) · [Linux `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.1/Cordis_0.5.0-beta.1_amd64.AppImage)
 - [Ver todas as versões no GitHub Releases](https://github.com/msb7-jpg/cordis/releases)
 
@@ -65,7 +66,7 @@ Escolha a última versão para instalação padrão ou uma versão específica a
 
 - **WebView2:** baixado automaticamente pelo instalador (`downloadBootstrapper`, precisa de internet se ainda não estiver instalado).
 - **Opcional:** Microsoft PowerPoint ou LibreOffice Impress para melhor renderização de `.pptx`, e `ffmpeg` para miniaturas de vídeo.
-- **Dados:** `%APPDATA%\com.lumenlite.desktop` (ou `./data`, criando um arquivo vazio `portable.txt` ao lado do executável).
+- **Dados:** `%APPDATA%\com.cordis.desktop` (ou `./data`, criando um arquivo vazio `portable.txt` ao lado do executável).
 
 </details>
 
@@ -103,11 +104,11 @@ sudo apt-get update && sudo apt-get install -y \
 **Multi-monitor em Wayland:** se o projetor abrir no monitor errado, force X11:
 
 ```bash
-GDK_BACKEND=x11 lumen-lite
+GDK_BACKEND=x11 cordis
 # ou: GDK_BACKEND=x11 ./Cordis_*_amd64.AppImage
 ```
 
-**Dados:** `~/.local/share/com.lumenlite.desktop` (ou `./data` com `portable.txt`).
+**Dados:** `~/.local/share/com.cordis.desktop` (ou `./data` com `portable.txt`).
 
 </details>
 

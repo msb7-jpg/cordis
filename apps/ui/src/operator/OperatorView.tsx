@@ -4,7 +4,7 @@
  */
 
 import { Surface } from '@ui/components/ui/surface';
-import type { ScreenState, ActionCommand } from '@lumen/core';
+import type { ScreenState, ActionCommand } from '@cordis/core';
 import { INITIAL_LIVE_STAGE_STATE, type LiveStageState } from '@slices/stage/contracts/stage-contracts';
 import { OperatorTopBar } from '@slices/navigation/ui/components/OperatorTopBar';
 import { LiveSlideStrip } from '@slices/navigation/ui/components/LiveSlideStrip';

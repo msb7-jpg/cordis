@@ -86,7 +86,7 @@ jobs:
       - name: Build Windows NSIS installer (.exe)
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-        run: bun run --filter @lumen/ui tauri:build:nsis
+        run: bun run --filter @cordis/ui tauri:build:nsis
 
       - name: Upload Windows installer artifact
         uses: actions/upload-artifact@v7
@@ -147,7 +147,7 @@ jobs:
       - name: Build Linux packages (.AppImage and .deb)
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-        run: bun run --filter @lumen/ui tauri:build:linux
+        run: bun run --filter @cordis/ui tauri:build:linux
 
       - name: Upload Linux packages artifact
         uses: actions/upload-artifact@v7

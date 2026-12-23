@@ -4,7 +4,7 @@
  */
 
 import type { KeyboardEvent } from 'react';
-import type { ScreenState } from '@lumen/core';
+import type { ScreenState } from '@cordis/core';
 import { useSignal } from '@preact/signals-react';
 import { Button } from '@ui/components/ui/button';
 import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';

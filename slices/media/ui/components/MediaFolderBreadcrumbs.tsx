@@ -47,7 +47,7 @@ export function MediaFolderBreadcrumbs({
           variant={dropTargetFolder === '' ? 'accent' : !currentFolder ? 'subtle' : 'ghost'}
           onClick={() => onSelectFolder('')}
           onDragOver={event => {
-            if (event.dataTransfer.types.includes('application/lumen-move-ids')) {
+            if (event.dataTransfer.types.includes('application/cordis-move-ids')) {
               event.preventDefault();
               onDropTargetChange('');
             }
@@ -67,7 +67,7 @@ export function MediaFolderBreadcrumbs({
                 variant={dropTargetFolder === path ? 'accent' : path === currentFolder ? 'subtle' : 'ghost'}
                 onClick={() => onSelectFolder(path)}
                 onDragOver={event => {
-                  if (event.dataTransfer.types.includes('application/lumen-move-ids')) {
+                  if (event.dataTransfer.types.includes('application/cordis-move-ids')) {
                     event.preventDefault();
                     onDropTargetChange(path);
                   }

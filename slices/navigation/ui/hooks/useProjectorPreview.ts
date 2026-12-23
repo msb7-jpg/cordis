@@ -5,7 +5,7 @@
 
 import { useEffect, useRef, type RefObject } from 'react';
 import { useSignal } from '@preact/signals-react';
-import type { ScreenState } from '@lumen/core';
+import type { ScreenState } from '@cordis/core';
 
 /**
  * Resultado do hook de preview e congelamento do telão.

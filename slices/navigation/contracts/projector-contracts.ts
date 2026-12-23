@@ -4,7 +4,7 @@
  */
 
 import { z } from 'zod';
-import type { BackgroundLayer, MasterMode } from '@lumen/core';
+import type { BackgroundLayer, MasterMode } from '@cordis/core';
 
 const INITIAL_SLATE_HEX = '#0F172A' as const;
 

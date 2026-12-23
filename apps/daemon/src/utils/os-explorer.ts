@@ -1,5 +1,5 @@
 /**
- * @module lumen/daemon/utils/os-explorer
+ * @module cordis/daemon/utils/os-explorer
  * @description Utilitários multiplataforma para abrir diretórios e revelar arquivos no explorador nativo do sistema operacional.
  */
 

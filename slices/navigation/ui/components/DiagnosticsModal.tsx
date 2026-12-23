@@ -5,7 +5,7 @@
 
 import { useSignal } from '@preact/signals-react';
 import { Activity, Check, Copy, Cpu, Download, Monitor, Presentation, RefreshCw, Wifi } from '@ui/components/ui/icons';
-import type { ScreenState } from '@lumen/core';
+import type { ScreenState } from '@cordis/core';
 import type { PptxRenderCapabilities } from '@slices/pptx/contracts/pptx-contracts';
 import { usePptxCapabilitiesQuery } from '@slices/pptx/ui/queries/pptx-queries';
 import { Badge } from '@ui/components/ui/badge';

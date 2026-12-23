@@ -79,7 +79,7 @@ export function chunkMediaRows(items: MediaItem[]): MediaItem[][] {
 }
 
 /**
- * Extrai IDs de mídia de um payload JSON de drag-and-drop `application/lumen-move-ids`.
+ * Extrai IDs de mídia de um payload JSON de drag-and-drop `application/cordis-move-ids`.
  *
  * @param rawMove - String serializada do DataTransfer.
  * @returns Lista de IDs ou null caso inválido.

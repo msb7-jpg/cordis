@@ -3,7 +3,7 @@
  * @description Funções auxiliares para exportação, criação e projeção de itens do roteiro litúrgico.
  */
 
-import type { ActionCommand } from '@lumen/core';
+import type { ActionCommand } from '@cordis/core';
 import { bibleService } from '@slices/bible/ui/services/bible-service';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
 import type { LiturgyFile, LiturgyItem } from '@slices/liturgy/contracts/liturgy-schema';

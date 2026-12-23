@@ -3,7 +3,7 @@
  * @description Telão completo de projeção HDMI integrando background em loop, Tema Global, calibração física, texto auto-fit e controles de saída.
  */
 
-import type { ScreenState } from '@lumen/core';
+import type { ScreenState } from '@cordis/core';
 import type { LiveStageState, LowerThirdAlert } from '@slices/stage/contracts/stage-contracts';
 import { LowerThirdOverlay } from '@slices/stage/ui/components/LowerThirdOverlay';
 import { Badge } from '@ui/components/ui/badge';

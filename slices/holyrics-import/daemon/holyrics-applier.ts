@@ -4,7 +4,7 @@
  */
 
 import { basename, extname } from 'node:path';
-import { createLogger } from '@lumen/core';
+import { createLogger } from '@cordis/core';
 import type { BibleRepository } from '@slices/bible/daemon/bible-repository';
 import { extractHolyricsBibBuffer } from '@slices/bible/daemon/bib-extractor';
 import type { LiturgyRepository } from '@slices/liturgy/daemon/liturgy-repository';
@@ -12,7 +12,7 @@ import type { MediaRepository } from '@slices/media/daemon/media-repository';
 import type { DisplayRepository } from '@slices/navigation/daemon/display-repository';
 import type { SongHistoryRepository } from '@slices/songs/daemon/song-history-repository';
 import type { SongRepository } from '@slices/songs/daemon/song-repository';
-import { convertLegacySongToLumenSong } from '@slices/songs/daemon/importer/tag-cleaner';
+import { convertLegacySongToCordisSong } from '@slices/songs/daemon/importer/tag-cleaner';
 import type { HolyricsApplyResult, ImportCategoryId } from '../contracts/holyrics-import-contracts';
 import { applyThemeBackgroundHex } from './holyrics-mappers';
 import { deleteStagedScan, getStagedScan, type StagedImportItem } from './holyrics-scanner';
@@ -36,7 +36,7 @@ interface ApplyOutcome {
 function applySongs(staged: StagedImportItem, deps: HolyricsApplierDeps, overwriteExisting: boolean): ApplyOutcome {
   let importedCount = 0;
   for (const rawSong of staged.songs ?? []) {
-    const song = convertLegacySongToLumenSong(rawSong);
+    const song = convertLegacySongToCordisSong(rawSong);
     if (!song.title || song.sections.length === 0) continue;
     if (!overwriteExisting && deps.songRepo.getById(song.id)) continue;
     deps.songRepo.upsertSong(song);

@@ -14,7 +14,7 @@ import {
   useUpdateLiturgyTitleMutation,
 } from '../queries/liturgy-queries';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
-import { parseDroppedBatch, parseDroppedLumenItem } from '../utils/liturgy-drop-parser';
+import { parseDroppedBatch, parseDroppedCordisItem } from '../utils/liturgy-drop-parser';
 
 type LiturgyTextItem = Extract<LiturgyItem, { type: 'TEXT' }>;
 
@@ -70,15 +70,15 @@ export function useLiturgyController() {
   };
 
   const tryHandleExternalDrop = (dataTransfer: DataTransfer, dropIndex?: number): boolean => {
-    const batchPayload = dataTransfer.getData('application/lumen-items');
+    const batchPayload = dataTransfer.getData('application/cordis-items');
     const batchItems = batchPayload ? parseDroppedBatch(batchPayload) : [];
     if (batchItems.length > 0) {
       insertBatchItems(batchItems, dropIndex);
       return true;
     }
-    const customPayload = dataTransfer.getData('application/lumen-item');
+    const customPayload = dataTransfer.getData('application/cordis-item');
     if (!customPayload) return false;
-    const newItem = parseDroppedLumenItem(customPayload);
+    const newItem = parseDroppedCordisItem(customPayload);
     if (newItem) addItem({ item: newItem, insertIndex: dropIndex });
     return true;
   };

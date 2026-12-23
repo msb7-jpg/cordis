@@ -24,7 +24,7 @@ export function createLogger(name: string) {
     });
   }
 
-  const isProduction = process.env.NODE_ENV === NodeEnv.PRODUCTION || Boolean(process.env.LUMEN_COMPILED);
+  const isProduction = process.env.NODE_ENV === NodeEnv.PRODUCTION || Boolean(process.env.CORDIS_COMPILED);
 
   return pino({
     name,
@@ -42,4 +42,4 @@ export function createLogger(name: string) {
   });
 }
 
-export const defaultLogger = createLogger('lumen');
+export const defaultLogger = createLogger('cordis');

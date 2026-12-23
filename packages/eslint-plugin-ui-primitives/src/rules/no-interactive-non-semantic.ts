@@ -1,6 +1,6 @@
 import { ESLintUtils } from '@typescript-eslint/utils';
 
-const createRule = ESLintUtils.RuleCreator(name => `https://lumenlite.local/eslint/${name}`);
+const createRule = ESLintUtils.RuleCreator(name => `https://cordis.local/eslint/${name}`);
 
 const BANNED_CLICKABLE_TAGS = new Set(['div', 'span']);
 

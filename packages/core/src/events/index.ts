@@ -2,4 +2,4 @@ export type {
   EventBusListener,
   StateTransitionEvent,
 } from './event-bus';
-export { LumenEventBus, globalEventBus } from './event-bus';
+export { CordisEventBus, globalEventBus } from './event-bus';

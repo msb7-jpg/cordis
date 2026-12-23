@@ -4,7 +4,7 @@
  */
 
 import { ArrowRight, AlertCircle } from '@ui/components/ui/icons';
-import type { ScreenState } from '@lumen/core';
+import type { ScreenState } from '@cordis/core';
 import { Badge } from '@ui/components/ui/badge';
 import { Surface, type SurfaceProps } from '@ui/components/ui/surface';
 import type { LiveStageState, PastorMessage } from '../../contracts/stage-contracts';

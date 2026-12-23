@@ -56,7 +56,7 @@ function openBrowserProjectorWindow(selectedMonitor?: MonitorDeviceInfo): void {
   const targetHeight = selectedMonitor?.height ?? 720;
   const popup = window.open(
     '/projector',
-    'LumenProjectorWindow',
+    'CordisProjectorWindow',
     `left=${targetX},top=${targetY},width=${targetWidth},height=${targetHeight},menubar=no,toolbar=no,location=no,status=no`,
   );
   popup?.focus();
@@ -127,7 +127,7 @@ export function useMultiMonitor() {
       return;
     }
 
-    window.open('/stage', 'LumenStageWindow', 'width=1280,height=720,menubar=no,toolbar=no,location=no,status=no');
+    window.open('/stage', 'CordisStageWindow', 'width=1280,height=720,menubar=no,toolbar=no,location=no,status=no');
   }, []);
 
   return {

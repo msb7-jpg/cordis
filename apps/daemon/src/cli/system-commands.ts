@@ -1,5 +1,5 @@
 /**
- * @module lumen/daemon/cli/system-commands
+ * @module cordis/daemon/cli/system-commands
  * @description Comandos CLI para automação, atalhos, mídia, áudio, palco e controle remoto.
  */
 
@@ -106,7 +106,7 @@ const MEDIA_SUBCOMMANDS: Record<string, CliCommandHandler> = {
   bg: async context => {
     const mediaId = context.tertiary;
     if (!mediaId) {
-      console.error('Uso: lumen media bg <mediaId>');
+      console.error('Uso: cordis media bg <mediaId>');
       process.exit(1);
     }
 
@@ -155,7 +155,7 @@ const STAGE_SUBCOMMANDS: Record<string, CliCommandHandler> = {
   alert: async context => {
     const text = context.positionals.slice(2).join(' ');
     if (!text) {
-      console.error('Uso: lumen stage alert "<texto do aviso>"');
+      console.error('Uso: cordis stage alert "<texto do aviso>"');
       process.exit(1);
     }
     const result = await requestApi<{ id: string; text: string }>(context, '/api/stage/alert', {
@@ -199,7 +199,7 @@ const STAGE_SUBCOMMANDS: Record<string, CliCommandHandler> = {
   message: async context => {
     const text = context.positionals.slice(2).join(' ');
     if (!text) {
-      console.error('Uso: lumen stage message "<mensagem ao pastor>"');
+      console.error('Uso: cordis stage message "<mensagem ao pastor>"');
       process.exit(1);
     }
     const result = await requestApi<{ id: string; text: string }>(context, '/api/stage/message', {

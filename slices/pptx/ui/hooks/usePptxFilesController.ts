@@ -163,7 +163,7 @@ export function usePptxFilesController() {
   };
 
   const handleFolderDropMove = (event: React.DragEvent, targetFolder: string) => {
-    const ids = parsePptxMoveIds(event.dataTransfer.getData('application/lumen-move-ids'));
+    const ids = parsePptxMoveIds(event.dataTransfer.getData('application/cordis-move-ids'));
     if (ids) {
       event.preventDefault();
       event.stopPropagation();

@@ -5,7 +5,7 @@
 
 import { jsonResponse } from '../../../../apps/daemon/src/api/context';
 import type { ApiContext } from '../../../../apps/daemon/src/api/context';
-import type { ActionCommand } from '@lumen/core';
+import type { ActionCommand } from '@cordis/core';
 import type { RemoteAuthManager } from '../remote-auth';
 
 const HTTP_METHOD = {

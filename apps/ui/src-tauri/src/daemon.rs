@@ -15,7 +15,7 @@ pub struct DaemonProcess(pub Mutex<Option<CommandChild>>);
 
 /// Resolves a writable data directory for Cordis.
 /// Uses `<exe_dir>/data` when `portable.txt` sits next to the executable,
-/// otherwise uses the OS app-data directory (`%APPDATA%\com.lumenlite.desktop` on Windows).
+/// otherwise uses the OS app-data directory (`%APPDATA%\com.cordis.desktop` on Windows).
 pub fn resolve_data_dir(app: &AppHandle) -> Result<PathBuf, String> {
     let data_dir = if let Ok(exe_path) = std::env::current_exe() {
         if let Some(exe_dir) = exe_path.parent() {
@@ -53,13 +53,13 @@ pub fn spawn_daemon(app: &AppHandle) -> Result<CommandChild, String> {
 
     let sidecar_cmd = app
         .shell()
-        .sidecar("lumen-daemon")
-        .map_err(|err| format!("Sidecar lumen-daemon nao encontrado: {err}"))?
+        .sidecar("cordis-daemon")
+        .map_err(|err| format!("Sidecar cordis-daemon nao encontrado: {err}"))?
         .env("PORT", DAEMON_PORT.to_string())
         .env("NODE_ENV", "production")
-        .env("LUMEN_COMPILED", "1")
-        .env("LUMEN_DATA_DIR", data_dir.to_string_lossy().to_string())
-        .env("LUMEN_RESOURCES_DIR", resources_dir.to_string_lossy().to_string());
+        .env("CORDIS_COMPILED", "1")
+        .env("CORDIS_DATA_DIR", data_dir.to_string_lossy().to_string())
+        .env("CORDIS_RESOURCES_DIR", resources_dir.to_string_lossy().to_string());
 
     let (_rx, child) = sidecar_cmd
         .spawn()
@@ -116,7 +116,7 @@ pub fn navigate_windows_to_daemon(app: &AppHandle, port: u16) {
 pub fn report_boot_error(app: &AppHandle, message: &str) {
     if let Some(main_win) = app.get_webview_window("main") {
         let encoded = serde_json::to_string(message).unwrap_or_else(|_| "\"Erro ao iniciar daemon\"".to_string());
-        let script = format!("window.__setLumenBootError && window.__setLumenBootError({encoded});");
+        let script = format!("window.__setCordisBootError && window.__setCordisBootError({encoded});");
         let _ = main_win.eval(&script);
     }
 }

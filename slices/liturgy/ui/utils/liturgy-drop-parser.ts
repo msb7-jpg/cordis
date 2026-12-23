@@ -73,7 +73,7 @@ function buildLiturgyItemFromRecord(parsed: Record<string, unknown>, uniqueSuffi
 }
 
 /**
- * Faz o parsing de uma lista serializada (`application/lumen-items`) em itens litúrgicos válidos.
+ * Faz o parsing de uma lista serializada (`application/cordis-items`) em itens litúrgicos válidos.
  *
  * @param batchPayload - String JSON contendo lista de itens arrastados.
  * @returns Lista de itens litúrgicos válidos extraídos do payload.
@@ -96,12 +96,12 @@ export function parseDroppedBatch(batchPayload: string): LiturgyItem[] {
 }
 
 /**
- * Faz o parsing de um único item serializado (`application/lumen-item`).
+ * Faz o parsing de um único item serializado (`application/cordis-item`).
  *
  * @param rawPayload - String JSON do item arrastado.
  * @returns Item litúrgico validado ou null.
  */
-export function parseDroppedLumenItem(rawPayload: string): LiturgyItem | null {
+export function parseDroppedCordisItem(rawPayload: string): LiturgyItem | null {
   try {
     const parsed = JSON.parse(rawPayload) as Record<string, unknown>;
     return buildLiturgyItemFromRecord(parsed, String(Date.now()));

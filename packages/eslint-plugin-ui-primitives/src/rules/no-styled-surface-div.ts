@@ -1,6 +1,6 @@
 import { ESLintUtils, type TSESTree } from '@typescript-eslint/utils';
 
-const createRule = ESLintUtils.RuleCreator(name => `https://lumenlite.local/eslint/${name}`);
+const createRule = ESLintUtils.RuleCreator(name => `https://cordis.local/eslint/${name}`);
 
 const CONTAINER_TAGS = new Set(['div', 'section', 'aside', 'header', 'footer', 'nav', 'article']);
 

@@ -3,7 +3,7 @@
  * @description Utilitários puros de filtro de testamento, resolução de versículo ao vivo e inicialização do `BibleStudioModal`.
  */
 
-import type { ScreenState } from '@lumen/core';
+import type { ScreenState } from '@cordis/core';
 import type { BibleBookSummary, BibleLookupResponse } from '../../contracts/bible-contracts';
 import type { OpenChapterOptions } from './bible-studio-actions';
 

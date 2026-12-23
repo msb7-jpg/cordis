@@ -1,5 +1,5 @@
 /**
- * @module lumen/daemon/runtime-paths
+ * @module cordis/daemon/runtime-paths
  * @description Resolução centralizada de diretórios graváveis, recursos empacotados e binários opcionais do daemon.
  */
 
@@ -77,29 +77,29 @@ function resolveFfmpegBinaryPath(dataDir: string): string {
  * @returns Caminhos absolutos prontos para injeção nos repositórios e roteadores.
  */
 export function resolveRuntimePaths(env: NodeJS.ProcessEnv = process.env): DaemonRuntimePaths {
-  const dataDir = resolve(env.LUMEN_DATA_DIR || process.cwd());
+  const dataDir = resolve(env.CORDIS_DATA_DIR || process.cwd());
   if (!existsSync(dataDir)) {
     mkdirSync(dataDir, { recursive: true });
   }
 
-  const resourcesDir = env.LUMEN_RESOURCES_DIR ? resolve(env.LUMEN_RESOURCES_DIR) : null;
-  const uiDistDir = resolveStaticDistDir(env.LUMEN_UI_DIST, resourcesDir ? join(resourcesDir, 'ui') : null);
+  const resourcesDir = env.CORDIS_RESOURCES_DIR ? resolve(env.CORDIS_RESOURCES_DIR) : null;
+  const uiDistDir = resolveStaticDistDir(env.CORDIS_UI_DIST, resourcesDir ? join(resourcesDir, 'ui') : null);
   const broadcastDistDir = resolveStaticDistDir(
-    env.LUMEN_BROADCAST_DIST,
+    env.CORDIS_BROADCAST_DIST,
     resourcesDir ? join(resourcesDir, 'broadcast') : null,
   );
 
   return {
     dataDir,
     resourcesDir,
-    dbPath: join(dataDir, 'lumenlite.db'),
+    dbPath: join(dataDir, 'cordis.db'),
     liturgyPath: join(dataDir, 'culto.json'),
     automationPath: join(dataDir, 'automation.json'),
     keymapPath: join(dataDir, 'keybindings.json'),
     mediaPlaylistsPath: join(dataDir, 'media-playlists.json'),
     mediaPlayerStatePath: join(dataDir, 'data', 'media-player-state.json'),
     mediaDir: join(dataDir, 'assets', 'media'),
-    thumbCacheDir: join(dataDir, '.lumen-cache', 'thumbs'),
+    thumbCacheDir: join(dataDir, '.cordis-cache', 'thumbs'),
     displaySettingsPath: join(dataDir, 'broadcast-settings.json'),
     remoteConfigPath: join(dataDir, 'data', 'remote-config.json'),
     pptxDecksPath: join(dataDir, 'data', 'pptx-decks.json'),

@@ -3,7 +3,7 @@
  * @description Helpers de derivação de visualização e despacho de transporte do `UnifiedMediaPlayerPanel`.
  */
 
-import type { ScreenState } from '@lumen/core';
+import type { ScreenState } from '@cordis/core';
 import { deriveUnifiedPlayerViewModel } from '../store/media-playback-helpers';
 import { mediaPlaybackStore } from '../store/media-playback-store';
 

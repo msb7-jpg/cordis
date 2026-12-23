@@ -3,7 +3,7 @@
  * @description Store singleton agnóstica do React para reprodução unificada de áudio de fundo e vídeo em tela cheia.
  */
 
-import type { ScreenState } from '@lumen/core';
+import type { ScreenState } from '@cordis/core';
 import { wsStore, type MediaPlaybackStatus } from '@ui/core/sync/ws-client';
 import {
   DEFAULT_EQUALIZER_SETTINGS,

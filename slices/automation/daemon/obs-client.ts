@@ -12,7 +12,7 @@
  */
 
 import { createHash, randomUUID } from 'node:crypto';
-import { createLogger } from '@lumen/core';
+import { createLogger } from '@cordis/core';
 import type { ObsConnectionConfig, ObsRequestType } from '../contracts/automation-contracts';
 
 const logger = createLogger('obs-client');

@@ -1,5 +1,5 @@
 /**
- * @module lumen/daemon/cli/content-commands
+ * @module cordis/daemon/cli/content-commands
  * @description Comandos CLI para domínio musical (`song`), bíblico (`bible`) e litúrgico (`liturgy`).
  */
 
@@ -10,7 +10,7 @@ const SONG_SUBCOMMANDS: Record<string, CliCommandHandler> = {
   search: async context => {
     const query = context.positionals.slice(2).join(' ');
     if (!query) {
-      console.error('Uso: lumen song search <termo>');
+      console.error('Uso: cordis song search <termo>');
       process.exit(1);
     }
     const result = await requestApi<{ ok: boolean; data: Array<{ id: string; title: string; artist: string }> }>(
@@ -32,7 +32,7 @@ const SONG_SUBCOMMANDS: Record<string, CliCommandHandler> = {
     const songId = context.positionals[2];
     const slideIdx = parseInt(context.positionals[3] || '0', 10);
     if (!songId) {
-      console.error('Uso: lumen song play <songId> [slideIndex]');
+      console.error('Uso: cordis song play <songId> [slideIndex]');
       process.exit(1);
     }
 
@@ -68,7 +68,7 @@ const BIBLE_SUBCOMMANDS: Record<string, CliCommandHandler> = {
   quick: async context => {
     const reference = context.positionals.slice(2).join(' ');
     if (!reference) {
-      console.error('Uso: lumen bible quick <referência> (ex: lumen bible quick jo 3 16)');
+      console.error('Uso: cordis bible quick <referência> (ex: cordis bible quick jo 3 16)');
       process.exit(1);
     }
     const result = await requestApi<{ ok: boolean; data: { reference: string; text: string } }>(
@@ -86,7 +86,7 @@ const BIBLE_SUBCOMMANDS: Record<string, CliCommandHandler> = {
   search: async context => {
     const query = context.positionals.slice(2).join(' ');
     if (!query) {
-      console.error('Uso: lumen bible search <termo>');
+      console.error('Uso: cordis bible search <termo>');
       process.exit(1);
     }
     const result = await requestApi<{
@@ -126,7 +126,7 @@ const LITURGY_SUBCOMMANDS: Record<string, CliCommandHandler> = {
   'quick-text': async context => {
     const text = context.positionals.slice(2).join(' ');
     if (!text) {
-      console.error('Uso: lumen liturgy quick-text "<texto de emergência>"');
+      console.error('Uso: cordis liturgy quick-text "<texto de emergência>"');
       process.exit(1);
     }
     const result = await requestApi<{ ok: boolean; message: string }>(context, '/api/liturgy/quick-text', {
@@ -143,7 +143,7 @@ const LITURGY_SUBCOMMANDS: Record<string, CliCommandHandler> = {
   'add-note': async context => {
     const text = context.positionals.slice(2).join(' ');
     if (!text) {
-      console.error('Uso: lumen liturgy add-note "<texto da nota>"');
+      console.error('Uso: cordis liturgy add-note "<texto da nota>"');
       process.exit(1);
     }
     const result = await requestApi<{ ok: boolean; data?: { itemId?: string } }>(context, '/api/liturgy/quick-text', {
@@ -160,7 +160,7 @@ const LITURGY_SUBCOMMANDS: Record<string, CliCommandHandler> = {
   remove: async context => {
     const itemId = context.positionals[2];
     if (!itemId) {
-      console.error('Uso: lumen liturgy remove <itemId>');
+      console.error('Uso: cordis liturgy remove <itemId>');
       process.exit(1);
     }
     const result = await requestApi<{ ok: boolean }>(context, `/api/liturgy/item/${encodeURIComponent(itemId)}`, {

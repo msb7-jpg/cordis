@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'bun:test';
 import { renderToString } from 'react-dom/server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { INITIAL_SCREEN_STATE } from '@lumen/core';
+import { INITIAL_SCREEN_STATE } from '@cordis/core';
 import { DiagnosticsModal } from '../components/DiagnosticsModal';
 import { isTauriDesktopRuntime } from '../hooks/useAppUpdater';
 

@@ -3,7 +3,7 @@
  * @description Motor de execução de grafos acíclicos dirigidos (DAG) com rastreamento passo a passo para playback visual.
  */
 
-import { createLogger, type ActionCommand, type ScreenState } from '@lumen/core';
+import { createLogger, type ActionCommand, type ScreenState } from '@cordis/core';
 import type {
   AutomationGraph,
   AutomationNode,

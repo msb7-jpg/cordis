@@ -65,7 +65,7 @@ Antes de escrever um `useEffect` com timers, listeners de janela ou observadores
 ## 5. Gerenciamento de WebSocket com `useSyncExternalStore`
 
 Nunca instancie conexões WebSocket dentro de `useEffect` em componentes visuais. Em vez disso:
-1. Implemente uma classe store desacoplada do React (`LumenWebSocketStore`).
+1. Implemente uma classe store desacoplada do React (`CordisWebSocketStore`).
 2. Conecte o estado com `useSyncExternalStore` (`useScreenState()`, `useWsConnected()`).
 3. Elimine problemas de duplo disparo do React 19 `StrictMode` e evite conexões duplicadas.
 

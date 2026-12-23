@@ -70,7 +70,7 @@
 - `LiveSlideStrip` (`slices/navigation/ui/components/LiveSlideStrip.tsx`) **always mirrors the Live projection** (`state.foreground.slides`), never the center Workspace, allowing the operator to prepare another item while controlling the live slides.
 - When `state.mode === 'EMPTY'`, the strip automatically collapses to a compact idle footer (`h-7`).
 - Single-clicking any thumbnail dispatches `NAV_GOTO` immediately. Controls are kept lean (`Anterior`, `Próximo`, `ESC Sair`, zoom `- / +`, and `Minimizar / Expandir`), while `Blackout`, `Ocultar Letra`, and `Congelar` stay exclusively in `OutputMonitorPanel`.
-- Zoom index and minimized state persist in `localStorage` (`lumen-live-strip-zoom`, `lumen-live-strip-minimized`).
+- Zoom index and minimized state persist in `localStorage` (`cordis-live-strip-zoom`, `cordis-live-strip-minimized`).
 
 ---
 
@@ -113,8 +113,8 @@
 - Theme background libraries are isolated into `assets/media/backgrounds/worship/` (`scope: 'WORSHIP_BG'`) and `assets/media/backgrounds/bible/` (`scope: 'BIBLE_BG'`), accepting only visual media (`IMAGE`/`VIDEO`). Deterministic IDs are prefixed by scope (`media-*`, `bg-worship-*`, `bg-bible-*`) to prevent collisions. On first boot (whenever a scope directory is empty), `seedDefaultBackgrounds` copies the bundled Cordis default wallpapers (`worship/`: Prism Deep, Amber Horizon, Logo Screen, Faceted Minimal; `bible/`: Cool Sanctuary, Faceted Minimal).
 - Supported extensions: Video (`.mp4/.webm/.mov/.mkv`), Image (`.png/.jpg/.jpeg/.webp/.svg`), Audio (`.mp3/.wav/.ogg/.flac/.m4a/.aac`).
 - Path operations (including `POST /api/media/open-folder`) must stay inside the resolved media/scope root (`resolveSafeMediaPath`); category root directories cannot be deleted.
-- **Writable Data Directory & Portable Mode:** In packaged builds, all daemon state (`lumenlite.db`, JSON configs, `assets/media/`, `.lumen-cache/thumbs/`) is rooted at `LUMEN_DATA_DIR` (`%APPDATA%\com.lumenlite.desktop` by default, or `<exe_dir>/data` when `portable.txt` sits beside `Cordis.exe`), never inside `Program Files`.
-- **Client Thumbnail Cache Upload (`POST /api/media/thumb/:id`):** Accepts only existing `VIDEO`/`IMAGE` items, MIME prefixes `image/jpeg`, `image/png`, or `image/webp`, and payloads in `(0, 512 KB]`, written atomically (`.tmp` + rename) to `.lumen-cache/thumbs/<safeId>.jpg`.
+- **Writable Data Directory & Portable Mode:** In packaged builds, all daemon state (`cordis.db`, JSON configs, `assets/media/`, `.cordis-cache/thumbs/`) is rooted at `CORDIS_DATA_DIR` (`%APPDATA%\com.cordis.desktop` by default, or `<exe_dir>/data` when `portable.txt` sits beside `Cordis.exe`), never inside `Program Files`.
+- **Client Thumbnail Cache Upload (`POST /api/media/thumb/:id`):** Accepts only existing `VIDEO`/`IMAGE` items, MIME prefixes `image/jpeg`, `image/png`, or `image/webp`, and payloads in `(0, 512 KB]`, written atomically (`.tmp` + rename) to `.cordis-cache/thumbs/<safeId>.jpg`.
 - **`[AUDIT GAP]`:** `POST /api/media/rescan` may reassign IDs only if duplicate filenames collide across folders.
 
 ### BR-MEDIA-02: Audio/Video Mutual Exclusion & Clamping

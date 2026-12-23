@@ -1,5 +1,5 @@
 /**
- * @module lumen/daemon/cli/automation-commands
+ * @module cordis/daemon/cli/automation-commands
  * @description Comandos CLI para inspeção, execução e depuração de fluxos DAG (`automation`).
  */
 
@@ -167,7 +167,7 @@ async function handleList(context: CliContext): Promise<boolean> {
 async function handleGet(context: CliContext): Promise<boolean> {
   const flowId = context.tertiary;
   if (!flowId) {
-    console.error('Uso: lumen automation get <flowId>');
+    console.error('Uso: cordis automation get <flowId>');
     process.exit(1);
   }
   const result = await requestApi<AutomationGraphResponse>(context, '/api/automation');
@@ -288,7 +288,7 @@ async function handleNode(context: CliContext): Promise<boolean> {
   const flowId = context.positionals[2];
   const nodeId = context.positionals[3];
   if (!flowId || !nodeId) {
-    console.error('Uso: lumen automation node <flowId> <nodeId>');
+    console.error('Uso: cordis automation node <flowId> <nodeId>');
     process.exit(1);
   }
 

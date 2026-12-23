@@ -16,9 +16,9 @@ flowchart LR
     STG["Stage Display (/stage)"] <-- "WebSocket" --> WS
     REM["LAN Remotes (/remote, /preacher)"] <-- "HTTP + WS" --> API
     OBS["Broadcast Overlay (:5174)"] <-- "WebSocket" --> WS
-    API --> FSM["FsmEngine (@lumen/core)"]
+    API --> FSM["FsmEngine (@cordis/core)"]
     FSM --> WS
-    API --> DB["SQLite WAL + FTS5 (lumen.db)"]
+    API --> DB["SQLite WAL + FTS5 (cordis.db)"]
     API --> JSON["Atomic JSON Stores (data/*.json)"]
     API --> DAG["Automation DAG Runner (OBS/HTTP)"]
 ```
@@ -32,7 +32,7 @@ flowchart LR
 | `packages/core` | Pure FSM reducer/engine, EventBus, Pino logger (`createLogger`), shared types | Isomorphic (Bun + Browser) |
 | `packages/eslint-plugin-component-exports` | Local ESLint plugin enforcing component-only exports in `.tsx` files | Dev / Lint |
 | `packages/eslint-plugin-no-untyped-string-comparison` | Local ESLint plugin banning untyped string comparisons via `ts.TypeChecker` | Dev / Lint |
-| `apps/daemon` | Bun HTTP server (`:4040`), WebSocket hub, SQLite client, CLI (`lumen`) | Bun |
+| `apps/daemon` | Bun HTTP server (`:4040`), WebSocket hub, SQLite client, CLI (`cordis`) | Bun |
 | `apps/ui` | Operator Console, Projector, Stage, Remotes (Vite + React 19 + Tauri v2) | Browser / Tauri |
 | `apps/broadcast` | Standalone transparent lower-third / OBS Browser Source overlay (`:5174`) | Browser / OBS |
 
@@ -64,7 +64,7 @@ Each slice encapsulates `contracts/` (Zod v4 schemas), `daemon/` (persistence & 
 
 Enforced mechanically by `eslint-plugin-boundaries`:
 - `packages/core` → zero dependencies on `slices/*` or `apps/*`.
-- `slices/*/contracts` → pure Zod v4 / TypeScript contracts; may import `@lumen/core`, never `daemon` or `ui`.
+- `slices/*/contracts` → pure Zod v4 / TypeScript contracts; may import `@cordis/core`, never `daemon` or `ui`.
 - `slices/*/daemon` & `apps/daemon` → server-only; never import `ui` or `broadcast`.
 - `slices/*/ui`, `apps/ui`, `apps/broadcast` → client-only; never import `daemon`.
 - `apps/ui/src/components/ui` → design-system primitives; never import slice UI or operator views.
@@ -75,7 +75,7 @@ Enforced mechanically by `eslint-plugin-boundaries`:
 
 Packaged Windows builds combine Tauri v2 with a Bun-compiled daemon sidecar (see [`docs/plans/windows-distribution.md`](plans/windows-distribution.md)):
 
-- **Sidecar (`lumen-daemon-x86_64-pc-windows-msvc.exe`):** Compiled via `bun build --compile --target=bun-windows-x64` with `NODE_ENV=production` so Pino skips `pino-pretty` worker transports. Managed by `apps/ui/src-tauri/src/daemon.rs` (`tauri-plugin-shell` + `tauri-plugin-single-instance`).
-- **Same-Origin Static Serving (`apps/daemon/src/api/static-server.ts`):** When `LUMEN_RESOURCES_DIR` is set, the daemon serves `resources/ui/` (SPA fallback for `/`, `/projector`, `/stage`, `/remote/*`) and `resources/broadcast/` (under `/broadcast/`) on port `4040`. Tauri boots on an embedded splash page (`src-tauri/splash/index.html`), polls `GET /api/status`, and navigates all desktop windows to `http://127.0.0.1:4040/*` with `capabilities/default.json` `remote.urls` enabled.
-- **Runtime Paths (`apps/daemon/src/runtime-paths.ts`):** Centralizes `LUMEN_DATA_DIR` (`%APPDATA%\com.lumenlite.desktop` or `<exe_dir>/data` when `portable.txt` sits beside `Cordis.exe`), `LUMEN_RESOURCES_DIR` (including `seeds/pt_acrf.bib`), and optional `<LUMEN_DATA_DIR>/bin/ffmpeg.exe`.
+- **Sidecar (`cordis-daemon-x86_64-pc-windows-msvc.exe`):** Compiled via `bun build --compile --target=bun-windows-x64` with `NODE_ENV=production` so Pino skips `pino-pretty` worker transports. Managed by `apps/ui/src-tauri/src/daemon.rs` (`tauri-plugin-shell` + `tauri-plugin-single-instance`).
+- **Same-Origin Static Serving (`apps/daemon/src/api/static-server.ts`):** When `CORDIS_RESOURCES_DIR` is set, the daemon serves `resources/ui/` (SPA fallback for `/`, `/projector`, `/stage`, `/remote/*`) and `resources/broadcast/` (under `/broadcast/`) on port `4040`. Tauri boots on an embedded splash page (`src-tauri/splash/index.html`), polls `GET /api/status`, and navigates all desktop windows to `http://127.0.0.1:4040/*` with `capabilities/default.json` `remote.urls` enabled.
+- **Runtime Paths (`apps/daemon/src/runtime-paths.ts`):** Centralizes `CORDIS_DATA_DIR` (`%APPDATA%\com.cordis.desktop` or `<exe_dir>/data` when `portable.txt` sits beside `Cordis.exe`), `CORDIS_RESOURCES_DIR` (including `seeds/pt_acrf.bib`), and optional `<CORDIS_DATA_DIR>/bin/ffmpeg.exe`.
 - **Build & Release Pipeline:** `scripts/prepare-windows-bundle.ts` (`make prepare-win-bundle`) stages resources and compiles the sidecar; `make win-exe` builds the NSIS installer locally (`cargo-xwin` on Linux or native MSVC on Windows); `.github/workflows/build-windows.yml` builds, signs (`TAURI_SIGNING_PRIVATE_KEY`), generates `latest.json` (`scripts/generate-latest-json.ts`), and publishes `Cordis-Windows-x64-Installer` (plus `.exe.sig` and `latest.json` for `tauri-plugin-updater` on `v*` tags).

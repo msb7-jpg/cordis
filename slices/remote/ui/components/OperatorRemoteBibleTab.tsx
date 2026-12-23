@@ -4,7 +4,7 @@
  */
 
 import { ChevronLeft, ChevronRight } from '@ui/components/ui/icons';
-import type { ActionCommand, ScreenState } from '@lumen/core';
+import type { ActionCommand, ScreenState } from '@cordis/core';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
 import { BibleSearchExplorer } from '@slices/bible/ui/components/BibleSearchExplorer';
 import { Button } from '@ui/components/ui/button';

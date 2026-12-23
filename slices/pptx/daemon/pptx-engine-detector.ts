@@ -4,7 +4,7 @@
  */
 
 import { existsSync } from 'node:fs';
-import { createLogger } from '@lumen/core/logger';
+import { createLogger } from '@cordis/core/logger';
 import type { PptxRenderCapabilities, PptxRenderEngine } from '../contracts/pptx-contracts';
 
 const logger = createLogger('pptx-engine-detector');

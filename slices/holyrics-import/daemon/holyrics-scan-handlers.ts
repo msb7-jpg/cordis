@@ -6,7 +6,7 @@
 import { basename, extname } from 'node:path';
 import { Database } from 'bun:sqlite';
 import { strFromU8 } from 'fflate';
-import { createLogger } from '@lumen/core';
+import { createLogger } from '@cordis/core';
 import type { LegacyHolyricsSong } from '@slices/songs/contracts/song-contracts';
 import type { ImportCategoryId, ImportItemPreview, UnsupportedFileEntry } from '../contracts/holyrics-import-contracts';
 import { HOLYRICS_HLY_PASSPHRASE, decryptHolyricsBytes, decryptHolyricsMusicBase64 } from './holyrics-crypto';

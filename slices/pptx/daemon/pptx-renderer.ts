@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync } f
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { createLogger } from '@lumen/core/logger';
+import { createLogger } from '@cordis/core/logger';
 import type { PptxRenderCapabilities, PptxRenderEngine } from '../contracts/pptx-contracts';
 import {
   detectPptxRenderCapabilities,
@@ -191,7 +191,7 @@ async function renderWithLibreOffice(
   const soffice = resolveLibreOfficeBinary();
   if (!soffice || rasterizer === 'none') return null;
 
-  const tempRoot = mkdtempSync(join(tmpdir(), 'lumen-pptx-'));
+  const tempRoot = mkdtempSync(join(tmpdir(), 'cordis-pptx-'));
   const profileDir = join(tempRoot, 'profile');
   const pdfDir = join(tempRoot, 'pdf');
   mkdirSync(profileDir, { recursive: true });

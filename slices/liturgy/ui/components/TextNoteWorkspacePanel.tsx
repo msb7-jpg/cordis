@@ -4,7 +4,7 @@
  */
 
 import { FileText, Pencil, Tv } from '@ui/components/ui/icons';
-import type { SlideItem } from '@lumen/core';
+import type { SlideItem } from '@cordis/core';
 import { stageService } from '@slices/stage/ui/services/stage-service';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';

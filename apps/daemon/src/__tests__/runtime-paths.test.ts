@@ -21,26 +21,26 @@ describe('resolveRuntimePaths', () => {
     }
   });
 
-  it('derives all writable paths inside LUMEN_DATA_DIR and creates the directory', () => {
-    const baseDir = createTempDir('lumen-paths-');
+  it('derives all writable paths inside CORDIS_DATA_DIR and creates the directory', () => {
+    const baseDir = createTempDir('cordis-paths-');
     const dataDir = join(baseDir, 'nested', 'user-data');
 
-    const paths = resolveRuntimePaths({ LUMEN_DATA_DIR: dataDir });
+    const paths = resolveRuntimePaths({ CORDIS_DATA_DIR: dataDir });
 
     expect(existsSync(dataDir)).toBe(true);
     expect(paths.dataDir).toBe(dataDir);
-    expect(paths.dbPath).toBe(join(dataDir, 'lumenlite.db'));
+    expect(paths.dbPath).toBe(join(dataDir, 'cordis.db'));
     expect(paths.liturgyPath).toBe(join(dataDir, 'culto.json'));
     expect(paths.mediaDir).toBe(join(dataDir, 'assets', 'media'));
-    expect(paths.thumbCacheDir).toBe(join(dataDir, '.lumen-cache', 'thumbs'));
+    expect(paths.thumbCacheDir).toBe(join(dataDir, '.cordis-cache', 'thumbs'));
     expect(paths.pptxFilesDir).toBe(join(dataDir, 'assets', 'media', 'files'));
     expect(paths.remoteConfigPath).toBe(join(dataDir, 'data', 'remote-config.json'));
     expect(paths.ffmpegBinaryPath).toBe('ffmpeg');
   });
 
   it('prefers bundled resources for ui, broadcast, and bible seed when present', () => {
-    const dataDir = createTempDir('lumen-data-');
-    const resourcesDir = createTempDir('lumen-res-');
+    const dataDir = createTempDir('cordis-data-');
+    const resourcesDir = createTempDir('cordis-res-');
     const uiDir = join(resourcesDir, 'ui');
     const broadcastDir = join(resourcesDir, 'broadcast');
     const seedsDir = join(resourcesDir, 'seeds');
@@ -60,8 +60,8 @@ describe('resolveRuntimePaths', () => {
     writeFileSync(localFfmpeg, 'bin');
 
     const paths = resolveRuntimePaths({
-      LUMEN_DATA_DIR: dataDir,
-      LUMEN_RESOURCES_DIR: resourcesDir,
+      CORDIS_DATA_DIR: dataDir,
+      CORDIS_RESOURCES_DIR: resourcesDir,
     });
 
     expect(paths.uiDistDir).toBe(uiDir);
@@ -72,12 +72,12 @@ describe('resolveRuntimePaths', () => {
   });
 
   it('returns null static dirs when index.html is missing', () => {
-    const dataDir = createTempDir('lumen-data-');
-    const resourcesDir = createTempDir('lumen-empty-res-');
+    const dataDir = createTempDir('cordis-data-');
+    const resourcesDir = createTempDir('cordis-empty-res-');
 
     const paths = resolveRuntimePaths({
-      LUMEN_DATA_DIR: dataDir,
-      LUMEN_RESOURCES_DIR: resourcesDir,
+      CORDIS_DATA_DIR: dataDir,
+      CORDIS_RESOURCES_DIR: resourcesDir,
     });
 
     expect(paths.uiDistDir).toBeNull();

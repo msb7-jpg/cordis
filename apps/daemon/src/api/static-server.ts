@@ -1,5 +1,5 @@
 /**
- * @module lumen/daemon/api/static-server
+ * @module cordis/daemon/api/static-server
  * @description Servidor seguro de arquivos estáticos para UI principal, Remotes LAN e overlay de Broadcast em produção.
  */
 

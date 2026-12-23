@@ -14,7 +14,7 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      '@lumen/core': path.resolve(__dirname, '../../packages/core/src/index.ts'),
+      '@cordis/core': path.resolve(__dirname, '../../packages/core/src/index.ts'),
       '@slices': path.resolve(__dirname, '../../slices'),
       '@ui': path.resolve(__dirname, './src'),
     },

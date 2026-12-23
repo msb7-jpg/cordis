@@ -3,7 +3,7 @@
  * @description Tipos de assinatura, payloads de telemetria de mídia e resolução de URL WebSocket.
  */
 
-import type { ScreenState } from '@lumen/core';
+import type { ScreenState } from '@cordis/core';
 import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigation/contracts/projector-contracts';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
 

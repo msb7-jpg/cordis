@@ -3,7 +3,7 @@
  * @description Faixa inferior de miniaturas 16:9 espelhando exclusivamente o conteúdo Ao Vivo (desacoplada do Workspace).
  */
 
-import type { ActionCommand, ScreenState } from '@lumen/core';
+import type { ActionCommand, ScreenState } from '@cordis/core';
 import { Surface } from '@ui/components/ui/surface';
 import {
   DEFAULT_PROJECTOR_CONFIG,

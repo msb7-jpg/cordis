@@ -12,7 +12,7 @@ export class DbClient {
    *
    * @param dbPath - Caminho do arquivo de banco no sistema de arquivos.
    */
-  constructor(dbPath = 'lumenlite.db') {
+  constructor(dbPath = 'cordis.db') {
     this.database = new Database(dbPath, { create: true });
     // Ativa WAL (Write-Ahead Logging) para concorrência de leitura e escrita sem travas
     this.database.run('PRAGMA journal_mode = WAL;');

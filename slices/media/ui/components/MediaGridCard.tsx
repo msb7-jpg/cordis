@@ -94,7 +94,7 @@ export function MediaGridCard({
           isCardSelected && selectedIds.size > 1 ? filteredMedia.filter(entry => selectedIds.has(entry.id)) : [item];
         event.dataTransfer.effectAllowed = 'copyMove';
         event.dataTransfer.setData(
-          'application/lumen-items',
+          'application/cordis-items',
           JSON.stringify(
             dragItems.map(entry => ({
               type: 'MEDIA',
@@ -105,7 +105,7 @@ export function MediaGridCard({
           ),
         );
         event.dataTransfer.setData(
-          'application/lumen-item',
+          'application/cordis-item',
           JSON.stringify({
             type: 'MEDIA',
             title: item.name,
@@ -114,7 +114,7 @@ export function MediaGridCard({
           }),
         );
         event.dataTransfer.setData(
-          'application/lumen-move-ids',
+          'application/cordis-move-ids',
           JSON.stringify({ kind: 'MEDIA', ids: dragItems.map(entry => entry.id) }),
         );
         onDragMediaItem?.(event, item);

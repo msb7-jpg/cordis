@@ -4,7 +4,7 @@
  */
 
 import { EyeOff, FileText, Snowflake } from '@ui/components/ui/icons';
-import type { OutputControlMask } from '@lumen/core';
+import type { OutputControlMask } from '@cordis/core';
 import { Button } from '@ui/components/ui/button';
 import { Kbd } from '@ui/components/ui/kbd';
 import { Surface } from '@ui/components/ui/surface';

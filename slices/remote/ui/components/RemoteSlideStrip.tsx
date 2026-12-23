@@ -3,7 +3,7 @@
  * @description Faixa horizontal compartilhada de miniaturas de slides para os controles remotos móveis.
  */
 
-import type { ActionCommand, SlideItem } from '@lumen/core';
+import type { ActionCommand, SlideItem } from '@cordis/core';
 import { Badge } from '@ui/components/ui/badge';
 import { Card } from '@ui/components/ui/card';
 

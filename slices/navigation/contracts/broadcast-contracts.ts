@@ -12,7 +12,7 @@
  */
 
 import { z } from 'zod';
-import { ForegroundLayerSchema } from '@lumen/core';
+import { ForegroundLayerSchema } from '@cordis/core';
 
 /**
  * Define o estado completo do telão de retorno de palco (`/stage`).

@@ -2,8 +2,8 @@
  * Hook reativo para conexão WebSocket da aplicação de Broadcast (OBS Browser Source) com o daemon.
  */
 
-import type { ScreenState } from '@lumen/core';
-import { createLogger, INITIAL_SCREEN_STATE } from '@lumen/core';
+import type { ScreenState } from '@cordis/core';
+import { createLogger, INITIAL_SCREEN_STATE } from '@cordis/core';
 import { useSignal } from '@preact/signals-react';
 import { INITIAL_LIVE_STAGE_STATE, type LiveStageState } from '@slices/stage/contracts/stage-contracts';
 import { useEffect, useRef } from 'react';

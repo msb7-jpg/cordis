@@ -5,7 +5,7 @@
     "composite": true,
     "baseUrl": ".",
     "paths": {
-      "@lumen/core": ["../../packages/core/src/index.ts"],
+      "@cordis/core": ["../../packages/core/src/index.ts"],
       "@slices/*": ["../../slices/*"]
     }
   }

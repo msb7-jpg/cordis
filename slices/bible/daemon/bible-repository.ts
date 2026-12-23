@@ -14,7 +14,7 @@
  */
 
 import type { Database } from 'bun:sqlite';
-import { createLogger } from '@lumen/core/logger';
+import { createLogger } from '@cordis/core/logger';
 import type {
   BibleBookSummary,
   BibleVerse,

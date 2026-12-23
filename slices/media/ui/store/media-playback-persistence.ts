@@ -3,7 +3,7 @@
  * @description Hidratação inicial e persistência com debounce do estado do player de mídia.
  */
 
-import type { ScreenState } from '@lumen/core';
+import type { ScreenState } from '@cordis/core';
 import {
   DEFAULT_EQUALIZER_SETTINGS,
   type AudioTrack,

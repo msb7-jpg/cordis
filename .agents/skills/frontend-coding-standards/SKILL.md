@@ -1,11 +1,11 @@
 ---
 name: frontend-coding-standards
-description: Diretrizes arquiteturais para o frontend do LumenLite (React 19 + TypeScript): Fatias Verticais (Full-Stack Slices), Serviços HTTP com Ky + Zod v4, TanStack Query v5, External Store WebSocket via useSyncExternalStore, Headless Controllers, eliminação de God Components e Design System Slate Pro Studio.
+description: Diretrizes arquiteturais para o frontend do Cordis (React 19 + TypeScript): Fatias Verticais (Full-Stack Slices), Serviços HTTP com Ky + Zod v4, TanStack Query v5, External Store WebSocket via useSyncExternalStore, Headless Controllers, eliminação de God Components e Design System Slate Pro Studio.
 ---
 
-# Diretrizes Arquiteturais de Frontend (React 19, TypeScript & LumenLite)
+# Diretrizes Arquiteturais de Frontend (React 19, TypeScript & Cordis)
 
-Este documento estabelece os padrões técnicos mandatórios para o desenvolvimento da interface e consumo de APIs no **LumenLite**.
+Este documento estabelece os padrões técnicos mandatórios para o desenvolvimento da interface e consumo de APIs no **Cordis**.
 
 ---
 
@@ -31,7 +31,7 @@ Este documento estabelece os padrões técnicos mandatórios para o desenvolvime
    - Separação estrita entre Queries (`*Query`) e Mutations (`*Mutation`).
 3. **External Store para WebSocket (`useSyncExternalStore`):**
    - Proibido inicializar `new WebSocket()` dentro de `useEffect` em componentes visuais.
-   - O transporte reside no `LumenWebSocketStore` desacoplado do React e consumido via `useScreenState()`, `useWsConnected()` e `useCommandDispatch()`.
+   - O transporte reside no `CordisWebSocketStore` desacoplado do React e consumido via `useScreenState()`, `useWsConnected()` e `useCommandDispatch()`.
 4. **Proibição de God Components (< 150–200 linhas):**
    - Telas e diálogos devem atuar como orquestradores limpos, delegando lógica para Headless Controllers (`use<Dominio>Controller.ts`).
 5. **Proibição de Barrel Files (`index.ts`) em UI:**

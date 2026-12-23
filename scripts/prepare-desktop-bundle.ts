@@ -1,6 +1,6 @@
 /**
  * @module scripts/prepare-desktop-bundle
- * @description Compila UI, Broadcast e o sidecar Bun (`lumen-daemon`) para Windows ou Linux x64, preparando `src-tauri/{binaries,resources}`.
+ * @description Compila UI, Broadcast e o sidecar Bun (`cordis-daemon`) para Windows ou Linux x64, preparando `src-tauri/{binaries,resources}`.
  */
 
 import { chmodSync, cpSync, existsSync, mkdirSync, rmSync, statSync } from 'node:fs';
@@ -28,13 +28,13 @@ interface TargetSpec {
 const TARGET_SPECS: Record<BundleTarget, TargetSpec> = {
   [BUNDLE_TARGET.WIN_X64]: {
     bunTarget: 'bun-windows-x64',
-    sidecarFilename: 'lumen-daemon-x86_64-pc-windows-msvc.exe',
+    sidecarFilename: 'cordis-daemon-x86_64-pc-windows-msvc.exe',
     cliFilename: 'cordis.exe',
     executable: false,
   },
   [BUNDLE_TARGET.LINUX_X64]: {
     bunTarget: 'bun-linux-x64',
-    sidecarFilename: 'lumen-daemon-x86_64-unknown-linux-gnu',
+    sidecarFilename: 'cordis-daemon-x86_64-unknown-linux-gnu',
     cliFilename: 'cordis',
     executable: true,
   },
@@ -120,7 +120,7 @@ function main(): void {
       '--outfile',
       sidecarOutfile,
     ],
-    `Compilando sidecar ${spec.bunTarget} lumen-daemon via bun build --compile`,
+    `Compilando sidecar ${spec.bunTarget} cordis-daemon via bun build --compile`,
     target,
   );
 

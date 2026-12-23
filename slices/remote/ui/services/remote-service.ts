@@ -4,7 +4,7 @@
  */
 
 import { httpClient } from '@ui/core/network/http-client';
-import type { ActionCommand, ScreenState } from '@lumen/core';
+import type { ActionCommand, ScreenState } from '@cordis/core';
 import type { RemotePairingInfo, RemoteRole, RemoteServerConfig } from '../../contracts/remote-contracts';
 import { RemotePairingInfoSchema } from '../../contracts/remote-contracts';
 

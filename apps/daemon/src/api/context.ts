@@ -1,9 +1,9 @@
 /**
- * @module lumen/daemon/api/context
+ * @module cordis/daemon/api/context
  * @description Definições tipadas de contexto, cabeçalhos de segurança CORS e utilitários de resposta HTTP.
  */
 
-import type { FsmEngine } from '@lumen/core';
+import type { FsmEngine } from '@cordis/core';
 import type { SongRepository, SongHistoryRepository, VagalumeClient } from '@slices/songs';
 import type { BibleRepository } from '@slices/bible';
 import type { LiturgyRepository } from '@slices/liturgy/daemon/liturgy-repository';

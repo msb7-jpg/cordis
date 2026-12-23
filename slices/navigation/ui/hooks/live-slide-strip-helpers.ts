@@ -3,7 +3,7 @@
  * @description Funções puras de resolução de slides, rótulos e presets de zoom da faixa inferior ao vivo.
  */
 
-import type { ScreenState, SlideItem } from '@lumen/core';
+import type { ScreenState, SlideItem } from '@cordis/core';
 
 /**
  * Larguras em pixels disponíveis para os cards 16:9 da faixa inferior de slides ao vivo.

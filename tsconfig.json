@@ -4,9 +4,9 @@
     "baseUrl": ".",
     "noEmit": true,
     "paths": {
-      "@lumen/core": ["packages/core/src/index.ts"],
-      "@lumen/core/logger": ["packages/core/src/logger/index.ts"],
-      "@lumen/core/*": ["packages/core/src/*"],
+      "@cordis/core": ["packages/core/src/index.ts"],
+      "@cordis/core/logger": ["packages/core/src/logger/index.ts"],
+      "@cordis/core/*": ["packages/core/src/*"],
       "@slices/*": ["slices/*"],
       "@ui/*": ["apps/ui/src/*"]
     }

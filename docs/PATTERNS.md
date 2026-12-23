@@ -48,7 +48,7 @@ Cordis uses a **Vertical Slice (Full-Stack Slice)** monorepo layout:
 - Media telemetry (`MEDIA_PLAYBACK_COMMAND`, `MEDIA_PLAYBACK_STATUS`) relays directly across `'screen-state'` without persisting.
 
 ### 2.3 Frontend External Store + Preact Signals
-- **External Stores (`useSyncExternalStore`):** WebSocket transport (`LumenWebSocketStore`) and cross-component A/V playback (`mediaPlaybackStore`) use external stores—never `new WebSocket()` in `useEffect`.
+- **External Stores (`useSyncExternalStore`):** WebSocket transport (`CordisWebSocketStore`) and cross-component A/V playback (`mediaPlaybackStore`) use external stores—never `new WebSocket()` in `useEffect`.
 - **Local & Derived UI State (`@preact/signals-react`):** Use `useSignal` and `useComputed` with `@preact/signals-react-transform` enabled in Vite. Classic `useState`/`useMemo`/`useEffect`/`useRef`/`useCallback` are banned in UI components; `useEffect`/`useRef` are restricted to `**/hooks/*.ts` and `**/store/*.ts`.
 - **Utility Hooks (`@reactuses/core`):** Prefer `@reactuses/core` (`useDebounce`, `useEventListener`, `useToggle`) over custom effects.
 

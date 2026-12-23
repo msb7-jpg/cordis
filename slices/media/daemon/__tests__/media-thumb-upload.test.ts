@@ -10,7 +10,7 @@ describe('handleMediaThumbUpload', () => {
   const tempDirs: string[] = [];
 
   function setupContext() {
-    const root = mkdtempSync(join(tmpdir(), 'lumen-thumb-'));
+    const root = mkdtempSync(join(tmpdir(), 'cordis-thumb-'));
     tempDirs.push(root);
     const cacheDir = join(root, 'thumbs');
     const videoPath = join(root, 'sample.mp4');

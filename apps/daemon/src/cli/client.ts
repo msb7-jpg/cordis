@@ -1,5 +1,5 @@
 /**
- * @module lumen/daemon/cli/client
+ * @module cordis/daemon/cli/client
  * @description Cliente HTTP, helpers de despacho FSM e texto de ajuda do CLI headless do Cordis.
  */
 

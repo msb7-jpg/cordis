@@ -1,6 +1,6 @@
 import { ESLintUtils, type TSESTree } from '@typescript-eslint/utils';
 
-const createRule = ESLintUtils.RuleCreator(name => `https://lumenlite.local/eslint/${name}`);
+const createRule = ESLintUtils.RuleCreator(name => `https://cordis.local/eslint/${name}`);
 
 const CONTROL_SUGGESTIONS: Record<string, string> = {
   button: "Use <Button> from '@ui/components/ui/button' (or <SegmentedControlItem>, <ListItem>, <ContextMenuItem>).",

@@ -6,7 +6,7 @@
 import { useEffect, useRef, useCallback } from 'react';
 import { useSignal, useComputed } from '@preact/signals-react';
 import { useQueryClient } from '@tanstack/react-query';
-import type { BackgroundLayer } from '@lumen/core';
+import type { BackgroundLayer } from '@cordis/core';
 import type { MediaItem } from '../../contracts/media-contracts';
 import { mediaQueryKeys, useMediaCatalogQuery } from '../queries/media-queries';
 import { useMarqueeSelection } from './useMarqueeSelection';

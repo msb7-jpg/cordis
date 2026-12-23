@@ -11,7 +11,7 @@
 
 import { existsSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { createLogger } from '@lumen/core/logger';
+import { createLogger } from '@cordis/core/logger';
 import { LiturgyFileSchema, type LiturgyFile, type LiturgyItem } from '../contracts/liturgy-schema';
 
 const logger = createLogger('liturgy-repo');

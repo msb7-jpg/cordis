@@ -1,16 +1,16 @@
 import { describe, it, expect } from 'bun:test';
-import { LumenWebSocketStore } from '../ws-client';
-import { INITIAL_SCREEN_STATE } from '@lumen/core';
+import { CordisWebSocketStore } from '../ws-client';
+import { INITIAL_SCREEN_STATE } from '@cordis/core';
 
-describe('LumenWebSocketStore (External Store)', () => {
+describe('CordisWebSocketStore (External Store)', () => {
   it('inicializa no estado desconectado com ScreenState padrão', () => {
-    const store = new LumenWebSocketStore('ws://localhost:9999');
+    const store = new CordisWebSocketStore('ws://localhost:9999');
     expect(store.getConnectionSnapshot()).toBe(false);
     expect(store.getSnapshot()).toEqual(INITIAL_SCREEN_STATE);
   });
 
   it('permite inscrição e cancelamento de ouvintes de estado', () => {
-    const store = new LumenWebSocketStore('ws://localhost:9999');
+    const store = new CordisWebSocketStore('ws://localhost:9999');
     let called = false;
     const unsubscribe = store.subscribeState(() => {
       called = true;
@@ -22,7 +22,7 @@ describe('LumenWebSocketStore (External Store)', () => {
   });
 
   it('permite inscrição e cancelamento de ouvintes de conexão', () => {
-    const store = new LumenWebSocketStore('ws://localhost:9999');
+    const store = new CordisWebSocketStore('ws://localhost:9999');
     let called = false;
     const unsubscribe = store.subscribeConnection(() => {
       called = true;

@@ -9,14 +9,14 @@ describe('handleStaticAssets', () => {
   const tempDirs: string[] = [];
 
   function setupFixtures() {
-    const root = mkdtempSync(join(tmpdir(), 'lumen-static-'));
+    const root = mkdtempSync(join(tmpdir(), 'cordis-static-'));
     tempDirs.push(root);
     const uiDir = join(root, 'ui');
     const broadcastDir = join(root, 'broadcast');
     mkdirSync(join(uiDir, 'assets'), { recursive: true });
     mkdirSync(join(broadcastDir, 'assets'), { recursive: true });
 
-    writeFileSync(join(uiDir, 'index.html'), '<h1>Lumen UI</h1>');
+    writeFileSync(join(uiDir, 'index.html'), '<h1>Cordis UI</h1>');
     writeFileSync(join(uiDir, 'assets', 'app.js'), 'console.log("ui")');
     writeFileSync(join(broadcastDir, 'index.html'), '<h1>Broadcast</h1>');
     writeFileSync(join(broadcastDir, 'assets', 'overlay.js'), 'console.log("bc")');
@@ -46,7 +46,7 @@ describe('handleStaticAssets', () => {
       expect(res).not.toBeNull();
       expect(res?.status).toBe(200);
       expect(res?.headers.get('Cache-Control')).toBe('no-cache, must-revalidate');
-      expect(await res?.text()).toBe('<h1>Lumen UI</h1>');
+      expect(await res?.text()).toBe('<h1>Cordis UI</h1>');
     }
   });
 

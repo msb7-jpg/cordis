@@ -3,7 +3,7 @@
  * @description Ações interativas de CRUD de pastas e mídias (prompts, confirmação e chamadas HTTP).
  */
 
-import type { BackgroundLayer } from '@lumen/core';
+import type { BackgroundLayer } from '@cordis/core';
 import { confirmDialog, promptDialog } from '@ui/core/dialog/dialog-store';
 import type { BackgroundMediaScope, MediaItem, MediaType } from '../../contracts/media-contracts';
 import { mediaPlaybackStore } from '../store/media-playback-store';
@@ -204,7 +204,7 @@ export function createMediaGridActions(deps: MediaGridActionDeps) {
       mediaService.openLocalFolder(folderOverride ?? deps.currentFolder.value, deps.activeCategory, 'MEDIA'),
     handleRevealFile: (itemId: string) => mediaService.revealFile(itemId),
     handleFolderDropMove: (event: React.DragEvent, targetFolder: string) => {
-      const ids = parseMediaMoveIds(event.dataTransfer.getData('application/lumen-move-ids'));
+      const ids = parseMediaMoveIds(event.dataTransfer.getData('application/cordis-move-ids'));
       if (ids) {
         event.preventDefault();
         event.stopPropagation();

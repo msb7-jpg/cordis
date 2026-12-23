@@ -1,11 +1,11 @@
 /**
- * @module lumen/daemon/seed-backgrounds
+ * @module cordis/daemon/seed-backgrounds
  * @description Copia fundos padrão empacotados do Cordis para os diretórios vazios de louvor e bíblia no primeiro boot.
  */
 
 import { copyFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import type { createLogger } from '@lumen/core/logger';
+import type { createLogger } from '@cordis/core/logger';
 
 const BACKGROUND_SCOPES: readonly string[] = ['worship', 'bible'];
 
