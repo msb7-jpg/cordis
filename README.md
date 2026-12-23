@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  Projeção moderna para igrejas — roteiro de culto, automação e CLI para <strong>Windows</strong> e <strong>Linux</strong>.
+  Projeção moderna para igrejas. Roteiro de culto, automação e CLI para <strong>Windows</strong> e <strong>Linux</strong>.
 </p>
 
 <p align="center">
@@ -29,7 +29,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/brand/og/cordis-og-banner.svg" alt="Cordis — projeção litúrgica minimalista" width="840" />
+  <img src="assets/brand/og/cordis-og-banner.svg" alt="Cordis: projeção moderna para igrejas" width="840" />
 </p>
 
 ## Downloads
@@ -137,5 +137,5 @@ O Cordis consulta `latest.json` em cada [GitHub Release](https://github.com/msb7
 
 ## Mais Informações
 
-- **[Desenvolvimento, Build e `make check`](docs/DEVELOPMENT.md)** — estrutura do monorepo, empacotamento local, dependências Linux e comparativo com o Holyrics legado.
+- **[Desenvolvimento, Build e `make check`](docs/DEVELOPMENT.md):** estrutura do monorepo, empacotamento local, dependências Linux e comparativo com o Holyrics legado.
 - **[Arquitetura](docs/ARCHITECTURE.md)** · **[Regras de Negócio](docs/BUSINESS_RULES.md)** · **[Fluxos](docs/FLOWS.md)** · **[Design System](docs/DESIGN.md)**

@@ -138,24 +138,24 @@
       <rect x="222" y="198" width="44" height="18" rx="3" fill="#1E293B"/>
     </g>
 
-    <!-- Bible verse (2 Coríntios 3:18) -->
-    <rect x="0" y="406" width="3" height="34" rx="1.5" fill="#F59E0B"/>
-    <text x="14" y="418"
-      font-family="'Plus Jakarta Sans', 'Geist Variable', 'Inter', -apple-system, sans-serif"
-      font-size="12.5"
-      font-style="italic"
-      fill="#CBD5E1">“Todos nós, com rosto descoberto, refletindo como espelho a glória do Senhor,</text>
-    <text x="14" y="436"
-      font-family="'Plus Jakarta Sans', 'Geist Variable', 'Inter', -apple-system, sans-serif"
-      font-size="12.5"
-      font-style="italic"
-      fill="#CBD5E1">somos transformados de glória em glória.” <tspan font-style="normal" font-weight="600" fill="#F59E0B">— 2 Coríntios 3:18</tspan></text>
-
     <!-- Bottom platform metadata -->
-    <text x="2" y="468"
+    <text x="2" y="416"
       font-family="'Geist Mono Variable', ui-monospace, monospace"
       font-size="12.5"
       letter-spacing="0.12em"
       fill="#64748B">WINDOWS · LINUX</text>
+
+    <!-- Bible verse (2 Coríntios 3:18) -->
+    <rect x="0" y="438" width="3" height="34" rx="1.5" fill="#F59E0B"/>
+    <text x="14" y="450"
+      font-family="'Plus Jakarta Sans', 'Geist Variable', 'Inter', -apple-system, sans-serif"
+      font-size="12.5"
+      font-style="italic"
+      fill="#CBD5E1">“Todos nós, com rosto descoberto, refletindo como espelho a glória do Senhor,</text>
+    <text x="14" y="468"
+      font-family="'Plus Jakarta Sans', 'Geist Variable', 'Inter', -apple-system, sans-serif"
+      font-size="12.5"
+      font-style="italic"
+      fill="#CBD5E1">somos transformados de glória em glória.” <tspan font-style="normal" font-weight="600" fill="#F59E0B">2 Coríntios 3:18</tspan></text>
   </g>
 </svg>
