@@ -1,6 +1,6 @@
-# UX & Screen Audit — LumenLite (`new-holyrics`)
+# UX & Screen Audit — LumenLite (`.`)
 
-> **Audit Scope:** Task efficiency and cognitive load across all frontend screens, routes, workspaces, and modals in `new-holyrics` (`apps/ui`, `apps/broadcast`, `slices/*/ui`).
+> **Audit Scope:** Task efficiency and cognitive load across all frontend screens, routes, workspaces, and modals in `.` (`apps/ui`, `apps/broadcast`, `slices/*/ui`).
 > **Method:** Source-grounded inspection against [`docs/FLOWS.md`](../FLOWS.md). Zero code changes made in this stage.
 
 ---

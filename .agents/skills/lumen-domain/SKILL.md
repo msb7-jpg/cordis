@@ -92,34 +92,34 @@ A interface principal do operador (`OperatorView.tsx`) é organizada em 3 coluna
 
 | Região Espacial | Componente Principal | Caminho Canônico do Arquivo | Fatia / Slice |
 |---|---|---|---|
-| **Topo** | `OperatorTopBar` | `new-holyrics/slices/navigation/ui/components/OperatorTopBar.tsx` | `navigation` |
-| **Topo (Busca)** | `SpotlightDialog` | `new-holyrics/apps/ui/src/operator/components/SpotlightDialog.tsx` | `operator / core` |
-| **Coluna 1 (Roteiro/Navegador)** | `LiturgyScheduleColumn` | `new-holyrics/slices/liturgy/ui/components/LiturgyScheduleColumn.tsx` | `liturgy` |
-| **Coluna 1 (Mídias)** | `MediaGridPanel` | `new-holyrics/slices/media/ui/components/MediaGridPanel.tsx` | `media` |
-| **Coluna 1 (Arquivos PPTX/PDF)** | `PptxFilesPanel` | `new-holyrics/slices/pptx/ui/components/PptxFilesPanel.tsx` | `pptx` |
-| **Coluna Central (Músicas)** | `SongStanzaGrid` | `new-holyrics/slices/songs/ui/components/SongStanzaGrid.tsx` | `songs` |
-| **Coluna Central (Bíblia)** | `BibleVerseGrid` | `new-holyrics/slices/bible/ui/components/BibleVerseGrid.tsx` | `bible` |
-| **Coluna Direita (Monitor)** | `OutputMonitorPanel` | `new-holyrics/slices/navigation/ui/components/OutputMonitorPanel.tsx` | `navigation` |
-| **Coluna Direita (Controles)** | `OutputControlsToolbar` | `new-holyrics/slices/navigation/ui/components/OutputControlsToolbar.tsx` | `navigation` |
-| **Coluna Direita (Player A/V)** | `UnifiedMediaPlayerPanel` | `new-holyrics/slices/media/ui/components/UnifiedMediaPlayerPanel.tsx` | `media` |
-| **Rodapé (Faixa Ao Vivo)** | `LiveSlideStrip` | `new-holyrics/slices/navigation/ui/components/LiveSlideStrip.tsx` | `navigation` |
-| **Janela do Telão** | `ProjectorView` / `ProjectorScreen` | `new-holyrics/slices/navigation/ui/components/ProjectorScreen.tsx` | `navigation` |
-| **Janela de Palco (Stage)** | `StageView` | `new-holyrics/slices/stage/ui/components/StageView.tsx` | `stage` |
-| **Console Orquestrador** | `OperatorView` | `new-holyrics/apps/ui/src/operator/OperatorView.tsx` | `apps/ui` |
+| **Topo** | `OperatorTopBar` | `slices/navigation/ui/components/OperatorTopBar.tsx` | `navigation` |
+| **Topo (Busca)** | `SpotlightDialog` | `apps/ui/src/operator/components/SpotlightDialog.tsx` | `operator / core` |
+| **Coluna 1 (Roteiro/Navegador)** | `LiturgyScheduleColumn` | `slices/liturgy/ui/components/LiturgyScheduleColumn.tsx` | `liturgy` |
+| **Coluna 1 (Mídias)** | `MediaGridPanel` | `slices/media/ui/components/MediaGridPanel.tsx` | `media` |
+| **Coluna 1 (Arquivos PPTX/PDF)** | `PptxFilesPanel` | `slices/pptx/ui/components/PptxFilesPanel.tsx` | `pptx` |
+| **Coluna Central (Músicas)** | `SongStanzaGrid` | `slices/songs/ui/components/SongStanzaGrid.tsx` | `songs` |
+| **Coluna Central (Bíblia)** | `BibleVerseGrid` | `slices/bible/ui/components/BibleVerseGrid.tsx` | `bible` |
+| **Coluna Direita (Monitor)** | `OutputMonitorPanel` | `slices/navigation/ui/components/OutputMonitorPanel.tsx` | `navigation` |
+| **Coluna Direita (Controles)** | `OutputControlsToolbar` | `slices/navigation/ui/components/OutputControlsToolbar.tsx` | `navigation` |
+| **Coluna Direita (Player A/V)** | `UnifiedMediaPlayerPanel` | `slices/media/ui/components/UnifiedMediaPlayerPanel.tsx` | `media` |
+| **Rodapé (Faixa Ao Vivo)** | `LiveSlideStrip` | `slices/navigation/ui/components/LiveSlideStrip.tsx` | `navigation` |
+| **Janela do Telão** | `ProjectorView` / `ProjectorScreen` | `slices/navigation/ui/components/ProjectorScreen.tsx` | `navigation` |
+| **Janela de Palco (Stage)** | `StageView` | `slices/stage/ui/components/StageView.tsx` | `stage` |
+| **Console Orquestrador** | `OperatorView` | `apps/ui/src/operator/OperatorView.tsx` | `apps/ui` |
 
 ### Modais e Ferramentas Auxiliares:
-- `MonitorConfigModal`: `new-holyrics/slices/navigation/ui/components/MonitorConfigModal.tsx` (Seleção de monitores, resolução, fonte, escala e calibração física `offsetX/Y`, `scaleX/Y`)
-- `ProjectionThemeModal`: `new-holyrics/slices/navigation/ui/components/ProjectionThemeModal.tsx` (Tema Global padrão, fundo bíblico e tipografia padrão)
-- `StageControlModal`: `new-holyrics/slices/stage/ui/components/StageControlModal.tsx` (3 abas: `Palco`, `Cronômetros`, `Alertas`)
-- `SlidePreviewCard`: `new-holyrics/slices/navigation/ui/components/SlidePreviewCard.tsx` (Card canônico 16:9 sem notas do orador)
-- `DiagnosticsModal`: `new-holyrics/slices/navigation/ui/components/DiagnosticsModal.tsx`
-- `SongImporterModal`: `new-holyrics/slices/songs/ui/components/SongImporterModal.tsx`
-- `SongHistoryModal`: `new-holyrics/slices/songs/ui/components/SongHistoryModal.tsx`
-- `BibleStudioModal`: `new-holyrics/slices/bible/ui/components/BibleStudioModal.tsx` (Diálogo amplo Slate Pro Studio aberto via `F7`: busca inteligente com desambiguação `Jó`/`João`, Busca Rápida 3 passos `Ctrl+B`, navegador 3 cliques e seleção contígua `X–Y` para o Roteiro)
-- `BibleDownloadModal`: `new-holyrics/slices/bible/ui/components/BibleDownloadModal.tsx`
-- `AutomationModal`: `new-holyrics/slices/automation/ui/components/AutomationModal.tsx`
-- `KeymapModal`: `new-holyrics/slices/keymap/ui/components/KeymapModal.tsx`
-- `RemotePairingModal`: `new-holyrics/slices/remote/ui/components/RemotePairingModal.tsx`
+- `MonitorConfigModal`: `slices/navigation/ui/components/MonitorConfigModal.tsx` (Seleção de monitores, resolução, fonte, escala e calibração física `offsetX/Y`, `scaleX/Y`)
+- `ProjectionThemeModal`: `slices/navigation/ui/components/ProjectionThemeModal.tsx` (Tema Global padrão, fundo bíblico e tipografia padrão)
+- `StageControlModal`: `slices/stage/ui/components/StageControlModal.tsx` (3 abas: `Palco`, `Cronômetros`, `Alertas`)
+- `SlidePreviewCard`: `slices/navigation/ui/components/SlidePreviewCard.tsx` (Card canônico 16:9 sem notas do orador)
+- `DiagnosticsModal`: `slices/navigation/ui/components/DiagnosticsModal.tsx`
+- `SongImporterModal`: `slices/songs/ui/components/SongImporterModal.tsx`
+- `SongHistoryModal`: `slices/songs/ui/components/SongHistoryModal.tsx`
+- `BibleStudioModal`: `slices/bible/ui/components/BibleStudioModal.tsx` (Diálogo amplo Slate Pro Studio aberto via `F7`: busca inteligente com desambiguação `Jó`/`João`, Busca Rápida 3 passos `Ctrl+B`, navegador 3 cliques e seleção contígua `X–Y` para o Roteiro)
+- `BibleDownloadModal`: `slices/bible/ui/components/BibleDownloadModal.tsx`
+- `AutomationModal`: `slices/automation/ui/components/AutomationModal.tsx`
+- `KeymapModal`: `slices/keymap/ui/components/KeymapModal.tsx`
+- `RemotePairingModal`: `slices/remote/ui/components/RemotePairingModal.tsx`
 
 ---
 

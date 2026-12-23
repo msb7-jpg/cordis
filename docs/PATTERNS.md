@@ -1,7 +1,7 @@
-# Architecture & Engineering Patterns — Cordis (`new-holyrics`)
+# Architecture & Engineering Patterns — Cordis (`.`)
 
-> Canonical engineering patterns, zero-overlap mechanical gates, and documentation standard for `new-holyrics/`.
-> For hard bans and `make check`, see [`GEMINI.md`](../GEMINI.md) and [`new-holyrics/AGENTS.md`](../new-holyrics/AGENTS.md). For domain invariants, see [`docs/BUSINESS_RULES.md`](BUSINESS_RULES.md).
+> Canonical engineering patterns, zero-overlap mechanical gates, and documentation standard for ``.
+> For hard bans and `make check`, see [`GEMINI.md`](../GEMINI.md) and [`AGENTS.md`](../AGENTS.md). For domain invariants, see [`docs/BUSINESS_RULES.md`](BUSINESS_RULES.md).
 
 ---
 
@@ -10,7 +10,7 @@
 Cordis uses a **Vertical Slice (Full-Stack Slice)** monorepo layout:
 
 ```text
-new-holyrics/
+
 ├── packages/
 │   ├── core/               # Pure, side-effect-free FSM, EventBus, Pino logger
 │   ├── eslint-plugin-component-exports/
@@ -88,4 +88,4 @@ All repository documentation follows this canonical layout (single source of tru
 | `docs/adr/<NNNN>-<kebab-case>.md` | `0001-vertical-slice-bun-monorepo.md` | Milestone Architecture Decision Records |
 | `docs/plans/<kebab-case>.md` | `engineering-gates-transfer.md` | Pre-code feature specs |
 | `docs/audits/<kebab-case>.md` | `rules-reality-map.md` | System & rule audits |
-| `AGENTS.md` / `GEMINI.md` | `GEMINI.md` (root), `AGENTS.md` (root pointer & `new-holyrics/AGENTS.md`) | Agent contracts & mechanical gates |
+| `AGENTS.md` / `GEMINI.md` | `GEMINI.md` (root), `AGENTS.md` (root pointer & `AGENTS.md`) | Agent contracts & mechanical gates |

@@ -1,4 +1,4 @@
-# Windows Distribution & Packaging Plan — LumenLite (`new-holyrics`)
+# Windows Distribution & Packaging Plan — LumenLite (`.`)
 
 > Formal specification for packaging LumenLite as a standalone Windows NSIS `.exe` installer backed by a Bun-compiled daemon sidecar, supporting both local cross-compilation (Ubuntu via `cargo-xwin` / native Windows) and automated GitHub Actions CI/CD artifacts.
 
@@ -77,7 +77,7 @@ LumenLite Install Directory
 2. **Local Installer Build (`make win-exe`):**
    - On Linux (Ubuntu): uses `cargo-xwin` + `x86_64-pc-windows-msvc` + `nsis` + `lld` to cross-compile the Windows `.exe` installer locally.
    - On Windows: uses native MSVC toolchain (`cargo tauri build --bundles nsis`).
-   - Outputs installer into `new-holyrics/dist-release/`.
+   - Outputs installer into `dist-release/`.
 3. **GitHub Actions CI/CD (`.github/workflows/build-windows.yml`):**
    - Runs on `windows-latest` on `workflow_dispatch` and `v*` tag pushes.
    - Runs `typecheck`, `format:check`, `lint`, and `bun test`.
@@ -87,7 +87,7 @@ LumenLite Install Directory
 
 ## 6. Approved Dependencies
 
-- `new-holyrics/apps/ui/src-tauri/Cargo.toml`:
+- `apps/ui/src-tauri/Cargo.toml`:
   - `tauri-plugin-shell = "2"` (sidecar spawn and lifecycle management)
   - `tauri-plugin-single-instance = "2"` (prevent duplicate app/daemon instances)
 - No new npm/bun packages required.

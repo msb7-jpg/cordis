@@ -1,4 +1,4 @@
-# Screen Flows & User Journeys — Cordis (`new-holyrics`)
+# Screen Flows & User Journeys — Cordis (`.`)
 
 > Canonical source of truth for end-to-end flows between screens, modals, remotes, and projection outputs.
 > Per [`GEMINI.md`](../GEMINI.md), consult this document before changing any screen transition or business rule, and update it alongside the corresponding E2E tests whenever behavior changes.

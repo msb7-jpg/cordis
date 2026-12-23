@@ -128,7 +128,7 @@ O Cordis verifica atualizações via **Tauri v2 Updater** consultando o manifest
 
 ## 🏛️ Estrutura do Repositório
 
-- **`new-holyrics/` (Cordis — Aplicação Principal):**
+- **`` (Cordis — Aplicação Principal):**
   - Arquitetura em fatias verticais (`slices/*`), núcleo determinístico puro (`packages/core`), daemon HTTP/WebSocket + SQLite WAL/FTS5 (`apps/daemon`), interface React 19 + Signals (`apps/ui`), shell Tauri v2 (`apps/ui/src-tauri`) e overlay transparente OBS (`apps/broadcast`).
 - **`docs/` (Documentação Técnica e Planos):**
   - [Arquitetura (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md)
@@ -157,11 +157,11 @@ make format                # Formata código com Biome
 ### Empacotamento Desktop Local
 
 ```bash
-# Windows (.exe NSIS em new-holyrics/dist-release/)
+# Windows (.exe NSIS em dist-release/)
 make prepare-win-bundle    # Compila UI, Broadcast, seeds e sidecar Windows
 make win-exe               # Gera instalador NSIS (nativo no Windows ou cross-compile via cargo-xwin no Linux)
 
-# Linux (.AppImage e .deb em new-holyrics/dist-release/)
+# Linux (.AppImage e .deb em dist-release/)
 make prepare-linux-bundle  # Compila UI, Broadcast, seeds e sidecar Linux (0755)
 make linux-bundle          # Gera .AppImage e .deb em host Linux
 

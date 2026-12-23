@@ -67,7 +67,7 @@
 - **Automation History Read-Only Graph:** Replace the 50-card list in `AutomationHistoryPanel.tsx` with a run selector + read-only flow preview (`ReactFlow` with `nodesDraggable={false}`, `nodesConnectable={false}`) where clicking any node displays its `input`/`output`/`error`/`durationMs` in a right-hand inspector panel.
 - **CLI Expansion (`apps/daemon/src/cli/`):** Add `automation` commands (`list`, `get`, `run`/`test`, `logs`/`history`, `node` inspection), improve `song` search/play payload (`totalSlides`/`slides`/`title` audit gap fix), and expand `liturgy` CRUD commands.
 - **Skills / CLI Screen in Ferramentas:** Add a dedicated modal/view inside **Ferramentas** listing copyable agent prompt templates ("skills") with CLI usage examples and file paths.
-- **E2E Coverage:** Add `new-holyrics/e2e/automation.e2e.ts` covering flow creation, test execution, and read-only log inspection.
+- **E2E Coverage:** Add `e2e/automation.e2e.ts` covering flow creation, test execution, and read-only log inspection.
 
 ### Phase 6 — Prop-Drilling & Ubiquitous Language Cleanup
 - Introduce scoped contexts / composition slots to collapse 4–6 level prop drilling and oversized prop interfaces (`MediaContextMenuProps`, `LiturgyScheduleColumnProps`, `OperatorTopBarProps`).

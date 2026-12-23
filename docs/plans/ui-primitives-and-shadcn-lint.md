@@ -1,14 +1,14 @@
 # Plan: `@shadcn/lint`, Anti-Shortcut UI Primitives Plugin & Domain-Agnostic Primitives
 
 ## Goal
-Introduce a 3-layer UI design-system governance architecture in `new-holyrics/` (`slices/*/ui/**` and `apps/ui/src/**`, excluding Tailwind v3.4 `apps/broadcast/**`):
+Introduce a 3-layer UI design-system governance architecture in `` (`slices/*/ui/**` and `apps/ui/src/**`, excluding Tailwind v3.4 `apps/broadcast/**`):
 
 1. **`@shadcn/lint` (ESLint 10, Tailwind v4):** Enforce semantic `@theme` color tokens, typography scale, `no-restyle`, `no-arbitrary-values`, `no-inline-styles`, `no-unknown-classes`, and `require-static-classes` with agent-actionable diagnostics.
 2. **Local ESLint plugin (`packages/eslint-plugin-ui-primitives`):** Ban native HTML controls (`<button>`, `<input>`, `<textarea>`, `<select>`, `<label>`, `<kbd>`, `<table>`), clickable non-semantic `<div>`/`<span>`, and raw surface-chrome classes on `<div>`/`<section>`/`<aside>`/`<header>`/`<footer>`/`<nav>`/`<article>` outside `apps/ui/src/components/ui/**`.
 3. **Domain-Agnostic UI Primitives (`apps/ui/src/components/ui/`):** Provide clean, generic, CVA-typed primitives and layout/surface containers (`variant`, `size`, `tone`, `padding`, `gap`, `radius`, `border`) with zero domain-specific variant names, preserving 100% of the Slate Pro Studio visual design while standardizing `AutomationModal` and cleaning all UI screens.
 
 ## Approved Dependency
-- **`@shadcn/lint`** (`devDependency` in `new-holyrics/package.json`), installed with `bun add -D @shadcn/lint`.
+- **`@shadcn/lint`** (`devDependency` in `package.json`), installed with `bun add -D @shadcn/lint`.
 
 ## Semantic `@theme` Tokens (`apps/ui/src/index.css`)
 Map the existing Slate Pro Studio palette 1:1 to semantic CSS variables:

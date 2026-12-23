@@ -1,4 +1,4 @@
-# System Architecture — Cordis (`new-holyrics`)
+# System Architecture — Cordis (`.`)
 
 High-level architecture, runtime topology, vertical slice map, and persistence boundaries for Cordis.
 
@@ -25,7 +25,7 @@ flowchart LR
 
 ---
 
-## 2. Monorepo Workspace Map (`new-holyrics/`)
+## 2. Monorepo Workspace Map (``)
 
 | Workspace / Directory | Role | Runtime |
 | --- | --- | --- |
@@ -38,7 +38,7 @@ flowchart LR
 
 ---
 
-## 3. Vertical Slices (`new-holyrics/slices/`)
+## 3. Vertical Slices (`slices/`)
 
 Each slice encapsulates `contracts/` (Zod v4 schemas), `daemon/` (persistence & routes), and `ui/` (components, hooks, queries, services):
 
@@ -77,4 +77,4 @@ Packaged Windows builds combine Tauri v2 with a Bun-compiled daemon sidecar (see
 - **Sidecar (`lumen-daemon-x86_64-pc-windows-msvc.exe`):** Compiled via `bun build --compile --target=bun-windows-x64` with `NODE_ENV=production` so Pino skips `pino-pretty` worker transports. Managed by `apps/ui/src-tauri/src/daemon.rs` (`tauri-plugin-shell` + `tauri-plugin-single-instance`).
 - **Same-Origin Static Serving (`apps/daemon/src/api/static-server.ts`):** When `LUMEN_RESOURCES_DIR` is set, the daemon serves `resources/ui/` (SPA fallback for `/`, `/projector`, `/stage`, `/remote/*`) and `resources/broadcast/` (under `/broadcast/`) on port `4040`. Tauri boots on an embedded splash page (`src-tauri/splash/index.html`), polls `GET /api/status`, and navigates all desktop windows to `http://127.0.0.1:4040/*` with `capabilities/default.json` `remote.urls` enabled.
 - **Runtime Paths (`apps/daemon/src/runtime-paths.ts`):** Centralizes `LUMEN_DATA_DIR` (`%APPDATA%\com.lumenlite.desktop` or `<exe_dir>/data` when `portable.txt` sits beside `Cordis.exe`), `LUMEN_RESOURCES_DIR` (including `seeds/pt_acrf.bib`), and optional `<LUMEN_DATA_DIR>/bin/ffmpeg.exe`.
-- **Build & Release Pipeline:** `new-holyrics/scripts/prepare-windows-bundle.ts` (`make prepare-win-bundle`) stages resources and compiles the sidecar; `make win-exe` builds the NSIS installer locally (`cargo-xwin` on Linux or native MSVC on Windows); `.github/workflows/build-windows.yml` builds, signs (`TAURI_SIGNING_PRIVATE_KEY`), generates `latest.json` (`scripts/generate-latest-json.ts`), and publishes `Cordis-Windows-x64-Installer` (plus `.exe.sig` and `latest.json` for `tauri-plugin-updater` on `v*` tags).
+- **Build & Release Pipeline:** `scripts/prepare-windows-bundle.ts` (`make prepare-win-bundle`) stages resources and compiles the sidecar; `make win-exe` builds the NSIS installer locally (`cargo-xwin` on Linux or native MSVC on Windows); `.github/workflows/build-windows.yml` builds, signs (`TAURI_SIGNING_PRIVATE_KEY`), generates `latest.json` (`scripts/generate-latest-json.ts`), and publishes `Cordis-Windows-x64-Installer` (plus `.exe.sig` and `latest.json` for `tauri-plugin-updater` on `v*` tags).
