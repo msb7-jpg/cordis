@@ -77,13 +77,15 @@ function ModalActiveStepBody({ controller }: { controller: ReturnType<typeof use
     return (
       <HolyricsSourceStep
         folderPath={controller.folderPath.value}
+        detectedInstalls={controller.detectedInstalls.value}
+        isDetecting={controller.isDetecting.value}
         isBusy={controller.isBusy.value}
         errorMessage={controller.errorMessage.value}
         onChangeFolderPath={value => {
           controller.folderPath.value = value;
         }}
         onSelectFiles={files => void controller.scanFiles(files)}
-        onScanFolder={() => void controller.scanLocalFolder()}
+        onScanFolder={overridePath => void controller.scanLocalFolder(overridePath)}
       />
     );
   }
@@ -113,7 +115,7 @@ function ModalActiveStepBody({ controller }: { controller: ReturnType<typeof use
  * Renderiza o assistente de importação do Holyrics em 3 etapas: origem, revisão e resultado.
  */
 export function HolyricsImportModal({ isOpen, onClose }: HolyricsImportModalProps) {
-  const controller = useHolyricsImportController();
+  const controller = useHolyricsImportController(isOpen);
   const handleClose = () => {
     controller.reset();
     onClose();

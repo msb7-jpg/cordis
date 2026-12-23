@@ -163,6 +163,30 @@ export const HolyricsApplyResultSchema = z.object({
 export type HolyricsApplyResult = z.infer<typeof HolyricsApplyResultSchema>;
 
 /**
+ * Instalação local do Holyrics detectada automaticamente no host.
+ */
+const DetectedHolyricsInstallSchema = z.object({
+  path: z.string(),
+  parentConfigPath: z.string().optional(),
+  markers: z.array(z.string()),
+  hasDatabase: z.boolean(),
+  hasSettings: z.boolean(),
+  hasThemes: z.boolean(),
+  hasHistory: z.boolean(),
+});
+/** Instalação local do Holyrics detectada automaticamente no host. */
+export type DetectedHolyricsInstall = z.infer<typeof DetectedHolyricsInstallSchema>;
+
+/**
+ * Resposta da detecção automática de instalações do Holyrics no host.
+ */
+export const HolyricsDetectResponseSchema = z.object({
+  installs: z.array(DetectedHolyricsInstallSchema),
+});
+/** Resposta da detecção automática de instalações do Holyrics no host. */
+export type HolyricsDetectResponse = z.infer<typeof HolyricsDetectResponseSchema>;
+
+/**
  * Metadados canônicos em português para exibição das categorias na UI.
  */
 export const IMPORT_CATEGORY_META: Record<
