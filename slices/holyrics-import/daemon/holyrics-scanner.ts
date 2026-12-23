@@ -4,7 +4,7 @@
  */
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { unzipSync } from 'fflate';
 import {
   IMPORT_CATEGORY_META,
@@ -101,7 +101,7 @@ export function readFilesFromZip(zipBytes: Uint8Array): RawScannedFile[] {
 }
 
 /**
- * Percorre recursivamente uma pasta local do Holyrics e carrega seus arquivos.
+ * Percorre recursivamente uma pasta local do Holyrics e carrega seus arquivos, incluindo `../config.properties` se existir.
  *
  * @param folderPath - Caminho absoluto da pasta no disco.
  * @returns Lista de arquivos brutos encontrados.
@@ -112,6 +112,14 @@ export function readFilesFromFolder(folderPath: string): RawScannedFile[] {
   }
   const files: RawScannedFile[] = [];
   collectFilesFromFolder(folderPath, folderPath, files);
+  const siblingConfig = join(dirname(folderPath), 'config.properties');
+  try {
+    if (statSync(siblingConfig).isFile() && !files.some(entry => entry.path.endsWith('config.properties'))) {
+      files.push({ path: 'config.properties', bytes: new Uint8Array(readFileSync(siblingConfig)) });
+    }
+  } catch {
+    // config.properties opcional no diretório pai.
+  }
   return files;
 }
 

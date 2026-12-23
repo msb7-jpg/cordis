@@ -1,29 +1,35 @@
 /**
  * @module slices/holyrics-import/ui/components/HolyricsSourceStep
- * @description Etapa 1 do assistente: escolha do arquivo de backup (.hbac/.zip), arquivos avulsos ou pasta local do Holyrics.
+ * @description Etapa 1 do assistente: prioriza instalações locais do Holyrics detectadas no host, com upload .hbac/.zip e caminho manual como fallback.
  */
 
-import { FileArchive, FolderOpen, Loader2, Upload } from '@ui/components/ui/icons';
+import { CheckCircle2, FileArchive, FolderOpen, Loader2, Upload } from '@ui/components/ui/icons';
+import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import { FileInput } from '@ui/components/ui/file-input';
 import { Input } from '@ui/components/ui/input';
 import { Label } from '@ui/components/ui/label';
+import type { DetectedHolyricsInstall } from '../../contracts/holyrics-import-contracts';
 
 interface HolyricsSourceStepProps {
   folderPath: string;
+  detectedInstalls: DetectedHolyricsInstall[];
+  isDetecting: boolean;
   isBusy: boolean;
   errorMessage: string | null;
   onChangeFolderPath: (value: string) => void;
   onSelectFiles: (files: File[]) => void;
-  onScanFolder: () => void;
+  onScanFolder: (overridePath?: string) => void;
 }
 
 /**
- * Renderiza os controles para selecionar a origem de dados do Holyrics.
+ * Renderiza os controles de origem priorizando o Holyrics instalado no host.
  */
 export function HolyricsSourceStep({
   folderPath,
+  detectedInstalls,
+  isDetecting,
   isBusy,
   errorMessage,
   onChangeFolderPath,
@@ -31,19 +37,85 @@ export function HolyricsSourceStep({
   onScanFolder,
 }: HolyricsSourceStepProps) {
   return (
-    <div className="flex flex-col gap-5 py-2">
-      <Card variant="muted" padding="lg">
-        <div className="flex flex-col items-center gap-3 text-center">
-          <FileArchive className="h-8 w-8 text-muted-foreground" />
-          <div className="flex flex-col gap-1">
-            <p className="text-sm font-medium text-foreground-strong">Backup do Holyrics (.hbac ou .zip)</p>
-            <p className="text-xs text-muted-foreground">
-              Ou selecione arquivos avulsos como <span className="font-mono">database.db</span>,{' '}
-              <span className="font-mono">set.hly</span>, <span className="font-mono">themes.hly</span>,{' '}
-              <span className="font-mono">history.json</span> ou <span className="font-mono">.bib</span>.
-            </p>
+    <div className="flex flex-col gap-4 py-2">
+      {isDetecting && (
+        <Card variant="muted" padding="md">
+          <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
+            <Loader2 className="h-4 w-4 animate-spin text-live" />
+            <span>Procurando instalação local do Holyrics neste computador...</span>
           </div>
+        </Card>
+      )}
 
+      {!isDetecting && detectedInstalls.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <Label size="xs">Detectado automaticamente neste computador</Label>
+          {detectedInstalls.map(install => (
+            <Card key={install.path} variant="muted" padding="md">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex min-w-0 flex-col gap-1">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-live" />
+                    <span className="truncate font-mono text-xs text-foreground-strong">{install.path}</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {install.markers.map(marker => (
+                      <Badge key={marker} variant="default" size="xs">
+                        {marker}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+                <Button variant="default" size="default" disabled={isBusy} onClick={() => onScanFolder(install.path)}>
+                  {isBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+                  <span>Analisar Agora</span>
+                </Button>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      <Card variant="ghost" padding="md">
+        <div className="flex flex-col gap-2.5">
+          <div className="flex items-center gap-2">
+            <FolderOpen className="h-4 w-4 text-muted-foreground" />
+            <Label htmlFor="holyrics-folder-path" size="xs">
+              Ou informe manualmente a pasta do Holyrics
+            </Label>
+          </div>
+          <div className="flex items-center gap-2">
+            <Input
+              id="holyrics-folder-path"
+              value={folderPath}
+              disabled={isBusy}
+              onChange={event => onChangeFolderPath(event.target.value)}
+              placeholder="Ex.: C:\Holyrics\files ou /home/usuario/Holyrics/files"
+              className="min-w-0 flex-1"
+            />
+            <Button
+              variant="secondary"
+              size="default"
+              disabled={isBusy || !folderPath.trim()}
+              onClick={() => onScanFolder()}
+            >
+              Analisar Pasta
+            </Button>
+          </div>
+        </div>
+      </Card>
+
+      <Card variant="ghost" padding="md">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <FileArchive className="h-5 w-5 shrink-0 text-muted-foreground" />
+            <div className="flex min-w-0 flex-col">
+              <p className="text-xs font-medium text-foreground-strong">Ou envie um backup (.hbac / .zip)</p>
+              <p className="truncate text-caption text-subtle-foreground">
+                Suporta database.db, set.hly, themes.hly, history.json, .bib e mídias.
+              </p>
+            </div>
+          </div>
           <FileInput
             id="holyrics-file-upload"
             multiple
@@ -56,41 +128,14 @@ export function HolyricsSourceStep({
             }}
           />
           <Button
-            variant="default"
+            variant="secondary"
             size="default"
             disabled={isBusy}
             onClick={() => document.getElementById('holyrics-file-upload')?.click()}
           >
-            {isBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-            <span>{isBusy ? 'Analisando...' : 'Selecionar Backup ou Arquivos'}</span>
+            {isBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+            <span>Selecionar Arquivo</span>
           </Button>
-        </div>
-      </Card>
-
-      <Card variant="ghost" padding="md">
-        <div className="flex flex-col gap-2.5">
-          <div className="flex items-center gap-2">
-            <FolderOpen className="h-4 w-4 text-muted-foreground" />
-            <Label htmlFor="holyrics-folder-path" size="xs">
-              Ou informe o caminho de uma pasta local do Holyrics
-            </Label>
-          </div>
-          <div className="flex items-center gap-2">
-            <Input
-              id="holyrics-folder-path"
-              value={folderPath}
-              disabled={isBusy}
-              onChange={event => onChangeFolderPath(event.target.value)}
-              placeholder="Ex.: C:\Holyrics\files ou /home/usuario/Holyrics/files"
-              className="min-w-0 flex-1"
-            />
-            <Button variant="secondary" size="default" disabled={isBusy || !folderPath.trim()} onClick={onScanFolder}>
-              Analisar Pasta
-            </Button>
-          </div>
-          <p className="text-caption text-subtle-foreground">
-            A análise é apenas leitura: nada é alterado no Cordis até você revisar e confirmar na próxima etapa.
-          </p>
         </div>
       </Card>
 

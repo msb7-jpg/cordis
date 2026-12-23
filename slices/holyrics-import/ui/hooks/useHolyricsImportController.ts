@@ -9,11 +9,13 @@ import { songKeys } from '@slices/songs/ui/queries/songs-query-keys';
 import { bibleKeys } from '@slices/bible/ui/queries/bible-query-keys';
 import { mediaQueryKeys } from '@slices/media/ui/queries/media-queries';
 import type {
+  DetectedHolyricsInstall,
   HolyricsApplyResult,
   HolyricsScanResult,
   ImportSupportStatus,
 } from '../../contracts/holyrics-import-contracts';
 import { holyricsImportService } from '../services/holyrics-import-service';
+import { useHolyricsAutoDetect } from './useHolyricsAutoDetect';
 
 /** Etapa ativa no assistente de importação do Holyrics. */
 type HolyricsImportStep = 'source' | 'review' | 'result';
@@ -21,16 +23,19 @@ type HolyricsImportStep = 'source' | 'review' | 'result';
 export type HolyricsReviewFilter = 'all' | ImportSupportStatus;
 
 /**
- * Gerencia estado de leitura, seleção seletiva e aplicação da importação do Holyrics.
+ * Gerencia estado de leitura, auto-detecção no host, seleção seletiva e aplicação da importação do Holyrics.
  *
+ * @param isOpen - Indica se o modal está aberto para disparar a auto-detecção do host.
  * @returns Estado reativo e ações do assistente de importação.
  */
-export function useHolyricsImportController() {
+export function useHolyricsImportController(isOpen: boolean) {
   const queryClient = useQueryClient();
   const step = useSignal<HolyricsImportStep>('source');
   const isBusy = useSignal(false);
+  const isDetecting = useSignal(false);
   const errorMessage = useSignal<string | null>(null);
   const folderPath = useSignal('');
+  const detectedInstalls = useSignal<DetectedHolyricsInstall[]>([]);
   const scanResult = useSignal<HolyricsScanResult | null>(null);
   const applyResult = useSignal<HolyricsApplyResult | null>(null);
   const selectedIds = useSignal<Set<string>>(new Set());
@@ -83,12 +88,13 @@ export function useHolyricsImportController() {
     }
   };
 
-  const scanLocalFolder = async () => {
-    const trimmed = folderPath.value.trim();
+  const scanLocalFolder = async (overridePath?: string) => {
+    const trimmed = (overridePath ?? folderPath.value).trim();
     if (!trimmed) {
       errorMessage.value = 'Informe o caminho completo da pasta Holyrics/files.';
       return;
     }
+    folderPath.value = trimmed;
     isBusy.value = true;
     errorMessage.value = null;
     try {
@@ -100,6 +106,16 @@ export function useHolyricsImportController() {
       isBusy.value = false;
     }
   };
+
+  useHolyricsAutoDetect({
+    isOpen,
+    detectedInstalls,
+    folderPath,
+    isDetecting,
+    isBusy,
+    errorMessage,
+    onAutoScanComplete: hydrateFromScan,
+  });
 
   const toggleItem = (itemId: string) => {
     const next = new Set(selectedIds.value);
@@ -166,8 +182,10 @@ export function useHolyricsImportController() {
   return {
     step,
     isBusy,
+    isDetecting,
     errorMessage,
     folderPath,
+    detectedInstalls,
     scanResult,
     applyResult,
     selectedIds,

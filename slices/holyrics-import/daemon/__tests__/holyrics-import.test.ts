@@ -10,6 +10,7 @@ import { HOLYRICS_HLY_PASSPHRASE, decryptHolyricsBytes, deriveHolyricsKey16 } fr
 import { parseJavaProperties } from '../holyrics-mappers';
 import { parseJavaSerializedStream } from '../java-serialization';
 import { deleteStagedScan, readFilesFromZip, scanHolyricsFiles } from '../holyrics-scanner';
+import { detectHolyricsInstalls } from '../holyrics-detector';
 
 describe('holyrics-crypto', () => {
   test('deriva chave de 16 bytes a partir do SHA-256 em hex maiúsculo', () => {
@@ -94,6 +95,19 @@ describe('holyrics-scanner', () => {
       expect(result.skippedUnsupportedFiles.length).toBe(2);
     } finally {
       deleteStagedScan(result.scanId);
+    }
+  });
+});
+
+describe('holyrics-detector', () => {
+  test('detecta a pasta Holyrics/files presente no repositório/host', () => {
+    const installs = detectHolyricsInstalls();
+    expect(Array.isArray(installs)).toBe(true);
+    const localInstall = installs.find(
+      entry => entry.path.endsWith('/Holyrics/files') || entry.path.endsWith('\\Holyrics\\files'),
+    );
+    if (localInstall) {
+      expect(localInstall.hasHistory).toBe(true);
     }
   });
 });

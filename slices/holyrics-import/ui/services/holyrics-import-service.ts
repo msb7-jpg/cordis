@@ -3,16 +3,30 @@
  * @description Cliente HTTP tipado (Ky + Zod v4) para análise e importação de configurações/dados do Holyrics.
  */
 
-import { httpClient } from '@ui/core/network/http-client';
+import { ApiError, httpClient, rawKy } from '@ui/core/network/http-client';
 import {
   HolyricsApplyResultSchema,
+  HolyricsDetectResponseSchema,
   HolyricsScanResultSchema,
   type HolyricsApplyRequest,
   type HolyricsApplyResult,
+  type HolyricsDetectResponse,
   type HolyricsScanResult,
 } from '../../contracts/holyrics-import-contracts';
 
 export const holyricsImportService = {
+  /**
+   * Detecta automaticamente instalações locais do Holyrics no host.
+   *
+   * @param signal - Sinal de cancelamento opcional.
+   * @returns Lista de instalações válidas encontradas.
+   */
+  async detectInstalls(signal?: AbortSignal): Promise<HolyricsDetectResponse> {
+    return httpClient.get('/api/holyrics-import/detect', {
+      signal,
+      schema: HolyricsDetectResponseSchema,
+    });
+  },
   /**
    * Envia arquivos `.hbac`, `.zip` ou arquivos avulsos do Holyrics para análise sem alterar dados locais.
    *
@@ -24,10 +38,20 @@ export const holyricsImportService = {
     for (const file of files) {
       formData.append('files', file);
     }
-    return httpClient.post('/api/holyrics-import/scan', formData, {
-      schema: HolyricsScanResultSchema,
+    const response = await rawKy.post('api/holyrics-import/scan', {
+      body: formData,
       timeout: 120_000,
+      throwHttpErrors: false,
     });
+    const envelope = (await response.json()) as { ok: boolean; data?: unknown; error?: string };
+    if (!response.ok || !envelope.ok) {
+      throw new ApiError(envelope.error ?? `Erro HTTP ${response.status}`, response.status, envelope);
+    }
+    const parsed = HolyricsScanResultSchema.safeParse(envelope.data);
+    if (!parsed.success) {
+      throw new ApiError(`Falha na validação da resposta: ${parsed.error.message}`, response.status, envelope.data);
+    }
+    return parsed.data;
   },
 
   /**
