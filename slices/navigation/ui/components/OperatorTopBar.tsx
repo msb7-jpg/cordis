@@ -39,6 +39,7 @@ interface OperatorTopBarProps {
   onOpenRemotePairing?: () => void;
   onOpenBibleDownloads?: () => void;
   onOpenPptxModal?: () => void;
+  onOpenHolyricsImport?: () => void;
   onOpenTrash?: () => void;
   onOpenDiagnostics?: () => void;
 }
@@ -201,6 +202,7 @@ export function OperatorTopBar(props: OperatorTopBarProps) {
           onOpenRemotePairing={props.onOpenRemotePairing}
           onOpenBibleDownloads={props.onOpenBibleDownloads}
           onOpenPptxModal={props.onOpenPptxModal}
+          onOpenHolyricsImport={props.onOpenHolyricsImport}
           onOpenTrash={props.onOpenTrash}
           onOpenDiagnostics={props.onOpenDiagnostics}
         />

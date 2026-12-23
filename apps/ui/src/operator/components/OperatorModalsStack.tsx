@@ -22,6 +22,7 @@ import { songKeys } from '@slices/songs/ui/queries/songs-query-keys';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
 import { StageControlModal } from '@slices/stage/ui/components/StageControlModal';
 import { TrashModal } from '@slices/trash/ui/components/TrashModal';
+import { HolyricsImportModal } from '@slices/holyrics-import/ui/components/HolyricsImportModal';
 import type { useOperatorModalsAndLiturgy } from '../hooks/useOperatorModalsAndLiturgy';
 import { SpotlightDialog } from './SpotlightDialog';
 
@@ -180,6 +181,12 @@ export function OperatorModalsStack({
         isOpen={modals.isTrashOpen.value}
         onClose={() => {
           modals.isTrashOpen.value = false;
+        }}
+      />
+      <HolyricsImportModal
+        isOpen={modals.isHolyricsImportOpen.value}
+        onClose={() => {
+          modals.isHolyricsImportOpen.value = false;
         }}
       />
       <AgentSkillsModal

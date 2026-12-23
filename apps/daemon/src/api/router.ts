@@ -5,6 +5,7 @@
 
 import { handleAutomationRoutes } from '@slices/automation';
 import { handleBibleRoutes } from '@slices/bible/daemon/routes/bible-router';
+import { handleHolyricsImportRoutes } from '@slices/holyrics-import';
 import { handleKeymapRoutes } from '@slices/keymap';
 import { handleLiturgyRoutes } from '@slices/liturgy/daemon/routes/liturgy-router';
 import { handleMediaRoutes } from '@slices/media';
@@ -49,6 +50,7 @@ const SLICE_ROUTE_HANDLERS: readonly SliceRouteHandler[] = [
   (request, targetUrl, context) => handleBibleRoutes(targetUrl, context, request),
   handleLiturgyRoutes,
   handleAutomationRoutes,
+  handleHolyricsImportRoutes,
   handleKeymapRoutes,
   handleTrashRoutes,
   handleMediaRoutes,
