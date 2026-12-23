@@ -4,7 +4,7 @@
  */
 
 import { useEffect } from 'react';
-import type { ActionCommand } from '@lumen/core';
+import type { ActionCommand } from '@cordis/core';
 
 const PROJECTOR_SHORTCUT_KEY = {
   F1: 'F1',

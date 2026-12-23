@@ -142,7 +142,7 @@ describe('Cordis Headless CLI (apps/daemon/src/cli.ts)', () => {
     });
   }
 
-  it('exibe ajuda detalhada com lumen --help', async () => {
+  it('exibe ajuda detalhada com cordis --help', async () => {
     const { stdout, code } = await runCli(['--help']);
     expect(code).toBe(0);
     expect(stdout).toContain('Cordis CLI');
@@ -165,7 +165,7 @@ describe('Cordis Headless CLI (apps/daemon/src/cli.ts)', () => {
     expect(dispatchedTypes).toContain('TOGGLE_OUTPUT_CONTROL');
   });
 
-  it('consulta telemetria com lumen status --json', async () => {
+  it('consulta telemetria com cordis status --json', async () => {
     const { stdout, code } = await runCli(['status', '--json']);
     expect(code).toBe(0);
     const json = JSON.parse(stdout);
@@ -174,7 +174,7 @@ describe('Cordis Headless CLI (apps/daemon/src/cli.ts)', () => {
     expect(json.songsCount).toBe(42);
   });
 
-  it('lista atalhos com lumen keymap list --json', async () => {
+  it('lista atalhos com cordis keymap list --json', async () => {
     const { stdout, code } = await runCli(['keymap', 'list', '--json']);
     expect(code).toBe(0);
     const json = JSON.parse(stdout);
@@ -183,7 +183,7 @@ describe('Cordis Headless CLI (apps/daemon/src/cli.ts)', () => {
     expect(json.data.bindings[0].action).toBe('NAV_NEXT');
   });
 
-  it('lista mídias com lumen media list --json', async () => {
+  it('lista mídias com cordis media list --json', async () => {
     const { stdout, code } = await runCli(['media', 'list', '--json']);
     expect(code).toBe(0);
     const json = JSON.parse(stdout);
@@ -192,7 +192,7 @@ describe('Cordis Headless CLI (apps/daemon/src/cli.ts)', () => {
     expect(json.data[0].id).toBe('bg-loop-test');
   });
 
-  it('lista playlists de áudio com lumen audio playlists --json', async () => {
+  it('lista playlists de áudio com cordis audio playlists --json', async () => {
     const { stdout, code } = await runCli(['audio', 'playlists', '--json']);
     expect(code).toBe(0);
     const json = JSON.parse(stdout);
@@ -201,7 +201,7 @@ describe('Cordis Headless CLI (apps/daemon/src/cli.ts)', () => {
     expect(json.data[0].id).toBe('playlist-preludio');
   });
 
-  it('lista fluxos de automação com lumen automation list --json', async () => {
+  it('lista fluxos de automação com cordis automation list --json', async () => {
     const { stdout, code } = await runCli(['automation', 'list', '--json']);
     expect(code).toBe(0);
     const json = JSON.parse(stdout);
@@ -211,7 +211,7 @@ describe('Cordis Headless CLI (apps/daemon/src/cli.ts)', () => {
     expect(json.data[0].nodesCount).toBe(1);
   });
 
-  it('lista histórico de automação com lumen automation logs --json', async () => {
+  it('lista histórico de automação com cordis automation logs --json', async () => {
     const { stdout, code } = await runCli(['automation', 'logs', '--json']);
     expect(code).toBe(0);
     const json = JSON.parse(stdout);
@@ -220,7 +220,7 @@ describe('Cordis Headless CLI (apps/daemon/src/cli.ts)', () => {
     expect(json.data[0].id).toBe('run-1');
   });
 
-  it('executa fluxo de automação com lumen automation run --json', async () => {
+  it('executa fluxo de automação com cordis automation run --json', async () => {
     const { stdout, code } = await runCli(['automation', 'run', 'flow-obs', '--json']);
     expect(code).toBe(0);
     const json = JSON.parse(stdout);

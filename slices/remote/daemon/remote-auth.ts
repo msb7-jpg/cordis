@@ -6,7 +6,7 @@
 import { networkInterfaces } from 'node:os';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import type { ActionCommand } from '@lumen/core';
+import type { ActionCommand } from '@cordis/core';
 import {
   RemoteServerConfigSchema,
   type RemoteAuthorizationResult,

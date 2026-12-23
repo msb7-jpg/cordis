@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from 'react';
 import { useSignal } from '@preact/signals-react';
 import { Sliders, Music, Film } from '@ui/components/ui/icons';
-import type { ScreenState } from '@lumen/core';
+import type { ScreenState } from '@cordis/core';
 import { Button } from '@ui/components/ui/button';
 import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
 import { Slider } from '@ui/components/ui/slider';

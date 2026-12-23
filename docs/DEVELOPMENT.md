@@ -69,8 +69,8 @@ sudo apt-get update && sudo apt-get install -y \
 
 | Plataforma | Caminho padrão |
 |---|---|
-| **Windows** | `%APPDATA%\com.lumenlite.desktop` |
-| **Linux** | `~/.local/share/com.lumenlite.desktop` |
+| **Windows** | `%APPDATA%\com.cordis.desktop` |
+| **Linux** | `~/.local/share/com.cordis.desktop` |
 
 Para o modo portátil, crie um arquivo vazio `portable.txt` ao lado do executável. O app passa a salvar o banco, os roteiros e as mídias em `./data`.
 

@@ -1,5 +1,5 @@
 /**
- * @module lumen/daemon
+ * @module cordis/daemon
  * @description Ponto de entrada e orquestrador central do servidor de aplicação e WebSocket nativo do Cordis.
  *
  * ## Responsabilidades:
@@ -10,8 +10,8 @@
  */
 
 import { existsSync } from 'node:fs';
-import { FsmEngine } from '@lumen/core';
-import { createLogger } from '@lumen/core/logger';
+import { FsmEngine } from '@cordis/core';
+import { createLogger } from '@cordis/core/logger';
 import { AutomationRepository, DagRunner, ObsClient } from '@slices/automation';
 import { BibleRepository } from '@slices/bible';
 import { KeymapRepository } from '@slices/keymap';

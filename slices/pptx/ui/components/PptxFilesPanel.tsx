@@ -67,7 +67,7 @@ function renderPptxFolders(controller: PptxPanelController) {
         active={controller.dropTargetFolder === folderPath}
         onSelect={() => controller.setCurrentFolder(folderPath)}
         onDragOver={event => {
-          if (event.dataTransfer.types.includes('application/lumen-move-ids')) {
+          if (event.dataTransfer.types.includes('application/cordis-move-ids')) {
             event.preventDefault();
             event.stopPropagation();
             controller.setDropTargetFolder(folderPath);

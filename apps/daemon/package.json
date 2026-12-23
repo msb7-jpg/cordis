@@ -1,9 +1,9 @@
 {
-  "name": "@lumen/daemon",
+  "name": "@cordis/daemon",
   "version": "0.1.0",
   "type": "module",
   "bin": {
-    "lumen": "./src/cli.ts"
+    "cordis": "./src/cli.ts"
   },
   "scripts": {
     "dev": "bun --watch src/index.ts",
@@ -11,7 +11,7 @@
     "cli": "bun src/cli.ts"
   },
   "dependencies": {
-    "@lumen/core": "workspace:*",
+    "@cordis/core": "workspace:*",
     "pino": "^10.4.0"
   }
 }

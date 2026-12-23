@@ -3,7 +3,7 @@
  * @description Funções puras de montagem de slides e comandos `PRESENT_ITEM` para o console do operador.
  */
 
-import type { ActionCommand, SlideItem } from '@lumen/core';
+import type { ActionCommand, SlideItem } from '@cordis/core';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
 import type { TextNoteCategory } from '@slices/liturgy/contracts/note-slide-helpers';
 import type { PptxPresentation, PptxRenderEngine } from '@slices/pptx/contracts/pptx-contracts';

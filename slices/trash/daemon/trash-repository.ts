@@ -14,7 +14,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
-import { createLogger } from '@lumen/core';
+import { createLogger } from '@cordis/core';
 import {
   EMPTY_TRASH_STORE,
   TrashStoreSchema,

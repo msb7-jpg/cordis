@@ -14,7 +14,7 @@
 
 import { existsSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createLogger } from '@lumen/core';
+import { createLogger } from '@cordis/core';
 import { KeymapConfigSchema, DEFAULT_KEYMAP_CONFIG, type KeymapConfig } from '../contracts/keymap-contracts';
 
 const logger = createLogger('keymap-repo');

@@ -3,7 +3,7 @@
  * @description Funções puras para dividir anotações e textos livres em múltiplos slides usando linhas em branco.
  */
 
-import type { SlideItem } from '@lumen/core';
+import type { SlideItem } from '@cordis/core';
 
 /**
  * Categorias suportadas para itens `TEXT` (anotações de culto e avisos).

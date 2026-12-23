@@ -3,7 +3,7 @@ import type { Server } from 'bun';
 import { Database } from 'bun:sqlite';
 import { resolve } from 'node:path';
 import { existsSync, unlinkSync } from 'node:fs';
-import { FsmEngine } from '@lumen/core';
+import { FsmEngine } from '@cordis/core';
 import { SongRepository, VagalumeClient } from '@slices/songs';
 import type { Song } from '@slices/songs';
 import { BibleRepository } from '@slices/bible';

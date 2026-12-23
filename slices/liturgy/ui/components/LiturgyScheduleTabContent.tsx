@@ -3,7 +3,7 @@
  * @description Renderização do conteúdo ativo das abas da coluna esquerda (Roteiro, Letras, Mídias e Arquivos).
  */
 
-import type { ScreenState, BackgroundLayer } from '@lumen/core';
+import type { ScreenState, BackgroundLayer } from '@cordis/core';
 import type { SongSearchResult } from '@slices/songs/contracts/song-contracts';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
 import type { PptxPresentation } from '@slices/pptx/contracts/pptx-contracts';

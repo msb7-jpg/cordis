@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from 'bun:test';
 import { renderToString } from 'react-dom/server';
-import type { ForegroundLayer } from '@lumen/core';
+import type { ForegroundLayer } from '@cordis/core';
 import { ForegroundTextDisplay } from '../components/ForegroundTextDisplay';
 
 describe('ForegroundTextDisplay', () => {

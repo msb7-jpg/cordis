@@ -5,7 +5,7 @@
 
 import { existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { createLogger } from '@lumen/core';
+import { createLogger } from '@cordis/core';
 import { BroadcastSettingsSchema, type BroadcastSettings } from '../contracts/broadcast-contracts';
 import {
   DEFAULT_GLOBAL_THEME,

@@ -78,7 +78,7 @@ win-tauri-build: ## [Windows] Compila o executavel .exe / instalador Tauri v2 na
 	@WIN_PATH=$$(wslpath -w "$$(pwd)/$(UI_DIR)"); \
 	powershell.exe -NoProfile -Command "Set-Location '$$WIN_PATH'; cargo tauri build"
 
-prepare-win-bundle: ## Empacota UI, Broadcast, semente biblica e sidecar Windows (lumen-daemon.exe)
+prepare-win-bundle: ## Empacota UI, Broadcast, semente biblica e sidecar Windows (cordis-daemon.exe)
 	bun run prepare:win
 
 win-exe: prepare-win-bundle ## Gera instalador NSIS Windows (.exe) em dist-release/
@@ -107,7 +107,7 @@ win-exe: prepare-win-bundle ## Gera instalador NSIS Windows (.exe) em dist-relea
 	fi
 	@echo "[OK] Instalador salvo em dist-release/"
 
-prepare-linux-bundle: ## Empacota UI, Broadcast, semente biblica e sidecar Linux (lumen-daemon)
+prepare-linux-bundle: ## Empacota UI, Broadcast, semente biblica e sidecar Linux (cordis-daemon)
 	bun run prepare:linux
 
 linux-bundle: prepare-linux-bundle ## Gera pacotes Linux (.AppImage e .deb) em dist-release/

@@ -1,5 +1,5 @@
 /**
- * @module lumen/daemon/api/router
+ * @module cordis/daemon/api/router
  * @description Despachante HTTP central do daemon, gerenciando CORS, WebSocket upgrade e delegação de rotas.
  */
 

@@ -5,7 +5,7 @@
 
 import { useSignal } from '@preact/signals-react';
 import { Presentation, Upload, Tv, Trash2 } from '@ui/components/ui/icons';
-import type { ActionCommand, ScreenState } from '@lumen/core';
+import type { ActionCommand, ScreenState } from '@cordis/core';
 import { Button } from '@ui/components/ui/button';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { FileInput } from '@ui/components/ui/file-input';

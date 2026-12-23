@@ -1,9 +1,9 @@
 /**
- * @module lumen/daemon/ws/ws-handler
+ * @module cordis/daemon/ws/ws-handler
  * @description Manipulador de ciclo de vida das conexões WebSocket e sincronização reativa com a FSM e StageEngine.
  */
 
-import type { ActionCommand, FsmEngine, ScreenState } from '@lumen/core';
+import type { ActionCommand, FsmEngine, ScreenState } from '@cordis/core';
 import type { DisplayRepository } from '@slices/navigation';
 import type { LiveStageState, StageEngine } from '@slices/stage';
 import type { Server, ServerWebSocket } from 'bun';

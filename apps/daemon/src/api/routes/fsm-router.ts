@@ -1,5 +1,5 @@
 /**
- * @module lumen/daemon/api/routes/fsm-router
+ * @module cordis/daemon/api/routes/fsm-router
  * @description Handler REST para comandos de despacho direto na Máquina de Estados Finita (`/api/fsm/*`).
  *
  * ## Responsabilidades:
@@ -7,7 +7,7 @@
  * - GET `/api/fsm/state`: Retorna o estado atual da projeção (`ScreenState`).
  */
 
-import type { ActionCommand } from '@lumen/core';
+import type { ActionCommand } from '@cordis/core';
 import type { ApiContext } from '../context';
 import { jsonResponse } from '../context';
 

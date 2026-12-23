@@ -3,7 +3,7 @@
  * @description Store external agnóstico do React para gerenciamento da conexão WebSocket com o Daemon.
  */
 
-import { INITIAL_SCREEN_STATE, type ActionCommand, type ScreenState } from '@lumen/core';
+import { INITIAL_SCREEN_STATE, type ActionCommand, type ScreenState } from '@cordis/core';
 import {
   DEFAULT_GLOBAL_THEME,
   DEFAULT_PROJECTOR_CONFIG,
@@ -47,7 +47,7 @@ function createChannel<TValue>() {
 /**
  * Store external singleton para controle e sincronização de eventos WebSocket.
  */
-export class LumenWebSocketStore {
+export class CordisWebSocketStore {
   private socket: WebSocket | null = null;
   private screenState: ScreenState = INITIAL_SCREEN_STATE;
   private stageState: LiveStageState = INITIAL_LIVE_STAGE_STATE;
@@ -120,7 +120,7 @@ export class LumenWebSocketStore {
     if (this.socket && this.socket.readyState === WebSocket.OPEN) {
       this.socket.send(JSON.stringify({ type: 'DISPATCH', command }));
     } else {
-      console.warn('[LumenWS] Comando ignorado: WebSocket desconectado.');
+      console.warn('[CordisWS] Comando ignorado: WebSocket desconectado.');
     }
   }
 
@@ -204,4 +204,4 @@ export class LumenWebSocketStore {
   }
 }
 
-export const wsStore = new LumenWebSocketStore();
+export const wsStore = new CordisWebSocketStore();

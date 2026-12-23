@@ -1,19 +1,19 @@
 ---
-name: lumen-domain
-description: "Dicionário de domínio, mapeamento espacial de telas e componentes, linguagem ubíqua e arquitetura do LumenLite (port isomórfico/moderno do Holyrics)."
+name: cordis-domain
+description: "Dicionário de domínio, mapeamento espacial de telas e componentes, linguagem ubíqua e arquitetura do Cordis (port isomórfico/moderno do Holyrics)."
 ---
 
-# Skill: Domínio, Arquitetura e Mapeamento Espacial do LumenLite
+# Skill: Domínio, Arquitetura e Mapeamento Espacial do Cordis
 
-Esta skill documenta o modelo mental, a linguagem ubíqua, a disposição espacial física/visual e a topologia de código do **LumenLite** — a plataforma moderna e de alta fidelidade para projeção litúrgica em igrejas (port evolutivo do Holyrics original).
+Esta skill documenta o modelo mental, a linguagem ubíqua, a disposição espacial física/visual e a topologia de código do **Cordis** — a plataforma moderna e de alta fidelidade para projeção litúrgica em igrejas (port evolutivo do Holyrics original).
 
-Qualquer agente ou desenvolvedor atuando no LumenLite deve utilizar esta skill como fonte canônica de termos, layout de interface e mapeamento de componentes.
+Qualquer agente ou desenvolvedor atuando no Cordis deve utilizar esta skill como fonte canônica de termos, layout de interface e mapeamento de componentes.
 
 ---
 
 ## 1. Visão Geral do Sistema e Filosofia de Operação
 
-O LumenLite foi projetado especificamente para a **cabine multimídia de igreja**, onde o operador trabalha sob alta pressão e ambientes de baixa luminosidade.
+O Cordis foi projetado especificamente para a **cabine multimídia de igreja**, onde o operador trabalha sob alta pressão e ambientes de baixa luminosidade.
 
 ### Princípios Operacionais Fundamentais:
 1. **Design System "Slate Pro Studio Refined":**
@@ -22,7 +22,7 @@ O LumenLite foi projetado especificamente para a **cabine multimídia de igreja*
    - Semântica clara de estado: borda verde esmeralda (`border-live/60` via `Card variant="positive"`, sem ícone `<LiveIndicator />` redundante) sinaliza exclusivamente "Ao Vivo no Telão" e o destaque branco de alto contraste (`accent` `#F4F4F5` / `#FFFFFF`) sinaliza seleção/foco de Workspace e seleção múltipla (Marquee).
    - **Exclusividade de Stream Principal (`FEAT-009`, `BUG-023`):** apenas **um stream visual principal** ocupa a projeção ao mesmo tempo (Vídeo em tela cheia, Imagem, Letra, Bíblia, Slides ou Contagem Regressiva). Apenas **Áudio** reproduz em segundo plano junto com letras/slides/Bíblia (e pausa automaticamente ao projetar vídeo com som em tela cheia).
 2. **Determinismo e Tolerância a Falhas:**
-   - O núcleo do sistema (`@lumen/core`) opera como uma Máquina de Estados Finita (FSM) imutável e determinística.
+   - O núcleo do sistema (`@cordis/core`) opera como uma Máquina de Estados Finita (FSM) imutável e determinística.
    - **Controles de Saída (`outputControl` via `OutputControlsToolbar`):** acessíveis instantaneamente abaixo do preview 16:9 no painel direito (`Blackout`, `Ocultar Letra`, `Congelar`).
 3. **Multi-Display Nativo e Desacoplado:**
    - A interface do operador não projeta diretamente na sua janela: envia estado via WebSocket para renderizadores dedicados (`/projector`, `/stage`, `/broadcast`, `/remote/operator`, `/remote/preacher`), incluindo calibração física (`offsetX/Y`, `scaleX/Y`), Tema Global e status ao vivo.
@@ -35,7 +35,7 @@ A interface principal do operador (`OperatorView.tsx`) é organizada em 3 coluna
 
 ```
 +----------------------------------------------------------------------------------------------------------+
-| [TOP BAR] LumenLite | Título Editável + Menu Roteiro | Buscar Global (Spotlight) | Ferramentas + Status  |
+| [TOP BAR] Cordis | Título Editável + Menu Roteiro | Buscar Global (Spotlight) | Ferramentas + Status  |
 +----------------------------------------------------------------------------------------------------------+
 | [COLUNA 1 - ESQUERDA]        | [COLUNA 2 - CENTRO / WORKSPACE]   | [COLUNA 3 - DIREITA]                  |
 | Abas em pílula única (6):    | Preview & Operação Ativa:         | [Superior] Monitor de Saída           |
@@ -62,7 +62,7 @@ A interface principal do operador (`OperatorView.tsx`) é organizada em 3 coluna
      - Sub-itens diretos com indicadores ativos ao vivo para **Palco (Recado)**, **Cronômetros** e **Alertas Lower Third** (`StageControlModal` em 3 abas), além de PowerPoint/PDF, Controle Remoto (QR Code), Atalhos, Versões Bíblicas, Automação e Diagnóstico.
 
 2. **Coluna 1 / Esquerda (`LiturgyScheduleColumn`):**
-   - **Roteiro:** ordem litúrgica sequencial gerenciada via Drag & Drop e menu de contexto (sem botão `Adicionar` no cabeçalho — `FEAT-015`), aceitando inserção unitária ou em lote (`application/lumen-items`) e arquivos arrastados do SO.
+   - **Roteiro:** ordem litúrgica sequencial gerenciada via Drag & Drop e menu de contexto (sem botão `Adicionar` no cabeçalho — `FEAT-015`), aceitando inserção unitária ou em lote (`application/cordis-items`) e arquivos arrastados do SO.
    - **Letras:** barra única padronizada com busca de músicas/versículos bíblicos, botão ícone de `Histórico` e botão `Importar` (`FEAT-016`).
    - **Imagens / Vídeos / Áudio (`MediaGridPanel`) & Arquivos (`PptxFilesPanel`):**
      - Armazenamento isolado por categoria em disco (`assets/media/images/`, `videos/`, `audios/`, `files/` — `FEAT-008`) com migração automática de arquivos legados da raiz na inicialização.
@@ -127,7 +127,7 @@ A interface principal do operador (`OperatorView.tsx`) é organizada em 3 coluna
 
 Termos oficiais que devem ser respeitados rigorosamente em todo o código, documentação e interfaces:
 
-| Termo do Domínio | O que Significa na Cabine | Conceito Técnico no LumenLite |
+| Termo do Domínio | O que Significa na Cabine | Conceito Técnico no Cordis |
 |---|---|---|
 | **Workspace (Área de Preparo)** | Onde o operador busca, inspeciona e seleciona estrofes, versículos ou slides antes de projetar ao público. | Estado local do controlador (`workspaceItem`, `workspaceFocusedIndex`). Não altera o telão HDMI. |
 | **Live (Ao Vivo)** | O conteúdo que está sendo exibido fisicamente no telão e no retorno de palco no exato instante. | Estado emitido pela FSM (`ScreenState.mode`, `ScreenState.foreground`, `ScreenState.background`). |
@@ -142,7 +142,7 @@ Termos oficiais que devem ser respeitados rigorosamente em todo o código, docum
 
 ## 5. Modos da Máquina de Estados Finita (`MasterMode`)
 
-O estado visual da projeção é governado por `MasterMode` e `OutputControlMask` em `@lumen/core`:
+O estado visual da projeção é governado por `MasterMode` e `OutputControlMask` em `@cordis/core`:
 
 - **Modos principais (`MasterMode`):**
   1. `EMPTY`: Nenhuma mídia/texto principal em exibição; exibe apenas o fundo configurado (`worshipBackground` ou Tema Global).
@@ -169,4 +169,4 @@ O estado visual da projeção é governado por `MasterMode` e `OutputControlMask
 > 4. Criação de novas fatias verticais (`slices/*`);
 >
 > **DEVE OBRIGATORIAMENTE:**
-> - Atualizar este arquivo (`.agents/skills/lumen-domain/SKILL.md`) mantendo a terminologia e arquitetura sincronizadas com o código.
+> - Atualizar este arquivo (`.agents/skills/cordis-domain/SKILL.md`) mantendo a terminologia e arquitetura sincronizadas com o código.

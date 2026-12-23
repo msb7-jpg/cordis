@@ -10,7 +10,7 @@
  *
  * ## Comunicação e Fronteiras:
  * - **Dispara:** Comandos de controle de cronômetro e alertas para o `apps/daemon`.
- * - **Consome:** `ScreenState` do `@lumen/core` e `LiveStageState` via WebSocket.
+ * - **Consome:** `ScreenState` do `@cordis/core` e `LiveStageState` via WebSocket.
  * - **Exporta para UI:** Rota web `/stage`, `LowerThirdOverlay` e `StageControlModal`.
  */
 

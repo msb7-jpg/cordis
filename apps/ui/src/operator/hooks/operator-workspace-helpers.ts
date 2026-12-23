@@ -3,7 +3,7 @@
  * @description Construtores puros de itens de Workspace (PPTX, Texto) e resolução de comando `PRESENT_ITEM`.
  */
 
-import type { ActionCommand, SlideItem } from '@lumen/core';
+import type { ActionCommand, SlideItem } from '@cordis/core';
 import { parseNoteContentToSlides } from '@slices/liturgy/contracts/note-slide-helpers';
 import type { LiturgyItem } from '@slices/liturgy/contracts/liturgy-schema';
 import type { PptxPresentation } from '@slices/pptx/contracts/pptx-contracts';

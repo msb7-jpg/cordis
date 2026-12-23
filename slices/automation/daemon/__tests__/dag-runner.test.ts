@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeAll, afterAll } from 'bun:test';
 import { join } from 'node:path';
 import { unlinkSync, existsSync } from 'node:fs';
-import type { ScreenState, ActionCommand } from '@lumen/core';
-import { INITIAL_SCREEN_STATE } from '@lumen/core';
+import type { ScreenState, ActionCommand } from '@cordis/core';
+import { INITIAL_SCREEN_STATE } from '@cordis/core';
 import { DagRunner } from '../dag-runner';
 import { AutomationRepository } from '../automation-repository';
 import type { AutomationGraph } from '../../contracts/automation-contracts';

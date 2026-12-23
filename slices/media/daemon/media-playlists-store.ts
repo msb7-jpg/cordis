@@ -4,7 +4,7 @@
  */
 
 import { existsSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
-import { createLogger } from '@lumen/core';
+import { createLogger } from '@cordis/core';
 import { AudioPlaylistSchema, DEFAULT_AUDIO_PLAYLISTS, type AudioPlaylist } from '../contracts/media-contracts';
 
 const logger = createLogger('media-repo');

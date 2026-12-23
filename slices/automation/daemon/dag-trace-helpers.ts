@@ -3,7 +3,7 @@
  * @description Helpers puros para captura segura de entradas e saídas de nós DAG (inspeção estilo Power Automate).
  */
 
-import type { ScreenState } from '@lumen/core';
+import type { ScreenState } from '@cordis/core';
 import type { AutomationNode, TriggerType } from '../contracts/automation-contracts';
 
 const MAX_TRACE_TEXT_LENGTH = 4096;

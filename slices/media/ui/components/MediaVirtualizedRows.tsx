@@ -3,7 +3,7 @@
  * @description Grade virtualizada de 2 colunas para renderização eficiente de cards de mídia.
  */
 
-import type { BackgroundLayer } from '@lumen/core';
+import type { BackgroundLayer } from '@cordis/core';
 import type { MediaItem } from '../../contracts/media-contracts';
 import type { VirtualRowItem } from '../hooks/useFixedRowVirtualizer';
 import { getMediaStreamUrl } from '../services/media-urls';

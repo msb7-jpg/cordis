@@ -4,7 +4,7 @@
  */
 
 import { useQueryClient } from '@tanstack/react-query';
-import type { ActionCommand, ScreenState } from '@lumen/core';
+import type { ActionCommand, ScreenState } from '@cordis/core';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
 import { BibleDownloadModal } from '@slices/bible/ui/components/BibleDownloadModal';
 import { BibleStudioModal } from '@slices/bible/ui/components/BibleStudioModal';

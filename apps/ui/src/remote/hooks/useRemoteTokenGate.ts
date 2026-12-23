@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect } from 'react';
 import { useSignal } from '@preact/signals-react';
-import type { ActionCommand } from '@lumen/core';
+import type { ActionCommand } from '@cordis/core';
 import { remoteService } from '@slices/remote/ui/services/remote-service';
 import type { RemoteRole } from '@slices/remote/contracts/remote-contracts';
 

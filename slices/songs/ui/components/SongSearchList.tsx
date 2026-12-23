@@ -71,7 +71,7 @@ export function SongSearchList({
             onDragStart={event => {
               event.dataTransfer.effectAllowed = 'copyMove';
               event.dataTransfer.setData(
-                'application/lumen-item',
+                'application/cordis-item',
                 JSON.stringify({
                   type: 'SONG',
                   title: song.title,

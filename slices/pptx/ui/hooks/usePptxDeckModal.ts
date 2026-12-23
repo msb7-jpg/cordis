@@ -6,7 +6,7 @@
 import { useRef, type RefObject } from 'react';
 import { useSignal } from '@preact/signals-react';
 import { useQueryClient } from '@tanstack/react-query';
-import type { ActionCommand } from '@lumen/core';
+import type { ActionCommand } from '@cordis/core';
 import type { PptxPresentation } from '../../contracts/pptx-contracts';
 import { pptxService, encodeFileToBase64 } from '../services/pptx-service';
 import { pptxQueryKeys, usePptxDecksQuery } from '../queries/pptx-queries';

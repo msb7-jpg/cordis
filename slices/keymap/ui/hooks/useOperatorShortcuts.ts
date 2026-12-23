@@ -76,10 +76,10 @@ export function useOperatorShortcuts(options: OperatorShortcutsOptions): void {
     };
 
     loadKeymap();
-    window.addEventListener('lumen:keymap-updated', loadKeymap);
+    window.addEventListener('cordis:keymap-updated', loadKeymap);
     return () => {
       isActive = false;
-      window.removeEventListener('lumen:keymap-updated', loadKeymap);
+      window.removeEventListener('cordis:keymap-updated', loadKeymap);
     };
   }, [bindings]);
 

@@ -1,12 +1,12 @@
 [package]
-name = "lumen-lite"
-version = "0.5.0-beta.1"
+name = "cordis"
+version = "0.5.0-beta.2"
 description = "Cordis - Projecao Liturgica de Alta Performance"
 authors = ["Cordis Team"]
 edition = "2021"
 
 [lib]
-name = "lumen_lite_lib"
+name = "cordis_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

@@ -1,5 +1,5 @@
 /**
- * @module lumen/daemon/cli/projection-commands
+ * @module cordis/daemon/cli/projection-commands
  * @description Comandos CLI de navegação de slides, controle de saída de projeção e telemetria.
  */
 
@@ -9,7 +9,7 @@ import { dispatchFsm, requestApi } from './client';
 async function handleGotoSlide(context: CliContext, rawIndex: string): Promise<boolean> {
   const targetIndex = parseInt(rawIndex, 10);
   if (Number.isNaN(targetIndex)) {
-    console.error('Informe o índice numérico do slide. Ex: lumen goto 2');
+    console.error('Informe o índice numérico do slide. Ex: cordis goto 2');
     process.exit(1);
   }
   await dispatchFsm(context, { type: 'NAV_GOTO', slideIndex: targetIndex });

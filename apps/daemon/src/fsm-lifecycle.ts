@@ -1,9 +1,9 @@
 /**
- * @module lumen/daemon/fsm-lifecycle
+ * @module cordis/daemon/fsm-lifecycle
  * @description Integração de eventos da FSM com histórico musical (RF-12) e gatilhos de automação DAG.
  */
 
-import type { FsmEngine, ScreenState } from '@lumen/core';
+import type { FsmEngine, ScreenState } from '@cordis/core';
 import type { DagRunner } from '@slices/automation';
 import type { SongHistoryRepository, SongRepository } from '@slices/songs';
 import type { Logger } from 'pino';

@@ -3,7 +3,7 @@
  * @description Catálogo tipado de gatilhos, campos, operadores e ações para autocomplete e descrições no editor DAG.
  */
 
-import type { MasterMode, OutputControlMask } from '@lumen/core';
+import type { MasterMode, OutputControlMask } from '@cordis/core';
 import type { ConditionOperator, ObsRequestType, TriggerType } from './automation-contracts';
 
 /**
@@ -59,7 +59,7 @@ export const TRIGGER_CATALOG: Readonly<Record<TriggerType, { label: string; desc
 };
 
 /**
- * Opções canônicas derivadas de `MasterMode` (`@lumen/core`).
+ * Opções canônicas derivadas de `MasterMode` (`@cordis/core`).
  */
 export const MASTER_MODE_OPTIONS: readonly TypedFieldOption[] = [
   { value: 'SONG' satisfies MasterMode, label: 'Música / Louvor (SONG)', description: 'Letra de música ao vivo.' },
@@ -76,7 +76,7 @@ export const MASTER_MODE_OPTIONS: readonly TypedFieldOption[] = [
 ];
 
 /**
- * Opções derivadas de `OutputControlMask` (`@lumen/core`).
+ * Opções derivadas de `OutputControlMask` (`@cordis/core`).
  */
 export const OUTPUT_CONTROL_OPTIONS: readonly TypedFieldOption[] = [
   { value: 'any', label: 'Qualquer controle ativo', description: 'Verdadeiro se qualquer máscara estiver ativa.' },

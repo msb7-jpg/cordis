@@ -8,7 +8,7 @@
  * - Parametrizar nós de equalização de 3 bandas (BiquadFilterNode) e estado do reprodutor sonoro.
  *
  * ## Comunicação e Fronteiras:
- * - Consumido pelo MediaRepository, roteador HTTP `/api/media/*`, hook `useAudioEngine` e CLI `lumen`.
+ * - Consumido pelo MediaRepository, roteador HTTP `/api/media/*`, hook `useAudioEngine` e CLI `cordis`.
  */
 
 import { z } from 'zod';

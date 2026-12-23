@@ -4,7 +4,7 @@
  */
 
 import { Loader2 } from '@ui/components/ui/icons';
-import type { ActionCommand, ScreenState } from '@lumen/core';
+import type { ActionCommand, ScreenState } from '@cordis/core';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
 import { BibleWorkspacePanel } from '@slices/bible/ui/components/BibleWorkspacePanel';
 import type { LiturgyItem } from '@slices/liturgy/contracts/liturgy-schema';

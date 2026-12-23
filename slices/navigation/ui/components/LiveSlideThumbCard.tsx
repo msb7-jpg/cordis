@@ -4,7 +4,7 @@
  */
 
 import { Film } from '@ui/components/ui/icons';
-import type { BackgroundLayer, SlideItem } from '@lumen/core';
+import type { BackgroundLayer, SlideItem } from '@cordis/core';
 import { extractMediaIdFromSrc, getMediaThumbUrl } from '@slices/media/ui/services/media-urls';
 import { Card } from '@ui/components/ui/card';
 import { Surface } from '@ui/components/ui/surface';

@@ -3,7 +3,7 @@
  * @description Layout de 3 colunas redimensionáveis do console do operador (Navegação | Workspace | Saída).
  */
 
-import type { ActionCommand, ScreenState } from '@lumen/core';
+import type { ActionCommand, ScreenState } from '@cordis/core';
 import { LiturgyScheduleColumn } from '@slices/liturgy/ui/components/LiturgyScheduleColumn';
 import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigation/contracts/projector-contracts';
 import { OutputMonitorPanel } from '@slices/navigation/ui/components/OutputMonitorPanel';
@@ -44,7 +44,7 @@ export function OperatorConsoleColumns({
         direction="horizontal"
         initialSizes={[27, 47, 26]}
         minSizes={[18, 28, 18]}
-        storageKey="lumen-split-operator-cols"
+        storageKey="cordis-split-operator-cols"
         className="h-full w-full"
       >
         <LiturgyScheduleColumn

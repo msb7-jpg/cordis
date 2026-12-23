@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * @module lumen/daemon/cli
+ * @module cordis/daemon/cli
  * @description Interface de linha de comando (CLI) headless para controle total e automação do Cordis (RF-30).
  *
  * ## Responsabilidades:

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'bun:test';
-import { LumenEventBus } from '../event-bus';
+import { CordisEventBus } from '../event-bus';
 
-describe('LumenEventBus', () => {
+describe('CordisEventBus', () => {
   it('entrega eventos para ouvintes inscritos e respeita cancelamento de inscrição', () => {
-    const bus = new LumenEventBus();
+    const bus = new CordisEventBus();
     const received: number[] = [];
 
     const unsubscribe = bus.on<number>('slide-changed', slideIndex => {

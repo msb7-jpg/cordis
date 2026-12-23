@@ -3,7 +3,7 @@
  * @description Coluna 1 (Esquerda) do operador com abas de acesso rápido (Roteiro | Letras | Imagens | Vídeos | Áudio | Arquivos), Drag & Drop universal e menu de contexto.
  */
 
-import type { ScreenState, BackgroundLayer } from '@lumen/core';
+import type { ScreenState, BackgroundLayer } from '@cordis/core';
 import { Surface } from '@ui/components/ui/surface';
 import type { Song, SongSearchResult } from '@slices/songs/contracts/song-contracts';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';

@@ -1,5 +1,5 @@
 /**
- * @module lumen/core/logger
+ * @module cordis/core/logger
  * @description Módulo de logging estruturado assíncrono baseado em Pino.
  *
  * ## Responsabilidades:

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { INITIAL_SCREEN_STATE, type ScreenState } from '@lumen/core';
+import { INITIAL_SCREEN_STATE, type ScreenState } from '@cordis/core';
 import {
   clampLiveStripZoomIndex,
   LIVE_STRIP_ZOOM_WIDTHS,

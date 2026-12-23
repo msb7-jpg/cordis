@@ -20,7 +20,7 @@ export interface StateTransitionEvent {
  * Emissor e barramento de eventos desacoplado do Cordis.
  * Permite que subsistemas reajam a transições litúrgicas sem acoplamento direto.
  */
-export class LumenEventBus {
+export class CordisEventBus {
   private listeners: Map<string, Set<EventBusListener<unknown>>> = new Map();
 
   /**
@@ -61,4 +61,4 @@ export class LumenEventBus {
   }
 }
 
-export const globalEventBus = new LumenEventBus();
+export const globalEventBus = new CordisEventBus();

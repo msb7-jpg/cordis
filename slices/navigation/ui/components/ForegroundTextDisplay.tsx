@@ -4,7 +4,7 @@
  * higienização de tags e suporte nativo a Tela Dividida Bíblica (Dual Version - RF-14).
  */
 
-import type { ForegroundLayer, MasterMode } from '@lumen/core';
+import type { ForegroundLayer, MasterMode } from '@cordis/core';
 import { Surface } from '@ui/components/ui/surface';
 import { sanitizeSlideLines } from '../../contracts/text-sanitizer';
 import { useAutoFitContainer } from '../hooks/useAutoFitContainer';

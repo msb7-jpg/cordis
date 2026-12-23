@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { Database } from 'bun:sqlite';
 import { zipSync, strToU8 } from 'fflate';
-import { cleanHolyricsTags, convertLegacySongToLumenSong } from '../importer/tag-cleaner';
+import { cleanHolyricsTags, convertLegacySongToCordisSong } from '../importer/tag-cleaner';
 import { extractSongsFromZipBuffer } from '../importer/holyrics-importer';
 import { SongHistoryRepository } from '../song-history-repository';
 
@@ -27,7 +27,7 @@ describe('Holyrics Importer & Song History (RF-11, RF-12)', () => {
       language: 'pt-BR',
     };
 
-    const converted = convertLegacySongToLumenSong(legacyJson);
+    const converted = convertLegacySongToCordisSong(legacyJson);
     expect(converted.title).toBe('Castelo Forte');
     expect(converted.artist).toBe('Martinho Lutero');
     expect(converted.sections.length).toBe(2);

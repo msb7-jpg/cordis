@@ -4,7 +4,7 @@
  */
 
 import { useSyncExternalStore, useCallback } from 'react';
-import type { ActionCommand, ScreenState } from '@lumen/core';
+import type { ActionCommand, ScreenState } from '@cordis/core';
 import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigation/contracts/projector-contracts';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
 import { wsStore } from './ws-client';

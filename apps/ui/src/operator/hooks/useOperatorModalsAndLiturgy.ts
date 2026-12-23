@@ -5,7 +5,7 @@
 
 import { useEffect } from 'react';
 import { useSignal } from '@preact/signals-react';
-import type { ActionCommand } from '@lumen/core';
+import type { ActionCommand } from '@cordis/core';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
 import type { LiturgyFile, LiturgyItem } from '@slices/liturgy/contracts/liturgy-schema';
 import {

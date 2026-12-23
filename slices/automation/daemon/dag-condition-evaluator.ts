@@ -3,7 +3,7 @@
  * @description Avaliador puro de nós condicionais (CONDITION) para o motor DAG de automações.
  */
 
-import type { OutputControlMask, ScreenState } from '@lumen/core';
+import type { OutputControlMask, ScreenState } from '@cordis/core';
 import type { AutomationNode, ConditionOperator } from '../contracts/automation-contracts';
 
 const OUTPUT_CONTROL_TARGETS: ReadonlySet<string> = new Set<keyof OutputControlMask>([

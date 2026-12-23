@@ -55,7 +55,7 @@ export function PptxDeckRow({
           isDeckSelected && selectedIds.size > 1 ? filteredDecks.filter(entry => selectedIds.has(entry.id)) : [deck];
         event.dataTransfer.effectAllowed = 'copyMove';
         event.dataTransfer.setData(
-          'application/lumen-items',
+          'application/cordis-items',
           JSON.stringify(
             dragDecks.map(entry => ({
               type: 'PPTX',
@@ -66,7 +66,7 @@ export function PptxDeckRow({
           ),
         );
         event.dataTransfer.setData(
-          'application/lumen-item',
+          'application/cordis-item',
           JSON.stringify({
             type: 'PPTX',
             title: deck.title,
@@ -75,7 +75,7 @@ export function PptxDeckRow({
           }),
         );
         event.dataTransfer.setData(
-          'application/lumen-move-ids',
+          'application/cordis-move-ids',
           JSON.stringify({
             kind: 'PPTX',
             ids: dragDecks.map(entry => entry.id),

@@ -3,7 +3,7 @@
  * @description Renderizador de contagem regressiva ao vivo em tempo real sobre o telão de projeção.
  */
 
-import type { ForegroundLayer } from '@lumen/core';
+import type { ForegroundLayer } from '@cordis/core';
 import { formatCountdownTime, type StageTimerState } from '@slices/stage/contracts/stage-contracts';
 import type { ProjectorDisplayConfig } from '../../contracts/projector-contracts';
 import { DEFAULT_PROJECTOR_CONFIG } from '../../contracts/projector-contracts';

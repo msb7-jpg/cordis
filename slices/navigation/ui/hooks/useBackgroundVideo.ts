@@ -5,7 +5,7 @@
 
 import { useEffect, useRef, type RefObject } from 'react';
 import { useSignal } from '@preact/signals-react';
-import type { BackgroundLayer } from '@lumen/core';
+import type { BackgroundLayer } from '@cordis/core';
 import { attachFullscreenVideoSync } from './fullscreen-video-sync';
 
 /**

@@ -31,38 +31,38 @@ const AGENT_SKILLS: readonly AgentSkillTemplate[] = [
     id: 'obs-automation',
     title: 'Criar/Testar Automação OBS',
     description: 'Lista fluxos DAG configurados, dispara um teste de execução e verifica o resultado no histórico.',
-    commands: 'lumen automation list --json\nlumen automation run <flowId> --json\nlumen automation logs --json',
+    commands: 'cordis automation list --json\ncordis automation run <flowId> --json\ncordis automation logs --json',
     paths: 'apps/daemon/src/cli/automation-commands.ts • data/automation.json',
     prompt:
-      'Use o CLI do Cordis para listar os fluxos de automação (`lumen automation list --json`), executar um teste do fluxo desejado (`lumen automation run <flowId> --json`) e validar os logs retornados (`lumen automation logs --json`). Se precisar ajustar o grafo, confira `data/automation.json`.',
+      'Use o CLI do Cordis para listar os fluxos de automação (`cordis automation list --json`), executar um teste do fluxo desejado (`cordis automation run <flowId> --json`) e validar os logs retornados (`cordis automation logs --json`). Se precisar ajustar o grafo, confira `data/automation.json`.',
   },
   {
     id: 'inspect-logs',
     title: 'Inspecionar Logs de Execução',
     description: 'Consulta o histórico recente e exibe entrada, saída e erro de um nó específico.',
-    commands: 'lumen automation logs --json\nlumen automation node <flowId> <nodeId> --json',
+    commands: 'cordis automation logs --json\ncordis automation node <flowId> <nodeId> --json',
     paths: 'slices/automation/daemon/dag-runner.ts • apps/daemon/src/cli/automation-commands.ts',
     prompt:
-      'Investigue a última execução com falha usando `lumen automation logs --json` e inspecione os detalhes de I/O do nó com `lumen automation node <flowId> <nodeId> --json`. Resuma a causa raiz e sugira o ajuste no fluxo.',
+      'Investigue a última execução com falha usando `cordis automation logs --json` e inspecione os detalhes de I/O do nó com `cordis automation node <flowId> <nodeId> --json`. Resuma a causa raiz e sugira o ajuste no fluxo.',
   },
   {
     id: 'build-liturgy',
     title: 'Montar Roteiro do Culto',
     description: 'Busca hinos e passagens bíblicas offline e adiciona notas rápidas ao roteiro ativo.',
     commands:
-      'lumen song search "Graça"\nlumen bible search "amor"\nlumen liturgy add-note "Aviso: Culto Jovem às 19h"',
+      'cordis song search "Graça"\ncordis bible search "amor"\ncordis liturgy add-note "Aviso: Culto Jovem às 19h"',
     paths: 'apps/daemon/src/cli/content-commands.ts • data/culto.json',
     prompt:
-      'Monte o roteiro do culto usando o CLI do Cordis: pesquise músicas (`lumen song search <termo>`), busque versículos (`lumen bible search <termo>`) e adicione notas ao roteiro (`lumen liturgy add-note "<texto>"`). Ao final, confirme o resultado com `lumen liturgy show --json`.',
+      'Monte o roteiro do culto usando o CLI do Cordis: pesquise músicas (`cordis song search <termo>`), busque versículos (`cordis bible search <termo>`) e adicione notas ao roteiro (`cordis liturgy add-note "<texto>"`). Ao final, confirme o resultado com `cordis liturgy show --json`.',
   },
   {
     id: 'terminal-projection',
     title: 'Controle de Projeção via Terminal',
     description: 'Navega slides, limpa o telão ou alterna Blackout rapidamente para scripts e Stream Deck.',
-    commands: 'lumen next\nlumen prev\nlumen clear\nlumen blackout',
+    commands: 'cordis next\ncordis prev\ncordis clear\ncordis blackout',
     paths: 'apps/daemon/src/cli/projection-commands.ts',
     prompt:
-      'Controle a projeção ativa do Cordis pelo terminal usando `lumen next`, `lumen prev`, `lumen clear` e `lumen blackout`. Use `--json` em automações para validar o estado retornado pela FSM.',
+      'Controle a projeção ativa do Cordis pelo terminal usando `cordis next`, `cordis prev`, `cordis clear` e `cordis blackout`. Use `--json` em automações para validar o estado retornado pela FSM.',
   },
 ];
 

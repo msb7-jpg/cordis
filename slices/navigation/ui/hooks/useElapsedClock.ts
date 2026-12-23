@@ -5,7 +5,7 @@
 
 import { useEffect } from 'react';
 import { useSignal } from '@preact/signals-react';
-import type { MasterMode } from '@lumen/core';
+import type { MasterMode } from '@cordis/core';
 
 /**
  * Calcula os segundos decorridos desde `projectedAt` enquanto o modo de projeção não estiver vazio.

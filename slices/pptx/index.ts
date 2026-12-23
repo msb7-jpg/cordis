@@ -7,7 +7,7 @@
  * - Persistência de apresentações e subpastas isoladas em `assets/media/files/`.
  *
  * ## Comunicação e Fronteiras:
- * - **Dispara:** Comandos `PRESENT_ITEM` carregando as lâminas de apresentação no `@lumen/core`.
+ * - **Dispara:** Comandos `PRESENT_ITEM` carregando as lâminas de apresentação no `@cordis/core`.
  * - **Consome:** Arquivos locais carregados pelo operador.
  * - **Exporta para Daemon:** `PptxRepository` e `handlePptxRoutes`.
  */

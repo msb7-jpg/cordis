@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from 'bun:test';
 import { renderToString } from 'react-dom/server';
-import { INITIAL_SCREEN_STATE, type ScreenState } from '@lumen/core';
+import { INITIAL_SCREEN_STATE, type ScreenState } from '@cordis/core';
 import { SlideStageCarousel } from '../components/SlideStageCarousel';
 
 describe('SlideStageCarousel', () => {

@@ -72,7 +72,7 @@ function resolveDefaultArrangement(order: number[] | undefined, sections: SongSe
  * @param legacy - Objeto de música no formato do Holyrics original.
  * @returns Entidade `Song` higienizada e pronta para o SQLite FTS5.
  */
-export function convertLegacySongToLumenSong(legacy: LegacyHolyricsSong): Song {
+export function convertLegacySongToCordisSong(legacy: LegacyHolyricsSong): Song {
   const rawParagraphs = legacy.lyrics.replace(/\r\n/g, '\n').split(/\n{2,}/);
   const formatLines = (legacy.formatting || '').replace(/\r\n/g, '\n').split('\n');
   const sections = buildSectionsFromParagraphs(rawParagraphs, formatLines);

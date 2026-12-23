@@ -70,7 +70,7 @@ export function filterPptxDecks(
 }
 
 /**
- * Extrai IDs de apresentações PPTX de um payload de drag-and-drop `application/lumen-move-ids`.
+ * Extrai IDs de apresentações PPTX de um payload de drag-and-drop `application/cordis-move-ids`.
  *
  * @param rawMove - String JSON do DataTransfer.
  * @returns Lista de IDs ou null se payload inválido.

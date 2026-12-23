@@ -1,5 +1,5 @@
 {
-  "name": "lumen-lite",
+  "name": "cordis",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -8,15 +8,15 @@
     "apps/*"
   ],
   "scripts": {
-    "dev:daemon": "bun run --filter @lumen/daemon dev",
-    "dev:ui": "bun run --filter @lumen/ui dev",
-    "dev": "bun run --filter \"@lumen/*\" --parallel dev",
-    "tauri:dev": "bun run --filter @lumen/daemon dev & bun run --filter @lumen/ui tauri:dev",
-    "tauri:build": "bun run --filter @lumen/ui tauri:build",
+    "dev:daemon": "bun run --filter @cordis/daemon dev",
+    "dev:ui": "bun run --filter @cordis/ui dev",
+    "dev": "bun run --filter \"@cordis/*\" --parallel dev",
+    "tauri:dev": "bun run --filter @cordis/daemon dev & bun run --filter @cordis/ui tauri:dev",
+    "tauri:build": "bun run --filter @cordis/ui tauri:build",
     "prepare:win": "bun run scripts/prepare-desktop-bundle.ts --target=win-x64",
     "prepare:linux": "bun run scripts/prepare-desktop-bundle.ts --target=linux-x64",
     "updater:manifest": "bun run scripts/generate-latest-json.ts",
-    "build": "bun run --filter \"@lumen/*\" build",
+    "build": "bun run --filter \"@cordis/*\" build",
     "test": "bun test",
     "test:e2e": "bun x playwright test",
     "typecheck": "bun x tsc --noEmit",

@@ -1,5 +1,5 @@
 {
-  "name": "@lumen/ui",
+  "name": "@cordis/ui",
   "version": "0.1.0",
   "type": "module",
   "scripts": {
@@ -13,7 +13,7 @@
     "tauri:build:linux": "tauri build --bundles appimage,deb"
   },
   "dependencies": {
-    "@lumen/core": "workspace:*",
+    "@cordis/core": "workspace:*",
     "@preact/signals-react": "^3.13.0",
     "@reactuses/core": "^6.7.0",
     "@tanstack/react-query": "^5.105.0",

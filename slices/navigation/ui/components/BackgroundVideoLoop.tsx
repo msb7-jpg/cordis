@@ -3,7 +3,7 @@
  * @description Componente de vídeo em background com double-buffering para o telão e modo leve para previews.
  */
 
-import type { BackgroundLayer } from '@lumen/core';
+import type { BackgroundLayer } from '@cordis/core';
 import { Surface } from '@ui/components/ui/surface';
 import { useBackgroundVideo } from '../hooks/useBackgroundVideo';
 

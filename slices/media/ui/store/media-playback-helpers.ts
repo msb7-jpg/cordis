@@ -3,7 +3,7 @@
  * @description Tipos e helpers puros para fila de áudio e comandos otimistas de vídeo no player unificado.
  */
 
-import type { ScreenState } from '@lumen/core';
+import type { ScreenState } from '@cordis/core';
 import type { MediaPlaybackStatus } from '@ui/core/sync/ws-client';
 import type {
   AudioTrack,

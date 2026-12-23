@@ -9,8 +9,8 @@
 
 1. **Startup & Initial Sync:**
    - **Dev mode:** Operator opens `/` (`OperatorView`), Projector opens `/projector`, Stage opens `/stage`, Broadcast opens `:5174`.
-   - **Packaged Desktop (Windows):** `Cordis.exe` enforces single-instance, shows the embedded Cordis Prism splash page (`src-tauri/splash/index.html`), spawns the `lumen-daemon` sidecar with `LUMEN_DATA_DIR` and `LUMEN_RESOURCES_DIR`, polls `GET http://127.0.0.1:4040/api/status`, and navigates `main`, `projector`, and `stage` to the same-origin daemon server (which also serves `/broadcast/` for OBS and `/remote/*` for LAN devices). Closing `main` exits Tauri and terminates the daemon.
-   - `LumenWebSocketStore` connects to `ws://<host>:4040/ws` and receives `SYNC_STATE` (`state`, `stageState`, `projectorConfig`, `globalTheme`).
+   - **Packaged Desktop (Windows):** `Cordis.exe` enforces single-instance, shows the embedded Cordis Prism splash page (`src-tauri/splash/index.html`), spawns the `cordis-daemon` sidecar with `CORDIS_DATA_DIR` and `CORDIS_RESOURCES_DIR`, polls `GET http://127.0.0.1:4040/api/status`, and navigates `main`, `projector`, and `stage` to the same-origin daemon server (which also serves `/broadcast/` for OBS and `/remote/*` for LAN devices). Closing `main` exits Tauri and terminates the daemon.
+   - `CordisWebSocketStore` connects to `ws://<host>:4040/ws` and receives `SYNC_STATE` (`state`, `stageState`, `projectorConfig`, `globalTheme`).
 2. **Workspace Preview vs. Live Projection:**
    - Selecting a song, Bible passage, media item, or PPTX deck in the left catalog loads it into the center **Workspace** without affecting the live projector.
    - Clicking a stanza, verse, slide, or media item (or pressing **Projetar**) dispatches `PRESENT_ITEM` / `JUMP_TO_SLIDE` via WebSocket (`POST /api/fsm/dispatch` or WS message).

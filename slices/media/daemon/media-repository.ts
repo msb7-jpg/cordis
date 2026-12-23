@@ -5,7 +5,7 @@
 
 import { copyFileSync, existsSync, mkdirSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
-import { createLogger } from '@lumen/core';
+import { createLogger } from '@cordis/core';
 import {
   BACKGROUND_SCOPE_DIRS,
   DEFAULT_MEDIA_ITEMS,

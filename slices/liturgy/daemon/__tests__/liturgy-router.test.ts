@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'bun:test';
-import { FsmEngine } from '@lumen/core';
+import { FsmEngine } from '@cordis/core';
 import { LiturgyRepository } from '../liturgy-repository';
 import { handleLiturgyRoutes } from '../routes/liturgy-router';
 import { existsSync, unlinkSync } from 'node:fs';

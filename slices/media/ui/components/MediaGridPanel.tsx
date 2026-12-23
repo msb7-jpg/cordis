@@ -5,7 +5,7 @@
 
 import { useSyncExternalStore } from 'react';
 import type { MediaItem, MediaType } from '../../contracts/media-contracts';
-import type { BackgroundLayer } from '@lumen/core';
+import type { BackgroundLayer } from '@cordis/core';
 import { Surface } from '@ui/components/ui/surface';
 import { mediaPlaybackStore } from '../store/media-playback-store';
 import { useMediaGridController } from '../hooks/useMediaGridController';

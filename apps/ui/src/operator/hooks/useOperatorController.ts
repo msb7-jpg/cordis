@@ -6,7 +6,7 @@
 import { useEffect, useCallback } from 'react';
 import { useSignal } from '@preact/signals-react';
 import { useDebounce } from '@reactuses/core';
-import type { ActionCommand, ScreenState, SlideItem } from '@lumen/core';
+import type { ActionCommand, ScreenState, SlideItem } from '@cordis/core';
 import { useSongSearchQuery, useSongDetailQuery } from '@slices/songs/ui/queries/songs-queries';
 import { songsService } from '@slices/songs/ui/services/songs-service';
 import { useBibleLookupQuery } from '@slices/bible/ui/queries/bible-queries';

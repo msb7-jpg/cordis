@@ -2,7 +2,7 @@
  * Renderizador principal do overlay de Broadcast (Lower Thirds e legendas) para o OBS Studio (RF-23, RF-24).
  */
 
-import type { ForegroundLayer } from '@lumen/core';
+import type { ForegroundLayer } from '@cordis/core';
 import { LowerThirdOverlay } from '@slices/stage/ui/components/LowerThirdOverlay';
 import { useBroadcastConnector } from './hooks/useBroadcastConnector';
 

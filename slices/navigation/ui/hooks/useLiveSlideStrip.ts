@@ -5,15 +5,15 @@
 
 import { useEffect, useRef } from 'react';
 import { useSignal } from '@preact/signals-react';
-import type { ScreenState } from '@lumen/core';
+import type { ScreenState } from '@cordis/core';
 import {
   clampLiveStripZoomIndex,
   DEFAULT_LIVE_STRIP_ZOOM_INDEX,
   LIVE_STRIP_ZOOM_WIDTHS,
 } from './live-slide-strip-helpers';
 
-const MINIMIZED_STORAGE_KEY = 'lumen-live-strip-minimized';
-const ZOOM_STORAGE_KEY = 'lumen-live-strip-zoom';
+const MINIMIZED_STORAGE_KEY = 'cordis-live-strip-minimized';
+const ZOOM_STORAGE_KEY = 'cordis-live-strip-zoom';
 const BOOLEAN_STORAGE_VALUES: Record<string, boolean> = {
   true: true,
   false: false,

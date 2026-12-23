@@ -6,14 +6,14 @@
 import { unzipSync, strFromU8 } from 'fflate';
 import type { SongRepository } from '../song-repository';
 import type { LegacyHolyricsSong, Song, SongImportReport } from '../../contracts/song-contracts';
-import { convertLegacySongToLumenSong, parseHolyricsTxtSong } from './tag-cleaner';
+import { convertLegacySongToCordisSong, parseHolyricsTxtSong } from './tag-cleaner';
 
 function parseRawLegacyObject(rawItem: unknown): Song | null {
   if (!rawItem || typeof rawItem !== 'object' || !('title' in rawItem)) return null;
   const itemObj = rawItem as Record<string, unknown>;
   if (typeof itemObj.lyrics !== 'string') return null;
 
-  return convertLegacySongToLumenSong({
+  return convertLegacySongToCordisSong({
     id: itemObj.id as string | number | undefined,
     title: String(itemObj.title),
     artist: typeof itemObj.artist === 'string' ? itemObj.artist : '',
@@ -38,7 +38,7 @@ function extractSongsFromEntry(entryPath: string, fileData: Uint8Array): Song[] 
   }
 
   if (lowerPath.endsWith('.txt') || lowerPath.endsWith('.muf')) {
-    return [convertLegacySongToLumenSong(parseHolyricsTxtSong(textContent, baseName))];
+    return [convertLegacySongToCordisSong(parseHolyricsTxtSong(textContent, baseName))];
   }
 
   return [];
@@ -81,7 +81,7 @@ export function importHolyricsBatch(
   const songsToSave: Song[] =
     payload instanceof Uint8Array
       ? extractSongsFromZipBuffer(payload)
-      : payload.map(item => convertLegacySongToLumenSong(item));
+      : payload.map(item => convertLegacySongToCordisSong(item));
 
   const savedSongs: Song[] = [];
   let skippedCount = 0;

@@ -1,5 +1,5 @@
 /**
- * @module lumen/daemon/api/routes/status
+ * @module cordis/daemon/api/routes/status
  * @description Handler do endpoint de status e telemetria do daemon.
  */
 

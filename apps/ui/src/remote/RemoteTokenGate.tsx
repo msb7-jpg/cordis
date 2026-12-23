@@ -5,7 +5,7 @@
 
 import type { ReactNode } from 'react';
 import { Lock, Loader2 } from '@ui/components/ui/icons';
-import type { ActionCommand } from '@lumen/core';
+import type { ActionCommand } from '@cordis/core';
 import type { RemoteRole } from '@slices/remote/contracts/remote-contracts';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';

@@ -5,7 +5,7 @@
 
 import { useSignal } from '@preact/signals-react';
 import { Bell } from '@ui/components/ui/icons';
-import type { ActionCommand, ScreenState } from '@lumen/core';
+import type { ActionCommand, ScreenState } from '@cordis/core';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import { Input } from '@ui/components/ui/input';

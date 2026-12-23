@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { jsonResponse, type ApiContext } from '../../../../apps/daemon/src/api/context';
 import type { MediaType } from '../../contracts/media-contracts';
 
-const DEFAULT_THUMB_CACHE_DIR = join(process.cwd(), '.lumen-cache', 'thumbs');
+const DEFAULT_THUMB_CACHE_DIR = join(process.cwd(), '.cordis-cache', 'thumbs');
 const ALLOWED_THUMB_MIME_PREFIXES: readonly string[] = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_THUMB_UPLOAD_BYTES = 512 * 1024;
 const inflightThumbJobs = new Map<string, Promise<boolean>>();
