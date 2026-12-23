@@ -7,16 +7,35 @@ describe('shouldAllowNativeContextMenu', () => {
     expect(shouldAllowNativeContextMenu({} as EventTarget)).toBe(false);
   });
 
-  test('returns true for input and textarea elements when DOM is available', () => {
-    if (typeof document === 'undefined') {
-      expect(true).toBe(true);
-      return;
+  test('allows native menu for editable targets and blocks non-editable elements', () => {
+    const previousHtmlElement = globalThis.HTMLElement;
+    class FakeHtmlElement {
+      tagName: string;
+      isContentEditable: boolean;
+      closestMatch: unknown;
+
+      constructor(tagName: string, isContentEditable = false, closestMatch: unknown = null) {
+        this.tagName = tagName;
+        this.isContentEditable = isContentEditable;
+        this.closestMatch = closestMatch;
+      }
+
+      closest() {
+        return this.closestMatch;
+      }
     }
-    const inputEl = document.createElement('input');
-    const textareaEl = document.createElement('textarea');
-    const containerEl = document.createElement('div');
-    expect(shouldAllowNativeContextMenu(inputEl)).toBe(true);
-    expect(shouldAllowNativeContextMenu(textareaEl)).toBe(true);
-    expect(shouldAllowNativeContextMenu(containerEl)).toBe(false);
+
+    globalThis.HTMLElement = FakeHtmlElement as unknown as typeof HTMLElement;
+    try {
+      expect(shouldAllowNativeContextMenu(new FakeHtmlElement('INPUT') as unknown as EventTarget)).toBe(true);
+      expect(shouldAllowNativeContextMenu(new FakeHtmlElement('TEXTAREA') as unknown as EventTarget)).toBe(true);
+      expect(shouldAllowNativeContextMenu(new FakeHtmlElement('DIV', true) as unknown as EventTarget)).toBe(true);
+      expect(shouldAllowNativeContextMenu(new FakeHtmlElement('SPAN', false, {}) as unknown as EventTarget)).toBe(true);
+      expect(shouldAllowNativeContextMenu(new FakeHtmlElement('DIV', false, null) as unknown as EventTarget)).toBe(
+        false,
+      );
+    } finally {
+      globalThis.HTMLElement = previousHtmlElement;
+    }
   });
 });

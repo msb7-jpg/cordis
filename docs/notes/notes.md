@@ -170,3 +170,9 @@ redundância e o usuário já consegue entender só com a borda verde. E acho qu
 - [ ] **PPTX / Workspace — Simplificar botões `"Foco Anterior"` / `"Próximo Foco"`**
   - Simplificar os botões de seta: não precisam de texto (`Anterior`/`Próximo`/`Foco Anterior`/`Próximo Foco`) nem cor diferente.
   - **Ponto mapeado:** `apps/ui/src/operator/components/PptxWorkspacePanel.tsx:105-108`.
+
+- [x] **Desktop (Tauri) — Barra de título nativa / custom titlebar**
+  - **Done:** Desativada decoração nativa (`"decorations": false`) na janela `main` em `apps/ui/src-tauri/tauri.conf.json`, adicionadas permissões em `apps/ui/src-tauri/capabilities/default.json`, criados `WindowControls.tsx` e `useWindowControls.ts`, e integrado `data-tauri-drag-region` na `OperatorTopBar.tsx`.
+
+- [x] **Desktop / Web — Desabilitar menu de contexto padrão do navegador (`contextmenu`)**
+  - **Done:** Criado `apps/ui/src/core/platform/native-context-menu.ts` (com teste unitário) e instalado em `apps/ui/src/main.tsx` para suprimir o menu nativo fora de campos editáveis (`input`/`textarea`/`contentEditable`), preservando menus customizados do Cordis.

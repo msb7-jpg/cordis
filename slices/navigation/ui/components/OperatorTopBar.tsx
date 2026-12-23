@@ -13,6 +13,7 @@ import { useTopBarMenus } from '../hooks/useTopBarMenus';
 import { TopBarEventMenu } from './TopBarEventMenu';
 import { TopBarStageStatusButtons } from './TopBarStageStatusButtons';
 import { TopBarToolsMenu } from './TopBarToolsMenu';
+import { WindowControls } from './WindowControls';
 
 /**
  * Propriedades da barra superior do console do operador.
@@ -136,18 +137,22 @@ export function OperatorTopBar(props: OperatorTopBarProps) {
       border="bottom"
       padding="px-md"
       gap="lg"
+      data-tauri-drag-region
       className="relative z-30 grid h-12 grid-cols-[1fr_auto_1fr] items-center select-none"
     >
-      <div className="flex min-w-0 items-center gap-3">
+      <div data-tauri-drag-region className="flex min-w-0 items-center gap-3">
         <div
+          data-tauri-drag-region
           className="flex shrink-0 items-center gap-2 text-xs font-semibold tracking-tight text-foreground"
           title="Cordis — Console de Projeção"
         >
-          <img src="/favicon.svg?v=2" alt="" className="h-6 w-6 shrink-0 rounded-md" />
-          <span className="hidden font-medium text-foreground-soft sm:inline">Cordis</span>
+          <img src="/favicon.svg?v=2" alt="" className="pointer-events-none h-6 w-6 shrink-0 rounded-md" />
+          <span className="pointer-events-none hidden font-medium text-foreground-soft sm:inline">Cordis</span>
         </div>
 
-        <span className="text-hover">/</span>
+        <span data-tauri-drag-region className="text-hover">
+          /
+        </span>
 
         <TopBarEventMenu
           eventTitle={eventTitle}
@@ -176,7 +181,7 @@ export function OperatorTopBar(props: OperatorTopBarProps) {
         onOpenSpotlight={props.onOpenSpotlight}
       />
 
-      <div className="flex shrink-0 items-center justify-end gap-2">
+      <div data-tauri-drag-region className="flex shrink-0 items-center justify-end gap-2">
         <TopBarUpdateButton
           availableUpdateVersion={props.availableUpdateVersion ?? null}
           onOpenUpdate={props.onOpenUpdate}
@@ -206,6 +211,7 @@ export function OperatorTopBar(props: OperatorTopBarProps) {
           onOpenTrash={props.onOpenTrash}
           onOpenDiagnostics={props.onOpenDiagnostics}
         />
+        <WindowControls />
       </div>
     </Surface>
   );
