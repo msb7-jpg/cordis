@@ -40,8 +40,14 @@ export function OperatorRemoteView({
 
   return (
     <Surface tone="canvas" className="flex min-h-screen w-full flex-col select-none">
-      <Surface as="header" tone="canvas" border="bottom" padding="x-md" className="flex items-center justify-between">
-        <span className="max-w-44 truncate text-xs text-muted-foreground">
+      <Surface
+        as="header"
+        tone="canvas"
+        border="bottom"
+        padding="x-md"
+        className="flex min-h-12 items-center justify-between"
+      >
+        <span className="max-w-44 truncate text-sm font-medium text-foreground-soft">
           {state.foreground.title || 'Telão Ativo'}
         </span>
         <span className="font-mono text-xs tabular-nums text-muted-foreground">
@@ -51,43 +57,43 @@ export function OperatorRemoteView({
 
       <Surface as="nav" tone="canvas" border="bottom" padding="xs" gap="xs" className="grid grid-cols-4">
         <Button
-          size="sm"
+          size="touch"
           variant={activeTab.value === 'control' ? 'subtle' : 'ghost'}
           onClick={() => {
             activeTab.value = 'control';
           }}
         >
-          <MonitorOff className="h-3.5 w-3.5" />
+          <MonitorOff className="h-4 w-4" />
           <span>Saída</span>
         </Button>
         <Button
-          size="sm"
+          size="touch"
           variant={activeTab.value === 'liturgy' ? 'subtle' : 'ghost'}
           onClick={() => {
             activeTab.value = 'liturgy';
           }}
         >
-          <ListMusic className="h-3.5 w-3.5" />
+          <ListMusic className="h-4 w-4" />
           <span>Culto</span>
         </Button>
         <Button
-          size="sm"
+          size="touch"
           variant={activeTab.value === 'bible' ? 'subtle' : 'ghost'}
           onClick={() => {
             activeTab.value = 'bible';
           }}
         >
-          <BookOpen className="h-3.5 w-3.5" />
+          <BookOpen className="h-4 w-4" />
           <span>Bíblia</span>
         </Button>
         <Button
-          size="sm"
+          size="touch"
           variant={activeTab.value === 'alerts' ? 'subtle' : 'ghost'}
           onClick={() => {
             activeTab.value = 'alerts';
           }}
         >
-          <Bell className="h-3.5 w-3.5" />
+          <Bell className="h-4 w-4" />
           <span>Alertas</span>
         </Button>
       </Surface>

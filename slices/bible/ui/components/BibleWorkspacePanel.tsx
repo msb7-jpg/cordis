@@ -65,8 +65,8 @@ export function BibleWorkspacePanel({
           description="Use o botão abaixo ou pressione F7 para pesquisar, navegar em 3 cliques ou adicionar intervalos ao roteiro."
           action={
             onOpenBibleStudio ? (
-              <Button variant="default" size="sm" onClick={onOpenBibleStudio}>
-                <BookOpen className="h-3.5 w-3.5" strokeWidth={1.75} />
+              <Button variant="default" size="lg" onClick={onOpenBibleStudio}>
+                <BookOpen className="h-4 w-4" strokeWidth={1.75} />
                 <span>Abrir Bíblia (F7)</span>
               </Button>
             ) : undefined

@@ -37,10 +37,10 @@ export function SongStanzaGrid({
   const isCoverFocused = !isCoverLive && focusedIndex === 0;
 
   return (
-    <div className="flex flex-col gap-1.5">
-      <div className="mb-1 flex items-center justify-between gap-2 text-xs">
+    <div className="flex flex-col gap-2">
+      <div className="mb-1 flex items-center justify-between gap-2 text-ui">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="truncate font-semibold uppercase tracking-wide text-foreground">
+          <span className="truncate font-semibold tracking-tight text-foreground">
             {song.title} <span className="font-normal text-muted-foreground">— {song.artist}</span>
           </span>
         </div>
@@ -66,7 +66,7 @@ export function SongStanzaGrid({
         className="group relative flex"
       >
         <div className="flex-1 min-w-0">
-          <span className="mb-0.5 block text-2xs font-medium uppercase tracking-wider text-subtle-foreground">
+          <span className="mb-0.5 block text-caption font-medium uppercase tracking-wider text-subtle-foreground">
             Título
           </span>
           <p className="truncate font-sans text-sm font-medium leading-relaxed text-foreground">{song.title}</p>

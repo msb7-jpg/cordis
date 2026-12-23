@@ -97,7 +97,7 @@ export function LiturgyScheduleColumn(props: LiturgyScheduleColumnProps) {
       as="section"
       tone="canvas"
       border="right"
-      padding="sm"
+      padding="md"
       overflow="hidden"
       className="relative flex flex-col select-none"
       onContextMenu={event => {

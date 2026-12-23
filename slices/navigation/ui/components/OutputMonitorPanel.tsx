@@ -67,7 +67,7 @@ export function OutputMonitorPanel({
   const monitorCountLabel = monitors.length === 1 ? '1 Monitor' : `${monitors.length} Monitores`;
 
   return (
-    <Surface as="section" tone="canvas" border="left" padding="sm" overflow="hidden" className="flex h-full flex-col">
+    <Surface as="section" tone="canvas" border="left" padding="md" overflow="hidden" className="flex h-full flex-col">
       <ResizableSplitPane
         direction="vertical"
         initialSizes={[42, 58]}
@@ -77,12 +77,12 @@ export function OutputMonitorPanel({
       >
         <div
           data-testid="output-monitor-top-pane"
-          className="flex h-full min-h-0 flex-1 flex-col gap-2 overflow-hidden pb-1"
+          className="flex h-full min-h-0 flex-1 flex-col gap-2.5 overflow-hidden pb-1.5"
         >
           <div className="flex shrink-0 items-center justify-between gap-2">
             <Button
               variant="ghost"
-              size="sm"
+              size="default"
               data-testid="monitor-config-button"
               onClick={() => {
                 isMonitorModalOpen.value = true;
@@ -112,7 +112,7 @@ export function OutputMonitorPanel({
               )}
               <Button
                 variant="secondary"
-                size="sm"
+                size="default"
                 onClick={() => openProjectorWindow(projectorConfig.targetMonitorId)}
                 title="Abrir janela externa de projeção para o monitor configurado"
                 className="shrink-0"
@@ -146,7 +146,7 @@ export function OutputMonitorPanel({
           <Surface border="top" padding="t-sm" className="flex shrink-0 items-center justify-between">
             <Button
               variant="secondary"
-              size="sm"
+              size="default"
               data-testid="projection-theme-button"
               onClick={() => {
                 isThemeModalOpen.value = true;

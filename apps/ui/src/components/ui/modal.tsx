@@ -7,7 +7,7 @@ import { Button } from './button';
 const ESCAPE_KEYS = new Set(['Escape']);
 
 export const modalDialogVariants = cva(
-  'flex w-full flex-col rounded-xl border border-border bg-canvas text-foreground shadow-2xl overflow-hidden',
+  'flex w-full flex-col rounded-xl border border-border-strong bg-surface text-foreground shadow-2xl overflow-hidden',
   {
     variants: {
       size: {
@@ -130,8 +130,8 @@ export function ModalHeader({
       <div className="flex items-center gap-2.5 min-w-0">
         {icon && <span className="text-muted-foreground shrink-0">{icon}</span>}
         <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-foreground truncate">{title}</h2>
-          {description && <p className="text-caption text-muted-foreground truncate">{description}</p>}
+          <h2 className="text-base font-semibold tracking-tight text-foreground truncate">{title}</h2>
+          {description && <p className="text-xs text-muted-foreground truncate">{description}</p>}
         </div>
       </div>
       {(actions || onClose) && (
@@ -155,7 +155,7 @@ export function ModalBody({
   scrollable = true,
   ...props
 }: HTMLAttributes<HTMLDivElement> & { padding?: 'none' | 'sm' | 'md' | 'lg'; scrollable?: boolean }) {
-  const paddingClass = padding === 'none' ? '' : padding === 'sm' ? 'p-3' : padding === 'lg' ? 'p-5' : 'p-4';
+  const paddingClass = padding === 'none' ? '' : padding === 'sm' ? 'p-3' : padding === 'lg' ? 'p-6' : 'p-5';
   return (
     <div
       data-slot="modal-body"
