@@ -21,6 +21,7 @@ type BundleTarget = (typeof BUNDLE_TARGET)[keyof typeof BUNDLE_TARGET];
 interface TargetSpec {
   bunTarget: string;
   sidecarFilename: string;
+  cliFilename: string;
   executable: boolean;
 }
 
@@ -28,11 +29,13 @@ const TARGET_SPECS: Record<BundleTarget, TargetSpec> = {
   [BUNDLE_TARGET.WIN_X64]: {
     bunTarget: 'bun-windows-x64',
     sidecarFilename: 'lumen-daemon-x86_64-pc-windows-msvc.exe',
+    cliFilename: 'cordis.exe',
     executable: false,
   },
   [BUNDLE_TARGET.LINUX_X64]: {
     bunTarget: 'bun-linux-x64',
     sidecarFilename: 'lumen-daemon-x86_64-unknown-linux-gnu',
+    cliFilename: 'cordis',
     executable: true,
   },
 };
@@ -94,6 +97,7 @@ function main(): void {
   mkdirSync(join(RESOURCES_DIR, 'ui'), { recursive: true });
   mkdirSync(join(RESOURCES_DIR, 'broadcast'), { recursive: true });
   mkdirSync(join(RESOURCES_DIR, 'seeds'), { recursive: true });
+  mkdirSync(join(RESOURCES_DIR, 'cli'), { recursive: true });
   mkdirSync(BINARIES_DIR, { recursive: true });
 
   cpSync(join(MONOREPO_ROOT, 'apps', 'ui', 'dist'), join(RESOURCES_DIR, 'ui'), { recursive: true });
@@ -124,10 +128,32 @@ function main(): void {
     chmodSync(sidecarOutfile, 0o755);
   }
 
+  const cliOutfile = join(RESOURCES_DIR, 'cli', spec.cliFilename);
+  runChecked(
+    [
+      'bun',
+      'build',
+      '--compile',
+      `--target=${spec.bunTarget}`,
+      '--define',
+      'process.env.NODE_ENV=\'"production"\'',
+      join(MONOREPO_ROOT, 'apps', 'daemon', 'src', 'cli.ts'),
+      '--outfile',
+      cliOutfile,
+    ],
+    `Compilando CLI ${spec.bunTarget} ${spec.cliFilename} via bun build --compile`,
+    target,
+  );
+
+  if (spec.executable) {
+    chmodSync(cliOutfile, 0o755);
+  }
+
   assertFileExists(join(RESOURCES_DIR, 'ui', 'index.html'), 'resources/ui/index.html', target);
   assertFileExists(join(RESOURCES_DIR, 'broadcast', 'index.html'), 'resources/broadcast/index.html', target);
   assertFileExists(join(RESOURCES_DIR, 'seeds', 'pt_acrf.bib'), 'resources/seeds/pt_acrf.bib', target);
   assertFileExists(sidecarOutfile, `binaries/${spec.sidecarFilename}`, target);
+  assertFileExists(cliOutfile, `resources/cli/${spec.cliFilename}`, target);
 }
 
 main();
