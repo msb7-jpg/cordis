@@ -11,6 +11,10 @@
 </p>
 
 <p align="center">
+  <em>Acreditamos que a inteligência artificial deve tornar tecnologia boa, rápida e confiável acessível a todas as igrejas, e que bons recursos não devem ser pagos, mas compartilhados livremente para espalhar o evangelho.</em>
+</p>
+
+<p align="center">
   <a href="https://github.com/msb7-jpg/cordis/actions/workflows/release-desktop.yml"><img src="https://github.com/msb7-jpg/cordis/actions/workflows/release-desktop.yml/badge.svg" alt="Release Desktop" /></a>
   <a href="https://github.com/msb7-jpg/cordis/releases/latest"><img src="https://img.shields.io/github/v/release/msb7-jpg/cordis?label=release&color=blue" alt="Latest Release" /></a>
   <a href="https://github.com/msb7-jpg/cordis/releases/latest"><img src="https://img.shields.io/badge/platform-Windows%20x64%20%7C%20Linux%20x64-lightgrey" alt="Platform" /></a>
@@ -128,12 +132,6 @@ O Cordis consulta `latest.json` em cada [GitHub Release](https://github.com/msb7
 <p align="center">
   <img src="assets/screenshots/projector-output.png" alt="Saída do Projetor HDMI" width="840" />
 </p>
-
----
-
-## Filosofia
-
-> Acreditamos que a inteligência artificial deve tornar tecnologia boa, rápida e confiável acessível a todas as igrejas, e que bons recursos não devem ser pagos, mas compartilhados livremente para espalhar o evangelho.
 
 ---
 
