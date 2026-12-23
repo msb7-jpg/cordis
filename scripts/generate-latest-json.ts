@@ -11,7 +11,7 @@ const TAURI_DIR = join(ROOT_DIR, 'apps', 'ui', 'src-tauri');
 const DEFAULT_WINDOWS_DIR = join(TAURI_DIR, 'target', 'release', 'bundle', 'nsis');
 const DEFAULT_LINUX_DIR = join(TAURI_DIR, 'target', 'release', 'bundle', 'appimage');
 const DEFAULT_OUTPUT_PATH = join(ROOT_DIR, 'dist-release', 'latest.json');
-const REPO_SLUG = 'msb7-jpg/holyrics-analysis';
+const REPO_SLUG = 'msb7-jpg/cordis';
 
 const UPDATER_PLATFORM = {
   WINDOWS_X64: 'windows-x86_64',
