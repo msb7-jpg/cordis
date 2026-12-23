@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  Projeção litúrgica minimalista de alta performance para <strong>Windows</strong> e <strong>Linux</strong>.
+  Projeção moderna para igrejas — roteiro de culto, automação e CLI para <strong>Windows</strong> e <strong>Linux</strong>.
 </p>
 
 <p align="center">
@@ -30,7 +30,7 @@
 
 ## Downloads
 
-Todos os instaladores oficiais são publicados em [**GitHub Releases**](https://github.com/msb7-jpg/cordis/releases/latest) — sem precisar instalar Bun, Node.js ou Rust.
+Todos os instaladores disponíveis são publicados em [**GitHub Releases**](https://github.com/msb7-jpg/cordis/releases/latest).
 
 | Plataforma | Formato | Auto-Update | Link |
 |---|---|---|---|
@@ -114,7 +114,19 @@ O Cordis consulta `latest.json` em cada [GitHub Release](https://github.com/msb7
 ## Screenshots
 
 <p align="center">
-  <img src="docs/notes/song-editor.png" alt="Editor de músicas do Cordis com pré-visualização de slides 16:9" width="840" />
+  <img src="assets/screenshots/operator-console.png" alt="Console do Operador do Cordis" width="840" />
+</p>
+
+| Bíblia | Editor de Músicas |
+|---|---|
+| ![Bíblia Sagrada](assets/screenshots/bible-view.png) | ![Editor de Músicas](assets/screenshots/song-editor.png) |
+
+| Automações & OBS Studio | Stage View (Retorno de Palco) |
+|---|---|
+| ![Automações e Integrações](assets/screenshots/automation-flows.png) | ![Stage View](assets/screenshots/stage-view.png) |
+
+<p align="center">
+  <img src="assets/screenshots/projector-output.png" alt="Saída do Projetor HDMI" width="840" />
 </p>
 
 ---
