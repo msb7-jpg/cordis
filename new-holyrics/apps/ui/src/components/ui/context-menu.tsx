@@ -2,6 +2,7 @@ import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from 'react';
 import { cn } from '@ui/lib/utils';
 import { Button } from './button';
 import { Kbd } from './kbd';
+import { Separator } from './separator';
 
 export interface ContextMenuProps {
   left: number;
@@ -85,7 +86,7 @@ export function ContextMenuItem({
 }
 
 export function ContextMenuSeparator({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div role="separator" className={cn('my-1 border-t border-border', className)} {...props} />;
+  return <Separator decorative={false} spacing="xs" className={className} {...props} />;
 }
 
 export function ContextMenuLabel({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
