@@ -57,7 +57,7 @@ function BibleDownloadRow({ item, isBusy, canRemove, onInstall, onRemove }: Bibl
               title="Tradução instalada offline"
               className="inline-flex h-7 w-7 items-center justify-center text-live-foreground"
             >
-              <CircleCheck className="h-4 w-4" strokeWidth={1.75} />
+              <CircleCheck className="h-4 w-4" />
             </span>
             {canRemove && (
               <Button
@@ -138,12 +138,12 @@ export function BibleDownloadModal({ isOpen, onClose }: BibleDownloadModalProps)
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="lg" testId="bible-download-modal">
       <ModalHeader
-        icon={<BookOpen className="h-4 w-4" strokeWidth={1.75} />}
+        icon={<BookOpen className="h-4 w-4" />}
         title="Gerenciador de Traduções Bíblicas Offline"
         onClose={onClose}
       />
 
-      <ModalBody padding="md">
+      <ModalBody padding="lg">
         <div className="flex flex-col gap-2">
           {actionError.value && (
             <Surface

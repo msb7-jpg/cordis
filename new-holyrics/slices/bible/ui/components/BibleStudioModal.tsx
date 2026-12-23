@@ -78,7 +78,7 @@ export function BibleStudioModal(props: BibleStudioModalProps) {
     <Modal isOpen={isOpen} onClose={onClose} size="2xl" height="fixed-xl" testId="bible-studio-modal">
       <Surface tone="transparent" onKeyDown={handleTypeToSearch} className="flex min-h-0 flex-1 flex-col">
         <ModalHeader
-          icon={<BookOpen className="h-4 w-4" strokeWidth={1.75} />}
+          icon={<BookOpen className="h-4 w-4" />}
           title="Bíblia Sagrada"
           description="Busca inteligente, navegação em 3 cliques e seleção X–Y para o roteiro"
           onClose={onClose}
@@ -114,7 +114,7 @@ export function BibleStudioModal(props: BibleStudioModalProps) {
                 ))}
               </Select>
               <Button variant="ghost" size="sm" onClick={onOpenBibleDownloads} title="Gerenciar traduções instaladas">
-                <Download className="h-3.5 w-3.5" strokeWidth={1.75} />
+                <Download className="h-3.5 w-3.5" />
                 <span>Versões</span>
               </Button>
             </>

@@ -104,7 +104,7 @@ export function BibleVerseGrid(props: BibleVerseGridProps) {
     <div className="flex flex-col gap-1">
       <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
         <span className="flex min-w-0 items-center gap-2 uppercase text-foreground">
-          <BookOpen className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+          <BookOpen className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
           <span className="truncate">{activeBible.reference}</span>
           <Badge variant="secondary" size="xs">
             {versionBadge}
@@ -113,7 +113,7 @@ export function BibleVerseGrid(props: BibleVerseGridProps) {
         <div className="flex shrink-0 items-center gap-1.5">
           {props.onOpenBibleStudio && (
             <Button size="sm" variant="secondary" onClick={props.onOpenBibleStudio} title="Abrir Bíblia Studio (F7)">
-              <BookOpen className="h-3.5 w-3.5" strokeWidth={1.75} />
+              <BookOpen className="h-3.5 w-3.5" />
               <span>Abrir Bíblia (F7)</span>
             </Button>
           )}
@@ -124,7 +124,7 @@ export function BibleVerseGrid(props: BibleVerseGridProps) {
               onClick={() => onAddToLiturgy(targetRef, activeBible.version, dualVersion || undefined)}
               title={`Adicionar ${targetRef} ao Roteiro de Culto`}
             >
-              <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
+              <Plus className="h-3.5 w-3.5" />
               <span>{range.selectedRange ? `Roteiro · ${targetRef}` : 'Roteiro'}</span>
             </Button>
           )}
@@ -135,7 +135,7 @@ export function BibleVerseGrid(props: BibleVerseGridProps) {
               onClick={() => props.onChangeDualVersion?.(dualVersion ? null : 'NVI')}
               title="Exibir duas traduções bíblicas lado a lado no telão"
             >
-              <Columns2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+              <Columns2 className="h-3.5 w-3.5" />
               <span>{dualVersion ? `2ª: ${dualVersion}` : 'Comparar'}</span>
             </Button>
           )}

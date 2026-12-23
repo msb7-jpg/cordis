@@ -127,20 +127,23 @@ export function ModalHeader({
         className,
       )}
     >
-      <div className="flex items-center gap-3 min-w-0">
-        <div className="flex items-center gap-2.5 min-w-0">
-          {icon && <span className="text-muted-foreground shrink-0">{icon}</span>}
-          <div className="min-w-0">
-            <h2 className="text-sm font-semibold text-foreground truncate">{title}</h2>
-            {description && <p className="text-caption text-muted-foreground truncate">{description}</p>}
-          </div>
+      <div className="flex items-center gap-2.5 min-w-0">
+        {icon && <span className="text-muted-foreground shrink-0">{icon}</span>}
+        <div className="min-w-0">
+          <h2 className="text-sm font-semibold text-foreground truncate">{title}</h2>
+          {description && <p className="text-caption text-muted-foreground truncate">{description}</p>}
         </div>
-        {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
       </div>
-      {onClose && (
-        <Button variant="ghost" size="icon" onClick={onClose} aria-label={closeLabel} title={closeTitle}>
-          <X className="h-4 w-4" />
-        </Button>
+      {(actions || onClose) && (
+        <div className="flex items-center gap-2 shrink-0">
+          {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
+          {actions && onClose && <span aria-hidden="true" className="mx-1 h-4 w-px bg-border" />}
+          {onClose && (
+            <Button variant="ghost" size="icon" onClick={onClose} aria-label={closeLabel} title={closeTitle}>
+              <X className="h-4 w-4" />
+            </Button>
+          )}
+        </div>
       )}
     </div>
   );

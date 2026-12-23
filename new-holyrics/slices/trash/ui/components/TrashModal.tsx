@@ -60,7 +60,7 @@ function TrashItemRow({ item, isBusy, onRestore, onDelete }: TrashItemRowProps) 
           title="Restaurar item"
           aria-label={`Restaurar ${item.name}`}
         >
-          <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
+          <RotateCcw className="h-3.5 w-3.5" />
           <span>Restaurar</span>
         </Button>
         <Button
@@ -71,7 +71,7 @@ function TrashItemRow({ item, isBusy, onRestore, onDelete }: TrashItemRowProps) 
           title="Excluir permanentemente"
           aria-label={`Excluir permanentemente ${item.name}`}
         >
-          <Trash2 className="h-3.5 w-3.5 text-destructive-foreground" strokeWidth={1.75} />
+          <Trash2 className="h-3.5 w-3.5 text-destructive-foreground" />
         </Button>
       </div>
     </div>
@@ -115,7 +115,7 @@ export function TrashModal({ isOpen, onClose }: TrashModalProps) {
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="lg" testId="trash-modal">
       <ModalHeader
-        icon={<Trash2 className="h-4 w-4" strokeWidth={1.75} />}
+        icon={<Trash2 className="h-4 w-4" />}
         title="Lixeira"
         description="Itens excluídos recentemente disponíveis para restauração"
         onClose={onClose}
@@ -128,14 +128,14 @@ export function TrashModal({ isOpen, onClose }: TrashModalProps) {
               onClick={() => void handleEmptyTrash()}
               title="Esvaziar toda a lixeira"
             >
-              <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+              <Trash2 className="h-3.5 w-3.5" />
               <span>Esvaziar Lixeira</span>
             </Button>
           ) : undefined
         }
       />
 
-      <ModalBody padding="md">
+      <ModalBody padding="lg">
         {trashQuery.isLoading ? (
           <EmptyState title="Carregando itens da lixeira..." />
         ) : items.length === 0 ? (

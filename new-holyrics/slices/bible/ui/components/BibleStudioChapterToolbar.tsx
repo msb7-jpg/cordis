@@ -102,7 +102,7 @@ export function BibleStudioChapterToolbar(props: BibleStudioChapterToolbarProps)
 
   return (
     <Surface tone="base-subtle" border="bottom" padding="bar-lg" gap="md" className="flex shrink-0 flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex min-w-0 items-center gap-2">
           <Button
             size="icon-sm"
@@ -133,23 +133,26 @@ export function BibleStudioChapterToolbar(props: BibleStudioChapterToolbarProps)
           onSetRange={props.onSetRange}
           onClearRange={props.onClearRange}
         />
+
+        <div className="flex shrink-0 items-center gap-2">
+          <Button size="sm" variant="default" disabled={!lookup} onClick={props.onProjectSelection}>
+            <Tv className="h-3.5 w-3.5" />
+            <span>{projectLabel}</span>
+          </Button>
+          <Button size="sm" variant="secondary" disabled={!lookup} onClick={props.onAddSelectionToLiturgy}>
+            <Plus className="h-3.5 w-3.5" />
+            <span>Roteiro · {props.targetReferenceLabel}</span>
+          </Button>
+        </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2.5">
-        <Button size="default" variant="default" disabled={!lookup} onClick={props.onProjectSelection}>
-          <Tv className="h-4 w-4" strokeWidth={1.75} />
-          <span>{projectLabel}</span>
-        </Button>
-        <Button size="default" variant="secondary" disabled={!lookup} onClick={props.onAddSelectionToLiturgy}>
-          <Plus className="h-4 w-4" strokeWidth={1.75} />
-          <span>Roteiro · {props.targetReferenceLabel}</span>
-        </Button>
-        {feedbackMessage && (
+      {feedbackMessage && (
+        <div className="flex items-center">
           <Badge variant="positive" size="xs">
             {feedbackMessage}
           </Badge>
-        )}
-      </div>
+        </div>
+      )}
     </Surface>
   );
 }

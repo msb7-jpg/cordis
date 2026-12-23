@@ -4,7 +4,7 @@
  */
 
 import type { RefObject } from 'react';
-import { Film, Image, Check, FolderOpen, Upload, Trash2 } from '@ui/components/ui/icons';
+import { Film, Check, FolderOpen, Upload, Trash2 } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import { ColorInput } from '@ui/components/ui/color-input';
@@ -79,7 +79,7 @@ export function ThemeBackgroundPicker({
             />
           </div>
           <Button size="icon-xs" variant="secondary" onClick={onOpenFolder} title="Abrir pasta de fundos no SO">
-            <FolderOpen className="h-3 w-3" strokeWidth={1.75} />
+            <FolderOpen className="h-3 w-3" />
           </Button>
           <Button
             size="xs"
@@ -88,7 +88,7 @@ export function ThemeBackgroundPicker({
             onClick={() => uploadInputRef.current?.click()}
             title="Importar imagem ou vídeo de fundo para esta biblioteca"
           >
-            <Upload className="h-3 w-3" strokeWidth={1.75} />
+            <Upload className="h-3 w-3" />
             <span>{isUploading ? 'Enviando...' : 'Importar Fundo'}</span>
           </Button>
           <FileInput
@@ -125,7 +125,7 @@ export function ThemeBackgroundPicker({
           Nenhum fundo importado nesta biblioteca. Use &quot;Importar Fundo&quot; ou copie uma imagem da aba lateral.
         </p>
       ) : (
-        <div className="grid max-h-56 grid-cols-2 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
           {mediaItems.map(item => {
             const streamUrl = `/api/media/stream/${encodeURIComponent(item.id)}`;
             const isSelected = value.source === streamUrl && value.type !== 'none';
@@ -159,19 +159,6 @@ export function ThemeBackgroundPicker({
                     ) : (
                       <Film className="h-5 w-5 text-muted-foreground" />
                     )}
-                    <Surface
-                      tone="canvas-subtle"
-                      radius="md"
-                      padding="xs"
-                      className="pointer-events-none absolute top-1.5 left-1.5 z-10 flex items-center justify-center"
-                      aria-hidden="true"
-                    >
-                      {item.type === 'VIDEO' ? (
-                        <Film className="h-3 w-3 text-foreground" />
-                      ) : (
-                        <Image className="h-3 w-3 text-foreground" />
-                      )}
-                    </Surface>
                     {isSelected && (
                       <Surface
                         tone="accent-solid"

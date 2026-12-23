@@ -97,6 +97,7 @@ export const surfaceVariants = cva('', {
       'px-xs': 'px-1.5',
       'px-sm': 'px-3',
       'px-md': 'px-4',
+      'pl-md': 'pl-4',
     },
     gap: {
       none: '',

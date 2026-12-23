@@ -104,23 +104,25 @@ export function AutomationCanvasToolbar(props: AutomationCanvasToolbarProps) {
         onOpenObsConfig={props.onOpenObsConfig}
       />
 
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-1 flex-wrap items-center justify-end gap-1.5">
         {NODE_ADD_ITEMS.map(({ kind, label, Icon }) => (
-          <Button key={kind} variant="secondary" size="xs" onClick={() => onAddNode(kind)}>
-            <Icon className="h-3 w-3" /> {label}
+          <Button key={kind} variant="secondary" size="sm" onClick={() => onAddNode(kind)}>
+            <Icon className="h-3.5 w-3.5" /> {label}
           </Button>
         ))}
 
         {hasTestTrigger &&
           (isPlaying && onStopTest ? (
-            <Button variant="destructive" size="xs" onClick={onStopTest} title="Parar animação da simulação">
-              <Square className="h-3 w-3" /> Parar
+            <Button variant="destructive" size="sm" onClick={onStopTest} title="Parar animação da simulação">
+              <Square className="h-3.5 w-3.5" /> Parar
             </Button>
           ) : (
-            <Button variant="outline" size="xs" onClick={onRunTest} title="Simular disparo passo a passo deste fluxo">
-              <Play className="h-3 w-3" /> Testar Fluxo
+            <Button variant="outline" size="sm" onClick={onRunTest} title="Simular disparo passo a passo deste fluxo">
+              <Play className="h-3.5 w-3.5" /> Testar Fluxo
             </Button>
           ))}
+
+        <span aria-hidden="true" className="mx-1 h-4 w-px bg-border" />
 
         <Button variant="default" size="sm" onClick={onSave}>
           <Save className="h-3.5 w-3.5" /> Salvar Regras

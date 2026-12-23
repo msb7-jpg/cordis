@@ -163,3 +163,13 @@
   color: var(--color-foreground-strong);
   fill: var(--color-foreground-strong);
 }
+
+.react-flow__attribution {
+  background-color: transparent;
+  color: var(--color-subtle-foreground);
+  opacity: 0.45;
+}
+
+.react-flow__attribution a {
+  color: inherit;
+}
