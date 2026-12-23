@@ -38,9 +38,9 @@ Todos os instaladores disponíveis são publicados em [**GitHub Releases**](http
 
 | Plataforma | Formato | Auto-Update | Link |
 |---|---|---|---|
-| **Windows 10 / 11** (`x64`) | Instalador NSIS (`*-setup.exe`) | ✅ Sim | [Baixar](https://github.com/msb7-jpg/cordis/releases/latest) |
-| **Linux Debian / Ubuntu** (`x64`) | Pacote `.deb` | ➖ Via pacote | [Baixar](https://github.com/msb7-jpg/cordis/releases/latest) |
-| **Linux Universal** (`x64`) | AppImage | ✅ Sim | [Baixar](https://github.com/msb7-jpg/cordis/releases/latest) |
+| **Windows 10 / 11** (`x64`) | Instalador NSIS (`*-setup.exe`) | Sim | [Baixar](https://github.com/msb7-jpg/cordis/releases/latest) |
+| **Linux Debian / Ubuntu** (`x64`) | Pacote `.deb` | Via pacote | [Baixar](https://github.com/msb7-jpg/cordis/releases/latest) |
+| **Linux Universal** (`x64`) | AppImage | Sim | [Baixar](https://github.com/msb7-jpg/cordis/releases/latest) |
 
 ---
 
@@ -55,9 +55,9 @@ Todos os instaladores disponíveis são publicados em [**GitHub Releases**](http
 <details>
 <summary>Detalhes opcionais (WebView2, PowerPoint, ffmpeg e dados)</summary>
 
-- **WebView2:** instalado automaticamente pelo instalador (`downloadBootstrapper`, requer internet caso ainda não esteja presente).
-- **Opcional:** Microsoft PowerPoint ou LibreOffice Impress para renderização fiel de `.pptx`, e `ffmpeg` para geração avançada de miniaturas de vídeo.
-- **Dados:** `%APPDATA%\com.lumenlite.desktop` (ou `./data` criando um arquivo vazio `portable.txt` ao lado do executável).
+- **WebView2:** baixado automaticamente pelo instalador (`downloadBootstrapper`, precisa de internet se ainda não estiver instalado).
+- **Opcional:** Microsoft PowerPoint ou LibreOffice Impress para melhor renderização de `.pptx`, e `ffmpeg` para miniaturas de vídeo.
+- **Dados:** `%APPDATA%\com.lumenlite.desktop` (ou `./data`, criando um arquivo vazio `portable.txt` ao lado do executável).
 
 </details>
 

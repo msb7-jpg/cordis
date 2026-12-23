@@ -1,10 +1,8 @@
 # Desenvolvimento e Build
 
-Guia de referência para contribuidores e manutenção local do **Cordis**.
-
 ## Requisitos de Desenvolvimento
 
-- **Bun** `1.3+` (gerenciador de pacotes e runtime — não use `npm`/`npx`)
+- **Bun** `1.3+` (não use `npm` ou `npx`)
 - **Rust + Tauri CLI v2** (apenas para build desktop nativo)
 - **Playwright** (apenas para testes E2E e auditoria WCAG)
 
@@ -74,7 +72,7 @@ sudo apt-get update && sudo apt-get install -y \
 | **Windows** | `%APPDATA%\com.lumenlite.desktop` |
 | **Linux** | `~/.local/share/com.lumenlite.desktop` |
 
-Para usar **modo portátil**, crie um arquivo vazio chamado `portable.txt` ao lado do executável para armazenar SQLite, roteiros e mídias em `./data`.
+Para o modo portátil, crie um arquivo vazio `portable.txt` ao lado do executável. O app passa a salvar o banco, os roteiros e as mídias em `./data`.
 
 ## Requisitos de Sistema (Produção)
 
@@ -84,7 +82,7 @@ Para usar **modo portátil**, crie um arquivo vazio chamado `portable.txt` ao la
 | **RAM** | 4 GB | 8 GB+ |
 | **Armazenamento** | 500 MB livres | 2 GB+ (mais espaço para mídias) |
 | **Vídeo** | GPU integrada | GPU com aceleração de hardware (HDMI secundário) |
-| **Rede (opcional)** | — | LAN local para controles remotos e OBS Broadcast (`:4040`) |
+| **Rede (opcional)** | Não exigida | LAN local para controles remotos e OBS Broadcast (`:4040`) |
 
 ## Comparativo: Holyrics Original vs. Cordis
 
