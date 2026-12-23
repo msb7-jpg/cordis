@@ -68,22 +68,9 @@
   </g>
 
   <!-- Right: Wordmark, positioning & minimalist operator console mockup -->
-  <g transform="translate(492, 118)">
-    <!-- Bible verse (2 Coríntios 3:18) -->
-    <rect x="0" y="0" width="3" height="36" rx="1.5" fill="#F59E0B"/>
-    <text x="14" y="13"
-      font-family="'Plus Jakarta Sans', 'Geist Variable', 'Inter', -apple-system, sans-serif"
-      font-size="12.5"
-      font-style="italic"
-      fill="#CBD5E1">“Todos nós, com rosto descoberto, refletindo como espelho a glória do Senhor,</text>
-    <text x="14" y="31"
-      font-family="'Plus Jakarta Sans', 'Geist Variable', 'Inter', -apple-system, sans-serif"
-      font-size="12.5"
-      font-style="italic"
-      fill="#CBD5E1">somos transformados de glória em glória.” <tspan font-style="normal" font-weight="600" fill="#F59E0B">— 2 Coríntios 3:18</tspan></text>
-
+  <g transform="translate(492, 108)">
     <!-- Main Brand Name -->
-    <text x="0" y="114"
+    <text x="0" y="72"
       font-family="'Outfit', 'Plus Jakarta Sans', 'Geist Variable', 'Inter', -apple-system, sans-serif"
       font-size="84"
       font-weight="600"
@@ -91,12 +78,12 @@
       fill="#F8FAFC">Cordis</text>
 
     <!-- Subtitle & capabilities -->
-    <text x="2" y="150"
+    <text x="2" y="110"
       font-family="'Plus Jakarta Sans', 'Geist Variable', 'Inter', -apple-system, sans-serif"
       font-size="21"
       font-weight="400"
       fill="#E2E8F0">Projeção moderna para igrejas</text>
-    <text x="2" y="176"
+    <text x="2" y="138"
       font-family="'Geist Mono Variable', ui-monospace, monospace"
       font-size="12.5"
       font-weight="500"
@@ -104,7 +91,7 @@
       fill="#94A3B8">Roteiro de culto <tspan fill="#F59E0B">·</tspan> Automação <tspan fill="#F59E0B">·</tspan> CLI</text>
 
     <!-- Minimal console wireframe card preview -->
-    <g transform="translate(0, 200)">
+    <g transform="translate(0, 162)">
       <rect x="0" y="0" width="628" height="224" rx="12" fill="#0B1120" stroke="#334155" stroke-width="1.2"/>
       <!-- Topbar -->
       <rect x="0" y="0" width="628" height="32" rx="12" fill="#111A2E"/>
@@ -151,10 +138,23 @@
       <rect x="222" y="198" width="44" height="18" rx="3" fill="#1E293B"/>
     </g>
 
+    <!-- Bible verse (2 Coríntios 3:18) -->
+    <rect x="0" y="406" width="3" height="34" rx="1.5" fill="#F59E0B"/>
+    <text x="14" y="418"
+      font-family="'Plus Jakarta Sans', 'Geist Variable', 'Inter', -apple-system, sans-serif"
+      font-size="12.5"
+      font-style="italic"
+      fill="#CBD5E1">“Todos nós, com rosto descoberto, refletindo como espelho a glória do Senhor,</text>
+    <text x="14" y="436"
+      font-family="'Plus Jakarta Sans', 'Geist Variable', 'Inter', -apple-system, sans-serif"
+      font-size="12.5"
+      font-style="italic"
+      fill="#CBD5E1">somos transformados de glória em glória.” <tspan font-style="normal" font-weight="600" fill="#F59E0B">— 2 Coríntios 3:18</tspan></text>
+
     <!-- Bottom platform metadata -->
-    <text x="2" y="458"
+    <text x="2" y="468"
       font-family="'Geist Mono Variable', ui-monospace, monospace"
-      font-size="13"
+      font-size="12.5"
       letter-spacing="0.12em"
       fill="#64748B">WINDOWS · LINUX</text>
   </g>
