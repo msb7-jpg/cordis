@@ -1,6 +1,6 @@
 /**
  * @module slices/bible/ui/hooks/useBibleStudioEffects
- * @description Efeitos de ciclo de vida isolados do `useBibleStudioController` (debounce, auto-hide, init, suggest sync e Ctrl+B).
+ * @description Efeitos de ciclo de vida isolados do `useBibleStudioController` (debounce, auto-hide, init e suggest sync).
  */
 
 import { useEffect, useRef } from 'react';
@@ -8,8 +8,6 @@ import type { Signal } from '@preact/signals-react';
 import type { BibleBookSummary, BibleLookupResponse } from '../../contracts/bible-contracts';
 import type { OpenChapterOptions } from './bible-studio-actions';
 import { resolveInitialStudioTarget } from './bible-studio-helpers';
-
-const FAST_LOOKUP_KEY = 'b' as const;
 
 interface BibleStudioEffectsParams {
   isOpen: boolean;
@@ -20,7 +18,6 @@ interface BibleStudioEffectsParams {
   debouncedQuery: Signal<string>;
   selectedVersion: Signal<string>;
   dualVersion: Signal<string | null>;
-  isFastLookupOpen: Signal<boolean>;
   feedbackMessage: Signal<string | null>;
   suggestBookNumber?: number;
   suggestChapter?: number;
@@ -30,7 +27,7 @@ interface BibleStudioEffectsParams {
 }
 
 /**
- * Conecta debounce de busca, limpeza de feedback, inicialização ao abrir, sync automático de referências e atalho `Ctrl+B`.
+ * Conecta debounce de busca, limpeza de feedback, inicialização ao abrir e sync automático de referências.
  *
  * @param params - Sinais reativos e callback `openChapter` do controlador.
  */
@@ -44,7 +41,6 @@ export function useBibleStudioEffects(params: BibleStudioEffectsParams): void {
     debouncedQuery,
     selectedVersion,
     dualVersion,
-    isFastLookupOpen,
     feedbackMessage,
     suggestBookNumber,
     suggestChapter,
@@ -72,7 +68,6 @@ export function useBibleStudioEffects(params: BibleStudioEffectsParams): void {
     if (!isOpen) {
       initializedRef.current = false;
       lastSuggestKeyRef.current = '';
-      isFastLookupOpen.value = false;
       return;
     }
     if (initializedRef.current || allBooks.length === 0) return;
@@ -91,16 +86,4 @@ export function useBibleStudioEffects(params: BibleStudioEffectsParams): void {
     lastSuggestKeyRef.current = syncKey;
     void openChapter(suggestBookNumber, suggestChapter, { focusVerse: suggestVerseStart, rangeEnd: suggestVerseEnd });
   });
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKey = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === FAST_LOOKUP_KEY) {
-        event.preventDefault();
-        isFastLookupOpen.value = !isFastLookupOpen.value;
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [isOpen, isFastLookupOpen]);
 }

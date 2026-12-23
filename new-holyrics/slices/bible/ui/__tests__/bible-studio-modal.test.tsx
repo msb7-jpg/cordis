@@ -32,7 +32,7 @@ describe('BibleStudioModal', () => {
 
     expect(html).toContain('data-testid="bible-studio-modal"');
     expect(html).toContain('Bíblia Sagrada');
-    expect(html).toContain('Busca Rápida');
+    expect(html).not.toContain('Busca Rápida');
     expect(html).toContain('Capítulos');
     expect(html).toContain('Versículos');
     expect(html).toContain('Shift+Clique');

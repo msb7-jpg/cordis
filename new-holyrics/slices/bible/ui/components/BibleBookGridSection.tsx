@@ -50,18 +50,17 @@ function BookButtonsGrid({
   onSelectBook: (book: BibleBookSummary) => void;
 }) {
   const isAbbrev = displayMode === 'ABBREV';
-  const gridClass = isAbbrev ? 'grid grid-cols-6 gap-0.5' : 'grid grid-cols-2 gap-0.5';
-  const alignClass = isAbbrev ? 'min-w-0 justify-center' : 'min-w-0 justify-start';
+  const gridClass = isAbbrev ? 'grid grid-cols-6 gap-1' : 'grid grid-cols-2 gap-1';
   return (
     <div className={gridClass}>
       {books.map(book => (
         <Button
           key={book.number}
-          size="xs"
+          size="sm"
           variant={activeBookNumber === book.number ? 'default' : 'ghost'}
           title={`${book.name} (${book.chaptersCount} cap.)`}
           onClick={() => onSelectBook(book)}
-          className={alignClass}
+          className="min-w-0 justify-start"
         >
           <span className="truncate">{isAbbrev ? book.abbrev : book.name}</span>
         </Button>
@@ -87,8 +86,8 @@ export function BibleBookGridSection({
   const newTestament = books.filter(book => book.number >= 40);
 
   return (
-    <div className="flex min-h-0 basis-3/5 flex-col gap-2.5">
-      <div className="flex shrink-0 items-center justify-between gap-2">
+    <div className="flex min-h-0 basis-3/5 flex-col gap-3">
+      <div className="flex shrink-0 items-center justify-between gap-3">
         <SegmentedControl tone="recessed" layout="inline">
           {TESTAMENT_OPTIONS.map(option => (
             <SegmentedControlItem
@@ -123,7 +122,7 @@ export function BibleBookGridSection({
           </div>
         ) : testamentFilter === 'ALL' ? (
           <>
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-2">
               <Label size="2xs" tone="muted" uppercase>
                 Antigo Testamento
               </Label>
@@ -134,7 +133,7 @@ export function BibleBookGridSection({
                 onSelectBook={onSelectBook}
               />
             </div>
-            <Surface border="top" padding="t-sm" gap="xs" className="flex flex-col">
+            <Surface border="top" padding="t-md" gap="sm" className="flex flex-col">
               <Label size="2xs" tone="muted" uppercase>
                 Novo Testamento
               </Label>

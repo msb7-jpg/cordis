@@ -4,8 +4,7 @@
  */
 
 import type { BibleBookSummary, BibleLookupResponse, BibleSearchResult } from '../../contracts/bible-contracts';
-import type { FastLookupCommitAction } from './useBibleFastLookup';
-import { buildRangeLookup, formatVerseSelectionReference, type VerseRangeBounds } from './verse-range-helpers';
+import { buildRangeLookup, type VerseRangeBounds } from './verse-range-helpers';
 
 /**
  * Opções de abertura de capítulo no `BibleStudioModal`.
@@ -99,23 +98,6 @@ export function buildBibleStudioActions(deps: StudioActionDeps) {
       void deps.openChapter(matched.number, result.chapter, {
         focusVerse: result.verse,
         projectIndex: projectImmediately ? Math.max(0, result.verse - 1) : undefined,
-      });
-    },
-    handleCommitFastLookup: (
-      payload: { book: BibleBookSummary; chapter: number; verseStart?: number; verseEnd?: number },
-      action: FastLookupCommitAction,
-    ) => {
-      const bounds =
-        payload.verseStart !== undefined
-          ? { start: payload.verseStart, end: payload.verseEnd ?? payload.verseStart }
-          : null;
-      if (action === 'ADD_TO_LITURGY') {
-        deps.onAddReferenceToLiturgy(formatVerseSelectionReference(payload.book.name, payload.chapter, bounds, 0));
-      }
-      void deps.openChapter(payload.book.number, payload.chapter, {
-        focusVerse: payload.verseStart,
-        rangeEnd: payload.verseEnd,
-        projectSelection: action === 'PROJECT',
       });
     },
     handleChangeVersion: (nextVersion: string) => {

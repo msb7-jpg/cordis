@@ -43,7 +43,6 @@ export function useBibleStudioController(options: UseBibleStudioControllerOption
   const bookDisplayMode = useSignal<BibleBookDisplayMode>('ABBREV');
   const currentLookup = useSignal<BibleLookupResponse | null>(null);
   const isLoadingChapter = useSignal(false);
-  const isFastLookupOpen = useSignal(false);
   const feedbackMessage = useSignal<string | null>(null);
 
   const range = useVerseRangeSelection();
@@ -72,7 +71,6 @@ export function useBibleStudioController(options: UseBibleStudioControllerOption
     debouncedQuery,
     selectedVersion,
     dualVersion,
-    isFastLookupOpen,
     feedbackMessage,
     suggestBookNumber: suggestData?.selectedBookNumber,
     suggestChapter: suggestData?.parsedChapter,
@@ -126,8 +124,6 @@ export function useBibleStudioController(options: UseBibleStudioControllerOption
     setTestamentFilter: (next: BibleTestamentFilter) => (testamentFilter.value = next),
     bookDisplayMode: bookDisplayMode.value,
     setBookDisplayMode: (next: BibleBookDisplayMode) => (bookDisplayMode.value = next),
-    isFastLookupOpen: isFastLookupOpen.value,
-    setFastLookupOpen: (open: boolean) => (isFastLookupOpen.value = open),
     feedbackMessage: feedbackMessage.value,
     ...resolveSuggestViewFields(searchQuery.value, preferredBookNumber.value, suggestData),
     range,
