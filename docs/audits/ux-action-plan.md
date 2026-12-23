@@ -1,4 +1,4 @@
-# UX Action Plan — LumenLite (`new-holyrics`)
+# UX Action Plan — LumenLite (`.`)
 
 > **Source Audit:** [`docs/audits/ux-screen-audit.md`](./ux-screen-audit.md)
 > **Canonicals Checked:** [`docs/FLOWS.md`](../FLOWS.md) & [`docs/BUSINESS_RULES.md`](../BUSINESS_RULES.md)

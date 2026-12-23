@@ -13,7 +13,7 @@ Este documento estabelece os padrões técnicos mandatórios para o desenvolvime
 
 | O que você está desenvolvendo ou refatorando? | Referência Especializada |
 |---|---|
-| **Fatias Verticais (`slices/<dominio>/ui`), Serviços HTTP, Queries e Anatomia de Pastas** | 👉 [`docs/new-holyrics/04-architecture-and-slices.md`](../../../docs/new-holyrics/04-architecture-and-slices.md) |
+| **Fatias Verticais (`slices/<dominio>/ui`), Serviços HTTP, Queries e Anatomia de Pastas** | 👉 [`docs/04-architecture-and-slices.md`](../../../docs/04-architecture-and-slices.md) |
 | **Componentes UI atômicos, Shadcn, Design System Slate Pro Studio e regras de estilização** | 👉 [`references/components-and-registries.md`](references/components-and-registries.md) |
 | **Governança de estado assíncrono com TanStack Query v5, `queryOptions` e `signal`** | 👉 [`references/async-state-and-query.md`](references/async-state-and-query.md) |
 | **Conformidade com React 19, hooks de sensores via `@siberiacancode/reactuse` e WebSockets** | 👉 [`references/react19-and-performance.md`](references/react19-and-performance.md) |

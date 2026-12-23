@@ -118,23 +118,23 @@ redundância e o usuário já consegue entender só com a borda verde. E acho qu
 
 - [ ] **Música — Fundo não recarrega imediatamente após salvar**
   - Ao clicar em salvar no plano de fundo de uma música, ele não recarrega o fundo logo em seguida — apenas ao clicar novamente na música duas vezes.
-  - **Pontos prováveis:** `new-holyrics/slices/songs/ui/` (fluxo de save/invalidação da query de música selecionada e atualização do estado local/projeção ao salvar `defaultBackground`).
+  - **Pontos prováveis:** `slices/songs/ui/` (fluxo de save/invalidação da query de música selecionada e atualização do estado local/projeção ao salvar `defaultBackground`).
 
 - [ ] **Música — Salvar não fecha o modal de edição**
   - Ao salvar uma música, o modal de edição permanece aberto em vez de fechar automaticamente.
-  - **Pontos prováveis:** `new-holyrics/slices/songs/ui/` (callback `onSuccess` / `onClose` do modal de edição de música).
+  - **Pontos prováveis:** `slices/songs/ui/` (callback `onSuccess` / `onClose` do modal de edição de música).
 
 - [ ] **Letras / Roteiro — Remover busca de versículos bíblicos da aba Letras**
   - Não faz sentido na parte de Letras permitir pesquisar versículos da Bíblia.
-  - **Pontos prováveis:** `new-holyrics/slices/liturgy/ui/components/LiturgyLettersTab.tsx` / busca embutida de músicas/letras.
+  - **Pontos prováveis:** `slices/liturgy/ui/components/LiturgyLettersTab.tsx` / busca embutida de músicas/letras.
 
 - [ ] **Roteiro — Remover cores restantes no menu de contexto (botão direito)**
   - O botão direito do roteiro de culto ainda exibe ícones coloridos (fora do padrão de apenas 2 exceções: projetar=verde, deletar=vermelho).
-  - **Ponto mapeado:** `new-holyrics/slices/liturgy/ui/components/LiturgyContextMenu.tsx`.
+  - **Ponto mapeado:** `slices/liturgy/ui/components/LiturgyContextMenu.tsx`.
 
 - [ ] **Rebrand — Migrar referências restantes de `lumen` para `cordis`**
   - Ainda existem várias referências a `lumen` no repositório (pacotes, caminhos de runtime, logs, comentários e UI/broadcast/daemon).
-  - **Pontos mapeados:** `new-holyrics/AGENTS.md`, `apps/broadcast/*`, `apps/daemon/package.json`, `apps/daemon/src/runtime-paths.ts`, `apps/daemon/src/cli*.ts`, `apps/daemon/src/api/*`, `apps/daemon/src/db/db-client.ts`, `apps/daemon/src/index.ts`, `apps/ui/package.json`, entre outros.
+  - **Pontos mapeados:** `AGENTS.md`, `apps/broadcast/*`, `apps/daemon/package.json`, `apps/daemon/src/runtime-paths.ts`, `apps/daemon/src/cli*.ts`, `apps/daemon/src/api/*`, `apps/daemon/src/db/db-client.ts`, `apps/daemon/src/index.ts`, `apps/ui/package.json`, entre outros.
 
 - [ ] **Feedback UX — Avaliar substituição de mensagens de erro/sucesso por toasts**
   - **Aberto (decisão):** Definir se banners/alertas inline de erro/sucesso devem migrar para um sistema global de toasts.
@@ -143,30 +143,30 @@ redundância e o usuário já consegue entender só com a borda verde. E acho qu
   - Versão de celular precisa de botões/topo maiores (parte inferior está coerente).
   - Unificar preview do telão e slides em um carrossel horizontal apenas: **arrastar não deve trocar o slide automaticamente** (exigir toque / duplo toque para trocar).
   - Corrigir pré-renderização da imagem do próximo slide ao arrastar e remover rótulos `"slide 2"` / `"slide 3"` que não aparecem no slide ativo.
-  - **Pontos mapeados:** `new-holyrics/slices/remote/ui/components/OperatorRemoteView.tsx`, `OperatorRemoteControlTab.tsx`, `PreacherRemoteView.tsx`, `SlideStageCarousel.tsx`, `RemoteSlideStrip.tsx`, `hooks/useSlideStageCarousel.ts`.
+  - **Pontos mapeados:** `slices/remote/ui/components/OperatorRemoteView.tsx`, `OperatorRemoteControlTab.tsx`, `PreacherRemoteView.tsx`, `SlideStageCarousel.tsx`, `RemoteSlideStrip.tsx`, `hooks/useSlideStageCarousel.ts`.
 
 - [ ] **Mobile Remote (Bíblia) — Aumentar alvos de toque (livros e barra de pesquisa)**
   - Nomes dos livros e barra de pesquisa estão pequenos demais para uso em celular/tablet.
-  - **Ponto mapeado:** `new-holyrics/slices/remote/ui/components/OperatorRemoteBibleTab.tsx`.
+  - **Ponto mapeado:** `slices/remote/ui/components/OperatorRemoteBibleTab.tsx`.
 
 - [ ] **Stage / Cronômetro — Remover cards aninhados nos diálogos**
   - Remover excesso de cards dentro de cards nas abas **Palco**, **Cronômetro** e **Alertas** (seguir padrão de container + `border-t` dividers).
-  - **Pontos mapeados:** `new-holyrics/slices/stage/ui/components/StageTabPanel.tsx`, `TimerTabPanel.tsx`, `TimerReadoutCard.tsx`, `AlertsTabPanel.tsx`.
+  - **Pontos mapeados:** `slices/stage/ui/components/StageTabPanel.tsx`, `TimerTabPanel.tsx`, `TimerReadoutCard.tsx`, `AlertsTabPanel.tsx`.
 
 - [ ] **Video Player — Tempo travado em `00:00 / 00:00` e seek não funciona (`video-bug.png`)**
   - ![alt text](video-bug.png)
   - O vídeo está reproduzindo no telão e o título aparece correto, mas a barra fica em `00:00 / 00:00` e não permite avançar/retroceder.
-  - **Pontos mapeados:** `new-holyrics/slices/media/ui/components/UnifiedMediaPlayerPanel.tsx`, `PlayerTransportControls.tsx`, `media/ui/store/media-playback-store.ts`, `media/ui/store/media-playback-helpers.ts`.
+  - **Pontos mapeados:** `slices/media/ui/components/UnifiedMediaPlayerPanel.tsx`, `PlayerTransportControls.tsx`, `media/ui/store/media-playback-store.ts`, `media/ui/store/media-playback-helpers.ts`.
 
 - [ ] **Mídia — Avaliar breadcrumb `"Raiz"` e coerência visual (`raiz.png`)**
   - ![alt text](raiz.png)
   - Questionamento: o que é `"Raiz"`, é realmente necessário, e por que as cores/estilo não parecem coerentes com o restante?
-  - **Pontos mapeados:** `new-holyrics/slices/media/ui/components/MediaFolderBreadcrumbs.tsx:58`, `MediaContextBatchSection.tsx:47`.
+  - **Pontos mapeados:** `slices/media/ui/components/MediaFolderBreadcrumbs.tsx:58`, `MediaContextBatchSection.tsx:47`.
 
 - [ ] **Atalhos (`KeymapModal`) — Remover ou desabilitar botão "Restaurar Padrões" enquanto edição não existe**
   - Não faz sentido exibir botão de restaurar atalhos se o usuário ainda não consegue editar os atalhos.
-  - **Ponto mapeado:** `new-holyrics/slices/keymap/ui/components/KeymapModal.tsx:81`.
+  - **Ponto mapeado:** `slices/keymap/ui/components/KeymapModal.tsx:81`.
 
 - [ ] **PPTX / Workspace — Simplificar botões `"Foco Anterior"` / `"Próximo Foco"`**
   - Simplificar os botões de seta: não precisam de texto (`Anterior`/`Próximo`/`Foco Anterior`/`Próximo Foco`) nem cor diferente.
-  - **Ponto mapeado:** `new-holyrics/apps/ui/src/operator/components/PptxWorkspacePanel.tsx:105-108`.
+  - **Ponto mapeado:** `apps/ui/src/operator/components/PptxWorkspacePanel.tsx:105-108`.

@@ -1,4 +1,4 @@
-# Linux Distribution & Unified Desktop Release Plan — LumenLite (`new-holyrics`)
+# Linux Distribution & Unified Desktop Release Plan — LumenLite (`.`)
 
 > Formal specification for packaging LumenLite as Linux `x86_64` `.AppImage` and `.deb` artifacts alongside the existing Windows NSIS `.exe` installer, backed by a unified cross-platform staging script, merged Tauri v2 updater manifest (`latest.json`), and a single GitHub Actions release pipeline.
 
@@ -54,25 +54,25 @@ LumenLite Install / AppImage Contents
 
 ## 4. Script & Config Architecture
 
-1. **`new-holyrics/scripts/prepare-desktop-bundle.ts`** (replaces `prepare-windows-bundle.ts`):
+1. **`scripts/prepare-desktop-bundle.ts`** (replaces `prepare-windows-bundle.ts`):
    - Accepts `--target=win-x64` or `--target=linux-x64` (defaults to current host platform on Windows/Linux).
    - Maps targets:
      - `win-x64` → Bun target `bun-windows-x64`, sidecar `lumen-daemon-x86_64-pc-windows-msvc.exe`
      - `linux-x64` → Bun target `bun-linux-x64`, sidecar `lumen-daemon-x86_64-unknown-linux-gnu` (`chmod 0o755`)
    - Builds `apps/ui` and `apps/broadcast`, stages `resources/{ui,broadcast,seeds/pt_acrf.bib}`, compiles the daemon sidecar, and asserts all required artifacts exist.
-2. **`new-holyrics/scripts/generate-latest-json.ts`**:
+2. **`scripts/generate-latest-json.ts`**:
    - Supports generating a platform fragment or merging multiple platform artifacts into a single `latest.json` containing `windows-x86_64` (NSIS `-setup.exe`) and/or `linux-x86_64` (`.AppImage`).
    - CLI options:
      - `--windows-dir <dir>` (optional path containing `*-setup.exe` and `.sig`)
      - `--linux-dir <dir>` (optional path containing `*.AppImage` and `.sig`)
      - `--output <file>` (destination path for merged `latest.json`)
    - Fails explicitly if no platform artifacts are found or if a required `.sig` file is missing.
-3. **`new-holyrics/apps/ui/src-tauri/tauri.conf.json`**:
+3. **`apps/ui/src-tauri/tauri.conf.json`**:
    - Adds `bundle.linux.deb.recommends` with GStreamer codecs, LibreOffice Impress, `poppler-utils`, and `ffmpeg`.
 4. **Package scripts & `Makefile`**:
-   - `new-holyrics/package.json`: `prepare:win`, `prepare:linux`, `updater:manifest`.
-   - `new-holyrics/apps/ui/package.json`: `tauri:build:nsis`, `tauri:build:linux` (`tauri build --bundles appimage,deb`).
-   - Root `Makefile`: `prepare-win-bundle`, `win-exe`, `prepare-linux-bundle`, `linux-bundle` (outputs `.AppImage` and `.deb` to `new-holyrics/dist-release/`).
+   - `package.json`: `prepare:win`, `prepare:linux`, `updater:manifest`.
+   - `apps/ui/package.json`: `tauri:build:nsis`, `tauri:build:linux` (`tauri build --bundles appimage,deb`).
+   - Root `Makefile`: `prepare-win-bundle`, `win-exe`, `prepare-linux-bundle`, `linux-bundle` (outputs `.AppImage` and `.deb` to `dist-release/`).
 
 ---
 

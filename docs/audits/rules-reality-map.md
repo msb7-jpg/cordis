@@ -1,8 +1,8 @@
-# Rules & Reality Map — `new-holyrics`
+# Rules & Reality Map — `.`
 
-> **Scope:** Runtime behavior as implemented in `new-holyrics/` (`packages/core`, `apps/daemon`, `apps/ui`, `apps/broadcast`, and all 12 `slices/*`).
+> **Scope:** Runtime behavior as implemented in `` (`packages/core`, `apps/daemon`, `apps/ui`, `apps/broadcast`, and all 12 `slices/*`).
 > **Note:** Neither `docs/FLOWS.md` nor `docs/BUSINESS_RULES.md` exists in the repository; all findings below are derived directly from source code.
-> **Paths:** All `file:line` citations are relative to `new-holyrics/`.
+> **Paths:** All `file:line` citations are relative to ``.
 
 ---
 

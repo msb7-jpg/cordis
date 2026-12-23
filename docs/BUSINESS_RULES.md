@@ -1,7 +1,7 @@
-# Business Rules & Domain Invariants — Cordis (`new-holyrics`)
+# Business Rules & Domain Invariants — Cordis (`.`)
 
-> Canonical specification of enforced business rules, state transitions, validation bounds, and operational invariants for `new-holyrics/`.
-> All `file:line` citations are relative to `new-holyrics/`. Known implementation gaps flagged during the Stage 01 audit are marked explicitly with **`[AUDIT GAP]`**.
+> Canonical specification of enforced business rules, state transitions, validation bounds, and operational invariants for ``.
+> All `file:line` citations are relative to ``. Known implementation gaps flagged during the Stage 01 audit are marked explicitly with **`[AUDIT GAP]`**.
 
 ---
 

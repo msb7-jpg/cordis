@@ -1,7 +1,7 @@
-# Rules & State — Semantic Bugs Audit (`new-holyrics`)
+# Rules & State — Semantic Bugs Audit (`.`)
 
-> **Source of Truth:** Verified directly against `new-holyrics/` source code referenced in [`docs/audits/rules-reality-map.md`](rules-reality-map.md).
-> **Paths:** All `file:line` citations are relative to `new-holyrics/`.
+> **Source of Truth:** Verified directly against `` source code referenced in [`docs/audits/rules-reality-map.md`](rules-reality-map.md).
+> **Paths:** All `file:line` citations are relative to ``.
 > **Scope:** Silent semantic failures, state desyncs, enabled controls for invalid/no-op actions, and inconsistent UI vs. daemon behavior where the app compiles cleanly without throwing uncaught runtime errors.
 
 ---

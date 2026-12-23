@@ -1,4 +1,4 @@
-# Design & UX Contract — Slate Pro Studio Refined (`new-holyrics`)
+# Design & UX Contract — Slate Pro Studio Refined (`.`)
 
 > Canonical visual language, semantic token mapping, domain-agnostic primitive catalog, and Pre-Flight Design Checklist for all Cordis UI screens (`apps/ui`, `slices/*/ui`).
 
@@ -10,8 +10,8 @@ Cordis is operated in **dark church A/V booths** under live time pressure. Every
 
 - **Canvas, Surfaces & Hairlines (Soft Studio / Hex-inspired):** Soft dark charcoal surfaces (`canvas: #0f0f12`, `surface: #16161a`, `elevated: #222227`, `hover: #32323a`) separated by **translucent hairlines** (`border: rgba(255,255,255,0.07)`, `border-strong: rgba(255,255,255,0.12)`, `border-subtle: rgba(255,255,255,0.05)`) rather than opaque hard box outlines.
 - **Borderless Idle Rows & Quiet Hierarchy:** Avoid wrapping every idle verse, stanza, or schedule row in a visible 1px border (`SongStanzaGrid`, `BibleVerseGrid`, `LiturgyItemCard` use `Card variant="ghost"` when idle and `variant="muted"` on hover/focus/selection; `Card` uses `rounded-xl`). Reserve visible colored borders strictly for semantic state (`variant="positive"` emerald for Live). Keep `subtle-foreground` at `#8a8a96` or lighter to preserve WCAG AA contrast on `#16161a`.
-- **Typography:** `Geist Variable` (`--font-sans`) for UI chrome and lyrics; `Geist Mono Variable` (`--font-mono`) for timers, slide counters, shortcuts, and technical metadata; micro scale tokens `text-3xs` (`8px`), `text-2xs` (`10px`), `text-caption` (`11px`). Every custom `--text-*` token in `@theme` **must** be registered in `extendTailwindMerge` inside [`new-holyrics/apps/ui/src/lib/utils.ts`](../new-holyrics/apps/ui/src/lib/utils.ts) and covered by `utils.test.ts` so `cn()` never strips custom font sizes when merged with `text-*` color classes.
-- **Icons (Swappable Adapter):** All UI components **must** import icons exclusively from `@ui/components/ui/icons` (`new-holyrics/apps/ui/src/components/ui/icons.tsx`), enforced via ESLint `no-restricted-imports`. Never import directly from `lucide-react` or `@material-symbols-svg/react` outside `icons.tsx`. Currently backed by **Lucide** via `icons.tsx` with native smooth `round` caps/joins, `shape-rendering: auto` in `index.css`, and a **uniform locked `strokeWidth={1.5}`** across the entire UI (inspired by clean native consoles like Hex). Swapping libraries requires editing only `icons.tsx`.
+- **Typography:** `Geist Variable` (`--font-sans`) for UI chrome and lyrics; `Geist Mono Variable` (`--font-mono`) for timers, slide counters, shortcuts, and technical metadata; micro scale tokens `text-3xs` (`8px`), `text-2xs` (`10px`), `text-caption` (`11px`). Every custom `--text-*` token in `@theme` **must** be registered in `extendTailwindMerge` inside [`apps/ui/src/lib/utils.ts`](../apps/ui/src/lib/utils.ts) and covered by `utils.test.ts` so `cn()` never strips custom font sizes when merged with `text-*` color classes.
+- **Icons (Swappable Adapter):** All UI components **must** import icons exclusively from `@ui/components/ui/icons` (`apps/ui/src/components/ui/icons.tsx`), enforced via ESLint `no-restricted-imports`. Never import directly from `lucide-react` or `@material-symbols-svg/react` outside `icons.tsx`. Currently backed by **Lucide** via `icons.tsx` with native smooth `round` caps/joins, `shape-rendering: auto` in `index.css`, and a **uniform locked `strokeWidth={1.5}`** across the entire UI (inspired by clean native consoles like Hex). Swapping libraries requires editing only `icons.tsx`.
 - **Color Semantics (Zero Traffic-Light Clutter):**
   - **`live` (Emerald `#10B981` / `Card variant="positive"`):** Reserved **exclusively** for "Live on Projector" (`No ar`).
   - **`accent` (High-Contrast White `#F4F4F5` / `#FFFFFF`):** Reserved for Workspace focus, active selection, marquee multi-selection, and automation playback focus.
@@ -25,7 +25,7 @@ Cordis is operated in **dark church A/V booths** under live time pressure. Every
 
 ## 2. Semantic `@theme` Tokens & Enforced Primitives
 
-Defined in [`new-holyrics/apps/ui/src/index.css`](../new-holyrics/apps/ui/src/index.css) and enforced mechanically by **`@shadcn/lint`** (`no-raw-colors`, `no-restyle`, `no-arbitrary-values`, `no-inline-styles`, `no-unknown-classes`, `require-static-classes`) and **`packages/eslint-plugin-ui-primitives`** (`no-native-controls`, `no-interactive-non-semantic`, `no-styled-surface-div`).
+Defined in [`apps/ui/src/index.css`](../apps/ui/src/index.css) and enforced mechanically by **`@shadcn/lint`** (`no-raw-colors`, `no-restyle`, `no-arbitrary-values`, `no-inline-styles`, `no-unknown-classes`, `require-static-classes`) and **`packages/eslint-plugin-ui-primitives`** (`no-native-controls`, `no-interactive-non-semantic`, `no-styled-surface-div`).
 
 ### Domain-Agnostic Variant Policy
 - Variants and props on `apps/ui/src/components/ui/` **must always be generic** (`variant`, `size`, `tone`, `padding`, `gap`, `radius`, `border`, `active`, `interactive`, `dimmed`, `motion`, `textTone`, `textSize`, `weight`, `mono`, `reveal`).

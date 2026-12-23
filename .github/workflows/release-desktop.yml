@@ -20,7 +20,6 @@ jobs:
     defaults:
       run:
         shell: bash
-        working-directory: new-holyrics
 
     steps:
       - name: Checkout repository
@@ -56,7 +55,6 @@ jobs:
     defaults:
       run:
         shell: bash
-        working-directory: new-holyrics
 
     steps:
       - name: Enforce LF line endings on checkout
@@ -77,7 +75,7 @@ jobs:
       - name: Cache Cargo dependencies
         uses: Swatinem/rust-cache@v2
         with:
-          workspaces: 'new-holyrics/apps/ui/src-tauri -> target'
+          workspaces: 'apps/ui/src-tauri -> target'
 
       - name: Install workspace dependencies
         run: bun install --frozen-lockfile
@@ -95,8 +93,8 @@ jobs:
         with:
           name: Cordis-Windows-x64-Installer
           path: |
-            new-holyrics/apps/ui/src-tauri/target/release/bundle/nsis/*-setup.exe
-            new-holyrics/apps/ui/src-tauri/target/release/bundle/nsis/*-setup.exe.sig
+            apps/ui/src-tauri/target/release/bundle/nsis/*-setup.exe
+            apps/ui/src-tauri/target/release/bundle/nsis/*-setup.exe.sig
           if-no-files-found: error
 
   build-linux:
@@ -106,7 +104,6 @@ jobs:
     defaults:
       run:
         shell: bash
-        working-directory: new-holyrics
 
     steps:
       - name: Checkout repository
@@ -139,7 +136,7 @@ jobs:
       - name: Cache Cargo dependencies
         uses: Swatinem/rust-cache@v2
         with:
-          workspaces: 'new-holyrics/apps/ui/src-tauri -> target'
+          workspaces: 'apps/ui/src-tauri -> target'
 
       - name: Install workspace dependencies
         run: bun install --frozen-lockfile
@@ -157,9 +154,9 @@ jobs:
         with:
           name: Cordis-Linux-x64-Packages
           path: |
-            new-holyrics/apps/ui/src-tauri/target/release/bundle/appimage/*.AppImage
-            new-holyrics/apps/ui/src-tauri/target/release/bundle/appimage/*.AppImage.sig
-            new-holyrics/apps/ui/src-tauri/target/release/bundle/deb/*.deb
+            apps/ui/src-tauri/target/release/bundle/appimage/*.AppImage
+            apps/ui/src-tauri/target/release/bundle/appimage/*.AppImage.sig
+            apps/ui/src-tauri/target/release/bundle/deb/*.deb
           if-no-files-found: error
 
   release:
@@ -171,7 +168,6 @@ jobs:
     defaults:
       run:
         shell: bash
-        working-directory: new-holyrics
 
     steps:
       - name: Checkout repository
@@ -186,13 +182,13 @@ jobs:
         uses: actions/download-artifact@v7
         with:
           name: Cordis-Windows-x64-Installer
-          path: new-holyrics/dist-staging/windows
+          path: dist-staging/windows
 
       - name: Download Linux packages artifact
         uses: actions/download-artifact@v7
         with:
           name: Cordis-Linux-x64-Packages
-          path: new-holyrics/dist-staging/linux
+          path: dist-staging/linux
 
       - name: Generate merged Tauri updater manifest (latest.json)
         run: |
@@ -210,11 +206,11 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: Cordis-Desktop-x64-Release
-          path: new-holyrics/dist-release/*
+          path: dist-release/*
           if-no-files-found: error
 
       - name: Attach Windows & Linux artifacts and latest.json to GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v3
         with:
-          files: new-holyrics/dist-release/*
+          files: dist-release/*

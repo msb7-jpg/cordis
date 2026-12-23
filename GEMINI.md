@@ -2,7 +2,7 @@ Don't make assumptions or flatter. Correct me when I'm wrong; ask clarifying que
 Act like a rigorous senior engineer: build practical systems that work in production, avoid bloated abstractions, and obey mechanical gates.
 
 ## Commands
-- **Full Gate (Definition of Done):** `make check` (runs `tsc --noEmit`, `biome format`, `eslint`, `fallow --only dead-code,dupes,health`, and `bun test` in `new-holyrics/`).
+- **Full Gate (Definition of Done):** `make check` (runs `tsc --noEmit`, `biome format`, `eslint`, `fallow --only dead-code,dupes,health`, and `bun test`).
 - **Formatting:** `make format` (`biome format --write`).
 - **E2E & Accessibility:** `make test-e2e` (Playwright UI + Daemon + WCAG 2.1 A/AA axe-core audit).
 - **Dev Servers:** `make dev` (Daemon `:4040` + UI `:3000`) | `make build` (Web UI + Broadcast) | `make win-app` / `make tauri-dev`.
@@ -20,7 +20,7 @@ Act like a rigorous senior engineer: build practical systems that work in produc
 - When completing any task that changes behavior, update `docs/FLOWS.md`, `docs/BUSINESS_RULES.md`, and the corresponding E2E/unit tests before concluding.
 
 ## Architecture & Spec Discipline
-- Follow [`docs/PATTERNS.md`](docs/PATTERNS.md) (including its Documentation Standard), [`docs/BUSINESS_RULES.md`](docs/BUSINESS_RULES.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/DESIGN.md`](docs/DESIGN.md), and scoped rules in [`new-holyrics/AGENTS.md`](new-holyrics/AGENTS.md).
+- Follow [`docs/PATTERNS.md`](docs/PATTERNS.md) (including its Documentation Standard), [`docs/BUSINESS_RULES.md`](docs/BUSINESS_RULES.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/DESIGN.md`](docs/DESIGN.md), and [`AGENTS.md`](AGENTS.md).
 - If you add/remove a vertical slice, SQLite table, API route, or FSM command, update `docs/ARCHITECTURE.md` (and `docs/adr/` for significant decisions) in the same diff.
 - For features larger than a bugfix, write a spec in `docs/plans/<feature>.md` before editing code.
 - After implementing a user request, create a semantic commit (Conventional Commits) with the changes, and ask the user if they want to create a series of semantic commits for any remaining open changes.

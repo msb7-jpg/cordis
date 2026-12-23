@@ -40,10 +40,10 @@ Conceito visual inspirado em **2 Coríntios 3:18**: uma única luz recebida pelo
 
 ## Geração Automática de `.ico`, `.icns` e PNGs (Tauri v2)
 
-No WSL/terminal do projeto (`new-holyrics/`), você pode gerar **todos** os tamanhos de ícone desktop/mobile/web direto do master `cordis-app-icon-master.jpg`:
+No WSL/terminal do projeto (``), você pode gerar **todos** os tamanhos de ícone desktop/mobile/web direto do master `cordis-app-icon-master.jpg`:
 
 ```bash
-cd new-holyrics/apps/ui
+cd apps/ui
 bun x tauri icon ../../../assets/brand/brand-marks/cordis-app-icon-master.jpg
 ```
 
