@@ -43,6 +43,7 @@ export const surfaceVariants = cva('', {
       '2xs': 'text-2xs',
       caption: 'text-caption',
       xs: 'text-xs',
+      ui: 'text-ui',
       sm: 'text-sm',
       xl: 'text-xl',
     },

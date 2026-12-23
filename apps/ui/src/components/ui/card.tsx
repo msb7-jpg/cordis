@@ -113,11 +113,17 @@ export function CardHeader({ className, ...props }: HTMLAttributes<HTMLDivElemen
 }
 
 export function CardTitle({ className, ...props }: HTMLAttributes<HTMLHeadingElement>) {
-  return <h3 data-slot="card-title" className={cn('text-xs font-semibold text-foreground', className)} {...props} />;
+  return (
+    <h3
+      data-slot="card-title"
+      className={cn('text-sm font-semibold tracking-tight text-foreground', className)}
+      {...props}
+    />
+  );
 }
 
 export function CardDescription({ className, ...props }: HTMLAttributes<HTMLParagraphElement>) {
-  return <p data-slot="card-description" className={cn('text-caption text-muted-foreground', className)} {...props} />;
+  return <p data-slot="card-description" className={cn('text-xs text-muted-foreground', className)} {...props} />;
 }
 
 export function CardContent({ className, ...props }: HTMLAttributes<HTMLDivElement>) {

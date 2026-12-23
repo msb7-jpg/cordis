@@ -7,6 +7,7 @@ describe('cn (extendTailwindMerge)', () => {
     expect(cn('text-muted-foreground', 'text-caption')).toBe('text-muted-foreground text-caption');
     expect(cn('text-3xs', 'text-foreground')).toBe('text-3xs text-foreground');
     expect(cn('text-2xs', 'text-subtle-foreground')).toBe('text-2xs text-subtle-foreground');
+    expect(cn('text-ui', 'text-foreground')).toBe('text-ui text-foreground');
   });
 
   it('resolves conflicts between custom and built-in font-size tokens', () => {

@@ -132,13 +132,13 @@ export function PreacherRemoteView({
         border="bottom"
         padding="x-md"
         gap="sm"
-        className="flex items-center justify-between"
+        className="flex min-h-14 items-center justify-between"
       >
         <div className="flex min-w-0 flex-col">
-          <span className="max-w-48 truncate text-xs font-medium text-foreground-soft sm:max-w-md">
+          <span className="max-w-48 truncate text-sm font-medium text-foreground-soft sm:max-w-md">
             {foreground.title || 'Telão Ativo'}
           </span>
-          <span className="font-mono text-2xs tabular-nums text-subtle-foreground">
+          <span className="font-mono text-xs tabular-nums text-subtle-foreground">
             Slide {foreground.slideIndex + 1}/{Math.max(1, foreground.totalSlides)}
           </span>
         </div>

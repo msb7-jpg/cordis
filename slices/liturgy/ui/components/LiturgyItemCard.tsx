@@ -105,10 +105,10 @@ export function LiturgyItemCard({
         <span
           className={
             isLive
-              ? 'flex items-center gap-1.5 font-mono text-2xs font-medium uppercase text-foreground-soft'
+              ? 'flex items-center gap-1.5 font-mono text-caption font-medium uppercase text-foreground-soft'
               : isSelected
-                ? 'flex items-center gap-1.5 font-mono text-2xs font-medium uppercase text-foreground-secondary'
-                : 'flex items-center gap-1.5 font-mono text-2xs font-medium uppercase text-subtle-foreground'
+                ? 'flex items-center gap-1.5 font-mono text-caption font-medium uppercase text-foreground-secondary'
+                : 'flex items-center gap-1.5 font-mono text-caption font-medium uppercase text-subtle-foreground'
           }
         >
           <Icon className="h-3 w-3" strokeWidth={1.75} />
@@ -116,14 +116,14 @@ export function LiturgyItemCard({
         </span>
       </div>
 
-      <p className="mt-1 truncate text-xs font-medium text-foreground">
+      <p className="mt-1 truncate text-ui font-medium text-foreground">
         <span className="mr-1 font-mono tabular-nums text-subtle-foreground">
           {String(index + 1).padStart(2, '0')}.
         </span>
         {item.title}
       </p>
 
-      <p className="truncate text-caption text-muted-foreground">{meta.subtitle}</p>
+      <p className="truncate text-xs text-muted-foreground">{meta.subtitle}</p>
     </Card>
   );
 }

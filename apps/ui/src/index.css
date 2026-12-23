@@ -6,10 +6,11 @@
   --font-sans: "Geist Variable", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
 
-  /* Micro typography scale (replaces arbitrary text-[8px], text-[10px], text-[11px]) */
+  /* Micro & UI typography scale */
   --text-3xs: 0.5rem;
   --text-2xs: 0.625rem;
   --text-caption: 0.6875rem;
+  --text-ui: 0.8125rem;
 
   /* Soft Studio Surfaces (Hex-inspired charcoal with translucent hairlines) */
   --color-canvas: #0f0f12;

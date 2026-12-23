@@ -43,13 +43,13 @@ export function RemoteTokenGate(props: RemoteTokenGateProps) {
   if (status === 'denied') {
     return (
       <Surface tone="canvas" padding="lg" className="flex min-h-screen items-center justify-center">
-        <Card variant="recessed" padding="lg" shadow="2xl" className="w-full max-w-sm text-center">
+        <Card variant="default" padding="lg" shadow="2xl" className="w-full max-w-sm text-center">
           <Surface tone="destructive" radius="full" className="mx-auto mb-3 flex h-12 w-12 items-center justify-center">
             <Lock className="h-6 w-6" />
           </Surface>
-          <h1 className="text-base font-semibold text-foreground-strong">Acesso Restrito</h1>
-          <p className="mt-1.5 text-xs text-muted-foreground">{errorReason}</p>
-          <p className="mt-1 text-2xs text-subtle-foreground">
+          <h1 className="text-lg font-semibold tracking-tight text-foreground-strong">Acesso Restrito</h1>
+          <p className="mt-1.5 text-sm text-muted-foreground">{errorReason}</p>
+          <p className="mt-1.5 text-xs text-subtle-foreground">
             Caminho no console do operador: Ferramentas → Controle Remoto via QR Code.
           </p>
           <form
@@ -57,9 +57,10 @@ export function RemoteTokenGate(props: RemoteTokenGateProps) {
               event.preventDefault();
               submitToken();
             }}
-            className="mt-4 flex flex-col gap-2"
+            className="mt-5 flex flex-col gap-2.5"
           >
             <Input
+              size="lg"
               value={draftToken}
               onChange={event => setDraftToken(event.target.value)}
               placeholder="Digite o token de acesso..."
@@ -67,7 +68,7 @@ export function RemoteTokenGate(props: RemoteTokenGateProps) {
               autoCapitalize="none"
               spellCheck={false}
             />
-            <Button type="submit" variant="accent">
+            <Button type="submit" variant="accent" size="lg">
               Validar Token
             </Button>
           </form>

@@ -42,7 +42,10 @@ function StageNextSlideBody({
     return (
       <>
         {nextLines.map((line, index) => (
-          <p key={`next-${index}`} className="text-2xl font-semibold leading-relaxed text-foreground-soft">
+          <p
+            key={`next-${index}`}
+            className="text-2xl font-semibold leading-relaxed tracking-tight text-foreground-soft"
+          >
             {transformCase(line)}
           </p>
         ))}

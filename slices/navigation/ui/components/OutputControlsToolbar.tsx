@@ -31,7 +31,7 @@ export function OutputControlsToolbar({ outputControl, onToggleOutputControl }: 
       className="inline-flex flex-wrap items-center"
     >
       <Button
-        size="sm"
+        size="default"
         variant={outputControl.blackout ? 'destructive' : 'ghost'}
         onClick={() => onToggleOutputControl('blackout')}
         title="Escurecer completamente o telão (F1)"
@@ -44,7 +44,7 @@ export function OutputControlsToolbar({ outputControl, onToggleOutputControl }: 
       </Button>
 
       <Button
-        size="sm"
+        size="default"
         variant={outputControl.clearText ? 'warning' : 'ghost'}
         onClick={() => onToggleOutputControl('clearText')}
         title="Ocultar texto do telão mantendo o fundo (F2)"
@@ -57,7 +57,7 @@ export function OutputControlsToolbar({ outputControl, onToggleOutputControl }: 
       </Button>
 
       <Button
-        size="sm"
+        size="default"
         variant={outputControl.freeze ? 'accent-subtle' : 'ghost'}
         onClick={() => onToggleOutputControl('freeze')}
         title="Congelar imagem atual do telão na saída (F4)"
