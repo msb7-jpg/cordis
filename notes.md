@@ -67,63 +67,106 @@ redundância e o usuário já consegue entender só com a borda verde. E acho qu
 - [ ] revisar a linguagem onipresente do sistema como um todo
   - **Open (partially done):** Automation jargon was cleaned up (`9730384`). Remaining mixed PT/EN terms (`Blackout`, `Lower Third`, `Reset`, `Preview`, `fallback`, `Timer`) still need a final consistency pass.
 
-- [ ] **Media Player — Reverter waveform para barra linear + corrigir bug de estado vídeo ↔ áudio**
-  - Eu queria reverter a situação do player de áudio barra vídeo, não tá tão legal essa questão das ondas. Eu prefiro só voltar pro controle nativo da linha reta estilo barra progresso com bolinha no final.
-  - **Bug reportado:** Não mostrava o estado corretamente — o vídeo já estava passando e a barra continuava vazia, além de continuar exibindo modo Áudio quando era Vídeo (e vice-versa).
-  - **Pontos mapeados:** `UnifiedMediaPlayerPanel.tsx` (`WaveformProgressBar` + `manualView` que não reseta para `'AUTO'` ao trocar mídia) e `media-playback-helpers.ts`.
+- [x] **Media Player — Reverter waveform para barra linear + corrigir bug de estado vídeo ↔ áudio**
+  - **Done (`531f4ec`):** Removidos `WaveformProgressBar.tsx` e `useWaveformData.ts`, voltando para barra linear com `unified-player-helpers.ts` e reset automático de `manualView` ao trocar mídia.
+  - **Follow-up aberto:** Bug de duração/progresso/seek em vídeo ainda persiste (ver item `video-bug.png` abaixo).
 
-- [ ] **Media Card — Redesign do card de mídia + confirmação ao deletar (`file-card.png`)**
-  - Remover badge texto `"VÍDEO"`/`"IMG"`/`"ÁUDIO"` e trocar por ícones de imagem/vídeo/áudio.
-  - Remover o footer separado e exibir o título sobre fundo preto bem transparente/semitransparente dentro da própria imagem.
-  - Replicar padrão onde houver card semelhante (`MediaGridCard.tsx`, `ThemeBackgroundPicker.tsx`).
-  - Adicionar `confirmDialog` ao deletar mídia individual (`media-grid-actions.ts`: `ids.length === 1` e `handleDeleteMedia` deletam direto hoje).
+- [x] **Media Card — Redesign do card de mídia + confirmação ao deletar (`file-card.png`)**
+  - **Done (`ef7d403`, `531f4ec`, `93d947a`):** Ícones substituindo badges de texto, título sobre scrim semitransparente na própria imagem (`MediaGridCard.tsx`, `ThemeBackgroundPicker.tsx`) e `confirmDialog` ao deletar mídia (`media-grid-actions.ts`).
 
-- [ ] **Modais & Excesso de Cards — Auditar com screenshots + simplificar com container e dividers (`monitor-view-cards.md`)**
-  - Remover excesso de cards/caixas aninhadas nos modais e telas, trocando por container principal + `border-t` dividers (`MonitorConfigModal.tsx`, `MonitorTypographySection.tsx`, `MonitorCalibrationSection.tsx`, `ProjectionThemeModal.tsx`, `DiagnosticsModal.tsx`, `AutomationHistoryPanel.tsx`).
-  - **Decisão:** Não fixar tamanho padrão agora — tirar screenshots dos modais e avaliar quais estão pequenos pelo conteúdo real dentro.
+- [x] **Modais & Excesso de Cards — Auditar com screenshots + simplificar com container e dividers (`monitor-view-cards.md`)**
+  - **Done (`ef7d403`, `7c4041b`, `a1b1ad9`, `93d947a`):** Simplificados modais principais com container + `border-t`/`Separator` e rails alinhados.
+  - **Follow-up aberto:** Remover cards aninhados restantes na aba/modal de **Cronômetro/Palco/Alertas** (ver item abaixo).
 
-- [ ] **Media Player — Persistência de estado em JSON + botão quadrado de Stop**
-  - Persistir último áudio/vídeo de introdução carregado entre sessões (como no Holyrics).
-  - **Decisão:** Persistir em arquivo **JSON** no daemon (ex.: `media-player-state.json`, validado com Zod v4) para facilitar inspeção.
-  - Adicionar botão quadrado de **Stop** em `PlayerTransportControls.tsx`.
+- [x] **Media Player — Persistência de estado em JSON + botão quadrado de Stop**
+  - **Done (`531f4ec`):** Persistência em JSON via `media-player-state-repository.ts` / `media-player-state-handlers.ts` + `media-playback-persistence.ts` e botão quadrado de **Stop** em `PlayerTransportControls.tsx`.
 
-- [ ] **CLI + Skills para Agentes — Comandos de automação/busca + tela em Ferramentas**
-  - Expandir a CLI do Cordis (`apps/daemon/src/cli.ts`) priorizando: **`automation`** (incluindo **inspeção de logs**), **busca de músicas**, **roteiro de culto**, etc.
-  - Criar tela dentro do menu **Ferramentas** com *skills*/prompts copiáveis (e caminhos) para o usuário colar no agente e automatizar fluxos.
+- [x] **CLI + Skills para Agentes — Comandos de automação/busca + tela em Ferramentas**
+  - **Done (`578b21e`):** Expandida a CLI (`automation-commands.ts`, `content-commands.ts`) e adicionada a tela `AgentSkillsModal.tsx` em Ferramentas.
 
-- [ ] **Histórico de Automação — Visualização read-only estilo Power Automate**
-  - Trocar a inspeção apenas em lista JSON (`AutomationHistoryPanel.tsx`) por um preview do grafo em modo **read-only**, onde clicar em cada node abre seus logs (`input`/`output`/`error`/`durationMs`) no painel direito.
+- [x] **Histórico de Automação — Visualização read-only estilo Power Automate**
+  - **Done (`578b21e`):** Adicionados `AutomationHistoryGraphView.tsx`, `AutomationHistoryInspector.tsx` e `automation-history-helpers.ts` com grafo read-only e inspeção de logs no painel direito.
 
-- [ ] **Ícones — Padronizar cor (apenas 2 exceções) e unificar ícone de "Projetar"**
-  - Remover cores decorativas em ícones, mantendo **apenas 2 exceções coloridas**: **projetar agora** (verde) e **deletar** (vermelho).
-  - Pontos encontrados com cores extras: `MediaContextItemSection.tsx`, `MediaContextDirectorySections.tsx`, `MediaContextBatchSection.tsx`, `DiagnosticsModal.tsx`, `TopBarStageStatusButtons.tsx`, `MonitorConfigModal.tsx`, `UnifiedMediaPlayerPanel.tsx`, `SpotlightSongResults.tsx`, `SpotlightBibleResults.tsx`, `KeymapModal.tsx`, `RemotePairingModal.tsx`.
-  - **Decisão (linguagem ubíqua):** Padronizar o ícone de **"Projetar / Enviar ao Palco"** para o **ícone da TV (`Tv`)** em todo o app (substituindo `Presentation` em mídia, `Play` na Bíblia/PPTX e `Send` em anotações de culto).
+- [x] **Ícones — Padronizar cor (apenas 2 exceções) e unificar ícone de "Projetar"**
+  - **Done (`ef7d403`):** Padronizados ícones para `Tv` e removidas cores decorativas nos menus de mídia, diagnóstico, topbar, keymap, remote e spotlight.
+  - **Follow-up aberto:** Botão direito do roteiro de culto (`LiturgyContextMenu.tsx`) ainda tem ícones coloridos (ver item abaixo).
 
-- [ ] **Confirmação + Lixeira recuperável (soft-delete)**
-  - **Decisão:** Usar **`confirmDialog` + Lixeira** (recuperável).
-  - A **Lixeira** deve ficar acessível pelo menu **Ferramentas** e também pelo **Command Palette (`SpotlightDialog`)**.
-  - Pontos hoje sem confirmação: `media-grid-actions.ts` (delete individual), `useProjectionThemeDraft.ts` (delete fundo), `useLiturgyController.ts` (remover item roteiro), `BibleDownloadModal.tsx` (remover versão), `useAutomationModal.ts` (limpar histórico), e alinhar `AutomationModal.tsx` (hoje usa duplo clique inline).
+- [x] **Confirmação + Lixeira recuperável (soft-delete)**
+  - **Done (`531f4ec`):** Criado slice `slices/trash/` (`TrashModal.tsx`, `trash-repository.ts`, `trash-router.ts`) acessível em Ferramentas + `confirmDialog` nas exclusões.
 
-- [ ] **Slide Cards — Implementar Opção A (Full-Bleed + Pílula) (`slide-big.png`, `slide-small.png`)**
-  - Reduzir padding interno em volta da imagem (`SlidePreviewCard.tsx`, `LiveSlideThumbCard.tsx`) para preencher mais o card e colocar o número dentro da imagem.
-  - **Decisão:** Protótipo `slide-card-mvp.html` aprovado com **Opção A — Full-Bleed + Pílula** (zero padding interno, imagem 100%, pílula escura translúcida discreta no canto superior esquerdo com o índice numérico).
+- [x] **Slide Cards — Implementar Opção A (Full-Bleed + Pílula) (`slide-big.png`, `slide-small.png`)**
+  - **Done (`ef7d403`):** `SlidePreviewCard.tsx` e `LiveSlideThumbCard.tsx` atualizados para Opção A (full-bleed + pílula escura com índice).
 
-- [ ] **Glassmorphism estilo VS Code em menus de contexto e Command Palette**
-  - Aplicar efeito translúcido/`backdrop-blur` inspirado no VS Code em `context-menu.tsx` (right-click) e `SpotlightDialog` (`modal.tsx`).
+- [x] **Glassmorphism estilo VS Code em menus de contexto e Command Palette**
+  - **Done (`ef7d403`):** Aplicado em `context-menu.tsx` e `modal.tsx` (`SpotlightDialog`).
 
-- [ ] **Botões isolados sem borda (`variant="ghost"`)**
-  - Remover bordas de botões isolados seguindo o padrão de `TopBarEventMenu.tsx` (`variant="ghost"`).
-  - Exemplos: `Ferramentas` (`TopBarToolsMenu.tsx`), `Bíblia` (`OperatorTopBar.tsx`), `Monitor` (`OutputMonitorPanel.tsx` — também remover o texto `"1 Monitor"` e deixar apenas o ícone).
+- [x] **Botões isolados sem borda (`variant="ghost"`)**
+  - **Done (`ef7d403`):** Atualizados `TopBarToolsMenu.tsx`, `OperatorTopBar.tsx` e `OutputMonitorPanel.tsx`.
 
-- [ ] **Tecla `ESC` — Sair da projeção (espelhar Holyrics original)**
-  - **Bug atual:** `useOperatorShortcuts.ts` (`NAV_CLEAR`) só fecha o Spotlight; nunca despacha `CLEAR_SCREEN`.
+- [x] **Tecla `ESC` — Sair da projeção (espelhar Holyrics original)**
+  - **Done (`ef7d403`):** `useOperatorShortcuts.ts` despacha `CLEAR_SCREEN` quando nenhum modal/Spotlight está aberto.
   - **Evidência no histórico git (`e295f7b~1`, Holyrics legado):**
     - `PresentationControl.java:157`, `BiblePresentationControl.java:108`, `AutomaticShowControl.java:175`: `ESC (27) -> t::exit`.
     - `VLCView.java:34`: `ESC (27) -> this::stop`.
     - `PresentationJDialog.java:516-540`: `exit()` para mídia/áudio da apresentação, fecha a sobreposição e restaura `WallpaperView.update()` (fundo padrão global), distinto de `F8` (wallpaper), `F9` (sem letra) e `F10` (tela preta).
-  - **Ajuste necessário:** Quando nenhum modal/Spotlight estiver aberto, `ESC` deve despachar `CLEAR_SCREEN` e garantir retorno ao fundo padrão global (`EMPTY`).
 
-- [ ] **On-start-typing — Foco no Spotlight + redesign da navegação da Bíblia**
-  - **Bug confirmado:** `<Command.Input>` em `SpotlightDialog.tsx:72` não tem `autoFocus`.
-  - Na tela da Bíblia (`F7`), digitar deve acionar a busca de versículo.
-  - **Decisão:** A coluna direita `BibleThreeClickNavigator` está ocupando muito espaço e visualmente poluída — repensar o layout antes de implementar.
+- [x] **On-start-typing — Foco no Spotlight + redesign da navegação da Bíblia**
+  - **Done (`ef7d403`, `531f4ec`, `a1b1ad9`):** Adicionado `autoFocus` em `SpotlightDialog.tsx`, removida busca rápida e redesenhada a barra/navegação da Bíblia (`BibleStudioSearchBar.tsx`, `BibleThreeClickNavigator.tsx`, `BibleStudioChapterToolbar.tsx`).
+
+- [x] **Bíblia — Remover busca rápida definitivamente**
+  - **Done (`a1b1ad9`):** Removidos `BibleFastLookupOverlay.tsx`, `BibleFastLookupPreview.tsx`, `useBibleFastLookup.ts`, `fast-lookup-machine.ts` e `fast-lookup-book-helpers.ts`.
+
+- [ ] **Música — Fundo não recarrega imediatamente após salvar**
+  - Ao clicar em salvar no plano de fundo de uma música, ele não recarrega o fundo logo em seguida — apenas ao clicar novamente na música duas vezes.
+  - **Pontos prováveis:** `new-holyrics/slices/songs/ui/` (fluxo de save/invalidação da query de música selecionada e atualização do estado local/projeção ao salvar `defaultBackground`).
+
+- [ ] **Música — Salvar não fecha o modal de edição**
+  - Ao salvar uma música, o modal de edição permanece aberto em vez de fechar automaticamente.
+  - **Pontos prováveis:** `new-holyrics/slices/songs/ui/` (callback `onSuccess` / `onClose` do modal de edição de música).
+
+- [ ] **Letras / Roteiro — Remover busca de versículos bíblicos da aba Letras**
+  - Não faz sentido na parte de Letras permitir pesquisar versículos da Bíblia.
+  - **Pontos prováveis:** `new-holyrics/slices/liturgy/ui/components/LiturgyLettersTab.tsx` / busca embutida de músicas/letras.
+
+- [ ] **Roteiro — Remover cores restantes no menu de contexto (botão direito)**
+  - O botão direito do roteiro de culto ainda exibe ícones coloridos (fora do padrão de apenas 2 exceções: projetar=verde, deletar=vermelho).
+  - **Ponto mapeado:** `new-holyrics/slices/liturgy/ui/components/LiturgyContextMenu.tsx`.
+
+- [ ] **Rebrand — Migrar referências restantes de `lumen` para `cordis`**
+  - Ainda existem várias referências a `lumen` no repositório (pacotes, caminhos de runtime, logs, comentários e UI/broadcast/daemon).
+  - **Pontos mapeados:** `new-holyrics/AGENTS.md`, `apps/broadcast/*`, `apps/daemon/package.json`, `apps/daemon/src/runtime-paths.ts`, `apps/daemon/src/cli*.ts`, `apps/daemon/src/api/*`, `apps/daemon/src/db/db-client.ts`, `apps/daemon/src/index.ts`, `apps/ui/package.json`, entre outros.
+
+- [ ] **Feedback UX — Avaliar substituição de mensagens de erro/sucesso por toasts**
+  - **Aberto (decisão):** Definir se banners/alertas inline de erro/sucesso devem migrar para um sistema global de toasts.
+
+- [ ] **Mobile Remote (Operador & Pastor) — Melhorar ergonomia touch e carrossel de slides**
+  - Versão de celular precisa de botões/topo maiores (parte inferior está coerente).
+  - Unificar preview do telão e slides em um carrossel horizontal apenas: **arrastar não deve trocar o slide automaticamente** (exigir toque / duplo toque para trocar).
+  - Corrigir pré-renderização da imagem do próximo slide ao arrastar e remover rótulos `"slide 2"` / `"slide 3"` que não aparecem no slide ativo.
+  - **Pontos mapeados:** `new-holyrics/slices/remote/ui/components/OperatorRemoteView.tsx`, `OperatorRemoteControlTab.tsx`, `PreacherRemoteView.tsx`, `SlideStageCarousel.tsx`, `RemoteSlideStrip.tsx`, `hooks/useSlideStageCarousel.ts`.
+
+- [ ] **Mobile Remote (Bíblia) — Aumentar alvos de toque (livros e barra de pesquisa)**
+  - Nomes dos livros e barra de pesquisa estão pequenos demais para uso em celular/tablet.
+  - **Ponto mapeado:** `new-holyrics/slices/remote/ui/components/OperatorRemoteBibleTab.tsx`.
+
+- [ ] **Stage / Cronômetro — Remover cards aninhados nos diálogos**
+  - Remover excesso de cards dentro de cards nas abas **Palco**, **Cronômetro** e **Alertas** (seguir padrão de container + `border-t` dividers).
+  - **Pontos mapeados:** `new-holyrics/slices/stage/ui/components/StageTabPanel.tsx`, `TimerTabPanel.tsx`, `TimerReadoutCard.tsx`, `AlertsTabPanel.tsx`.
+
+- [ ] **Video Player — Tempo travado em `00:00 / 00:00` e seek não funciona (`video-bug.png`)**
+  - ![alt text](video-bug.png)
+  - O vídeo está reproduzindo no telão e o título aparece correto, mas a barra fica em `00:00 / 00:00` e não permite avançar/retroceder.
+  - **Pontos mapeados:** `new-holyrics/slices/media/ui/components/UnifiedMediaPlayerPanel.tsx`, `PlayerTransportControls.tsx`, `media/ui/store/media-playback-store.ts`, `media/ui/store/media-playback-helpers.ts`.
+
+- [ ] **Mídia — Avaliar breadcrumb `"Raiz"` e coerência visual (`raiz.png`)**
+  - ![alt text](raiz.png)
+  - Questionamento: o que é `"Raiz"`, é realmente necessário, e por que as cores/estilo não parecem coerentes com o restante?
+  - **Pontos mapeados:** `new-holyrics/slices/media/ui/components/MediaFolderBreadcrumbs.tsx:58`, `MediaContextBatchSection.tsx:47`.
+
+- [ ] **Atalhos (`KeymapModal`) — Remover ou desabilitar botão "Restaurar Padrões" enquanto edição não existe**
+  - Não faz sentido exibir botão de restaurar atalhos se o usuário ainda não consegue editar os atalhos.
+  - **Ponto mapeado:** `new-holyrics/slices/keymap/ui/components/KeymapModal.tsx:81`.
+
+- [ ] **PPTX / Workspace — Simplificar botões `"Foco Anterior"` / `"Próximo Foco"`**
+  - Simplificar os botões de seta: não precisam de texto (`Anterior`/`Próximo`/`Foco Anterior`/`Próximo Foco`) nem cor diferente.
+  - **Ponto mapeado:** `new-holyrics/apps/ui/src/operator/components/PptxWorkspacePanel.tsx:105-108`.
