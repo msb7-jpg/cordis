@@ -133,7 +133,7 @@ O Cordis consulta `latest.json` em cada [GitHub Release](https://github.com/msb7
 
 ## Filosofia
 
-> Acreditamos que a inteligência artificial deve tornar tecnologia boa, rápida e confiável acessível a todas as igrejas — e que bons recursos não devem ser pagos, mas compartilhados livremente para espalhar a Palavra de Deus.
+> Acreditamos que a inteligência artificial deve tornar tecnologia boa, rápida e confiável acessível a todas as igrejas, e que bons recursos não devem ser pagos, mas compartilhados livremente para espalhar o evangelho.
 
 ---
 
