@@ -100,6 +100,7 @@ export interface ModalHeaderProps {
   onClose?: () => void;
   closeLabel?: string;
   closeTitle?: string;
+  bordered?: boolean;
   className?: string;
 }
 
@@ -114,13 +115,15 @@ export function ModalHeader({
   onClose,
   closeLabel = 'Dispensar',
   closeTitle = 'Fechar (Esc)',
+  bordered = true,
   className,
 }: ModalHeaderProps) {
   return (
     <div
       data-slot="modal-header"
       className={cn(
-        'flex items-center justify-between gap-4 border-b border-border bg-surface px-5 py-3.5 shrink-0',
+        'flex items-center justify-between gap-4 bg-surface px-5 py-3.5 shrink-0',
+        bordered && 'border-b border-border',
         className,
       )}
     >

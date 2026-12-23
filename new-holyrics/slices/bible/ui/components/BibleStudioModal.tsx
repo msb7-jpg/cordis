@@ -91,6 +91,7 @@ export function BibleStudioModal(props: BibleStudioModalProps) {
           description="Busca inteligente, navegação em 3 cliques e seleção X–Y para o roteiro"
           onClose={onClose}
           closeLabel="Fechar Bíblia"
+          bordered={false}
           actions={
             <>
               <Select
