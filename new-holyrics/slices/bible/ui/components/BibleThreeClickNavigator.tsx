@@ -44,8 +44,8 @@ export function BibleThreeClickNavigator(props: BibleThreeClickNavigatorProps) {
     <Surface
       tone="base-subtle"
       border="left"
-      padding="sm"
-      gap="sm"
+      padding="lg"
+      gap="lg"
       overflow="hidden"
       className="flex h-full min-h-0 min-w-0 flex-col"
     >
@@ -60,21 +60,21 @@ export function BibleThreeClickNavigator(props: BibleThreeClickNavigatorProps) {
         onSelectBook={props.onSelectBook}
       />
 
-      <Surface border="top" padding="t-sm" gap="md" className="grid min-h-0 basis-2/5 grid-cols-2">
-        <div className="flex min-h-0 min-w-0 flex-col gap-1.5">
-          <div className="flex shrink-0 items-center justify-between px-1">
+      <Surface border="top" padding="t-md" gap="md" className="grid min-h-0 basis-2/5 grid-cols-2">
+        <div className="flex min-h-0 min-w-0 flex-col gap-2">
+          <div className="flex shrink-0 items-center justify-between">
             <Label size="2xs" tone="muted" uppercase>
               Capítulos ({chapters.length})
             </Label>
           </div>
-          <div className="grid min-h-0 flex-1 grid-cols-5 content-start gap-0.5 overflow-y-auto pr-0.5">
+          <div className="grid min-h-0 flex-1 grid-cols-5 content-start gap-1 overflow-y-auto pr-1">
             {chapters.map(chapter => (
               <Button
                 key={chapter}
-                size="xs"
+                size="sm"
                 variant={activeChapter === chapter ? 'default' : 'ghost'}
                 onClick={() => props.onSelectChapter(chapter)}
-                className="justify-center"
+                className="justify-start"
               >
                 <span className="font-mono tabular-nums">{chapter}</span>
               </Button>
@@ -82,13 +82,13 @@ export function BibleThreeClickNavigator(props: BibleThreeClickNavigatorProps) {
           </div>
         </div>
 
-        <Surface border="left" padding="px-sm" gap="xs" className="flex min-h-0 min-w-0 flex-col">
-          <div className="flex shrink-0 items-center justify-between px-1">
+        <Surface border="left" padding="px-md" gap="sm" className="flex min-h-0 min-w-0 flex-col">
+          <div className="flex shrink-0 items-center justify-between">
             <Label size="2xs" tone="muted" uppercase>
               Versículos ({verses.length})
             </Label>
           </div>
-          <div className="grid min-h-0 flex-1 grid-cols-5 content-start gap-0.5 overflow-y-auto pr-0.5">
+          <div className="grid min-h-0 flex-1 grid-cols-5 content-start gap-1 overflow-y-auto pr-1">
             {verses.map((verseItem, index) => {
               const isLive = liveVerseNumber === verseItem.verse;
               const isInRange = isVerseInRange(verseItem.verse);
@@ -96,12 +96,12 @@ export function BibleThreeClickNavigator(props: BibleThreeClickNavigatorProps) {
               return (
                 <Button
                   key={verseItem.id}
-                  size="xs"
+                  size="sm"
                   variant={variant}
                   title={`v. ${verseItem.verse} (Shift+Clique seleciona intervalo)`}
                   onClick={event => props.onClickVerse(verseItem.verse, event.shiftKey)}
                   onDoubleClick={() => props.onDoubleClickVerse(index)}
-                  className="justify-center"
+                  className="justify-start"
                 >
                   <span className="font-mono tabular-nums">{verseItem.verse}</span>
                 </Button>

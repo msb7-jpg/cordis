@@ -17,6 +17,7 @@ export const inputVariants = cva(
         sm: 'h-7 px-2.5 text-xs',
         default: 'h-8 px-3 text-xs',
         lg: 'h-9 px-3.5 text-sm',
+        xl: 'h-11 px-4 text-sm',
       },
     },
     defaultVariants: {
@@ -48,17 +49,25 @@ export interface SearchInputProps extends InputProps {
  * Campo de busca com ícone leading e slot opcional à direita (ex: Kbd ou botão limpar).
  */
 export function SearchInput({ className, containerClassName, trailing, size, variant, ...props }: SearchInputProps) {
+  const isLarge = size === 'xl';
   return (
     <div className={cn('relative flex items-center w-full min-w-0', containerClassName)}>
-      <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-muted-foreground shrink-0" />
+      <Search
+        className={cn(
+          'pointer-events-none absolute text-muted-foreground shrink-0',
+          isLarge ? 'left-3.5 h-4 w-4' : 'left-2.5 h-3.5 w-3.5',
+        )}
+      />
       <Input
         type="text"
         variant={variant}
         size={size}
-        className={cn('pl-8', trailing ? 'pr-12' : '', className)}
+        className={cn(isLarge ? 'pl-10' : 'pl-8', trailing ? 'pr-12' : '', className)}
         {...props}
       />
-      {trailing && <span className="absolute right-2 flex items-center">{trailing}</span>}
+      {trailing && (
+        <span className={cn('absolute flex items-center', isLarge ? 'right-2.5' : 'right-2')}>{trailing}</span>
+      )}
     </div>
   );
 }

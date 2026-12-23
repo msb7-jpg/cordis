@@ -43,9 +43,14 @@ Defined in [`new-holyrics/apps/ui/src/index.css`](../new-holyrics/apps/ui/src/in
 
 ---
 
-## 3. Layout & Overflow Discipline
+## 3. Layout, Spacing Rhythm & Overflow Discipline
 
 - **3-Column Operator Console:** Left Navigation/Catalog → Center Workspace (stanzas/slides/verses) → Right Live Preview & Output Controls (`Controles de Saída`) + Bottom `LiveSlideStrip`.
+- **Shared Modal Horizontal Rail (`px-5`):** Every full-width band inside a `Modal` (`ModalHeader`, search bar, toolbar, `ModalFooter`) **must** share the same `px-5` (`20px`) horizontal gutter (`Surface padding="bar-lg"` / `padding="lg"`). Never mix `px-3` (`bar-sm`), `px-4` (`bar-md`), and `px-5` (`bar-lg`) vertically inside the same dialog.
+- **Comfortable Control Density & Left Alignment:**
+  - Primary modal/panel search inputs use `SearchInput size="xl"` (`h-11 px-4 text-sm`) or `size="lg"` (`h-9`).
+  - Toolbar action buttons use `Button size="default"` (`h-8 px-3`) and icon steppers use `size="icon-sm"` (`h-7 w-7`); avoid dense `xs` (`h-6`) buttons and `gap-0.5` grids for primary navigation matrices — prefer `size="sm"` (`h-7`) with at least `gap-1` (`4px`) and section gaps of `gap-2`–`gap-3`.
+  - Align items flush-left (`justify-start`) inside labelled grids so section headings (`Label uppercase`) and interactive buttons share one crisp left vertical axis.
 - **Flex & Grid Overflow Prevention:** Always add `min-w-0` to `flex-1` and CSS Grid children (and intermediate wrappers) whenever descendants use `truncate`, long monospace strings, inputs, or tables.
 - **Virtualization:** Use `@tanstack/react-virtual` for large media or catalog grids.
 

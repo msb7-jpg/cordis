@@ -101,11 +101,11 @@ export function BibleStudioChapterToolbar(props: BibleStudioChapterToolbarProps)
       : 'Projetar';
 
   return (
-    <Surface tone="base-subtle" border="bottom" padding="bar-sm" gap="sm" className="flex shrink-0 flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-1.5">
+    <Surface tone="base-subtle" border="bottom" padding="bar-lg" gap="md" className="flex shrink-0 flex-col">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2">
           <Button
-            size="icon-xs"
+            size="icon-sm"
             variant="secondary"
             disabled={!canPrev}
             aria-label="Capítulo anterior"
@@ -117,7 +117,7 @@ export function BibleStudioChapterToolbar(props: BibleStudioChapterToolbarProps)
             {lookup ? `${lookup.book} ${lookup.chapter}` : 'Bíblia'}
           </span>
           <Button
-            size="icon-xs"
+            size="icon-sm"
             variant="secondary"
             disabled={!canNext}
             aria-label="Próximo capítulo"
@@ -135,13 +135,13 @@ export function BibleStudioChapterToolbar(props: BibleStudioChapterToolbarProps)
         />
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <Button size="sm" variant="default" disabled={!lookup} onClick={props.onProjectSelection}>
-          <Tv className="h-3.5 w-3.5" strokeWidth={1.75} />
+      <div className="flex flex-wrap items-center gap-2.5">
+        <Button size="default" variant="default" disabled={!lookup} onClick={props.onProjectSelection}>
+          <Tv className="h-4 w-4" strokeWidth={1.75} />
           <span>{projectLabel}</span>
         </Button>
-        <Button size="sm" variant="secondary" disabled={!lookup} onClick={props.onAddSelectionToLiturgy}>
-          <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
+        <Button size="default" variant="secondary" disabled={!lookup} onClick={props.onAddSelectionToLiturgy}>
+          <Plus className="h-4 w-4" strokeWidth={1.75} />
           <span>Roteiro · {props.targetReferenceLabel}</span>
         </Button>
         {feedbackMessage && (

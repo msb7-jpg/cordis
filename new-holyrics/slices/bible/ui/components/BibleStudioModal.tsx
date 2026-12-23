@@ -1,6 +1,6 @@
 /**
  * @module slices/bible/ui/components/BibleStudioModal
- * @description Diálogo amplo e padronizado (Slate Pro Studio) para busca inteligente, navegação 3 cliques, Busca Rápida e seleção X–Y da Bíblia Sagrada.
+ * @description Diálogo amplo e padronizado (Slate Pro Studio) para busca inteligente, navegação 3 cliques e seleção X–Y da Bíblia Sagrada.
  */
 
 import type { KeyboardEvent } from 'react';
@@ -14,7 +14,6 @@ import { BookOpen, Download } from '@ui/components/ui/icons';
 import type { BibleLookupResponse } from '../../contracts/bible-contracts';
 import { resolveLiveVerseNumber } from '../hooks/bible-studio-helpers';
 import { useBibleStudioController } from '../hooks/useBibleStudioController';
-import { BibleFastLookupOverlay } from './BibleFastLookupOverlay';
 import { BibleStudioFooter } from './BibleStudioFooter';
 import { BibleStudioReadingPane } from './BibleStudioReadingPane';
 import { BibleStudioSearchBar } from './BibleStudioSearchBar';
@@ -60,7 +59,7 @@ export function BibleStudioModal(props: BibleStudioModalProps) {
   const liveVerseNumber = resolveLiveVerseNumber(state, ctrl.currentLookup);
 
   const handleTypeToSearch = (event: KeyboardEvent<HTMLElement>) => {
-    if (ctrl.isFastLookupOpen || event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1) return;
+    if (event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1) return;
     const target = event.target;
     if (
       target instanceof HTMLInputElement ||
@@ -76,14 +75,7 @@ export function BibleStudioModal(props: BibleStudioModalProps) {
   };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      closeOnEscape={!ctrl.isFastLookupOpen}
-      size="2xl"
-      height="fixed-xl"
-      testId="bible-studio-modal"
-    >
+    <Modal isOpen={isOpen} onClose={onClose} size="2xl" height="fixed-xl" testId="bible-studio-modal">
       <Surface tone="transparent" onKeyDown={handleTypeToSearch} className="flex min-h-0 flex-1 flex-col">
         <ModalHeader
           icon={<BookOpen className="h-4 w-4" strokeWidth={1.75} />}
@@ -134,7 +126,6 @@ export function BibleStudioModal(props: BibleStudioModalProps) {
           suggestedBooks={ctrl.suggestedBooks}
           isAmbiguousBook={ctrl.isAmbiguousBook}
           selectedBookNumber={ctrl.preferredBookNumber}
-          isFastLookupOpen={ctrl.isFastLookupOpen}
           inputRef={node => {
             searchInputSignal.value = node;
           }}
@@ -142,15 +133,6 @@ export function BibleStudioModal(props: BibleStudioModalProps) {
           onChangeQuery={ctrl.setSearchQuery}
           onClearQuery={ctrl.clearSearch}
           onPickBook={ctrl.handlePickDisambiguationBook}
-          onToggleFastLookup={() => ctrl.setFastLookupOpen(!ctrl.isFastLookupOpen)}
-        />
-
-        <BibleFastLookupOverlay
-          isOpen={ctrl.isFastLookupOpen}
-          books={ctrl.allBooks}
-          version={ctrl.selectedVersion}
-          onClose={() => ctrl.setFastLookupOpen(false)}
-          onCommit={ctrl.handleCommitFastLookup}
         />
 
         <ModalBody padding="none" scrollable={false} className="grid min-h-0 flex-1 grid-cols-12">
