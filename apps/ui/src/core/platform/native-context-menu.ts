@@ -12,7 +12,7 @@ const EDITABLE_TAG_NAMES = new Set(['INPUT', 'TEXTAREA']);
  * @returns Verdadeiro quando o alvo é um campo de texto ou região `contentEditable`.
  */
 export function shouldAllowNativeContextMenu(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) {
+  if (typeof HTMLElement === 'undefined' || !(target instanceof HTMLElement)) {
     return false;
   }
   if (EDITABLE_TAG_NAMES.has(target.tagName)) {
