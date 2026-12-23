@@ -34,13 +34,11 @@
 
 ## Downloads
 
-Todos os instaladores disponíveis são publicados em [**GitHub Releases**](https://github.com/msb7-jpg/cordis/releases/latest).
+Todos os instaladores disponíveis são publicados em [**GitHub Releases**](https://github.com/msb7-jpg/cordis/releases/latest):
 
-| Plataforma | Formato | Auto-Update | Link |
-|---|---|---|---|
-| **Windows 10 / 11** (`x64`) | Instalador NSIS (`*-setup.exe`) | Sim | [Baixar](https://github.com/msb7-jpg/cordis/releases/latest) |
-| **Linux Debian / Ubuntu** (`x64`) | Pacote `.deb` | Via pacote | [Baixar](https://github.com/msb7-jpg/cordis/releases/latest) |
-| **Linux Universal** (`x64`) | AppImage | Sim | [Baixar](https://github.com/msb7-jpg/cordis/releases/latest) |
+- **Windows 10 / 11 (x64):** instalador NSIS (`*-setup.exe`), com atualização automática.
+- **Linux Debian / Ubuntu (x64):** pacote `.deb`, atualização manual.
+- **Linux Universal (x64):** `.AppImage`, com atualização automática.
 
 ---
 
@@ -117,21 +115,29 @@ O Cordis consulta `latest.json` em cada [GitHub Release](https://github.com/msb7
 
 ## Screenshots
 
-<p align="center">
-  <img src="assets/screenshots/operator-console.png" alt="Console do Operador do Cordis" width="840" />
-</p>
+### Console do Operador
 
-| Bíblia | Editor de Músicas |
-|---|---|
-| ![Bíblia Sagrada](assets/screenshots/bible-view.png) | ![Editor de Músicas](assets/screenshots/song-editor.png) |
+![Console do Operador](assets/screenshots/operator-console.png)
 
-| Automações & OBS Studio | Stage View (Retorno de Palco) |
-|---|---|
-| ![Automações e Integrações](assets/screenshots/automation-flows.png) | ![Stage View](assets/screenshots/stage-view.png) |
+### Bíblia
 
-<p align="center">
-  <img src="assets/screenshots/projector-output.png" alt="Saída do Projetor HDMI" width="840" />
-</p>
+![Bíblia Sagrada](assets/screenshots/bible-view.png)
+
+### Editor de Músicas
+
+![Editor de Músicas](assets/screenshots/song-editor.png)
+
+### Automações e OBS Studio
+
+![Automações e Integrações](assets/screenshots/automation-flows.png)
+
+### Stage View
+
+![Stage View](assets/screenshots/stage-view.png)
+
+### Projetor HDMI
+
+![Saída do Projetor HDMI](assets/screenshots/projector-output.png)
 
 ---
 
