@@ -4,9 +4,9 @@
 
 **Projeção litúrgica de alta performance (Windows & Linux) + engenharia reversa de referência do Holyrics**
 
-[![Release Desktop](https://github.com/msb7-jpg/holyrics-analysis/actions/workflows/release-desktop.yml/badge.svg)](https://github.com/msb7-jpg/holyrics-analysis/actions/workflows/release-desktop.yml)
-[![Latest Release](https://img.shields.io/github/v/release/msb7-jpg/holyrics-analysis?label=release&color=blue)](https://github.com/msb7-jpg/holyrics-analysis/releases/latest)
-[![Platform](https://img.shields.io/badge/platform-Windows%20x64%20%7C%20Linux%20x64-lightgrey)](https://github.com/msb7-jpg/holyrics-analysis/releases/latest)
+[![Release Desktop](https://github.com/msb7-jpg/cordis/actions/workflows/release-desktop.yml/badge.svg)](https://github.com/msb7-jpg/cordis/actions/workflows/release-desktop.yml)
+[![Latest Release](https://img.shields.io/github/v/release/msb7-jpg/cordis?label=release&color=blue)](https://github.com/msb7-jpg/cordis/releases/latest)
+[![Platform](https://img.shields.io/badge/platform-Windows%20x64%20%7C%20Linux%20x64-lightgrey)](https://github.com/msb7-jpg/cordis/releases/latest)
 [![Tauri v2](https://img.shields.io/badge/Tauri-v2-24C8DB?logo=tauri&logoColor=white)](https://v2.tauri.app/)
 [![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![Bun](https://img.shields.io/badge/Bun-1.3.5-fbf0df?logo=bun&logoColor=black)](https://bun.sh/)
@@ -20,13 +20,13 @@
 
 ## 📦 Downloads
 
-Todos os artefatos oficiais são gerados via GitHub Actions e publicados em [**GitHub Releases**](https://github.com/msb7-jpg/holyrics-analysis/releases/latest).
+Todos os artefatos oficiais são gerados via GitHub Actions e publicados em [**GitHub Releases**](https://github.com/msb7-jpg/cordis/releases/latest).
 
 | Plataforma | Arquitetura | Formato | Auto-Update | Download |
 |---|---|---|---|---|
-| **Windows 10 / 11** | `x86_64` | Instalador NSIS (`*-setup.exe`) | ✅ Sim (`latest.json`) | [Última Release](https://github.com/msb7-jpg/holyrics-analysis/releases/latest) |
-| **Linux (Debian / Ubuntu)** | `x86_64` | Pacote `.deb` (`*_amd64.deb`) | ➖ Via pacote | [Última Release](https://github.com/msb7-jpg/holyrics-analysis/releases/latest) |
-| **Linux (Universal)** | `x86_64` | AppImage (`*_amd64.AppImage`) | ✅ Sim (`latest.json`) | [Última Release](https://github.com/msb7-jpg/holyrics-analysis/releases/latest) |
+| **Windows 10 / 11** | `x86_64` | Instalador NSIS (`*-setup.exe`) | ✅ Sim (`latest.json`) | [Última Release](https://github.com/msb7-jpg/cordis/releases/latest) |
+| **Linux (Debian / Ubuntu)** | `x86_64` | Pacote `.deb` (`*_amd64.deb`) | ➖ Via pacote | [Última Release](https://github.com/msb7-jpg/cordis/releases/latest) |
+| **Linux (Universal)** | `x86_64` | AppImage (`*_amd64.AppImage`) | ✅ Sim (`latest.json`) | [Última Release](https://github.com/msb7-jpg/cordis/releases/latest) |
 
 > **Zero pré-requisitos:** os usuários finais **não** precisam instalar Bun, Node.js ou Rust. O binário do daemon e a Bíblia ACF offline já vão embutidos no pacote.
 
@@ -42,7 +42,7 @@ Todos os artefatos oficiais são gerados via GitHub Actions e publicados em [**G
   - **ffmpeg** no `PATH` ou em `<dados>/bin/ffmpeg.exe` (caso ausente, thumbnails de vídeo são geradas pelo próprio WebView2)
 
 ### Passo a passo
-1. Baixe `Cordis_<versão>_x64-setup.exe` na página de [Releases](https://github.com/msb7-jpg/holyrics-analysis/releases/latest).
+1. Baixe `Cordis_<versão>_x64-setup.exe` na página de [Releases](https://github.com/msb7-jpg/cordis/releases/latest).
 2. Execute o instalador e escolha instalação **para o usuário atual** (não exige administrador) ou **para todos os usuários** (`Program Files`).
 3. Abra o **Cordis** pelo menu Iniciar ou atalho da área de trabalho.
 
@@ -71,7 +71,7 @@ Todos os artefatos oficiais são gerados via GitHub Actions e publicados em [**G
   > O WebKitGTK usa **GStreamer** para reproduzir vídeos MP4/H.264 e gerar miniaturas. Sem esses plugins, vídeos de fundo podem não decodificar.
 
 ### Opção 1: Pacote `.deb` (Debian, Ubuntu, Mint, Pop!_OS)
-1. Baixe `Cordis_<versão>_amd64.deb` em [Releases](https://github.com/msb7-jpg/holyrics-analysis/releases/latest).
+1. Baixe `Cordis_<versão>_amd64.deb` em [Releases](https://github.com/msb7-jpg/cordis/releases/latest).
 2. Instale usando `apt` (resolve dependências e pacotes recomendados automaticamente):
    ```bash
    sudo apt install ./Cordis_*_amd64.deb
@@ -79,7 +79,7 @@ Todos os artefatos oficiais são gerados via GitHub Actions e publicados em [**G
 3. Inicie pelo menu de aplicativos ou pelo terminal (`lumen-lite`).
 
 ### Opção 2: `.AppImage` (Universal, com auto-update)
-1. Baixe `Cordis_<versão>_amd64.AppImage` em [Releases](https://github.com/msb7-jpg/holyrics-analysis/releases/latest).
+1. Baixe `Cordis_<versão>_amd64.AppImage` em [Releases](https://github.com/msb7-jpg/cordis/releases/latest).
 2. Conceda permissão de execução e execute:
    ```bash
    chmod +x Cordis_*_amd64.AppImage
@@ -118,7 +118,7 @@ GDK_BACKEND=x11 ./Cordis_*_amd64.AppImage
 
 ## 🔄 Atualizações Automáticas
 
-O Cordis verifica atualizações via **Tauri v2 Updater** consultando o manifesto unificado `latest.json` publicado em cada [GitHub Release](https://github.com/msb7-jpg/holyrics-analysis/releases/latest):
+O Cordis verifica atualizações via **Tauri v2 Updater** consultando o manifesto unificado `latest.json` publicado em cada [GitHub Release](https://github.com/msb7-jpg/cordis/releases/latest):
 
 - **Windows (`.exe` NSIS):** baixa e instala automaticamente após encerrar o daemon.
 - **Linux (`.AppImage`):** baixa, valida a assinatura criptográfica (`.sig`) e substitui o `.AppImage` em execução.
@@ -205,7 +205,7 @@ sudo apt-get update && sudo apt-get install -y \
 
 ## 🔗 Links Úteis
 
-- [Última Release (Downloads Windows & Linux)](https://github.com/msb7-jpg/holyrics-analysis/releases/latest)
-- [GitHub Actions — Release Desktop](https://github.com/msb7-jpg/holyrics-analysis/actions/workflows/release-desktop.yml)
+- [Última Release (Downloads Windows & Linux)](https://github.com/msb7-jpg/cordis/releases/latest)
+- [GitHub Actions — Release Desktop](https://github.com/msb7-jpg/cordis/actions/workflows/release-desktop.yml)
 - [Documentação do Tauri v2](https://v2.tauri.app/)
 - [Tauri v2 Updater](https://v2.tauri.app/plugin/updater/)
