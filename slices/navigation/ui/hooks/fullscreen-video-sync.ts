@@ -94,10 +94,16 @@ export function attachFullscreenVideoSync(
 
   video.addEventListener('timeupdate', handleTimeUpdate);
   video.addEventListener('loadedmetadata', publishStatus);
+  video.addEventListener('durationchange', publishStatus);
+  video.addEventListener('seeked', publishStatus);
   video.addEventListener('play', publishStatus);
   video.addEventListener('pause', publishStatus);
   video.addEventListener('ended', publishStatus);
   video.addEventListener('volumechange', publishStatus);
+
+  if (video.readyState >= 1) {
+    publishStatus();
+  }
 
   video.play().catch(() => {
     video.muted = true;
@@ -114,6 +120,8 @@ export function attachFullscreenVideoSync(
     unsubscribe();
     video.removeEventListener('timeupdate', handleTimeUpdate);
     video.removeEventListener('loadedmetadata', publishStatus);
+    video.removeEventListener('durationchange', publishStatus);
+    video.removeEventListener('seeked', publishStatus);
     video.removeEventListener('play', publishStatus);
     video.removeEventListener('pause', publishStatus);
     video.removeEventListener('ended', publishStatus);
