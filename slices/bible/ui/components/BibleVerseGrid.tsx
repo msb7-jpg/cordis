@@ -111,12 +111,6 @@ export function BibleVerseGrid(props: BibleVerseGridProps) {
           </Badge>
         </span>
         <div className="flex shrink-0 items-center gap-1.5">
-          {props.onOpenBibleStudio && (
-            <Button size="sm" variant="secondary" onClick={props.onOpenBibleStudio} title="Abrir Bíblia Studio (F7)">
-              <BookOpen className="h-3.5 w-3.5" />
-              <span>Abrir Bíblia (F7)</span>
-            </Button>
-          )}
           {onAddToLiturgy && (
             <Button
               size="sm"

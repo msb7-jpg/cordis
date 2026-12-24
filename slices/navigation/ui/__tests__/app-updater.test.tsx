@@ -37,6 +37,7 @@ describe('useAppUpdater runtime detection & DiagnosticsModal', () => {
       </QueryClientProvider>,
     );
     expect(html).toContain('Atualizações (GitHub Releases)');
-    expect(html).toContain('Atualizar para v1.1.0');
+    expect(html).toContain('Atualização disponível');
+    expect(html).toContain('Atualizar agora');
   });
 });

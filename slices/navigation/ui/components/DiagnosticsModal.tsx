@@ -32,6 +32,10 @@ interface DiagnosticsModalProps {
   onClose: () => void;
 }
 
+declare const __APP_VERSION__: string | undefined;
+
+const APP_VERSION = typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev';
+
 const PPTX_ENGINE_LABELS: Record<PptxRenderCapabilities['preferredEngine'], string> = {
   powerpoint_com: 'PowerPoint COM (Alta Fidelidade)',
   libreoffice_pdf: 'LibreOffice Headless',
@@ -69,10 +73,8 @@ function UpdaterSection({ updater }: { updater?: UpdaterControls }) {
             Atualizado
           </Badge>
         )}
-        {updater.status === UPDATER_STATUS.AVAILABLE && updater.availableVersion && (
-          <Badge variant="positive" size="xs">
-            v{updater.availableVersion} disponível
-          </Badge>
+        {updater.status === UPDATER_STATUS.AVAILABLE && (
+          <span className="text-caption font-medium text-live-foreground">Atualização disponível</span>
         )}
       </div>
 
@@ -92,7 +94,7 @@ function UpdaterSection({ updater }: { updater?: UpdaterControls }) {
             <span>
               {updater.status === UPDATER_STATUS.DOWNLOADING
                 ? `Baixando ${updater.progressPercent ?? 0}%`
-                : `Atualizar para v${updater.availableVersion}`}
+                : 'Atualizar agora'}
             </span>
           </Button>
         )}
@@ -111,7 +113,7 @@ export function DiagnosticsModal({ isOpen, isConnected, state, updater, onClose 
 
   const handleCopyDiagnostics = async () => {
     const summary = [
-      `Cordis Studio v1.0.0`,
+      `Cordis Studio v${APP_VERSION}`,
       `Conexão: ${isConnected ? 'Online' : 'Reconectando'}`,
       `Modo: ${state.mode} (v${state.version})`,
       `Slide: ${state.foreground.slideIndex + 1}/${Math.max(state.foreground.totalSlides, 1)}`,
@@ -134,9 +136,9 @@ export function DiagnosticsModal({ isOpen, isConnected, state, updater, onClose 
       />
 
       <ModalBody padding="lg">
-        <div className="flex flex-col gap-3 text-xs">
+        <div className="flex flex-col gap-4 text-xs">
           <Surface divided className="flex flex-col">
-            <div className="flex items-center justify-between gap-4 py-2.5">
+            <div className="flex items-center justify-between gap-4 py-3">
               <span className="flex items-center gap-2 text-muted-foreground">
                 <Wifi className="h-3.5 w-3.5 shrink-0" />
                 Serviço Local
@@ -146,7 +148,7 @@ export function DiagnosticsModal({ isOpen, isConnected, state, updater, onClose 
               </span>
             </div>
 
-            <div className="flex items-center justify-between gap-4 py-2.5">
+            <div className="flex items-center justify-between gap-4 py-3">
               <span className="flex items-center gap-2 text-muted-foreground">
                 <Cpu className="h-3.5 w-3.5 shrink-0" />
                 Estado de Projeção
@@ -156,7 +158,7 @@ export function DiagnosticsModal({ isOpen, isConnected, state, updater, onClose 
               </span>
             </div>
 
-            <div className="flex items-center justify-between gap-4 py-2.5">
+            <div className="flex items-center justify-between gap-4 py-3">
               <span className="flex items-center gap-2 text-muted-foreground">
                 <Monitor className="h-3.5 w-3.5 shrink-0" />
                 Modo de Saída Atual
@@ -166,7 +168,7 @@ export function DiagnosticsModal({ isOpen, isConnected, state, updater, onClose 
               </span>
             </div>
 
-            <div className="flex items-center justify-between gap-4 py-2.5">
+            <div className="flex items-center justify-between gap-4 py-3">
               <span className="flex items-center gap-2 text-muted-foreground">
                 <Presentation className="h-3.5 w-3.5 shrink-0" />
                 Renderizador PPTX
@@ -182,9 +184,9 @@ export function DiagnosticsModal({ isOpen, isConnected, state, updater, onClose 
             padding="t-md"
             textSize="caption"
             textTone="muted"
-            className="mt-1 flex items-center justify-between"
+            className="mt-2 flex items-center justify-between"
           >
-            <span>Cordis v1.0.0</span>
+            <span>Cordis v{APP_VERSION}</span>
             <Button variant="secondary" size="xs" onClick={() => void handleCopyDiagnostics()}>
               {copied.value ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
               <span>{copied.value ? 'Copiado' : 'Copiar Diagnóstico'}</span>

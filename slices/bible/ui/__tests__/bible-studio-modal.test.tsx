@@ -38,7 +38,7 @@ describe('BibleStudioModal', () => {
     expect(html).toContain('Shift+Clique');
   });
 
-  it('renderiza BibleVerseGrid com atalho Abrir Bíblia (F7) e ação de roteiro', () => {
+  it('renderiza BibleVerseGrid com ação de roteiro sem botão redundante Abrir Bíblia (F7)', () => {
     const html = renderToString(
       <BibleVerseGrid
         activeBible={{
@@ -66,7 +66,7 @@ describe('BibleStudioModal', () => {
       />,
     );
     expect(html).toContain('Jó 3:1-2');
-    expect(html).toContain('Abrir Bíblia (F7)');
+    expect(html).not.toContain('Abrir Bíblia (F7)');
     expect(html).toContain('Roteiro');
   });
 });
