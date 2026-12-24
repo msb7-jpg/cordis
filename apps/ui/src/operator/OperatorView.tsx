@@ -61,6 +61,7 @@ export function OperatorView(props: OperatorViewProps) {
         isBibleActive={controller.isBibleStudioOpen}
         availableUpdateVersion={updater.availableVersion}
         onOpenBible={() => controller.setIsBibleStudioOpen(!controller.isBibleStudioOpen)}
+        onOpenTheme={() => (modals.isThemeModalOpen.value = true)}
         onOpenUpdate={() => (modals.isDiagnosticsOpen.value = true)}
         onChangeEventTitle={modals.updateLiturgyTitle}
         onExportLiturgy={modals.handleExportLiturgy}

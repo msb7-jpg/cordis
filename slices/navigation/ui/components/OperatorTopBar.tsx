@@ -3,7 +3,7 @@
  * @description Barra superior do console do operador com identidade limpa, título editável do evento, busca global centralizada e controles críticos de saída.
  */
 
-import { BookOpen, Download, Search, WifiOff } from '@ui/components/ui/icons';
+import { Download, Search, WifiOff } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Kbd } from '@ui/components/ui/kbd';
@@ -31,6 +31,7 @@ interface OperatorTopBarProps {
   isBibleActive?: boolean;
   availableUpdateVersion?: string | null;
   onOpenBible?: () => void;
+  onOpenTheme?: () => void;
   onOpenUpdate?: () => void;
   onOpenSpotlight: () => void;
   onOpenKeymap?: () => void;
@@ -66,15 +67,7 @@ function TopBarUpdateButton({
   );
 }
 
-function TopBarSearchCenter({
-  isBibleActive,
-  onOpenBible,
-  onOpenSpotlight,
-}: {
-  isBibleActive: boolean;
-  onOpenBible?: () => void;
-  onOpenSpotlight: () => void;
-}) {
+function TopBarSearchCenter({ onOpenSpotlight }: { onOpenSpotlight: () => void }) {
   return (
     <div className="flex max-w-lg flex-1 items-center justify-center gap-2">
       <Button
@@ -92,23 +85,6 @@ function TopBarSearchCenter({
           Ctrl+K
         </Kbd>
       </Button>
-
-      {onOpenBible && (
-        <Button
-          variant={isBibleActive ? 'default' : 'ghost'}
-          size="default"
-          data-testid="topbar-bible-button"
-          onClick={onOpenBible}
-          title="Abrir Bíblia Sagrada no Workspace (F7)"
-          className="shrink-0"
-        >
-          <BookOpen className="h-3.5 w-3.5 shrink-0" />
-          <span>Bíblia</span>
-          <Kbd variant="recessed" size="xs" className="hidden sm:inline-flex">
-            F7
-          </Kbd>
-        </Button>
-      )}
     </div>
   );
 }
@@ -175,11 +151,7 @@ export function OperatorTopBar(props: OperatorTopBarProps) {
         <TopBarConnectionBadge isConnected={isConnected} />
       </div>
 
-      <TopBarSearchCenter
-        isBibleActive={Boolean(props.isBibleActive)}
-        onOpenBible={props.onOpenBible}
-        onOpenSpotlight={props.onOpenSpotlight}
-      />
+      <TopBarSearchCenter onOpenSpotlight={props.onOpenSpotlight} />
 
       <div data-tauri-drag-region className="flex shrink-0 items-center justify-end gap-2">
         <TopBarUpdateButton
@@ -205,6 +177,8 @@ export function OperatorTopBar(props: OperatorTopBarProps) {
           onOpenSkills={props.onOpenSkills}
           onOpenStageControl={props.onOpenStageControl}
           onOpenRemotePairing={props.onOpenRemotePairing}
+          onOpenBible={props.onOpenBible}
+          onOpenTheme={props.onOpenTheme}
           onOpenBibleDownloads={props.onOpenBibleDownloads}
           onOpenPptxModal={props.onOpenPptxModal}
           onOpenHolyricsImport={props.onOpenHolyricsImport}

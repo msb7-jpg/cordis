@@ -3,11 +3,13 @@
  * @description Cabeçalho enxuto da faixa inferior de slides ao vivo (título, contador, Anterior/Próximo, ESC Sair e Minimizar).
  */
 
+import type { OutputControlMask } from '@cordis/core';
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Minus, Plus, X } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Kbd } from '@ui/components/ui/kbd';
 import { LiveIndicator } from '@ui/components/ui/live-indicator';
 import { Surface } from '@ui/components/ui/surface';
+import { OutputControlsToolbar } from './OutputControlsToolbar';
 
 /**
  * Propriedades do cabeçalho da faixa inferior de slides ao vivo.
@@ -25,6 +27,8 @@ interface LiveSlideStripHeaderProps {
   onNext: () => void;
   onClearScreen: () => void;
   onToggleMinimized: () => void;
+  outputControl: OutputControlMask;
+  onToggleOutputControl: (target: 'blackout' | 'clearText' | 'freeze') => void;
 }
 
 /**
@@ -43,6 +47,8 @@ export function LiveSlideStripHeader({
   onNext,
   onClearScreen,
   onToggleMinimized,
+  outputControl,
+  onToggleOutputControl,
 }: LiveSlideStripHeaderProps) {
   const canNavigate = totalSlides > 1;
   const displayIndex = totalSlides > 0 ? Math.min(slideIndex + 1, totalSlides) : 1;
@@ -55,7 +61,7 @@ export function LiveSlideStripHeader({
       padding="px-sm"
       gap="md"
       textSize="caption"
-      className="flex h-8 shrink-0 items-center justify-between"
+      className="grid h-11 shrink-0 grid-cols-[1fr_auto_1fr] items-center"
     >
       <div className="flex min-w-0 items-center gap-2">
         <LiveIndicator variant="dot" />
@@ -65,10 +71,12 @@ export function LiveSlideStripHeader({
         </span>
       </div>
 
-      <div className="flex shrink-0 items-center gap-1.5">
+      <div className="flex shrink-0 items-center justify-center gap-1.5">
+        <OutputControlsToolbar outputControl={outputControl} onToggleOutputControl={onToggleOutputControl} />
+
         <Button
-          variant="secondary"
-          size="xs"
+          variant="ghost"
+          size="sm"
           onClick={onPrev}
           disabled={!canNavigate || slideIndex <= 0}
           aria-label="Slide anterior"
@@ -79,8 +87,8 @@ export function LiveSlideStripHeader({
         </Button>
 
         <Button
-          variant="secondary"
-          size="xs"
+          variant="ghost"
+          size="sm"
           onClick={onNext}
           disabled={!canNavigate || slideIndex >= totalSlides - 1}
           aria-label="Próximo slide"
@@ -90,14 +98,16 @@ export function LiveSlideStripHeader({
           <ChevronRight className="h-3.5 w-3.5" />
         </Button>
 
-        <Button variant="subtle" size="xs" onClick={onClearScreen} aria-label="Sair" title="Limpar tela ao vivo (ESC)">
-          <X className="h-3 w-3" />
-          <span>Sair</span>
+        <Button variant="ghost" size="sm" onClick={onClearScreen} aria-label="Sair" title="Limpar tela ao vivo (ESC)">
+          <X className="h-3 w-3" strokeWidth={2.25} />
+          <span className="font-bold text-foreground">Sair</span>
           <Kbd variant="recessed" size="xs" aria-hidden="true">
             ESC
           </Kbd>
         </Button>
+      </div>
 
+      <div className="flex shrink-0 items-center justify-end gap-1.5">
         {!isMinimized && (
           <Surface border="right" padding="px-xs" gap="2xs" className="flex items-center">
             <Button

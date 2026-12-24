@@ -18,6 +18,7 @@ import {
   ChevronDown,
   Trash2,
   FileArchive,
+  Palette,
 } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { ContextMenuItem, ContextMenuLabel, ContextMenuSeparator } from '@ui/components/ui/context-menu';
@@ -41,6 +42,8 @@ interface TopBarToolsMenuProps {
   onOpenSkills?: () => void;
   onOpenStageControl?: (tab?: StageModalTab) => void;
   onOpenRemotePairing?: () => void;
+  onOpenBible?: () => void;
+  onOpenTheme?: () => void;
   onOpenBibleDownloads?: () => void;
   onOpenPptxModal?: () => void;
   onOpenHolyricsImport?: () => void;
@@ -82,93 +85,99 @@ function ToolsMenuList({
 type ToolsMenuActionProps = Omit<TopBarToolsMenuProps, 'isOpen' | 'menuRef' | 'onToggle' | 'onClose'>;
 
 function buildOperationEntries(actions: ToolsMenuActionProps): ToolsMenuEntry[] {
-  const stageEntries: ToolsMenuEntry[] = actions.onOpenStageControl
+  const iconCls = 'h-3.5 w-3.5 text-muted-foreground';
+  const entry = (
+    key: string,
+    icon: ReactNode,
+    label: string,
+    onSelect?: () => void,
+    isActive?: boolean,
+  ): ToolsMenuEntry => ({ key, icon, label, isActive, onSelect });
+  const stage: ToolsMenuEntry[] = actions.onOpenStageControl
     ? [
-        {
-          key: 'stage',
-          icon: <Tv className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />,
-          label: 'Palco & Recados',
-          isActive: actions.hasActivePastorMessage,
-          onSelect: () => actions.onOpenStageControl?.('stage'),
-        },
-        {
-          key: 'timer',
-          icon: <Timer className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />,
-          label: 'Cronômetros & Contagem',
-          isActive: actions.hasRunningTimer,
-          onSelect: () => actions.onOpenStageControl?.('timer'),
-        },
-        {
-          key: 'alerts',
-          icon: <Bell className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />,
-          label: 'Alertas Lower Third',
-          isActive: actions.hasActiveAlert,
-          onSelect: () => actions.onOpenStageControl?.('alerts'),
-        },
+        entry(
+          'stage',
+          <Tv className={iconCls} strokeWidth={1.75} />,
+          'Palco & Recados',
+          () => actions.onOpenStageControl?.('stage'),
+          actions.hasActivePastorMessage,
+        ),
+        entry(
+          'timer',
+          <Timer className={iconCls} strokeWidth={1.75} />,
+          'Cronômetros & Contagem',
+          () => actions.onOpenStageControl?.('timer'),
+          actions.hasRunningTimer,
+        ),
+        entry(
+          'alerts',
+          <Bell className={iconCls} strokeWidth={1.75} />,
+          'Alertas Lower Third',
+          () => actions.onOpenStageControl?.('alerts'),
+          actions.hasActiveAlert,
+        ),
       ]
     : [];
-
   return [
-    ...stageEntries,
-    {
-      key: 'pptx',
-      icon: <Presentation className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />,
-      label: 'Apresentações (PPTX / PDF)',
-      onSelect: actions.onOpenPptxModal,
-    },
-    {
-      key: 'bible',
-      icon: <BookOpen className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />,
-      label: 'Traduções Bíblicas Offline',
-      onSelect: actions.onOpenBibleDownloads,
-    },
-    {
-      key: 'remote',
-      icon: <QrCode className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />,
-      label: 'Controle Remoto via QR Code',
-      onSelect: actions.onOpenRemotePairing,
-    },
+    entry(
+      'bible-open',
+      <BookOpen className={iconCls} strokeWidth={1.75} />,
+      'Bíblia Sagrada (F7)',
+      actions.onOpenBible,
+    ),
+    entry('theme', <Palette className={iconCls} strokeWidth={1.75} />, 'Tema da Projeção', actions.onOpenTheme),
+    ...stage,
+    entry(
+      'pptx',
+      <Presentation className={iconCls} strokeWidth={1.75} />,
+      'Apresentações (PPTX / PDF)',
+      actions.onOpenPptxModal,
+    ),
+    entry(
+      'bible',
+      <BookOpen className={iconCls} strokeWidth={1.75} />,
+      'Traduções Bíblicas Offline',
+      actions.onOpenBibleDownloads,
+    ),
+    entry(
+      'remote',
+      <QrCode className={iconCls} strokeWidth={1.75} />,
+      'Controle Remoto via QR Code',
+      actions.onOpenRemotePairing,
+    ),
   ];
 }
 
 function buildSystemEntries(actions: ToolsMenuActionProps): ToolsMenuEntry[] {
+  const iconCls = 'h-3.5 w-3.5 text-muted-foreground';
+  const mkEntry = (key: string, icon: ReactNode, label: string, onSelect?: () => void): ToolsMenuEntry => ({
+    key,
+    icon,
+    label,
+    onSelect,
+  });
   return [
-    {
-      key: 'keymap',
-      icon: <Keyboard className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />,
-      label: 'Atalhos de Teclado',
-      onSelect: actions.onOpenKeymap,
-    },
-    {
-      key: 'automation',
-      icon: <Workflow className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />,
-      label: 'Automações & OBS Studio',
-      onSelect: actions.onOpenAutomation,
-    },
-    {
-      key: 'skills',
-      icon: <Keyboard className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />,
-      label: 'Skills & CLI',
-      onSelect: actions.onOpenSkills,
-    },
-    {
-      key: 'holyrics-import',
-      icon: <FileArchive className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />,
-      label: 'Importar do Holyrics',
-      onSelect: actions.onOpenHolyricsImport,
-    },
-    {
-      key: 'trash',
-      icon: <Trash2 className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />,
-      label: 'Lixeira',
-      onSelect: actions.onOpenTrash,
-    },
-    {
-      key: 'diagnostics',
-      icon: <Activity className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />,
-      label: 'Diagnóstico / Sobre',
-      onSelect: actions.onOpenDiagnostics,
-    },
+    mkEntry('keymap', <Keyboard className={iconCls} strokeWidth={1.75} />, 'Atalhos de Teclado', actions.onOpenKeymap),
+    mkEntry(
+      'automation',
+      <Workflow className={iconCls} strokeWidth={1.75} />,
+      'Automações & OBS Studio',
+      actions.onOpenAutomation,
+    ),
+    mkEntry('skills', <Keyboard className={iconCls} strokeWidth={1.75} />, 'Skills & CLI', actions.onOpenSkills),
+    mkEntry(
+      'holyrics-import',
+      <FileArchive className={iconCls} strokeWidth={1.75} />,
+      'Importar do Holyrics',
+      actions.onOpenHolyricsImport,
+    ),
+    mkEntry('trash', <Trash2 className={iconCls} strokeWidth={1.75} />, 'Lixeira', actions.onOpenTrash),
+    mkEntry(
+      'diagnostics',
+      <Activity className={iconCls} strokeWidth={1.75} />,
+      'Diagnóstico / Sobre',
+      actions.onOpenDiagnostics,
+    ),
   ];
 }
 
