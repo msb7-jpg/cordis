@@ -24,20 +24,30 @@ export interface OperatorTopBarEventOptions {
   onNewLiturgy?: () => void;
 }
 
-/** Ações de abertura de modais e ferramentas operacionais. */
-export interface OperatorTopBarToolActions {
+/** Ações operacionais e de apoio exibidas no grupo superior do menu Ferramentas. */
+interface OperatorTopBarOperationActions {
   onOpenBible?: () => void;
   onOpenTheme?: () => void;
-  onOpenUpdate?: () => void;
-  onOpenSpotlight: () => void;
+  onOpenStageControl?: (tab?: StageModalTab) => void;
+  onOpenPptxModal?: () => void;
+  onOpenBibleDownloads?: () => void;
+  onOpenRemotePairing?: () => void;
+}
+
+/** Ações de configuração, importação e diagnóstico exibidas no grupo Sistema. */
+interface OperatorTopBarSystemActions {
   onOpenKeymap?: () => void;
   onOpenAutomation?: () => void;
   onOpenSkills?: () => void;
-  onOpenStageControl?: (tab?: StageModalTab) => void;
-  onOpenRemotePairing?: () => void;
-  onOpenBibleDownloads?: () => void;
-  onOpenPptxModal?: () => void;
   onOpenHolyricsImport?: () => void;
   onOpenTrash?: () => void;
   onOpenDiagnostics?: () => void;
+}
+
+/** Ações de abertura de modais e ferramentas operacionais agrupadas por responsabilidade. */
+export interface OperatorTopBarToolActions {
+  onOpenSpotlight: () => void;
+  onOpenUpdate?: () => void;
+  operation: OperatorTopBarOperationActions;
+  system: OperatorTopBarSystemActions;
 }

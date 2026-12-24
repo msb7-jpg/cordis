@@ -73,8 +73,8 @@ Conforme registrado no backlog vivo (`docs/notes/notes.md`, linhas 131–137) e 
 
 ## 4. Limitações e Próximos Passos Conhecidos
 
-- **Estabilidade de `Signal` nos controladores:** `useBibleStudioController`, `useMediaGridController` e `useLiturgyController` ainda retornam parte dos campos desempacotados (`.value`) e os provedores constroem objetos inline. Migrar esses campos para instâncias `Signal<T>` estáveis é o passo necessário para atingir zero re-render em cascata nos nós intermediários.
-- **Bolsas de ações aninhadas:** `max-component-props` limita apenas chaves de topo de `*Props`. Interfaces agrupadas como `MediaContextMenuActions` (18 campos) e `OperatorTopBarToolActions` (14 campos) devem ser fatiadas por modo/responsabilidade em refatorações futuras.
+- **Bolsas de ações fatiadas por responsabilidade:** `MediaContextMenuActions` foi reduzido de 18 campos planos para 5 campos por modo (`onClose`, `canvas`, `batch`, `folder`, `item`), e `OperatorTopBarToolActions` de 14 campos planos para 4 campos (`onOpenSpotlight`, `onOpenUpdate`, `operation`, `system`).
+- **Estabilidade de `Signal` nos controladores (adiado intencionalmente):** `useBibleStudioController`, `useMediaGridController` e `useLiturgyController` ainda retornam parte dos campos desempacotados (`.value`), mas grande parte dos dados também deriva de objetos imutáveis externos (`ScreenState` via `useSyncExternalStore` e TanStack Query). Converter esses controladores para `Signal<T>` só deve ser feito caso profiling mostre re-renderização relevante.
 - **Lixo removido na revisão pós-refatoração:** interfaces vazias `*Props {}` com `eslint-disable` em `BibleStudioReadingPane` e `BibleThreeClickNavigator`, e props não consumidas `onAddSelectedSong` / `onAddSongToLiturgy`.
 
 ---

@@ -20,26 +20,34 @@ export interface MediaContextMenuTarget {
   primaryActionLabel?: string;
 }
 
-/** Ações disparadas pelo menu de contexto de mídia. */
-export interface MediaContextMenuActions {
-  onClose: () => void;
+/** Ações de diretório no espaço vazio (canvas) do menu de contexto. */
+interface MediaContextCanvasActions {
   onCreateFolder: () => void;
   onOpenLocalFolder: (folder?: string) => void;
   onImportFiles: () => void;
   onRescan: () => void;
+}
+
+/** Ações de movimentação e exclusão em lote para múltiplos itens selecionados. */
+interface MediaContextBatchActions {
   onMoveBatch?: (targetFolder: string) => void;
   onDeleteBatch?: () => void;
-  onProjectFullscreen?: () => void;
-  onPrimaryAction?: () => void;
-  onCopyToWorshipBg?: () => void;
-  onCopyToBibleBg?: () => void;
-  onPreviewItem?: () => void;
-  onAddToLiturgy?: () => void;
-  onRevealFile?: () => void;
-  onRenameItem?: () => void;
-  onDeleteItem?: () => void;
+}
+
+/** Ações contextuais para uma subpasta. */
+interface MediaContextFolderActions {
+  onOpenLocalFolder: (folder?: string) => void;
   onRenameFolder?: (folderPath: string) => void;
   onDeleteFolder?: (folderPath: string) => void;
+}
+
+/** Ações agrupadas por modo do menu de contexto de mídia. */
+export interface MediaContextMenuActions {
+  onClose: () => void;
+  canvas?: MediaContextCanvasActions;
+  batch?: MediaContextBatchActions;
+  folder?: MediaContextFolderActions;
+  item?: MediaContextItemActions;
 }
 
 /** Alvo e metadados de item individual do menu de contexto. */
