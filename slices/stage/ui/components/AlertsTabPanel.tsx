@@ -4,8 +4,7 @@
  */
 
 import { useSignal } from '@preact/signals-react';
-import { Bell, Trash2, CheckCircle2, Tv } from '@ui/components/ui/icons';
-import { Badge } from '@ui/components/ui/badge';
+import { Trash2, Tv } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Input } from '@ui/components/ui/input';
 import { Field, Label } from '@ui/components/ui/label';
@@ -68,53 +67,41 @@ export function AlertsTabPanel({ stageState }: AlertsTabPanelProps) {
   };
 
   return (
-    <Surface tone="base" border="all" radius="xl" padding="md" gap="md" textSize="xs" className="flex flex-col">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 font-semibold uppercase tracking-wider text-foreground-soft">
-          <Bell className="h-3.5 w-3.5" />
-          <span>Alertas & Lower Thirds</span>
-        </div>
-        {stageState.activeAlert ? (
-          <Badge variant="positive">
-            VISÍVEL NO TELÃO
-            {stageState.alertQueue.length > 0 ? ` (+${stageState.alertQueue.length})` : ''}
-          </Badge>
-        ) : (
-          <Badge variant="default">INATIVO</Badge>
-        )}
-      </div>
+    <Surface divided textSize="xs" className="flex flex-col">
+      <div className="flex flex-col gap-3 pb-5">
+        <p className="text-caption text-muted-foreground">
+          Exibido para todos no telão
+          {stageState.alertQueue.length > 0 ? ` (+${stageState.alertQueue.length} na fila)` : ''}.
+        </p>
 
-      {stageState.activeAlert && (
-        <Surface
-          tone="positive"
-          border="positive"
-          radius="lg"
-          padding="x-md"
-          gap="md"
-          className="flex items-center justify-between"
-        >
-          <div className="flex min-w-0 items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-muted-foreground" />
+        {stageState.activeAlert && (
+          <Surface
+            tone="positive"
+            border="left"
+            padding="bar-sm"
+            gap="md"
+            className="flex items-center justify-between"
+          >
             <div className="min-w-0">
               <p className="font-mono text-2xs uppercase tracking-wider text-live-soft">
                 {stageState.activeAlert.label}
               </p>
               <p className="truncate text-xs font-medium text-foreground">{stageState.activeAlert.message}</p>
             </div>
-          </div>
-          <Button
-            size="sm"
-            variant="destructive"
-            onClick={() => void stageService.dismissAlert(true)}
-            title="Ocultar alerta imediatamente"
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-            <span>Limpar</span>
-          </Button>
-        </Surface>
-      )}
+            <Button
+              size="sm"
+              variant="destructive"
+              onClick={() => void stageService.dismissAlert(true)}
+              title="Ocultar alerta imediatamente"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              <span>Remover</span>
+            </Button>
+          </Surface>
+        )}
+      </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-3.5 pt-5">
         <Field label="Categoria / Rótulo">
           <Input
             value={alertLabel.value}
@@ -141,7 +128,7 @@ export function AlertsTabPanel({ stageState }: AlertsTabPanelProps) {
           <p className="text-caption font-medium text-live-foreground">Alerta disparado no telão.</p>
         )}
 
-        <div className="flex flex-wrap items-end justify-between gap-3 pt-1">
+        <div className="flex flex-wrap items-end justify-between gap-4 pt-2">
           <div className="flex flex-col gap-1">
             <Label size="xs" tone="muted">
               Estilo
@@ -174,7 +161,7 @@ export function AlertsTabPanel({ stageState }: AlertsTabPanelProps) {
           </div>
         </div>
 
-        <Surface border="top" padding="t-md" gap="sm" className="mt-2 flex flex-wrap items-center justify-between">
+        <Surface border="top" padding="t-md" gap="sm" className="mt-1 flex flex-wrap items-center justify-between">
           <div className="flex flex-wrap gap-1">
             <Button
               variant="ghost"

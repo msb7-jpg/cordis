@@ -4,7 +4,7 @@
  */
 
 import { useSignal } from '@preact/signals-react';
-import { Pause, RotateCcw, Tv } from '@ui/components/ui/icons';
+import { Pause, RotateCcw, Trash2, Tv } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Input } from '@ui/components/ui/input';
 import { Field } from '@ui/components/ui/label';
@@ -77,10 +77,12 @@ export function TimerTabPanel({ stageState }: TimerTabPanelProps) {
   };
 
   return (
-    <div className="flex flex-col gap-4 text-xs">
-      <TimerReadoutCard timer={timer} liveRemainingSeconds={liveRemainingSeconds} isOvertime={isOvertime} />
+    <Surface divided textSize="xs" className="flex flex-col">
+      <div className="pb-5">
+        <TimerReadoutCard timer={timer} liveRemainingSeconds={liveRemainingSeconds} isOvertime={isOvertime} />
+      </div>
 
-      <Surface tone="base" border="all" radius="xl" padding="md" gap="md" className="flex flex-col">
+      <div className="flex flex-col gap-4 pt-5">
         <SegmentedControl tone="recessed" className="w-fit">
           <SegmentedControlItem
             active={timerMode.value === 'DURATION'}
@@ -102,7 +104,7 @@ export function TimerTabPanel({ stageState }: TimerTabPanelProps) {
           </SegmentedControlItem>
         </SegmentedControl>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Rótulo do Cronômetro">
             <Input
               value={timerLabel.value}
@@ -130,7 +132,7 @@ export function TimerTabPanel({ stageState }: TimerTabPanelProps) {
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Texto acima (quando projetado)">
             <Input
               value={textBefore.value}
@@ -153,31 +155,43 @@ export function TimerTabPanel({ stageState }: TimerTabPanelProps) {
 
         {timerError.value && <p className="text-caption font-medium text-destructive-foreground">{timerError.value}</p>}
 
-        <div className="flex flex-wrap items-center gap-2 pt-1">
+        <div className="flex items-center justify-between gap-4 pt-2">
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => void stageService.controlTimer({ action: 'pause' })}
+              aria-label="Pausar cronômetro"
+              title="Pausar"
+            >
+              <Pause className="h-3.5 w-3.5" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => void dispatchTimerAction('reset')}
+              aria-label="Reiniciar cronômetro"
+              title="Reiniciar"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+            </Button>
+            <Button
+              variant={timer.isRunning ? 'destructive' : 'ghost'}
+              size="sm"
+              onClick={() => void dispatchTimerAction('reset')}
+              aria-label="Limpar cronômetro"
+              title="Parar e limpar cronômetro"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              <span>Limpar</span>
+            </Button>
+          </div>
           <Button size="lg" className="shrink-0" onClick={() => void dispatchTimerAction('start', true)}>
             <Tv className="h-3.5 w-3.5" />
             <span>Projetar</span>
           </Button>
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => void stageService.controlTimer({ action: 'pause' })}
-            aria-label="Pausar cronômetro"
-            title="Pausar"
-          >
-            <Pause className="h-3.5 w-3.5" />
-          </Button>
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => void dispatchTimerAction('reset')}
-            aria-label="Reiniciar cronômetro"
-            title="Reiniciar"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-          </Button>
         </div>
-      </Surface>
-    </div>
+      </div>
+    </Surface>
   );
 }
