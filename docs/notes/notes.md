@@ -176,17 +176,17 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
 - [ ] **Automação — Teste E2E completo**
   - Adicionar `e2e/automation.e2e.ts` cobrindo o fluxo inteiro de automação ponta a ponta no Playwright.
 
-- [ ] **Prop drilling (> 3 níveis)**
-  - Confirmado até 6 níveis (músicas, Bíblia, Roteiro) e 4 níveis (TopBar, menu de contexto de mídia).
-  - Refatorar usando slots de composição e contextos com escopo (`MediaGridContext` / `LiturgyTabContext`).
-
-- [ ] **Componentes com excesso de props**
-  - Confirmado até 28 props (`MediaContextMenuProps`) e 21 props (`LiturgyScheduleColumnProps`, `OperatorTopBarProps`).
-  - Reduzir junto com a refatoração de prop drilling.
-
 ---
 
 ## Adiado
 
 - [~] **Integração com Lumikit**
   - Deixado fora de escopo por enquanto. Quando retomar, inspecionar o código-fonte do Lumikit para mapear endpoints.
+
+- [~] **Prop drilling (> 3 níveis)**
+  - Confirmado até 6 níveis (músicas, Bíblia, Roteiro) e 4 níveis (TopBar, menu de contexto de mídia).
+  - Refatorar usando slots de composição e contextos com escopo (`MediaGridContext` / `LiturgyTabContext`).
+
+- [~] **Componentes com excesso de props**
+  - Confirmado até 28 props (`MediaContextMenuProps`) e 21 props (`LiturgyScheduleColumnProps`, `OperatorTopBarProps`).
+  - Reduzir junto com a refatoração de prop drilling.
