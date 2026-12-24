@@ -6,7 +6,6 @@ import { maxComponentProps } from '../max-props-rule.ts';
 TSESLint.RuleTester.afterAll = afterAll;
 TSESLint.RuleTester.describe = describe;
 TSESLint.RuleTester.it = it;
-TSESLint.RuleTester.itOnly = it.only;
 
 const ruleTester = new TSESLint.RuleTester({
   languageOptions: {
