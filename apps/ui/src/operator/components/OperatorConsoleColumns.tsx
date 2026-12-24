@@ -96,7 +96,10 @@ export function OperatorConsoleColumns({
           stageState={stageState}
           projectorConfig={projectorConfig}
           globalTheme={globalTheme}
-          onToggleOutputControl={target => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target })}
+          isThemeModalOpen={modals.isThemeModalOpen.value}
+          onCloseThemeModal={() => {
+            modals.isThemeModalOpen.value = false;
+          }}
         />
       </ResizableSplitPane>
     </main>

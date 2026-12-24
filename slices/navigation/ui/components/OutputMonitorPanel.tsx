@@ -3,8 +3,7 @@
  * @description Coluna da direita com header simplificado de monitores, preview 16:9 fiel, controles de saída, player unificado e botão de Tema Global (FEAT-010, FEAT-013).
  */
 
-import { useSignal } from '@preact/signals-react';
-import { ExternalLink, Monitor, Clock, Palette } from '@ui/components/ui/icons';
+import { ExternalLink, Monitor, Clock } from '@ui/components/ui/icons';
 import type { ScreenState } from '@cordis/core';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
 import { UnifiedMediaPlayerPanel } from '@slices/media/ui/components/UnifiedMediaPlayerPanel';
@@ -21,8 +20,8 @@ import {
 } from '../../contracts/projector-contracts';
 import { useMultiMonitor } from '../hooks/useMultiMonitor';
 import { useElapsedClock } from '../hooks/useElapsedClock';
+import { useSignal } from '@preact/signals-react';
 import { ProjectorScreen } from './ProjectorScreen';
-import { OutputControlsToolbar } from './OutputControlsToolbar';
 import { MonitorConfigModal } from './MonitorConfigModal';
 import { ProjectionThemeModal } from './ProjectionThemeModal';
 
@@ -34,7 +33,8 @@ interface OutputMonitorPanelProps {
   stageState?: LiveStageState;
   projectorConfig?: ProjectorDisplayConfig;
   globalTheme?: GlobalThemeConfig;
-  onToggleOutputControl: (target: 'blackout' | 'clearText' | 'freeze') => void;
+  isThemeModalOpen?: boolean;
+  onCloseThemeModal?: () => void;
 }
 
 function formatElapsedProjection(seconds: number): string {
@@ -56,10 +56,10 @@ export function OutputMonitorPanel({
   stageState,
   projectorConfig = DEFAULT_PROJECTOR_CONFIG,
   globalTheme = DEFAULT_GLOBAL_THEME,
-  onToggleOutputControl,
+  isThemeModalOpen = false,
+  onCloseThemeModal,
 }: OutputMonitorPanelProps) {
   const isMonitorModalOpen = useSignal(false);
-  const isThemeModalOpen = useSignal(false);
   const { monitors, openProjectorWindow } = useMultiMonitor();
   const elapsedSeconds = useElapsedClock(state.projectedAt, state.mode);
 
@@ -67,17 +67,17 @@ export function OutputMonitorPanel({
   const monitorCountLabel = monitors.length === 1 ? '1 Monitor' : `${monitors.length} Monitores`;
 
   return (
-    <Surface as="section" tone="canvas" border="left" padding="md" overflow="hidden" className="flex h-full flex-col">
+    <Surface as="section" tone="canvas" border="left" padding="sm" overflow="hidden" className="flex h-full flex-col">
       <ResizableSplitPane
         direction="vertical"
-        initialSizes={[42, 58]}
+        initialSizes={[35, 65]}
         minSizes={[25, 25]}
         storageKey="cordis-split-output-vertical"
         className="flex-1"
       >
         <div
           data-testid="output-monitor-top-pane"
-          className="flex h-full min-h-0 flex-1 flex-col gap-2.5 overflow-hidden pb-1.5"
+          className="flex h-full min-h-0 flex-1 flex-col gap-1 overflow-hidden pb-2"
         >
           <div className="flex shrink-0 items-center justify-between gap-2">
             <Button
@@ -101,29 +101,18 @@ export function OutputMonitorPanel({
                 }
               />
               <Monitor className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+              <span className="font-mono text-2xs tabular-nums text-muted-foreground">{monitors.length}</span>
             </Button>
 
-            <div className="flex shrink-0 items-center gap-1.5">
-              {state.mode !== 'EMPTY' && state.projectedAt && (
-                <Badge variant="default" size="xs" title="Tempo decorrido de projeção do item atual">
-                  <Clock className="h-2.5 w-2.5" />
-                  <span className="tabular-nums">{formatElapsedProjection(elapsedSeconds)}</span>
-                </Badge>
-              )}
-              <Button
-                variant="secondary"
-                size="default"
-                onClick={() => openProjectorWindow(projectorConfig.targetMonitorId)}
-                title="Abrir janela externa de projeção para o monitor configurado"
-                className="shrink-0"
-              >
-                <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} />
-                <span>Abrir Telão</span>
-              </Button>
-            </div>
+            {state.mode !== 'EMPTY' && state.projectedAt && (
+              <Badge variant="default" size="xs" title="Tempo decorrido de projeção do item atual">
+                <Clock className="h-2.5 w-2.5" />
+                <span className="tabular-nums">{formatElapsedProjection(elapsedSeconds)}</span>
+              </Badge>
+            )}
           </div>
 
-          <AspectFitFrame ratio="16/9" frameTestId="output-monitor-canvas">
+          <AspectFitFrame ratio="16/9" frameTestId="output-monitor-canvas" frameClassName="group">
             <ProjectorScreen
               state={state}
               stageState={stageState}
@@ -131,35 +120,27 @@ export function OutputMonitorPanel({
               globalTheme={globalTheme}
               isPreview={true}
             />
+            <div className="pointer-events-none absolute inset-0 z-20 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+              <Surface tone="scrim-soft" className="absolute inset-0" />
+            </div>
+            <div className="absolute right-2 top-2 z-30 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+              <Button
+                variant="overlay"
+                size="icon-sm"
+                onClick={() => openProjectorWindow(projectorConfig.targetMonitorId)}
+                aria-label="Abrir Telão"
+                title="Abrir janela externa de projeção para o monitor configurado"
+              >
+                <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} />
+              </Button>
+            </div>
           </AspectFitFrame>
-
-          <div className="flex shrink-0 items-center justify-start pt-0.5">
-            <OutputControlsToolbar outputControl={state.outputControl} onToggleOutputControl={onToggleOutputControl} />
-          </div>
         </div>
 
-        <div className="flex h-full flex-col gap-2 overflow-hidden pt-1">
+        <div className="flex h-full flex-col gap-2 overflow-hidden pt-2">
           <div className="flex-1 min-h-0 overflow-y-auto">
             <UnifiedMediaPlayerPanel state={state} />
           </div>
-
-          <Surface border="top" padding="t-sm" className="flex shrink-0 items-center justify-between">
-            <Button
-              variant="secondary"
-              size="default"
-              data-testid="projection-theme-button"
-              onClick={() => {
-                isThemeModalOpen.value = true;
-              }}
-              title="Configurar Tema Global da Projeção (fundo padrão, Bíblia e tipografia)"
-            >
-              <Palette className="h-3.5 w-3.5" strokeWidth={1.75} />
-              <span>Tema</span>
-              {globalTheme.defaultBackground.type !== 'none' && (
-                <span className="h-1.5 w-1.5 rounded-full bg-live" title="Tema global ativo" />
-              )}
-            </Button>
-          </Surface>
         </div>
       </ResizableSplitPane>
 
@@ -173,13 +154,7 @@ export function OutputMonitorPanel({
         onOpenProjectorWindow={openProjectorWindow}
       />
 
-      <ProjectionThemeModal
-        isOpen={isThemeModalOpen.value}
-        onClose={() => {
-          isThemeModalOpen.value = false;
-        }}
-        globalTheme={globalTheme}
-      />
+      <ProjectionThemeModal isOpen={isThemeModalOpen} onClose={() => onCloseThemeModal?.()} globalTheme={globalTheme} />
     </Surface>
   );
 }

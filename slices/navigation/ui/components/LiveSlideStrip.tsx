@@ -20,6 +20,7 @@ import {
 import { useLiveSlideStrip } from '../hooks/useLiveSlideStrip';
 import { LiveSlideStripHeader } from './LiveSlideStripHeader';
 import { LiveSlideThumbCard } from './LiveSlideThumbCard';
+import { OutputControlsToolbar } from './OutputControlsToolbar';
 
 /**
  * Propriedades do dock inferior de slides ao vivo.
@@ -59,13 +60,19 @@ export function LiveSlideStrip({
         tone="canvas"
         border="top"
         padding="px-sm"
+        gap="sm"
         textSize="caption"
         textTone="muted"
         data-testid="live-slide-strip"
         data-mode="empty"
-        className="flex h-7 shrink-0 items-center justify-between select-none"
+        className="grid h-11 shrink-0 grid-cols-[1fr_auto_1fr] items-center select-none"
       >
-        <span>Nenhuma apresentação ao vivo — duplo clique em um item para projetar</span>
+        <span className="truncate">Nenhuma apresentação ao vivo — duplo clique em um item para projetar</span>
+        <OutputControlsToolbar
+          outputControl={state.outputControl}
+          onToggleOutputControl={target => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target })}
+        />
+        <span />
       </Surface>
     );
   }
@@ -98,6 +105,8 @@ export function LiveSlideStrip({
         onNext={() => dispatch({ type: 'NAV_NEXT' })}
         onClearScreen={() => dispatch({ type: 'CLEAR_SCREEN' })}
         onToggleMinimized={toggleMinimized}
+        outputControl={state.outputControl}
+        onToggleOutputControl={target => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target })}
       />
 
       {!isMinimized && (

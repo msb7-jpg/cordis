@@ -10,7 +10,9 @@ export const buttonVariants = cva(
         default: 'bg-primary text-primary-foreground hover:bg-primary-hover border border-primary-hover',
         secondary: 'bg-surface text-foreground-secondary hover:bg-elevated border border-border',
         outline: 'border border-border text-foreground-soft hover:bg-elevated hover:text-foreground',
-        ghost: 'text-muted-foreground hover:text-foreground hover:bg-elevated/60',
+        overlay:
+          'bg-transparent text-foreground-strong/75 hover:bg-foreground/10 hover:text-foreground-strong border border-foreground/10',
+        ghost: 'border border-transparent text-muted-foreground hover:text-foreground hover:bg-elevated/60',
         subtle:
           'bg-elevated text-foreground-secondary hover:bg-hover hover:text-foreground border border-border-strong',
         accent: 'bg-accent-strong text-accent-foreground hover:bg-accent border border-accent-strong',

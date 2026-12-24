@@ -67,6 +67,7 @@ export function useOperatorModalsAndLiturgy(options: UseOperatorModalsAndLiturgy
   const isTrashOpen = useSignal(false);
   const isSkillsOpen = useSignal(false);
   const isHolyricsImportOpen = useSignal(false);
+  const isThemeModalOpen = useSignal(false);
   const selectedLiturgyItemId = useSignal<string | null>(null);
 
   useEffect(() => {
@@ -133,6 +134,7 @@ export function useOperatorModalsAndLiturgy(options: UseOperatorModalsAndLiturgy
     isTrashOpen,
     isSkillsOpen,
     isHolyricsImportOpen,
+    isThemeModalOpen,
     openStageControl: (tab: StageModalTab = 'stage') => {
       stageControlTab.value = tab;
       isStageControlOpen.value = true;
