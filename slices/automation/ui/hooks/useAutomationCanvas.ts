@@ -17,6 +17,7 @@ import {
 } from '@xyflow/react';
 import type { AutomationGraph, AutomationNode } from '../../contracts/automation-contracts';
 import { validateGraphAcyclic } from '../../contracts/automation-contracts';
+import { toast } from '@ui/components/ui/sonner';
 import type { TestTriggerResponse } from '../services/automation-service';
 import {
   buildFlowEdges,
@@ -122,10 +123,11 @@ export function useAutomationCanvas(options: UseAutomationCanvasOptions) {
   );
 
   const updateNodeData = (nodeId: string, updater: (prev: AutomationNode) => AutomationNode) => {
-    nodes.value = nodes.value.map(node => {
-      if (node.id !== nodeId) return node;
-      return { ...node, data: updater(node.data as unknown as AutomationNode) as unknown as Record<string, unknown> };
-    });
+    nodes.value = nodes.value.map(node =>
+      node.id !== nodeId
+        ? node
+        : { ...node, data: updater(node.data as unknown as AutomationNode) as unknown as Record<string, unknown> },
+    );
   };
 
   const handleAddNode = (kind: AutomationNode['kind']) => {
@@ -179,11 +181,16 @@ export function useAutomationCanvas(options: UseAutomationCanvasOptions) {
       const result = await onTestTrigger(triggerType);
       playback.startPlayback(result.steps);
       saveStatus.value = result.message;
+      toast.success('Automação Disparada', {
+        description: result.message || `${result.steps.length} etapas executadas com sucesso.`,
+      });
       setTimeout(() => {
         saveStatus.value = null;
       }, 3500);
     } catch (error) {
-      errorMessage.value = error instanceof Error ? error.message : 'Erro ao testar fluxo';
+      const msg = error instanceof Error ? error.message : 'Erro ao testar fluxo';
+      errorMessage.value = msg;
+      toast.error('Falha na Automação', { description: msg });
     }
   };
 
@@ -196,12 +203,8 @@ export function useAutomationCanvas(options: UseAutomationCanvasOptions) {
     contextMenu: contextMenu.value,
     saveStatus: saveStatus.value,
     errorMessage: errorMessage.value,
-    setSelectedNodeId: (nodeId: string | null) => {
-      selectedNodeId.value = nodeId;
-    },
-    setContextMenu: (menu: CanvasContextMenuState | null) => {
-      contextMenu.value = menu;
-    },
+    setSelectedNodeId: (nodeId: string | null) => (selectedNodeId.value = nodeId),
+    setContextMenu: (menu: CanvasContextMenuState | null) => (contextMenu.value = menu),
     onNodesChange,
     onEdgesChange,
     onConnect,
@@ -213,9 +216,7 @@ export function useAutomationCanvas(options: UseAutomationCanvasOptions) {
       edges.value = edges.value.filter(edge => edge.source !== nodeId && edge.target !== nodeId);
       if (selectedNodeId.value === nodeId) selectedNodeId.value = null;
     },
-    handleDeleteEdge: (edgeId: string) => {
-      edges.value = edges.value.filter(edge => edge.id !== edgeId);
-    },
+    handleDeleteEdge: (edgeId: string) => (edges.value = edges.value.filter(edge => edge.id !== edgeId)),
     handleSave,
     handleRunTest,
   };
