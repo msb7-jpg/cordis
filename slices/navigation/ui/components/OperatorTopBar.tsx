@@ -8,8 +8,11 @@ import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Kbd } from '@ui/components/ui/kbd';
 import { Surface } from '@ui/components/ui/surface';
-import type { StageModalTab } from '@slices/stage/contracts/stage-contracts';
-import { useTopBarMenus } from '../hooks/useTopBarMenus';
+import type {
+  OperatorTopBarEventOptions,
+  OperatorTopBarStatus,
+  OperatorTopBarToolActions,
+} from '../types/topbar-types';
 import { TopBarEventMenu } from './TopBarEventMenu';
 import { TopBarStageStatusButtons } from './TopBarStageStatusButtons';
 import { TopBarToolsMenu } from './TopBarToolsMenu';
@@ -19,31 +22,9 @@ import { WindowControls } from './WindowControls';
  * Propriedades da barra superior do console do operador.
  */
 interface OperatorTopBarProps {
-  isConnected: boolean;
-  hasActivePastorMessage?: boolean;
-  hasRunningTimer?: boolean;
-  hasActiveAlert?: boolean;
-  eventTitle?: string;
-  onChangeEventTitle?: (nextTitle: string) => void;
-  onExportLiturgy?: () => void;
-  onImportLiturgy?: (file: File) => void;
-  onNewLiturgy?: () => void;
-  isBibleActive?: boolean;
-  availableUpdateVersion?: string | null;
-  onOpenBible?: () => void;
-  onOpenTheme?: () => void;
-  onOpenUpdate?: () => void;
-  onOpenSpotlight: () => void;
-  onOpenKeymap?: () => void;
-  onOpenAutomation?: () => void;
-  onOpenSkills?: () => void;
-  onOpenStageControl?: (tab?: StageModalTab) => void;
-  onOpenRemotePairing?: () => void;
-  onOpenBibleDownloads?: () => void;
-  onOpenPptxModal?: () => void;
-  onOpenHolyricsImport?: () => void;
-  onOpenTrash?: () => void;
-  onOpenDiagnostics?: () => void;
+  status: OperatorTopBarStatus;
+  event: OperatorTopBarEventOptions;
+  tools: OperatorTopBarToolActions;
 }
 
 function TopBarUpdateButton({
@@ -102,9 +83,8 @@ function TopBarConnectionBadge({ isConnected }: { isConnected: boolean }) {
 /**
  * Renderiza o cabeçalho superior do operador com hierarquia Preparar, Operar e Monitorar.
  */
-export function OperatorTopBar(props: OperatorTopBarProps) {
-  const { isConnected, eventTitle = 'Culto de Celebração', onChangeEventTitle } = props;
-  const menus = useTopBarMenus(eventTitle, onChangeEventTitle);
+export function OperatorTopBar({ status, event, tools }: OperatorTopBarProps) {
+  const isConnected = status.isConnected;
 
   return (
     <Surface
@@ -130,61 +110,25 @@ export function OperatorTopBar(props: OperatorTopBarProps) {
           /
         </span>
 
-        <TopBarEventMenu
-          eventTitle={eventTitle}
-          isEditingTitle={menus.isEditingTitle}
-          draftTitle={menus.draftTitle}
-          isMenuOpen={menus.isEventMenuOpen}
-          menuRef={menus.eventMenuRef}
-          importInputRef={menus.importInputRef}
-          onDraftTitleChange={menus.setDraftTitle}
-          onStartEditingTitle={menus.startEditingTitle}
-          onCancelEditingTitle={menus.cancelEditingTitle}
-          onCommitTitle={menus.commitTitle}
-          onToggleMenu={menus.toggleEventMenu}
-          onCloseMenu={menus.closeEventMenu}
-          onExportLiturgy={props.onExportLiturgy}
-          onImportLiturgy={props.onImportLiturgy}
-          onNewLiturgy={props.onNewLiturgy}
-        />
+        <TopBarEventMenu event={event} />
 
         <TopBarConnectionBadge isConnected={isConnected} />
       </div>
 
-      <TopBarSearchCenter onOpenSpotlight={props.onOpenSpotlight} />
+      <TopBarSearchCenter onOpenSpotlight={tools.onOpenSpotlight} />
 
       <div data-tauri-drag-region className="flex shrink-0 items-center justify-end gap-2">
         <TopBarUpdateButton
-          availableUpdateVersion={props.availableUpdateVersion ?? null}
-          onOpenUpdate={props.onOpenUpdate}
+          availableUpdateVersion={status.availableUpdateVersion ?? null}
+          onOpenUpdate={tools.onOpenUpdate}
         />
         <TopBarStageStatusButtons
-          hasRunningTimer={Boolean(props.hasRunningTimer)}
-          hasActivePastorMessage={Boolean(props.hasActivePastorMessage)}
-          hasActiveAlert={Boolean(props.hasActiveAlert)}
-          onOpenStageControl={props.onOpenStageControl}
+          hasRunningTimer={Boolean(status.hasRunningTimer)}
+          hasActivePastorMessage={Boolean(status.hasActivePastorMessage)}
+          hasActiveAlert={Boolean(status.hasActiveAlert)}
+          onOpenStageControl={tools.onOpenStageControl}
         />
-        <TopBarToolsMenu
-          isOpen={menus.isToolsMenuOpen}
-          menuRef={menus.toolsMenuRef}
-          hasActivePastorMessage={Boolean(props.hasActivePastorMessage)}
-          hasRunningTimer={Boolean(props.hasRunningTimer)}
-          hasActiveAlert={Boolean(props.hasActiveAlert)}
-          onToggle={menus.toggleToolsMenu}
-          onClose={menus.closeToolsMenu}
-          onOpenKeymap={props.onOpenKeymap}
-          onOpenAutomation={props.onOpenAutomation}
-          onOpenSkills={props.onOpenSkills}
-          onOpenStageControl={props.onOpenStageControl}
-          onOpenRemotePairing={props.onOpenRemotePairing}
-          onOpenBible={props.onOpenBible}
-          onOpenTheme={props.onOpenTheme}
-          onOpenBibleDownloads={props.onOpenBibleDownloads}
-          onOpenPptxModal={props.onOpenPptxModal}
-          onOpenHolyricsImport={props.onOpenHolyricsImport}
-          onOpenTrash={props.onOpenTrash}
-          onOpenDiagnostics={props.onOpenDiagnostics}
-        />
+        <TopBarToolsMenu status={status} actions={tools} />
         <WindowControls />
       </div>
     </Surface>

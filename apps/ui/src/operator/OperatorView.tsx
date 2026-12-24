@@ -53,31 +53,37 @@ export function OperatorView(props: OperatorViewProps) {
   return (
     <Surface tone="canvas" overflow="hidden" className="flex h-screen w-screen flex-col select-none">
       <OperatorTopBar
-        isConnected={connected}
-        hasActivePastorMessage={Boolean(stageState.pastorMessage)}
-        hasRunningTimer={stageState.timer.isRunning}
-        hasActiveAlert={Boolean(stageState.activeAlert)}
-        eventTitle={modals.currentLiturgy?.title || 'Culto de Celebração'}
-        isBibleActive={controller.isBibleStudioOpen}
-        availableUpdateVersion={updater.availableVersion}
-        onOpenBible={() => controller.setIsBibleStudioOpen(!controller.isBibleStudioOpen)}
-        onOpenTheme={() => (modals.isThemeModalOpen.value = true)}
-        onOpenUpdate={() => (modals.isDiagnosticsOpen.value = true)}
-        onChangeEventTitle={modals.updateLiturgyTitle}
-        onExportLiturgy={modals.handleExportLiturgy}
-        onImportLiturgy={modals.handleImportLiturgy}
-        onNewLiturgy={modals.handleNewLiturgy}
-        onOpenSpotlight={() => controller.setIsSpotlightOpen(true)}
-        onOpenAutomation={() => (modals.isAutomationOpen.value = true)}
-        onOpenSkills={() => (modals.isSkillsOpen.value = true)}
-        onOpenKeymap={() => (modals.isKeymapOpen.value = true)}
-        onOpenStageControl={modals.openStageControl}
-        onOpenRemotePairing={() => (modals.isRemotePairingOpen.value = true)}
-        onOpenPptxModal={() => (modals.isPptxOpen.value = true)}
-        onOpenHolyricsImport={() => (modals.isHolyricsImportOpen.value = true)}
-        onOpenBibleDownloads={() => (modals.isBibleDownloadsOpen.value = true)}
-        onOpenTrash={() => (modals.isTrashOpen.value = true)}
-        onOpenDiagnostics={() => (modals.isDiagnosticsOpen.value = true)}
+        status={{
+          isConnected: connected,
+          hasActivePastorMessage: Boolean(stageState.pastorMessage),
+          hasRunningTimer: stageState.timer.isRunning,
+          hasActiveAlert: Boolean(stageState.activeAlert),
+          isBibleActive: controller.isBibleStudioOpen,
+          availableUpdateVersion: updater.availableVersion,
+        }}
+        event={{
+          eventTitle: modals.currentLiturgy?.title || 'Culto de Celebração',
+          onChangeEventTitle: modals.updateLiturgyTitle,
+          onExportLiturgy: modals.handleExportLiturgy,
+          onImportLiturgy: modals.handleImportLiturgy,
+          onNewLiturgy: modals.handleNewLiturgy,
+        }}
+        tools={{
+          onOpenBible: () => controller.setIsBibleStudioOpen(!controller.isBibleStudioOpen),
+          onOpenTheme: () => (modals.isThemeModalOpen.value = true),
+          onOpenUpdate: () => (modals.isDiagnosticsOpen.value = true),
+          onOpenSpotlight: () => controller.setIsSpotlightOpen(true),
+          onOpenAutomation: () => (modals.isAutomationOpen.value = true),
+          onOpenSkills: () => (modals.isSkillsOpen.value = true),
+          onOpenKeymap: () => (modals.isKeymapOpen.value = true),
+          onOpenStageControl: modals.openStageControl,
+          onOpenRemotePairing: () => (modals.isRemotePairingOpen.value = true),
+          onOpenPptxModal: () => (modals.isPptxOpen.value = true),
+          onOpenHolyricsImport: () => (modals.isHolyricsImportOpen.value = true),
+          onOpenBibleDownloads: () => (modals.isBibleDownloadsOpen.value = true),
+          onOpenTrash: () => (modals.isTrashOpen.value = true),
+          onOpenDiagnostics: () => (modals.isDiagnosticsOpen.value = true),
+        }}
       />
 
       <OperatorConsoleColumns
