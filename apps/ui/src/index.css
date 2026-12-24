@@ -174,3 +174,32 @@
 .react-flow__attribution a {
   color: inherit;
 }
+
+/* Outside @layer so it overrides unlayered sonner/dist/styles.css */
+[data-sonner-toast] {
+  font-family: var(--font-sans);
+}
+
+[data-sonner-toast] [data-button] {
+  background-color: var(--color-surface) !important;
+  color: var(--color-foreground-secondary) !important;
+  border: 1px solid var(--color-border-strong) !important;
+  font-family: var(--font-mono) !important;
+  font-size: var(--text-2xs) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+  border-radius: 0.375rem;
+  height: 1.5rem;
+  padding: 0 0.5rem;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease,
+    border-color 120ms ease;
+}
+
+[data-sonner-toast] [data-button]:hover {
+  background-color: var(--color-hover) !important;
+  color: var(--color-foreground-strong) !important;
+  border-color: var(--color-border-focus) !important;
+}
