@@ -3,8 +3,7 @@
  * @description Aba de controle do Monitor de Palco e Recado Exclusivo ao Púlpito.
  */
 
-import { ExternalLink, MessageSquare, CheckCircle2, EyeOff, Tv } from '@ui/components/ui/icons';
-import { Badge } from '@ui/components/ui/badge';
+import { ExternalLink, EyeOff, Tv } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Input } from '@ui/components/ui/input';
 import { Surface } from '@ui/components/ui/surface';
@@ -36,21 +35,14 @@ export function StageTabPanel({ stageState }: StageTabPanelProps) {
     usePastorNoteForm(activeMessage);
 
   return (
-    <div className="flex flex-col gap-4">
-      <Surface
-        tone="base"
-        border="all"
-        radius="xl"
-        padding="md"
-        gap="md"
-        className="flex flex-wrap items-center justify-between"
-      >
+    <Surface divided textSize="xs" className="flex flex-col">
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-5">
         <div className="flex flex-col gap-0.5">
           <h3 className="text-xs font-semibold text-foreground">
             Monitor de Retorno <span className="font-mono font-normal text-muted-foreground">(/stage)</span>
           </h3>
           <p className="text-caption text-muted-foreground">
-            Exibe slide atual, próximo slide, relógio, cronômetro e recados exclusivos no púlpito.
+            Visível apenas no palco e púlpito (slide atual, próximo, relógio e recados).
           </p>
         </div>
 
@@ -68,44 +60,37 @@ export function StageTabPanel({ stageState }: StageTabPanelProps) {
             <span>Abrir Monitor</span>
           </Button>
         </div>
-      </Surface>
+      </div>
 
-      <Surface tone="base" border="all" radius="xl" padding="md" gap="md" textSize="xs" className="flex flex-col">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 font-semibold uppercase tracking-wider text-foreground-soft">
-            <MessageSquare className="h-3.5 w-3.5" />
-            <span>Recado Exclusivo para o Pastor</span>
-          </div>
-          {activeMessage ? <Badge variant="positive">VISÍVEL NO PALCO</Badge> : <Badge variant="default">OCULTO</Badge>}
-        </div>
+      <div className="flex flex-col gap-4 pt-5">
+        <p className="text-caption text-muted-foreground">
+          Recado exclusivo para o pastor — não aparece no telão do público.
+        </p>
 
         {activeMessage && (
           <Surface
             tone="positive"
-            border="positive"
-            radius="lg"
-            padding="x-md"
+            border="left"
+            padding="bar-sm"
             gap="md"
             data-testid="active-pastor-message-banner"
             className="flex items-center justify-between"
           >
-            <div className="flex min-w-0 items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-muted-foreground" />
-              <div className="min-w-0">
-                <p className="font-mono text-2xs uppercase tracking-wider text-live-soft">
-                  Recado sendo exibido agora ({activeMessage.level})
-                </p>
-                <p className="truncate text-xs font-medium text-foreground">{activeMessage.message}</p>
-              </div>
-            </div>
-            <Button size="sm" variant="destructive" disabled={isSending} onClick={() => void clearMessage()}>
+            <p className="min-w-0 truncate text-xs font-medium text-live-foreground">{activeMessage.message}</p>
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              disabled={isSending}
+              onClick={() => void clearMessage()}
+              aria-label="Ocultar recado do palco"
+              title="Ocultar recado do palco"
+            >
               <EyeOff className="h-3.5 w-3.5" />
-              <span>Remover</span>
             </Button>
           </Surface>
         )}
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="mr-1 text-caption text-muted-foreground">Prioridade:</span>
           {PRIORITY_OPTIONS.map(item => (
             <Button
@@ -119,7 +104,7 @@ export function StageTabPanel({ stageState }: StageTabPanelProps) {
           ))}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-4 pt-2">
           <Input
             className="flex-1 min-w-0"
             value={pastorNote}
@@ -136,7 +121,7 @@ export function StageTabPanel({ stageState }: StageTabPanelProps) {
             <span>Projetar</span>
           </Button>
         </div>
-      </Surface>
-    </div>
+      </div>
+    </Surface>
   );
 }

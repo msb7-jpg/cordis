@@ -4,7 +4,6 @@
  */
 
 import { Timer } from '@ui/components/ui/icons';
-import { Badge, type BadgeProps } from '@ui/components/ui/badge';
 import { Surface, type SurfaceProps } from '@ui/components/ui/surface';
 import { formatCountdownTime, type StageTimerState } from '../../contracts/stage-contracts';
 
@@ -17,83 +16,30 @@ interface TimerReadoutCardProps {
   isOvertime: boolean;
 }
 
-interface TimerReadoutAppearance {
-  tone: SurfaceProps['tone'];
-  border: SurfaceProps['border'];
-  iconClass: string;
-  readoutClass: string;
-  badgeVariant: BadgeProps['variant'];
-  badgeLabel: string;
-}
-
-function resolveTimerReadoutAppearance(isRunning: boolean, isOvertime: boolean): TimerReadoutAppearance {
-  if (isOvertime) {
-    return {
-      tone: 'destructive',
-      border: 'destructive',
-      iconClass: 'text-destructive-foreground',
-      readoutClass: 'text-destructive-soft',
-      badgeVariant: 'destructive',
-      badgeLabel: 'TEMPO ESGOTADO',
-    };
-  }
-  if (isRunning) {
-    return {
-      tone: 'positive',
-      border: 'positive',
-      iconClass: 'text-live-foreground',
-      readoutClass: 'text-foreground',
-      badgeVariant: 'positive',
-      badgeLabel: 'RODANDO',
-    };
-  }
-  return {
-    tone: 'base',
-    border: 'all',
-    iconClass: 'text-muted-foreground',
-    readoutClass: 'text-foreground',
-    badgeVariant: 'default',
-    badgeLabel: 'PAUSADO',
-  };
-}
-
-function formatTimerHeaderLabel(timer: StageTimerState): string {
-  if (timer.mode === 'TARGET_TIME' && timer.targetTime) {
-    return `${timer.label} · Alvo ${timer.targetTime}`;
-  }
-  return timer.label;
-}
-
 /**
- * Exibe a leitura tabular decrescente e o status atual do cronômetro de palco.
+ * Exibe a leitura tabular decrescente do cronômetro de palco.
  */
 export function TimerReadoutCard({ timer, liveRemainingSeconds, isOvertime }: TimerReadoutCardProps) {
-  const appearance = resolveTimerReadoutAppearance(timer.isRunning, isOvertime);
+  const readoutTone: SurfaceProps['tone'] = isOvertime ? 'destructive' : 'positive';
+  const readoutClass = isOvertime ? 'text-destructive-soft' : 'text-live-foreground';
+  const iconClass = isOvertime ? 'text-destructive-foreground' : 'text-live-foreground';
 
   return (
     <Surface
-      tone={appearance.tone}
-      border={appearance.border}
+      tone={readoutTone}
+      border={isOvertime ? 'destructive' : 'positive'}
       radius="xl"
-      padding="x-md"
-      className="flex items-center justify-between"
+      padding="md"
+      gap="sm"
+      className="flex items-center"
     >
-      <div className="flex items-center gap-3">
-        <Timer className="h-5 w-5 text-muted-foreground" />
-        <div className="flex flex-col">
-          <span className="font-mono text-2xs uppercase tracking-wider text-muted-foreground">
-            {formatTimerHeaderLabel(timer)}
-          </span>
-          <span
-            data-testid="stage-modal-countdown-readout"
-            className={`font-mono text-3xl font-bold tracking-tight tabular-nums ${appearance.readoutClass}`}
-          >
-            {formatCountdownTime(liveRemainingSeconds, timer.zeroFill)}
-          </span>
-        </div>
-      </div>
-
-      <Badge variant={appearance.badgeVariant}>{appearance.badgeLabel}</Badge>
+      <Timer className={`h-5 w-5 shrink-0 ${iconClass}`} />
+      <span
+        data-testid="stage-modal-countdown-readout"
+        className={`font-mono text-3xl font-bold tracking-tight tabular-nums ${readoutClass}`}
+      >
+        {formatCountdownTime(liveRemainingSeconds, timer.zeroFill)}
+      </span>
     </Surface>
   );
 }
