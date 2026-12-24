@@ -4,41 +4,15 @@
  */
 
 import { ContextMenu } from '@ui/components/ui/context-menu';
-import type { MediaContextMenuMode } from '../types/media-context-menu-types';
+import type { MediaContextMenuTarget, MediaContextMenuActions } from '../types/media-context-menu-types';
 import { MediaContextItemSection } from './MediaContextItemSection';
 import { MediaContextBatchSection } from './MediaContextBatchSection';
 import { MediaContextCanvasSection, MediaContextFolderSection } from './MediaContextDirectorySections';
 
 /** Propriedades do menu de contexto flutuante de mídias e arquivos. */
 interface MediaContextMenuProps {
-  mode: MediaContextMenuMode;
-  posX: number;
-  posY: number;
-  currentFolder: string;
-  availableFolders: string[];
-  selectedCount?: number;
-  folderPath?: string;
-  itemLabel?: string;
-  isAudioItem?: boolean;
-  primaryActionLabel?: string;
-  onClose: () => void;
-  onCreateFolder: () => void;
-  onOpenLocalFolder: (folder?: string) => void;
-  onImportFiles: () => void;
-  onRescan: () => void;
-  onMoveBatch?: (targetFolder: string) => void;
-  onDeleteBatch?: () => void;
-  onProjectFullscreen?: () => void;
-  onPrimaryAction?: () => void;
-  onCopyToWorshipBg?: () => void;
-  onCopyToBibleBg?: () => void;
-  onPreviewItem?: () => void;
-  onAddToLiturgy?: () => void;
-  onRevealFile?: () => void;
-  onRenameItem?: () => void;
-  onDeleteItem?: () => void;
-  onRenameFolder?: (folderPath: string) => void;
-  onDeleteFolder?: (folderPath: string) => void;
+  target: MediaContextMenuTarget;
+  actions: MediaContextMenuActions;
 }
 
 function computeSafePosition(posX: number, posY: number) {
@@ -50,55 +24,60 @@ function computeSafePosition(posX: number, posY: number) {
 }
 
 function renderMenuSection(props: MediaContextMenuProps, targetFolders: string[]) {
-  switch (props.mode) {
+  const { target, actions } = props;
+  switch (target.mode) {
     case 'canvas':
       return (
         <MediaContextCanvasSection
-          currentFolder={props.currentFolder}
-          onClose={props.onClose}
-          onCreateFolder={props.onCreateFolder}
-          onOpenLocalFolder={props.onOpenLocalFolder}
-          onImportFiles={props.onImportFiles}
-          onRescan={props.onRescan}
+          currentFolder={target.currentFolder}
+          onClose={actions.onClose}
+          onCreateFolder={actions.onCreateFolder}
+          onOpenLocalFolder={actions.onOpenLocalFolder}
+          onImportFiles={actions.onImportFiles}
+          onRescan={actions.onRescan}
         />
       );
     case 'batch':
       return (
         <MediaContextBatchSection
-          selectedCount={props.selectedCount ?? 0}
-          currentFolder={props.currentFolder}
+          selectedCount={target.selectedCount ?? 0}
+          currentFolder={target.currentFolder}
           targetFolders={targetFolders}
-          onClose={props.onClose}
-          onMoveBatch={props.onMoveBatch}
-          onDeleteBatch={props.onDeleteBatch}
+          onClose={actions.onClose}
+          onMoveBatch={actions.onMoveBatch}
+          onDeleteBatch={actions.onDeleteBatch}
         />
       );
     case 'item':
       return (
         <MediaContextItemSection
-          itemLabel={props.itemLabel}
-          isAudioItem={props.isAudioItem ?? false}
-          primaryActionLabel={props.primaryActionLabel}
-          onClose={props.onClose}
-          onProjectFullscreen={props.onProjectFullscreen}
-          onPrimaryAction={props.onPrimaryAction}
-          onCopyToWorshipBg={props.onCopyToWorshipBg}
-          onCopyToBibleBg={props.onCopyToBibleBg}
-          onPreviewItem={props.onPreviewItem}
-          onAddToLiturgy={props.onAddToLiturgy}
-          onRevealFile={props.onRevealFile}
-          onRenameItem={props.onRenameItem}
-          onDeleteItem={props.onDeleteItem}
+          target={{
+            itemLabel: target.itemLabel,
+            isAudioItem: target.isAudioItem ?? false,
+            primaryActionLabel: target.primaryActionLabel,
+          }}
+          actions={{
+            onClose: actions.onClose,
+            onProjectFullscreen: actions.onProjectFullscreen,
+            onPrimaryAction: actions.onPrimaryAction,
+            onCopyToWorshipBg: actions.onCopyToWorshipBg,
+            onCopyToBibleBg: actions.onCopyToBibleBg,
+            onPreviewItem: actions.onPreviewItem,
+            onAddToLiturgy: actions.onAddToLiturgy,
+            onRevealFile: actions.onRevealFile,
+            onRenameItem: actions.onRenameItem,
+            onDeleteItem: actions.onDeleteItem,
+          }}
         />
       );
     case 'folder':
       return (
         <MediaContextFolderSection
-          folderPath={props.folderPath ?? ''}
-          onClose={props.onClose}
-          onOpenLocalFolder={props.onOpenLocalFolder}
-          onRenameFolder={props.onRenameFolder}
-          onDeleteFolder={props.onDeleteFolder}
+          folderPath={target.folderPath ?? ''}
+          onClose={actions.onClose}
+          onOpenLocalFolder={actions.onOpenLocalFolder}
+          onRenameFolder={actions.onRenameFolder}
+          onDeleteFolder={actions.onDeleteFolder}
         />
       );
   }
@@ -108,11 +87,18 @@ function renderMenuSection(props: MediaContextMenuProps, targetFolders: string[]
  * Menu de contexto flutuante para operações em grade/lista de mídias e arquivos.
  */
 export function MediaContextMenu(props: MediaContextMenuProps) {
-  const position = computeSafePosition(props.posX, props.posY);
-  const targetFolders = props.availableFolders.filter(entry => entry !== props.currentFolder);
+  const { target, actions } = props;
+  const position = computeSafePosition(target.posX, target.posY);
+  const targetFolders = target.availableFolders.filter(entry => entry !== target.currentFolder);
 
   return (
-    <ContextMenu testId="media-context-menu" width="lg" left={position.left} top={position.top} onClose={props.onClose}>
+    <ContextMenu
+      testId="media-context-menu"
+      width="lg"
+      left={position.left}
+      top={position.top}
+      onClose={actions.onClose}
+    >
       {renderMenuSection(props, targetFolders)}
     </ContextMenu>
   );

@@ -28,29 +28,33 @@ function renderPptxContextMenu(controller: PptxPanelController, onAddToLiturgy?:
 
   return (
     <MediaContextMenu
-      mode={menu.mode}
-      posX={menu.posX}
-      posY={menu.posY}
-      currentFolder={controller.currentFolder}
-      availableFolders={controller.folders}
-      selectedCount={controller.selectedIds.size}
-      folderPath={menu.folderPath}
-      itemLabel={targetDeck?.title}
-      onClose={() => controller.setContextMenu(null)}
-      onCreateFolder={() => void controller.handleCreateFolder()}
-      onOpenLocalFolder={folderOverride => void controller.handleOpenLocalFolder(folderOverride)}
-      onImportFiles={controller.openFilePicker}
-      onRescan={() => void controller.handleRescan()}
-      onMoveBatch={targetFolder => void controller.handleMoveDecks(Array.from(controller.selectedIds), targetFolder)}
-      onDeleteBatch={() =>
-        void controller.handleDeleteBatch(Array.from(controller.selectedIds)).then(controller.clearSelection)
-      }
-      onAddToLiturgy={targetDeck ? () => onAddToLiturgy?.(targetDeck) : undefined}
-      onRevealFile={targetDeck ? () => void controller.handleRevealFile(targetDeck.id) : undefined}
-      onRenameItem={targetDeck ? () => void controller.handleRenameDeck(targetDeck) : undefined}
-      onDeleteItem={targetDeck ? () => void controller.handleDeleteDeck(targetDeck.id) : undefined}
-      onRenameFolder={path => void controller.handleRenameFolder(path)}
-      onDeleteFolder={path => void controller.handleDeleteFolder(path)}
+      target={{
+        mode: menu.mode,
+        posX: menu.posX,
+        posY: menu.posY,
+        currentFolder: controller.currentFolder,
+        availableFolders: controller.folders,
+        selectedCount: controller.selectedIds.size,
+        folderPath: menu.folderPath,
+        itemLabel: targetDeck?.title,
+      }}
+      actions={{
+        onClose: () => controller.setContextMenu(null),
+        onCreateFolder: () => void controller.handleCreateFolder(),
+        onOpenLocalFolder: (folderOverride?: string) => void controller.handleOpenLocalFolder(folderOverride),
+        onImportFiles: controller.openFilePicker,
+        onRescan: () => void controller.handleRescan(),
+        onMoveBatch: (targetFolder: string) =>
+          void controller.handleMoveDecks(Array.from(controller.selectedIds), targetFolder),
+        onDeleteBatch: () =>
+          void controller.handleDeleteBatch(Array.from(controller.selectedIds)).then(controller.clearSelection),
+        onAddToLiturgy: targetDeck ? () => onAddToLiturgy?.(targetDeck) : undefined,
+        onRevealFile: targetDeck ? () => void controller.handleRevealFile(targetDeck.id) : undefined,
+        onRenameItem: targetDeck ? () => void controller.handleRenameDeck(targetDeck) : undefined,
+        onDeleteItem: targetDeck ? () => void controller.handleDeleteDeck(targetDeck.id) : undefined,
+        onRenameFolder: (path: string) => void controller.handleRenameFolder(path),
+        onDeleteFolder: (path: string) => void controller.handleDeleteFolder(path),
+      }}
     />
   );
 }

@@ -4,49 +4,29 @@
  */
 
 import type { MediaItem } from '../../contracts/media-contracts';
-import type { ActiveMediaContextMenu } from '../hooks/useMediaGridController';
+import type { MediaGridOverlaysState, MediaGridOverlaysActions } from '../types/media-grid-types';
 import { MediaContextMenu } from './MediaContextMenu';
 import { MediaPreviewModal } from './MediaPreviewModal';
 
 /** Propriedades dos overlays flutuantes da grade de mídias. */
 interface MediaGridOverlaysProps {
-  activeMenu: ActiveMediaContextMenu | null;
-  activePreview: MediaItem | null;
-  currentFolder: string;
-  folders: string[];
-  selectedIds: Set<string>;
-  onCloseMenu: () => void;
-  onClosePreview: () => void;
-  onOpenPreview: (item: MediaItem) => void;
-  onCreateFolder: () => void;
-  onOpenLocalFolder: (folderOverride?: string) => void;
-  onImportFiles: () => void;
-  onRescan: () => void;
-  onMoveBatch: (targetFolder: string) => void;
-  onDeleteBatch: () => void;
-  onProjectMedia?: (item: MediaItem) => void;
-  onApplyBackground: (item: MediaItem) => void;
-  onCopyToScope?: (item: MediaItem, scope: 'WORSHIP_BG' | 'BIBLE_BG') => void;
-  onRevealFile: (itemId: string) => void;
-  onRenameMedia: (item: MediaItem) => void;
-  onDeleteMedia: (itemId: string) => void;
-  onRenameFolder: (path: string) => void;
-  onDeleteFolder: (path: string) => void;
+  state: MediaGridOverlaysState;
+  actions: MediaGridOverlaysActions;
 }
 
-function buildItemCallbacks(menuItem: MediaItem | undefined, props: MediaGridOverlaysProps) {
+function buildItemCallbacks(menuItem: MediaItem | undefined, actions: MediaGridOverlaysActions) {
   if (!menuItem) return {};
   return {
     itemLabel: menuItem.name,
     isAudioItem: menuItem.type === 'AUDIO',
-    onProjectFullscreen: props.onProjectMedia ? () => props.onProjectMedia?.(menuItem) : undefined,
-    onPrimaryAction: () => props.onApplyBackground(menuItem),
-    onCopyToWorshipBg: props.onCopyToScope ? () => props.onCopyToScope?.(menuItem, 'WORSHIP_BG') : undefined,
-    onCopyToBibleBg: props.onCopyToScope ? () => props.onCopyToScope?.(menuItem, 'BIBLE_BG') : undefined,
-    onPreviewItem: () => props.onOpenPreview(menuItem),
-    onRevealFile: () => props.onRevealFile(menuItem.id),
-    onRenameItem: () => props.onRenameMedia(menuItem),
-    onDeleteItem: () => props.onDeleteMedia(menuItem.id),
+    onProjectFullscreen: actions.onProjectMedia ? () => actions.onProjectMedia?.(menuItem) : undefined,
+    onPrimaryAction: () => actions.onApplyBackground(menuItem),
+    onCopyToWorshipBg: actions.onCopyToScope ? () => actions.onCopyToScope?.(menuItem, 'WORSHIP_BG') : undefined,
+    onCopyToBibleBg: actions.onCopyToScope ? () => actions.onCopyToScope?.(menuItem, 'BIBLE_BG') : undefined,
+    onPreviewItem: () => actions.onOpenPreview(menuItem),
+    onRevealFile: () => actions.onRevealFile(menuItem.id),
+    onRenameItem: () => actions.onRenameMedia(menuItem),
+    onDeleteItem: () => actions.onDeleteMedia(menuItem.id),
   };
 }
 
@@ -54,38 +34,52 @@ function buildItemCallbacks(menuItem: MediaItem | undefined, props: MediaGridOve
  * Renderiza o menu de contexto e o modal de preview ampliado da grade de mídias quando ativos.
  */
 export function MediaGridOverlays(props: MediaGridOverlaysProps) {
-  const { activeMenu, activePreview } = props;
-  const itemCallbacks = buildItemCallbacks(activeMenu?.item, props);
+  const { state, actions } = props;
+  const { activeMenu, activePreview } = state;
+  const itemCallbacks = buildItemCallbacks(activeMenu?.item, actions);
 
   return (
     <>
       {activeMenu && (
         <MediaContextMenu
-          mode={activeMenu.mode}
-          posX={activeMenu.posX}
-          posY={activeMenu.posY}
-          currentFolder={props.currentFolder}
-          availableFolders={props.folders}
-          selectedCount={props.selectedIds.size}
-          folderPath={activeMenu.folderPath}
-          onClose={props.onCloseMenu}
-          onCreateFolder={props.onCreateFolder}
-          onOpenLocalFolder={props.onOpenLocalFolder}
-          onImportFiles={props.onImportFiles}
-          onRescan={props.onRescan}
-          onMoveBatch={props.onMoveBatch}
-          onDeleteBatch={props.onDeleteBatch}
-          onRenameFolder={props.onRenameFolder}
-          onDeleteFolder={props.onDeleteFolder}
-          {...itemCallbacks}
+          target={{
+            mode: activeMenu.mode,
+            posX: activeMenu.posX,
+            posY: activeMenu.posY,
+            currentFolder: state.currentFolder,
+            availableFolders: state.folders,
+            selectedCount: state.selectedIds.size,
+            folderPath: activeMenu.folderPath,
+            itemLabel: itemCallbacks.itemLabel,
+            isAudioItem: itemCallbacks.isAudioItem,
+          }}
+          actions={{
+            onClose: actions.onCloseMenu,
+            onCreateFolder: actions.onCreateFolder,
+            onOpenLocalFolder: actions.onOpenLocalFolder,
+            onImportFiles: actions.onImportFiles,
+            onRescan: actions.onRescan,
+            onMoveBatch: actions.onMoveBatch,
+            onDeleteBatch: actions.onDeleteBatch,
+            onRenameFolder: actions.onRenameFolder,
+            onDeleteFolder: actions.onDeleteFolder,
+            onProjectFullscreen: itemCallbacks.onProjectFullscreen,
+            onPrimaryAction: itemCallbacks.onPrimaryAction,
+            onCopyToWorshipBg: itemCallbacks.onCopyToWorshipBg,
+            onCopyToBibleBg: itemCallbacks.onCopyToBibleBg,
+            onPreviewItem: itemCallbacks.onPreviewItem,
+            onRevealFile: itemCallbacks.onRevealFile,
+            onRenameItem: itemCallbacks.onRenameItem,
+            onDeleteItem: itemCallbacks.onDeleteItem,
+          }}
         />
       )}
 
       {activePreview && (
         <MediaPreviewModal
           item={activePreview}
-          onClose={props.onClosePreview}
-          onApplyBackground={props.onApplyBackground}
+          onClose={actions.onClosePreview}
+          onApplyBackground={actions.onApplyBackground}
         />
       )}
     </>
