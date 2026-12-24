@@ -14,37 +14,39 @@ import { useScrollToSelectedVerse } from '../hooks/useScrollToSelectedVerse';
 import { BibleStudioChapterToolbar } from './BibleStudioChapterToolbar';
 import { BibleStudioKeywordResults } from './BibleStudioKeywordResults';
 
-/**
- * Propriedades do painel esquerdo de leitura e resultados do `BibleStudioModal`.
- */
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-interface BibleStudioReadingPaneProps {}
-
 const LOADING_ROWS = [0, 1, 2, 3, 4, 5] as const;
 
 /**
  * Exibe resultados FTS5 quando há busca textual ou o capítulo completo com barra `De–Até`, `Projetar` e `+ Roteiro`.
  *
- * @param _props - Propriedades do painel de leitura.
  * @returns Elemento JSX do painel de leitura.
  */
-export function BibleStudioReadingPane(_props?: BibleStudioReadingPaneProps) {
-  const { controller: ctrl, liveVerseNumber } = useBibleStudioContext();
-  const lookup = ctrl.currentLookup;
-  const hasKeywordSearch = ctrl.hasKeywordSearch;
-  const isLoadingChapter = ctrl.isLoadingChapter;
-  const selectedRange = ctrl.range.selectedRange;
+export function BibleStudioReadingPane() {
+  const { reading, actions } = useBibleStudioContext();
+  const {
+    currentLookup: lookup,
+    hasKeywordSearch,
+    isLoadingChapter,
+    range,
+    liveVerseNumber,
+    activeBook,
+    targetReferenceLabel,
+    feedbackMessage,
+    suggestedVerses,
+    isLoadingSuggest,
+  } = reading;
+  const selectedRange = range.selectedRange;
 
   const chapterKey = lookup ? `${lookup.version}:${lookup.book}:${lookup.chapter}` : '';
   const scrollContainerRef = useScrollToSelectedVerse(selectedRange?.start ?? null, chapterKey);
   if (hasKeywordSearch) {
     return (
       <BibleStudioKeywordResults
-        results={ctrl.suggestedVerses}
-        isLoading={ctrl.isLoadingSuggest}
-        onSelectResult={ctrl.handleSelectKeywordResult}
-        onAddReferenceToLiturgy={ctrl.handleAddReferenceToLiturgy}
-        onClearSearch={ctrl.clearSearch}
+        results={suggestedVerses}
+        isLoading={isLoadingSuggest}
+        onSelectResult={actions.handleSelectKeywordResult}
+        onAddReferenceToLiturgy={actions.handleAddReferenceToLiturgy}
+        onClearSearch={actions.clearSearch}
       />
     );
   }
@@ -53,15 +55,15 @@ export function BibleStudioReadingPane(_props?: BibleStudioReadingPaneProps) {
     <Surface tone="canvas" overflow="hidden" className="flex h-full min-h-0 min-w-0 flex-col">
       <BibleStudioChapterToolbar
         lookup={lookup}
-        activeBook={ctrl.activeBook}
+        activeBook={activeBook}
         selectedRange={selectedRange}
-        targetReferenceLabel={ctrl.targetReferenceLabel}
-        feedbackMessage={ctrl.feedbackMessage}
-        onStepChapter={ctrl.handleStepChapter}
-        onSetRange={ctrl.range.setRange}
-        onClearRange={ctrl.range.clearRange}
-        onProjectSelection={ctrl.handleProjectSelection}
-        onAddSelectionToLiturgy={ctrl.handleAddSelectionToLiturgy}
+        targetReferenceLabel={targetReferenceLabel}
+        feedbackMessage={feedbackMessage}
+        onStepChapter={actions.handleStepChapter}
+        onSetRange={range.setRange}
+        onClearRange={range.clearRange}
+        onProjectSelection={actions.handleProjectSelection}
+        onAddSelectionToLiturgy={actions.handleAddSelectionToLiturgy}
       />
 
       <div ref={scrollContainerRef} className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-2.5 py-3">
@@ -95,8 +97,8 @@ export function BibleStudioReadingPane(_props?: BibleStudioReadingPaneProps) {
                 <Button
                   variant="unstyled"
                   size="fill"
-                  onClick={event => ctrl.handleClickVerse(verseItem.verse, event.shiftKey)}
-                  onDoubleClick={() => ctrl.handleProjectVerse(index)}
+                  onClick={event => actions.handleClickVerse(verseItem.verse, event.shiftKey)}
+                  onDoubleClick={() => actions.handleProjectVerse(index)}
                   className="min-w-0 flex-1"
                 >
                   <span className="flex min-w-0 items-start gap-3 text-left">
@@ -122,7 +124,7 @@ export function BibleStudioReadingPane(_props?: BibleStudioReadingPaneProps) {
                     reveal="hover"
                     aria-label={`Adicionar ${verseRef} ao roteiro`}
                     title={`Adicionar ${verseRef} ao roteiro`}
-                    onClick={() => ctrl.handleAddReferenceToLiturgy(verseRef)}
+                    onClick={() => actions.handleAddReferenceToLiturgy(verseRef)}
                   >
                     <Plus className="h-3.5 w-3.5" />
                   </Button>

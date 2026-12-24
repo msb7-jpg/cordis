@@ -7,7 +7,6 @@ import { Loader2, Upload, History } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { SearchInput } from '@ui/components/ui/input';
 import { Surface } from '@ui/components/ui/surface';
-import type { SongSearchResult } from '@slices/songs/contracts/song-contracts';
 import { SongSearchList } from '@slices/songs/ui/components/SongSearchList';
 import { useLiturgyTabContext } from '../context/LiturgyTabContext';
 
@@ -16,7 +15,6 @@ import { useLiturgyTabContext } from '../context/LiturgyTabContext';
  */
 interface LiturgyLettersTabProps {
   liveSongId?: string | null;
-  onAddSongToLiturgy?: (song: SongSearchResult) => void;
 }
 
 /**

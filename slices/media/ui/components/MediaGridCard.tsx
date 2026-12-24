@@ -60,7 +60,7 @@ function MediaCardTypeIcon({ type }: { type: MediaItem['type'] }) {
  * Renderiza um card interativo e arrastável para um item de imagem, vídeo ou áudio.
  */
 export function MediaGridCard({ item }: MediaGridCardProps) {
-  const { cardActions, controller, activeBackground, currentAudioTrackId } = useMediaGridContext();
+  const { cardActions, selection, filteredMedia, activeBackground, currentAudioTrackId } = useMediaGridContext();
   const {
     onItemClick,
     onApplyBackground,
@@ -70,8 +70,7 @@ export function MediaGridCard({ item }: MediaGridCardProps) {
     onDeleteMedia,
     onOpenCardContextMenu,
   } = cardActions;
-  const { marquee, filteredMedia } = controller;
-  const { selectedIds, isMarqueeActive, isSelected } = marquee;
+  const { selectedIds, isMarqueeActive, isSelected } = selection;
 
   const isCardSelected = isSelected(item.id);
   const isCurrentlyActive = isMediaItemActive(item, currentAudioTrackId, activeBackground);

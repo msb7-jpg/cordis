@@ -6,7 +6,13 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import type { BackgroundLayer } from '@cordis/core';
 import type { MediaItem } from '../../contracts/media-contracts';
-import type { useMediaGridController } from '../hooks/useMediaGridController';
+
+/** Estado mínimo de seleção usado pelos cards da grade de mídias. */
+interface MediaGridCardSelection {
+  selectedIds: Set<string>;
+  isMarqueeActive: boolean;
+  isSelected: (id: string) => boolean;
+}
 
 /** Ações de interação com cards e itens da grade de mídias. */
 export interface MediaGridCardActionHandlers {
@@ -16,13 +22,13 @@ export interface MediaGridCardActionHandlers {
   onDragMediaItem?: (event: React.DragEvent, item: MediaItem) => void;
   onPreviewItem: (item: MediaItem) => void;
   onDeleteMedia: (itemId: string) => void;
-  onOpenContextMenu: (posX: number, posY: number, isBatch: boolean) => void;
   onOpenCardContextMenu: (item: MediaItem, posX: number, posY: number, isBatch: boolean) => void;
 }
 
-/** Estado compartilhado do grid de mídias para cards. */
+/** Contrato estreito compartilhado pela grade de mídias com os cards. */
 export interface MediaGridContextValue {
-  controller: ReturnType<typeof useMediaGridController>;
+  selection: MediaGridCardSelection;
+  filteredMedia: MediaItem[];
   cardActions: MediaGridCardActionHandlers;
   activeBackground?: BackgroundLayer;
   currentAudioTrackId: string | null;

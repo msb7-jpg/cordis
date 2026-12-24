@@ -20,13 +20,12 @@ Adotamos um conjunto integrado de padrões arquiteturais e uma trava mecânica d
 - Capped em no máximo **12 propriedades** por interface ou type alias `*Props`.
 - **Zero Allowlists e Zero Fallbacks:** A regra foi ativada globalmente no `eslint.config.js` sem listas de exceção. Qualquer novo componente que ultrapassar 12 props quebra imediatamente o `make check`.
 
-### 2. Scoped Signals Context (Eliminação do Prop Drilling sem Re-render Cascading)
-- Aproveitamos a reatividade fina do `@preact/signals-react` com o transformador Vite `@preact/signals-react-transform`.
-- Criamos contextos de escopo delimitados por fatia vertical:
-  - `BibleStudioContext` (`slices/bible/ui/context/BibleStudioContext.tsx`): reduziu o repasse de 35 props para **0 props**, com os painéis consumindo o contexto diretamente.
-  - `LiturgyTabContext` (`slices/liturgy/ui/context/LiturgyTabContext.tsx`): eliminou o repasse de opções entre a coluna de liturgia e suas abas filhas.
-  - `MediaGridContext` (`slices/media/ui/context/MediaGridContext.tsx`): removeu 8 callbacks da camada intermediária de virtualização (`MediaVirtualizedRows`), ligando os cards diretamente às ações.
-- **Vantagem de Performance:** Como os contextos provêm referências estáveis para controladores e sinais, componentes intermediários de layout **não sofrem re-renderização** quando o estado interno do sinal muda; apenas o nó folha que lê `.value` é atualizado.
+### 2. Scoped Contexts com Contratos Estreitos (Eliminação do Prop Drilling)
+- Criamos contextos de escopo delimitados por fatia vertical com interfaces explícitas e estreitas (sem despejar `ReturnType<typeof use*Controller>` inteiro no contexto):
+  - `BibleStudioContext` (`slices/bible/ui/context/BibleStudioContext.tsx`): expõe `{ reading, navigator, actions }`, reduzindo o repasse para **0 props** nos painéis `BibleStudioReadingPane` e `BibleThreeClickNavigator`.
+  - `LiturgyTabContext` (`slices/liturgy/ui/context/LiturgyTabContext.tsx`): expõe `{ projection, songs, bible }`, eliminando o repasse de opções entre a coluna de liturgia e suas abas filhas.
+  - `MediaGridContext` (`slices/media/ui/context/MediaGridContext.tsx`): expõe `{ selection, filteredMedia, cardActions, activeBackground, currentAudioTrackId }`, removendo 8 callbacks da camada intermediária de virtualização (`MediaVirtualizedRows`).
+- **Contrato de Reatividade (Preact Signals):** O custo zero de re-renderização para componentes intermediários só se concretiza quando o `Provider` recebe **referências estáveis de `Signal`** (em vez de valores já desempacotados via `.value`). Os controladores atuais (`useBibleStudioController`, `useMediaGridController`, `useLiturgyController`) ainda desempacotam parte dos sinais em `.value` e os provedores montam objetos inline; portanto, a migração completa para referências estáveis de `Signal` permanece como próximo passo de performance quando necessário.
 
 ### 3. Agrupamento em Objetos Coesos de Domínio (Target/State + Actions)
 - Interfaces de componentes com múltiplas ações foram refatoradas para separar dados/alvos (`target` ou `state`) de comandos executáveis (`actions`).
@@ -50,6 +49,10 @@ Adotamos um conjunto integrado de padrões arquiteturais e uma trava mecânica d
 
 ## Consequências
 
-- **100% dos componentes do monorepo** agora possuem $\le 8$ propriedades, muito abaixo do teto de 12 props.
+- **100% dos componentes do monorepo** agora possuem $\le 8$ propriedades de topo, abaixo do teto de 12 props.
 - O padrão "courier" de repasse de propriedades $\ge 3$ níveis foi erradicado no Roteiro, Grade de Mídias e Estúdio Bíblico.
+- Contratos de contexto não vazam mais o retorno bruto dos controladores (`ReturnType<typeof use*Controller>`).
+- **Pontos de atenção conhecidos (backlog técnico):**
+  - A regra `max-component-props` verifica apenas chaves de topo de interfaces/type literals `*Props`; objetos agrupados ainda podem crescer internamente (`MediaContextMenuActions`: 18 campos, `OperatorTopBarToolActions`: 14 campos) e devem ser decompostos por modo/ação quando crescerem.
+  - Para atingir re-renderização verdadeiramente nula nos intermediários, os controladores compartilhados via contexto precisarão retornar instâncias `Signal<T>` estáveis (sem desempacotar `.value` antes do nó folha).
 - A integridade arquitetural é garantida no CI através de `bun run check` e `make check`, sem margem para regressões silenciosas.

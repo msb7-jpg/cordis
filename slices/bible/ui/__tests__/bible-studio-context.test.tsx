@@ -12,15 +12,56 @@ import {
 } from '../context/BibleStudioContext';
 
 function ConsumerTest() {
-  const { liveVerseNumber } = useBibleStudioContext();
-  return <div data-testid="live-verse">{liveVerseNumber}</div>;
+  const { reading } = useBibleStudioContext();
+  return <div data-testid="live-verse">{reading.liveVerseNumber}</div>;
 }
 
 describe('BibleStudioContext', () => {
   it('fornece o contexto corretamente para componentes filhos', () => {
+    const noop = () => {};
     const mockValue: BibleStudioContextValue = {
-      controller: {} as never,
-      liveVerseNumber: 42,
+      reading: {
+        currentLookup: null,
+        activeBook: null,
+        activeChapter: 1,
+        hasKeywordSearch: false,
+        isLoadingChapter: false,
+        isLoadingSuggest: false,
+        suggestedVerses: [],
+        targetReferenceLabel: '',
+        feedbackMessage: null,
+        range: {
+          anchorVerse: null,
+          endVerse: null,
+          selectedRange: null,
+          selectedCount: 0,
+          isVerseInRange: () => false,
+          selectSingle: noop,
+          extendTo: noop,
+          setRange: noop,
+          clearRange: noop,
+        },
+        liveVerseNumber: 42,
+      },
+      navigator: {
+        filteredBooks: [],
+        testamentFilter: 'ALL',
+        bookDisplayMode: 'ABBREV',
+        isLoadingBooks: false,
+      },
+      actions: {
+        openChapter: async () => {},
+        handleStepChapter: noop,
+        handleClickVerse: noop,
+        handleProjectVerse: noop,
+        handleProjectSelection: noop,
+        handleAddSelectionToLiturgy: noop,
+        handleAddReferenceToLiturgy: noop,
+        handleSelectKeywordResult: noop,
+        clearSearch: noop,
+        setTestamentFilter: noop,
+        setBookDisplayMode: noop,
+      },
     };
 
     const html = renderToString(

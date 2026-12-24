@@ -137,7 +137,44 @@ export function BibleStudioModal(props: BibleStudioModalProps) {
         />
 
         <ModalBody padding="none" scrollable={false} className="grid min-h-0 flex-1 grid-cols-12">
-          <BibleStudioProvider value={{ controller: ctrl, liveVerseNumber } satisfies BibleStudioContextValue}>
+          <BibleStudioProvider
+            value={
+              {
+                reading: {
+                  currentLookup: ctrl.currentLookup,
+                  activeBook: ctrl.activeBook,
+                  activeChapter: ctrl.activeChapter,
+                  hasKeywordSearch: ctrl.hasKeywordSearch,
+                  isLoadingChapter: ctrl.isLoadingChapter,
+                  isLoadingSuggest: ctrl.isLoadingSuggest,
+                  suggestedVerses: ctrl.suggestedVerses,
+                  targetReferenceLabel: ctrl.targetReferenceLabel,
+                  feedbackMessage: ctrl.feedbackMessage,
+                  range: ctrl.range,
+                  liveVerseNumber,
+                },
+                navigator: {
+                  filteredBooks: ctrl.filteredBooks,
+                  testamentFilter: ctrl.testamentFilter,
+                  bookDisplayMode: ctrl.bookDisplayMode,
+                  isLoadingBooks: ctrl.isLoadingBooks,
+                },
+                actions: {
+                  openChapter: ctrl.openChapter,
+                  handleStepChapter: ctrl.handleStepChapter,
+                  handleClickVerse: ctrl.handleClickVerse,
+                  handleProjectVerse: ctrl.handleProjectVerse,
+                  handleProjectSelection: ctrl.handleProjectSelection,
+                  handleAddSelectionToLiturgy: ctrl.handleAddSelectionToLiturgy,
+                  handleAddReferenceToLiturgy: ctrl.handleAddReferenceToLiturgy,
+                  handleSelectKeywordResult: ctrl.handleSelectKeywordResult,
+                  clearSearch: ctrl.clearSearch,
+                  setTestamentFilter: ctrl.setTestamentFilter,
+                  setBookDisplayMode: ctrl.setBookDisplayMode,
+                },
+              } satisfies BibleStudioContextValue
+            }
+          >
             <div className="col-span-7 min-h-0 min-w-0">
               <BibleStudioReadingPane />
             </div>
