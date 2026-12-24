@@ -19,68 +19,16 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
   - Ao salvar o plano de fundo de uma música, o novo fundo só aparece depois de clicar duas vezes na música novamente.
   - **Onde olhar:** `slices/songs/ui/` (invalidação da query de música selecionada e sincronização do estado local/projeção ao salvar `defaultBackground`).
 
-- [ ] **Música — Modal de edição não fecha após salvar**
-  - Depois de salvar uma música, o modal continua aberto em vez de fechar automaticamente.
-  - **Onde olhar:** `slices/songs/ui/` (callbacks `onSuccess` / `onClose` do modal de edição).
-
-- [ ] **Letras / Roteiro — Remover busca de versículos da aba Letras**
-  - A aba Letras não deveria permitir pesquisar versículos bíblicos.
-  - **Onde olhar:** `slices/liturgy/ui/components/LiturgyLettersTab.tsx` e busca embutida de letras.
-
-- [ ] **Roteiro — Cores restantes no menu de contexto**
-  - O menu de botão direito do roteiro ainda exibe ícones coloridos fora do padrão (exceções permitidas: projetar = verde, deletar = vermelho).
-  - **Onde olhar:** `slices/liturgy/ui/components/LiturgyContextMenu.tsx`.
-
-- [ ] **Video Player — Tempo travado em `00:00 / 00:00` e seek sem resposta**
-  - ![Vídeo reproduzindo com tempo travado em 00:00](video-bug.png)
-  - O vídeo reproduz no telão com o título correto, mas a barra fica em `00:00 / 00:00` e não permite avançar ou retroceder.
-  - **Onde olhar:** `slices/media/ui/components/UnifiedMediaPlayerPanel.tsx`, `PlayerTransportControls.tsx`, `media/ui/store/media-playback-store.ts`, `media/ui/store/media-playback-helpers.ts`.
-
-- [ ] **Diagnóstico & Sobre — Versão `Cordis v1.0.0` hardcoded**
-  - O texto `Cordis v1.0.0` está fixo no código em vez de ler a versão real do app.
-  - **Onde olhar:** `slices/navigation/ui/components/DiagnosticsModal.tsx` (linhas 114 e 187).
-
-- [ ] **Diagnóstico & Sobre — Indicação de atualização redundante**
-  - ![Modal de diagnóstico repetindo o nome da versão duas vezes](redundant-update-name-tag.png)
-  - O modal repete o número da versão em dois lugares (badge verde e botão). Bastaria indicar "Atualização disponível" no card principal e no modal, sem o badge verde extra e sem repetir o nome da versão.
-  - **Onde olhar:** `slices/navigation/ui/components/DiagnosticsModal.tsx` (linhas 74 e 95).
-
 ---
 
 ## Ajustes de UI e UX
-
-- [ ] **Stage / Cronômetro / Alertas — Remover cards aninhados nos dialogs**
-  - ![Cronômetro com card dentro de card e badge rodando redundante](live-countdown.png)
-  - ![Recado ao pastor com texto verboso e botão Remover grande](pastor-text.png)
-  - ![Alertas Lower Third com título repetido e botão Limpar inconsistente](warning-text.png)
-  - Aplicar o padrão de container único + divisórias (`border-t`) em **Palco**, **Cronômetro** e **Alertas**.
-  - Remover repetição de título (ex.: "Alertas Lower Third" no header do dialog e "ALERTAS & LOWER THIRDS" logo abaixo).
-  - **Onde olhar:** `slices/stage/ui/components/StageTabPanel.tsx`, `TimerTabPanel.tsx`, `TimerReadoutCard.tsx`, `AlertsTabPanel.tsx`.
-  - *(Vale transformar "evitar cards aninhados e títulos repetidos em dialogs" em princípio explícito no `docs/DESIGN.md`.)*
-
-- [ ] **Stage / Cronômetro / Alertas — Reduzir verbosidade e padronizar ações**
-  - Como verde já significa "ao vivo", remover rótulos redundantes como `RODANDO`, `VISÍVEL NO PALCO`, `VISÍVEL NO TELÃO` e `RECADO SENDO EXIBIDO AGORA`.
-  - Padronizar `Remover` (Palco) vs `Limpar` (Alertas) com a tela de Cronômetro. No recado ao pastor, deixar só o ícone de olho em vez do botão com texto.
-  - Adicionar textos curtos explicando o que aparece para todos (telão) e o que aparece só para o pastor (palco).
-
-- [ ] **Atalhos (`KeymapModal`) — Ocultar ou desabilitar "Restaurar Padrões"**
-  - O botão aparece mesmo sem existir edição de atalhos ainda.
-  - **Onde olhar:** `slices/keymap/ui/components/KeymapModal.tsx:81`.
-
-- [ ] **PPTX / Workspace — Simplificar botões de foco**
-  - Remover os textos `"Foco Anterior"` / `"Próximo Foco"` e a cor diferenciada; deixar apenas botões de seta.
-  - **Onde olhar:** `apps/ui/src/operator/components/PptxWorkspacePanel.tsx:105-108`.
-
-- [ ] **Bíblia — Remover botão redundante `"Abrir Bíblia (F7)"`**
-  - ![Tela da Bíblia com botão Abrir Bíblia redundante e comparação ACF + NVI](bible-comparison.png)
-  - O botão já existe na barra superior.
 
 - [ ] **Bíblia — Melhorar navegação por versículo e setas**
   - A seta para o lado no teclado não avança para o próximo versículo.
   - O ícone de seta para o lado na tela avança o capítulo inteiro, o que confunde quem espera mudar só o versículo. Como normalmente se lê um capítulo único, passar versículo deve ser a ação principal.
 
 - [ ] **Background padrão — Trocar para `Cordis Amber Horizon`**
-  - Definir `Cordis Amber Horizon` como fundo padrão.
+  - Definir `Cordis Amber Horizon` como fundo padrão da aplicação.
 
 - [ ] **Mobile Remote (Operador & Pastor) — Ergonomia touch e carrossel de slides**
   - Aumentar botões e elementos do topo no celular (a parte inferior já está coerente).
@@ -154,13 +102,6 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
 ---
 
 ## Precisa de design
-
-- [ ] **Botões de ação de projeção e botão `Tema`**
-  - ![Botões Blackout, Ocultar Letra e Congelar desalinhados em relação ao preview](action-projection-buttons-not-centralized.png.png)
-  - ![Referência no Holyrics com controles na faixa inferior de slides](slides-inferiores-holyrics.png)
-  - `Blackout`, `Ocultar Letra` e `Congelar` não estão centralizados em relação ao card de preview acima.
-  - Explorar torná-los botões `ghost` sem cor fixa (só estado ativo/inativo) e movê-los para a faixa inferior de slides, como no Holyrics.
-  - Avaliar o mesmo tratamento (`ghost`) para o botão `Tema` e talvez movê-lo para `Ferramentas`.
 
 - [ ] **Barra superior — Contador de monitores e blocos favoritáveis**
   - Mostrar o número de monitores conectados ao lado do ícone principal e avaliar agrupar esse ícone com `Abrir Telão` em um botão `ghost`.
