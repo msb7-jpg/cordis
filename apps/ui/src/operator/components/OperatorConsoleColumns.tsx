@@ -48,27 +48,33 @@ export function OperatorConsoleColumns({
         className="h-full w-full"
       >
         <LiturgyScheduleColumn
-          state={state}
-          selectedSong={controller.currentSong}
-          activeBible={controller.activeBible}
-          selectedLiturgyItemId={modals.selectedLiturgyItemId}
-          onSelectItem={modals.handleSelectItemFromRoteiro}
-          onProjectItem={modals.handleProjectItemFromRoteiro}
-          onProjectMedia={controller.handleProjectMediaFullscreen}
-          onSelectBackground={background => dispatch({ type: 'SET_BACKGROUND', background })}
-          onSelectPptxDeck={controller.handleInspectPptxDeck}
-          songs={controller.songs}
-          songQuery={controller.query}
-          onChangeSongQuery={controller.setQuery}
-          isLoadingSongs={controller.isLoadingSongs}
-          selectedSongId={controller.selectedSongId}
-          bibleLookupResult={controller.bibleLookupResult}
-          onSelectSong={controller.handleSelectSong}
-          onProjectSong={controller.handleProjectSongById}
-          onSelectBible={controller.handleSelectBible}
-          onOpenBibleExplorer={() => controller.setIsBibleStudioOpen(true)}
-          onOpenSongImporter={() => modals.openSongImporter(null)}
-          onOpenSongHistory={() => (modals.isSongHistoryOpen.value = true)}
+          projection={{
+            state,
+            selectedLiturgyItemId: modals.selectedLiturgyItemId,
+            onSelectItem: modals.handleSelectItemFromRoteiro,
+            onProjectItem: modals.handleProjectItemFromRoteiro,
+            onProjectMedia: controller.handleProjectMediaFullscreen,
+            onSelectBackground: background => dispatch({ type: 'SET_BACKGROUND', background }),
+            onSelectPptxDeck: controller.handleInspectPptxDeck,
+          }}
+          songs={{
+            selectedSong: controller.currentSong,
+            songs: controller.songs,
+            songQuery: controller.query,
+            onChangeSongQuery: controller.setQuery,
+            isLoadingSongs: controller.isLoadingSongs,
+            selectedSongId: controller.selectedSongId,
+            onSelectSong: controller.handleSelectSong,
+            onProjectSong: controller.handleProjectSongById,
+            onOpenSongImporter: () => modals.openSongImporter(null),
+            onOpenSongHistory: () => (modals.isSongHistoryOpen.value = true),
+          }}
+          bible={{
+            activeBible: controller.activeBible,
+            bibleLookupResult: controller.bibleLookupResult,
+            onSelectBible: controller.handleSelectBible,
+            onOpenBibleExplorer: () => controller.setIsBibleStudioOpen(true),
+          }}
         />
         <OperatorWorkspacePanel
           state={state}

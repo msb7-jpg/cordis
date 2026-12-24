@@ -3,40 +3,22 @@
  * @description Renderização do conteúdo ativo das abas da coluna esquerda (Roteiro, Letras, Mídias e Arquivos).
  */
 
-import type { ScreenState, BackgroundLayer } from '@cordis/core';
-import type { SongSearchResult } from '@slices/songs/contracts/song-contracts';
-import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
-import type { PptxPresentation } from '@slices/pptx/contracts/pptx-contracts';
+import type { ScreenState } from '@cordis/core';
 import { PptxFilesPanel } from '@slices/pptx/ui/components/PptxFilesPanel';
 import { MediaGridPanel } from '@slices/media/ui/components/MediaGridPanel';
-import type { MediaItem } from '@slices/media/contracts/media-contracts';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
 import { LiturgyRoteiroTab } from './LiturgyRoteiroTab';
 import { LiturgyLettersTab } from './LiturgyLettersTab';
 import type { useLiturgyController } from '../hooks/useLiturgyController';
 import type { useLeftColumnTabs, LeftColumnTab } from '../hooks/useLeftColumnTabs';
+import type { LiturgyProjectionOptions, LiturgySongOptions } from '../types/liturgy-column-types';
 
 interface LiturgyScheduleTabContentProps {
-  state: ScreenState;
+  projection: LiturgyProjectionOptions;
+  songs: LiturgySongOptions;
   controller: ReturnType<typeof useLiturgyController>;
   tabs: ReturnType<typeof useLeftColumnTabs>;
-  selectedLiturgyItemId?: string | null;
-  onSelectItem?: (item: LiturgyItem) => void;
-  onProjectItem?: (item: LiturgyItem) => void;
-  onProjectMedia?: (item: MediaItem) => void;
-  onSelectBackground?: (background: BackgroundLayer) => void;
-  onSelectPptxDeck?: (deck: PptxPresentation) => void;
-  songs?: SongSearchResult[];
-  songQuery?: string;
-  onChangeSongQuery?: (query: string) => void;
-  isLoadingSongs?: boolean;
-  selectedSongId?: string | null;
-  bibleLookupResult?: BibleLookupResponse | null;
-  onSelectSong?: (songId: string) => void;
-  onProjectSong?: (songId: string) => void;
-  onSelectBible?: (lookup: BibleLookupResponse) => void;
-  onOpenSongImporter?: () => void;
-  onOpenSongHistory?: () => void;
+  onAddSelectedSong?: () => void;
 }
 
 const MEDIA_TAB_FILTER: Partial<Record<LeftColumnTab, 'IMAGE' | 'VIDEO' | 'AUDIO'>> = {
@@ -52,31 +34,20 @@ function isLiturgyItemLive(state: ScreenState, item: LiturgyItem): boolean {
 }
 
 function renderLettersTab(props: LiturgyScheduleTabContentProps) {
-  const { state, controller } = props;
+  const { projection, songs, controller } = props;
   return (
     <LiturgyLettersTab
-      songs={props.songs ?? []}
-      songQuery={props.songQuery ?? ''}
-      isLoadingSongs={props.isLoadingSongs ?? false}
-      selectedSongId={props.selectedSongId}
-      liveSongId={state.mode === 'SONG' ? state.activeItemId : null}
-      bibleLookupResult={props.bibleLookupResult}
-      onChangeSongQuery={props.onChangeSongQuery}
-      onSelectSong={props.onSelectSong}
-      onProjectSong={props.onProjectSong}
-      onSelectBible={props.onSelectBible}
-      onAddBibleToLiturgy={lookup =>
+      songs={songs}
+      liveSongId={projection.state.mode === 'SONG' ? projection.state.activeItemId : null}
+      onAddSongToLiturgy={song =>
         controller.handleAddCustomItem({
-          id: `item-bible-${Date.now()}`,
-          type: 'BIBLE',
-          title: `Leitura: ${lookup.reference}`,
-          reference: lookup.reference,
-          version: lookup.version,
-          dualVersion: lookup.dualVersion,
+          id: `item-song-${Date.now()}`,
+          type: 'SONG',
+          title: song.title,
+          songId: song.id,
+          artist: song.artist,
         })
       }
-      onOpenSongImporter={props.onOpenSongImporter}
-      onOpenSongHistory={props.onOpenSongHistory}
     />
   );
 }
@@ -85,7 +56,16 @@ function renderLettersTab(props: LiturgyScheduleTabContentProps) {
  * Renderiza o painel correspondente à aba ativa da coluna esquerda.
  */
 export function LiturgyScheduleTabContent(props: LiturgyScheduleTabContentProps) {
-  const { state, controller, tabs, onSelectItem, onProjectItem } = props;
+  const { projection, controller, tabs } = props;
+  const {
+    state,
+    selectedLiturgyItemId,
+    onSelectItem,
+    onProjectItem,
+    onProjectMedia,
+    onSelectBackground,
+    onSelectPptxDeck,
+  } = projection;
   const activeTab = tabs.activeTab.value;
   const mediaFilter = MEDIA_TAB_FILTER[activeTab];
 
@@ -95,7 +75,7 @@ export function LiturgyScheduleTabContent(props: LiturgyScheduleTabContentProps)
         items={controller.liturgy?.items || []}
         isLoading={controller.isLoading}
         draggedIndex={controller.draggedIndex}
-        selectedLiturgyItemId={props.selectedLiturgyItemId}
+        selectedLiturgyItemId={selectedLiturgyItemId}
         isItemLive={item => isLiturgyItemLive(state, item)}
         onSelectItem={onSelectItem}
         onProjectItem={onProjectItem}
@@ -118,8 +98,8 @@ export function LiturgyScheduleTabContent(props: LiturgyScheduleTabContentProps)
         <MediaGridPanel
           filterType={mediaFilter}
           activeBackground={state.background}
-          onProjectMedia={props.onProjectMedia}
-          onSelectBackground={background => props.onSelectBackground?.(background)}
+          onProjectMedia={onProjectMedia}
+          onSelectBackground={background => onSelectBackground?.(background)}
         />
       </div>
     );
@@ -129,7 +109,7 @@ export function LiturgyScheduleTabContent(props: LiturgyScheduleTabContentProps)
     return (
       <div className="flex flex-1 min-h-0 flex-col overflow-hidden">
         <PptxFilesPanel
-          onSelectDeck={props.onSelectPptxDeck}
+          onSelectDeck={onSelectPptxDeck}
           onAddToLiturgy={deck => {
             controller.handleAddCustomItem({
               id: `item-pptx-${Date.now()}`,
