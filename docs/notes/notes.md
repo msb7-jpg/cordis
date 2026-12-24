@@ -85,9 +85,6 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
   - O jargão de automação já foi limpo (`9730384`), mas ainda restam termos misturados em PT/EN (`Blackout`, `Lower Third`, `Reset`, `Preview`, `fallback`, `Timer`).
   - Definir uma lista padrão para a revisão final.
 
-- [ ] **Feedback UX — Toasts globais vs banners inline**
-  - Decidir se mensagens de erro/sucesso devem migrar para um sistema global de toasts ou permanecer inline.
-
 - [ ] **Mídia — Breadcrumb `"Raiz"`**
   - ![Breadcrumb Raiz na aba Vídeos](raiz.png)
   - Decidir se o rótulo `"Raiz"` é necessário e alinhar o visual/cores com o restante da barra.
@@ -110,6 +107,11 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
 - [ ] **Melhorias visuais conversadas com o Gemini**
   - Item anotado sem detalhes ainda — registrar exatamente quais ajustes visuais ficaram definidos nessa conversa.
 
+- [ ] **Feedback UX — MVP de Toasts Globais (Notificações de Sucesso/Erro)**
+  - Decidido implementar toasts globais para dar feedback reativo ao operador em fluxos de automação (ex.: disparos ao trocar slides, avisos de erro em comandos externos).
+  - Criar MVP do componente visual para avaliação e conclusão do design.
+  - **Especificação completa:** Ver `docs/plans/lumikit-integration-and-global-toasts.md`.
+
 ---
 
 ## Refatoração e Testes
@@ -121,8 +123,10 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
 
 ## Adiado
 
-- [~] **Integração com Lumikit**
-  - Deixado fora de escopo por enquanto. Quando retomar, inspecionar o código-fonte do Lumikit para mapear endpoints.
+- [ ] **Integração com Lumikit SHOW (DMX / Iluminação)**
+  - Endpoints mapeados a partir da instalação local e testados ao vivo via WebRemote HTTP (`http://192.168.1.12:5000/`).
+  - Integração direcionada para nós de ação no módulo de automação (troca de cena, blackout, CUEs) conectados ao sistema de toasts.
+  - **Especificação completa:** Ver `docs/plans/lumikit-integration-and-global-toasts.md`.
 
 - [~] **Prop drilling (> 3 níveis)**
   - Confirmado até 6 níveis (músicas, Bíblia, Roteiro) e 4 níveis (TopBar, menu de contexto de mídia).
