@@ -4,12 +4,53 @@
  */
 
 import { createContext, useContext, type ReactNode } from 'react';
-import type { useBibleStudioController } from '../hooks/useBibleStudioController';
+import type { BibleBookSummary, BibleLookupResponse, BibleSearchResult } from '../../contracts/bible-contracts';
+import type { BibleBookDisplayMode, BibleTestamentFilter } from '../hooks/bible-studio-helpers';
+import type { useVerseRangeSelection } from '../hooks/useVerseRangeSelection';
 
-/** Valor compartilhado pelo contexto do estúdio bíblico. */
-export interface BibleStudioContextValue {
-  controller: ReturnType<typeof useBibleStudioController>;
+/** Estado de leitura e seleção compartilhado com os painéis do estúdio bíblico. */
+interface BibleStudioReadingState {
+  currentLookup: BibleLookupResponse | null;
+  activeBook: BibleBookSummary | null;
+  activeChapter: number | null;
+  hasKeywordSearch: boolean;
+  isLoadingChapter: boolean;
+  isLoadingSuggest: boolean;
+  suggestedVerses: BibleSearchResult[];
+  targetReferenceLabel: string;
+  feedbackMessage: string | null;
+  range: ReturnType<typeof useVerseRangeSelection>;
   liveVerseNumber: number | null;
+}
+
+/** Estado de navegação dos livros bíblicos. */
+interface BibleStudioNavigatorState {
+  filteredBooks: BibleBookSummary[];
+  testamentFilter: BibleTestamentFilter;
+  bookDisplayMode: BibleBookDisplayMode;
+  isLoadingBooks: boolean;
+}
+
+/** Ações expostas aos painéis filhos do estúdio bíblico. */
+interface BibleStudioActions {
+  openChapter: (bookNumber: number, chapter: number) => Promise<void>;
+  handleStepChapter: (delta: -1 | 1) => void;
+  handleClickVerse: (verseNumber: number, shiftKey: boolean) => void;
+  handleProjectVerse: (verseIndex: number) => void;
+  handleProjectSelection: () => void;
+  handleAddSelectionToLiturgy: () => void;
+  handleAddReferenceToLiturgy: (reference: string) => void;
+  handleSelectKeywordResult: (result: BibleSearchResult, projectImmediately: boolean) => void;
+  clearSearch: () => void;
+  setTestamentFilter: (next: BibleTestamentFilter) => void;
+  setBookDisplayMode: (next: BibleBookDisplayMode) => void;
+}
+
+/** Contrato estreito compartilhado pelo contexto do estúdio bíblico. */
+export interface BibleStudioContextValue {
+  reading: BibleStudioReadingState;
+  navigator: BibleStudioNavigatorState;
+  actions: BibleStudioActions;
 }
 
 /** Propriedades do provedor de contexto do estúdio bíblico. */

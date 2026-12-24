@@ -96,9 +96,6 @@ export function MediaGridPanel({
       previewItem.value = item;
     },
     onDeleteMedia: itemId => void actions.handleDeleteMedia(itemId),
-    onOpenContextMenu: (posX, posY, isBatch) => {
-      contextMenu.value = isBatch ? { mode: 'batch', posX, posY } : { mode: 'canvas', posX, posY };
-    },
     onOpenCardContextMenu: (item, posX, posY, isBatch) => {
       contextMenu.value = isBatch ? { mode: 'batch', posX, posY } : { mode: 'item', posX, posY, item };
     },
@@ -145,7 +142,12 @@ export function MediaGridPanel({
           <MediaGridProvider
             value={
               {
-                controller,
+                selection: {
+                  selectedIds: marquee.selectedIds,
+                  isMarqueeActive: marquee.isMarqueeActive,
+                  isSelected: marquee.isSelected,
+                },
+                filteredMedia,
                 cardActions,
                 activeBackground,
                 currentAudioTrackId,

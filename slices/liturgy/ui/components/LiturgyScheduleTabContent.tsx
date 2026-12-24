@@ -16,7 +16,6 @@ import type { useLeftColumnTabs, LeftColumnTab } from '../hooks/useLeftColumnTab
 interface LiturgyScheduleTabContentProps {
   controller: ReturnType<typeof useLiturgyController>;
   tabs: ReturnType<typeof useLeftColumnTabs>;
-  onAddSelectedSong?: () => void;
 }
 
 const MEDIA_TAB_FILTER: Partial<Record<LeftColumnTab, 'IMAGE' | 'VIDEO' | 'AUDIO'>> = {
@@ -69,20 +68,7 @@ export function LiturgyScheduleTabContent(props: LiturgyScheduleTabContentProps)
   }
 
   if (activeTab === 'LETRAS') {
-    return (
-      <LiturgyLettersTab
-        liveSongId={projection.state.mode === 'SONG' ? projection.state.activeItemId : null}
-        onAddSongToLiturgy={song =>
-          controller.handleAddCustomItem({
-            id: `item-song-${Date.now()}`,
-            type: 'SONG',
-            title: song.title,
-            songId: song.id,
-            artist: song.artist,
-          })
-        }
-      />
-    );
+    return <LiturgyLettersTab liveSongId={projection.state.mode === 'SONG' ? projection.state.activeItemId : null} />;
   }
 
   if (mediaFilter) {

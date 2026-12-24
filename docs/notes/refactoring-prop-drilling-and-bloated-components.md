@@ -30,12 +30,13 @@ Conforme registrado no backlog vivo (`docs/notes/notes.md`, linhas 131–137) e 
 - Separação entre alvos/estados (`state` ou `target`) e comandos executáveis (`actions`).
 - Redução direta de 28 props $\to$ 2 props (`MediaContextMenu`) e 18 props $\to$ 2 props (`MediaGridToolbar`, `PlayerTransportControls`).
 
-### C. Scoped Signals Context (Eliminação do Prop Drilling)
-- No React tradicional, `createContext` induz re-renderizações em cascata quando o valor muda.
-- No Cordis com **Preact Signals (`@preact/signals-react`)**, passar referências estáveis de sinais e ações via React Context tem **custo zero de re-renderização**. Apenas o nó folha que consome `signal.value` atualiza.
+### C. Scoped Contexts com Contratos Estreitos (Eliminação do Prop Drilling)
+- Contextos devem expor **interfaces mínimas e explícitas** (nunca `ReturnType<typeof use*Controller>` bruto).
+- No Cordis com **Preact Signals (`@preact/signals-react`)**, o custo zero de re-renderização exige passar **referências estáveis de `Signal`** (sem desempacotar `.value` antes do nó folha).
 - Aplicado em:
-  - Contextos de Liturgia (`LiturgyScheduleColumn` $\to$ abas).
-  - Contextos de Estúdio Bíblico (`BibleStudioContext`).
+  - `LiturgyTabContext` (`slices/liturgy/ui/context/LiturgyTabContext.tsx`).
+  - `BibleStudioContext` (`slices/bible/ui/context/BibleStudioContext.tsx`) — `{ reading, navigator, actions }`.
+  - `MediaGridContext` (`slices/media/ui/context/MediaGridContext.tsx`) — `{ selection, filteredMedia, cardActions, activeBackground, currentAudioTrackId }`.
 
 ### D. Slots e Composição de Componentes
 - Componentes orquestradores de layout atuam como invólucros de slots (`children`), permitindo que cada sub-painel acesse diretamente suas queries TanStack ou contextos de domínio sem repasse cego de propriedades.
@@ -57,7 +58,7 @@ Conforme registrado no backlog vivo (`docs/notes/notes.md`, linhas 131–137) e 
 | `slices/navigation/ui/components/TopBarEventMenu.tsx` | `TopBarEventMenuProps` | 15 | **1** | Agrupado em `event` + hook local | ✅ Concluído |
 | `slices/navigation/ui/components/LiveSlideStripHeader.tsx` | `LiveSlideStripHeaderProps` | 14 | **2** | Agrupado em `state` + `actions` | ✅ Concluído |
 | `slices/media/ui/components/MediaContextItemSection.tsx` | `MediaContextItemSectionProps` | 13 | **2** | Agrupado em `target` + `actions` | ✅ Concluído |
-| `slices/liturgy/ui/components/LiturgyLettersTab.tsx` | `LiturgyLettersTabProps` | 13 | **3** | Agrupado em `songs` + handlers | ✅ Concluído |
+| `slices/liturgy/ui/components/LiturgyLettersTab.tsx` | `LiturgyLettersTabProps` | 13 | **1** | `LiturgyTabContext` + `liveSongId` (removido `onAddSongToLiturgy` não usado) | ✅ Concluído |
 | `slices/bible/ui/components/BibleStudioReadingPane.tsx` | `BibleStudioReadingPaneProps` | 20 | **0** | `BibleStudioContext` (Scoped Signals) | ✅ Concluído |
 | `slices/bible/ui/components/BibleThreeClickNavigator.tsx` | `BibleThreeClickNavigatorProps` | 15 | **0** | `BibleStudioContext` (Scoped Signals) | ✅ Concluído |
 | `apps/ui/src/operator/components/OperatorModalsStack.tsx` | `OperatorModalsStackProps` | 17 | **7** | Consumo direto via `controller` | ✅ Concluído |
@@ -70,7 +71,15 @@ Conforme registrado no backlog vivo (`docs/notes/notes.md`, linhas 131–137) e 
 
 ---
 
-## 4. Verificação
+## 4. Limitações e Próximos Passos Conhecidos
+
+- **Estabilidade de `Signal` nos controladores:** `useBibleStudioController`, `useMediaGridController` e `useLiturgyController` ainda retornam parte dos campos desempacotados (`.value`) e os provedores constroem objetos inline. Migrar esses campos para instâncias `Signal<T>` estáveis é o passo necessário para atingir zero re-render em cascata nos nós intermediários.
+- **Bolsas de ações aninhadas:** `max-component-props` limita apenas chaves de topo de `*Props`. Interfaces agrupadas como `MediaContextMenuActions` (18 campos) e `OperatorTopBarToolActions` (14 campos) devem ser fatiadas por modo/responsabilidade em refatorações futuras.
+- **Lixo removido na revisão pós-refatoração:** interfaces vazias `*Props {}` com `eslint-disable` em `BibleStudioReadingPane` e `BibleThreeClickNavigator`, e props não consumidas `onAddSelectedSong` / `onAddSongToLiturgy`.
+
+---
+
+## 5. Verificação
 
 Cada refatoração é submetida a todos os portões de qualidade com zero sobreposição:
 1. `tsc --noEmit`: zero erros de tipos e checagem estrita de parâmetros.

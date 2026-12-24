@@ -97,7 +97,7 @@ export function LiturgyScheduleColumn(props: LiturgyScheduleColumnProps) {
       />
 
       <LiturgyTabProvider value={{ projection, songs, bible } satisfies LiturgyTabContextValue}>
-        <LiturgyScheduleTabContent controller={controller} tabs={tabs} onAddSelectedSong={handleAddSelectedSong} />
+        <LiturgyScheduleTabContent controller={controller} tabs={tabs} />
       </LiturgyTabProvider>
 
       {controller.contextMenu.isOpen && (
