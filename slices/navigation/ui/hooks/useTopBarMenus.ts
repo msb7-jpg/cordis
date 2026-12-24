@@ -1,46 +1,42 @@
 /**
  * @module slices/navigation/ui/hooks/useTopBarMenus
- * @description Hook de estado para menus suspensos, edição inline do título do evento e fechamento ao clicar fora.
+ * @description Hooks de estado para menus suspensos, edição inline do título do evento e fechamento ao clicar fora.
  */
 
 import { useEffect, useRef, type RefObject } from 'react';
 import { useSignal } from '@preact/signals-react';
+import type { OperatorTopBarEventOptions } from '../types/topbar-types';
 
 /**
- * Estado e referências dos menus da barra superior do operador.
+ * Estado e manipuladores de eventos do menu de roteiro/evento.
  */
-interface TopBarMenusState {
+interface TopBarEventMenuState {
   isEditingTitle: boolean;
   draftTitle: string;
-  isEventMenuOpen: boolean;
-  isToolsMenuOpen: boolean;
-  eventMenuRef: RefObject<HTMLDivElement | null>;
-  toolsMenuRef: RefObject<HTMLDivElement | null>;
+  isMenuOpen: boolean;
+  menuRef: RefObject<HTMLDivElement | null>;
   importInputRef: RefObject<HTMLInputElement | null>;
   setDraftTitle: (value: string) => void;
   startEditingTitle: () => void;
   cancelEditingTitle: () => void;
   commitTitle: () => void;
-  toggleEventMenu: () => void;
-  closeEventMenu: () => void;
-  toggleToolsMenu: () => void;
-  closeToolsMenu: () => void;
+  toggleMenu: () => void;
+  closeMenu: () => void;
 }
 
 /**
- * Controla a abertura dos menus da barra superior e a edição inline do título do culto.
+ * Hook para gerenciar o menu do evento e edição inline do título do culto.
  *
- * @param eventTitle - Título atual do roteiro do culto.
- * @param onChangeEventTitle - Callback opcional invocado ao confirmar novo título.
- * @returns Estado, referências de DOM e handlers dos menus da barra superior.
+ * @param event - Opções do evento da barra superior.
+ * @returns Estado, referências e callbacks do menu do evento.
  */
-export function useTopBarMenus(eventTitle: string, onChangeEventTitle?: (nextTitle: string) => void): TopBarMenusState {
+export function useTopBarEventMenu(event: OperatorTopBarEventOptions): TopBarEventMenuState {
+  const eventTitle = event.eventTitle ?? 'Culto de Celebração';
+  const onChangeEventTitle = event.onChangeEventTitle;
   const isEditingTitle = useSignal(false);
   const draftTitle = useSignal(eventTitle);
-  const isEventMenuOpen = useSignal(false);
-  const isToolsMenuOpen = useSignal(false);
-  const eventMenuRef = useRef<HTMLDivElement | null>(null);
-  const toolsMenuRef = useRef<HTMLDivElement | null>(null);
+  const isMenuOpen = useSignal(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
   const importInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -48,17 +44,14 @@ export function useTopBarMenus(eventTitle: string, onChangeEventTitle?: (nextTit
   }, [eventTitle, draftTitle]);
 
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (eventMenuRef.current && !eventMenuRef.current.contains(event.target as Node)) {
-        isEventMenuOpen.value = false;
-      }
-      if (toolsMenuRef.current && !toolsMenuRef.current.contains(event.target as Node)) {
-        isToolsMenuOpen.value = false;
+    const handleClickOutside = (mouseEvent: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(mouseEvent.target as Node)) {
+        isMenuOpen.value = false;
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [isEventMenuOpen, isToolsMenuOpen]);
+  }, [isMenuOpen]);
 
   const commitTitle = () => {
     isEditingTitle.value = false;
@@ -73,16 +66,14 @@ export function useTopBarMenus(eventTitle: string, onChangeEventTitle?: (nextTit
   return {
     isEditingTitle: isEditingTitle.value,
     draftTitle: draftTitle.value,
-    isEventMenuOpen: isEventMenuOpen.value,
-    isToolsMenuOpen: isToolsMenuOpen.value,
-    eventMenuRef,
-    toolsMenuRef,
+    isMenuOpen: isMenuOpen.value,
+    menuRef,
     importInputRef,
     setDraftTitle: (value: string) => {
       draftTitle.value = value;
     },
     startEditingTitle: () => {
-      isEventMenuOpen.value = false;
+      isMenuOpen.value = false;
       isEditingTitle.value = true;
     },
     cancelEditingTitle: () => {
@@ -90,17 +81,52 @@ export function useTopBarMenus(eventTitle: string, onChangeEventTitle?: (nextTit
       isEditingTitle.value = false;
     },
     commitTitle,
-    toggleEventMenu: () => {
-      isEventMenuOpen.value = !isEventMenuOpen.value;
+    toggleMenu: () => {
+      isMenuOpen.value = !isMenuOpen.value;
     },
-    closeEventMenu: () => {
-      isEventMenuOpen.value = false;
+    closeMenu: () => {
+      isMenuOpen.value = false;
     },
-    toggleToolsMenu: () => {
-      isToolsMenuOpen.value = !isToolsMenuOpen.value;
+  };
+}
+
+/**
+ * Estado e manipuladores de eventos do menu de ferramentas.
+ */
+interface TopBarToolsMenuState {
+  isOpen: boolean;
+  menuRef: RefObject<HTMLDivElement | null>;
+  toggleMenu: () => void;
+  closeMenu: () => void;
+}
+
+/**
+ * Hook para gerenciar o menu suspenso de ferramentas do operador.
+ *
+ * @returns Estado, referências e callbacks do menu de ferramentas.
+ */
+export function useTopBarToolsMenu(): TopBarToolsMenuState {
+  const isOpen = useSignal(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (mouseEvent: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(mouseEvent.target as Node)) {
+        isOpen.value = false;
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [isOpen]);
+
+  return {
+    isOpen: isOpen.value,
+    menuRef,
+    toggleMenu: () => {
+      isOpen.value = !isOpen.value;
     },
-    closeToolsMenu: () => {
-      isToolsMenuOpen.value = false;
+    closeMenu: () => {
+      isOpen.value = false;
     },
   };
 }

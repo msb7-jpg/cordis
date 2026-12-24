@@ -3,13 +3,14 @@
  * @description Menu suspenso e editor inline do título e ações de roteiro do culto atual.
  */
 
-import type { RefObject } from 'react';
-import { Check, ChevronDown, Pencil, Download, Upload, FilePlus2 } from '@ui/components/ui/icons';
+import { Check, ChevronDown, Download, FilePlus2, Pencil, Upload } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { ContextMenuItem, ContextMenuSeparator } from '@ui/components/ui/context-menu';
 import { FileInput } from '@ui/components/ui/file-input';
 import { Input } from '@ui/components/ui/input';
 import { PopoverMenu } from '@ui/components/ui/popover-menu';
+import { useTopBarEventMenu } from '../hooks/useTopBarMenus';
+import type { OperatorTopBarEventOptions } from '../types/topbar-types';
 
 const ENTER_KEY = 'Enter' as const;
 const ESCAPE_KEY = 'Escape' as const;
@@ -18,54 +19,39 @@ const ESCAPE_KEY = 'Escape' as const;
  * Propriedades do menu e editor de título do culto na barra superior.
  */
 interface TopBarEventMenuProps {
-  eventTitle: string;
-  isEditingTitle: boolean;
-  draftTitle: string;
-  isMenuOpen: boolean;
-  menuRef: RefObject<HTMLDivElement | null>;
-  importInputRef: RefObject<HTMLInputElement | null>;
-  onDraftTitleChange: (value: string) => void;
-  onStartEditingTitle: () => void;
-  onCancelEditingTitle: () => void;
-  onCommitTitle: () => void;
-  onToggleMenu: () => void;
-  onCloseMenu: () => void;
-  onExportLiturgy?: () => void;
-  onImportLiturgy?: (file: File) => void;
-  onNewLiturgy?: () => void;
+  event: OperatorTopBarEventOptions;
 }
 
 /**
  * Renderiza o seletor/editor do nome do culto e as ações de exportação, importação e novo roteiro.
  */
-export function TopBarEventMenu({
-  eventTitle,
-  isEditingTitle,
-  draftTitle,
-  isMenuOpen,
-  menuRef,
-  importInputRef,
-  onDraftTitleChange,
-  onStartEditingTitle,
-  onCancelEditingTitle,
-  onCommitTitle,
-  onToggleMenu,
-  onCloseMenu,
-  onExportLiturgy,
-  onImportLiturgy,
-  onNewLiturgy,
-}: TopBarEventMenuProps) {
+export function TopBarEventMenu({ event }: TopBarEventMenuProps) {
+  const {
+    isEditingTitle,
+    draftTitle,
+    isMenuOpen,
+    menuRef,
+    importInputRef,
+    setDraftTitle,
+    startEditingTitle,
+    cancelEditingTitle,
+    commitTitle,
+    toggleMenu,
+    closeMenu,
+  } = useTopBarEventMenu(event);
+  const eventTitle = event.eventTitle ?? 'Culto de Celebração';
+
   if (isEditingTitle) {
     return (
       <Input
         size="sm"
         value={draftTitle}
         autoFocus
-        onChange={event => onDraftTitleChange(event.target.value)}
-        onBlur={onCommitTitle}
-        onKeyDown={event => {
-          if (event.key === ENTER_KEY) onCommitTitle();
-          if (event.key === ESCAPE_KEY) onCancelEditingTitle();
+        onChange={changeEvent => setDraftTitle(changeEvent.target.value)}
+        onBlur={commitTitle}
+        onKeyDown={keyEvent => {
+          if (keyEvent.key === ENTER_KEY) commitTitle();
+          if (keyEvent.key === ESCAPE_KEY) cancelEditingTitle();
         }}
         className="w-48"
       />
@@ -77,7 +63,7 @@ export function TopBarEventMenu({
       <Button
         variant="ghost"
         size="sm"
-        onClick={onToggleMenu}
+        onClick={toggleMenu}
         title="Gerenciar roteiro do culto atual (Renomear, Exportar, Importar, Novo)"
         className="max-w-60"
       >
@@ -91,12 +77,12 @@ export function TopBarEventMenu({
       <FileInput
         ref={importInputRef}
         accept=".json,application/json"
-        onChange={event => {
-          const file = event.target.files?.[0];
+        onChange={fileEvent => {
+          const file = fileEvent.target.files?.[0];
           if (file) {
-            onImportLiturgy?.(file);
+            event.onImportLiturgy?.(file);
           }
-          event.target.value = '';
+          fileEvent.target.value = '';
         }}
       />
 
@@ -104,15 +90,15 @@ export function TopBarEventMenu({
         <PopoverMenu align="left" width="md">
           <ContextMenuItem
             icon={<Pencil className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />}
-            onClick={onStartEditingTitle}
+            onClick={startEditingTitle}
           >
             Renomear Culto
           </ContextMenuItem>
           <ContextMenuItem
             icon={<Download className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />}
             onClick={() => {
-              onCloseMenu();
-              onExportLiturgy?.();
+              closeMenu();
+              event.onExportLiturgy?.();
             }}
           >
             Exportar Roteiro (.json)
@@ -120,7 +106,7 @@ export function TopBarEventMenu({
           <ContextMenuItem
             icon={<Upload className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />}
             onClick={() => {
-              onCloseMenu();
+              closeMenu();
               importInputRef.current?.click();
             }}
           >
@@ -131,8 +117,8 @@ export function TopBarEventMenu({
             destructive
             icon={<FilePlus2 className="h-3.5 w-3.5" strokeWidth={1.75} />}
             onClick={() => {
-              onCloseMenu();
-              onNewLiturgy?.();
+              closeMenu();
+              event.onNewLiturgy?.();
             }}
           >
             Novo Culto (Limpar Roteiro)

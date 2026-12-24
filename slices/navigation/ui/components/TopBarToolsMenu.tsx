@@ -3,52 +3,36 @@
  * @description Menu suspenso de ferramentas de apoio, palco, controle remoto e configurações do sistema.
  */
 
-import type { ReactNode, RefObject } from 'react';
+import type { ReactNode } from 'react';
 import {
-  Keyboard,
-  Workflow,
-  Timer,
-  Tv,
-  Bell,
-  QrCode,
-  BookOpen,
-  Presentation,
-  SlidersHorizontal,
   Activity,
+  Bell,
+  BookOpen,
   ChevronDown,
-  Trash2,
   FileArchive,
+  Keyboard,
   Palette,
+  Presentation,
+  QrCode,
+  SlidersHorizontal,
+  Timer,
+  Trash2,
+  Tv,
+  Workflow,
 } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { ContextMenuItem, ContextMenuLabel, ContextMenuSeparator } from '@ui/components/ui/context-menu';
 import { LiveIndicator } from '@ui/components/ui/live-indicator';
 import { PopoverMenu } from '@ui/components/ui/popover-menu';
-import type { StageModalTab } from '@slices/stage/contracts/stage-contracts';
+import { useTopBarToolsMenu } from '../hooks/useTopBarMenus';
+import type { OperatorTopBarStatus, OperatorTopBarToolActions } from '../types/topbar-types';
 
 /**
  * Propriedades do menu gaveta de ferramentas secundárias do operador.
  */
 interface TopBarToolsMenuProps {
-  isOpen: boolean;
-  menuRef: RefObject<HTMLDivElement | null>;
-  hasActivePastorMessage: boolean;
-  hasRunningTimer: boolean;
-  hasActiveAlert: boolean;
-  onToggle: () => void;
-  onClose: () => void;
-  onOpenKeymap?: () => void;
-  onOpenAutomation?: () => void;
-  onOpenSkills?: () => void;
-  onOpenStageControl?: (tab?: StageModalTab) => void;
-  onOpenRemotePairing?: () => void;
-  onOpenBible?: () => void;
-  onOpenTheme?: () => void;
-  onOpenBibleDownloads?: () => void;
-  onOpenPptxModal?: () => void;
-  onOpenHolyricsImport?: () => void;
-  onOpenTrash?: () => void;
-  onOpenDiagnostics?: () => void;
+  status: Pick<OperatorTopBarStatus, 'isBibleActive' | 'availableUpdateVersion'>;
+  actions: OperatorTopBarToolActions;
 }
 
 interface ToolsMenuEntry {
@@ -68,113 +52,110 @@ function ToolsMenuList({
 }) {
   return (
     <>
-      {entries.map(entry =>
-        entry.onSelect ? (
-          <ContextMenuItem key={entry.key} icon={entry.icon} onClick={() => onSelectAction(entry.onSelect!)}>
+      {entries.map(entry => {
+        const handleSelect = entry.onSelect;
+        if (!handleSelect) return null;
+        return (
+          <ContextMenuItem key={entry.key} icon={entry.icon} onClick={() => onSelectAction(handleSelect)}>
             <span className="flex items-center justify-between gap-2">
               <span>{entry.label}</span>
               {entry.isActive && <LiveIndicator variant="dot" />}
             </span>
           </ContextMenuItem>
-        ) : null,
-      )}
+        );
+      })}
     </>
   );
 }
 
-type ToolsMenuActionProps = Omit<TopBarToolsMenuProps, 'isOpen' | 'menuRef' | 'onToggle' | 'onClose'>;
-
-function buildOperationEntries(actions: ToolsMenuActionProps): ToolsMenuEntry[] {
-  const iconCls = 'h-3.5 w-3.5 text-muted-foreground';
-  const entry = (
+function buildOperationEntries(
+  actions: OperatorTopBarToolActions,
+  status: Pick<OperatorTopBarStatus, 'isBibleActive' | 'availableUpdateVersion'>,
+): ToolsMenuEntry[] {
+  const iconClass = 'h-3.5 w-3.5 text-muted-foreground';
+  const createEntry = (
     key: string,
     icon: ReactNode,
     label: string,
     onSelect?: () => void,
     isActive?: boolean,
   ): ToolsMenuEntry => ({ key, icon, label, isActive, onSelect });
-  const stage: ToolsMenuEntry[] = actions.onOpenStageControl
+  const stageEntries: ToolsMenuEntry[] = actions.onOpenStageControl
     ? [
-        entry(
-          'stage',
-          <Tv className={iconCls} strokeWidth={1.75} />,
-          'Palco & Recados',
-          () => actions.onOpenStageControl?.('stage'),
-          actions.hasActivePastorMessage,
+        createEntry('stage', <Tv className={iconClass} strokeWidth={1.75} />, 'Palco & Recados', () =>
+          actions.onOpenStageControl?.('stage'),
         ),
-        entry(
-          'timer',
-          <Timer className={iconCls} strokeWidth={1.75} />,
-          'Cronômetros & Contagem',
-          () => actions.onOpenStageControl?.('timer'),
-          actions.hasRunningTimer,
+        createEntry('timer', <Timer className={iconClass} strokeWidth={1.75} />, 'Cronômetros & Contagem', () =>
+          actions.onOpenStageControl?.('timer'),
         ),
-        entry(
-          'alerts',
-          <Bell className={iconCls} strokeWidth={1.75} />,
-          'Alertas Lower Third',
-          () => actions.onOpenStageControl?.('alerts'),
-          actions.hasActiveAlert,
+        createEntry('alerts', <Bell className={iconClass} strokeWidth={1.75} />, 'Alertas Lower Third', () =>
+          actions.onOpenStageControl?.('alerts'),
         ),
       ]
     : [];
   return [
-    entry(
+    createEntry(
       'bible-open',
-      <BookOpen className={iconCls} strokeWidth={1.75} />,
+      <BookOpen className={iconClass} strokeWidth={1.75} />,
       'Bíblia Sagrada (F7)',
       actions.onOpenBible,
+      status.isBibleActive,
     ),
-    entry('theme', <Palette className={iconCls} strokeWidth={1.75} />, 'Tema da Projeção', actions.onOpenTheme),
-    ...stage,
-    entry(
+    createEntry('theme', <Palette className={iconClass} strokeWidth={1.75} />, 'Tema da Projeção', actions.onOpenTheme),
+    ...stageEntries,
+    createEntry(
       'pptx',
-      <Presentation className={iconCls} strokeWidth={1.75} />,
+      <Presentation className={iconClass} strokeWidth={1.75} />,
       'Apresentações (PPTX / PDF)',
       actions.onOpenPptxModal,
     ),
-    entry(
+    createEntry(
       'bible',
-      <BookOpen className={iconCls} strokeWidth={1.75} />,
+      <BookOpen className={iconClass} strokeWidth={1.75} />,
       'Traduções Bíblicas Offline',
       actions.onOpenBibleDownloads,
     ),
-    entry(
+    createEntry(
       'remote',
-      <QrCode className={iconCls} strokeWidth={1.75} />,
+      <QrCode className={iconClass} strokeWidth={1.75} />,
       'Controle Remoto via QR Code',
       actions.onOpenRemotePairing,
     ),
   ];
 }
 
-function buildSystemEntries(actions: ToolsMenuActionProps): ToolsMenuEntry[] {
-  const iconCls = 'h-3.5 w-3.5 text-muted-foreground';
-  const mkEntry = (key: string, icon: ReactNode, label: string, onSelect?: () => void): ToolsMenuEntry => ({
+function buildSystemEntries(actions: OperatorTopBarToolActions): ToolsMenuEntry[] {
+  const iconClass = 'h-3.5 w-3.5 text-muted-foreground';
+  const createEntry = (key: string, icon: ReactNode, label: string, onSelect?: () => void): ToolsMenuEntry => ({
     key,
     icon,
     label,
     onSelect,
   });
   return [
-    mkEntry('keymap', <Keyboard className={iconCls} strokeWidth={1.75} />, 'Atalhos de Teclado', actions.onOpenKeymap),
-    mkEntry(
+    createEntry(
+      'keymap',
+      <Keyboard className={iconClass} strokeWidth={1.75} />,
+      'Atalhos de Teclado',
+      actions.onOpenKeymap,
+    ),
+    createEntry(
       'automation',
-      <Workflow className={iconCls} strokeWidth={1.75} />,
+      <Workflow className={iconClass} strokeWidth={1.75} />,
       'Automações & OBS Studio',
       actions.onOpenAutomation,
     ),
-    mkEntry('skills', <Keyboard className={iconCls} strokeWidth={1.75} />, 'Skills & CLI', actions.onOpenSkills),
-    mkEntry(
+    createEntry('skills', <Keyboard className={iconClass} strokeWidth={1.75} />, 'Skills & CLI', actions.onOpenSkills),
+    createEntry(
       'holyrics-import',
-      <FileArchive className={iconCls} strokeWidth={1.75} />,
+      <FileArchive className={iconClass} strokeWidth={1.75} />,
       'Importar do Holyrics',
       actions.onOpenHolyricsImport,
     ),
-    mkEntry('trash', <Trash2 className={iconCls} strokeWidth={1.75} />, 'Lixeira', actions.onOpenTrash),
-    mkEntry(
+    createEntry('trash', <Trash2 className={iconClass} strokeWidth={1.75} />, 'Lixeira', actions.onOpenTrash),
+    createEntry(
       'diagnostics',
-      <Activity className={iconCls} strokeWidth={1.75} />,
+      <Activity className={iconClass} strokeWidth={1.75} />,
       'Diagnóstico / Sobre',
       actions.onOpenDiagnostics,
     ),
@@ -184,9 +165,11 @@ function buildSystemEntries(actions: ToolsMenuActionProps): ToolsMenuEntry[] {
 /**
  * Renderiza o botão e o menu gaveta de ferramentas operacionais e configurações.
  */
-export function TopBarToolsMenu({ isOpen, menuRef, onToggle, onClose, ...actions }: TopBarToolsMenuProps) {
+export function TopBarToolsMenu({ status, actions }: TopBarToolsMenuProps) {
+  const { isOpen, menuRef, toggleMenu, closeMenu } = useTopBarToolsMenu();
+
   const triggerAndClose = (action: () => void) => {
-    onClose();
+    closeMenu();
     action();
   };
 
@@ -194,7 +177,7 @@ export function TopBarToolsMenu({ isOpen, menuRef, onToggle, onClose, ...actions
     <div className="relative" ref={menuRef}>
       <Button
         variant="ghost"
-        onClick={onToggle}
+        onClick={toggleMenu}
         title="Abrir ferramentas de apoio, palco, controle remoto e configurações"
       >
         <SlidersHorizontal className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />
@@ -205,7 +188,7 @@ export function TopBarToolsMenu({ isOpen, menuRef, onToggle, onClose, ...actions
       {isOpen && (
         <PopoverMenu align="right" width="lg">
           <ContextMenuLabel>Operação & Apoio</ContextMenuLabel>
-          <ToolsMenuList entries={buildOperationEntries(actions)} onSelectAction={triggerAndClose} />
+          <ToolsMenuList entries={buildOperationEntries(actions, status)} onSelectAction={triggerAndClose} />
           <ContextMenuSeparator />
           <ContextMenuLabel>Configurações & Sistema</ContextMenuLabel>
           <ToolsMenuList entries={buildSystemEntries(actions)} onSelectAction={triggerAndClose} />

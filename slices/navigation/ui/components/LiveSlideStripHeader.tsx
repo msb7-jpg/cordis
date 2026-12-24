@@ -3,53 +3,28 @@
  * @description Cabeçalho enxuto da faixa inferior de slides ao vivo (título, contador, Anterior/Próximo, ESC Sair e Minimizar).
  */
 
-import type { OutputControlMask } from '@cordis/core';
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Minus, Plus, X } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Kbd } from '@ui/components/ui/kbd';
 import { LiveIndicator } from '@ui/components/ui/live-indicator';
 import { Surface } from '@ui/components/ui/surface';
+import type { LiveSlideStripNavActions, LiveSlideStripNavState } from '../types/live-slide-strip-types';
 import { OutputControlsToolbar } from './OutputControlsToolbar';
 
 /**
  * Propriedades do cabeçalho da faixa inferior de slides ao vivo.
  */
 interface LiveSlideStripHeaderProps {
-  title: string;
-  slideIndex: number;
-  totalSlides: number;
-  isMinimized: boolean;
-  canZoomIn: boolean;
-  canZoomOut: boolean;
-  onZoomIn: () => void;
-  onZoomOut: () => void;
-  onPrev: () => void;
-  onNext: () => void;
-  onClearScreen: () => void;
-  onToggleMinimized: () => void;
-  outputControl: OutputControlMask;
-  onToggleOutputControl: (target: 'blackout' | 'clearText' | 'freeze') => void;
+  state: LiveSlideStripNavState;
+  actions: LiveSlideStripNavActions;
 }
 
 /**
  * Barra superior enxuta da faixa inferior com navegação rápida e recolhimento persistido.
  */
-export function LiveSlideStripHeader({
-  title,
-  slideIndex,
-  totalSlides,
-  isMinimized,
-  canZoomIn,
-  canZoomOut,
-  onZoomIn,
-  onZoomOut,
-  onPrev,
-  onNext,
-  onClearScreen,
-  onToggleMinimized,
-  outputControl,
-  onToggleOutputControl,
-}: LiveSlideStripHeaderProps) {
+export function LiveSlideStripHeader({ state, actions }: LiveSlideStripHeaderProps) {
+  const { title, slideIndex, totalSlides, isMinimized, canZoomIn, canZoomOut, outputControl } = state;
+  const { onZoomIn, onZoomOut, onPrev, onNext, onClearScreen, onToggleMinimized, onToggleOutputControl } = actions;
   const canNavigate = totalSlides > 1;
   const displayIndex = totalSlides > 0 ? Math.min(slideIndex + 1, totalSlides) : 1;
   const displayTotal = Math.max(totalSlides, 1);

@@ -93,20 +93,24 @@ export function LiveSlideStrip({
       className="flex shrink-0 flex-col select-none"
     >
       <LiveSlideStripHeader
-        title={state.foreground.title || 'Ao Vivo'}
-        slideIndex={state.foreground.slideIndex}
-        totalSlides={totalSlides}
-        isMinimized={isMinimized}
-        canZoomIn={canZoomIn}
-        canZoomOut={canZoomOut}
-        onZoomIn={zoomIn}
-        onZoomOut={zoomOut}
-        onPrev={() => dispatch({ type: 'NAV_PREV' })}
-        onNext={() => dispatch({ type: 'NAV_NEXT' })}
-        onClearScreen={() => dispatch({ type: 'CLEAR_SCREEN' })}
-        onToggleMinimized={toggleMinimized}
-        outputControl={state.outputControl}
-        onToggleOutputControl={target => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target })}
+        state={{
+          title: state.foreground.title || 'Ao Vivo',
+          slideIndex: state.foreground.slideIndex,
+          totalSlides,
+          isMinimized,
+          canZoomIn,
+          canZoomOut,
+          outputControl: state.outputControl,
+        }}
+        actions={{
+          onZoomIn: zoomIn,
+          onZoomOut: zoomOut,
+          onPrev: () => dispatch({ type: 'NAV_PREV' }),
+          onNext: () => dispatch({ type: 'NAV_NEXT' }),
+          onClearScreen: () => dispatch({ type: 'CLEAR_SCREEN' }),
+          onToggleMinimized: toggleMinimized,
+          onToggleOutputControl: target => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target }),
+        }}
       />
 
       {!isMinimized && (
