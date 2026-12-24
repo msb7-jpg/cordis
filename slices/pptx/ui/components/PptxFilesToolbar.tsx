@@ -3,53 +3,44 @@
  * @description Barra de ferramentas e breadcrumb de pastas para o painel de apresentações PPTX/PDF.
  */
 
-import type { RefObject } from 'react';
 import { FolderPlus, FolderOpen, RefreshCw, Upload } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { FileInput } from '@ui/components/ui/file-input';
 import { SearchInput } from '@ui/components/ui/input';
 import { Surface } from '@ui/components/ui/surface';
 import { MediaFolderBreadcrumbs } from '@slices/media/ui/components/MediaFolderBreadcrumbs';
+import type { PptxFilesToolbarActions, PptxFilesToolbarState } from '../types/pptx-files-types';
 
 /** Propriedades da barra de ferramentas do painel de arquivos PPTX/PDF. */
 interface PptxFilesToolbarProps {
-  searchQuery: string;
-  onSearchChange: (value: string) => void;
-  currentFolder: string;
-  onSelectFolder: (folder: string) => void;
-  immediateChildFoldersCount: number;
-  selectedCount: number;
-  isUploading: boolean;
-  dropTargetFolder: string | null;
-  onDropTargetChange: (folder: string | null) => void;
-  onFolderDropMove: (event: React.DragEvent, targetFolder: string) => void;
-  fileInputRef: RefObject<HTMLInputElement | null>;
-  onUploadFiles: (files: FileList) => void;
-  onCreateFolder: () => void;
-  onOpenLocalFolder: () => void;
-  onRescan: () => void;
+  state: PptxFilesToolbarState;
+  actions: PptxFilesToolbarActions;
 }
 
 /**
  * Renderiza barra de busca, ações de pasta/importação e navegação breadcrumb de apresentações.
  */
-export function PptxFilesToolbar({
-  searchQuery,
-  onSearchChange,
-  currentFolder,
-  onSelectFolder,
-  immediateChildFoldersCount,
-  selectedCount,
-  isUploading,
-  dropTargetFolder,
-  onDropTargetChange,
-  onFolderDropMove,
-  fileInputRef,
-  onUploadFiles,
-  onCreateFolder,
-  onOpenLocalFolder,
-  onRescan,
-}: PptxFilesToolbarProps) {
+export function PptxFilesToolbar({ state, actions }: PptxFilesToolbarProps) {
+  const {
+    searchQuery,
+    currentFolder,
+    immediateChildFoldersCount,
+    selectedCount,
+    isUploading,
+    dropTargetFolder,
+    fileInputRef,
+  } = state;
+  const {
+    onSearchChange,
+    onSelectFolder,
+    onDropTargetChange,
+    onFolderDropMove,
+    onUploadFiles,
+    onCreateFolder,
+    onOpenLocalFolder,
+    onRescan,
+  } = actions;
+
   const showBreadcrumbs = Boolean(currentFolder) || immediateChildFoldersCount > 0 || selectedCount > 0;
 
   return (

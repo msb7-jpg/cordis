@@ -128,10 +128,10 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
   - Integração direcionada para nós de ação no módulo de automação (troca de cena, blackout, CUEs) conectados ao sistema de toasts.
   - **Especificação completa:** Ver `docs/plans/lumikit-integration-and-global-toasts.md`.
 
-- [~] **Prop drilling (> 3 níveis)**
-  - Confirmado até 6 níveis (músicas, Bíblia, Roteiro) e 4 níveis (TopBar, menu de contexto de mídia).
-  - Refatorar usando slots de composição e contextos com escopo (`MediaGridContext` / `LiturgyTabContext`).
+- [x] **Prop drilling (> 3 níveis)**
+  - Resolvido com Scoped Signals Context (`BibleStudioContext`, `LiturgyScheduleContext`) e agrupamento de opções (`projection`, `songs`, `bible`).
+  - Documentação completa e matriz de resolução em `docs/notes/refactoring-prop-drilling-and-bloated-components.md`.
 
-- [~] **Componentes com excesso de props**
-  - Confirmado até 28 props (`MediaContextMenuProps`) e 21 props (`LiturgyScheduleColumnProps`, `OperatorTopBarProps`).
-  - Reduzir junto com a refatoração de prop drilling.
+- [x] **Componentes com excesso de props**
+  - Resolvido em todos os componentes do monorepo (reduções de até 28 para 2 props).
+  - Regra mecânica criada e ativada em `eslint.config.js`: `component-exports/max-component-props` com limite rígido de 12 props e ZERO allowlist.

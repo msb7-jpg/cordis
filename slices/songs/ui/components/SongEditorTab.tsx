@@ -11,49 +11,25 @@ import { Field, Label } from '@ui/components/ui/label';
 import { Surface } from '@ui/components/ui/surface';
 import { Textarea } from '@ui/components/ui/textarea';
 import { SlidePreviewCard } from '@slices/navigation/ui/components/SlidePreviewCard';
-import type { MediaItem } from '@slices/media/contracts/media-contracts';
 import { getMediaThumbUrl } from '@slices/media/ui/services/media-urls';
+import type { SongEditorFormActions, SongEditorFormData } from '../types/song-editor-types';
 import { SongBackgroundCarousel } from './SongBackgroundCarousel';
 
 /**
  * Propriedades da aba de edição visual de músicas.
  */
 interface SongEditorTabProps {
-  title: string;
-  artist: string;
-  rawLyrics: string;
-  selectedBgId: string;
-  mediaItems: MediaItem[];
-  liveSlides: string[][];
-  selectedMediaBg: MediaItem | null;
+  data: SongEditorFormData;
+  actions: SongEditorFormActions;
   isSaving: boolean;
-  isEditing: boolean;
-  onChangeTitle: (value: string) => void;
-  onChangeArtist: (value: string) => void;
-  onChangeLyrics: (value: string) => void;
-  onChangeSelectedBgId: (value: string) => void;
-  onSave: () => void;
 }
 
 /**
  * Editor de letra e metadados com grade de pré-visualização de slides 16:9.
  */
-export function SongEditorTab({
-  title,
-  artist,
-  rawLyrics,
-  selectedBgId,
-  mediaItems,
-  liveSlides,
-  selectedMediaBg,
-  isSaving,
-  isEditing,
-  onChangeTitle,
-  onChangeArtist,
-  onChangeLyrics,
-  onChangeSelectedBgId,
-  onSave,
-}: SongEditorTabProps) {
+export function SongEditorTab({ data, actions, isSaving }: SongEditorTabProps) {
+  const { title, artist, rawLyrics, selectedBgId, mediaItems, liveSlides, selectedMediaBg, isEditing } = data;
+  const { onChangeTitle, onChangeArtist, onChangeLyrics, onChangeSelectedBgId, onSave } = actions;
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
       <div className="flex flex-col gap-3">

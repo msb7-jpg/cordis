@@ -105,29 +105,33 @@ export function LiturgyScheduleColumn(props: LiturgyScheduleColumnProps) {
 
       {controller.contextMenu.isOpen && (
         <LiturgyContextMenu
-          posX={controller.contextMenu.posX}
-          posY={controller.contextMenu.posY}
-          targetItem={controller.contextMenu.item}
-          hasSelectedSong={Boolean(selectedSong)}
-          hasSelectedBible={Boolean(activeBible)}
-          onClose={controller.handleCloseContextMenu}
-          onProjectItem={item => (onProjectItem ? onProjectItem(item) : onSelectItem?.(item))}
-          onEditNote={controller.handleEditNote}
-          onDuplicateItem={controller.handleDuplicateItem}
-          onMoveItemUp={controller.handleMoveItemUp}
-          onMoveItemDown={controller.handleMoveItemDown}
-          onDeleteItem={controller.handleRemoveItem}
-          onAddSelectedSong={handleAddSelectedSong}
-          onAddSelectedBible={handleAddSelectedBible}
-          onOpenBibleExplorer={onOpenBibleExplorer}
-          onOpenQuickText={() => controller.setIsQuickTextOpen(true)}
-          onAddCountdown={controller.handleAddCountdown}
-          onAddNote={controller.handleAddNote}
-          onAddMediaTab={() => {
-            tabs.activeTab.value = 'IMAGENS';
+          target={{
+            posX: controller.contextMenu.posX,
+            posY: controller.contextMenu.posY,
+            targetItem: controller.contextMenu.item,
+            hasSelectedSong: Boolean(selectedSong),
+            hasSelectedBible: Boolean(activeBible),
           }}
-          onAddFileTab={() => {
-            tabs.activeTab.value = 'ARQUIVOS';
+          actions={{
+            onClose: controller.handleCloseContextMenu,
+            onProjectItem: item => (onProjectItem ? onProjectItem(item) : onSelectItem?.(item)),
+            onEditNote: controller.handleEditNote,
+            onDuplicateItem: controller.handleDuplicateItem,
+            onMoveItemUp: controller.handleMoveItemUp,
+            onMoveItemDown: controller.handleMoveItemDown,
+            onDeleteItem: controller.handleRemoveItem,
+            onAddSelectedSong: handleAddSelectedSong,
+            onAddSelectedBible: handleAddSelectedBible,
+            onOpenBibleExplorer,
+            onOpenQuickText: () => controller.setIsQuickTextOpen(true),
+            onAddCountdown: controller.handleAddCountdown,
+            onAddNote: controller.handleAddNote,
+            onAddMediaTab: () => {
+              tabs.activeTab.value = 'IMAGENS';
+            },
+            onAddFileTab: () => {
+              tabs.activeTab.value = 'ARQUIVOS';
+            },
           }}
         />
       )}

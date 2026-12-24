@@ -103,17 +103,7 @@ export function OperatorView(props: OperatorViewProps) {
         stageState={stageState}
         connected={connected}
         dispatch={dispatch}
-        isSpotlightOpen={controller.isSpotlightOpen}
-        setIsSpotlightOpen={controller.setIsSpotlightOpen}
-        isBibleStudioOpen={controller.isBibleStudioOpen}
-        setIsBibleStudioOpen={controller.setIsBibleStudioOpen}
-        onSelectSong={controller.handleSelectSong}
-        onSelectBible={controller.handleSelectBible}
-        onProjectBibleVerse={controller.handleProjectBibleVerse}
-        onAddBibleToLiturgy={controller.handleAddBibleToLiturgy}
-        onChangeDualVersion={controller.handleChangeDualVersion}
-        activeBible={controller.activeBible}
-        dualBibleVersion={controller.dualBibleVersion}
+        controller={controller}
         updater={updater}
         modals={modals}
       />

@@ -5,7 +5,6 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import type { ActionCommand, ScreenState } from '@cordis/core';
-import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
 import { BibleDownloadModal } from '@slices/bible/ui/components/BibleDownloadModal';
 import { BibleStudioModal } from '@slices/bible/ui/components/BibleStudioModal';
 import { AutomationModal } from '@slices/automation/ui/components/AutomationModal';
@@ -23,6 +22,7 @@ import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
 import { StageControlModal } from '@slices/stage/ui/components/StageControlModal';
 import { TrashModal } from '@slices/trash/ui/components/TrashModal';
 import { HolyricsImportModal } from '@slices/holyrics-import/ui/components/HolyricsImportModal';
+import type { useOperatorController } from '../hooks/useOperatorController';
 import type { useOperatorModalsAndLiturgy } from '../hooks/useOperatorModalsAndLiturgy';
 import { SpotlightDialog } from './SpotlightDialog';
 
@@ -34,17 +34,7 @@ interface OperatorModalsStackProps {
   stageState: LiveStageState;
   connected: boolean;
   dispatch: (cmd: ActionCommand) => void;
-  isSpotlightOpen: boolean;
-  setIsSpotlightOpen: (open: boolean) => void;
-  isBibleStudioOpen: boolean;
-  setIsBibleStudioOpen: (open: boolean) => void;
-  onSelectSong: (songId: string) => void;
-  onSelectBible: (lookup: BibleLookupResponse, focusVerseIndex?: number) => void;
-  onProjectBibleVerse: (lookup: BibleLookupResponse, verseIndex: number) => void;
-  onAddBibleToLiturgy: (reference: string, version: string, dualVersion?: string) => void;
-  onChangeDualVersion: (nextDualVersion: string | null) => Promise<void>;
-  activeBible: BibleLookupResponse | null;
-  dualBibleVersion: string | null;
+  controller: ReturnType<typeof useOperatorController>;
   updater: ReturnType<typeof useAppUpdater>;
   modals: ReturnType<typeof useOperatorModalsAndLiturgy>;
 }
@@ -57,17 +47,7 @@ export function OperatorModalsStack({
   stageState,
   connected,
   dispatch,
-  isSpotlightOpen,
-  setIsSpotlightOpen,
-  isBibleStudioOpen,
-  setIsBibleStudioOpen,
-  onSelectSong,
-  onSelectBible,
-  onProjectBibleVerse,
-  onAddBibleToLiturgy,
-  onChangeDualVersion,
-  activeBible,
-  dualBibleVersion,
+  controller,
   updater,
   modals,
 }: OperatorModalsStackProps) {
@@ -76,10 +56,10 @@ export function OperatorModalsStack({
   return (
     <>
       <SpotlightDialog
-        isOpen={isSpotlightOpen}
-        onClose={() => setIsSpotlightOpen(false)}
-        onSelectSong={onSelectSong}
-        onSelectBible={onSelectBible}
+        isOpen={controller.isSpotlightOpen}
+        onClose={() => controller.setIsSpotlightOpen(false)}
+        onSelectSong={controller.handleSelectSong}
+        onSelectBible={controller.handleSelectBible}
         onToggleOutputControl={target => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target })}
         onOpenTrash={() => {
           modals.isTrashOpen.value = true;
@@ -120,16 +100,16 @@ export function OperatorModalsStack({
         dispatch={dispatch}
       />
       <BibleStudioModal
-        isOpen={isBibleStudioOpen}
+        isOpen={controller.isBibleStudioOpen}
         state={state}
-        initialLookup={activeBible}
-        dualVersion={dualBibleVersion}
-        onClose={() => setIsBibleStudioOpen(false)}
-        onSelectWorkspaceLookup={onSelectBible}
-        onProjectLookup={onProjectBibleVerse}
-        onAddToLiturgy={onAddBibleToLiturgy}
+        initialLookup={controller.activeBible}
+        dualVersion={controller.dualBibleVersion}
+        onClose={() => controller.setIsBibleStudioOpen(false)}
+        onSelectWorkspaceLookup={controller.handleSelectBible}
+        onProjectLookup={controller.handleProjectBibleVerse}
+        onAddToLiturgy={controller.handleAddBibleToLiturgy}
         onChangeDualVersion={nextDual => {
-          void onChangeDualVersion(nextDual);
+          void controller.handleChangeDualVersion(nextDual);
         }}
         onOpenBibleDownloads={() => {
           modals.isBibleDownloadsOpen.value = true;
@@ -146,7 +126,7 @@ export function OperatorModalsStack({
         onClose={() => {
           modals.isSongHistoryOpen.value = false;
         }}
-        onSelectSong={onSelectSong}
+        onSelectSong={controller.handleSelectSong}
       />
       <SongImporterModal
         isOpen={modals.isSongImporterOpen.value}

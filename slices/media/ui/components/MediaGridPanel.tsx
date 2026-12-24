@@ -134,23 +134,27 @@ export function MediaGridPanel({
             )}
 
             <MediaVirtualizedRows
-              totalSize={totalSize}
-              virtualItems={virtualItems}
-              mediaRows={mediaRows}
-              activeBackground={activeBackground}
-              currentAudioTrackId={playbackSnapshot.currentTrack?.id ?? null}
-              selectedIds={marquee.selectedIds}
-              filteredMedia={filteredMedia}
-              isMarqueeActive={marquee.isMarqueeActive}
-              isSelected={marquee.isSelected}
-              onItemClick={marquee.handleItemClick}
-              onApplyBackground={actions.handleApplyBackground}
-              onProjectMedia={onProjectMedia}
-              onDragMediaItem={onDragMediaItem}
-              onPreviewItem={item => (previewItem.value = item)}
-              onDeleteMedia={itemId => void actions.handleDeleteMedia(itemId)}
-              onOpenCardContextMenu={(item, posX, posY, isBatch) => {
-                contextMenu.value = isBatch ? { mode: 'batch', posX, posY } : { mode: 'item', posX, posY, item };
+              state={{
+                totalSize,
+                virtualItems,
+                mediaRows,
+                activeBackground,
+                currentAudioTrackId: playbackSnapshot.currentTrack?.id ?? null,
+                selectedIds: marquee.selectedIds,
+                filteredMedia,
+                isMarqueeActive: marquee.isMarqueeActive,
+                isSelected: marquee.isSelected,
+              }}
+              actions={{
+                onItemClick: marquee.handleItemClick,
+                onApplyBackground: actions.handleApplyBackground,
+                onProjectMedia,
+                onDragMediaItem,
+                onPreviewItem: item => (previewItem.value = item),
+                onDeleteMedia: itemId => void actions.handleDeleteMedia(itemId),
+                onOpenCardContextMenu: (item, posX, posY, isBatch) => {
+                  contextMenu.value = isBatch ? { mode: 'batch', posX, posY } : { mode: 'item', posX, posY, item };
+                },
               }}
             />
           </div>

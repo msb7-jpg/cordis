@@ -42,60 +42,61 @@ export interface MenuActionEntry {
  * @returns Lista de ações aplicáveis ao item.
  */
 export function buildTargetItemActions(props: LiturgyContextMenuProps, targetItem: LiturgyItem): MenuActionEntry[] {
+  const { actions } = props;
   const entries: Array<MenuActionEntry | null> = [
-    props.onProjectItem
+    actions.onProjectItem
       ? {
           key: 'project',
           label: 'Projetar Agora',
           icon: Play,
           iconClass: 'text-live-foreground',
-          onClick: () => props.onProjectItem?.(targetItem),
+          onClick: () => actions.onProjectItem?.(targetItem),
         }
       : null,
-    targetItem.type === 'TEXT' && props.onEditNote
+    targetItem.type === 'TEXT' && actions.onEditNote
       ? {
           key: 'edit-note',
           label: 'Editar Anotação',
           icon: Pencil,
           iconClass: 'text-muted-foreground',
-          onClick: () => props.onEditNote?.(targetItem),
+          onClick: () => actions.onEditNote?.(targetItem),
         }
       : null,
-    props.onDuplicateItem
+    actions.onDuplicateItem
       ? {
           key: 'duplicate',
           label: 'Duplicar no Roteiro',
           icon: Copy,
           iconClass: 'text-muted-foreground',
-          onClick: () => props.onDuplicateItem?.(targetItem),
+          onClick: () => actions.onDuplicateItem?.(targetItem),
         }
       : null,
-    props.onMoveItemUp
+    actions.onMoveItemUp
       ? {
           key: 'move-up',
           label: 'Mover para Cima',
           icon: ArrowUp,
           iconClass: 'text-muted-foreground',
-          onClick: () => props.onMoveItemUp?.(targetItem),
+          onClick: () => actions.onMoveItemUp?.(targetItem),
         }
       : null,
-    props.onMoveItemDown
+    actions.onMoveItemDown
       ? {
           key: 'move-down',
           label: 'Mover para Baixo',
           icon: ArrowDown,
           iconClass: 'text-muted-foreground',
-          onClick: () => props.onMoveItemDown?.(targetItem),
+          onClick: () => actions.onMoveItemDown?.(targetItem),
         }
       : null,
-    props.onDeleteItem
+    actions.onDeleteItem
       ? {
           key: 'delete',
           label: 'Remover do Roteiro',
           icon: Trash2,
           iconClass: '',
           destructive: true,
-          onClick: () => props.onDeleteItem?.(targetItem.id),
+          onClick: () => actions.onDeleteItem?.(targetItem.id),
         }
       : null,
   ];
@@ -120,50 +121,51 @@ function pushAction(
  * @returns Lista de ações de inserção disponíveis.
  */
 export function buildAddActions(props: LiturgyContextMenuProps): MenuActionEntry[] {
+  const { target, actions } = props;
   const entries: MenuActionEntry[] = [];
   pushAction(
     entries,
-    props.onAddSelectedSong,
+    actions.onAddSelectedSong,
     { key: 'song', label: 'Música Selecionada', icon: Music, iconClass: 'text-muted-foreground' },
-    Boolean(props.hasSelectedSong),
+    Boolean(target.hasSelectedSong),
   );
   pushAction(
     entries,
-    props.onAddSelectedBible,
+    actions.onAddSelectedBible,
     { key: 'bible', label: 'Leitura Bíblica Atual', icon: BookOpen, iconClass: 'text-muted-foreground' },
-    Boolean(props.hasSelectedBible),
+    Boolean(target.hasSelectedBible),
   );
-  pushAction(entries, props.onOpenBibleExplorer, {
+  pushAction(entries, actions.onOpenBibleExplorer, {
     key: 'bible-explorer',
     label: 'Passagem Bíblica...',
     icon: BookOpen,
     iconClass: 'text-muted-foreground',
   });
-  pushAction(entries, props.onOpenQuickText, {
+  pushAction(entries, actions.onOpenQuickText, {
     key: 'quick-text',
     label: 'Aviso Rápido / Texto',
     icon: MessageSquare,
     iconClass: 'text-muted-foreground',
   });
-  pushAction(entries, props.onAddCountdown, {
+  pushAction(entries, actions.onAddCountdown, {
     key: 'countdown',
     label: 'Contagem Regressiva (5 min)',
     icon: Clock,
     iconClass: 'text-muted-foreground',
   });
-  pushAction(entries, props.onAddMediaTab, {
+  pushAction(entries, actions.onAddMediaTab, {
     key: 'media',
     label: 'Imagem ou Vídeo...',
     icon: ImageIcon,
     iconClass: 'text-muted-foreground',
   });
-  pushAction(entries, props.onAddFileTab, {
+  pushAction(entries, actions.onAddFileTab, {
     key: 'file',
     label: 'Arquivo / Apresentação...',
     icon: Presentation,
     iconClass: 'text-muted-foreground',
   });
-  pushAction(entries, props.onAddNote, {
+  pushAction(entries, actions.onAddNote, {
     key: 'note',
     label: 'Anotação de Culto',
     icon: FileText,

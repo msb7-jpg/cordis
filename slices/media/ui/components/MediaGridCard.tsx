@@ -9,24 +9,14 @@ import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import { Surface } from '@ui/components/ui/surface';
 import type { MediaItem } from '../../contracts/media-contracts';
+import type { MediaGridCardActions, MediaGridCardState } from '../types/media-grid-types';
 import { getMediaThumbUrl } from '../services/media-urls';
 import { useVideoThumbnailFallback } from '../hooks/useVideoThumbnailFallback';
 
 /** Propriedades de um card de mídia na grade virtualizada. */
 interface MediaGridCardProps {
-  item: MediaItem;
-  isCurrentlyActive: boolean;
-  isCardSelected: boolean;
-  selectedIds: Set<string>;
-  filteredMedia: MediaItem[];
-  isMarqueeActive: boolean;
-  onItemClick: (id: string, event: React.MouseEvent) => { handledAsMultiSelect: boolean };
-  onApplyBackground: (item: MediaItem) => void;
-  onProjectMedia?: (item: MediaItem) => void;
-  onDragMediaItem?: (event: React.DragEvent, item: MediaItem) => void;
-  onPreviewItem: (item: MediaItem) => void;
-  onDeleteMedia: (itemId: string) => void;
-  onOpenContextMenu: (posX: number, posY: number, isBatch: boolean) => void;
+  state: MediaGridCardState;
+  actions: MediaGridCardActions;
 }
 
 function MediaThumb({ item }: { item: MediaItem }) {
@@ -63,21 +53,17 @@ function MediaThumb({ item }: { item: MediaItem }) {
 /**
  * Renderiza um card interativo e arrastável para um item de imagem, vídeo ou áudio.
  */
-export function MediaGridCard({
-  item,
-  isCurrentlyActive,
-  isCardSelected,
-  selectedIds,
-  filteredMedia,
-  isMarqueeActive,
-  onItemClick,
-  onApplyBackground,
-  onProjectMedia,
-  onDragMediaItem,
-  onPreviewItem,
-  onDeleteMedia,
-  onOpenContextMenu,
-}: MediaGridCardProps) {
+export function MediaGridCard({ state, actions }: MediaGridCardProps) {
+  const { item, isCurrentlyActive, isCardSelected, selectedIds, filteredMedia, isMarqueeActive } = state;
+  const {
+    onItemClick,
+    onApplyBackground,
+    onProjectMedia,
+    onDragMediaItem,
+    onPreviewItem,
+    onDeleteMedia,
+    onOpenContextMenu,
+  } = actions;
   const streamUrl = `/api/media/stream/${encodeURIComponent(item.id)}`;
 
   return (

@@ -81,21 +81,27 @@ export function OperatorConsoleColumns({
           workspaceItem={controller.workspaceItem}
           workspaceFocusedIndex={controller.workspaceFocusedIndex}
           setWorkspaceFocusedIndex={controller.setWorkspaceFocusedIndex}
-          activeBible={controller.activeBible}
-          dualBibleVersion={controller.dualBibleVersion}
-          currentSong={controller.currentSong}
-          isLoadingSongDetail={controller.isLoadingSongDetail}
           dispatch={dispatch}
-          onChangeDualVersion={controller.handleChangeDualVersion}
-          onSelectBible={controller.handleSelectBible}
-          onProjectBibleVerse={controller.handleProjectBibleVerse}
-          onAddBibleToLiturgy={controller.handleAddBibleToLiturgy}
-          onOpenBibleStudio={() => controller.setIsBibleStudioOpen(true)}
-          onProjectSongStanza={controller.handleProjectSongStanza}
-          onProjectTextSlide={controller.handleProjectTextSlide}
-          onEditSong={modals.openSongImporter}
-          onEditNote={modals.openNoteEditor}
-          onDeckRerendered={controller.handleInspectPptxDeck}
+          songs={{
+            currentSong: controller.currentSong,
+            isLoadingSongDetail: controller.isLoadingSongDetail,
+            onProjectSongStanza: controller.handleProjectSongStanza,
+            onEditSong: modals.openSongImporter,
+          }}
+          bible={{
+            activeBible: controller.activeBible,
+            dualBibleVersion: controller.dualBibleVersion,
+            onChangeDualVersion: controller.handleChangeDualVersion,
+            onSelectBible: controller.handleSelectBible,
+            onProjectBibleVerse: controller.handleProjectBibleVerse,
+            onAddBibleToLiturgy: controller.handleAddBibleToLiturgy,
+            onOpenBibleStudio: () => controller.setIsBibleStudioOpen(true),
+          }}
+          handlers={{
+            onProjectTextSlide: controller.handleProjectTextSlide,
+            onEditNote: modals.openNoteEditor,
+            onDeckRerendered: controller.handleInspectPptxDeck,
+          }}
         />
         <OutputMonitorPanel
           state={state}
