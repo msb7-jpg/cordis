@@ -98,12 +98,6 @@ export function useSongImporterController(isOpen: boolean, songToEdit?: Song | n
         songToEdit,
       });
       await songsService.upsert(payload);
-      status.value = {
-        type: 'success',
-        text: songToEdit
-          ? `Música "${payload.title}" atualizada com sucesso!`
-          : `Música "${payload.title}" salva no acervo com sucesso!`,
-      };
       if (!songToEdit) {
         title.value = '';
         artist.value = '';
@@ -111,6 +105,12 @@ export function useSongImporterController(isOpen: boolean, songToEdit?: Song | n
         selectedBgId.value = '';
       }
       onImported?.();
+      status.value = {
+        type: 'success',
+        text: songToEdit
+          ? `Música "${payload.title}" atualizada com sucesso!`
+          : `Música "${payload.title}" salva no acervo com sucesso!`,
+      };
     } catch (error) {
       status.value = {
         type: 'error',

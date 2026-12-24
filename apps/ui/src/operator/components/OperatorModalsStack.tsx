@@ -157,6 +157,9 @@ export function OperatorModalsStack({
         }}
         onImported={() => {
           void queryClient.invalidateQueries({ queryKey: songKeys.all });
+          void queryClient.refetchQueries({ queryKey: songKeys.all });
+          modals.isSongImporterOpen.value = false;
+          modals.songBeingEdited.value = null;
         }}
       />
       <DiagnosticsModal
