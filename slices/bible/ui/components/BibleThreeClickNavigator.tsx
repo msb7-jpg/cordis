@@ -6,36 +6,26 @@
 import { Button } from '@ui/components/ui/button';
 import { Label } from '@ui/components/ui/label';
 import { Surface } from '@ui/components/ui/surface';
-import type { BibleBookSummary, BibleVerse } from '../../contracts/bible-contracts';
-import type { BibleBookDisplayMode, BibleTestamentFilter } from '../hooks/bible-studio-helpers';
+import { useBibleStudioContext } from '../context/BibleStudioContext';
 import { BibleBookGridSection } from './BibleBookGridSection';
 
 /**
  * Propriedades do navegador 3 cliques da coluna direita do `BibleStudioModal`.
  */
-interface BibleThreeClickNavigatorProps {
-  books: BibleBookSummary[];
-  activeBook: BibleBookSummary | null;
-  activeChapter: number | null;
-  verses: BibleVerse[];
-  testamentFilter: BibleTestamentFilter;
-  bookDisplayMode: BibleBookDisplayMode;
-  isLoadingBooks: boolean;
-  liveVerseNumber: number | null;
-  isVerseInRange: (verseNumber: number) => boolean;
-  onChangeTestament: (next: BibleTestamentFilter) => void;
-  onChangeDisplayMode: (next: BibleBookDisplayMode) => void;
-  onSelectBook: (book: BibleBookSummary) => void;
-  onSelectChapter: (chapter: number) => void;
-  onClickVerse: (verseNumber: number, isShiftKey: boolean) => void;
-  onDoubleClickVerse: (verseIndex: number) => void;
-}
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+interface BibleThreeClickNavigatorProps {}
 
 /**
  * Renderiza a grade dos 66 livros e as grades lado a lado de capítulos e versículos.
+ *
+ * @param _props - Propriedades do navegador em três cliques.
+ * @returns Elemento JSX do navegador em três cliques.
  */
-export function BibleThreeClickNavigator(props: BibleThreeClickNavigatorProps) {
-  const { activeBook, activeChapter, verses, liveVerseNumber, isVerseInRange } = props;
+export function BibleThreeClickNavigator(_props?: BibleThreeClickNavigatorProps) {
+  const { controller: ctrl, liveVerseNumber } = useBibleStudioContext();
+  const activeBook = ctrl.activeBook;
+  const activeChapter = ctrl.activeChapter;
+  const verses = ctrl.currentLookup?.verses ?? [];
   const chapters = activeBook
     ? Array.from({ length: Math.max(0, activeBook.chaptersCount) }, (_, index) => index + 1)
     : [];
@@ -50,14 +40,14 @@ export function BibleThreeClickNavigator(props: BibleThreeClickNavigatorProps) {
       className="flex h-full min-h-0 min-w-0 flex-col"
     >
       <BibleBookGridSection
-        books={props.books}
+        books={ctrl.filteredBooks}
         activeBookNumber={activeBook?.number ?? null}
-        testamentFilter={props.testamentFilter}
-        displayMode={props.bookDisplayMode}
-        isLoadingBooks={props.isLoadingBooks}
-        onChangeTestament={props.onChangeTestament}
-        onChangeDisplayMode={props.onChangeDisplayMode}
-        onSelectBook={props.onSelectBook}
+        testamentFilter={ctrl.testamentFilter}
+        displayMode={ctrl.bookDisplayMode}
+        isLoadingBooks={ctrl.isLoadingBooks}
+        onChangeTestament={ctrl.setTestamentFilter}
+        onChangeDisplayMode={ctrl.setBookDisplayMode}
+        onSelectBook={book => void ctrl.openChapter(book.number, 1)}
       />
 
       <Surface border="top" padding="t-md" gap="md" className="grid min-h-0 basis-2/5 grid-cols-2">
@@ -73,7 +63,9 @@ export function BibleThreeClickNavigator(props: BibleThreeClickNavigatorProps) {
                 key={chapter}
                 size="sm"
                 variant={activeChapter === chapter ? 'default' : 'ghost'}
-                onClick={() => props.onSelectChapter(chapter)}
+                onClick={() => {
+                  if (activeBook) void ctrl.openChapter(activeBook.number, chapter);
+                }}
                 className="justify-start"
               >
                 <span className="font-mono tabular-nums">{chapter}</span>
@@ -91,7 +83,7 @@ export function BibleThreeClickNavigator(props: BibleThreeClickNavigatorProps) {
           <div className="grid min-h-0 flex-1 grid-cols-5 content-start gap-1 overflow-y-auto pr-1">
             {verses.map((verseItem, index) => {
               const isLive = liveVerseNumber === verseItem.verse;
-              const isInRange = isVerseInRange(verseItem.verse);
+              const isInRange = ctrl.range.isVerseInRange(verseItem.verse);
               const variant = isLive ? 'positive' : isInRange ? 'subtle' : 'ghost';
               return (
                 <Button
@@ -99,8 +91,8 @@ export function BibleThreeClickNavigator(props: BibleThreeClickNavigatorProps) {
                   size="sm"
                   variant={variant}
                   title={`v. ${verseItem.verse} (Shift+Clique seleciona intervalo)`}
-                  onClick={event => props.onClickVerse(verseItem.verse, event.shiftKey)}
-                  onDoubleClick={() => props.onDoubleClickVerse(index)}
+                  onClick={event => ctrl.handleClickVerse(verseItem.verse, event.shiftKey)}
+                  onDoubleClick={() => ctrl.handleProjectVerse(index)}
                   className="justify-start"
                 >
                   <span className="font-mono tabular-nums">{verseItem.verse}</span>

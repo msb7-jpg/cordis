@@ -14,6 +14,7 @@ import { BookOpen, Download } from '@ui/components/ui/icons';
 import type { BibleLookupResponse } from '../../contracts/bible-contracts';
 import { resolveLiveVerseNumber } from '../hooks/bible-studio-helpers';
 import { useBibleStudioController } from '../hooks/useBibleStudioController';
+import { BibleStudioProvider, type BibleStudioContextValue } from '../context/BibleStudioContext';
 import { BibleStudioFooter } from './BibleStudioFooter';
 import { BibleStudioReadingPane } from './BibleStudioReadingPane';
 import { BibleStudioSearchBar } from './BibleStudioSearchBar';
@@ -136,51 +137,14 @@ export function BibleStudioModal(props: BibleStudioModalProps) {
         />
 
         <ModalBody padding="none" scrollable={false} className="grid min-h-0 flex-1 grid-cols-12">
-          <div className="col-span-7 min-h-0 min-w-0">
-            <BibleStudioReadingPane
-              lookup={ctrl.currentLookup}
-              activeBook={ctrl.activeBook}
-              hasKeywordSearch={ctrl.hasKeywordSearch}
-              keywordResults={ctrl.suggestedVerses}
-              isLoadingChapter={ctrl.isLoadingChapter}
-              isLoadingSuggest={ctrl.isLoadingSuggest}
-              selectedRange={ctrl.range.selectedRange}
-              targetReferenceLabel={ctrl.targetReferenceLabel}
-              liveVerseNumber={liveVerseNumber}
-              feedbackMessage={ctrl.feedbackMessage}
-              onStepChapter={ctrl.handleStepChapter}
-              onClickVerse={ctrl.handleClickVerse}
-              onProjectVerse={ctrl.handleProjectVerse}
-              onProjectSelection={ctrl.handleProjectSelection}
-              onSetRange={ctrl.range.setRange}
-              onClearRange={ctrl.range.clearRange}
-              onAddSelectionToLiturgy={ctrl.handleAddSelectionToLiturgy}
-              onAddReferenceToLiturgy={ctrl.handleAddReferenceToLiturgy}
-              onSelectKeywordResult={ctrl.handleSelectKeywordResult}
-              onClearSearch={ctrl.clearSearch}
-            />
-          </div>
-          <div className="col-span-5 min-h-0 min-w-0">
-            <BibleThreeClickNavigator
-              books={ctrl.filteredBooks}
-              activeBook={ctrl.activeBook}
-              activeChapter={ctrl.activeChapter}
-              verses={ctrl.currentLookup?.verses ?? []}
-              testamentFilter={ctrl.testamentFilter}
-              bookDisplayMode={ctrl.bookDisplayMode}
-              isLoadingBooks={ctrl.isLoadingBooks}
-              liveVerseNumber={liveVerseNumber}
-              isVerseInRange={ctrl.range.isVerseInRange}
-              onChangeTestament={ctrl.setTestamentFilter}
-              onChangeDisplayMode={ctrl.setBookDisplayMode}
-              onSelectBook={book => void ctrl.openChapter(book.number, 1)}
-              onSelectChapter={chapter => {
-                if (ctrl.activeBook) void ctrl.openChapter(ctrl.activeBook.number, chapter);
-              }}
-              onClickVerse={ctrl.handleClickVerse}
-              onDoubleClickVerse={ctrl.handleProjectVerse}
-            />
-          </div>
+          <BibleStudioProvider value={{ controller: ctrl, liveVerseNumber } satisfies BibleStudioContextValue}>
+            <div className="col-span-7 min-h-0 min-w-0">
+              <BibleStudioReadingPane />
+            </div>
+            <div className="col-span-5 min-h-0 min-w-0">
+              <BibleThreeClickNavigator />
+            </div>
+          </BibleStudioProvider>
         </ModalBody>
         <BibleStudioFooter />
       </Surface>

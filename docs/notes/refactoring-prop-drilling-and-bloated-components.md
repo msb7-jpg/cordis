@@ -1,0 +1,77 @@
+# Relatório de Refatoração: Prop Drilling, Excesso de Callbacks e Componentes com Excesso de Props
+
+Este documento documenta o diagnóstico inicial, os arquivos afetados, as soluções arquiteturais adotadas e a matriz de verificação para eliminação de prop drilling, callbacks excessivos e componentes com interfaces de props infladas no Cordis.
+
+---
+
+## 1. Problemas Iniciais Apontados
+
+Conforme registrado no backlog vivo (`docs/notes/notes.md`, linhas 131–137) e verificado via análise AST:
+
+1. **Prop Drilling ($\ge 3$ a 6 níveis):**
+   - Propagação de dados e handlers por múltiplos componentes intermediários sem consumo real nesses nós intermediários (ex.: `OperatorView` $\to$ `OperatorConsoleColumns` $\to$ `LiturgyScheduleColumn` $\to$ `LiturgyScheduleTabContent` $\to$ `LiturgyLettersTab`).
+   - `BibleStudioModal` instanciando estado global de navegação e propagando 20 props para o painel de leitura e 15 para o navegador de três cliques.
+2. **Excesso de Callbacks e "God Hooks":**
+   - Componentes recebendo entre 10 e 20 callbacks individuais (`onProjectX`, `onSelectX`, `onDeleteX`, `onRevealX`, etc.).
+   - Hooks centralizadores gigantescos (`useOperatorController`, `useBibleStudioController`, `useOperatorModalsAndLiturgy`) retornando dezenas de sinais e funções que precisavam ser manualmente desestruturados e repassados.
+3. **Componentes com Excesso de Props (até 28 props):**
+   - Interfaces infladas violando o princípio de responsabilidade única e tornando refatorações, testes e composição frágeis.
+
+---
+
+## 2. Soluções Arquiteturais Aplicadas
+
+### A. Prevenção Mecânica Determinística (ESLint Gate)
+- **Regra criada:** `packages/eslint-plugin-component-exports/src/max-props-rule.ts` (`component-exports/max-component-props`).
+- **Comportamento:** Falha imediata em `make check` / CI se qualquer interface ou type alias `*Props` exceder **12 propriedades**.
+- **Regra de ouro:** **Zero allowlists e zero fallbacks legados.** Todos os componentes do monorepo devem se adequar à métrica.
+
+### B. Agrupamento de Domínio (Estado + Ações / Comandos)
+- Separação entre alvos/estados (`state` ou `target`) e comandos executáveis (`actions`).
+- Redução direta de 28 props $\to$ 2 props (`MediaContextMenu`) e 18 props $\to$ 2 props (`MediaGridToolbar`, `PlayerTransportControls`).
+
+### C. Scoped Signals Context (Eliminação do Prop Drilling)
+- No React tradicional, `createContext` induz re-renderizações em cascata quando o valor muda.
+- No Cordis com **Preact Signals (`@preact/signals-react`)**, passar referências estáveis de sinais e ações via React Context tem **custo zero de re-renderização**. Apenas o nó folha que consome `signal.value` atualiza.
+- Aplicado em:
+  - Contextos de Liturgia (`LiturgyScheduleColumn` $\to$ abas).
+  - Contextos de Estúdio Bíblico (`BibleStudioContext`).
+
+### D. Slots e Composição de Componentes
+- Componentes orquestradores de layout atuam como invólucros de slots (`children`), permitindo que cada sub-painel acesse diretamente suas queries TanStack ou contextos de domínio sem repasse cego de propriedades.
+
+---
+
+## 3. Matriz de Componentes Afetados e Status de Resolução
+
+| Arquivo | Componente / Interface | Props Inicial | Props Final | Solução Aplicada | Status |
+| :--- | :--- | :---: | :---: | :--- | :---: |
+| `slices/media/ui/components/MediaContextMenu.tsx` | `MediaContextMenuProps` | 28 | **2** | Agrupado em `target` + `actions` | ✅ Concluído |
+| `slices/navigation/ui/components/OperatorTopBar.tsx` | `OperatorTopBarProps` | 25 | **3** | Agrupado em `status`, `event`, `tools` | ✅ Concluído |
+| `slices/media/ui/components/MediaGridOverlays.tsx` | `MediaGridOverlaysProps` | 22 | **2** | Agrupado em `state` + `actions` | ✅ Concluído |
+| `slices/liturgy/ui/components/LiturgyScheduleColumn.tsx` | `LiturgyScheduleColumnProps` | 21 | **3** | Agrupado em `projection`, `songs`, `bible` | ✅ Concluído |
+| `slices/liturgy/ui/components/LiturgyScheduleTabContent.tsx` | `LiturgyScheduleTabContentProps` | 20 | **5** | Agrupado em `projection`, `songs`, `controller` | ✅ Concluído |
+| `slices/navigation/ui/components/TopBarToolsMenu.tsx` | `TopBarToolsMenuProps` | 19 | **2** | Agrupado em `status`, `actions` + hook local | ✅ Concluído |
+| `slices/media/ui/components/PlayerTransportControls.tsx` | `PlayerTransportControlsProps` | 18 | **2** | Agrupado em `state` + `actions` | ✅ Concluído |
+| `slices/media/ui/components/MediaGridToolbar.tsx` | `MediaGridToolbarProps` | 18 | **2** | Agrupado em `state` + `actions` | ✅ Concluído |
+| `slices/navigation/ui/components/TopBarEventMenu.tsx` | `TopBarEventMenuProps` | 15 | **1** | Agrupado em `event` + hook local | ✅ Concluído |
+| `slices/navigation/ui/components/LiveSlideStripHeader.tsx` | `LiveSlideStripHeaderProps` | 14 | **2** | Agrupado em `state` + `actions` | ✅ Concluído |
+| `slices/media/ui/components/MediaContextItemSection.tsx` | `MediaContextItemSectionProps` | 13 | **2** | Agrupado em `target` + `actions` | ✅ Concluído |
+| `slices/liturgy/ui/components/LiturgyLettersTab.tsx` | `LiturgyLettersTabProps` | 13 | **3** | Agrupado em `songs` + handlers | ✅ Concluído |
+| `slices/bible/ui/components/BibleStudioReadingPane.tsx` | `BibleStudioReadingPaneProps` | 20 | $\le 4$ | `BibleStudioContext` (Scoped Signals) | ⏳ Em execução |
+| `slices/bible/ui/components/BibleThreeClickNavigator.tsx` | `BibleThreeClickNavigatorProps` | 15 | $\le 4$ | `BibleStudioContext` (Scoped Signals) | ⏳ Em execução |
+| `apps/ui/src/operator/components/OperatorModalsStack.tsx` | `OperatorModalsStackProps` | 17 | $\le 4$ | Contexto/options agrupados | ⏳ Em execução |
+| `apps/ui/src/operator/components/OperatorWorkspacePanel.tsx` | `OperatorWorkspacePanelProps` | 16 | $\le 4$ | Composição/ações agrupadas | ⏳ Em execução |
+| `slices/pptx/ui/components/PptxFilesToolbar.tsx` | `PptxFilesToolbarProps` | 15 | $\le 2$ | Agrupado em `state` + `actions` | ⏳ Em execução |
+| `slices/songs/ui/components/SongEditorTab.tsx` | `SongEditorTabProps` | 14 | $\le 4$ | Agrupado em `data` + `actions` | ⏳ Em execução |
+
+---
+
+## 4. Verificação
+
+Cada refatoração é submetida a todos os portões de qualidade com zero sobreposição:
+1. `tsc --noEmit`: zero erros de tipos e checagem estrita de parâmetros.
+2. `biome format`: formatação consistente em todo o repositório.
+3. `eslint`: sem violações de boundaries, max-lines e regras de exportação de componentes.
+4. `fallow`: análise de complexidade ciclomática/cognitiva, duplicações e zero código morto.
+5. `bun test`: 100% dos testes unitários e de integração passando.
