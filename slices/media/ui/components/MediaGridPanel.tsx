@@ -16,6 +16,11 @@ import { MediaVirtualizedRows } from './MediaVirtualizedRows';
 import { MediaGridOverlays } from './MediaGridOverlays';
 import { MediaGridStatusView } from './MediaGridStatusView';
 import {
+  MediaGridProvider,
+  type MediaGridCardActionHandlers,
+  type MediaGridContextValue,
+} from '../context/MediaGridContext';
+import {
   resolveStatusMode,
   createGridOverlayActions,
   createGridToolbarActions,
@@ -80,6 +85,24 @@ export function MediaGridPanel({
   const toolbarState = createGridToolbarState(controller, filterType);
   const toolbarActions = createGridToolbarActions(controller);
   const overlayActions = createGridOverlayActions(controller, onProjectMedia);
+  const currentAudioTrackId = playbackSnapshot.currentTrack?.id ?? null;
+
+  const cardActions: MediaGridCardActionHandlers = {
+    onItemClick: marquee.handleItemClick,
+    onApplyBackground: actions.handleApplyBackground,
+    onProjectMedia,
+    onDragMediaItem,
+    onPreviewItem: item => {
+      previewItem.value = item;
+    },
+    onDeleteMedia: itemId => void actions.handleDeleteMedia(itemId),
+    onOpenContextMenu: (posX, posY, isBatch) => {
+      contextMenu.value = isBatch ? { mode: 'batch', posX, posY } : { mode: 'canvas', posX, posY };
+    },
+    onOpenCardContextMenu: (item, posX, posY, isBatch) => {
+      contextMenu.value = isBatch ? { mode: 'batch', posX, posY } : { mode: 'item', posX, posY, item };
+    },
+  };
 
   return (
     <Surface
@@ -119,45 +142,33 @@ export function MediaGridPanel({
             onImportClick={actions.openFilePicker}
           />
         ) : (
-          <div className="flex flex-col gap-2">
-            {!searchQuery.value && immediateChildFolders.length > 0 && (
-              <MediaGridFolderList
-                folders={immediateChildFolders}
-                dropTargetFolder={dropTargetFolder.value}
-                onSelectFolder={folder => (currentFolder.value = folder)}
-                onDropTargetChange={folder => (dropTargetFolder.value = folder)}
-                onFolderDropMove={actions.handleFolderDropMove}
-                onOpenFolderMenu={(folderPath, posX, posY) => {
-                  contextMenu.value = { mode: 'folder', posX, posY, folderPath };
-                }}
-              />
-            )}
-
-            <MediaVirtualizedRows
-              state={{
-                totalSize,
-                virtualItems,
-                mediaRows,
+          <MediaGridProvider
+            value={
+              {
+                controller,
+                cardActions,
                 activeBackground,
-                currentAudioTrackId: playbackSnapshot.currentTrack?.id ?? null,
-                selectedIds: marquee.selectedIds,
-                filteredMedia,
-                isMarqueeActive: marquee.isMarqueeActive,
-                isSelected: marquee.isSelected,
-              }}
-              actions={{
-                onItemClick: marquee.handleItemClick,
-                onApplyBackground: actions.handleApplyBackground,
-                onProjectMedia,
-                onDragMediaItem,
-                onPreviewItem: item => (previewItem.value = item),
-                onDeleteMedia: itemId => void actions.handleDeleteMedia(itemId),
-                onOpenCardContextMenu: (item, posX, posY, isBatch) => {
-                  contextMenu.value = isBatch ? { mode: 'batch', posX, posY } : { mode: 'item', posX, posY, item };
-                },
-              }}
-            />
-          </div>
+                currentAudioTrackId,
+              } satisfies MediaGridContextValue
+            }
+          >
+            <div className="flex flex-col gap-2">
+              {!searchQuery.value && immediateChildFolders.length > 0 && (
+                <MediaGridFolderList
+                  folders={immediateChildFolders}
+                  dropTargetFolder={dropTargetFolder.value}
+                  onSelectFolder={folder => (currentFolder.value = folder)}
+                  onDropTargetChange={folder => (dropTargetFolder.value = folder)}
+                  onFolderDropMove={actions.handleFolderDropMove}
+                  onOpenFolderMenu={(folderPath, posX, posY) => {
+                    contextMenu.value = { mode: 'folder', posX, posY, folderPath };
+                  }}
+                />
+              )}
+
+              <MediaVirtualizedRows totalSize={totalSize} virtualItems={virtualItems} mediaRows={mediaRows} />
+            </div>
+          </MediaGridProvider>
         )}
 
         {marquee.marqueeRect && (

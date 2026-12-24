@@ -9,14 +9,14 @@ import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import { Surface } from '@ui/components/ui/surface';
 import type { MediaItem } from '../../contracts/media-contracts';
-import type { MediaGridCardActions, MediaGridCardState } from '../types/media-grid-types';
 import { getMediaThumbUrl } from '../services/media-urls';
 import { useVideoThumbnailFallback } from '../hooks/useVideoThumbnailFallback';
+import { useMediaGridContext } from '../context/MediaGridContext';
+import { isMediaItemActive, handleMediaCardDragStart } from './media-grid-card-helpers';
 
 /** Propriedades de um card de mídia na grade virtualizada. */
 interface MediaGridCardProps {
-  state: MediaGridCardState;
-  actions: MediaGridCardActions;
+  item: MediaItem;
 }
 
 function MediaThumb({ item }: { item: MediaItem }) {
@@ -50,11 +50,17 @@ function MediaThumb({ item }: { item: MediaItem }) {
   return <Music className="h-5 w-5 text-muted-foreground" />;
 }
 
+function MediaCardTypeIcon({ type }: { type: MediaItem['type'] }) {
+  if (type === 'VIDEO') return <Film className="h-3 w-3 text-foreground" />;
+  if (type === 'AUDIO') return <Music className="h-3 w-3 text-foreground" />;
+  return <Image className="h-3 w-3 text-foreground" />;
+}
+
 /**
  * Renderiza um card interativo e arrastável para um item de imagem, vídeo ou áudio.
  */
-export function MediaGridCard({ state, actions }: MediaGridCardProps) {
-  const { item, isCurrentlyActive, isCardSelected, selectedIds, filteredMedia, isMarqueeActive } = state;
+export function MediaGridCard({ item }: MediaGridCardProps) {
+  const { cardActions, controller, activeBackground, currentAudioTrackId } = useMediaGridContext();
   const {
     onItemClick,
     onApplyBackground,
@@ -62,49 +68,27 @@ export function MediaGridCard({ state, actions }: MediaGridCardProps) {
     onDragMediaItem,
     onPreviewItem,
     onDeleteMedia,
-    onOpenContextMenu,
-  } = actions;
-  const streamUrl = `/api/media/stream/${encodeURIComponent(item.id)}`;
+    onOpenCardContextMenu,
+  } = cardActions;
+  const { marquee, filteredMedia } = controller;
+  const { selectedIds, isMarqueeActive, isSelected } = marquee;
+
+  const isCardSelected = isSelected(item.id);
+  const isCurrentlyActive = isMediaItemActive(item, currentAudioTrackId, activeBackground);
+  const cardVariant = isCurrentlyActive ? 'positive' : isCardSelected ? 'selected' : 'default';
 
   return (
     <Card
       role="group"
       data-selectable-id={item.id}
       data-live={isCurrentlyActive ? 'true' : undefined}
-      variant={isCurrentlyActive ? 'positive' : isCardSelected ? 'selected' : 'default'}
+      variant={cardVariant}
       padding="none"
       interactive
       draggable
-      onDragStart={event => {
-        const dragItems =
-          isCardSelected && selectedIds.size > 1 ? filteredMedia.filter(entry => selectedIds.has(entry.id)) : [item];
-        event.dataTransfer.effectAllowed = 'copyMove';
-        event.dataTransfer.setData(
-          'application/cordis-items',
-          JSON.stringify(
-            dragItems.map(entry => ({
-              type: 'MEDIA',
-              title: entry.name,
-              mediaSrc: `/api/media/stream/${encodeURIComponent(entry.id)}`,
-              mediaType: entry.type,
-            })),
-          ),
-        );
-        event.dataTransfer.setData(
-          'application/cordis-item',
-          JSON.stringify({
-            type: 'MEDIA',
-            title: item.name,
-            mediaSrc: streamUrl,
-            mediaType: item.type,
-          }),
-        );
-        event.dataTransfer.setData(
-          'application/cordis-move-ids',
-          JSON.stringify({ kind: 'MEDIA', ids: dragItems.map(entry => entry.id) }),
-        );
-        onDragMediaItem?.(event, item);
-      }}
+      onDragStart={event =>
+        handleMediaCardDragStart(event, item, isCardSelected, selectedIds, filteredMedia, onDragMediaItem)
+      }
       onClick={event => {
         if (isMarqueeActive) return;
         const { handledAsMultiSelect } = onItemClick(item.id, event);
@@ -117,7 +101,7 @@ export function MediaGridCard({ state, actions }: MediaGridCardProps) {
       onContextMenu={event => {
         event.preventDefault();
         event.stopPropagation();
-        onOpenContextMenu(event.clientX, event.clientY, isCardSelected && selectedIds.size > 1);
+        onOpenCardContextMenu(item, event.clientX, event.clientY, isCardSelected && selectedIds.size > 1);
       }}
       className="group relative flex flex-col overflow-hidden"
     >
@@ -131,13 +115,7 @@ export function MediaGridCard({ state, actions }: MediaGridCardProps) {
           className="pointer-events-none absolute top-1 left-1 z-10 flex items-center justify-center"
           aria-hidden="true"
         >
-          {item.type === 'VIDEO' ? (
-            <Film className="h-3 w-3 text-foreground" />
-          ) : item.type === 'AUDIO' ? (
-            <Music className="h-3 w-3 text-foreground" />
-          ) : (
-            <Image className="h-3 w-3 text-foreground" />
-          )}
+          <MediaCardTypeIcon type={item.type} />
         </Surface>
 
         <div className="absolute top-1 right-1 z-20 flex items-center gap-1 opacity-0 transition group-hover:opacity-100">

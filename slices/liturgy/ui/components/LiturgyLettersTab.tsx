@@ -9,13 +9,12 @@ import { SearchInput } from '@ui/components/ui/input';
 import { Surface } from '@ui/components/ui/surface';
 import type { SongSearchResult } from '@slices/songs/contracts/song-contracts';
 import { SongSearchList } from '@slices/songs/ui/components/SongSearchList';
-import type { LiturgySongOptions } from '../types/liturgy-column-types';
+import { useLiturgyTabContext } from '../context/LiturgyTabContext';
 
 /**
  * Propriedades da aba de letras e busca bíblica rápida.
  */
 interface LiturgyLettersTabProps {
-  songs: LiturgySongOptions;
   liveSongId?: string | null;
   onAddSongToLiturgy?: (song: SongSearchResult) => void;
 }
@@ -23,7 +22,8 @@ interface LiturgyLettersTabProps {
 /**
  * Renderiza o buscador instantâneo de músicas e referências bíblicas com atalhos de histórico e importação.
  */
-export function LiturgyLettersTab({ songs, liveSongId = null }: LiturgyLettersTabProps) {
+export function LiturgyLettersTab({ liveSongId = null }: LiturgyLettersTabProps) {
+  const { songs } = useLiturgyTabContext();
   const {
     songs: songList = [],
     songQuery = '',

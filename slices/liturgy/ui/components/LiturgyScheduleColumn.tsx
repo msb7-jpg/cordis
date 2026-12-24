@@ -9,6 +9,7 @@ import { LiturgyNoteModal } from './LiturgyNoteModal';
 import { QuickTextModal } from './QuickTextModal';
 import { LiturgyColumnTabsBar } from './LiturgyColumnTabsBar';
 import { LiturgyScheduleTabContent } from './LiturgyScheduleTabContent';
+import { LiturgyTabProvider, type LiturgyTabContextValue } from '../context/LiturgyTabContext';
 import { useLiturgyController } from '../hooks/useLiturgyController';
 import { useLeftColumnTabs } from '../hooks/useLeftColumnTabs';
 import type { LiturgyProjectionOptions, LiturgySongOptions, LiturgyBibleOptions } from '../types/liturgy-column-types';
@@ -95,13 +96,9 @@ export function LiturgyScheduleColumn(props: LiturgyScheduleColumnProps) {
         onRoteiroDrop={handleRoteiroTabDrop}
       />
 
-      <LiturgyScheduleTabContent
-        projection={projection}
-        songs={songs}
-        controller={controller}
-        tabs={tabs}
-        onAddSelectedSong={handleAddSelectedSong}
-      />
+      <LiturgyTabProvider value={{ projection, songs, bible } satisfies LiturgyTabContextValue}>
+        <LiturgyScheduleTabContent controller={controller} tabs={tabs} onAddSelectedSong={handleAddSelectedSong} />
+      </LiturgyTabProvider>
 
       {controller.contextMenu.isOpen && (
         <LiturgyContextMenu

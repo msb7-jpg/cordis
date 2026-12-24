@@ -9,13 +9,11 @@ import { MediaGridPanel } from '@slices/media/ui/components/MediaGridPanel';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
 import { LiturgyRoteiroTab } from './LiturgyRoteiroTab';
 import { LiturgyLettersTab } from './LiturgyLettersTab';
+import { useLiturgyTabContext } from '../context/LiturgyTabContext';
 import type { useLiturgyController } from '../hooks/useLiturgyController';
 import type { useLeftColumnTabs, LeftColumnTab } from '../hooks/useLeftColumnTabs';
-import type { LiturgyProjectionOptions, LiturgySongOptions } from '../types/liturgy-column-types';
 
 interface LiturgyScheduleTabContentProps {
-  projection: LiturgyProjectionOptions;
-  songs: LiturgySongOptions;
   controller: ReturnType<typeof useLiturgyController>;
   tabs: ReturnType<typeof useLeftColumnTabs>;
   onAddSelectedSong?: () => void;
@@ -33,30 +31,12 @@ function isLiturgyItemLive(state: ScreenState, item: LiturgyItem): boolean {
   return item.type === 'BIBLE' && state.mode === 'BIBLE' && state.activeItemId === `bible_${item.reference}`;
 }
 
-function renderLettersTab(props: LiturgyScheduleTabContentProps) {
-  const { projection, songs, controller } = props;
-  return (
-    <LiturgyLettersTab
-      songs={songs}
-      liveSongId={projection.state.mode === 'SONG' ? projection.state.activeItemId : null}
-      onAddSongToLiturgy={song =>
-        controller.handleAddCustomItem({
-          id: `item-song-${Date.now()}`,
-          type: 'SONG',
-          title: song.title,
-          songId: song.id,
-          artist: song.artist,
-        })
-      }
-    />
-  );
-}
-
 /**
  * Renderiza o painel correspondente à aba ativa da coluna esquerda.
  */
 export function LiturgyScheduleTabContent(props: LiturgyScheduleTabContentProps) {
-  const { projection, controller, tabs } = props;
+  const { controller, tabs } = props;
+  const { projection } = useLiturgyTabContext();
   const {
     state,
     selectedLiturgyItemId,
@@ -89,7 +69,20 @@ export function LiturgyScheduleTabContent(props: LiturgyScheduleTabContentProps)
   }
 
   if (activeTab === 'LETRAS') {
-    return renderLettersTab(props);
+    return (
+      <LiturgyLettersTab
+        liveSongId={projection.state.mode === 'SONG' ? projection.state.activeItemId : null}
+        onAddSongToLiturgy={song =>
+          controller.handleAddCustomItem({
+            id: `item-song-${Date.now()}`,
+            type: 'SONG',
+            title: song.title,
+            songId: song.id,
+            artist: song.artist,
+          })
+        }
+      />
+    );
   }
 
   if (mediaFilter) {

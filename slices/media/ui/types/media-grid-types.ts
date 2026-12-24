@@ -3,12 +3,10 @@
  * @description Tipos agrupados de estado e ações para componentes da grade de mídias.
  */
 
-import type { RefObject, DragEvent, MouseEvent } from 'react';
-import type { BackgroundLayer } from '@cordis/core';
+import type { RefObject, DragEvent } from 'react';
 import type { MediaItem } from '../../contracts/media-contracts';
 import type { ActiveMediaContextMenu } from '../hooks/useMediaGridController';
 import type { MediaGridFilterType } from '../hooks/media-grid-helpers';
-import type { VirtualRowItem } from '../hooks/useFixedRowVirtualizer';
 
 /** Estado agrupado dos overlays flutuantes da grade de mídias. */
 export interface MediaGridOverlaysState {
@@ -64,49 +62,4 @@ export interface MediaGridToolbarActions {
   onCreateFolder: () => void;
   onOpenLocalFolder: () => void;
   onRescan: () => void;
-}
-
-/** Estado de um card individual na grade de mídias. */
-export interface MediaGridCardState {
-  item: MediaItem;
-  isCurrentlyActive: boolean;
-  isCardSelected: boolean;
-  selectedIds: Set<string>;
-  filteredMedia: MediaItem[];
-  isMarqueeActive: boolean;
-}
-
-/** Ações disponíveis para um card individual de mídia. */
-export interface MediaGridCardActions {
-  onItemClick: (id: string, event: MouseEvent) => { handledAsMultiSelect: boolean };
-  onApplyBackground: (item: MediaItem) => void;
-  onProjectMedia?: (item: MediaItem) => void;
-  onDragMediaItem?: (event: DragEvent, item: MediaItem) => void;
-  onPreviewItem: (item: MediaItem) => void;
-  onDeleteMedia: (itemId: string) => void;
-  onOpenContextMenu: (posX: number, posY: number, isBatch: boolean) => void;
-}
-
-/** Estado das linhas virtualizadas na grade de mídias. */
-export interface MediaVirtualizedRowsState {
-  totalSize: number;
-  virtualItems: VirtualRowItem[];
-  mediaRows: MediaItem[][];
-  activeBackground?: BackgroundLayer;
-  currentAudioTrackId: string | null;
-  selectedIds: Set<string>;
-  filteredMedia: MediaItem[];
-  isMarqueeActive: boolean;
-  isSelected: (itemId: string) => boolean;
-}
-
-/** Ações executadas sobre itens das linhas virtualizadas. */
-export interface MediaVirtualizedRowsActions {
-  onItemClick: (itemId: string, event: MouseEvent) => { handledAsMultiSelect: boolean };
-  onApplyBackground: (item: MediaItem) => void;
-  onProjectMedia?: (item: MediaItem) => void;
-  onDragMediaItem?: (event: DragEvent, item: MediaItem) => void;
-  onPreviewItem: (item: MediaItem) => void;
-  onDeleteMedia: (itemId: string) => void;
-  onOpenCardContextMenu: (item: MediaItem, posX: number, posY: number, isBatch: boolean) => void;
 }
