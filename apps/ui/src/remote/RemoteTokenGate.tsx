@@ -47,10 +47,10 @@ export function RemoteTokenGate(props: RemoteTokenGateProps) {
           <Surface tone="destructive" radius="full" className="mx-auto mb-3 flex h-12 w-12 items-center justify-center">
             <Lock className="h-6 w-6" />
           </Surface>
-          <h1 className="text-lg font-semibold tracking-tight text-foreground-strong">Acesso Restrito</h1>
+          <h1 className="text-lg font-semibold tracking-tight text-foreground-strong">Controle Remoto</h1>
           <p className="mt-1.5 text-sm text-muted-foreground">{errorReason}</p>
           <p className="mt-1.5 text-xs text-subtle-foreground">
-            Caminho no console do operador: Ferramentas → Controle Remoto via QR Code.
+            No computador principal, abra Ferramentas → Controle Remoto para ver o QR Code ou código de acesso.
           </p>
           <form
             onSubmit={event => {
@@ -63,13 +63,13 @@ export function RemoteTokenGate(props: RemoteTokenGateProps) {
               size="lg"
               value={draftToken}
               onChange={event => setDraftToken(event.target.value)}
-              placeholder="Digite o token de acesso..."
+              placeholder="Digite o código de acesso..."
               autoComplete="off"
               autoCapitalize="none"
               spellCheck={false}
             />
             <Button type="submit" variant="accent" size="lg">
-              Validar Token
+              Conectar
             </Button>
           </form>
         </Card>

@@ -1,4 +1,4 @@
-# UX Action Plan — LumenLite (`.`)
+# UX Action Plan — Cordis (`.`)
 
 > **Source Audit:** [`docs/audits/ux-screen-audit.md`](./ux-screen-audit.md)
 > **Canonicals Checked:** [`docs/FLOWS.md`](../FLOWS.md) & [`docs/BUSINESS_RULES.md`](../BUSINESS_RULES.md)
@@ -32,7 +32,7 @@ These improvements only adjust UI copy, layout, error feedback, or local confirm
   - `slices/stage/ui/components/StageView.tsx`
   - `slices/stage/ui/components/StageHeader.tsx`
 - **Concrete UI Change:**
-  - **REMOVE** the `LumenLite Stage Monitor` / `Sincronizado em Tempo Real (Sub-ms)` footer in `StageView.tsx:134-137`.
+  - **REMOVE** the `Cordis Stage Monitor` / `Sincronizado em Tempo Real (Sub-ms)` footer in `StageView.tsx:134-137`.
   - **REMOVE** raw `({mode})` from `SLIDE ATUAL ({mode})` in `StageView.tsx:120` (render `SLIDE ATUAL`).
   - **ADD** `freeze: boolean` prop to `StageHeader.tsx:13-24` and pass `freeze={outputControl.freeze}` from `StageView.tsx:83-93`, rendering `<Badge variant="warning">TELÃO CONGELADO</Badge>` when active.
 - **Acceptance Criteria & Tests:**
@@ -86,7 +86,7 @@ These improvements only adjust UI copy, layout, error feedback, or local confirm
   - `KeymapModal.tsx`: **REMOVE** `(keybindings.json)` from title (`line 36`) and hide raw `item.action` column (`lines 78, 86`) in favor of `Descrição`, `Escopo`, `Atalho`.
   - `BibleDownloadModal.tsx:85`: Replace `versículos indexados via SQLite FTS5` with `versículos disponíveis offline`.
   - `MonitorConfigModal.tsx:98-103`: **MOVE** `onCenterOffsets` to update `draft` (consistent with `nudgeCalibration` / `resetCalibration`) so `Aplicar Configurações` is the single save trigger.
-  - `SpotlightDialog.tsx:51-55`: Expand `isQuickActionsVisible` to also match `'tela'`, `'limpar'`, `'f1'`, `'f2'`, `'f4'`; **REMOVE** `LumenLite Spotlight` decorative footer text (`line 115`).
+  - `SpotlightDialog.tsx:51-55`: Expand `isQuickActionsVisible` to also match `'tela'`, `'limpar'`, `'f1'`, `'f2'`, `'f4'`; **REMOVE** `Cordis Spotlight` decorative footer text (`line 115`).
 - **Acceptance Criteria & Tests:**
   - `MonitorConfigModal` `Centralizar` updates the draft offsets and saves on `Aplicar Configurações`.
   - `SpotlightDialog` shows Quick Actions when searching `f1` or `limpar`.
