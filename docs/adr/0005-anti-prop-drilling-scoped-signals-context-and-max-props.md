@@ -52,7 +52,7 @@ Adotamos um conjunto integrado de padrões arquiteturais e uma trava mecânica d
 - **100% dos componentes do monorepo** agora possuem $\le 8$ propriedades de topo, abaixo do teto de 12 props.
 - O padrão "courier" de repasse de propriedades $\ge 3$ níveis foi erradicado no Roteiro, Grade de Mídias e Estúdio Bíblico.
 - Contratos de contexto não vazam mais o retorno bruto dos controladores (`ReturnType<typeof use*Controller>`).
-- **Pontos de atenção conhecidos (backlog técnico):**
-  - A regra `max-component-props` verifica apenas chaves de topo de interfaces/type literals `*Props`; objetos agrupados ainda podem crescer internamente (`MediaContextMenuActions`: 18 campos, `OperatorTopBarToolActions`: 14 campos) e devem ser decompostos por modo/ação quando crescerem.
-  - Para atingir re-renderização verdadeiramente nula nos intermediários, os controladores compartilhados via contexto precisarão retornar instâncias `Signal<T>` estáveis (sem desempacotar `.value` antes do nó folha).
+- **Pontos de atenção conhecidos (decisões conscientes):**
+  - A regra `max-component-props` verifica apenas chaves de topo de interfaces/type literals `*Props`; bolsas de ações anteriormente infladas foram fatiadas por modo/responsabilidade (`MediaContextMenuActions`: 18 → 5 campos com `canvas`/`batch`/`folder`/`item`; `OperatorTopBarToolActions`: 14 → 4 campos com `operation`/`system`).
+  - Migrar todos os controladores para retornar instâncias `Signal<T>` estáveis foi **intencionalmente adiado**: parte do estado já vem de objetos imutáveis externos (`ScreenState` via `useSyncExternalStore` e resultados do TanStack Query), então a migração só se paga onde profiling apontar gargalo real de renderização.
 - A integridade arquitetural é garantida no CI através de `bun run check` e `make check`, sem margem para regressões silenciosas.

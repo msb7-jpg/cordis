@@ -69,20 +69,24 @@ export function OperatorView(props: OperatorViewProps) {
           onNewLiturgy: modals.handleNewLiturgy,
         }}
         tools={{
-          onOpenBible: () => controller.setIsBibleStudioOpen(!controller.isBibleStudioOpen),
-          onOpenTheme: () => (modals.isThemeModalOpen.value = true),
-          onOpenUpdate: () => (modals.isDiagnosticsOpen.value = true),
           onOpenSpotlight: () => controller.setIsSpotlightOpen(true),
-          onOpenAutomation: () => (modals.isAutomationOpen.value = true),
-          onOpenSkills: () => (modals.isSkillsOpen.value = true),
-          onOpenKeymap: () => (modals.isKeymapOpen.value = true),
-          onOpenStageControl: modals.openStageControl,
-          onOpenRemotePairing: () => (modals.isRemotePairingOpen.value = true),
-          onOpenPptxModal: () => (modals.isPptxOpen.value = true),
-          onOpenHolyricsImport: () => (modals.isHolyricsImportOpen.value = true),
-          onOpenBibleDownloads: () => (modals.isBibleDownloadsOpen.value = true),
-          onOpenTrash: () => (modals.isTrashOpen.value = true),
-          onOpenDiagnostics: () => (modals.isDiagnosticsOpen.value = true),
+          onOpenUpdate: () => (modals.isDiagnosticsOpen.value = true),
+          operation: {
+            onOpenBible: () => controller.setIsBibleStudioOpen(!controller.isBibleStudioOpen),
+            onOpenTheme: () => (modals.isThemeModalOpen.value = true),
+            onOpenStageControl: modals.openStageControl,
+            onOpenPptxModal: () => (modals.isPptxOpen.value = true),
+            onOpenBibleDownloads: () => (modals.isBibleDownloadsOpen.value = true),
+            onOpenRemotePairing: () => (modals.isRemotePairingOpen.value = true),
+          },
+          system: {
+            onOpenKeymap: () => (modals.isKeymapOpen.value = true),
+            onOpenAutomation: () => (modals.isAutomationOpen.value = true),
+            onOpenSkills: () => (modals.isSkillsOpen.value = true),
+            onOpenHolyricsImport: () => (modals.isHolyricsImportOpen.value = true),
+            onOpenTrash: () => (modals.isTrashOpen.value = true),
+            onOpenDiagnostics: () => (modals.isDiagnosticsOpen.value = true),
+          },
         }}
       />
 

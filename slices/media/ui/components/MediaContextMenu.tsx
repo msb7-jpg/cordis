@@ -23,63 +23,71 @@ function computeSafePosition(posX: number, posY: number) {
   };
 }
 
+function renderCanvasSection({ target, actions }: MediaContextMenuProps) {
+  if (!actions.canvas) return null;
+  return (
+    <MediaContextCanvasSection
+      currentFolder={target.currentFolder}
+      onClose={actions.onClose}
+      onCreateFolder={actions.canvas.onCreateFolder}
+      onOpenLocalFolder={actions.canvas.onOpenLocalFolder}
+      onImportFiles={actions.canvas.onImportFiles}
+      onRescan={actions.canvas.onRescan}
+    />
+  );
+}
+
+function renderBatchSection({ target, actions }: MediaContextMenuProps, targetFolders: string[]) {
+  if (!actions.batch) return null;
+  return (
+    <MediaContextBatchSection
+      selectedCount={target.selectedCount ?? 0}
+      currentFolder={target.currentFolder}
+      targetFolders={targetFolders}
+      onClose={actions.onClose}
+      onMoveBatch={actions.batch.onMoveBatch}
+      onDeleteBatch={actions.batch.onDeleteBatch}
+    />
+  );
+}
+
+function renderItemSection({ target, actions }: MediaContextMenuProps) {
+  if (!actions.item) return null;
+  return (
+    <MediaContextItemSection
+      target={{
+        itemLabel: target.itemLabel,
+        isAudioItem: target.isAudioItem ?? false,
+        primaryActionLabel: target.primaryActionLabel,
+      }}
+      actions={actions.item}
+    />
+  );
+}
+
+function renderFolderSection({ target, actions }: MediaContextMenuProps) {
+  if (!actions.folder) return null;
+  return (
+    <MediaContextFolderSection
+      folderPath={target.folderPath ?? ''}
+      onClose={actions.onClose}
+      onOpenLocalFolder={actions.folder.onOpenLocalFolder}
+      onRenameFolder={actions.folder.onRenameFolder}
+      onDeleteFolder={actions.folder.onDeleteFolder}
+    />
+  );
+}
+
 function renderMenuSection(props: MediaContextMenuProps, targetFolders: string[]) {
-  const { target, actions } = props;
-  switch (target.mode) {
+  switch (props.target.mode) {
     case 'canvas':
-      return (
-        <MediaContextCanvasSection
-          currentFolder={target.currentFolder}
-          onClose={actions.onClose}
-          onCreateFolder={actions.onCreateFolder}
-          onOpenLocalFolder={actions.onOpenLocalFolder}
-          onImportFiles={actions.onImportFiles}
-          onRescan={actions.onRescan}
-        />
-      );
+      return renderCanvasSection(props);
     case 'batch':
-      return (
-        <MediaContextBatchSection
-          selectedCount={target.selectedCount ?? 0}
-          currentFolder={target.currentFolder}
-          targetFolders={targetFolders}
-          onClose={actions.onClose}
-          onMoveBatch={actions.onMoveBatch}
-          onDeleteBatch={actions.onDeleteBatch}
-        />
-      );
+      return renderBatchSection(props, targetFolders);
     case 'item':
-      return (
-        <MediaContextItemSection
-          target={{
-            itemLabel: target.itemLabel,
-            isAudioItem: target.isAudioItem ?? false,
-            primaryActionLabel: target.primaryActionLabel,
-          }}
-          actions={{
-            onClose: actions.onClose,
-            onProjectFullscreen: actions.onProjectFullscreen,
-            onPrimaryAction: actions.onPrimaryAction,
-            onCopyToWorshipBg: actions.onCopyToWorshipBg,
-            onCopyToBibleBg: actions.onCopyToBibleBg,
-            onPreviewItem: actions.onPreviewItem,
-            onAddToLiturgy: actions.onAddToLiturgy,
-            onRevealFile: actions.onRevealFile,
-            onRenameItem: actions.onRenameItem,
-            onDeleteItem: actions.onDeleteItem,
-          }}
-        />
-      );
+      return renderItemSection(props);
     case 'folder':
-      return (
-        <MediaContextFolderSection
-          folderPath={target.folderPath ?? ''}
-          onClose={actions.onClose}
-          onOpenLocalFolder={actions.onOpenLocalFolder}
-          onRenameFolder={actions.onRenameFolder}
-          onDeleteFolder={actions.onDeleteFolder}
-        />
-      );
+      return renderFolderSection(props);
   }
 }
 

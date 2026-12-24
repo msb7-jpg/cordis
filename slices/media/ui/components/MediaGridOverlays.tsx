@@ -55,22 +55,32 @@ export function MediaGridOverlays(props: MediaGridOverlaysProps) {
           }}
           actions={{
             onClose: actions.onCloseMenu,
-            onCreateFolder: actions.onCreateFolder,
-            onOpenLocalFolder: actions.onOpenLocalFolder,
-            onImportFiles: actions.onImportFiles,
-            onRescan: actions.onRescan,
-            onMoveBatch: actions.onMoveBatch,
-            onDeleteBatch: actions.onDeleteBatch,
-            onRenameFolder: actions.onRenameFolder,
-            onDeleteFolder: actions.onDeleteFolder,
-            onProjectFullscreen: itemCallbacks.onProjectFullscreen,
-            onPrimaryAction: itemCallbacks.onPrimaryAction,
-            onCopyToWorshipBg: itemCallbacks.onCopyToWorshipBg,
-            onCopyToBibleBg: itemCallbacks.onCopyToBibleBg,
-            onPreviewItem: itemCallbacks.onPreviewItem,
-            onRevealFile: itemCallbacks.onRevealFile,
-            onRenameItem: itemCallbacks.onRenameItem,
-            onDeleteItem: itemCallbacks.onDeleteItem,
+            canvas: {
+              onCreateFolder: actions.onCreateFolder,
+              onOpenLocalFolder: actions.onOpenLocalFolder,
+              onImportFiles: actions.onImportFiles,
+              onRescan: actions.onRescan,
+            },
+            batch: {
+              onMoveBatch: actions.onMoveBatch,
+              onDeleteBatch: actions.onDeleteBatch,
+            },
+            folder: {
+              onOpenLocalFolder: actions.onOpenLocalFolder,
+              onRenameFolder: actions.onRenameFolder,
+              onDeleteFolder: actions.onDeleteFolder,
+            },
+            item: {
+              onClose: actions.onCloseMenu,
+              onProjectFullscreen: itemCallbacks.onProjectFullscreen,
+              onPrimaryAction: itemCallbacks.onPrimaryAction,
+              onCopyToWorshipBg: itemCallbacks.onCopyToWorshipBg,
+              onCopyToBibleBg: itemCallbacks.onCopyToBibleBg,
+              onPreviewItem: itemCallbacks.onPreviewItem,
+              onRevealFile: itemCallbacks.onRevealFile,
+              onRenameItem: itemCallbacks.onRenameItem,
+              onDeleteItem: itemCallbacks.onDeleteItem,
+            },
           }}
         />
       )}

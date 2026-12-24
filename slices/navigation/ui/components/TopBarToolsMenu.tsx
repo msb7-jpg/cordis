@@ -69,7 +69,7 @@ function ToolsMenuList({
 }
 
 function buildOperationEntries(
-  actions: OperatorTopBarToolActions,
+  actions: OperatorTopBarToolActions['operation'],
   status: Pick<OperatorTopBarStatus, 'isBibleActive' | 'availableUpdateVersion'>,
 ): ToolsMenuEntry[] {
   const iconClass = 'h-3.5 w-3.5 text-muted-foreground';
@@ -124,7 +124,7 @@ function buildOperationEntries(
   ];
 }
 
-function buildSystemEntries(actions: OperatorTopBarToolActions): ToolsMenuEntry[] {
+function buildSystemEntries(actions: OperatorTopBarToolActions['system']): ToolsMenuEntry[] {
   const iconClass = 'h-3.5 w-3.5 text-muted-foreground';
   const createEntry = (key: string, icon: ReactNode, label: string, onSelect?: () => void): ToolsMenuEntry => ({
     key,
@@ -188,10 +188,10 @@ export function TopBarToolsMenu({ status, actions }: TopBarToolsMenuProps) {
       {isOpen && (
         <PopoverMenu align="right" width="lg">
           <ContextMenuLabel>Operação & Apoio</ContextMenuLabel>
-          <ToolsMenuList entries={buildOperationEntries(actions, status)} onSelectAction={triggerAndClose} />
+          <ToolsMenuList entries={buildOperationEntries(actions.operation, status)} onSelectAction={triggerAndClose} />
           <ContextMenuSeparator />
           <ContextMenuLabel>Configurações & Sistema</ContextMenuLabel>
-          <ToolsMenuList entries={buildSystemEntries(actions)} onSelectAction={triggerAndClose} />
+          <ToolsMenuList entries={buildSystemEntries(actions.system)} onSelectAction={triggerAndClose} />
         </PopoverMenu>
       )}
     </div>

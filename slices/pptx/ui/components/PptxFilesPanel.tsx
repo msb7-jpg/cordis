@@ -21,42 +21,53 @@ interface PptxFilesPanelProps {
 
 type PptxPanelController = Omit<ReturnType<typeof usePptxFilesController>, 'fileInputRef' | 'scrollContainerRef'>;
 
+function buildPptxMenuActions(controller: PptxPanelController, onAddToLiturgy?: (deck: PptxPresentation) => void) {
+  const targetDeck = controller.contextMenu?.deck;
+  const onClose = () => controller.setContextMenu(null);
+  const onOpenLocalFolder = (folderOverride?: string) => void controller.handleOpenLocalFolder(folderOverride);
+  const selectedList = Array.from(controller.selectedIds);
+  return {
+    onClose,
+    canvas: {
+      onCreateFolder: () => void controller.handleCreateFolder(),
+      onOpenLocalFolder,
+      onImportFiles: controller.openFilePicker,
+      onRescan: () => void controller.handleRescan(),
+    },
+    batch: {
+      onMoveBatch: (folder: string) => void controller.handleMoveDecks(selectedList, folder),
+      onDeleteBatch: () => void controller.handleDeleteBatch(selectedList).then(controller.clearSelection),
+    },
+    folder: {
+      onOpenLocalFolder,
+      onRenameFolder: (path: string) => void controller.handleRenameFolder(path),
+      onDeleteFolder: (path: string) => void controller.handleDeleteFolder(path),
+    },
+    item: {
+      onClose,
+      onAddToLiturgy: targetDeck ? () => onAddToLiturgy?.(targetDeck) : undefined,
+      onRevealFile: targetDeck ? () => void controller.handleRevealFile(targetDeck.id) : undefined,
+      onRenameItem: targetDeck ? () => void controller.handleRenameDeck(targetDeck) : undefined,
+      onDeleteItem: targetDeck ? () => void controller.handleDeleteDeck(targetDeck.id) : undefined,
+    },
+  };
+}
+
 function renderPptxContextMenu(controller: PptxPanelController, onAddToLiturgy?: (deck: PptxPresentation) => void) {
   const menu = controller.contextMenu;
   if (!menu) return null;
-  const targetDeck = menu.deck;
-
-  return (
-    <MediaContextMenu
-      target={{
-        mode: menu.mode,
-        posX: menu.posX,
-        posY: menu.posY,
-        currentFolder: controller.currentFolder,
-        availableFolders: controller.folders,
-        selectedCount: controller.selectedIds.size,
-        folderPath: menu.folderPath,
-        itemLabel: targetDeck?.title,
-      }}
-      actions={{
-        onClose: () => controller.setContextMenu(null),
-        onCreateFolder: () => void controller.handleCreateFolder(),
-        onOpenLocalFolder: (folderOverride?: string) => void controller.handleOpenLocalFolder(folderOverride),
-        onImportFiles: controller.openFilePicker,
-        onRescan: () => void controller.handleRescan(),
-        onMoveBatch: (targetFolder: string) =>
-          void controller.handleMoveDecks(Array.from(controller.selectedIds), targetFolder),
-        onDeleteBatch: () =>
-          void controller.handleDeleteBatch(Array.from(controller.selectedIds)).then(controller.clearSelection),
-        onAddToLiturgy: targetDeck ? () => onAddToLiturgy?.(targetDeck) : undefined,
-        onRevealFile: targetDeck ? () => void controller.handleRevealFile(targetDeck.id) : undefined,
-        onRenameItem: targetDeck ? () => void controller.handleRenameDeck(targetDeck) : undefined,
-        onDeleteItem: targetDeck ? () => void controller.handleDeleteDeck(targetDeck.id) : undefined,
-        onRenameFolder: (path: string) => void controller.handleRenameFolder(path),
-        onDeleteFolder: (path: string) => void controller.handleDeleteFolder(path),
-      }}
-    />
-  );
+  const { mode, posX, posY, folderPath, deck } = menu;
+  const target = {
+    mode,
+    posX,
+    posY,
+    currentFolder: controller.currentFolder,
+    availableFolders: controller.folders,
+    selectedCount: controller.selectedIds.size,
+    folderPath,
+    itemLabel: deck?.title,
+  };
+  return <MediaContextMenu target={target} actions={buildPptxMenuActions(controller, onAddToLiturgy)} />;
 }
 
 function renderPptxFolders(controller: PptxPanelController) {
@@ -194,12 +205,7 @@ export function PptxFilesPanel({ onSelectDeck, onAddToLiturgy }: PptxFilesPanelP
             border="accent"
             radius="sm"
             data-testid="marquee-selection-box"
-            style={{
-              left: controller.marqueeRect.left,
-              top: controller.marqueeRect.top,
-              width: controller.marqueeRect.width,
-              height: controller.marqueeRect.height,
-            }}
+            style={controller.marqueeRect}
             className="pointer-events-none absolute z-40"
           />
         )}
