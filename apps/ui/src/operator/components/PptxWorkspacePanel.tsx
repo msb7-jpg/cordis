@@ -5,7 +5,7 @@
 
 import { useSignal } from '@preact/signals-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, ChevronLeft, ChevronRight, Presentation, RefreshCw } from '@ui/components/ui/icons';
+import { ChevronLeft, ChevronRight, Presentation } from '@ui/components/ui/icons';
 import type { ActionCommand, SlideItem } from '@cordis/core';
 import type { PptxPresentation } from '@slices/pptx/contracts/pptx-contracts';
 import { pptxService } from '@slices/pptx/ui/services/pptx-service';
@@ -14,6 +14,7 @@ import { SlidePreviewCard } from '@slices/navigation/ui/components/SlidePreviewC
 import { Button } from '@ui/components/ui/button';
 import { Surface } from '@ui/components/ui/surface';
 import { buildPptxPresentCommand, type WorkspaceItem } from '../hooks/operator-projection-helpers';
+import { PptxFallbackBanner } from './PptxFallbackBanner';
 
 /**
  * Propriedades da grade de slides PPTX/PDF no Workspace central.
@@ -84,8 +85,6 @@ export function PptxWorkspacePanel({
     }
   };
 
-  const isFallbackDeck = pptxItem?.renderEngine === 'text_fallback';
-
   return (
     <Surface as="section" tone="canvas" padding="md" overflow="y-auto" className="flex h-full flex-col">
       <div className="flex flex-1 flex-col gap-3">
@@ -121,53 +120,14 @@ export function PptxWorkspacePanel({
           </div>
         </Surface>
 
-        {isFallbackDeck && (
-          <Surface
-            tone="warning"
-            border="warning"
-            radius="lg"
-            padding="bar-sm"
-            gap="sm"
-            textSize="caption"
-            className="flex items-center justify-between"
-          >
-            <div className="flex min-w-0 items-start gap-2">
-              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning-foreground" strokeWidth={1.75} />
-              <span className="min-w-0">
-                {pptxItem.renderWarning ||
-                  'Apresentação em modo texto sem motor de renderização visual. Instale o LibreOffice Impress ou exporte como PDF.'}
-              </span>
-            </div>
-            {pptxItem.deckId && (
-              <Button
-                variant="warning"
-                size="sm"
-                disabled={isRerendering.value}
-                onClick={() => void handleRerender()}
-                className="shrink-0"
-              >
-                <RefreshCw className={isRerendering.value ? 'h-3 w-3 animate-spin' : 'h-3 w-3'} />
-                <span>Re-renderizar</span>
-              </Button>
-            )}
-          </Surface>
-        )}
-
-        {rerenderError.value && (
-          <Surface
-            tone="destructive"
-            border="destructive"
-            radius="lg"
-            padding="bar-sm"
-            gap="sm"
-            textSize="caption"
-            className="flex items-center justify-between"
-          >
-            <span>{rerenderError.value}</span>
-            <Button variant="ghost" size="xs" onClick={() => (rerenderError.value = null)}>
-              Fechar
-            </Button>
-          </Surface>
+        {pptxItem && (
+          <PptxFallbackBanner
+            pptxItem={pptxItem}
+            isRerendering={isRerendering.value}
+            rerenderError={rerenderError.value}
+            onRerender={() => void handleRerender()}
+            onDismissError={() => (rerenderError.value = null)}
+          />
         )}
 
         <div className="grid auto-rows-max grid-cols-2 content-start gap-3">
