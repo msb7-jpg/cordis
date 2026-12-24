@@ -9,42 +9,33 @@ import { SearchInput } from '@ui/components/ui/input';
 import { Surface } from '@ui/components/ui/surface';
 import type { SongSearchResult } from '@slices/songs/contracts/song-contracts';
 import { SongSearchList } from '@slices/songs/ui/components/SongSearchList';
-import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
+import type { LiturgySongOptions } from '../types/liturgy-column-types';
 
 /**
  * Propriedades da aba de letras e busca bíblica rápida.
  */
 interface LiturgyLettersTabProps {
-  songs: SongSearchResult[];
-  songQuery: string;
-  isLoadingSongs: boolean;
-  selectedSongId?: string | null;
-  liveSongId: string | null;
-  bibleLookupResult?: BibleLookupResponse | null;
-  onChangeSongQuery?: (query: string) => void;
-  onSelectSong?: (songId: string) => void;
-  onProjectSong?: (songId: string) => void;
-  onSelectBible?: (lookup: BibleLookupResponse) => void;
-  onAddBibleToLiturgy?: (lookup: BibleLookupResponse) => void;
-  onOpenSongImporter?: () => void;
-  onOpenSongHistory?: () => void;
+  songs: LiturgySongOptions;
+  liveSongId?: string | null;
+  onAddSongToLiturgy?: (song: SongSearchResult) => void;
 }
 
 /**
  * Renderiza o buscador instantâneo de músicas e referências bíblicas com atalhos de histórico e importação.
  */
-export function LiturgyLettersTab({
-  songs,
-  songQuery,
-  isLoadingSongs,
-  selectedSongId,
-  liveSongId,
-  onChangeSongQuery,
-  onSelectSong,
-  onProjectSong,
-  onOpenSongImporter,
-  onOpenSongHistory,
-}: LiturgyLettersTabProps) {
+export function LiturgyLettersTab({ songs, liveSongId = null }: LiturgyLettersTabProps) {
+  const {
+    songs: songList = [],
+    songQuery = '',
+    isLoadingSongs = false,
+    selectedSongId,
+    onChangeSongQuery,
+    onSelectSong,
+    onProjectSong,
+    onOpenSongImporter,
+    onOpenSongHistory,
+  } = songs;
+
   return (
     <Surface tone="canvas" radius="md" overflow="hidden" className="flex flex-1 min-h-0 flex-col">
       <Surface
@@ -88,7 +79,7 @@ export function LiturgyLettersTab({
 
       <div className="flex flex-1 min-h-0 flex-col gap-1.5 overflow-y-auto p-2.5 text-xs">
         <SongSearchList
-          songs={songs}
+          songs={songList}
           isLoading={isLoadingSongs}
           selectedSongId={selectedSongId}
           liveSongId={liveSongId}

@@ -3,13 +3,7 @@
  * @description Coluna 1 (Esquerda) do operador com abas de acesso rápido (Roteiro | Letras | Imagens | Vídeos | Áudio | Arquivos), Drag & Drop universal e menu de contexto.
  */
 
-import type { ScreenState, BackgroundLayer } from '@cordis/core';
 import { Surface } from '@ui/components/ui/surface';
-import type { Song, SongSearchResult } from '@slices/songs/contracts/song-contracts';
-import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
-import type { PptxPresentation } from '@slices/pptx/contracts/pptx-contracts';
-import type { MediaItem } from '@slices/media/contracts/media-contracts';
-import type { LiturgyItem } from '../../contracts/liturgy-schema';
 import { LiturgyContextMenu } from './LiturgyContextMenu';
 import { LiturgyNoteModal } from './LiturgyNoteModal';
 import { QuickTextModal } from './QuickTextModal';
@@ -17,32 +11,15 @@ import { LiturgyColumnTabsBar } from './LiturgyColumnTabsBar';
 import { LiturgyScheduleTabContent } from './LiturgyScheduleTabContent';
 import { useLiturgyController } from '../hooks/useLiturgyController';
 import { useLeftColumnTabs } from '../hooks/useLeftColumnTabs';
+import type { LiturgyProjectionOptions, LiturgySongOptions, LiturgyBibleOptions } from '../types/liturgy-column-types';
 
 /**
  * Propriedades da coluna esquerda do operador (roteiro, letras, mídias e apresentações).
  */
 interface LiturgyScheduleColumnProps {
-  state: ScreenState;
-  selectedSong?: Song | null;
-  activeBible?: BibleLookupResponse | null;
-  selectedLiturgyItemId?: string | null;
-  onSelectItem?: (item: LiturgyItem) => void;
-  onProjectItem?: (item: LiturgyItem) => void;
-  onProjectMedia?: (item: MediaItem) => void;
-  onSelectBackground?: (background: BackgroundLayer) => void;
-  onSelectPptxDeck?: (deck: PptxPresentation) => void;
-  songs?: SongSearchResult[];
-  songQuery?: string;
-  onChangeSongQuery?: (query: string) => void;
-  isLoadingSongs?: boolean;
-  selectedSongId?: string | null;
-  bibleLookupResult?: BibleLookupResponse | null;
-  onSelectSong?: (songId: string) => void;
-  onProjectSong?: (songId: string) => void;
-  onSelectBible?: (lookup: BibleLookupResponse) => void;
-  onOpenBibleExplorer?: () => void;
-  onOpenSongImporter?: () => void;
-  onOpenSongHistory?: () => void;
+  projection: LiturgyProjectionOptions;
+  songs: LiturgySongOptions;
+  bible: LiturgyBibleOptions;
 }
 
 /**
@@ -52,7 +29,10 @@ interface LiturgyScheduleColumnProps {
  * @returns Elemento JSX com abas Roteiro, Letras, Imagens, Vídeos, Áudio e Arquivos.
  */
 export function LiturgyScheduleColumn(props: LiturgyScheduleColumnProps) {
-  const { selectedSong, activeBible, onSelectItem, onProjectItem } = props;
+  const { projection, songs, bible } = props;
+  const { selectedSong } = songs;
+  const { activeBible, onOpenBibleExplorer } = bible;
+  const { onSelectItem, onProjectItem } = projection;
   const controller = useLiturgyController();
   const tabs = useLeftColumnTabs(controller.handleAddCustomItem);
 
@@ -115,7 +95,13 @@ export function LiturgyScheduleColumn(props: LiturgyScheduleColumnProps) {
         onRoteiroDrop={handleRoteiroTabDrop}
       />
 
-      <LiturgyScheduleTabContent {...props} controller={controller} tabs={tabs} />
+      <LiturgyScheduleTabContent
+        projection={projection}
+        songs={songs}
+        controller={controller}
+        tabs={tabs}
+        onAddSelectedSong={handleAddSelectedSong}
+      />
 
       {controller.contextMenu.isOpen && (
         <LiturgyContextMenu
@@ -133,7 +119,7 @@ export function LiturgyScheduleColumn(props: LiturgyScheduleColumnProps) {
           onDeleteItem={controller.handleRemoveItem}
           onAddSelectedSong={handleAddSelectedSong}
           onAddSelectedBible={handleAddSelectedBible}
-          onOpenBibleExplorer={props.onOpenBibleExplorer}
+          onOpenBibleExplorer={onOpenBibleExplorer}
           onOpenQuickText={() => controller.setIsQuickTextOpen(true)}
           onAddCountdown={controller.handleAddCountdown}
           onAddNote={controller.handleAddNote}
