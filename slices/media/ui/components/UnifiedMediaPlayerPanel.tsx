@@ -136,24 +136,28 @@ export function UnifiedMediaPlayerPanel({ state, className = '' }: UnifiedMediaP
         </div>
 
         <PlayerTransportControls
-          isVideoMode={view.isVideoMode}
-          isPlaying={view.isPlaying}
-          hasTrack={Boolean(snapshot.currentTrack)}
-          hasQueue={snapshot.audioQueue.length > 0}
-          videoLoop={view.videoLoop}
-          repeatMode={snapshot.repeatMode}
-          shuffle={snapshot.shuffle}
-          volume={view.volume}
-          isMuted={view.isMuted}
-          onToggleVideoLoop={handlers.onToggleVideoLoop}
-          onCycleRepeat={handlers.onCycleRepeat}
-          onToggleShuffle={mediaPlaybackStore.toggleShuffle}
-          onPrevTrack={mediaPlaybackStore.prevAudioTrack}
-          onNextTrack={mediaPlaybackStore.nextAudioTrack}
-          onTogglePlay={handlers.onTogglePlay}
-          onStop={handlers.onStop}
-          onToggleMute={handlers.onToggleMute}
-          onVolumeChange={handlers.onVolumeChange}
+          state={{
+            isVideoMode: view.isVideoMode,
+            isPlaying: view.isPlaying,
+            hasTrack: Boolean(snapshot.currentTrack),
+            hasQueue: snapshot.audioQueue.length > 0,
+            videoLoop: view.videoLoop,
+            repeatMode: snapshot.repeatMode,
+            shuffle: snapshot.shuffle,
+            volume: view.volume,
+            isMuted: view.isMuted,
+          }}
+          actions={{
+            onToggleVideoLoop: handlers.onToggleVideoLoop,
+            onCycleRepeat: handlers.onCycleRepeat,
+            onToggleShuffle: mediaPlaybackStore.toggleShuffle,
+            onPrevTrack: mediaPlaybackStore.prevAudioTrack,
+            onNextTrack: mediaPlaybackStore.nextAudioTrack,
+            onTogglePlay: handlers.onTogglePlay,
+            onStop: handlers.onStop,
+            onToggleMute: handlers.onToggleMute,
+            onVolumeChange: handlers.onVolumeChange,
+          }}
         />
       </div>
 

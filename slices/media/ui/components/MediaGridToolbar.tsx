@@ -3,7 +3,6 @@
  * @description Barra de filtros, busca, ações de pasta/upload e breadcrumb da grade de mídias.
  */
 
-import type { RefObject } from 'react';
 import { Film, Image as ImageIcon, Upload, FolderPlus, FolderOpen, RefreshCw } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { FileInput } from '@ui/components/ui/file-input';
@@ -12,28 +11,13 @@ import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmen
 import { Surface } from '@ui/components/ui/surface';
 import { RECOMMENDED_VIDEO_FORMAT_HINT } from '../../contracts/media-contracts';
 import { resolveMediaAcceptTypes, type MediaGridFilterType } from '../hooks/media-grid-helpers';
+import type { MediaGridToolbarState, MediaGridToolbarActions } from '../types/media-grid-types';
 import { MediaFolderBreadcrumbs } from './MediaFolderBreadcrumbs';
 
 /** Propriedades da barra de ferramentas da grade de mídias. */
 interface MediaGridToolbarProps {
-  filterType: MediaGridFilterType;
-  selectedType: MediaGridFilterType;
-  onSelectType: (nextType: MediaGridFilterType) => void;
-  searchQuery: string;
-  onSearchChange: (value: string) => void;
-  currentFolder: string;
-  onSelectFolder: (folder: string) => void;
-  immediateChildFoldersCount: number;
-  selectedCount: number;
-  isUploading: boolean;
-  dropTargetFolder: string | null;
-  onDropTargetChange: (folder: string | null) => void;
-  onFolderDropMove: (event: React.DragEvent, targetFolder: string) => void;
-  fileInputRef: RefObject<HTMLInputElement | null>;
-  onUploadFiles: (files: FileList) => void;
-  onCreateFolder: () => void;
-  onOpenLocalFolder: () => void;
-  onRescan: () => void;
+  state: MediaGridToolbarState;
+  actions: MediaGridToolbarActions;
 }
 
 function MediaTypeFilterTabs({
@@ -64,26 +48,18 @@ function MediaTypeFilterTabs({
 /**
  * Renderiza filtros de categoria, campo de busca, ações de diretório e breadcrumbs da grade de mídias.
  */
-export function MediaGridToolbar({
-  filterType,
-  selectedType,
-  onSelectType,
-  searchQuery,
-  onSearchChange,
-  currentFolder,
-  onSelectFolder,
-  immediateChildFoldersCount,
-  selectedCount,
-  isUploading,
-  dropTargetFolder,
-  onDropTargetChange,
-  onFolderDropMove,
-  fileInputRef,
-  onUploadFiles,
-  onCreateFolder,
-  onOpenLocalFolder,
-  onRescan,
-}: MediaGridToolbarProps) {
+export function MediaGridToolbar({ state, actions }: MediaGridToolbarProps) {
+  const {
+    filterType,
+    selectedType,
+    searchQuery,
+    currentFolder,
+    immediateChildFoldersCount,
+    selectedCount,
+    isUploading,
+    dropTargetFolder,
+    fileInputRef,
+  } = state;
   const showTypeTabs = filterType === 'ALL' || filterType === 'VISUAL';
   const showBreadcrumbs = Boolean(currentFolder) || immediateChildFoldersCount > 0 || selectedCount > 0;
   const uploadTitle =
@@ -98,21 +74,21 @@ export function MediaGridToolbar({
         gap="xs"
         className="flex flex-wrap items-center justify-between shrink-0"
       >
-        {showTypeTabs && <MediaTypeFilterTabs selectedType={selectedType} onSelectType={onSelectType} />}
+        {showTypeTabs && <MediaTypeFilterTabs selectedType={selectedType} onSelectType={actions.onSelectType} />}
 
         <SearchInput
           size="sm"
           containerClassName="flex-1 min-w-22"
           placeholder="Filtrar..."
           value={searchQuery}
-          onChange={event => onSearchChange(event.target.value)}
+          onChange={event => actions.onSearchChange(event.target.value)}
         />
 
         <div className="flex items-center gap-1 shrink-0">
           <Button
             variant="secondary"
             size="icon-sm"
-            onClick={onCreateFolder}
+            onClick={actions.onCreateFolder}
             title="Nova Pasta"
             aria-label="Nova Pasta"
           >
@@ -121,7 +97,7 @@ export function MediaGridToolbar({
           <Button
             variant="secondary"
             size="icon-sm"
-            onClick={onOpenLocalFolder}
+            onClick={actions.onOpenLocalFolder}
             title="Abrir Pasta Local no Explorador do Computador"
             aria-label="Abrir Pasta Local"
           >
@@ -130,7 +106,7 @@ export function MediaGridToolbar({
           <Button
             variant="secondary"
             size="icon-sm"
-            onClick={onRescan}
+            onClick={actions.onRescan}
             title="Atualizar / Reescanear Pasta"
             aria-label="Atualizar Pasta"
           >
@@ -143,7 +119,7 @@ export function MediaGridToolbar({
             accept={resolveMediaAcceptTypes(selectedType)}
             onChange={event => {
               if (event.target.files?.length) {
-                onUploadFiles(event.target.files);
+                actions.onUploadFiles(event.target.files);
                 event.target.value = '';
               }
             }}
@@ -165,11 +141,11 @@ export function MediaGridToolbar({
       {showBreadcrumbs && (
         <MediaFolderBreadcrumbs
           currentFolder={currentFolder}
-          onSelectFolder={onSelectFolder}
+          onSelectFolder={actions.onSelectFolder}
           selectedCount={selectedCount}
           dropTargetFolder={dropTargetFolder}
-          onDropTargetChange={onDropTargetChange}
-          onFolderDropMove={onFolderDropMove}
+          onDropTargetChange={actions.onDropTargetChange}
+          onFolderDropMove={actions.onFolderDropMove}
         />
       )}
     </>

@@ -15,6 +15,12 @@ import { MediaGridFolderList } from './MediaGridFolderList';
 import { MediaVirtualizedRows } from './MediaVirtualizedRows';
 import { MediaGridOverlays } from './MediaGridOverlays';
 import { MediaGridStatusView } from './MediaGridStatusView';
+import {
+  resolveStatusMode,
+  createGridOverlayActions,
+  createGridToolbarActions,
+  createGridToolbarState,
+} from './media-grid-panel-helpers';
 
 /** Propriedades do painel em grade virtualizada de mídias. */
 interface MediaGridPanelProps {
@@ -28,13 +34,6 @@ interface MediaGridPanelProps {
 
 const VIRTUAL_ROW_ESTIMATE_PX = 104;
 
-function resolveStatusMode(isLoading: boolean, isError: boolean, isEmpty: boolean) {
-  if (isLoading) return 'loading' as const;
-  if (isError) return 'error' as const;
-  if (isEmpty) return 'empty' as const;
-  return null;
-}
-
 /**
  * Painel em grade virtualizada para seleção múltipla, pastas isoladas, preview e ações de SO em mídias reais.
  */
@@ -46,27 +45,25 @@ export function MediaGridPanel({
   onDragMediaItem,
   className = '',
 }: MediaGridPanelProps) {
+  const controller = useMediaGridController(filterType, onSelectBackground);
   const {
     folders,
     currentFolder,
-    selectedType,
     effectiveSelectedType,
     searchQuery,
     isLoading,
     isError,
     retryLoad,
-    isUploading,
     previewItem,
     contextMenu,
     dropTargetFolder,
     immediateChildFolders,
     filteredMedia,
     mediaRows,
-    fileInputRef,
     scrollContainerRef,
     marquee,
     actions,
-  } = useMediaGridController(filterType, onSelectBackground);
+  } = controller;
 
   const playbackSnapshot = useSyncExternalStore(mediaPlaybackStore.subscribe, mediaPlaybackStore.getSnapshot);
   const { totalSize, virtualItems } = useFixedRowVirtualizer(
@@ -80,6 +77,9 @@ export function MediaGridPanel({
     isError,
     immediateChildFolders.length === 0 && filteredMedia.length === 0,
   );
+  const toolbarState = createGridToolbarState(controller, filterType);
+  const toolbarActions = createGridToolbarActions(controller);
+  const overlayActions = createGridOverlayActions(controller, onProjectMedia);
 
   return (
     <Surface
@@ -94,26 +94,7 @@ export function MediaGridPanel({
       }}
       className={`relative flex flex-1 min-h-0 flex-col select-none ${className}`}
     >
-      <MediaGridToolbar
-        filterType={filterType}
-        selectedType={effectiveSelectedType}
-        onSelectType={next => (selectedType.value = next)}
-        searchQuery={searchQuery.value}
-        onSearchChange={query => (searchQuery.value = query)}
-        currentFolder={currentFolder.value}
-        onSelectFolder={folder => (currentFolder.value = folder)}
-        immediateChildFoldersCount={immediateChildFolders.length}
-        selectedCount={marquee.selectedIds.size}
-        isUploading={isUploading}
-        dropTargetFolder={dropTargetFolder.value}
-        onDropTargetChange={folder => (dropTargetFolder.value = folder)}
-        onFolderDropMove={actions.handleFolderDropMove}
-        fileInputRef={fileInputRef}
-        onUploadFiles={files => void actions.uploadFiles(files)}
-        onCreateFolder={() => void actions.handleCreateFolder()}
-        onOpenLocalFolder={() => void actions.handleOpenLocalFolder()}
-        onRescan={() => void actions.handleRescan()}
-      />
+      <MediaGridToolbar state={toolbarState} actions={toolbarActions} />
 
       <div
         ref={scrollContainerRef}
@@ -188,30 +169,14 @@ export function MediaGridPanel({
       </div>
 
       <MediaGridOverlays
-        activeMenu={contextMenu.value}
-        activePreview={previewItem.value}
-        currentFolder={currentFolder.value}
-        folders={folders}
-        selectedIds={marquee.selectedIds}
-        onCloseMenu={() => (contextMenu.value = null)}
-        onClosePreview={() => (previewItem.value = null)}
-        onOpenPreview={item => (previewItem.value = item)}
-        onCreateFolder={() => void actions.handleCreateFolder()}
-        onOpenLocalFolder={folderOverride => void actions.handleOpenLocalFolder(folderOverride)}
-        onImportFiles={actions.openFilePicker}
-        onRescan={() => void actions.handleRescan()}
-        onMoveBatch={targetFolder => void actions.handleMoveItems(Array.from(marquee.selectedIds), targetFolder)}
-        onDeleteBatch={() =>
-          void actions.handleBatchDelete(Array.from(marquee.selectedIds)).then(marquee.clearSelection)
-        }
-        onProjectMedia={onProjectMedia}
-        onApplyBackground={actions.handleApplyBackground}
-        onCopyToScope={(item, targetScope) => void actions.handleCopyToScope(item, targetScope)}
-        onRevealFile={itemId => void actions.handleRevealFile(itemId)}
-        onRenameMedia={item => void actions.handleRenameMedia(item)}
-        onDeleteMedia={itemId => void actions.handleDeleteMedia(itemId)}
-        onRenameFolder={path => void actions.handleRenameFolder(path)}
-        onDeleteFolder={path => void actions.handleDeleteFolder(path)}
+        state={{
+          activeMenu: contextMenu.value,
+          activePreview: previewItem.value,
+          currentFolder: currentFolder.value,
+          folders,
+          selectedIds: marquee.selectedIds,
+        }}
+        actions={overlayActions}
       />
     </Surface>
   );

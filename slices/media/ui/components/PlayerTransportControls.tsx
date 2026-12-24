@@ -6,28 +6,12 @@
 import { Play, Pause, Square, SkipForward, SkipBack, Volume2, VolumeX, Repeat, Shuffle } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Slider } from '@ui/components/ui/slider';
-import type { RepeatMode } from '../../contracts/media-contracts';
+import type { PlayerTransportState, PlayerTransportActions } from '../types/player-transport-types';
 
 /** Propriedades da barra de controles de transporte do player unificado. */
 interface PlayerTransportControlsProps {
-  isVideoMode: boolean;
-  isPlaying: boolean;
-  hasTrack: boolean;
-  hasQueue: boolean;
-  videoLoop: boolean;
-  repeatMode: RepeatMode;
-  shuffle: boolean;
-  volume: number;
-  isMuted: boolean;
-  onToggleVideoLoop: () => void;
-  onCycleRepeat: () => void;
-  onToggleShuffle: () => void;
-  onPrevTrack: () => void;
-  onNextTrack: () => void;
-  onTogglePlay: () => void;
-  onStop: () => void;
-  onToggleMute: () => void;
-  onVolumeChange: (level: number) => void;
+  state: PlayerTransportState;
+  actions: PlayerTransportActions;
 }
 
 function getPlayToggleTitle(isVideoMode: boolean, isPlaying: boolean): string {
@@ -35,13 +19,15 @@ function getPlayToggleTitle(isVideoMode: boolean, isPlaying: boolean): string {
   return isPlaying ? 'Pausar áudio' : 'Reproduzir áudio';
 }
 
-function ModeButtons(
-  props: Pick<
-    PlayerTransportControlsProps,
-    'isVideoMode' | 'videoLoop' | 'repeatMode' | 'shuffle' | 'onToggleVideoLoop' | 'onCycleRepeat' | 'onToggleShuffle'
-  >,
-) {
-  const { isVideoMode, videoLoop, repeatMode, shuffle, onToggleVideoLoop, onCycleRepeat, onToggleShuffle } = props;
+function ModeButtons({
+  state,
+  actions,
+}: {
+  state: Pick<PlayerTransportState, 'isVideoMode' | 'videoLoop' | 'repeatMode' | 'shuffle'>;
+  actions: Pick<PlayerTransportActions, 'onToggleVideoLoop' | 'onCycleRepeat' | 'onToggleShuffle'>;
+}) {
+  const { isVideoMode, videoLoop, repeatMode, shuffle } = state;
+  const { onToggleVideoLoop, onCycleRepeat, onToggleShuffle } = actions;
   if (isVideoMode) {
     return (
       <Button
@@ -79,10 +65,15 @@ function ModeButtons(
   );
 }
 
-function VolumeSliderControl(
-  props: Pick<PlayerTransportControlsProps, 'volume' | 'isMuted' | 'onToggleMute' | 'onVolumeChange'>,
-) {
-  const { volume, isMuted, onToggleMute, onVolumeChange } = props;
+function VolumeSliderControl({
+  state,
+  actions,
+}: {
+  state: Pick<PlayerTransportState, 'volume' | 'isMuted'>;
+  actions: Pick<PlayerTransportActions, 'onToggleMute' | 'onVolumeChange'>;
+}) {
+  const { volume, isMuted } = state;
+  const { onToggleMute, onVolumeChange } = actions;
   return (
     <div className="flex items-center gap-1">
       <Button
@@ -112,33 +103,16 @@ function VolumeSliderControl(
  * Renderiza controles unificados de reprodução, parada e volume para áudio ou vídeo em tela cheia.
  */
 export function PlayerTransportControls(props: PlayerTransportControlsProps) {
-  const {
-    isVideoMode,
-    isPlaying,
-    hasTrack,
-    hasQueue,
-    onPrevTrack,
-    onNextTrack,
-    onTogglePlay,
-    onStop,
-    onToggleMute,
-    onVolumeChange,
-  } = props;
+  const { state, actions } = props;
+  const { isVideoMode, isPlaying, hasTrack, hasQueue } = state;
+  const { onPrevTrack, onNextTrack, onTogglePlay, onStop } = actions;
   const playTitle = getPlayToggleTitle(isVideoMode, isPlaying);
   const stopTitle = isVideoMode ? 'Parar vídeo no telão' : 'Parar áudio';
   const transportDisabled = !isVideoMode && !hasTrack;
 
   return (
     <div className="flex items-center justify-between pt-0.5">
-      <ModeButtons
-        isVideoMode={isVideoMode}
-        videoLoop={props.videoLoop}
-        repeatMode={props.repeatMode}
-        shuffle={props.shuffle}
-        onToggleVideoLoop={props.onToggleVideoLoop}
-        onCycleRepeat={props.onCycleRepeat}
-        onToggleShuffle={props.onToggleShuffle}
-      />
+      <ModeButtons state={state} actions={actions} />
 
       <div className="flex items-center gap-1">
         {!isVideoMode && (
@@ -192,12 +166,7 @@ export function PlayerTransportControls(props: PlayerTransportControlsProps) {
         )}
       </div>
 
-      <VolumeSliderControl
-        volume={props.volume}
-        isMuted={props.isMuted}
-        onToggleMute={onToggleMute}
-        onVolumeChange={onVolumeChange}
-      />
+      <VolumeSliderControl state={state} actions={actions} />
     </div>
   );
 }
