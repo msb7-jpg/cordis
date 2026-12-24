@@ -277,6 +277,7 @@ const componentExportsConfig = {
   },
   rules: {
     'component-exports/only-component-and-props': 'error',
+    'component-exports/max-component-props': 'error',
     'jsdoc/require-param': 'off',
     'jsdoc/require-param-description': 'off',
     'jsdoc/require-returns': 'off',

@@ -4,42 +4,25 @@
  */
 
 import { ContextMenu, ContextMenuItem, ContextMenuLabel, ContextMenuSeparator } from '@ui/components/ui/context-menu';
-import type { LiturgyItem } from '../../contracts/liturgy-schema';
+import type { LiturgyMenuActions, LiturgyMenuTarget } from '../types/liturgy-context-menu-types';
 import { buildAddActions, buildTargetItemActions, type MenuActionEntry } from '../utils/liturgy-context-actions';
 
 /**
  * Propriedades do menu de contexto do roteiro litúrgico.
  */
 export interface LiturgyContextMenuProps {
-  posX: number;
-  posY: number;
-  targetItem?: LiturgyItem | null;
-  hasSelectedSong?: boolean;
-  hasSelectedBible?: boolean;
-  onClose: () => void;
-  onProjectItem?: (item: LiturgyItem) => void;
-  onEditNote?: (item: Extract<LiturgyItem, { type: 'TEXT' }>) => void;
-  onDuplicateItem?: (item: LiturgyItem) => void;
-  onMoveItemUp?: (item: LiturgyItem) => void;
-  onMoveItemDown?: (item: LiturgyItem) => void;
-  onDeleteItem?: (itemId: string) => void;
-  onAddSelectedSong?: () => void;
-  onAddSelectedBible?: () => void;
-  onOpenBibleExplorer?: () => void;
-  onOpenQuickText?: () => void;
-  onAddCountdown?: () => void;
-  onAddNote?: () => void;
-  onAddMediaTab?: () => void;
-  onAddFileTab?: () => void;
+  target: LiturgyMenuTarget;
+  actions: LiturgyMenuActions;
 }
 
 /**
  * Menu suspenso sob o cursor para ações rápidas de montagem e operação do roteiro de culto.
  */
-export function LiturgyContextMenu(props: LiturgyContextMenuProps) {
-  const { posX, posY, targetItem, onClose } = props;
-  const targetActions = targetItem ? buildTargetItemActions(props, targetItem) : [];
-  const addActions = buildAddActions(props);
+export function LiturgyContextMenu({ target, actions }: LiturgyContextMenuProps) {
+  const { posX, posY, targetItem } = target;
+  const { onClose } = actions;
+  const targetActions = targetItem ? buildTargetItemActions({ target, actions }, targetItem) : [];
+  const addActions = buildAddActions({ target, actions });
 
   const renderActionItem = (action: MenuActionEntry) => {
     const Icon = action.icon;

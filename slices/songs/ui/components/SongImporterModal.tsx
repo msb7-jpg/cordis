@@ -38,28 +38,32 @@ function renderImporterTabBody(
   if (activeTab === 'EDITOR') {
     return (
       <SongEditorTab
-        title={controller.title.value}
-        artist={controller.artist.value}
-        rawLyrics={controller.rawLyrics.value}
-        selectedBgId={controller.selectedBgId.value}
-        mediaItems={controller.mediaItems.value}
-        liveSlides={controller.liveSlides.value}
-        selectedMediaBg={controller.selectedMediaBg.value}
+        data={{
+          title: controller.title.value,
+          artist: controller.artist.value,
+          rawLyrics: controller.rawLyrics.value,
+          selectedBgId: controller.selectedBgId.value,
+          mediaItems: controller.mediaItems.value,
+          liveSlides: controller.liveSlides.value,
+          selectedMediaBg: controller.selectedMediaBg.value,
+          isEditing: Boolean(songToEdit),
+        }}
+        actions={{
+          onChangeTitle: value => {
+            controller.title.value = value;
+          },
+          onChangeArtist: value => {
+            controller.artist.value = value;
+          },
+          onChangeLyrics: value => {
+            controller.rawLyrics.value = value;
+          },
+          onChangeSelectedBgId: value => {
+            controller.selectedBgId.value = value;
+          },
+          onSave: () => void controller.handleSaveEditorSong(),
+        }}
         isSaving={controller.isSaving.value}
-        isEditing={Boolean(songToEdit)}
-        onChangeTitle={value => {
-          controller.title.value = value;
-        }}
-        onChangeArtist={value => {
-          controller.artist.value = value;
-        }}
-        onChangeLyrics={value => {
-          controller.rawLyrics.value = value;
-        }}
-        onChangeSelectedBgId={value => {
-          controller.selectedBgId.value = value;
-        }}
-        onSave={() => void controller.handleSaveEditorSong()}
       />
     );
   }

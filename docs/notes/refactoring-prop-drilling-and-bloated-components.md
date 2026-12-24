@@ -58,12 +58,15 @@ Conforme registrado no backlog vivo (`docs/notes/notes.md`, linhas 131–137) e 
 | `slices/navigation/ui/components/LiveSlideStripHeader.tsx` | `LiveSlideStripHeaderProps` | 14 | **2** | Agrupado em `state` + `actions` | ✅ Concluído |
 | `slices/media/ui/components/MediaContextItemSection.tsx` | `MediaContextItemSectionProps` | 13 | **2** | Agrupado em `target` + `actions` | ✅ Concluído |
 | `slices/liturgy/ui/components/LiturgyLettersTab.tsx` | `LiturgyLettersTabProps` | 13 | **3** | Agrupado em `songs` + handlers | ✅ Concluído |
-| `slices/bible/ui/components/BibleStudioReadingPane.tsx` | `BibleStudioReadingPaneProps` | 20 | $\le 4$ | `BibleStudioContext` (Scoped Signals) | ⏳ Em execução |
-| `slices/bible/ui/components/BibleThreeClickNavigator.tsx` | `BibleThreeClickNavigatorProps` | 15 | $\le 4$ | `BibleStudioContext` (Scoped Signals) | ⏳ Em execução |
-| `apps/ui/src/operator/components/OperatorModalsStack.tsx` | `OperatorModalsStackProps` | 17 | $\le 4$ | Contexto/options agrupados | ⏳ Em execução |
-| `apps/ui/src/operator/components/OperatorWorkspacePanel.tsx` | `OperatorWorkspacePanelProps` | 16 | $\le 4$ | Composição/ações agrupadas | ⏳ Em execução |
-| `slices/pptx/ui/components/PptxFilesToolbar.tsx` | `PptxFilesToolbarProps` | 15 | $\le 2$ | Agrupado em `state` + `actions` | ⏳ Em execução |
-| `slices/songs/ui/components/SongEditorTab.tsx` | `SongEditorTabProps` | 14 | $\le 4$ | Agrupado em `data` + `actions` | ⏳ Em execução |
+| `slices/bible/ui/components/BibleStudioReadingPane.tsx` | `BibleStudioReadingPaneProps` | 20 | **0** | `BibleStudioContext` (Scoped Signals) | ✅ Concluído |
+| `slices/bible/ui/components/BibleThreeClickNavigator.tsx` | `BibleThreeClickNavigatorProps` | 15 | **0** | `BibleStudioContext` (Scoped Signals) | ✅ Concluído |
+| `apps/ui/src/operator/components/OperatorModalsStack.tsx` | `OperatorModalsStackProps` | 17 | **7** | Consumo direto via `controller` | ✅ Concluído |
+| `apps/ui/src/operator/components/OperatorWorkspacePanel.tsx` | `OperatorWorkspacePanelProps` | 16 | **8** | Agrupado em `songs`, `bible`, `handlers` | ✅ Concluído |
+| `slices/pptx/ui/components/PptxFilesToolbar.tsx` | `PptxFilesToolbarProps` | 15 | **2** | Agrupado em `state` + `actions` | ✅ Concluído |
+| `slices/songs/ui/components/SongEditorTab.tsx` | `SongEditorTabProps` | 14 | **3** | Agrupado em `data` + `actions` | ✅ Concluído |
+| `slices/liturgy/ui/components/LiturgyContextMenu.tsx` | `LiturgyContextMenuProps` | 20 | **2** | Agrupado em `target` + `actions` | ✅ Concluído |
+| `slices/media/ui/components/MediaGridCard.tsx` | `MediaGridCardProps` | 13 | **2** | Agrupado em `state` + `actions` | ✅ Concluído |
+| `slices/media/ui/components/MediaVirtualizedRows.tsx` | `MediaVirtualizedRowsProps` | 16 | **2** | Agrupado em `state` + `actions` | ✅ Concluído |
 
 ---
 

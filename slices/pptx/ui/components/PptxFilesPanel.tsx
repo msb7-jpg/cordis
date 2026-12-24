@@ -114,21 +114,25 @@ export function PptxFilesPanel({ onSelectDeck, onAddToLiturgy }: PptxFilesPanelP
       className="relative flex flex-1 min-h-0 flex-col select-none"
     >
       <PptxFilesToolbar
-        searchQuery={controller.searchQuery}
-        onSearchChange={controller.setSearchQuery}
-        currentFolder={controller.currentFolder}
-        onSelectFolder={controller.setCurrentFolder}
-        immediateChildFoldersCount={controller.immediateChildFolders.length}
-        selectedCount={controller.selectedIds.size}
-        isUploading={controller.isUploading}
-        dropTargetFolder={controller.dropTargetFolder}
-        onDropTargetChange={controller.setDropTargetFolder}
-        onFolderDropMove={controller.handleFolderDropMove}
-        fileInputRef={fileInputRef}
-        onUploadFiles={files => void controller.handleUploadFiles(files)}
-        onCreateFolder={() => void controller.handleCreateFolder()}
-        onOpenLocalFolder={() => void controller.handleOpenLocalFolder()}
-        onRescan={() => void controller.handleRescan()}
+        state={{
+          searchQuery: controller.searchQuery,
+          currentFolder: controller.currentFolder,
+          immediateChildFoldersCount: controller.immediateChildFolders.length,
+          selectedCount: controller.selectedIds.size,
+          isUploading: controller.isUploading,
+          dropTargetFolder: controller.dropTargetFolder,
+          fileInputRef,
+        }}
+        actions={{
+          onSearchChange: controller.setSearchQuery,
+          onSelectFolder: controller.setCurrentFolder,
+          onDropTargetChange: controller.setDropTargetFolder,
+          onFolderDropMove: controller.handleFolderDropMove,
+          onUploadFiles: files => void controller.handleUploadFiles(files),
+          onCreateFolder: () => void controller.handleCreateFolder(),
+          onOpenLocalFolder: () => void controller.handleOpenLocalFolder(),
+          onRescan: () => void controller.handleRescan(),
+        }}
       />
 
       <div

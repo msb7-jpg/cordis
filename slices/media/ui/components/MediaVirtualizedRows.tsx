@@ -3,53 +3,41 @@
  * @description Grade virtualizada de 2 colunas para renderização eficiente de cards de mídia.
  */
 
-import type { BackgroundLayer } from '@cordis/core';
-import type { MediaItem } from '../../contracts/media-contracts';
-import type { VirtualRowItem } from '../hooks/useFixedRowVirtualizer';
+import type { MediaVirtualizedRowsActions, MediaVirtualizedRowsState } from '../types/media-grid-types';
 import { getMediaStreamUrl } from '../services/media-urls';
 import { MediaGridCard } from './MediaGridCard';
 
 /** Propriedades da grade virtualizada de linhas de mídia. */
 interface MediaVirtualizedRowsProps {
-  totalSize: number;
-  virtualItems: VirtualRowItem[];
-  mediaRows: MediaItem[][];
-  activeBackground?: BackgroundLayer;
-  currentAudioTrackId: string | null;
-  selectedIds: Set<string>;
-  filteredMedia: MediaItem[];
-  isMarqueeActive: boolean;
-  isSelected: (itemId: string) => boolean;
-  onItemClick: (itemId: string, event: React.MouseEvent) => { handledAsMultiSelect: boolean };
-  onApplyBackground: (item: MediaItem) => void;
-  onProjectMedia?: (item: MediaItem) => void;
-  onDragMediaItem?: (event: React.DragEvent, item: MediaItem) => void;
-  onPreviewItem: (item: MediaItem) => void;
-  onDeleteMedia: (itemId: string) => void;
-  onOpenCardContextMenu: (item: MediaItem, posX: number, posY: number, isBatch: boolean) => void;
+  state: MediaVirtualizedRowsState;
+  actions: MediaVirtualizedRowsActions;
 }
 
 /**
  * Renderiza somente as linhas visíveis da grade de mídias posicionadas absolutamente.
  */
-export function MediaVirtualizedRows({
-  totalSize,
-  virtualItems,
-  mediaRows,
-  activeBackground,
-  currentAudioTrackId,
-  selectedIds,
-  filteredMedia,
-  isMarqueeActive,
-  isSelected,
-  onItemClick,
-  onApplyBackground,
-  onProjectMedia,
-  onDragMediaItem,
-  onPreviewItem,
-  onDeleteMedia,
-  onOpenCardContextMenu,
-}: MediaVirtualizedRowsProps) {
+export function MediaVirtualizedRows({ state, actions }: MediaVirtualizedRowsProps) {
+  const {
+    totalSize,
+    virtualItems,
+    mediaRows,
+    activeBackground,
+    currentAudioTrackId,
+    selectedIds,
+    filteredMedia,
+    isMarqueeActive,
+    isSelected,
+  } = state;
+  const {
+    onItemClick,
+    onApplyBackground,
+    onProjectMedia,
+    onDragMediaItem,
+    onPreviewItem,
+    onDeleteMedia,
+    onOpenCardContextMenu,
+  } = actions;
+
   return (
     <div style={{ height: `${totalSize}px`, width: '100%', position: 'relative' }}>
       {virtualItems.map(virtualRow => {
@@ -77,19 +65,23 @@ export function MediaVirtualizedRows({
               return (
                 <MediaGridCard
                   key={item.id}
-                  item={item}
-                  isCurrentlyActive={isCurrentlyActive}
-                  isCardSelected={isSelected(item.id)}
-                  selectedIds={selectedIds}
-                  filteredMedia={filteredMedia}
-                  isMarqueeActive={isMarqueeActive}
-                  onItemClick={onItemClick}
-                  onApplyBackground={onApplyBackground}
-                  onProjectMedia={onProjectMedia}
-                  onDragMediaItem={onDragMediaItem}
-                  onPreviewItem={onPreviewItem}
-                  onDeleteMedia={onDeleteMedia}
-                  onOpenContextMenu={(posX, posY, isBatch) => onOpenCardContextMenu(item, posX, posY, isBatch)}
+                  state={{
+                    item,
+                    isCurrentlyActive,
+                    isCardSelected: isSelected(item.id),
+                    selectedIds,
+                    filteredMedia,
+                    isMarqueeActive,
+                  }}
+                  actions={{
+                    onItemClick,
+                    onApplyBackground,
+                    onProjectMedia,
+                    onDragMediaItem,
+                    onPreviewItem,
+                    onDeleteMedia,
+                    onOpenContextMenu: (posX, posY, isBatch) => onOpenCardContextMenu(item, posX, posY, isBatch),
+                  }}
                 />
               );
             })}

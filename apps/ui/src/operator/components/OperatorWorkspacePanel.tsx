@@ -7,13 +7,16 @@ import { Loader2 } from '@ui/components/ui/icons';
 import type { ActionCommand, ScreenState } from '@cordis/core';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
 import { BibleWorkspacePanel } from '@slices/bible/ui/components/BibleWorkspacePanel';
-import type { LiturgyItem } from '@slices/liturgy/contracts/liturgy-schema';
 import { TextNoteWorkspacePanel } from '@slices/liturgy/ui/components/TextNoteWorkspacePanel';
-import type { Song } from '@slices/songs/contracts/song-contracts';
 import { SongStanzaGrid } from '@slices/songs/ui/components/SongStanzaGrid';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { Surface } from '@ui/components/ui/surface';
 import type { WorkspaceItem } from '../hooks/operator-projection-helpers';
+import type {
+  WorkspaceBibleOptions,
+  WorkspaceSongOptions,
+  WorkspaceTextPptxOptions,
+} from '../types/operator-workspace-types';
 import { PptxWorkspacePanel } from './PptxWorkspacePanel';
 
 interface OperatorWorkspacePanelProps {
@@ -21,21 +24,10 @@ interface OperatorWorkspacePanelProps {
   workspaceItem: WorkspaceItem | null;
   workspaceFocusedIndex: number;
   setWorkspaceFocusedIndex: (updater: number | ((prev: number) => number)) => void;
-  activeBible: BibleLookupResponse | null;
-  dualBibleVersion: string | null;
-  currentSong: Song | null | undefined;
-  isLoadingSongDetail: boolean;
   dispatch: (cmd: ActionCommand) => void;
-  onChangeDualVersion: (nextDualVersion: string | null) => Promise<void>;
-  onSelectBible: (lookup: BibleLookupResponse, focusVerseIndex?: number) => void;
-  onProjectBibleVerse: (lookup: BibleLookupResponse, verseIndex: number) => void;
-  onAddBibleToLiturgy: (reference: string, version: string, dualVersion?: string) => void;
-  onOpenBibleStudio?: () => void;
-  onProjectSongStanza: (song: Song, stanzaIndex: number) => void;
-  onProjectTextSlide: (item: Extract<WorkspaceItem, { type: 'TEXT' }>, slideIndex: number) => void;
-  onEditSong: (song: Song) => void;
-  onEditNote: (note: Extract<LiturgyItem, { type: 'TEXT' }>) => void;
-  onDeckRerendered?: (deck: import('@slices/pptx/contracts/pptx-contracts').PptxPresentation) => void;
+  songs: WorkspaceSongOptions;
+  bible: WorkspaceBibleOptions;
+  handlers: WorkspaceTextPptxOptions;
 }
 
 function matchesWorkspaceItemId(workspaceItem: WorkspaceItem, activeItemId: string | null): boolean {
@@ -83,7 +75,7 @@ function renderTextNoteWorkspace(
   textItem: Extract<WorkspaceItem, { type: 'TEXT' }>,
   props: OperatorWorkspacePanelProps,
 ) {
-  const { state, workspaceFocusedIndex, setWorkspaceFocusedIndex, onProjectTextSlide, onEditNote } = props;
+  const { state, workspaceFocusedIndex, setWorkspaceFocusedIndex, handlers } = props;
   return (
     <TextNoteWorkspacePanel
       title={textItem.title}
@@ -95,10 +87,10 @@ function renderTextNoteWorkspace(
       onSelectSlide={slideIdx => setWorkspaceFocusedIndex(slideIdx)}
       onProjectSlide={slideIdx => {
         setWorkspaceFocusedIndex(slideIdx);
-        onProjectTextSlide(textItem, slideIdx);
+        handlers.onProjectTextSlide(textItem, slideIdx);
       }}
       onEditNote={() =>
-        onEditNote({
+        handlers.onEditNote({
           id: textItem.itemId,
           type: 'TEXT',
           title: textItem.title,
@@ -111,7 +103,8 @@ function renderTextNoteWorkspace(
 }
 
 function renderSongWorkspace(props: OperatorWorkspacePanelProps) {
-  const { state, currentSong, isLoadingSongDetail, workspaceFocusedIndex, setWorkspaceFocusedIndex } = props;
+  const { state, workspaceFocusedIndex, setWorkspaceFocusedIndex, songs } = props;
+  const { currentSong, isLoadingSongDetail, onProjectSongStanza, onEditSong } = songs;
   if (isLoadingSongDetail) {
     return (
       <div className="flex flex-1 items-center justify-center">
@@ -136,9 +129,9 @@ function renderSongWorkspace(props: OperatorWorkspacePanelProps) {
       onSelectStanza={stanzaIdx => setWorkspaceFocusedIndex(stanzaIdx)}
       onProjectStanza={stanzaIdx => {
         setWorkspaceFocusedIndex(stanzaIdx);
-        props.onProjectSongStanza(currentSong, stanzaIdx);
+        onProjectSongStanza(currentSong, stanzaIdx);
       }}
-      onEditSong={props.onEditSong}
+      onEditSong={onEditSong}
     />
   );
 }
@@ -147,7 +140,7 @@ function renderSongWorkspace(props: OperatorWorkspacePanelProps) {
  * Renderiza o conteúdo ativo no Workspace central (PPTX, Texto, Bíblia ou Música).
  */
 export function OperatorWorkspacePanel(props: OperatorWorkspacePanelProps) {
-  const { state, workspaceItem, workspaceFocusedIndex, setWorkspaceFocusedIndex, activeBible, dispatch } = props;
+  const { state, workspaceItem, workspaceFocusedIndex, setWorkspaceFocusedIndex, bible, dispatch, handlers } = props;
   const pptxData = resolvePptxData(workspaceItem, state);
   if (pptxData) {
     return (
@@ -160,7 +153,7 @@ export function OperatorWorkspacePanel(props: OperatorWorkspacePanelProps) {
         workspaceFocusedIndex={workspaceFocusedIndex}
         setWorkspaceFocusedIndex={setWorkspaceFocusedIndex}
         dispatch={dispatch}
-        onDeckRerendered={props.onDeckRerendered}
+        onDeckRerendered={handlers.onDeckRerendered}
       />
     );
   }
@@ -169,7 +162,7 @@ export function OperatorWorkspacePanel(props: OperatorWorkspacePanelProps) {
     return renderTextNoteWorkspace(workspaceItem, props);
   }
 
-  const bibleTarget = resolveTargetBible(workspaceItem, activeBible);
+  const bibleTarget = resolveTargetBible(workspaceItem, bible.activeBible);
   if (bibleTarget.shouldShowExplorer) {
     return (
       <BibleWorkspacePanel
@@ -178,15 +171,15 @@ export function OperatorWorkspacePanel(props: OperatorWorkspacePanelProps) {
         liveSlideIndex={state.foreground.slideIndex}
         isBibleLive={state.mode === 'BIBLE'}
         focusedIndex={workspaceFocusedIndex}
-        dualVersion={props.dualBibleVersion}
-        onChangeDualVersion={props.onChangeDualVersion}
+        dualVersion={bible.dualBibleVersion}
+        onChangeDualVersion={bible.onChangeDualVersion}
         onProjectVerse={(lookup, verseIdx) => {
           setWorkspaceFocusedIndex(verseIdx);
-          props.onProjectBibleVerse(lookup, verseIdx);
+          bible.onProjectBibleVerse(lookup, verseIdx);
         }}
         onSelectVerse={verseIdx => setWorkspaceFocusedIndex(verseIdx)}
-        onAddVerseToLiturgy={props.onAddBibleToLiturgy}
-        onOpenBibleStudio={props.onOpenBibleStudio}
+        onAddVerseToLiturgy={bible.onAddBibleToLiturgy}
+        onOpenBibleStudio={bible.onOpenBibleStudio}
       />
     );
   }
