@@ -50,6 +50,8 @@ Cordis uses a **Vertical Slice (Full-Stack Slice)** monorepo layout:
 ### 2.3 Frontend External Store + Preact Signals
 - **External Stores (`useSyncExternalStore`):** WebSocket transport (`CordisWebSocketStore`) and cross-component A/V playback (`mediaPlaybackStore`) use external stores—never `new WebSocket()` in `useEffect`.
 - **Local & Derived UI State (`@preact/signals-react`):** Use `useSignal` and `useComputed` with `@preact/signals-react-transform` enabled in Vite. Classic `useState`/`useMemo`/`useEffect`/`useRef`/`useCallback` are banned in UI components; `useEffect`/`useRef` are restricted to `**/hooks/*.ts` and `**/store/*.ts`.
+- **Anti-Prop-Drilling & Scoped Signals Context:** Never drill props $> 2$ levels deep. Wrap cohesive subtrees in a Scoped Signals Context (`<DomainProvider value={{ controller }}>`). Passing stable signal bundles via React Context carries **zero re-render cost** for intermediate layout components; only leaf consumers reading `.value` re-render.
+- **Max Props & Command Objects (`component-exports/max-component-props`):** Interfaces or type literals ending in `*Props` are capped at **12 properties** (strictly enforced by ESLint). Group multiple flat callbacks and fields into cohesive domain command/state objects (`target`/`state` + `actions`).
 - **Utility Hooks (`@reactuses/core`):** Prefer `@reactuses/core` (`useDebounce`, `useEventListener`, `useToggle`) over custom effects.
 
 ---
