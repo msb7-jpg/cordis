@@ -3,10 +3,8 @@
  * @description Modal para consulta e gerenciamento dos atalhos de teclado (keybindings.json) no padrão Slate Pro Studio.
  */
 
-import { useSignal } from '@preact/signals-react';
-import { Keyboard, RotateCcw, Check } from '@ui/components/ui/icons';
+import { Keyboard } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
-import { Button } from '@ui/components/ui/button';
 import { SearchInput } from '@ui/components/ui/input';
 import { Kbd } from '@ui/components/ui/kbd';
 import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
@@ -27,11 +25,7 @@ interface KeymapModalProps {
  * Diálogo modal para consulta e restauração dos atalhos de teclado.
  */
 export function KeymapModal({ isOpen, onClose }: KeymapModalProps) {
-  const confirmReset = useSignal(false);
-  const { searchQuery, setSearchQuery, resetFeedback, isApple, filteredBindings, handleReset } = useKeymapModal(
-    isOpen,
-    onClose,
-  );
+  const { searchQuery, setSearchQuery, isApple, filteredBindings } = useKeymapModal(isOpen, onClose);
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="xl" height="fixed-lg" testId="keymap-modal">
@@ -57,31 +51,6 @@ export function KeymapModal({ isOpen, onClose }: KeymapModalProps) {
           value={searchQuery}
           onChange={event => setSearchQuery(event.target.value)}
         />
-
-        <Button
-          variant={confirmReset.value ? 'destructive' : 'secondary'}
-          size="sm"
-          onClick={() => {
-            if (!confirmReset.value && !resetFeedback) {
-              confirmReset.value = true;
-              return;
-            }
-            confirmReset.value = false;
-            void handleReset();
-          }}
-        >
-          {resetFeedback ? (
-            <>
-              <Check className="h-3.5 w-3.5 text-muted-foreground" />
-              <span className="text-live-foreground">Restaurado!</span>
-            </>
-          ) : (
-            <>
-              <RotateCcw className="h-3.5 w-3.5 text-muted-foreground" />
-              <span>{confirmReset.value ? 'Confirmar Restauração?' : 'Restaurar Padrões'}</span>
-            </>
-          )}
-        </Button>
       </Surface>
 
       <ModalBody padding="lg">

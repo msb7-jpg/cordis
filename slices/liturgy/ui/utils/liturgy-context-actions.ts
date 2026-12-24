@@ -57,7 +57,7 @@ export function buildTargetItemActions(props: LiturgyContextMenuProps, targetIte
           key: 'edit-note',
           label: 'Editar Anotação',
           icon: Pencil,
-          iconClass: 'text-accent',
+          iconClass: 'text-muted-foreground',
           onClick: () => props.onEditNote?.(targetItem),
         }
       : null,
@@ -130,32 +130,32 @@ export function buildAddActions(props: LiturgyContextMenuProps): MenuActionEntry
   pushAction(
     entries,
     props.onAddSelectedBible,
-    { key: 'bible', label: 'Leitura Bíblica Atual', icon: BookOpen, iconClass: 'text-warning-foreground' },
+    { key: 'bible', label: 'Leitura Bíblica Atual', icon: BookOpen, iconClass: 'text-muted-foreground' },
     Boolean(props.hasSelectedBible),
   );
   pushAction(entries, props.onOpenBibleExplorer, {
     key: 'bible-explorer',
     label: 'Passagem Bíblica...',
     icon: BookOpen,
-    iconClass: 'text-accent',
+    iconClass: 'text-muted-foreground',
   });
   pushAction(entries, props.onOpenQuickText, {
     key: 'quick-text',
     label: 'Aviso Rápido / Texto',
     icon: MessageSquare,
-    iconClass: 'text-warning-foreground',
+    iconClass: 'text-muted-foreground',
   });
   pushAction(entries, props.onAddCountdown, {
     key: 'countdown',
     label: 'Contagem Regressiva (5 min)',
     icon: Clock,
-    iconClass: 'text-live-foreground',
+    iconClass: 'text-muted-foreground',
   });
   pushAction(entries, props.onAddMediaTab, {
     key: 'media',
     label: 'Imagem ou Vídeo...',
     icon: ImageIcon,
-    iconClass: 'text-info-foreground',
+    iconClass: 'text-muted-foreground',
   });
   pushAction(entries, props.onAddFileTab, {
     key: 'file',
@@ -167,7 +167,7 @@ export function buildAddActions(props: LiturgyContextMenuProps): MenuActionEntry
     key: 'note',
     label: 'Anotação de Culto',
     icon: FileText,
-    iconClass: 'text-accent',
+    iconClass: 'text-muted-foreground',
   });
   return entries;
 }

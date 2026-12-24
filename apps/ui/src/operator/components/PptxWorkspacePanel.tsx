@@ -100,12 +100,22 @@ export function PptxWorkspacePanel({
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
-            <Button variant="secondary" size="sm" onClick={handlePrev}>
+            <Button
+              variant="secondary"
+              size="icon-sm"
+              onClick={handlePrev}
+              title={isLive ? 'Slide anterior' : 'Foco anterior'}
+              aria-label={isLive ? 'Slide anterior' : 'Foco anterior'}
+            >
               <ChevronLeft className="h-3.5 w-3.5" />
-              <span>{isLive ? 'Anterior' : 'Foco Anterior'}</span>
             </Button>
-            <Button variant="default" size="sm" onClick={handleNext}>
-              <span>{isLive ? 'Próximo' : 'Próximo Foco'}</span>
+            <Button
+              variant="secondary"
+              size="icon-sm"
+              onClick={handleNext}
+              title={isLive ? 'Próximo slide' : 'Próximo foco'}
+              aria-label={isLive ? 'Próximo slide' : 'Próximo foco'}
+            >
               <ChevronRight className="h-3.5 w-3.5" />
             </Button>
           </div>

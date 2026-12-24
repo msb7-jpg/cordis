@@ -62,7 +62,7 @@ export function PptxFilesToolbar({
         className="flex flex-wrap items-center justify-between shrink-0"
       >
         <SearchInput
-          size="xs"
+          size="sm"
           containerClassName="flex-1 min-w-22"
           placeholder="Filtrar..."
           value={searchQuery}
@@ -72,7 +72,7 @@ export function PptxFilesToolbar({
         <div className="flex items-center gap-1 shrink-0">
           <Button
             variant="secondary"
-            size="icon-xs"
+            size="icon-sm"
             onClick={onCreateFolder}
             title="Nova Pasta"
             aria-label="Nova Pasta"
@@ -81,7 +81,7 @@ export function PptxFilesToolbar({
           </Button>
           <Button
             variant="secondary"
-            size="icon-xs"
+            size="icon-sm"
             onClick={onOpenLocalFolder}
             title="Abrir Pasta Local no Explorador do Computador"
             aria-label="Abrir Pasta Local"
@@ -90,7 +90,7 @@ export function PptxFilesToolbar({
           </Button>
           <Button
             variant="secondary"
-            size="icon-xs"
+            size="icon-sm"
             onClick={onRescan}
             title="Atualizar / Reescanear Pasta"
             aria-label="Atualizar Pasta"
@@ -111,7 +111,7 @@ export function PptxFilesToolbar({
           />
           <Button
             variant="secondary"
-            size="xs"
+            size="sm"
             disabled={isUploading}
             onClick={() => fileInputRef.current?.click()}
             title="Importar arquivos .pptx ou .pdf"
