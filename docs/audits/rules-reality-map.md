@@ -8,7 +8,7 @@
 
 ## System Topology Overview
 
-- **Daemon (`apps/daemon/src/index.ts:38-110`):** Bun HTTP + WebSocket server on `0.0.0.0:${PORT || 4040}`. Uses SQLite (`lumenlite.db`, WAL mode) and atomic `.json` files in `cwd` / `data/`. Broadcasts state updates on WebSocket topic `'screen-state'`.
+- **Daemon (`apps/daemon/src/index.ts:38-110`):** Bun HTTP + WebSocket server on `0.0.0.0:${PORT || 4040}`. Uses SQLite (`cordis.db`, WAL mode) and atomic `.json` files in `cwd` / `data/`. Broadcasts state updates on WebSocket topic `'screen-state'`.
 - **UI App (`apps/ui/src/App.tsx:139-199`):** Single-page React app routing by `window.location.pathname`:
   - `/` (or any unmatched path) → `OperatorView`
   - `/projector` → `ProjectorView`
@@ -45,7 +45,7 @@
    - `dispatch` (`fsm-engine.ts:42-53`): notifies `listeners` only on referential inequality (`this.state !== prevState`).
    - `interrupt` (`:61-64`) & `returnFromInterrupt` (`:71-87`): push/pop `ReturnStack` (`maxSize = 10`, evicts oldest via `shift()` at `return-stack.ts:16,25-30`).
 5. **Daemon Startup, SQLite & HTTP/WS Guards (`apps/daemon/src/`):**
-   - SQLite (`db/db-client.ts:15-20`): `lumenlite.db` with `PRAGMA journal_mode = WAL;` and `PRAGMA synchronous = NORMAL;`.
+   - SQLite (`db/db-client.ts:15-20`): `cordis.db` with `PRAGMA journal_mode = WAL;` and `PRAGMA synchronous = NORMAL;`.
    - Seeding (`index.ts:69-79`): seeds `default-songs.json` if `songs` empty; seeds `pt_acrf.bib` as `'ACF'` if `!bibleRepo.hasBibles()`.
    - CORS (`api/context.ts:42-46`, `api/router.ts:43-45`): `Access-Control-Allow-Origin: *`, `OPTIONS` returns `200`. No auth guard on core HTTP/WS routes.
    - `POST /api/fsm/dispatch` (`api/routes/fsm-router.ts:42-66`): rejects with `400` if `!body.command || !body.command.type`.
@@ -226,7 +226,7 @@
 5. **Unstable Media IDs on Rescan (`slices/media/daemon/media-repository.ts:223-232, 510`):**
    - `saveUploadedMedia` assigns `media-${base}-${Date.now()}`, whereas `scanMediaDirectory` assigns `media-${folder}-${base}`, invalidating active URLs and liturgy references after `POST /api/media/rescan`.
 6. **Overly Permissive Daemon HTTP Fallback & Unvalidated FSM Payloads (`apps/daemon/`):**
-   - `apps/daemon/src/api/router.ts:113` returns `200 OK` (`'LumenLite Daemon Active'`) for unknown paths/methods instead of `404`.
+   - `apps/daemon/src/api/router.ts:113` returns `200 OK` (`'Cordis Daemon Active'`) for unknown paths/methods instead of `404`.
    - `POST /api/fsm/dispatch` (`fsm-router.ts:44-49`) and WS `DISPATCH` (`ws-handler.ts:72-73`) never validate against `ForegroundLayerSchema`. `cli.ts:279-287` (`song play`) omits `totalSlides`, `slides`, and `title`.
 
 ### 3.2 Dead / Unwired Code & Features

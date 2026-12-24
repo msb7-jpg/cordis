@@ -1,4 +1,4 @@
-# Plan: LumenLite UX & Architecture Upgrades (5 Sequential Phases)
+# Plan: Cordis UX & Architecture Upgrades (5 Sequential Phases)
 
 > Consolidated technical specification derived from `notes.md`, legacy Holyrics reference analysis (`e295f7b~1`), and user-approved decisions.
 

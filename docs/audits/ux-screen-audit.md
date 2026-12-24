@@ -1,4 +1,4 @@
-# UX & Screen Audit — LumenLite (`.`)
+# UX & Screen Audit — Cordis (`.`)
 
 > **Audit Scope:** Task efficiency and cognitive load across all frontend screens, routes, workspaces, and modals in `.` (`apps/ui`, `apps/broadcast`, `slices/*/ui`).
 > **Method:** Source-grounded inspection against [`docs/FLOWS.md`](../FLOWS.md). Zero code changes made in this stage.
@@ -38,7 +38,7 @@ Before breaking down individual screens, four systemic patterns recur across mul
 - `LiveSlideStrip.tsx:121-125` renders a `480px`-scale preview of live slides, but does not show which output controls (`Blackout`, `Ocultar Letra`, `Congelar`) are currently masking the live output; the operator must look up at the right column (`OutputMonitorPanel.tsx:131-133`).
 
 ### 3. Noise & Excess
-- `OperatorTopBar.tsx:75-83`: The `LumenLite` brand dot + label and `/` separator (`OperatorTopBar.tsx:85`) occupy horizontal header space on every screen width without acting as a navigation target.
+- `OperatorTopBar.tsx:75-83`: The `Cordis` brand dot + label and `/` separator (`OperatorTopBar.tsx:85`) occupy horizontal header space on every screen width without acting as a navigation target.
 - `TopBarToolsMenu.tsx:103-122`: `Apresentações (PPTX / PDF)` and `Traduções Bíblicas Offline` duplicate access paths already available inside the `Arquivos` tab and `BibleStudioModal` (`Versões` button at `BibleStudioModal.tsx:99-102`).
 - `LiveSlideStrip.tsx:100-124`: Dedicated vertical `32px` zoom sidebar (`+` / `-`) next to the strip adds chrome for a rarely adjusted preference (`localStorage`).
 
@@ -47,7 +47,7 @@ Before breaking down individual screens, four systemic patterns recur across mul
 - `LiveSlideStrip.tsx:92`: `ESC Sair` (`onClearScreen`) clears the live screen immediately with one click—no undo or confirmation if clicked accidentally mid-song.
 
 ### 5. Cut / Add / Move
-- **REMOVE:** Redundant `/` separator and static `LumenLite` wordmark chrome (`OperatorTopBar.tsx:75-85`) if space is needed on smaller viewports; remove `Apresentações (PPTX / PDF)` from `TopBarToolsMenu.tsx:108-112` once `Arquivos` tab covers deck management.
+- **REMOVE:** Redundant `/` separator and static `Cordis` wordmark chrome (`OperatorTopBar.tsx:75-85`) if space is needed on smaller viewports; remove `Apresentações (PPTX / PDF)` from `TopBarToolsMenu.tsx:108-112` once `Arquivos` tab covers deck management.
 - **ADD:** Inline status pill(s) in `OperatorTopBar.tsx` next to `Ferramentas` when `hasRunningTimer || hasActivePastorMessage || hasActiveAlert` is true (e.g., compact timer/alert chip that opens `StageControlModal` directly on that tab).
 - **MOVE:** Move `LiveSlideStrip` zoom (`+`/`-`) controls into `LiveSlideStripHeader.tsx` as compact inline icon buttons to reclaim horizontal space for slide thumbnails.
 
@@ -166,14 +166,14 @@ Before breaking down individual screens, four systemic patterns recur across mul
 - `StageView.tsx:119-127`: Shows `SLIDE ATUAL ({mode})` and `Slide X de Y`, plus `StageHeader`, but if `outputControl.freeze` is active on the projector, `StageView` only passes `blackout` and `clearText` to `StageHeader` (`StageView.tsx:86-87`), omitting `freeze` status.
 
 ### 3. Noise & Excess
-- `StageView.tsx:134-137`: Footer inside the Current Slide card (`LumenLite Stage Monitor` / `Sincronizado em Tempo Real (Sub-ms)`) is pure marketing/technical filler on a stage confidence monitor meant to be read from 5–15 meters away.
+- `StageView.tsx:134-137`: Footer inside the Current Slide card (`Cordis Stage Monitor` / `Sincronizado em Tempo Real (Sub-ms)`) is pure marketing/technical filler on a stage confidence monitor meant to be read from 5–15 meters away.
 - `StageView.tsx:120`: `SLIDE ATUAL ({mode})` exposes raw internal mode enum (`SONG`, `BIBLE`, `PPTX`, `TEXT`, `EMPTY`) to musicians/preachers on stage.
 
 ### 4. Friction & Error Prevention
 - `StageView.tsx:105`: `RECADO DA CABINE: {stageState.pastorMessage.message}` uses a hardcoded prefix that takes horizontal space on long urgent messages.
 
 ### 5. Cut / Add / Move
-- **REMOVE:** Remove the footer (`LumenLite Stage Monitor` / `Sincronizado em Tempo Real (Sub-ms)`) from `StageView.tsx:134-137` and the raw `({mode})` enum from `StageView.tsx:120`.
+- **REMOVE:** Remove the footer (`Cordis Stage Monitor` / `Sincronizado em Tempo Real (Sub-ms)`) from `StageView.tsx:134-137` and the raw `({mode})` enum from `StageView.tsx:120`.
 - **ADD:** Pass `freeze={outputControl.freeze}` to `StageHeader` so the stage team knows when the main projector is frozen.
 - **MOVE:** Nothing.
 
@@ -276,9 +276,9 @@ Before breaking down individual screens, four systemic patterns recur across mul
 
 ### A. `SpotlightDialog` (`apps/ui/src/operator/components/SpotlightDialog.tsx`)
 - **Clarity:** High — single search input, grouped results (Quick Actions, Bible, Songs).
-- **Noise/Excess:** `SpotlightDialog.tsx:115` footer (`LumenLite Spotlight`) is decorative.
+- **Noise/Excess:** `SpotlightDialog.tsx:115` footer (`Cordis Spotlight`) is decorative.
 - **Friction:** Placeholder (`versículos (jo 3 16) ou ações (blackout)`) at `line 71` is good, but `isQuickActionsVisible` (`lines 51-55`) only matches `'blackout'`, `'ocultar'`, `'congelar'` — typing `'tela'`, `'limpar'`, or `'f1'` hides quick actions.
-- **Cut/Add/Move:** **ADD** broader synonym matching for quick actions; **REMOVE** `LumenLite Spotlight` footer brand text.
+- **Cut/Add/Move:** **ADD** broader synonym matching for quick actions; **REMOVE** `Cordis Spotlight` footer brand text.
 
 ### B. `BibleStudioModal` (`slices/bible/ui/components/BibleStudioModal.tsx`)
 - **Clarity:** High — 2-column layout (7-col reading pane + 5-col 3-click navigator), dual-version selector in header, and `Busca Rápida (Ctrl+B)` overlay.

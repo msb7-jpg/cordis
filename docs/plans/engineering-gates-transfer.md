@@ -32,7 +32,7 @@ Mirror the zero-overlap mechanical quality gates, custom ESLint plugins, Preact 
 - Add `make test-e2e` target to root `Makefile`.
 
 ### 4. Documentation & Agent Contracts
-- Rewrite root `GEMINI.md` for LumenLite (`.`).
+- Rewrite root `GEMINI.md` for Cordis (`.`).
 - Align `AGENTS.md` with `job-search/web/AGENTS.md` + vertical slice architecture.
 - Update `docs/PATTERNS.md` with Zero-Overlap Gates, Signals/ReactUse patterns, Testing Pyramid, and Documentation Standard.
 - Create `docs/ARCHITECTURE.md`, `docs/FLOWS.md`, `docs/DESIGN.md`, `docs/DECISIONS.md`, and `docs/adr/0001..0004`.

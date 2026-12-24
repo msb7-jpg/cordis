@@ -4,7 +4,7 @@
 - **Date:** 2026-12-13
 
 ## Context
-Legacy Holyrics coupled Java Swing UI, XML/proprietary files, and domain logic into monolithic classes. LumenLite needs fast startup, instant full-text lyric/Bible search, strict schema validation, and clear domain boundaries across 12 functional areas.
+Legacy Holyrics coupled Java Swing UI, XML/proprietary files, and domain logic into monolithic classes. Cordis needs fast startup, instant full-text lyric/Bible search, strict schema validation, and clear domain boundaries across 12 functional areas.
 
 ## Decision
 Organize `` as a Bun workspace monorepo using **Vertical Slices** (`slices/<domain>/{contracts,daemon,ui}`), with:

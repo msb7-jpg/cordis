@@ -1,16 +1,16 @@
-# Linux Distribution & Unified Desktop Release Plan — LumenLite (`.`)
+# Linux Distribution & Unified Desktop Release Plan — Cordis (`.`)
 
-> Formal specification for packaging LumenLite as Linux `x86_64` `.AppImage` and `.deb` artifacts alongside the existing Windows NSIS `.exe` installer, backed by a unified cross-platform staging script, merged Tauri v2 updater manifest (`latest.json`), and a single GitHub Actions release pipeline.
+> Formal specification for packaging Cordis as Linux `x86_64` `.AppImage` and `.deb` artifacts alongside the existing Windows NSIS `.exe` installer, backed by a unified cross-platform staging script, merged Tauri v2 updater manifest (`latest.json`), and a single GitHub Actions release pipeline.
 
 ---
 
 ## 1. Goals & Scope
 
 - **Target Linux Artifacts (`x86_64` only):**
-  - `LumenLite_<version>_amd64.AppImage` (+ `.sig` for `tauri-plugin-updater` self-updates)
-  - `LumenLite_<version>_amd64.deb` (native Debian/Ubuntu install with desktop integration and package recommendations)
+  - `Cordis_<version>_amd64.AppImage` (+ `.sig` for `tauri-plugin-updater` self-updates)
+  - `Cordis_<version>_amd64.deb` (native Debian/Ubuntu install with desktop integration and package recommendations)
 - **Target Windows Artifact (`x86_64`, unchanged):**
-  - `LumenLite_<version>_x64-setup.exe` (+ `.sig` for `tauri-plugin-updater`)
+  - `Cordis_<version>_x64-setup.exe` (+ `.sig` for `tauri-plugin-updater`)
 - **Zero-Prerequisite End-User Experience:** Target Linux and Windows machines do **not** need Bun, Node.js, or Rust installed.
 - **Unified Auto-Updater:** A single `latest.json` attached to each GitHub Release declares both `windows-x86_64` (NSIS) and `linux-x86_64` (AppImage). `.deb` installs remain managed via package updates rather than in-app self-update (Tauri v2 updater limitation).
 - **Consistent Cross-Platform Staging:** Replace the Windows-only staging script with a single target-parameterized script (`scripts/prepare-desktop-bundle.ts`) with no dead compatibility shims.
@@ -20,7 +20,7 @@
 ## 2. Packaged Topology (Linux `x86_64`)
 
 ```text
-LumenLite Install / AppImage Contents
+Cordis Install / AppImage Contents
 ├── lumen-lite                                   # Tauri v2 shell (WebKitGTK 4.1)
 ├── lumen-daemon-x86_64-unknown-linux-gnu        # Bun-compiled daemon sidecar (0755)
 └── resources/
@@ -31,7 +31,7 @@ LumenLite Install / AppImage Contents
 ```
 
 ### Runtime & Data Directory
-- Writable runtime state uses Tauri's `app.path().app_data_dir()` (`~/.local/share/com.lumenlite.desktop` on Linux), or `<exe_dir>/data` when `portable.txt` sits next to the binary.
+- Writable runtime state uses Tauri's `app.path().app_data_dir()` (`~/.local/share/com.cordis.desktop` on Linux), or `<exe_dir>/data` when `portable.txt` sits next to the binary.
 - `os-explorer.ts`, `runtime-paths.ts` (`ffmpeg` vs `ffmpeg.exe`), and `pptx-engine-detector.ts` (`soffice`/`libreoffice` + `mutool`/`pdftoppm`/`gs`) already support Linux natively.
 
 ---
@@ -83,15 +83,15 @@ Replace `.github/workflows/build-windows.yml` with `.github/workflows/release-de
 1. **`checks` (`ubuntu-22.04`):**
    - Runs `bun install --frozen-lockfile`, `typecheck`, `format:check`, `lint`, `analyze`, and `bun test` once for both platform builds.
 2. **`build-windows` (`windows-latest`, needs `checks`):**
-   - Stages Windows bundle (`bun run prepare:win`), builds signed NSIS installer (`tauri:build:nsis`), uploads `LumenLite-Windows-x64-Installer` artifact (`*-setup.exe`, `*-setup.exe.sig`).
+   - Stages Windows bundle (`bun run prepare:win`), builds signed NSIS installer (`tauri:build:nsis`), uploads `Cordis-Windows-x64-Installer` artifact (`*-setup.exe`, `*-setup.exe.sig`).
 3. **`build-linux` (`ubuntu-22.04`, needs `checks`):**
    - Pins `ubuntu-22.04` for broader `glibc` compatibility on `.AppImage`.
    - Installs Tauri Linux dependencies (`libwebkit2gtk-4.1-dev`, `libappindicator3-dev`, `librsvg2-dev`, `patchelf`, `build-essential`, `libxdo-dev`, `libssl-dev`, `file`).
-   - Stages Linux bundle (`bun run prepare:linux`), builds signed `.AppImage` + `.deb` (`tauri:build:linux`), uploads `LumenLite-Linux-x64-Packages` artifact (`*.AppImage`, `*.AppImage.sig`, `*.deb`).
+   - Stages Linux bundle (`bun run prepare:linux`), builds signed `.AppImage` + `.deb` (`tauri:build:linux`), uploads `Cordis-Linux-x64-Packages` artifact (`*.AppImage`, `*.AppImage.sig`, `*.deb`).
 4. **`release` (`ubuntu-22.04`, needs `build-windows`, `build-linux`):**
    - Downloads both platform artifacts into staging folders.
    - Runs `bun run updater:manifest -- --windows-dir ... --linux-dir ... --output dist-release/latest.json`.
-   - Uploads `LumenLite-Release-Bundle` (including merged `latest.json`).
+   - Uploads `Cordis-Release-Bundle` (including merged `latest.json`).
    - On `refs/tags/v*`, attaches all Windows, Linux, signature, and `latest.json` files to the GitHub Release in a single atomic `softprops/action-gh-release` step.
 
 ---

@@ -1,6 +1,6 @@
 # Plan: Bible Studio Redesign (`Bíblia Studio`)
 
-> Formal specification for upgrading LumenLite's Bible search engine, dedicated desktop studio dialog, 3-step Holyrics-style fast lookup, and contiguous verse-range (`X–Y`) selection for the liturgy schedule (`Roteiro Litúrgico`).
+> Formal specification for upgrading Cordis's Bible search engine, dedicated desktop studio dialog, 3-step Holyrics-style fast lookup, and contiguous verse-range (`X–Y`) selection for the liturgy schedule (`Roteiro Litúrgico`).
 
 ---
 

@@ -79,7 +79,10 @@ export function PptxWorkspacePanel({
       await queryClient.invalidateQueries({ queryKey: pptxQueryKeys.all });
       onDeckRerendered?.(updated);
     } catch (error) {
-      rerenderError.value = error instanceof Error ? error.message : 'Falha ao re-renderizar a apresentação.';
+      rerenderError.value =
+        error instanceof Error
+          ? error.message
+          : 'Não foi possível recarregar a apresentação. Verifique se o arquivo ainda está acessível.';
     } finally {
       isRerendering.value = false;
     }
@@ -103,8 +106,8 @@ export function PptxWorkspacePanel({
               variant="secondary"
               size="icon-sm"
               onClick={handlePrev}
-              title={isLive ? 'Slide anterior' : 'Foco anterior'}
-              aria-label={isLive ? 'Slide anterior' : 'Foco anterior'}
+              title="Slide anterior"
+              aria-label="Slide anterior"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
             </Button>
@@ -112,8 +115,8 @@ export function PptxWorkspacePanel({
               variant="secondary"
               size="icon-sm"
               onClick={handleNext}
-              title={isLive ? 'Próximo slide' : 'Próximo foco'}
-              aria-label={isLive ? 'Próximo slide' : 'Próximo foco'}
+              title="Próximo slide"
+              aria-label="Próximo slide"
             >
               <ChevronRight className="h-3.5 w-3.5" />
             </Button>
