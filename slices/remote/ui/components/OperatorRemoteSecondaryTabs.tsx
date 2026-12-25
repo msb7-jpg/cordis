@@ -14,6 +14,7 @@ import type { LiturgyFile, LiturgyItem } from '@slices/liturgy/contracts/liturgy
 import { useAddLiturgyItemMutation, useCurrentLiturgyQuery } from '@slices/liturgy/ui/queries/liturgy-queries';
 import { stageService } from '@slices/stage/ui/services/stage-service';
 import { OperatorRemoteBibleTab } from './OperatorRemoteBibleTab';
+import { canProjectRemoteLiturgyItem, projectRemoteLiturgyItem } from './remote-liturgy-projector';
 
 /**
  * Propriedades das abas secundárias do console web móvel do operador.
@@ -33,6 +34,8 @@ const LITURGY_TYPE_LABELS: Record<LiturgyItem['type'], string> = {
   COUNTDOWN: 'Cronômetro',
 };
 
+const ALERT_DURATION_OPTIONS = [10, 15, 30] as const;
+
 function RemoteLiturgyTabPanel({
   liturgy,
   dispatch,
@@ -40,39 +43,43 @@ function RemoteLiturgyTabPanel({
   liturgy?: LiturgyFile;
   dispatch: (command: ActionCommand) => void;
 }) {
+  const feedbackError = useSignal<string | null>(null);
   return (
     <div className="flex flex-col gap-2">
       <span className="text-xs font-semibold text-muted-foreground">
         Itens do Roteiro ({liturgy?.title || 'Culto Ativo'})
       </span>
-      {liturgy?.items.map(item => (
-        <Card key={item.id} variant="default" padding="sm" gap="sm" className="flex items-center justify-between">
-          <div className="flex min-w-0 flex-col">
-            <span className="truncate text-sm font-semibold text-foreground-strong">{item.title}</span>
-            <span className="text-caption text-muted-foreground">{LITURGY_TYPE_LABELS[item.type]}</span>
-          </div>
-          <Button
-            size="sm"
-            disabled={item.type !== 'TEXT'}
-            title={
-              item.type === 'TEXT'
-                ? 'Projetar item de texto'
-                : 'Projeção remota direta disponível apenas para itens de texto'
-            }
-            onClick={() => {
-              if (item.type !== 'TEXT') return;
-              dispatch({
-                type: 'PRESENT_ITEM',
-                itemId: item.id,
-                mode: 'TEXT',
-                foreground: { title: item.title, content: item.content, slideIndex: 0, totalSlides: 1 },
-              });
-            }}
-          >
-            Projetar
-          </Button>
-        </Card>
-      ))}
+      {feedbackError.value && <span className="text-xs text-destructive-foreground">{feedbackError.value}</span>}
+      {liturgy?.items.map(item => {
+        const supported = canProjectRemoteLiturgyItem(item);
+        return (
+          <Card key={item.id} variant="default" padding="sm" gap="sm" className="flex items-center justify-between">
+            <div className="flex min-w-0 flex-col">
+              <span className="truncate text-sm font-semibold text-foreground-strong">{item.title}</span>
+              <span className="text-caption text-muted-foreground">
+                {LITURGY_TYPE_LABELS[item.type]}
+                {!supported ? ' · projete pela cabine' : ''}
+              </span>
+            </div>
+            <Button
+              size="sm"
+              disabled={!supported}
+              onClick={() => {
+                feedbackError.value = null;
+                void projectRemoteLiturgyItem(item, dispatch)
+                  .then(projected => {
+                    if (!projected) feedbackError.value = `Não foi possível projetar "${item.title}".`;
+                  })
+                  .catch(() => {
+                    feedbackError.value = `Erro ao carregar "${item.title}".`;
+                  });
+              }}
+            >
+              Projetar
+            </Button>
+          </Card>
+        );
+      })}
     </div>
   );
 }
@@ -83,13 +90,19 @@ function RemoteLiturgyTabPanel({
 export function OperatorRemoteSecondaryTabs({ activeTab, state, dispatch }: OperatorRemoteSecondaryTabsProps) {
   const bibleFeedback = useSignal<string | null>(null);
   const alertInput = useSignal('');
+  const alertDuration = useSignal<number>(15);
   const { data: liturgy } = useCurrentLiturgyQuery();
   const { mutate: addLiturgyItem } = useAddLiturgyItemMutation();
 
   const handleSendQuickAlert = async () => {
     const message = alertInput.value.trim();
     if (!message) return;
-    await stageService.triggerAlert({ label: 'AVISO DA CABINE', message, style: 'urgent', durationSeconds: 15 });
+    await stageService.triggerAlert({
+      label: 'AVISO DA CABINE',
+      message,
+      style: 'urgent',
+      durationSeconds: alertDuration.value,
+    });
     alertInput.value = '';
   };
 
@@ -125,6 +138,21 @@ export function OperatorRemoteSecondaryTabs({ activeTab, state, dispatch }: Oper
         }}
         placeholder="Mensagem de berçário ou placa de veículo..."
       />
+      <div className="flex items-center gap-2">
+        <span className="text-caption text-muted-foreground">Duração:</span>
+        {ALERT_DURATION_OPTIONS.map(seconds => (
+          <Button
+            key={seconds}
+            size="sm"
+            variant={alertDuration.value === seconds ? 'subtle' : 'secondary'}
+            onClick={() => {
+              alertDuration.value = seconds;
+            }}
+          >
+            {seconds}s
+          </Button>
+        ))}
+      </div>
       <div className="flex gap-2">
         <Button className="flex-1" onClick={() => void handleSendQuickAlert()}>
           <Bell className="h-4 w-4" />

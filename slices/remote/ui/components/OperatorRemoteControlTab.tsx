@@ -3,7 +3,7 @@
  * @description Aba principal de controle de saída, carrossel 16:9 com swipe e miniaturas do console móvel do operador.
  */
 
-import { EyeOff, FileText, ImageOff, Snowflake } from '@ui/components/ui/icons';
+import { EyeOff, FileText, Snowflake } from '@ui/components/ui/icons';
 import type { ActionCommand, ScreenState } from '@cordis/core';
 import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigation/contracts/projector-contracts';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
@@ -56,7 +56,7 @@ export function OperatorRemoteControlTab({
         dispatch={dispatch}
       />
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-3 gap-2.5">
         <Button
           size="2xl"
           variant={state.outputControl.blackout ? 'destructive-solid' : 'destructive'}
@@ -73,15 +73,6 @@ export function OperatorRemoteControlTab({
         >
           <FileText className="h-4 w-4" />
           <span>Ocultar Letra</span>
-        </Button>
-
-        <Button
-          size="2xl"
-          variant={state.outputControl.clearBg ? 'subtle' : 'secondary'}
-          onClick={() => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'clearBg' })}
-        >
-          <ImageOff className="h-4 w-4" />
-          <span>Limpar Fundo</span>
         </Button>
 
         <Button
