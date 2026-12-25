@@ -15,17 +15,46 @@ type RemoteGateStatus = 'initial-checking' | 'checking' | 'authorized' | 'denied
 
 const VERIFY_TIMEOUT_MS = 4000;
 
+interface TokenOutcome {
+  authorized: boolean;
+  role: RemoteRole | null;
+  errorReason: string;
+}
+
 function evaluateVerifyResult(
   result: { valid: boolean; role: RemoteRole | null; reason?: string },
   requiredRole: RemoteRole,
-): string | null {
+): TokenOutcome {
   if (!result.valid) {
-    return result.reason || 'Código inválido ou controle remoto desativado.';
+    return {
+      authorized: false,
+      role: null,
+      errorReason: result.reason || 'Código inválido ou controle remoto desativado.',
+    };
   }
   if (requiredRole === 'operator' && result.role !== 'operator') {
-    return 'Este código é restrito ao modo Pregador.';
+    return { authorized: false, role: null, errorReason: 'Este código é restrito ao modo Pregador.' };
   }
-  return null;
+  return { authorized: true, role: result.role, errorReason: '' };
+}
+
+async function runTokenVerification(
+  candidate: string,
+  requiredRole: RemoteRole,
+  signal: AbortSignal,
+): Promise<TokenOutcome | null> {
+  try {
+    const res = await remoteService.verifyToken(candidate, { signal, timeout: VERIFY_TIMEOUT_MS });
+    if (signal.aborted) return null;
+    return evaluateVerifyResult(res, requiredRole);
+  } catch {
+    if (signal.aborted) return null;
+    return {
+      authorized: false,
+      role: null,
+      errorReason: 'Sem resposta do servidor. Verifique o Wi-Fi e o endereço.',
+    };
+  }
 }
 
 /**
@@ -43,7 +72,7 @@ export function useRemoteTokenGate(requiredRole: RemoteRole) {
     initialToken.trim() ? '' : 'Token de acesso ausente. Escaneie o QR Code na cabine.',
   );
   const abortRef = useRef<AbortController | null>(null);
-  const hasAutoVerifiedRef = useRef(false);
+  const autoVerifyDoneRef = useRef(!initialToken.trim());
 
   const verifyCandidate = useCallback(
     async (candidate: string, isInitial: boolean) => {
@@ -60,36 +89,25 @@ export function useRemoteTokenGate(requiredRole: RemoteRole) {
       status.value = isInitial ? 'initial-checking' : 'checking';
       errorReason.value = '';
 
-      try {
-        const res = await remoteService.verifyToken(cleaned, {
-          signal: controller.signal,
-          timeout: VERIFY_TIMEOUT_MS,
-        });
-        if (controller.signal.aborted) return;
+      const outcome = await runTokenVerification(cleaned, requiredRole, controller.signal);
+      if (abortRef.current === controller) abortRef.current = null;
+      if (!outcome) return;
 
-        const rejectionReason = evaluateVerifyResult(res, requiredRole);
-        if (rejectionReason) {
-          setRemoteOperatorToken(null);
-          status.value = 'denied';
-          errorReason.value = rejectionReason;
-          return;
-        }
-        setRemoteOperatorToken(res.role === 'operator' ? cleaned : null);
+      if (isInitial) autoVerifyDoneRef.current = true;
+      setRemoteOperatorToken(outcome.authorized && outcome.role === 'operator' ? cleaned : null);
+      if (outcome.authorized) {
         activeToken.value = cleaned;
         status.value = 'authorized';
-      } catch {
-        if (!controller.signal.aborted) {
-          status.value = 'denied';
-          errorReason.value = 'Sem resposta do servidor. Verifique o Wi-Fi e o endereço.';
-        }
+      } else {
+        status.value = 'denied';
+        errorReason.value = outcome.errorReason;
       }
     },
     [activeToken, errorReason, requiredRole, status],
   );
 
   useEffect(() => {
-    if (!hasAutoVerifiedRef.current && initialToken.trim()) {
-      hasAutoVerifiedRef.current = true;
+    if (!autoVerifyDoneRef.current && initialToken.trim()) {
       void verifyCandidate(initialToken, true);
     }
     return () => {
