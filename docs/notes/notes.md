@@ -15,6 +15,16 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
 
 ## Ajustes de UI e UX
 
+- [ ] **Arquivos (PPTX) — Remover botão `+ Roteiro` da linha**
+  - Remover o botão `+ Roteiro` exibido inline ao lado do ícone de lixeira em `PptxDeckRow`.
+  - ![Botão + Roteiro na aba Arquivos](pptx-remove-roteiro-btn.jpg)
+
+- [ ] **Player de áudio — Redesign estilo Spotify e correção de corte horizontal**
+  - Remover o cabeçalho redundante (`🎵 Player de Áudio`) já que os controles deixam óbvio o papel do painel.
+  - Adotar visual mais limpo e compacto na vibe Spotify (e corrigir o corte lateral direito visto no print: botão de equalizador, duração `04:0x` e slider de volume).
+  - **Onde olhar:** `slices/media/ui/components/UnifiedMediaPlayerPanel.tsx`, `PlayerTransportControls.tsx`.
+  - ![Player de áudio atual](audio-player-spotify-vibe.png)
+
 - [ ] **Command Palette — Expandir ações base**
   - Expandir as ações base no Command Palette (`SpotlightDialog`) para cobrir tudo o que é suportado em `Ferramentas`.
 
@@ -41,6 +51,10 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
 ---
 
 ## Precisa investigar
+
+- [ ] **`Ocultar Letra` (`clearText`) com slide PPTX ativo fica tudo preto**
+  - **Causa atual no Cordis (`ProjectorScreen.tsx:54,63`):** `showBackground` desliga o fundo quando `mode === 'PPTX'` (renderiza `scrim` preto), e `ProjectorForegroundLayer` retorna `null` quando `clearText` está ativo (escondendo também a imagem do slide dentro de `ForegroundTextDisplay`).
+  - **Próximo passo:** confirmar/comparar o comportamento esperado no Holyrics (ex.: ignorar `clearText` para slides de imagem/PPTX, ou exibir o fundo global/padrão em vez de tela preta, já que tela preta é papel do `Blackout`).
 
 - [ ] **Vazamento de áudio e som dividido** *(Fora de escopo por enquanto)*
   - Pensar se há como evitar vazamento de áudios externos (ex.: WhatsApp) no telão por regras simples.
