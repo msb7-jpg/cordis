@@ -1,32 +1,38 @@
 /**
  * @module slices/bible/ui/__tests__/bible-search-explorer.test
- * @description Testes unitários SSR para o componente compartilhado `BibleSearchExplorer`.
+ * @description Testes interativos (`happy-dom`) para o componente compartilhado `BibleSearchExplorer`.
  */
 
 import { describe, expect, it } from 'bun:test';
-import { renderToString } from 'react-dom/server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
 import { BibleSearchExplorer } from '../components/BibleSearchExplorer';
 
 describe('BibleSearchExplorer', () => {
-  it('renderiza corretamente nas variantes desktop e mobile', () => {
+  it('renderiza corretamente nas variantes desktop e mobile com campo de busca interativo', async () => {
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     });
 
-    const desktopHtml = renderToString(
+    await renderInHappyDom(
       <QueryClientProvider client={queryClient}>
         <BibleSearchExplorer layout="desktop" />
       </QueryClientProvider>,
+      ({ container }) => {
+        expect(container.querySelector('[data-testid="bible-explorer-desktop"]')).not.toBeNull();
+        expect(container.querySelector('[aria-label="Versão bíblica"]')).not.toBeNull();
+        expect(container.querySelector('input')).not.toBeNull();
+      },
     );
-    expect(desktopHtml).toContain('data-testid="bible-explorer-desktop"');
-    expect(desktopHtml).toContain('Versão bíblica');
 
-    const mobileHtml = renderToString(
+    await renderInHappyDom(
       <QueryClientProvider client={queryClient}>
         <BibleSearchExplorer layout="mobile" />
       </QueryClientProvider>,
+      ({ container }) => {
+        expect(container.querySelector('[data-testid="bible-explorer-mobile"]')).not.toBeNull();
+        expect(container.querySelector('input')).not.toBeNull();
+      },
     );
-    expect(mobileHtml).toContain('data-testid="bible-explorer-mobile"');
   });
 });

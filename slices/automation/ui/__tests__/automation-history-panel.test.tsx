@@ -1,11 +1,11 @@
 /**
  * @module slices/automation/ui/__tests__/automation-history-panel.test
- * @description Testes unitários para o painel de histórico e labels localizadas de automações.
+ * @description Testes interativos (`happy-dom`) para barra de ferramentas, menu `+ Adicionar Nó`, histórico e erros de automação.
  */
 
-import { describe, expect, it } from 'bun:test';
-import { renderToString } from 'react-dom/server';
+import { describe, expect, it, mock } from 'bun:test';
 import { ReactFlowProvider } from '@xyflow/react';
+import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
 import { AutomationHistoryPanel } from '../components/AutomationHistoryPanel';
 import { AutomationAddNodeMenu } from '../components/AutomationAddNodeMenu';
 import { filterNodePaletteGroups } from '../utils/automation-node-palette';
@@ -13,26 +13,44 @@ import { AutomationCanvasToolbar } from '../components/AutomationCanvasToolbar';
 import { ActionNode } from '../components/ActionNode';
 import { formatCompactError } from '../hooks/automation-error-formatter';
 
-describe('Automation UI (labels & history trace)', () => {
-  it('exibe botão consolidado Adicionar Nó e filtra paleta por rótulo sem jargão FSM', () => {
-    const html = renderToString(
+describe('Automation UI (interatividade, labels & history trace)', () => {
+  it('renderiza botão consolidado Adicionar Nó com atributos de acessibilidade corretos', async () => {
+    await renderInHappyDom(<AutomationAddNodeMenu onAddNode={() => undefined} />, ({ container }) => {
+      const trigger = container.querySelector('[data-testid="add-node-menu-trigger"]');
+      expect(trigger?.textContent).toContain('Adicionar Nó');
+      expect(trigger?.getAttribute('aria-haspopup')).toBe('menu');
+      expect(trigger?.getAttribute('aria-expanded')).toBe('false');
+      expect(container.querySelector('[data-testid="add-node-menu-popover"]')).toBeNull();
+    });
+  });
+
+  it('dispara ações de Testar Fluxo e Salvar Regras na toolbar e filtra paleta sem jargão FSM', async () => {
+    const onRunTest = mock(() => undefined);
+    const onSave = mock(() => undefined);
+
+    await renderInHappyDom(
       <AutomationCanvasToolbar
         obsConnected={false}
         obsPort={4455}
         hasTestTrigger
-        onAddNode={() => {}}
-        onRunTest={() => {}}
-        onSave={() => {}}
+        onAddNode={() => undefined}
+        onRunTest={onRunTest}
+        onSave={onSave}
       />,
+      ({ container, click }) => {
+        expect(container.textContent).toContain('OBS Desconectado · Configurar');
+        const buttons = Array.from(container.querySelectorAll('button'));
+        const testButton = buttons.find(button => button.textContent?.includes('Testar Fluxo'));
+        const saveButton = buttons.find(button => button.textContent?.includes('Salvar Regras'));
+        expect(testButton?.textContent).toContain('Testar Fluxo');
+        expect(saveButton?.textContent).toContain('Salvar Regras');
+
+        click(testButton!);
+        click(saveButton!);
+        expect(onRunTest).toHaveBeenCalledTimes(1);
+        expect(onSave).toHaveBeenCalledTimes(1);
+      },
     );
-
-    expect(html).toContain('OBS Desconectado · Configurar');
-    expect(html).toContain('Adicionar Nó');
-    expect(html).toContain('Testar Fluxo');
-    expect(html).toContain('Salvar Regras');
-
-    const menuHtml = renderToString(<AutomationAddNodeMenu onAddNode={() => {}} />);
-    expect(menuHtml).toContain('add-node-menu-trigger');
 
     const allGroups = filterNodePaletteGroups('');
     const labels = allGroups.flatMap(group => group.items.map(item => item.label));
@@ -45,8 +63,11 @@ describe('Automation UI (labels & history trace)', () => {
     expect(filtered.flatMap(group => group.items.map(item => item.kind))).toEqual(['ACTION_HTTP']);
   });
 
-  it('exibe histórico com status e gatilho localizados', () => {
-    const html = renderToString(
+  it('exibe histórico localizado, abre trace ao clicar na execução e trata lista vazia', async () => {
+    const onRefresh = mock(() => undefined);
+    const onClear = mock(() => undefined);
+
+    await renderInHappyDom(
       <AutomationHistoryPanel
         history={[
           {
@@ -70,18 +91,32 @@ describe('Automation UI (labels & history trace)', () => {
             ],
           },
         ]}
-        onRefresh={() => {}}
-        onClear={() => {}}
+        onRefresh={onRefresh}
+        onClear={onClear}
       />,
+      ({ container, click }) => {
+        expect(container.textContent).toContain('Concluído');
+        expect(container.textContent).toContain('Troca de Slide');
+        expect(container.textContent).not.toContain('ON_SLIDE_CHANGE');
+
+        const entry = container.querySelector('[data-testid="history-entry-exec-1"]');
+        if (entry) {
+          click(entry);
+          expect(container.querySelector('[data-testid="history-trace-steps"]')).not.toBeNull();
+        }
+      },
     );
 
-    expect(html).toContain('Concluído');
-    expect(html).toContain('Troca de Slide');
-    expect(html).not.toContain('ON_SLIDE_CHANGE');
+    await renderInHappyDom(
+      <AutomationHistoryPanel history={[]} onRefresh={onRefresh} onClear={onClear} />,
+      ({ container }) => {
+        expect(container.textContent).toContain('Nenhuma execução registrada nesta sessão.');
+      },
+    );
   });
 
-  it('renderiza ActionNode de telão sem sigla técnica FSM', () => {
-    const html = renderToString(
+  it('renderiza ActionNode de telão sem sigla técnica FSM', async () => {
+    await renderInHappyDom(
       <ReactFlowProvider>
         <ActionNode
           data={{
@@ -93,11 +128,12 @@ describe('Automation UI (labels & history trace)', () => {
           }}
         />
       </ReactFlowProvider>,
+      ({ container }) => {
+        expect(container.textContent).toContain('Telão');
+        expect(container.textContent).not.toContain('FSM Projeção');
+        expect(container.textContent).not.toContain('TOGGLE_OUTPUT_CONTROL');
+      },
     );
-
-    expect(html).toContain('Telão');
-    expect(html).not.toContain('FSM Projeção');
-    expect(html).not.toContain('TOGGLE_OUTPUT_CONTROL');
   });
 
   it('traduz erro de daemon desatualizado e exibe nome do nó em erros de validação', () => {

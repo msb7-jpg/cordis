@@ -1,15 +1,15 @@
 /**
  * @module @slices/navigation/ui/__tests__/projector-screen-cleartext.test
- * @description Testes de paridade Holyrics (F9) para `clearText` em slides PPTX no `ProjectorScreen`.
+ * @description Testes DOM (`happy-dom`) de paridade Holyrics (F9) para `clearText` e `blackout` em slides PPTX.
  */
 
 import { describe, expect, it } from 'bun:test';
-import { renderToString } from 'react-dom/server';
 import { INITIAL_SCREEN_STATE, type ScreenState } from '@cordis/core';
+import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
 import { ProjectorScreen } from '../components/ProjectorScreen';
 
 describe('ProjectorScreen clearText on PPTX (Holyrics F9 parity)', () => {
-  it('mantém a imagem do slide PPTX visível quando clearText está ativo', () => {
+  it('mantém a imagem do slide PPTX visível quando clearText está ativo', async () => {
     const pptxImageState: ScreenState = {
       ...INITIAL_SCREEN_STATE,
       mode: 'PPTX',
@@ -27,12 +27,13 @@ describe('ProjectorScreen clearText on PPTX (Holyrics F9 parity)', () => {
       },
     };
 
-    const html = renderToString(<ProjectorScreen state={pptxImageState} />);
-    expect(html).toContain('/api/pptx/slides/deck-1/0');
-    expect(html).not.toContain('BLACKOUT ATIVO');
+    await renderInHappyDom(<ProjectorScreen state={pptxImageState} />, ({ container }) => {
+      expect(container.innerHTML).toContain('/api/pptx/slides/deck-1/0');
+      expect(container.textContent).not.toContain('BLACKOUT ATIVO');
+    });
   });
 
-  it('oculta o texto e restaura o fundo em PPTX text_fallback quando clearText está ativo', () => {
+  it('oculta o texto e restaura o fundo em PPTX text_fallback quando clearText está ativo', async () => {
     const fallbackState: ScreenState = {
       ...INITIAL_SCREEN_STATE,
       mode: 'PPTX',
@@ -55,12 +56,13 @@ describe('ProjectorScreen clearText on PPTX (Holyrics F9 parity)', () => {
       },
     };
 
-    const html = renderToString(<ProjectorScreen state={fallbackState} />);
-    expect(html).not.toContain('Texto do slide fallback');
-    expect(html).toContain('#1E293B');
+    await renderInHappyDom(<ProjectorScreen state={fallbackState} />, ({ container }) => {
+      expect(container.textContent).not.toContain('Texto do slide fallback');
+      expect(container.innerHTML).toContain('#1E293B');
+    });
   });
 
-  it('ainda exibe tela preta total quando blackout está ativo em PPTX com imagem', () => {
+  it('ainda exibe tela preta total quando blackout está ativo em PPTX com imagem', async () => {
     const blackoutState: ScreenState = {
       ...INITIAL_SCREEN_STATE,
       mode: 'PPTX',
@@ -78,8 +80,9 @@ describe('ProjectorScreen clearText on PPTX (Holyrics F9 parity)', () => {
       },
     };
 
-    const html = renderToString(<ProjectorScreen state={blackoutState} isPreview />);
-    expect(html).toContain('BLACKOUT ATIVO');
-    expect(html).not.toContain('/api/pptx/slides/deck-1/0');
+    await renderInHappyDom(<ProjectorScreen state={blackoutState} isPreview />, ({ container }) => {
+      expect(container.textContent).toContain('BLACKOUT ATIVO');
+      expect(container.innerHTML).not.toContain('/api/pptx/slides/deck-1/0');
+    });
   });
 });

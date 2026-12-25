@@ -31,6 +31,7 @@ Registro vivo dos bugs reais, anti-padrões de teste e lacunas de cobertura enco
 | **TEST-BUG-17** | `LiturgyContextMenu.tsx` | Acesso direto a `window.innerWidth`/`window.innerHeight` impedia SSR sem mutar `globalThis.window`. | **Corrigido** | Guard `typeof window !== 'undefined'` + removido override global em `liturgy-phase5.test.tsx` |
 | **TEST-BUG-18** | CLI `--json` com `FORCE_COLOR` | `console.error(JSON.stringify(...))` em Bun envolve `stderr` com códigos ANSI vermelhos (`\u001b[0m\u001b[31m...\u001b[0m`) quando `FORCE_COLOR` está ativo (ex.: Playwright/CI), quebrando `JSON.parse`! | **Corrigido** | Trocado por `process.stderr.write(\`${JSON.stringify(...)}\n\`)` em `cli/client.ts` e `cli.ts`, validado em `e2e/cli-live-sync.e2e.ts` |
 | **TEST-BUG-19** | `LiveSlideStripHeader.tsx` (WCAG) | `button[aria-label="Sair"]` continha `<Kbd>ESC</Kbd>`, gerando violação séria `label-content-name-mismatch` no axe-core. | **Corrigido** | Removido `aria-label="Sair"` redundante; `e2e/a11y.e2e.ts` voltou a 0 violações |
+| **TEST-BUG-20** | `bun test` + Preact Signals | `bun test` não executa `@preact/signals-react-transform` (configurado no Vite), portanto escritas em `useSignal` não re-renderizam componentes dentro de `renderInHappyDom`. | **Documentado** | Limitação registrada em `.agents/rules/testing.md`; reatividade de `useSignal` (ex.: `AutomationAddNodeMenu`) é coberta pelo Playwright E2E (`e2e/automation.e2e.ts`) |
 
 ---
 
@@ -59,13 +60,12 @@ Registro vivo dos bugs reais, anti-padrões de teste e lacunas de cobertura enco
 - **Assertions `.toBeDefined()` finais endurecidas:** `http-client.test.ts` e `bible-repository.test.ts`.
 - **E2E CLI ↔ UI criado:** `e2e/cli-live-sync.e2e.ts` valida bloqueio `CLI_DISABLED` e sincronização real de `Blackout ativo` via WebSocket no Chromium.
 
-### Corrigidos na Fase 4 (`happy-dom` isolado)
+### Corrigidos na Fase 4 (`happy-dom` isolado — 100% dos `.test.tsx` migrados)
 - **Dependência `happy-dom` adicionada (aprovada pelo usuário)** sem registro global no `bunfig.toml` para preservar isolamento F.I.R.S.T. dos testes SSR/daemon/core.
-- **Harness reutilizável criado:** `apps/ui/src/core/testing/happy-dom-harness.ts` (`renderInHappyDom` com `createRoot`, `act`, `click`, `doubleClick`, `keyDown` e restauração estrita de globais).
-- **Testes migrados para DOM interativo real:** `song-search-list.test.tsx` (agora valida clique e duplo clique via eventos DOM reais sem tocar em `element.props.children`) e `liturgy-phase5.test.tsx` (valida clique em `Duplicar no Roteiro` + fechamento do menu).
-- **Regra atualizada:** `.agents/rules/testing.md` documenta o uso obrigatório de `renderInHappyDom` para testes interativos de UI.
+- **Harness reutilizável criado:** `apps/ui/src/core/testing/happy-dom-harness.ts` (`renderInHappyDom` com `createRoot`, `act`, `ResizeObserver` stub, `click`, `doubleClick`, `keyDown` e restauração estrita de globais).
+- **Todos os 12 arquivos `.test.tsx` migrados para `renderInHappyDom`** (zero `renderToString` restante em testes): `song-search-list`, `liturgy-phase5`, `automation-history-panel`, `bible-search-explorer`, `bible-studio-context`, `bible-studio-modal`, `app-updater`, `foreground-text-display`, `projector-screen-cleartext`, `slide-stage-carousel`, `song-background-carousel`, `song-stanza-grid`.
+- **Regra atualizada:** `.agents/rules/testing.md` documenta o uso de `renderInHappyDom` e a limitação do transform de Signals no `bun test`.
 
 ### Backlog restante (fora da rodada ou dependente de decisão)
-- **Demais `.test.tsx` (10 arquivos ainda com `renderToString`):** podem ser migrados gradualmente para `renderInHappyDom` conforme forem alterados.
 - **`e2e/automation.e2e.ts`:** ainda ramifica entre `entryCount > 0` e estado vazio porque o dev server reutiliza estado persistido.
 - **Gaps menores em `docs/BUSINESS_RULES.md` (não alterados aqui):** `broadcastOnly` em `QuickTextPayloadSchema` + lock de concorrência em `LiturgyRepository` (`:107`), e edge case de nomes duplicados entre pastas em `POST /api/media/rescan` (`:120`).

@@ -15,7 +15,8 @@ description: "Padrões F.I.R.S.T., comportamento observável e matriz Happy/Sad/
 
 ## 2. Comportamento Observável & Zero Acoplamento Interno
 - **Proibido chamar componente React como função** (`Component({...})`) para vasculhar `element.props.children[0].props.onClick()`.
-- Para testar interações reais de componente em `bun test` (clique, duplo clique, teclado, atualização de Signals), use `renderInHappyDom` (`@ui/core/testing/happy-dom-harness`) com `happy-dom` isolado — nunca registre `happy-dom` globalmente no `bunfig.toml` para não poluir testes SSR/daemon.
+- Para testar interações reais de componente em `bun test` (clique, duplo clique, teclado, efeitos DOM), use `renderInHappyDom` (`@ui/core/testing/happy-dom-harness`) com `happy-dom` isolado (incluindo stub de `ResizeObserver`) — nunca registre `happy-dom` globalmente no `bunfig.toml` para não poluir testes SSR/daemon.
+- **Limitação conhecida (`@preact/signals-react-transform`):** o `bun test` não executa o transform Babel do Vite, então re-renders disparados apenas por escrita em `useSignal` dentro de componentes devem ser verificados no Playwright E2E.
 - Testes `.test.tsx` com `renderToString` ficam restritos a smoke tests SSR estáticos; fluxos completos com CSS/layout/drag-and-drop/a11y vão no Playwright E2E.
 - Evite asserções fracas (`.toBeDefined()`, `expect(html.length).toBeGreaterThan(0)` isolado) quando houver um valor ou contrato concreto para verificar.
 - Nunca deixe loops `while` de espera sem deadline/timeout explícito; nunca use `waitForTimeout` no Playwright (prefira assertions auto-retry como `toBeVisible`, `toHaveAttribute`).

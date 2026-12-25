@@ -4,7 +4,6 @@
  */
 
 import { describe, expect, it, mock } from 'bun:test';
-import { renderToString } from 'react-dom/server';
 import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
 import { LiturgyContextMenu } from '../components/LiturgyContextMenu';
@@ -105,21 +104,25 @@ describe('parseDroppedCordisItem', () => {
 });
 
 describe('LiturgyContextMenu', () => {
-  it('oculta Adicionar ao Roteiro quando clicado sobre um item existente', () => {
-    const html = renderToString(
+  it('oculta Adicionar ao Roteiro quando clicado sobre um item existente', async () => {
+    await renderInHappyDom(
       <LiturgyContextMenu target={{ posX: 100, posY: 100, targetItem: SONG_ITEM }} actions={SAMPLE_ACTIONS} />,
+      ({ container }) => {
+        expect(container.textContent).toContain('Diante da Cruz');
+        expect(container.textContent).toContain('Duplicar no Roteiro');
+        expect(container.textContent).not.toContain('Adicionar ao Roteiro');
+      },
     );
-    expect(html).toContain('Diante da Cruz');
-    expect(html).toContain('Duplicar no Roteiro');
-    expect(html).not.toContain('Adicionar ao Roteiro');
   });
 
-  it('exibe Adicionar ao Roteiro quando clicado na área vazia', () => {
-    const html = renderToString(
+  it('exibe Adicionar ao Roteiro quando clicado na área vazia', async () => {
+    await renderInHappyDom(
       <LiturgyContextMenu target={{ posX: 100, posY: 100, targetItem: null }} actions={SAMPLE_ACTIONS} />,
+      ({ container }) => {
+        expect(container.textContent).toContain('Adicionar ao Roteiro');
+        expect(container.textContent).not.toContain('Duplicar no Roteiro');
+      },
     );
-    expect(html).toContain('Adicionar ao Roteiro');
-    expect(html).not.toContain('Duplicar no Roteiro');
   });
 
   it('aciona Duplicar no Roteiro e fecha o menu ao clicar no item via DOM real', async () => {

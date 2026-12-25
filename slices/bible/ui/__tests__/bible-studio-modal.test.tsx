@@ -1,26 +1,28 @@
 /**
  * @module slices/bible/ui/__tests__/bible-studio-modal.test
- * @description Smoke test SSR do diálogo `BibleStudioModal`.
+ * @description Testes interativos (`happy-dom`) do diálogo `BibleStudioModal` e `BibleVerseGrid`.
  */
 
-import { describe, expect, it } from 'bun:test';
-import { renderToString } from 'react-dom/server';
+import { describe, expect, it, mock } from 'bun:test';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { INITIAL_SCREEN_STATE } from '@cordis/core';
+import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
 import { BibleStudioModal } from '../components/BibleStudioModal';
 import { BibleVerseGrid } from '../components/BibleVerseGrid';
 
 describe('BibleStudioModal', () => {
-  it('renderiza modal dedicado com busca, navegador 3 cliques e rodapé ao vivo', () => {
+  it('renderiza modal aberto, fecha ao clicar em fechar e oculta quando isOpen=false', async () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const html = renderToString(
+    const onClose = mock(() => undefined);
+
+    await renderInHappyDom(
       <QueryClientProvider client={queryClient}>
         <BibleStudioModal
           isOpen
           state={INITIAL_SCREEN_STATE}
           initialLookup={null}
           dualVersion={null}
-          onClose={() => undefined}
+          onClose={onClose}
           onSelectWorkspaceLookup={() => undefined}
           onProjectLookup={() => undefined}
           onAddToLiturgy={() => undefined}
@@ -28,19 +30,50 @@ describe('BibleStudioModal', () => {
           onOpenBibleDownloads={() => undefined}
         />
       </QueryClientProvider>,
+      ({ container, click, keyDown }) => {
+        expect(container.querySelector('[data-testid="bible-studio-modal"]')).not.toBeNull();
+        expect(container.textContent).toContain('Bíblia Sagrada');
+        expect(container.textContent).not.toContain('Busca Rápida');
+        expect(container.textContent).toContain('Capítulos');
+        expect(container.textContent).toContain('Versículos');
+        expect(container.textContent).toContain('Shift+Clique');
+
+        const closeButton = container.querySelector('button[title^="Fechar"], button[aria-label^="Fechar"]');
+        expect(closeButton).not.toBeNull();
+        click(closeButton!);
+        expect(onClose).toHaveBeenCalledTimes(1);
+
+        keyDown(container.ownerDocument, 'Escape');
+        expect(onClose).toHaveBeenCalledTimes(2);
+      },
     );
 
-    expect(html).toContain('data-testid="bible-studio-modal"');
-    expect(html).toContain('Bíblia Sagrada');
-    expect(html).not.toContain('Busca Rápida');
-    expect(html).toContain('Capítulos');
-    expect(html).toContain('Versículos');
-    expect(html).toContain('Shift+Clique');
+    await renderInHappyDom(
+      <QueryClientProvider client={queryClient}>
+        <BibleStudioModal
+          isOpen={false}
+          state={INITIAL_SCREEN_STATE}
+          initialLookup={null}
+          dualVersion={null}
+          onClose={onClose}
+          onSelectWorkspaceLookup={() => undefined}
+          onProjectLookup={() => undefined}
+          onAddToLiturgy={() => undefined}
+          onChangeDualVersion={() => undefined}
+          onOpenBibleDownloads={() => undefined}
+        />
+      </QueryClientProvider>,
+      ({ container }) => {
+        expect(container.querySelector('[data-testid="bible-studio-modal"]')).toBeNull();
+      },
+    );
   });
 
-  it('renderiza BibleVerseGrid com ação de roteiro sem botão redundante Abrir Bíblia (Ctrl+B)', () => {
+  it('renderiza BibleVerseGrid com ação de roteiro interativa sem botão redundante Abrir Bíblia (Ctrl+B)', async () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const html = renderToString(
+    const onAddToLiturgy = mock(() => undefined);
+
+    await renderInHappyDom(
       <QueryClientProvider client={queryClient}>
         <BibleVerseGrid
           activeBible={{
@@ -63,13 +96,21 @@ describe('BibleStudioModal', () => {
               },
             ],
           }}
-          onAddToLiturgy={() => undefined}
+          onAddToLiturgy={onAddToLiturgy}
           onOpenBibleStudio={() => undefined}
         />
       </QueryClientProvider>,
+      ({ container, click }) => {
+        expect(container.textContent).toContain('Jó 3:1-2');
+        expect(container.textContent).not.toContain('Abrir Bíblia (Ctrl+B)');
+
+        const roteiroButton = Array.from(container.querySelectorAll('button')).find(button =>
+          button.textContent?.includes('Roteiro'),
+        );
+        expect(roteiroButton?.textContent).toContain('Roteiro');
+        click(roteiroButton!);
+        expect(onAddToLiturgy).toHaveBeenCalledTimes(1);
+      },
     );
-    expect(html).toContain('Jó 3:1-2');
-    expect(html).not.toContain('Abrir Bíblia (Ctrl+B)');
-    expect(html).toContain('Roteiro');
   });
 });
