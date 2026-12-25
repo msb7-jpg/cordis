@@ -121,12 +121,38 @@ pub fn report_boot_error(app: &AppHandle, message: &str) {
     }
 }
 
-/// Cleanly terminates the daemon child process when the desktop shell exits.
+#[cfg(target_os = "windows")]
+fn terminate_process_tree(pid: u32) {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    let _ = std::process::Command::new("taskkill")
+        .args(["/F", "/T", "/PID", &pid.to_string()])
+        .creation_flags(CREATE_NO_WINDOW)
+        .status();
+}
+
+fn wait_for_daemon_port_closed(port: u16, timeout: Duration) {
+    let address = SocketAddr::from(([127, 0, 0, 1], port));
+    let deadline = Instant::now() + timeout;
+
+    while Instant::now() < deadline {
+        if TcpStream::connect_timeout(&address, Duration::from_millis(100)).is_err() {
+            return;
+        }
+        thread::sleep(Duration::from_millis(50));
+    }
+}
+
+/// Cleanly terminates the daemon child process (and its process tree on Windows)
+/// and briefly waits for loopback port release before returning.
 pub fn stop_daemon(app: &AppHandle) {
     if let Some(state) = app.try_state::<DaemonProcess>() {
         if let Ok(mut guard) = state.0.lock() {
             if let Some(child) = guard.take() {
+                #[cfg(target_os = "windows")]
+                terminate_process_tree(child.pid());
                 let _ = child.kill();
+                wait_for_daemon_port_closed(DAEMON_PORT, Duration::from_secs(2));
             }
         }
     }
