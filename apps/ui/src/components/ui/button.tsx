@@ -34,6 +34,7 @@ export const buttonVariants = cva(
         default: 'h-8 px-3 text-ui gap-1.5',
         lg: 'h-9 px-4 text-sm gap-2',
         touch: 'h-11 px-4 text-sm gap-2',
+        tile: 'h-auto flex-col rounded-xl px-2 py-2.5 text-caption font-medium gap-1',
         xl: 'h-12 px-4 text-sm font-semibold gap-2',
         '2xl': 'h-14 px-4 text-sm font-semibold gap-2',
         'icon-xs': 'h-6 w-6 p-0',

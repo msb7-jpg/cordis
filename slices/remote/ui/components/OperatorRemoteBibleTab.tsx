@@ -76,22 +76,22 @@ export function OperatorRemoteBibleTab({
             </span>
             <span className="truncate text-2xs text-muted-foreground">No ar — toque para trocar versículo</span>
           </div>
-          <div className="flex shrink-0 items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1.5">
             <Button
-              size="icon-sm"
+              size="icon-lg"
               variant="secondary"
               aria-label="Versículo anterior"
               onClick={() => dispatch({ type: 'NAV_PREV' })}
             >
-              <ChevronLeft className="h-3.5 w-3.5" />
+              <ChevronLeft className="h-4 w-4" />
             </Button>
             <Button
-              size="icon-sm"
+              size="icon-lg"
               variant="secondary"
               aria-label="Próximo versículo"
               onClick={() => dispatch({ type: 'NAV_NEXT' })}
             >
-              <ChevronRight className="h-3.5 w-3.5" />
+              <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
         </Surface>

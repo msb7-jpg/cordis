@@ -14,6 +14,7 @@ import type { BibleLookupResponse } from '../../contracts/bible-contracts';
 interface BibleSearchRangeCardProps {
   lookup: BibleLookupResponse;
   version: string;
+  isMobile?: boolean;
   onAddToLiturgy?: (reference: string, version: string) => void;
   onProject?: (lookup: BibleLookupResponse, verseIndex: number) => void;
 }
@@ -21,7 +22,14 @@ interface BibleSearchRangeCardProps {
 /**
  * Exibe atalhos de projeção e adição ao roteiro quando um intervalo `X–Y` é digitado no remoto móvel.
  */
-export function BibleSearchRangeCard({ lookup, version, onAddToLiturgy, onProject }: BibleSearchRangeCardProps) {
+export function BibleSearchRangeCard({
+  lookup,
+  version,
+  isMobile = false,
+  onAddToLiturgy,
+  onProject,
+}: BibleSearchRangeCardProps) {
+  const actionSize = isMobile ? 'touch' : 'xs';
   return (
     <Card variant="active" padding="sm" gap="xs" className="flex items-center justify-between">
       <div className="flex min-w-0 flex-col gap-0.5">
@@ -30,14 +38,14 @@ export function BibleSearchRangeCard({ lookup, version, onAddToLiturgy, onProjec
       </div>
       <div className="flex shrink-0 items-center gap-1">
         {onAddToLiturgy && (
-          <Button variant="secondary" size="xs" onClick={() => onAddToLiturgy(lookup.reference, version)}>
-            <Plus className="h-3 w-3" />
+          <Button variant="secondary" size={actionSize} onClick={() => onAddToLiturgy(lookup.reference, version)}>
+            <Plus className="h-3.5 w-3.5" />
             <span>Roteiro</span>
           </Button>
         )}
         {onProject && (
-          <Button variant="default" size="xs" onClick={() => onProject(lookup, 0)}>
-            <Tv className="h-3 w-3" />
+          <Button variant="default" size={actionSize} onClick={() => onProject(lookup, 0)}>
+            <Tv className="h-3.5 w-3.5" />
             <span>Projetar</span>
           </Button>
         )}

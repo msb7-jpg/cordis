@@ -13,7 +13,6 @@ import { Card } from '@ui/components/ui/card';
 import { Surface } from '@ui/components/ui/surface';
 import { usePreacherTimer } from '../hooks/usePreacherTimer';
 import { SlideStageCarousel } from './SlideStageCarousel';
-import { RemoteSlideStrip } from './RemoteSlideStrip';
 
 interface PreacherRemoteViewProps {
   state: ScreenState;
@@ -54,8 +53,8 @@ function PreacherNextSlideCard({ nextLines }: { nextLines?: string[] }) {
 function PreacherTimerPill({ labelSeconds, isOvertime }: { labelSeconds: number; isOvertime: boolean }) {
   return (
     <Surface
-      tone={isOvertime ? 'destructive' : 'base'}
-      border={isOvertime ? 'destructive' : 'all'}
+      tone={isOvertime ? 'destructive' : 'transparent'}
+      border={isOvertime ? 'destructive' : 'none'}
       radius="lg"
       padding="x-sm"
       gap="xs"
@@ -63,7 +62,7 @@ function PreacherTimerPill({ labelSeconds, isOvertime }: { labelSeconds: number;
       motion={isOvertime ? 'pulse' : 'none'}
       className="flex shrink-0 items-center"
     >
-      <Timer className="h-3.5 w-3.5 text-muted-foreground" />
+      <Timer className={isOvertime ? 'h-3.5 w-3.5 text-destructive-foreground' : 'h-3.5 w-3.5 text-muted-foreground'} />
       <span className="text-base font-bold tabular-nums">{formatPreacherTimer(labelSeconds)}</span>
     </Surface>
   );
@@ -121,6 +120,7 @@ export function PreacherRemoteView({
   const remainingSeconds = usePreacherTimer(stageState.timer);
   const { foreground } = state;
   const slides = foreground.slides ?? [];
+  const hasActiveTimer = stageState.timer.isRunning || stageState.timer.startedAt !== null;
   const isOvertime = stageState.timer.isRunning && remainingSeconds < 0;
   const nextLines = foreground.nextSlideContent ?? slides[foreground.slideIndex + 1]?.content;
 
@@ -143,7 +143,7 @@ export function PreacherRemoteView({
           </span>
         </div>
 
-        <PreacherTimerPill labelSeconds={remainingSeconds} isOvertime={isOvertime} />
+        {hasActiveTimer && <PreacherTimerPill labelSeconds={remainingSeconds} isOvertime={isOvertime} />}
       </Surface>
 
       <PreacherOutputStatusBadges blackout={state.outputControl.blackout} clearText={state.outputControl.clearText} />
@@ -166,7 +166,7 @@ export function PreacherRemoteView({
       <main className="flex flex-1 flex-col gap-4 overflow-y-auto p-4">
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between text-caption text-muted-foreground">
-            <span className="font-mono uppercase">Preview do Telão</span>
+            <span className="font-mono uppercase">Slides</span>
             {foreground.reference && (
               <span className="max-w-44 truncate font-medium text-accent">{foreground.reference}</span>
             )}
@@ -180,12 +180,9 @@ export function PreacherRemoteView({
           />
         </div>
 
-        <RemoteSlideStrip
-          slides={slides}
-          activeSlideIndex={foreground.slideIndex}
-          liveBadgeLabel="AO VIVO"
-          dispatch={dispatch}
-        />
+        <p className="text-center text-caption text-subtle-foreground">
+          Arraste para inspecionar · Toque para projetar
+        </p>
         <PreacherNextSlideCard nextLines={nextLines} />
       </main>
 

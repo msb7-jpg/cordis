@@ -44,7 +44,10 @@ const REMOTE_ROUTE_HANDLERS: ReadonlyMap<string, RemoteRouteHandler> = new Map<s
     `${HTTP_METHOD.GET}:${REMOTE_ROUTE.VERIFY}`,
     (_request, targetUrl, remoteAuth) => {
       const result = remoteAuth.verifyToken(targetUrl.searchParams.get('token'));
-      return jsonResponse({ ok: result.valid, data: result }, result.valid ? 200 : 403);
+      return jsonResponse(
+        result.valid ? { ok: true, data: result } : { ok: false, error: result.reason, data: result },
+        result.valid ? 200 : 403,
+      );
     },
   ],
   [

@@ -14,6 +14,7 @@ export const selectVariants = cva(
         xs: 'h-6 px-2 text-caption',
         sm: 'h-7 px-2.5 text-xs',
         default: 'h-8 px-2.5 text-xs',
+        touch: 'h-11 px-3 text-sm',
       },
     },
     defaultVariants: {

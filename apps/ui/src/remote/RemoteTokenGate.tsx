@@ -32,7 +32,7 @@ export function RemoteTokenGate(props: RemoteTokenGateProps) {
   const { status, errorReason, draftToken, setDraftToken, submitToken, dispatchAuthenticated } =
     useRemoteTokenGate(requiredRole);
 
-  if (status === 'checking') {
+  if (status === 'initial-checking') {
     return (
       <Surface tone="canvas" className="flex min-h-screen items-center justify-center">
         <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
@@ -40,7 +40,9 @@ export function RemoteTokenGate(props: RemoteTokenGateProps) {
     );
   }
 
-  if (status === 'denied') {
+  if (status === 'denied' || status === 'checking') {
+    const isChecking = status === 'checking';
+    const hasError = Boolean(errorReason);
     return (
       <Surface tone="canvas" padding="lg" className="flex min-h-screen items-center justify-center">
         <Card variant="default" padding="lg" shadow="2xl" className="w-full max-w-sm text-center">
@@ -48,7 +50,11 @@ export function RemoteTokenGate(props: RemoteTokenGateProps) {
             <Lock className="h-6 w-6" />
           </Surface>
           <h1 className="text-lg font-semibold tracking-tight text-foreground-strong">Controle Remoto</h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">{errorReason}</p>
+          {hasError && (
+            <p role="alert" className="mt-2 text-sm font-medium text-destructive-foreground">
+              {errorReason}
+            </p>
+          )}
           <p className="mt-1.5 text-xs text-subtle-foreground">
             No computador principal, abra Ferramentas → Controle Remoto para ver o QR Code ou código de acesso.
           </p>
@@ -62,14 +68,17 @@ export function RemoteTokenGate(props: RemoteTokenGateProps) {
             <Input
               size="lg"
               value={draftToken}
+              disabled={isChecking}
+              aria-invalid={hasError || undefined}
               onChange={event => setDraftToken(event.target.value)}
               placeholder="Digite o código de acesso..."
               autoComplete="off"
               autoCapitalize="none"
               spellCheck={false}
             />
-            <Button type="submit" variant="accent" size="lg">
-              Conectar
+            <Button type="submit" variant="accent" size="lg" disabled={isChecking || !draftToken.trim()}>
+              {isChecking && <Loader2 className="h-4 w-4 animate-spin" />}
+              <span>{isChecking ? 'Verificando...' : 'Conectar'}</span>
             </Button>
           </form>
         </Card>
