@@ -88,7 +88,7 @@ function PreacherFooterNav({
   dispatch: (command: ActionCommand) => void;
 }) {
   return (
-    <Surface as="footer" tone="canvas" border="top" padding="md" gap="md" className="grid grid-cols-2">
+    <Surface as="footer" tone="canvas" border="top" padding="md" gap="md" className="grid shrink-0 grid-cols-2">
       <Button variant="secondary" size="xl" disabled={slideIndex <= 0} onClick={() => dispatch({ type: 'NAV_PREV' })}>
         <ChevronLeft className="h-4 w-4" />
         <span>Slide Anterior</span>
@@ -125,14 +125,14 @@ export function PreacherRemoteView({
   const nextLines = foreground.nextSlideContent ?? slides[foreground.slideIndex + 1]?.content;
 
   return (
-    <Surface tone="canvas" className="flex min-h-screen w-full flex-col select-none">
+    <Surface tone="canvas" className="flex h-dvh w-full flex-col overflow-hidden select-none">
       <Surface
         as="header"
         tone="canvas"
         border="bottom"
         padding="x-md"
         gap="sm"
-        className="flex min-h-14 items-center justify-between"
+        className="flex min-h-14 shrink-0 items-center justify-between"
       >
         <div className="flex min-w-0 flex-col">
           <span className="max-w-48 truncate text-sm font-medium text-foreground-soft sm:max-w-md">
@@ -163,7 +163,7 @@ export function PreacherRemoteView({
         </Surface>
       )}
 
-      <main className="flex flex-1 flex-col gap-4 overflow-y-auto p-4">
+      <main className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overflow-x-hidden p-4">
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between text-caption text-muted-foreground">
             <span className="font-mono uppercase">Slides</span>

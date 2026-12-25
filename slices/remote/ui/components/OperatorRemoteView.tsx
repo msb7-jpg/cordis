@@ -45,7 +45,8 @@ function OperatorOutputPills({
     <div className="grid grid-cols-3 gap-2">
       <Button
         size="tile"
-        variant={outputControl.blackout ? 'destructive-solid' : 'secondary'}
+        variant={outputControl.blackout ? 'subtle' : 'secondary'}
+        aria-pressed={outputControl.blackout}
         onClick={() => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'blackout' })}
       >
         <EyeOff className="h-5 w-5 shrink-0" strokeWidth={1.75} />
@@ -54,6 +55,7 @@ function OperatorOutputPills({
       <Button
         size="tile"
         variant={outputControl.clearText ? 'subtle' : 'secondary'}
+        aria-pressed={outputControl.clearText}
         onClick={() => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'clearText' })}
       >
         <FileText className="h-5 w-5 shrink-0" strokeWidth={1.75} />
@@ -62,6 +64,7 @@ function OperatorOutputPills({
       <Button
         size="tile"
         variant={outputControl.freeze ? 'subtle' : 'secondary'}
+        aria-pressed={outputControl.freeze}
         onClick={() => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'freeze' })}
       >
         <Snowflake className="h-5 w-5 shrink-0" strokeWidth={1.75} />
@@ -84,13 +87,13 @@ export function OperatorRemoteView({
   const activeTab = useSignal<OperatorRemoteTab>('control');
 
   return (
-    <Surface tone="canvas" className="flex min-h-screen w-full flex-col select-none">
+    <Surface tone="canvas" className="flex h-dvh w-full flex-col overflow-hidden select-none">
       <Surface
         as="header"
         tone="canvas"
         border="bottom"
         padding="x-md"
-        className="flex min-h-12 items-center justify-between"
+        className="flex min-h-12 shrink-0 items-center justify-between"
       >
         <span className="max-w-44 truncate text-sm font-medium text-foreground-soft">
           {state.foreground.title || 'Telão Ativo'}
@@ -100,7 +103,7 @@ export function OperatorRemoteView({
         </span>
       </Surface>
 
-      <Surface as="nav" tone="canvas" border="bottom" padding="xs" gap="xs" className="grid grid-cols-4">
+      <Surface as="nav" tone="canvas" border="bottom" padding="xs" gap="xs" className="grid shrink-0 grid-cols-4">
         <Button
           size="tile"
           variant={activeTab.value === 'control' ? 'subtle' : 'ghost'}
@@ -135,7 +138,7 @@ export function OperatorRemoteView({
         </Button>
       </Surface>
 
-      <main className="flex flex-1 flex-col gap-4 overflow-y-auto p-4">
+      <main className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overflow-x-hidden p-4">
         {activeTab.value === 'control' ? (
           <OperatorRemoteControlTab
             state={state}
@@ -149,7 +152,7 @@ export function OperatorRemoteView({
         )}
       </main>
 
-      <Surface as="footer" tone="canvas" border="top" padding="md" gap="sm" className="flex flex-col">
+      <Surface as="footer" tone="canvas" border="top" padding="md" gap="sm" className="flex shrink-0 flex-col">
         {activeTab.value === 'control' && (
           <OperatorOutputPills outputControl={state.outputControl} dispatch={dispatch} />
         )}
