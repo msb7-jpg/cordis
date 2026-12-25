@@ -16,8 +16,6 @@ describe('Automation UI (labels & history trace)', () => {
       <AutomationCanvasToolbar
         obsConnected={false}
         obsPort={4455}
-        saveStatus={null}
-        errorMessage={null}
         hasTestTrigger
         onAddNode={() => {}}
         onRunTest={() => {}}

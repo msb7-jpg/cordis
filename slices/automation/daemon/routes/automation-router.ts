@@ -3,6 +3,7 @@
  * @description Roteador REST modular para o motor de automações por grafo (`/api/automation/*`).
  */
 
+import { ZodError } from 'zod';
 import { jsonResponse } from '../../../../apps/daemon/src/api/context';
 import type { ApiContext } from '../../../../apps/daemon/src/api/context';
 import {
@@ -106,6 +107,17 @@ async function handleWebhookTrigger(pathname: string, context: ApiContext): Prom
   return jsonResponse({ ok: true, message: `Webhook ${triggerId} processado com sucesso` });
 }
 
+function formatAutomationError(error: unknown, fallback: string): string {
+  if (error instanceof ZodError) {
+    const first = error.issues[0];
+    if (first) {
+      const location = first.path.length > 0 ? ` (${first.path.join('.')})` : '';
+      return `Configuração inválida${location}: ${first.message}`;
+    }
+  }
+  return error instanceof Error ? error.message : fallback;
+}
+
 async function handleSaveGraph(request: Request, context: ApiContext): Promise<Response> {
   try {
     const body = await request.json();
@@ -130,10 +142,7 @@ async function handleSaveGraph(request: Request, context: ApiContext): Promise<R
     }
     return jsonResponse({ ok: true, data: parsedGraph });
   } catch (error: unknown) {
-    return jsonResponse(
-      { ok: false, error: error instanceof Error ? error.message : 'Falha ao salvar automações' },
-      400,
-    );
+    return jsonResponse({ ok: false, error: formatAutomationError(error, 'Falha ao salvar automações') }, 400);
   }
 }
 

@@ -3,7 +3,7 @@
  * @description Barra superior de status OBS, criação de nós (incluindo FSM), controle de simulação e salvamento.
  */
 
-import { Plus, Save, Play, Square, CheckCircle2, AlertCircle, Clock, Layers, Bell } from '@ui/components/ui/icons';
+import { Plus, Save, Play, Square, Clock, Layers, Bell } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Surface } from '@ui/components/ui/surface';
@@ -12,8 +12,6 @@ import type { AutomationNode } from '../../contracts/automation-contracts';
 interface AutomationCanvasToolbarProps {
   obsConnected: boolean;
   obsPort?: number;
-  saveStatus: string | null;
-  errorMessage: string | null;
   hasTestTrigger: boolean;
   isPlaying?: boolean;
   onOpenObsConfig?: () => void;
@@ -37,21 +35,17 @@ function ToolbarStatusBadges({
   obsConnected,
   obsPort = 4455,
   isPlaying,
-  saveStatus,
-  errorMessage,
   onOpenObsConfig,
-}: Pick<
-  AutomationCanvasToolbarProps,
-  'obsConnected' | 'obsPort' | 'isPlaying' | 'saveStatus' | 'errorMessage' | 'onOpenObsConfig'
->) {
+}: Pick<AutomationCanvasToolbarProps, 'obsConnected' | 'obsPort' | 'isPlaying' | 'onOpenObsConfig'>) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex shrink-0 items-center gap-2">
       <Button
         variant={obsConnected ? 'subtle' : 'outline'}
         size="xs"
         onClick={onOpenObsConfig}
         title="Configurar e testar conexão com OBS Studio"
         data-testid="obs-status-btn"
+        className="shrink-0 whitespace-nowrap"
       >
         <span
           className={
@@ -65,18 +59,6 @@ function ToolbarStatusBadges({
       {isPlaying && (
         <Badge variant="accent" size="xs">
           Executando...
-        </Badge>
-      )}
-      {saveStatus && (
-        <Badge variant="positive" size="xs">
-          <CheckCircle2 className="h-3 w-3" />
-          {saveStatus}
-        </Badge>
-      )}
-      {errorMessage && (
-        <Badge variant="destructive" size="xs">
-          <AlertCircle className="h-3 w-3" />
-          {errorMessage}
         </Badge>
       )}
     </div>
@@ -100,8 +82,6 @@ export function AutomationCanvasToolbar(props: AutomationCanvasToolbarProps) {
         obsConnected={props.obsConnected}
         obsPort={props.obsPort}
         isPlaying={isPlaying}
-        saveStatus={props.saveStatus}
-        errorMessage={props.errorMessage}
         onOpenObsConfig={props.onOpenObsConfig}
       />
 

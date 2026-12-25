@@ -32,9 +32,9 @@ export function Toaster({ position = 'top-center', offset = { top: 56 }, ...prop
       toastOptions={{
         classNames: {
           toast:
-            'group flex items-center gap-3 w-full p-3.5 rounded-xl border border-border-strong bg-elevated text-foreground shadow-2xl transition-all select-none text-xs',
+            'group flex items-center gap-3 w-full max-w-md p-3.5 rounded-xl border border-border-strong bg-elevated text-foreground shadow-2xl transition-all select-none text-xs',
           title: 'font-semibold text-foreground text-xs leading-tight',
-          description: 'text-muted-foreground text-caption leading-relaxed mt-0.5',
+          description: 'text-muted-foreground text-caption leading-relaxed mt-0.5 line-clamp-3 break-words',
           actionButton:
             'bg-surface hover:bg-hover text-foreground-secondary font-mono text-2xs uppercase tracking-wider px-2.5 py-1 rounded-md border border-border-strong transition-colors',
           cancelButton:

@@ -123,3 +123,12 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
 - [x] **Componentes com excesso de props**
   - Resolvido em todos os componentes do monorepo (reduções de até 28 para 2 props).
   - Regra mecânica criada e ativada em `eslint.config.js`: `component-exports/max-component-props` com limite rígido de 12 props e ZERO allowlist.
+
+
+- expandir mais as ações base no command 
+pallete para tudo suportado nas ferramentas
+
+
+
+relogio so deveria estar verde caso tivsse uma contagem em andamento
+![alt text](warning-wrong.png)
