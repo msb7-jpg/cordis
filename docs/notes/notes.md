@@ -15,6 +15,17 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
 
 ## Bugs
 
+- [ ] **Toasts duplicados com mensagens inline (remover duplicatas)**
+  - Auditoria de todas as ocorrências de `toast.*` que ainda renderizam mensagem inline em paralelo:
+    - `slices/stage/ui/components/AlertsTabPanel.tsx` — `alertError` / `alertSuccess` inline duplicam `toast.error` / `toast.success`.
+    - `slices/stage/ui/components/TimerTabPanel.tsx` + `slices/stage/ui/hooks/timer-actions.ts` — `timerError` inline duplica `toast.error`.
+    - `slices/navigation/ui/components/MonitorConfigModal.tsx` + `useMonitorConfigDraft.ts` — `savedNotice` no rodapé duplica `toast.success`.
+    - `slices/navigation/ui/components/ProjectionThemeModal.tsx` + `useProjectionThemeDraft.ts` — `savedNotice` no rodapé duplica `toast.success`.
+    - `slices/songs/ui/components/SongImporterModal.tsx` + `useSongImporterController.ts` — `renderStatusBanner` (`status`) duplica `toast.success` / `toast.error` em `setFeedback`.
+    - `slices/keymap/ui/hooks/useKeymapModal.ts` — mantém sinal `resetFeedback` sem uso visual junto de `toast.success`.
+  - *(Sem duplicata: `useAutomationCanvas.ts`, `useAutomationModal.ts` e `usePastorNoteForm.ts`.)*
+  - ![Toast duplicado em Alertas Lower Third](duplicate-toast-alerts.jpg)
+
 - [ ] **Palco & Recados — Clicar em `Projetar` com campo vazio mostra "Recado do palco removido."**
   - Quando não há texto digitado (e nenhum recado ativo), `sendMessage()` em `slices/stage/ui/hooks/usePastorNoteForm.ts` chama `setPastorMessage(null)` e dispara `toast.success('Recado do palco removido.')`, o que não faz sentido.
   - **Correção esperada:** desabilitar `Projetar` quando vazio (ou validar e mostrar aviso para digitar um recado), deixando remoção apenas para o botão explícito de ocultar quando há recado ativo.
