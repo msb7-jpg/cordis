@@ -17,6 +17,7 @@ import { RemoteTokenGate } from './remote/RemoteTokenGate';
 import { DialogHost } from './core/dialog/DialogHost';
 import { useOperatorToastBridge } from './core/hooks/useOperatorToastBridge';
 import { Toaster } from './components/ui/sonner';
+import { TooltipLayer } from './components/ui/tooltip';
 import { StageView } from '@slices/stage/ui/components/StageView';
 import { PreacherRemoteView } from '@slices/remote/ui/components/PreacherRemoteView';
 import { OperatorRemoteView } from '@slices/remote/ui/components/OperatorRemoteView';
@@ -124,6 +125,7 @@ export function App() {
       />
       <DialogHost />
       <Toaster />
+      <TooltipLayer />
     </>
   );
 }

@@ -55,7 +55,7 @@ export async function handleCliRoutes(
     try {
       const body = await request.json();
       const parsed = UpdateCliConfigPayloadSchema.parse(body);
-      const saved = repo.saveConfig(parsed);
+      const saved = repo.updateConfig(parsed);
       return jsonResponse({
         ok: true,
         data: {

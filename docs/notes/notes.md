@@ -25,16 +25,14 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
 - [x] **Menu de contexto do Roteiro — `Adicionar ao Roteiro` aparece em itens já adicionados** *(Fase 5 concluída)*
   - `Adicionar ao Roteiro` ocultado quando `targetItem != null` (`LiturgyContextMenu.tsx`) e guarda de duplicata com `confirmDialog` adicionada em `liturgy-duplicate-guard.ts` (preservando `Duplicar no Roteiro` explícito).
 
-- [ ] **Tauri Splash — Tela de erro sem clareza e sem botões de fechar/tentar novamente** *(Fase 8)*
-  - ![Tela de erro no boot do Tauri](error-state.png)
-  - A mensagem `"Tempo limite excedido aguardando o daemon na porta 4040."` não explica o ocorrido nem oferece ações de recuperação ou fechamento da janela.
+- [x] **Tauri Splash — Tela de erro sem clareza e sem botões de fechar/tentar novamente** *(Fase 8 concluída)*
+  - Mensagem clara com orientação de recuperação, bloco de detalhe técnico e botões explícitos **Tentar novamente** e **Fechar aplicativo** (além do botão `×` no topo sempre visível).
 
-- [ ] **Tauri Splash — Tela de carregamento em proporção 16:9 cheia** *(Fase 8)*
-  - ![Tela de carregamento estreita em janela widescreen](loading-image.png)
-  - Ajustar o layout de carregamento para ocupar a tela cheia em 16:9 em vez de uma faixa vertical estreita.
+- [x] **Tauri Splash — Tela de carregamento em proporção 16:9 cheia** *(Fase 8 concluída)*
+  - Layout widescreen de tela cheia (`100vw × 100vh`, estética Slate Pro Studio) substituindo a faixa vertical estreita.
 
-- [ ] **Tooltips modernos (shadcn + portal + delay)** *(Fase 8)*
-  - Substituir os tooltips nativos (`title`) por um componente Tooltip moderno via portal (sempre acima de modais/diálogos) com pequeno atraso de hover antes de exibir.
+- [x] **Tooltips modernos (shadcn + portal + delay)** *(Fase 8 concluída)*
+  - `TooltipLayer` global montado em `App.tsx` via `createPortal(..., document.body)` (`z-[9999]`, sempre acima de modais), interceptando atributos `title` nativos e exibindo tooltip apenas após `450ms` de permanência do mouse.
 
 ---
 
@@ -48,8 +46,8 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
   - Versículos arrastáveis (`draggable` + `application/cordis-item`) preservando intervalo `X–Y` e `dualVersion` em `liturgy-drop-parser.ts`.
   - Reordenação no Roteiro: drop na área vazia move para o fim, `onDragEnd` limpa `draggedIndex`, fallback `text/plain` e linha indicadora de inserção (`<Surface tone="accent-solid" radius="full">`).
 
-- [ ] **CLI — Opção `Iniciar junto com o aplicativo (Startup)`** *(Fase 8)*
-  - Espelhar o toggle `autoStart` de `RemoteServerControls` em `cli-contracts.ts`, `cli-config-repository.ts`, `cli-router.ts`, `cli-service.ts` e `CliAccessModal.tsx` (default `false`).
+- [x] **CLI — Opção `Iniciar junto com o aplicativo (Startup)`** *(Fase 8 concluída)*
+  - Toggle `autoStart` (default `false`) espelhando `RemoteServerControls` em `cli-contracts.ts`, `cli-config-repository.ts`, `cli-router.ts`, `cli-service.ts` e `CliAccessModal.tsx`.
 
 - [ ] **Ícone do app instalado — Borda mais arredondada** *(Fase 9)*
   - Deixar os cantos do ícone principal e derivados mais arredondados em `apps/ui/src-tauri/icons/`.

@@ -122,7 +122,7 @@ export function BibleBookGridSection({
           </div>
         ) : testamentFilter === 'ALL' ? (
           <>
-            <div className="flex flex-col gap-2">
+            <div className="flex shrink-0 flex-col gap-2">
               <Label size="2xs" tone="muted" uppercase>
                 Antigo Testamento
               </Label>
@@ -133,7 +133,7 @@ export function BibleBookGridSection({
                 onSelectBook={onSelectBook}
               />
             </div>
-            <Surface border="top" padding="t-md" gap="sm" className="flex flex-col">
+            <Surface border="top" padding="t-md" gap="sm" className="flex shrink-0 flex-col">
               <Label size="2xs" tone="muted" uppercase>
                 Novo Testamento
               </Label>

@@ -111,7 +111,7 @@ export function BibleStudioModal(props: BibleStudioModalProps) {
                     : 'Selecione a segunda tradução para comparar'
                 }
                 onChange={event => ctrl.handleChangeDualVersion(event.target.value || null)}
-                className="w-32"
+                className="w-40"
               >
                 <option value="">{dualCandidates.length === 0 ? 'Instale 2ª versão' : 'Sem 2ª versão'}</option>
                 {dualCandidates.map(ver => (

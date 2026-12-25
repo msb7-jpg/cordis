@@ -49,7 +49,10 @@ export class CliConfigRepository {
         this.cachedConfig = { ...DEFAULT_CLI_CONFIG };
         return this.cachedConfig;
       }
-      this.cachedConfig = parsed.data;
+      this.cachedConfig = {
+        ...parsed.data,
+        enabled: parsed.data.autoStart ? parsed.data.enabled : false,
+      };
       return this.cachedConfig;
     } catch (error: unknown) {
       logger.warn({ error, path: this.configPath }, 'Falha ao ler cli-config.json; usando padrão seguro');
@@ -75,5 +78,15 @@ export class CliConfigRepository {
     renameSync(tempPath, this.configPath);
     this.cachedConfig = validated;
     return validated;
+  }
+
+  /**
+   * Mescla e persiste uma atualização parcial da configuração da CLI.
+   *
+   * @param partial - Campos a atualizar (`enabled` e/ou `autoStart`).
+   * @returns Configuração completa validada e persistida.
+   */
+  updateConfig(partial: Partial<CliConfig>): CliConfig {
+    return this.saveConfig({ ...this.getConfig(), ...partial });
   }
 }
