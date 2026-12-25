@@ -71,7 +71,7 @@
 
 ---
 
-## Phase 6 — Automation `+ Adicionar Nó` Menu *(Current)*
+## Phase 6 — Automation `+ Adicionar Nó` Menu ✅ *(Completed)*
 
 - **Automation toolbar redesign (`automation-many-buttons.png`):**
   - Collapse the 7 inline `NODE_ADD_ITEMS` buttons in `slices/automation/ui/components/AutomationCanvasToolbar.tsx` into a single categorized, searchable **`+ Adicionar Nó`** `PopoverMenu` (`Gatilhos`, `Lógica & Controle`, `Ações` — n8n / Power Automate style) via `AutomationAddNodeMenu.tsx`, `useAddNodeMenu.ts`, and `automation-node-palette.ts`.

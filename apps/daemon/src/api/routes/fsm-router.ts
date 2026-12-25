@@ -8,7 +8,7 @@
  */
 
 import type { Server } from 'bun';
-import type { ActionCommand } from '@cordis/core';
+import { ForegroundLayerSchema, type ActionCommand } from '@cordis/core';
 import { authorizeCliMutation, resolveClientCounts } from '../cli-access-guard';
 import type { ApiContext } from '../context';
 import { jsonResponse } from '../context';
@@ -61,6 +61,13 @@ export async function handleFsmRoutes(
       const body = (await request.json()) as { command?: ActionCommand };
       if (!body.command || !body.command.type) {
         return jsonResponse({ ok: false, error: 'Comando inválido ou tipo ausente' }, 400);
+      }
+
+      if (body.command.type === 'PRESENT_ITEM') {
+        const parsedFg = ForegroundLayerSchema.safeParse(body.command.foreground);
+        if (!parsedFg.success) {
+          return jsonResponse({ ok: false, error: `foreground inválido: ${parsedFg.error.message}` }, 400);
+        }
       }
 
       context.fsm.dispatch(body.command);

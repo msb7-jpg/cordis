@@ -30,14 +30,16 @@ test.describe('Cordis Commercial Product & UI/UX Suite', () => {
     // Indicador compacto na barra superior exibindo contagem real de monitores (FEAT-010)
     await expect(page.getByTestId('monitor-config-button')).toContainText(/^\d+$/);
 
-    // Controles de saída (FEAT-011 / FEAT-017) e botão Tema no rodapé (FEAT-013)
+    // Controles de saída (FEAT-011 / FEAT-017) e item Tema da Projeção no menu Ferramentas
     await expect(page.getByRole('button', { name: 'Blackout', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Ocultar Letra', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Congelar', exact: true })).toBeVisible();
-    await expect(page.getByTestId('projection-theme-button')).toBeVisible();
+    await page.getByRole('button', { name: /Ferramentas/i }).click();
+    await expect(page.getByRole('menuitem', { name: /Tema da Projeção/i })).toBeVisible();
+    await page.keyboard.press('Escape');
 
     // Busca global centralizada na Topbar
-    await expect(page.getByText('Buscar hino, versículo ou mídia...')).toBeVisible();
+    await expect(page.getByText('Buscar louvor, versículo ou mídia...')).toBeVisible();
     expect(consoleErrors).toEqual([]);
   });
 
@@ -119,8 +121,14 @@ test.describe('Cordis Commercial Product & UI/UX Suite', () => {
     }
 
     const outputTopPane = page.getByTestId('output-monitor-top-pane');
-    const topPaneOverflow = await outputTopPane.evaluate(element => element.scrollHeight <= element.clientHeight + 1);
-    expect(topPaneOverflow).toBe(true);
+    const topPaneBox = await outputTopPane.boundingBox();
+    expect(topPaneBox).not.toBeNull();
+    if (canvasBox && topPaneBox) {
+      expect(canvasBox.y).toBeGreaterThanOrEqual(topPaneBox.y - 1);
+      expect(canvasBox.y + canvasBox.height).toBeLessThanOrEqual(topPaneBox.y + topPaneBox.height + 2);
+    }
+    const topPaneOverflowStyle = await outputTopPane.evaluate(element => getComputedStyle(element).overflow);
+    expect(topPaneOverflowStyle).toBe('hidden');
     const liveStrip = page.getByTestId('live-slide-strip');
     await expect(liveStrip.getByRole('button', { name: /Blackout/i })).toBeVisible();
 
@@ -129,8 +137,9 @@ test.describe('Cordis Commercial Product & UI/UX Suite', () => {
     await expect(page.getByTestId('monitor-config-modal')).toBeVisible();
     await page.getByRole('button', { name: 'Fechar' }).click();
 
-    // Abre Modal de Tema Global (FEAT-013)
-    await page.getByTestId('projection-theme-button').click();
+    // Abre Modal de Tema Global via Ferramentas (FEAT-013)
+    await page.getByRole('button', { name: /Ferramentas/i }).click();
+    await page.getByRole('menuitem', { name: /Tema da Projeção/i }).click();
     await expect(page.getByTestId('projection-theme-modal')).toBeVisible();
     await page.getByRole('button', { name: 'Fechar' }).click();
 
@@ -161,14 +170,14 @@ test.describe('Cordis Commercial Product & UI/UX Suite', () => {
       await expect(tabButton).toBeVisible();
     }
 
-    // Projeta uma música (duplo clique no card Título) -> faixa expande com controles enxutos
+    // Projeta uma música (duplo clique no card de capa) -> faixa expande com controles enxutos
     const centerWorkspace = page.locator('section').nth(1);
-    await centerWorkspace.getByText('Título').first().dblclick();
+    await centerWorkspace.getByTestId('song-cover-card').dblclick();
     await expect(strip).toHaveAttribute('data-mode', 'SONG');
     await expect(strip.getByRole('button', { name: 'Slide anterior' })).toBeVisible();
     await expect(strip.getByRole('button', { name: 'Próximo slide' })).toBeVisible();
-    await expect(strip.getByRole('button', { name: 'Sair da projeção' })).toBeVisible();
-    await expect(strip.getByRole('button', { name: 'Blackout' })).toHaveCount(0);
+    await expect(strip.getByRole('button', { name: /Sair/i })).toBeVisible();
+    await expect(strip.getByRole('button', { name: 'Blackout' })).toBeVisible();
 
     // Clique simples no slide 1 da faixa inferior atualiza projeção ao vivo
     const secondThumb = strip.locator('[data-live-slide-index="1"]');
@@ -183,7 +192,7 @@ test.describe('Cordis Commercial Product & UI/UX Suite', () => {
     await expect(strip.locator('[data-live-slide-index="0"]')).toBeVisible();
 
     // ESC Sair recolhe a faixa para o modo vazio
-    await strip.getByRole('button', { name: 'Sair da projeção' }).click();
+    await strip.getByRole('button', { name: /Sair/i }).click();
     await expect(strip).toHaveAttribute('data-mode', 'empty');
     expect(consoleErrors).toEqual([]);
   });

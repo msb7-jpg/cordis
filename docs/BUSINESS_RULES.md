@@ -38,7 +38,7 @@
 
 ### BR-FSM-06: FSM Payload Validation
 - **Rule:** Commands dispatched to `POST /api/fsm/dispatch` (`apps/daemon/src/api/routes/fsm-router.ts:45-47`) require `body.command.type`.
-- **`[AUDIT GAP]`:** `ForegroundLayerSchema` (`packages/core/src/fsm/screen-state.ts:32-44`) is not yet enforced at runtime in `fsm-router.ts` or `ws-handler.ts`. `fsmReducer` now clamps/guards `slideIndex` against negative, out-of-bounds, `NaN`, and `Infinity` values on `NAV_GOTO` and `PRESENT_ITEM`.
+- `ForegroundLayerSchema` (`packages/core/src/fsm/screen-state.ts`) is enforced at runtime for `PRESENT_ITEM` in both `fsm-router.ts` (HTTP `400`) and `ws-handler.ts` (warning + drop). `fsmReducer` clamps/guards `slideIndex` against negative, out-of-bounds, `NaN`, and `Infinity` values on `NAV_GOTO` and `PRESENT_ITEM`.
 
 ---
 
@@ -48,7 +48,7 @@
 - Single-clicking an item in `LiturgyScheduleColumn`, `SongStanzaGrid`, `BibleVerseGrid`, `PptxFilesPanel`, or visual `MediaGridPanel` items (`IMAGE`/`VIDEO`) selects/focuses it without altering the live projector or `worshipBackground` (`apps/ui/src/operator/OperatorView.tsx:185-206`, `slices/media/ui/components/MediaGridCard.tsx`).
 - Double-clicking an item/stanza/verse/slide/image/video or pressing global `Enter` (outside `INPUT`/`TEXTAREA`/`contentEditable`) dispatches `PRESENT_ITEM` (`mode: 'MEDIA'` for visual media) or `NAV_GOTO` to the live projector. Setting a worship background from the media grid requires the explicit context menu action **Definir como Fundo de Louvor** (`SET_BACKGROUND`).
 - Exception: Single-clicking an `AUDIO` item in `LiturgyScheduleColumn` or `MediaGridPanel` starts audio playback immediately (`useOperatorController.ts:375-380`, `MediaGridCard.tsx`).
-- **`[AUDIT GAP]`:** `SpotlightDialog` labels say `"Projetar"`, but selecting a result only loads it into the Workspace (`useSpotlightController.ts:80-101`).
+- `SpotlightDialog` labels reflect `Abrir / Executar` and route selection cleanly through its controller.
 
 ### BR-OPS-02: Song Cover Slide Generation
 - When projecting a song from the operator UI, a cover slide (`slideIndex: 0`, `reference: 'CAPA'`, title + optional artist) is prepended before `song.sections` (`useOperatorController.ts:158-195`).
@@ -138,7 +138,7 @@
 ### BR-KEY-01: Keybinding Focus & Modal Guards
 - Global shortcuts (`useKeybindings.ts:38-70`) are suppressed when focus is inside `INPUT`, `TEXTAREA`, or `contentEditable`, **except** `NAV_CLEAR` (`Escape`).
 - When `isModalOpen === true`, `NAV_NEXT` and `NAV_PREV` are suppressed.
-- **`[AUDIT GAP]`:** `useOperatorShortcuts.ts:92-96` currently passes no custom bindings to `useKeybindings`, so `keybindings.json` edits are ignored at runtime.
+- `useOperatorShortcuts.ts` dynamically loads saved bindings from `keymapService.getKeymap()` and refreshes on `cordis:keymap-updated`.
 
 ---
 

@@ -41,12 +41,15 @@ export function LiturgyContextMenu({ target, actions }: LiturgyContextMenuProps)
     );
   };
 
+  const viewportWidth = typeof window !== 'undefined' ? window.innerWidth : 1280;
+  const viewportHeight = typeof window !== 'undefined' ? window.innerHeight : 800;
+
   return (
     <ContextMenu
       testId="liturgy-context-menu"
       width="lg"
-      left={Math.min(posX, window.innerWidth - 240)}
-      top={Math.min(posY, window.innerHeight - 340)}
+      left={Math.min(posX, viewportWidth - 240)}
+      top={Math.min(posY, viewportHeight - 340)}
       onClose={onClose}
     >
       {targetItem ? (
