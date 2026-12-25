@@ -239,7 +239,8 @@
 - **Root Cause:** `slices/media/ui/components/WaveformProgressBar.tsx:135-139` (`WaveformProgressBar`). Line `:136` checks `if (!sourceUrl || sourceUrl.includes('video'))`, conflating media type with an arbitrary URL substring match.
 - **Fix Direction:** Pass an explicit `mediaType: 'AUDIO' | 'VIDEO'` (or `disableDecode?: boolean`) prop to `WaveformProgressBar` instead of inspecting `sourceUrl.includes('video')`.
 
-### 18. Navigating to `/broadcast` on the UI App Silently Renders `OperatorView`
+### 18. [FIXED] Navigating to `/broadcast` on the UI App Silently Renders `OperatorView`
+- **Status:** `FIXED` (`apps/ui/src/App.tsx`)
 - **Severity:** `MEDIUM`
 - **Scenario:**
   1. Open `http://localhost:4040/broadcast` (or the UI dev server at `/broadcast`), matching the `/broadcast` route referenced by `display-router.ts`.

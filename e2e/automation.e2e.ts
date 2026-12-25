@@ -15,8 +15,11 @@ test.describe('Automation Modal & Run History Viewer', () => {
     const modal = page.getByTestId('automation-modal');
     await expect(modal).toBeVisible();
 
-    // Verify Editor canvas & ReactFlow controls render
+    // Verify Editor canvas, NOTIFY_OPERATOR toolbar button, and ReactFlow controls render
     await expect(modal.locator('.react-flow__controls')).toBeVisible({ timeout: 10000 });
+    await modal.getByRole('button', { name: /Notificar/i }).click();
+    await expect(modal.getByText('Notificar Operador')).toBeVisible();
+    await expect(modal.getByText('Tipo de Notificação')).toBeVisible();
 
     // Switch to Histórico tab
     await modal.getByRole('button', { name: /Histórico/i }).click();
