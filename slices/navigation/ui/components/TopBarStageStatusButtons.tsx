@@ -29,18 +29,18 @@ export function TopBarStageStatusButtons({
     <>
       {hasRunningTimer && (
         <Button
-          variant="secondary"
+          variant="ghost"
           size="sm"
           onClick={() => onOpenStageControl('timer')}
           title="Cronômetro em andamento — clique para controlar"
         >
           <Timer className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />
-          <span className="hidden md:inline">Timer</span>
+          <span className="hidden md:inline">Cronômetro</span>
         </Button>
       )}
       {hasActivePastorMessage && (
         <Button
-          variant="secondary"
+          variant="ghost"
           size="sm"
           onClick={() => onOpenStageControl('stage')}
           title="Recado ativo no palco — clique para gerenciar"
@@ -51,10 +51,10 @@ export function TopBarStageStatusButtons({
       )}
       {hasActiveAlert && (
         <Button
-          variant="secondary"
+          variant="ghost"
           size="sm"
           onClick={() => onOpenStageControl('alerts')}
-          title="Alerta Lower Third ativo — clique para gerenciar"
+          title="Alerta ativo — clique para gerenciar"
         >
           <Bell className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />
           <span className="hidden md:inline">Alerta</span>

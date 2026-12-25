@@ -10,8 +10,13 @@ import { BibleStudioModal } from '@slices/bible/ui/components/BibleStudioModal';
 import { AutomationModal } from '@slices/automation/ui/components/AutomationModal';
 import { KeymapModal } from '@slices/keymap/ui/components/KeymapModal';
 import { LiturgyNoteModal } from '@slices/liturgy/ui/components/LiturgyNoteModal';
+import {
+  DEFAULT_PROJECTOR_CONFIG,
+  type ProjectorDisplayConfig,
+} from '@slices/navigation/contracts/projector-contracts';
 import { CliAccessModal } from '@slices/navigation/ui/components/CliAccessModal';
 import { DiagnosticsModal } from '@slices/navigation/ui/components/DiagnosticsModal';
+import { MonitorConfigModal } from '@slices/navigation/ui/components/MonitorConfigModal';
 import type { useAppUpdater } from '@slices/navigation/ui/hooks/useAppUpdater';
 import { PptxDeckModal } from '@slices/pptx/ui/components/PptxDeckModal';
 import { RemotePairingModal } from '@slices/remote/ui/components/RemotePairingModal';
@@ -24,6 +29,7 @@ import { TrashModal } from '@slices/trash/ui/components/TrashModal';
 import { HolyricsImportModal } from '@slices/holyrics-import/ui/components/HolyricsImportModal';
 import type { useOperatorController } from '../hooks/useOperatorController';
 import type { useOperatorModalsAndLiturgy } from '../hooks/useOperatorModalsAndLiturgy';
+import { buildOperatorToolActions } from '../spotlight/operator-tool-actions';
 import { SpotlightDialog } from './SpotlightDialog';
 
 /**
@@ -32,6 +38,7 @@ import { SpotlightDialog } from './SpotlightDialog';
 interface OperatorModalsStackProps {
   state: ScreenState;
   stageState: LiveStageState;
+  projectorConfig?: ProjectorDisplayConfig;
   connected: boolean;
   dispatch: (cmd: ActionCommand) => void;
   controller: ReturnType<typeof useOperatorController>;
@@ -45,6 +52,7 @@ interface OperatorModalsStackProps {
 export function OperatorModalsStack({
   state,
   stageState,
+  projectorConfig = DEFAULT_PROJECTOR_CONFIG,
   connected,
   dispatch,
   controller,
@@ -52,6 +60,7 @@ export function OperatorModalsStack({
   modals,
 }: OperatorModalsStackProps) {
   const queryClient = useQueryClient();
+  const spotlightTools = buildOperatorToolActions(controller, modals);
 
   return (
     <>
@@ -61,9 +70,14 @@ export function OperatorModalsStack({
         onSelectSong={controller.handleSelectSong}
         onSelectBible={controller.handleSelectBible}
         onToggleOutputControl={target => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target })}
-        onOpenTrash={() => {
-          modals.isTrashOpen.value = true;
-        }}
+        toolActions={spotlightTools}
+      />
+      <MonitorConfigModal
+        isOpen={modals.isMonitorConfigOpen.value}
+        onClose={() => (modals.isMonitorConfigOpen.value = false)}
+        config={projectorConfig}
+        monitors={modals.monitors}
+        onOpenProjectorWindow={modals.openProjectorWindow}
       />
       <AutomationModal
         isOpen={modals.isAutomationOpen.value}

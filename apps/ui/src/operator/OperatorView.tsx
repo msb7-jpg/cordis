@@ -12,6 +12,7 @@ import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigati
 import { useAppUpdater } from '@slices/navigation/ui/hooks/useAppUpdater';
 import { OperatorConsoleColumns } from './components/OperatorConsoleColumns';
 import { OperatorModalsStack } from './components/OperatorModalsStack';
+import { buildOperatorToolActions } from './spotlight/operator-tool-actions';
 import { useOperatorController } from './hooks/useOperatorController';
 import { useOperatorModalsAndLiturgy } from './hooks/useOperatorModalsAndLiturgy';
 import { useTypeToSearch } from './hooks/useTypeToSearch';
@@ -33,9 +34,11 @@ export function OperatorView(props: OperatorViewProps) {
   const controller = useOperatorController({ state, dispatch });
   const modals = useOperatorModalsAndLiturgy({ dispatch, ...controller });
   const updater = useAppUpdater();
+  const toolActions = buildOperatorToolActions(controller, modals);
   const hasAnyModalOpen = [
     controller.isSpotlightOpen,
     controller.isBibleStudioOpen,
+    modals.isMonitorConfigOpen.value,
     modals.isSongImporterOpen.value,
     modals.isSongHistoryOpen.value,
     modals.isAutomationOpen.value,
@@ -55,6 +58,9 @@ export function OperatorView(props: OperatorViewProps) {
       <OperatorTopBar
         status={{
           isConnected: connected,
+          monitorCount: modals.monitors.length,
+          isOutputLive: state.mode !== 'EMPTY' && !state.outputControl.blackout,
+          isBlackout: state.outputControl.blackout,
           hasActivePastorMessage: Boolean(stageState.pastorMessage),
           hasRunningTimer: stageState.timer.isRunning,
           hasActiveAlert: Boolean(stageState.activeAlert),
@@ -71,21 +77,10 @@ export function OperatorView(props: OperatorViewProps) {
         tools={{
           onOpenSpotlight: () => controller.setIsSpotlightOpen(true),
           onOpenUpdate: () => (modals.isDiagnosticsOpen.value = true),
+          ...toolActions,
           operation: {
+            ...toolActions.operation,
             onOpenBible: () => controller.setIsBibleStudioOpen(!controller.isBibleStudioOpen),
-            onOpenTheme: () => (modals.isThemeModalOpen.value = true),
-            onOpenStageControl: modals.openStageControl,
-            onOpenPptxModal: () => (modals.isPptxOpen.value = true),
-            onOpenBibleDownloads: () => (modals.isBibleDownloadsOpen.value = true),
-            onOpenRemotePairing: () => (modals.isRemotePairingOpen.value = true),
-          },
-          system: {
-            onOpenKeymap: () => (modals.isKeymapOpen.value = true),
-            onOpenAutomation: () => (modals.isAutomationOpen.value = true),
-            onOpenCli: () => (modals.isCliModalOpen.value = true),
-            onOpenHolyricsImport: () => (modals.isHolyricsImportOpen.value = true),
-            onOpenTrash: () => (modals.isTrashOpen.value = true),
-            onOpenDiagnostics: () => (modals.isDiagnosticsOpen.value = true),
           },
         }}
       />
@@ -105,6 +100,7 @@ export function OperatorView(props: OperatorViewProps) {
       <OperatorModalsStack
         state={state}
         stageState={stageState}
+        projectorConfig={projectorConfig}
         connected={connected}
         dispatch={dispatch}
         controller={controller}

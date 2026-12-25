@@ -20,14 +20,14 @@ Documentação canônica de modelo mental, linguagem ubíqua, disposição físi
 
 Organizado em 3 colunas da esquerda para a direita: **Preparar ➔ Operar ➔ Monitorar & Controlar**.
 
-- **Topo (`OperatorTopBar`):** Título do culto inline, menu de roteiro, busca global (`Cmd+K`), atalho `Bíblia (F7)` e menu `Ferramentas` (Palco, Cronômetros, Alertas, Controle Remoto, Versões Bíblicas).
+- **Topo (`OperatorTopBar`):** Título do culto inline, menu de roteiro, busca global (`Cmd+K`), contador de monitores conectados (`ghost`), pílulas ativas de status (`Cronômetro`, `Recado`, `Alerta` em `ghost`) e menu `Ferramentas` (Bíblia, Palco, Cronômetros, Alertas, Controle Remoto, Versões Bíblicas, etc.).
 - **Coluna 1 - Preparar (`LiturgyScheduleColumn`):**
   - **Roteiro:** Ordem litúrgica sequencial com Drag & Drop e menu de contexto.
   - **Letras:** Busca de músicas e versículos, histórico e importação.
   - **Mídias (`MediaGridPanel`) & Arquivos (`PptxFilesPanel`):** Pastas isoladas em disco (`images/`, `videos/`, `audios/`, `files/`), seleção Marquee, arrasto em lote.
 - **Coluna 2 - Workspace Central (`SongStanzaGrid`, `BibleVerseGrid`, `SlidePreviewCard`):** Área de inspeção ativa sem projetar. Clique foca/seleciona; Duplo clique ou Enter projeta ao vivo.
 - **Coluna 3 - Monitorar & Controlar (`OutputMonitorPanel`):**
-  - **Monitor de Saída:** Preview 16:9 proporcional ao telão com indicador de monitores detectados.
+  - **Monitor de Saída:** Preview 16:9 proporcional ao telão com relógio decorrido e atalho de abertura em janela externa.
   - **Controles de Saída (`OutputControlsToolbar`):** `Blackout`, `Ocultar Letra`, `Congelar`.
   - **Player Unificado A/V (`UnifiedMediaPlayerPanel`):** Waveform progressiva, controle de áudio ambiente e controle remoto de vídeo em projeção.
   - **Rodapé:** Botão `Tema` (Tema Global da projeção).

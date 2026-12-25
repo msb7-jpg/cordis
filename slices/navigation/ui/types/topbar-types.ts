@@ -8,6 +8,9 @@ import type { StageModalTab } from '@slices/stage/contracts/stage-contracts';
 /** Status operacional e alertas exibidos na barra superior. */
 export interface OperatorTopBarStatus {
   isConnected: boolean;
+  monitorCount?: number;
+  isOutputLive?: boolean;
+  isBlackout?: boolean;
   hasActivePastorMessage?: boolean;
   hasRunningTimer?: boolean;
   hasActiveAlert?: boolean;
@@ -26,6 +29,7 @@ export interface OperatorTopBarEventOptions {
 
 /** Ações operacionais e de apoio exibidas no grupo superior do menu Ferramentas. */
 interface OperatorTopBarOperationActions {
+  onOpenMonitorConfig?: () => void;
   onOpenBible?: () => void;
   onOpenTheme?: () => void;
   onOpenStageControl?: (tab?: StageModalTab) => void;

@@ -13,6 +13,7 @@ import {
   useSaveLiturgyMutation,
   useUpdateLiturgyTitleMutation,
 } from '@slices/liturgy/ui/queries/liturgy-queries';
+import { useMultiMonitor } from '@slices/navigation/ui/hooks/useMultiMonitor';
 import type { Song } from '@slices/songs/contracts/song-contracts';
 import type { StageControlModalProps } from '@slices/stage/ui/components/StageControlModal';
 import type { MediaProjectInput } from './operator-projection-helpers';
@@ -43,6 +44,29 @@ interface UseOperatorModalsAndLiturgyOptions {
   handleProjectBibleVerse: (lookup: BibleLookupResponse, verseIndex: number) => void;
 }
 
+function useOperatorModalSignals() {
+  return {
+    isMonitorConfigOpen: useSignal(false),
+    isAutomationOpen: useSignal(false),
+    isKeymapOpen: useSignal(false),
+    isStageControlOpen: useSignal(false),
+    stageControlTab: useSignal<StageModalTab>('stage'),
+    isRemotePairingOpen: useSignal(false),
+    isPptxOpen: useSignal(false),
+    isBibleDownloadsOpen: useSignal(false),
+    isSongHistoryOpen: useSignal(false),
+    isSongImporterOpen: useSignal(false),
+    songBeingEdited: useSignal<Song | null>(null),
+    isNoteModalOpen: useSignal(false),
+    noteBeingEdited: useSignal<Extract<LiturgyItem, { type: 'TEXT' }> | null>(null),
+    isDiagnosticsOpen: useSignal(false),
+    isTrashOpen: useSignal(false),
+    isCliModalOpen: useSignal(false),
+    isHolyricsImportOpen: useSignal(false),
+    isThemeModalOpen: useSignal(false),
+  };
+}
+
 /**
  * Orquestra estado de abertura de modais, atalho Enter e ações de seleção/projeção do roteiro litúrgico.
  *
@@ -51,37 +75,11 @@ interface UseOperatorModalsAndLiturgyOptions {
  */
 export function useOperatorModalsAndLiturgy(options: UseOperatorModalsAndLiturgyOptions) {
   const { currentLiturgy, updateLiturgyTitle, saveLiturgy } = useLiturgyMutations();
-  const isAutomationOpen = useSignal(false);
-  const isKeymapOpen = useSignal(false);
-  const isStageControlOpen = useSignal(false);
-  const stageControlTab = useSignal<StageModalTab>('stage');
-  const isRemotePairingOpen = useSignal(false);
-  const isPptxOpen = useSignal(false);
-  const isBibleDownloadsOpen = useSignal(false);
-  const isSongHistoryOpen = useSignal(false);
-  const isSongImporterOpen = useSignal(false);
-  const songBeingEdited = useSignal<Song | null>(null);
-  const isNoteModalOpen = useSignal(false);
-  const noteBeingEdited = useSignal<Extract<LiturgyItem, { type: 'TEXT' }> | null>(null);
-  const isDiagnosticsOpen = useSignal(false);
-  const isTrashOpen = useSignal(false);
-  const isCliModalOpen = useSignal(false);
-  const isHolyricsImportOpen = useSignal(false);
-  const isThemeModalOpen = useSignal(false);
+  const { monitors, openProjectorWindow } = useMultiMonitor();
+  const modalSignals = useOperatorModalSignals();
   const selectedLiturgyItemId = useSignal<string | null>(null);
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== ENTER_KEY) return;
-      if (options.isBibleStudioOpen || isBibleDownloadsOpen.value || isPptxOpen.value) return;
-      const target = event.target as HTMLElement | null;
-      if ((target !== null && EDITABLE_TAGS.has(target.tagName)) || target?.isContentEditable) return;
-      event.preventDefault();
-      options.handleProjectWorkspaceCurrent();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [options, isBibleDownloadsOpen, isPptxOpen]);
+  useWorkspaceEnterShortcut(options, modalSignals.isBibleDownloadsOpen, modalSignals.isPptxOpen);
 
   const handleImportLiturgy = async (file: File) => {
     try {
@@ -98,7 +96,7 @@ export function useOperatorModalsAndLiturgy(options: UseOperatorModalsAndLiturgy
       return;
     }
     if (item.type === 'PPTX') {
-      isPptxOpen.value = true;
+      modalSignals.isPptxOpen.value = true;
       return;
     }
     options.handleSelectLiturgyItem(item);
@@ -109,7 +107,7 @@ export function useOperatorModalsAndLiturgy(options: UseOperatorModalsAndLiturgy
     projectRoteiroItem(item, {
       ...options,
       openPptxModal: () => {
-        isPptxOpen.value = true;
+        modalSignals.isPptxOpen.value = true;
       },
     });
   };
@@ -118,34 +116,20 @@ export function useOperatorModalsAndLiturgy(options: UseOperatorModalsAndLiturgy
     currentLiturgy,
     updateLiturgyTitle,
     selectedLiturgyItemId: selectedLiturgyItemId.value,
-    isAutomationOpen,
-    isKeymapOpen,
-    isStageControlOpen,
-    stageControlTab,
-    isRemotePairingOpen,
-    isPptxOpen,
-    isBibleDownloadsOpen,
-    isSongHistoryOpen,
-    isSongImporterOpen,
-    songBeingEdited,
-    isNoteModalOpen,
-    noteBeingEdited,
-    isDiagnosticsOpen,
-    isTrashOpen,
-    isCliModalOpen,
-    isHolyricsImportOpen,
-    isThemeModalOpen,
+    monitors,
+    openProjectorWindow,
+    ...modalSignals,
     openStageControl: (tab: StageModalTab = 'stage') => {
-      stageControlTab.value = tab;
-      isStageControlOpen.value = true;
+      modalSignals.stageControlTab.value = tab;
+      modalSignals.isStageControlOpen.value = true;
     },
     openSongImporter: (song: Song | null = null) => {
-      songBeingEdited.value = song;
-      isSongImporterOpen.value = true;
+      modalSignals.songBeingEdited.value = song;
+      modalSignals.isSongImporterOpen.value = true;
     },
     openNoteEditor: (note: Extract<LiturgyItem, { type: 'TEXT' }>) => {
-      noteBeingEdited.value = note;
-      isNoteModalOpen.value = true;
+      modalSignals.noteBeingEdited.value = note;
+      modalSignals.isNoteModalOpen.value = true;
     },
     handleSaveEditedNote: (noteItem: Extract<LiturgyItem, { type: 'TEXT' }>) => {
       if (currentLiturgy) saveLiturgy(upsertTextNoteInLiturgy(currentLiturgy, noteItem));
@@ -159,6 +143,25 @@ export function useOperatorModalsAndLiturgy(options: UseOperatorModalsAndLiturgy
     handleSelectItemFromRoteiro,
     handleProjectItemFromRoteiro,
   };
+}
+
+function useWorkspaceEnterShortcut(
+  options: UseOperatorModalsAndLiturgyOptions,
+  isBibleDownloadsOpen: { value: boolean },
+  isPptxOpen: { value: boolean },
+) {
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== ENTER_KEY) return;
+      if (options.isBibleStudioOpen || isBibleDownloadsOpen.value || isPptxOpen.value) return;
+      const target = event.target as HTMLElement | null;
+      if ((target !== null && EDITABLE_TAGS.has(target.tagName)) || target?.isContentEditable) return;
+      event.preventDefault();
+      options.handleProjectWorkspaceCurrent();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [options, isBibleDownloadsOpen, isPptxOpen]);
 }
 
 function useLiturgyMutations() {
