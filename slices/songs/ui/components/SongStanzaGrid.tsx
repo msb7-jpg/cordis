@@ -38,35 +38,37 @@ export function SongStanzaGrid({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-end">
+      {/* Slide 0: Cabeçalho clicável (Capa: Título & Artista) */}
+      <Card
+        data-testid="song-cover-card"
+        variant={isCoverLive ? 'positive' : isCoverFocused ? 'muted' : 'ghost'}
+        padding="sm"
+        gap="md"
+        interactive
+        onClick={() => onSelectStanza?.(0)}
+        onDoubleClick={() => onProjectStanza?.(0)}
+        className="flex items-center justify-between"
+      >
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-sans text-ui font-semibold leading-tight tracking-tight text-foreground">
+            {song.title}
+          </p>
+          {song.artist && <p className="mt-0.5 truncate font-sans text-caption text-muted-foreground">{song.artist}</p>}
+        </div>
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => onEditSong?.(song)}
+          onClick={event => {
+            event.stopPropagation();
+            onEditSong?.(song);
+          }}
+          onDoubleClick={event => event.stopPropagation()}
           title="Editar letra, título e fundo desta música"
           className="shrink-0"
         >
           <Pencil className="h-3 w-3" strokeWidth={1.75} />
           <span>Editar</span>
         </Button>
-      </div>
-
-      {/* Slide 0: Capa da Música (Título & Artista) */}
-      <Card
-        data-testid="song-cover-card"
-        variant={isCoverLive ? 'positive' : isCoverFocused ? 'muted' : 'ghost'}
-        padding="md"
-        interactive
-        onClick={() => onSelectStanza?.(0)}
-        onDoubleClick={() => onProjectStanza?.(0)}
-        className="group relative flex"
-      >
-        <div className="flex-1 min-w-0">
-          <p className="truncate font-sans text-base font-semibold leading-snug tracking-tight text-foreground">
-            {song.title}
-          </p>
-          {song.artist && <p className="mt-0.5 truncate font-sans text-xs text-muted-foreground">{song.artist}</p>}
-        </div>
       </Card>
 
       {song.sections.map((section, index) => {
