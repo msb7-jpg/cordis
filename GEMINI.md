@@ -14,7 +14,7 @@ Act like a rigorous senior engineer: build practical systems that work in produc
 - No `as any`, `@ts-ignore`, `eslint-disable`, `export * from` barrels, short identifiers (`id-length < 3` except `_`, `id`, `on`, `cn`, `ky`), god files (`>120` lines for orchestrators, `>200` for UI modules, `>300` for daemon/core/contract modules), or weakened assertions to bypass `make check`.
 - No raw string comparisons/switches on untyped strings (`no-untyped-string-comparison`) — use typed unions, enums, or `as const` constants.
 - No classic React state/memo hooks (`useState`, `useMemo`) in UI modules; use `useSignal` / `useComputed` from `@preact/signals-react`. `useEffect` / `useRef` are restricted to `**/hooks/*.ts` and `**/store/*.ts`.
-- No editing read-only legacy Holyrics reference folders (`src/com/`, `extracted_*`) or unrelated files outside task scope.
+- No editing read-only legacy Holyrics reference folders (`holyrics-source/`) or unrelated files outside task scope.
 - Full ownership: never keep backwards-compatibility shims, deprecated aliases, or legacy fallbacks for old code/interfaces — update callers directly and delete dead code.
 - NEVER change a business rule or flow between screens without first consulting `docs/BUSINESS_RULES.md` and `docs/FLOWS.md`.
 - When completing any task that changes behavior, update `docs/FLOWS.md`, `docs/BUSINESS_RULES.md`, and the corresponding E2E/unit tests before concluding.

@@ -15,9 +15,8 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
 
 ## Bugs
 
-- [ ] **Remote Control Mobile — Código errado trava no loading sem feedback** *(Fase 4)*
-  - Ao reenviar o mesmo código errado, `token.value` não muda e `useEffect` não dispara novamente (`useRemoteTokenGate.ts`), travando o spinner infinito; timeout de 8s sem `AbortController` e erros 403/rede colapsados em `"Token inválido"`.
-  - Trocar por função async explícita, timeout de `4s`, diferenciar erro 403 vs rede e exibir alerta (`role="alert"`) mantendo o formulário visível.
+- [x] **Remote Control Mobile — Código errado trava no loading sem feedback** *(Fase 4 concluída)*
+  - Corrigido em `43a04f7` / `1f3b448` (`useRemoteTokenGate.ts`, `remote-service.ts`, `remote-router.ts`): verificação async explícita com timeout de `4s`, distinção de 403/rede, `role="alert"` e correção do abort em `<StrictMode>`.
 
 - [x] **Bíblia — `Shift+Click` falha nas bordas dos cards de versículo** *(Fase 5 concluída)*
   - `onClick` / `onDoubleClick` e `interactive` movidos diretamente para `<Card>` em `BibleVerseGrid.tsx`, `BibleStudioReadingPane.tsx` e `BibleStudioKeywordResults.tsx`. Reset automático de seleção ao trocar passagem em `useVerseRangeSelection`.
@@ -38,8 +37,8 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
 
 ## Ajustes de UI e UX
 
-- [ ] **Mobile Remote (Bíblia) — Aumentar alvos de toque** *(Fase 4)*
-  - Nomes dos livros e barra de pesquisa estão pequenos para uso em celular e tablet (`OperatorRemoteBibleTab.tsx`, `BibleSearchExplorer.tsx`, `BibleBookChapterBrowser.tsx`, `select.tsx`).
+- [x] **Mobile Remote (Bíblia) — Aumentar alvos de toque** *(Fase 4 concluída)*
+  - Ampliados alvos de toque em `OperatorRemoteBibleTab.tsx`, `BibleSearchExplorer.tsx`, `BibleBookChapterBrowser.tsx` e `select.tsx` (`size="touch"`).
 
 - [x] **Bíblia & Roteiro — Remover `+` duplicado, arrastar versículos e melhorar reordenação** *(Fase 5 concluída)*
   - Botão `+` duplicado removido de `BibleVerseGrid.tsx` e `BibleStudioReadingPane.tsx`, mantendo `+ Roteiro · ...` no cabeçalho.
@@ -63,16 +62,11 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
 
 ## Precisa de design
 
-- [ ] **Preacher Remote — Unificar preview e slides, imagens reais e cronômetro ghost** *(Fase 4 — proposta em `mobile-remotes-proposal.html`)*
-  - ![Preview duplicado no controle do pregador](preacher-preview-duplicated.png)
-  - Unificar preview do telão e faixa de slides em um único carrossel visual mostrando sempre as imagens/fundos reais dos slides (nunca só texto).
-  - Cronômetro em formato ghost e oculto quando parado (remover exibição fantasma de `30:00`).
+- [x] **Preacher Remote — Unificar preview e slides, imagens reais e cronômetro ghost** *(Fase 4 concluída)*
+  - `SlideStageCarousel` unificado com arte real em todos os slides e cronômetro oculto quando parado / estilo ghost quando ativo.
 
-- [ ] **Operator Remote Control — Unificar slides, ícone de Alertas e botões na base** *(Fase 4 — proposta em `mobile-remotes-proposal.html`)*
-  - ![Controle remoto do operador](operator-remote-control.png)
-  - Unificar preview e faixa de slides com imagens reais.
-  - Corrigir ícone de `Alertas` esmagado nas abas superiores (`shrink-0` + pilha vertical).
-  - Reorganizar `Blackout`, `Ocultar letra` e `Congelar` em botões arredondados (ícone em cima + texto abaixo) na zona inferior do polegar.
+- [x] **Operator Remote Control — Unificar slides, ícone de Alertas e botões na base** *(Fase 4 concluída)*
+  - `SlideStageCarousel` unificado, ícones de navegação empilhados com `shrink-0`, botões `Blackout` / `Ocultar letra` / `Congelar` em formato pill neutros fixados na base (`h-dvh`).
 
 - [x] **Automações — Consolidar botões de criação em menu `+ Adicionar Nó`** *(Fase 6 concluída)*
   - Os 7 botões inline de `AutomationCanvasToolbar.tsx` foram consolidados em um único `PopoverMenu` categorizado e pesquisável (`AutomationAddNodeMenu.tsx`: `Gatilhos`, `Lógica & Controle`, `Ações`), deixando a barra em 1 linha com 4 controles.
