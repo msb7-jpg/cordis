@@ -13,14 +13,37 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
 
 ---
 
+## Bugs
+
+- [ ] **Remote Control Mobile — Código errado trava no loading sem feedback** *(Fase 4)*
+  - Ao reenviar o mesmo código errado, `token.value` não muda e `useEffect` não dispara novamente (`useRemoteTokenGate.ts`), travando o spinner infinito; timeout de 8s sem `AbortController` e erros 403/rede colapsados em `"Token inválido"`.
+  - Trocar por função async explícita, timeout de `4s`, diferenciar erro 403 vs rede e exibir alerta (`role="alert"`) mantendo o formulário visível.
+
+- [ ] **Bíblia — `Shift+Click` falha nas bordas dos cards de versículo** *(Fase 5)*
+  - `onClick` / `onDoubleClick` estão presos ao `<Button>` interno dentro de `<Card padding="md">` (`BibleVerseGrid.tsx`, `BibleStudioReadingPane.tsx`). Mover os handlers diretamente para `<Card>`.
+
+- [ ] **Menu de contexto do Roteiro — `Adicionar ao Roteiro` aparece em itens já adicionados** *(Fase 5)*
+  - ![Menu de contexto exibindo Adicionar ao Roteiro em item existente](context-menu-add-roteiro.png)
+  - Ocultar a seção `Adicionar ao Roteiro` quando `targetItem != null` (`LiturgyContextMenu.tsx`) e avisar via `confirmDialog` ao adicionar/arrastar item duplicado (preservando `Duplicar no Roteiro` explícito).
+
+---
+
 ## Ajustes de UI e UX
 
 - [ ] **Mobile Remote (Bíblia) — Aumentar alvos de toque** *(Fase 4)*
-  - Nomes dos livros e barra de pesquisa estão pequenos para uso em celular e tablet.
-  - **Onde olhar:** `slices/remote/ui/components/OperatorRemoteBibleTab.tsx`.
+  - Nomes dos livros e barra de pesquisa estão pequenos para uso em celular e tablet (`OperatorRemoteBibleTab.tsx`, `BibleSearchExplorer.tsx`, `BibleBookChapterBrowser.tsx`, `select.tsx`).
 
-- [ ] **Ícone do app instalado — Borda mais arredondada** *(Fase 6)*
-  - Deixar os cantos do ícone principal e derivados mais arredondados no instalador (requer regenerar binários `.png`/`.ico`/`.icns` em `apps/ui/src-tauri/icons/`).
+- [ ] **Bíblia & Roteiro — Remover `+` duplicado, arrastar versículos e melhorar reordenação** *(Fase 5)*
+  - ![Botões duplicados de adicionar ao roteiro](roteiro-cult-botoes-duplicados.png)
+  - Remover o botão `+` duplicado nos cards (`BibleVerseGrid.tsx`, `BibleStudioReadingPane.tsx`), mantendo o `+ Roteiro · ...` no cabeçalho.
+  - Tornar versículos arrastáveis (`draggable` + `application/cordis-item`), preservando seleção de intervalo `X–Y` e `dualVersion` em `liturgy-drop-parser.ts`.
+  - Melhorar reordenação no Roteiro: soltar na área vazia move para o fim, `onDragEnd` limpa `draggedIndex`, fallback `text/plain` e linha indicadora de inserção.
+
+- [ ] **CLI — Opção `Iniciar junto com o aplicativo (Startup)`** *(Fase 6)*
+  - Espelhar o toggle `autoStart` de `RemoteServerControls` em `cli-contracts.ts`, `cli-config-repository.ts`, `cli-router.ts`, `cli-service.ts` e `CliAccessModal.tsx` (default `false`).
+
+- [ ] **Ícone do app instalado — Borda mais arredondada** *(Fase 7)*
+  - Deixar os cantos do ícone principal e derivados mais arredondados em `apps/ui/src-tauri/icons/`.
 
 ---
 
@@ -46,11 +69,15 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
   - Corrigir ícone de `Alertas` esmagado nas abas superiores (`shrink-0` + pilha vertical).
   - Reorganizar `Blackout`, `Ocultar letra` e `Congelar` em botões arredondados (ícone em cima + texto abaixo) na zona inferior do polegar.
 
-- [ ] **Cabeçalho da música — Remover travessão entre título e artista** *(Fase 5)*
+- [ ] **Automações — Consolidar botões de criação em menu `+ Adicionar Nó`** *(Fase 6)*
+  - ![Barra de automações com muitos botões](automation-many-buttons.png)
+  - `AutomationCanvasToolbar.tsx` renderiza 7 botões inline de criação e quebra em 2 linhas. Consolidar em um único menu categorizado (estilo n8n / Power Automate: `Gatilhos`, `Lógica & Controle`, `Ações`, com busca opcional), deixando 1 linha com 4 controles.
+
+- [ ] **Cabeçalho da música — Remover travessão entre título e artista** *(Fase 6)*
   - ![Cabeçalho de música e artista](lyrics-and-singer.png)
   - Melhorar a hierarquia de `Na Eternidade — Bruna Karla` em `SongStanzaGrid.tsx` (ex.: título em uma linha e artista menor na linha de baixo estilo Spotify, ou ícone sutil antes do artista).
 
-- [ ] **Melhorias visuais conversadas com o Gemini (delta restante)** *(Fase 5)*
+- [ ] **Melhorias visuais conversadas com o Gemini (delta restante)** *(Fase 6)*
   - Referência: `docs/plans/gemini-ui-design-improvements.md` (adaptando princípios aos tokens `@theme` existentes).
   - Pendentes: **Ambient Glow** atrás do preview 16:9, moldura de "monitor de estúdio", verde ativo mais sutil em `card.tsx`, foco/opacidade em `LiveSlideThumbCard`, `backdrop-blur` sutil nas barras flutuantes e empty state do player de áudio.
 
@@ -58,7 +85,11 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
 
 ## Precisa de decisão
 
-- [ ] **Linguagem ubíqua do sistema (passada final)** *(Fase 6)*
+- [ ] **Exportação de Roteiro — Evitar barra de downloads do navegador** *(Fase 7)*
+  - Hoje `downloadLiturgyFile` (`liturgy-action-helpers.ts`) usa `<a download>`, abrindo a barra de downloads do WebView.
+  - Decidir: **(A)** adicionar `tauri-plugin-dialog` + comando Rust `write_text_file` para diálogo nativo real *(requer aprovação de dependência)*, **(B)** `window.showSaveFilePicker` sem novas deps (caveat: não funciona em WebKitGTK no Linux), ou **(C)** biblioteca interna `roteiros/` no daemon sob `CORDIS_DATA_DIR`.
+
+- [ ] **Linguagem ubíqua do sistema (passada final)** *(Fase 7)*
   - Decisão fechada: manter **`Blackout`**; substituir **`Lower Third`** por **`Alertas na Tela`** / **`Alertas`** / **`Alerta Rápido`**; ajustar `Reset` → `Restaurar`, `Timer` → `Cronômetro` *(feito)*, `Preview` → `Prévia` e remover `fallback` / `(Freeze)` *(parcialmente feito)*.
 
 ---
