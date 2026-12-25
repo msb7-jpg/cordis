@@ -114,7 +114,7 @@ These improvements only adjust UI copy, layout, error feedback, or local confirm
 
 These changes alter navigation structure, cross-screen behavior, or remote capabilities and must update `docs/FLOWS.md` (and corresponding E2E/unit tests) alongside implementation per `GEMINI.md`.
 
-### FA-01: Enable Full Liturgy Projection from `/remote/operator` (`Culto` Tab)
+### FA-01: [DONE] Enable Full Liturgy Projection from `/remote/operator` (`Culto` Tab)
 - **Target Screen & Files:**
   - `slices/remote/ui/components/OperatorRemoteSecondaryTabs.tsx`
   - `slices/songs/ui/services/songs-service.ts` / `slices/bible/ui/services/bible-service.ts` (or daemon remote dispatch helper)
@@ -127,7 +127,7 @@ These changes alter navigation structure, cross-screen behavior, or remote capab
   - Operator on `/remote/operator` can project `SONG`, `BIBLE`, `PPTX`, and `TEXT` items from the `Culto` tab.
   - Update `docs/FLOWS.md` §5.3 and add unit/E2E coverage.
 
-### FA-02: Consolidate Left Column Tabs (`6 → 4`) & Remove Redundant `PptxDeckModal` Entry
+### FA-02: [DONE - Kept 6 Direct Tabs] Consolidate Left Column Tabs (`6 → 4`) & Remove Redundant `PptxDeckModal` Entry
 - **Target Screen & Files:**
   - `slices/liturgy/ui/components/LiturgyColumnTabsBar.tsx`
   - `slices/liturgy/ui/components/LiturgyScheduleTabContent.tsx`
@@ -142,7 +142,7 @@ These changes alter navigation structure, cross-screen behavior, or remote capab
   - Left column renders 4 tabs (`Roteiro | Letras | Mídias | Arquivos`); `Mídias` switches cleanly between `Imagens`, `Vídeos`, and `Áudio`.
   - Update `docs/FLOWS.md` §4.1–4.2 and `e2e/operator-console.e2e.ts`.
 
-### FA-03: Align `OperatorRemoteControlTab` Output Controls with Desktop & `Alertas` Live Status
+### FA-03: [DONE - Removed `clearBg` from Mobile, Added Duration Selector] Align `OperatorRemoteControlTab` Output Controls with Desktop & `Alertas` Live Status
 - **Target Screen & Files:**
   - `slices/remote/ui/components/OperatorRemoteControlTab.tsx`
   - `slices/remote/ui/components/OperatorRemoteSecondaryTabs.tsx`

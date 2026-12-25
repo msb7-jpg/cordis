@@ -1,7 +1,7 @@
 # Flatten Monorepo to Root & Organize Workspace
 
 **Date:** 2026-12-23
-**Status:** Approved & In Progress
+**Status:** Done
 
 ## Goal
 Remove the legacy nested `new-holyrics/` wrapper so the Cordis TypeScript/Bun monorepo lives directly at the repository root, and organize root-level notes, screenshots, and local binaries.

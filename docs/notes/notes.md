@@ -15,33 +15,28 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
 
 ## Bugs
 
-- [ ] **Música — Fundo não recarrega imediatamente após salvar**
-  - Ao salvar o plano de fundo de uma música, o novo fundo só aparece depois de clicar duas vezes na música novamente.
-  - **Onde olhar:** `slices/songs/ui/` (invalidação da query de música selecionada e sincronização do estado local/projeção ao salvar `defaultBackground`).
+- [x] **Música — Fundo não recarrega imediatamente após salvar**
+  - Resolvido atualizando `songKeys.detail(savedSong.id)` sincronamente e despachando `SET_BACKGROUND` quando a música editada está ao vivo (`OperatorModalsStack.tsx`, `useSongImporterController.ts`).
 
 ---
 
 ## Ajustes de UI e UX
 
-- [ ] **Bíblia — Melhorar navegação por versículo e setas**
-  - A seta para o lado no teclado não avança para o próximo versículo.
-  - O ícone de seta para o lado na tela avança o capítulo inteiro, o que confunde quem espera mudar só o versículo. Como normalmente se lê um capítulo único, passar versículo deve ser a ação principal.
+- [x] **Bíblia — Melhorar navegação por versículo e setas**
+  - Setas `ArrowLeft`/`ArrowRight` no teclado e chevrons da barra do capítulo no `BibleStudioModal` agora avançam/retrocedem versículo a versículo (cruzando capítulos nos limites).
 
-- [ ] **Background padrão — Trocar para `Cordis Amber Horizon`**
-  - Definir `Cordis Amber Horizon` como fundo padrão da aplicação.
+- [x] **Background padrão — Trocar para `Cordis Amber Horizon`**
+  - `DEFAULT_GLOBAL_THEME.defaultBackground` definido para `/api/media/stream/bg-worship-cordis-amber-horizon`.
 
-- [ ] **Mobile Remote (Operador & Pastor) — Ergonomia touch e carrossel de slides**
-  - Aumentar botões e elementos do topo no celular (a parte inferior já está coerente).
-  - Unificar o preview do telão e os slides em um único carrossel horizontal: **arrastar não deve trocar o slide automaticamente** (exigir toque ou duplo toque).
-  - Pré-renderizar a imagem do próximo slide ao arrastar e remover os rótulos `"slide 2"` / `"slide 3"` que não aparecem no slide ativo.
-  - **Onde olhar:** `slices/remote/ui/components/OperatorRemoteView.tsx`, `OperatorRemoteControlTab.tsx`, `PreacherRemoteView.tsx`, `SlideStageCarousel.tsx`, `RemoteSlideStrip.tsx`, `hooks/useSlideStageCarousel.ts`.
+- [x] **Mobile Remote (Operador & Pastor) — Ergonomia touch e carrossel de slides**
+  - Arrastar no `SlideStageCarousel` não dispara mais `NAV_GOTO` automaticamente; rótulos `"Slide N"` removidos dos cards adjacentes; `Limpar Fundo` removido de `OperatorRemoteControlTab` para paridade com o desktop; projeção de itens `SONG`/`BIBLE`/`PPTX`/`TEXT` habilitada na aba `Culto` e seletor de duração (`10s/15s/30s`) na aba `Alertas`.
 
 - [ ] **Mobile Remote (Bíblia) — Aumentar alvos de toque**
   - Nomes dos livros e barra de pesquisa estão pequenos para uso em celular e tablet.
   - **Onde olhar:** `slices/remote/ui/components/OperatorRemoteBibleTab.tsx`.
 
 - [ ] **Ícone do app instalado — Borda mais arredondada**
-  - Deixar os cantos do ícone principal e derivados mais arredondados no instalador.
+  - Deixar os cantos do ícone principal e derivados mais arredondados no instalador (requer regenerar binários `.png`/`.ico`/`.icns` em `apps/ui/src-tauri/icons/`).
 
 ---
 
@@ -56,20 +51,16 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
 
 ## Precisa investigar
 
-- [ ] **Menu de contexto — Clique fora ainda abre outro menu**
-  - Com um menu de contexto já aberto, clicar com botão direito em uma área que não deveria ter menu ainda acaba abrindo um menu de contexto.
-  - **Próximo passo:** investigar o handler global de `contextmenu` / radix dismiss e avaliar se vale corrigir.
+- [x] **Menu de contexto — Clique fora ainda abre outro menu**
+  - Resolvido adicionando `event.stopPropagation()` em `onContextMenu` no backdrop e no menu (`apps/ui/src/components/ui/context-menu.tsx`).
 
-- [ ] **Bíblia — Comparação de versões na tela principal**
-  - ![Comparação ACF + NVI na tela da Bíblia](bible-comparison.png)
-  - Verificar se a segunda versão (`2ª: NVI`) deveria exibir texto lado a lado ou se está com valor padrão hardcoded quando a versão não está baixada.
+- [x] **Bíblia — Comparação de versões na tela principal**
+  - Badge de versão dupla agora exibe a 2ª versão apenas quando `secondaryVerses` retornam conteúdo real (`BibleVerseGrid.tsx`).
 
-- [ ] **Cronômetro / Palco / Alertas — Estado após `ESC` e histórico de recentes**
-  - Ao projetar um cronômetro, apertar `ESC` e projetar de novo, ele reiniciou em vez de retomar de onde estava.
-  - Investigar se o mesmo ocorre com Palco e Alertas e cobrir com testes de integração ou E2E.
-  - Avaliar também uma seção de **recentes / fixados** para reaplicar rapidamente últimos palcos, cronômetros e alertas.
+- [x] **Cronômetro / Palco / Alertas — Estado após `ESC` e histórico de recentes**
+  - `TimerTabPanel` e `StageEngine` agora preservam o tempo restante ao reprojetar um cronômetro ativo/pausado após `ESC`. (Histórico de recentes fica como melhoria futura opcional.)
 
-- [ ] **Vazamento de áudio e som dividido**
+- [ ] **Vazamento de áudio e som dividido** *(Fora de escopo por enquanto)*
   - Pensar se há como evitar vazamento de áudios externos (ex.: WhatsApp) no telão por regras simples.
   - Investigar como permitir som dividido para o operador ouvir algo no fone/PC sem configurações complexas de áudio no sistema operacional, garantindo compatibilidade entre Windows e Linux.
 
@@ -77,7 +68,7 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
 
 ## Precisa de decisão
 
-- [ ] **Preview de áudio (retorno no fone)**
+- [ ] **Preview de áudio (retorno no fone)** *(Fora de escopo por enquanto)*
   - O Holyrics usa apenas um player integrado, sem cue separado no fone.
   - Decidir: manter seleção por clique + botão Play apenas, ou adicionar saída separada para fone (`setSinkId`).
 
@@ -85,16 +76,14 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
   - O jargão de automação já foi limpo (`9730384`), mas ainda restam termos misturados em PT/EN (`Blackout`, `Lower Third`, `Reset`, `Preview`, `fallback`, `Timer`).
   - Definir uma lista padrão para a revisão final.
 
-- [ ] **Mídia — Breadcrumb `"Raiz"`**
-  - ![Breadcrumb Raiz na aba Vídeos](raiz.png)
-  - Decidir se o rótulo `"Raiz"` é necessário e alinhar o visual/cores com o restante da barra.
-  - **Onde olhar:** `slices/media/ui/components/MediaFolderBreadcrumbs.tsx:58`, `MediaContextBatchSection.tsx:47`.
+- [x] **Mídia — Breadcrumb `"Raiz"`**
+  - Rótulo `"Raiz"` removido em `MediaFolderBreadcrumbs.tsx` (ícone de pasta ao navegar em subpastas) e renomeado para `"Pasta principal"` em `MediaContextBatchSection.tsx`.
 
-- [ ] **Atalho padrão da Bíblia — `F7` → `Ctrl+B`**
-  - Confirmar se `Ctrl+B` não conflita com outros atalhos no navegador/desktop antes de trocar.
+- [x] **Atalho padrão da Bíblia — `F7` → `Ctrl+B`**
+  - Atualizado em `useOperatorShortcuts.ts`, `TopBarToolsMenu.tsx`, `BibleWorkspacePanel.tsx`, `BibleStudioModal.tsx` e testes.
 
-- [ ] **Anotação de Culto — Remover categorias e badges**
-  - Avaliar se anotação de culto pode ser sempre texto livre, sem categorias nem badges caracterizando o tipo.
+- [x] **Anotação de Culto — Remover categorias e badges**
+  - Categorias removidas de `LiturgyNoteModal.tsx` e badge removido de `TextNoteWorkspacePanel.tsx`; `QuickTextModal.tsx` renomeado para **"Aviso Rápido no Telão"**.
 
 ---
 
@@ -108,22 +97,21 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
   - Item anotado sem detalhes ainda — registrar exatamente quais ajustes visuais ficaram definidos nessa conversa.
 
 - [x] **Feedback UX — MVP de Toasts Globais & Nó `NOTIFY_OPERATOR`**
-  - Host global Sonner instalado (`apps/ui/src/components/ui/sonner.tsx`), ponte WebSocket `OPERATOR_TOAST` conectada (`useOperatorToastBridge`) e nó genérico `NOTIFY_OPERATOR` disponível no editor e no executor DAG (independente do Lumikit).
-  - **Próximo passo (separado):** padronizar `confirmDialog` nos modais restantes e expandir toasts nas ações de feedback inline.
+  - Host global Sonner instalado (`apps/ui/src/components/ui/sonner.tsx`), ponte WebSocket `OPERATOR_TOAST` conectada (`useOperatorToastBridge`), nó genérico `NOTIFY_OPERATOR` disponível no editor/executor DAG e toasts aplicados em hooks de automação, palco, cronômetro, alertas, monitor, tema, atalhos e músicas.
   - **Especificação completa:** Ver `docs/plans/lumikit-integration-and-global-toasts.md`.
 
 ---
 
 ## Refatoração e Testes
 
-- [ ] **Automação — Teste E2E completo**
-  - Adicionar `e2e/automation.e2e.ts` cobrindo o fluxo inteiro de automação ponta a ponta no Playwright.
+- [x] **Automação — Teste E2E completo**
+  - `e2e/automation.e2e.ts` atualizado para cobrir abertura do modal, controles ReactFlow, adição e inspeção do nó `NOTIFY_OPERATOR` e visualizador de histórico.
 
 ---
 
 ## Adiado
 
-- [ ] **Integração com Lumikit SHOW (DMX / Iluminação)**
+- [ ] **Integração com Lumikit SHOW (DMX / Iluminação)** *(Fora de escopo por enquanto)*
   - Endpoints mapeados a partir da instalação local e testados ao vivo via WebRemote HTTP (`http://192.168.1.12:5000/`).
   - Integração direcionada para nós de ação no módulo de automação (troca de cena, blackout, CUEs) conectados ao sistema de toasts.
   - **Especificação completa:** Ver `docs/plans/lumikit-integration-and-global-toasts.md`.
