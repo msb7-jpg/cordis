@@ -56,8 +56,6 @@ export function AutomationCanvas({
     stopPlayback,
     selectedNodeData,
     contextMenu,
-    saveStatus,
-    errorMessage,
     setSelectedNodeId,
     setContextMenu,
     onNodesChange,
@@ -82,8 +80,6 @@ export function AutomationCanvas({
       <AutomationCanvasToolbar
         obsConnected={obsConnected}
         obsPort={obsPort}
-        saveStatus={saveStatus}
-        errorMessage={errorMessage}
         hasTestTrigger={Boolean(onTestTrigger)}
         isPlaying={isPlaying}
         onOpenObsConfig={onOpenObsConfig}

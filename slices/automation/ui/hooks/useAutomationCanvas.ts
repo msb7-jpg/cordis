@@ -24,6 +24,7 @@ import {
   confirmDeleteCanvasNode,
   createNodeTemplate,
   decoratePlaybackGraph,
+  formatCompactError,
   mergeFlowIntoGraph,
   resolveHandleStroke,
   toFlowNode,
@@ -62,8 +63,6 @@ export function useAutomationCanvas(options: UseAutomationCanvasOptions) {
   const edges = useSignal<Edge[]>(initialFlowEdges);
   const selectedNodeId = useSignal<string | null>(null);
   const contextMenu = useSignal<CanvasContextMenuState | null>(null);
-  const saveStatus = useSignal<string | null>(null);
-  const errorMessage = useSignal<string | null>(null);
   const playback = useAutomationExecutionPlayback();
 
   useEffect(() => {
@@ -154,42 +153,33 @@ export function useAutomationCanvas(options: UseAutomationCanvasOptions) {
   };
 
   const handleSave = async () => {
-    errorMessage.value = null;
-    saveStatus.value = null;
     const mergedGraph = mergeFlowIntoGraph(initialGraph, activeFlowId, nodes.value, edges.value);
     const acyclicCheck = validateGraphAcyclic(mergedGraph.nodes, mergedGraph.edges);
     if (!acyclicCheck.isValid) {
-      errorMessage.value = acyclicCheck.error || 'Grafo possui ciclos inválidos';
-      toast.error('Grafo inválido', { description: errorMessage.value });
+      toast.error('Grafo inválido', { description: acyclicCheck.error || 'Grafo possui ciclos inválidos' });
       return;
     }
     try {
       await onSaveGraph(mergedGraph);
-      saveStatus.value = 'Automações salvas com sucesso!';
       toast.success('Automações salvas', { description: 'As regras foram atualizadas no daemon.' });
-      setTimeout(() => (saveStatus.value = null), 3000);
     } catch (error) {
-      errorMessage.value = error instanceof Error ? error.message : 'Falha ao salvar grafo';
-      toast.error('Falha ao salvar', { description: errorMessage.value });
+      const description = formatCompactError(error, 'Falha ao salvar grafo.');
+      toast.error('Falha ao salvar', { description });
     }
   };
 
   const handleRunTest = async () => {
     if (!onTestTrigger) return;
-    errorMessage.value = null;
     try {
       const firstTrigger = nodes.value.find(node => (node.data as unknown as AutomationNode).kind === 'TRIGGER');
       const triggerType = (firstTrigger?.data as unknown as AutomationNode)?.triggerConfig?.type || 'ON_SLIDE_CHANGE';
       const result = await onTestTrigger(triggerType);
       playback.startPlayback(result.steps);
-      saveStatus.value = result.message;
       toast.success('Automação Disparada', {
         description: result.message || `${result.steps.length} etapas executadas com sucesso.`,
       });
-      setTimeout(() => (saveStatus.value = null), 3500);
     } catch (error) {
-      errorMessage.value = error instanceof Error ? error.message : 'Erro ao testar fluxo';
-      toast.error('Falha na Automação', { description: errorMessage.value });
+      toast.error('Falha na Automação', { description: formatCompactError(error, 'Erro ao testar fluxo.') });
     }
   };
 
@@ -208,8 +198,6 @@ export function useAutomationCanvas(options: UseAutomationCanvasOptions) {
     stopPlayback: playback.stopPlayback,
     selectedNodeData: selectedNodeData.value,
     contextMenu: contextMenu.value,
-    saveStatus: saveStatus.value,
-    errorMessage: errorMessage.value,
     setSelectedNodeId: (nodeId: string | null) => (selectedNodeId.value = nodeId),
     setContextMenu: (menu: CanvasContextMenuState | null) => (contextMenu.value = menu),
     onNodesChange,
