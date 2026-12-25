@@ -64,6 +64,21 @@ export function buildBibleStudioActions(deps: StudioActionDeps) {
       const next = activeChapter + delta;
       if (next >= 1 && next <= activeBook.chaptersCount) void deps.openChapter(activeBook.number, next);
     },
+    handleStepVerse: (delta: -1 | 1) => {
+      if (!currentLookup || !activeBook || !activeChapter || deps.totalVerses === 0) return;
+      const currentVerse = selectedRange?.start ?? 1;
+      const nextVerse = currentVerse + delta;
+      if (nextVerse >= 1 && nextVerse <= deps.totalVerses) {
+        deps.selectSingleVerse(nextVerse);
+        return;
+      }
+      const nextChapter = activeChapter + delta;
+      if (nextChapter >= 1 && nextChapter <= activeBook.chaptersCount) {
+        void deps.openChapter(activeBook.number, nextChapter, {
+          focusVerse: delta < 0 ? 999 : 1,
+        });
+      }
+    },
     handleClickVerse: (verseNumber: number, isShiftKey: boolean) => {
       if (isShiftKey) deps.extendVerseRange(verseNumber, deps.totalVerses);
       else deps.selectSingleVerse(verseNumber);

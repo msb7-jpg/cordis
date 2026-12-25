@@ -44,7 +44,7 @@ export function MediaContextBatchSection({
                 onMoveBatch('');
               }}
             >
-              Raiz
+              Pasta principal
             </ContextMenuItem>
           )}
           {targetFolders.map(folder => (

@@ -11,16 +11,6 @@ import type { SlideItem } from '@cordis/core';
 export type TextNoteCategory = 'ANNOUNCEMENT' | 'PASTORAL_NOTE' | 'ALERT' | 'FREE_TEXT';
 
 /**
- * Rótulos canônicos em português para categorias de anotação de culto.
- */
-export const TEXT_NOTE_CATEGORY_LABELS: Readonly<Record<TextNoteCategory, string>> = {
-  PASTORAL_NOTE: 'Nota Pastoral',
-  ANNOUNCEMENT: 'Aviso Geral',
-  ALERT: 'Urgência',
-  FREE_TEXT: 'Texto Livre',
-};
-
-/**
  * Converte linhas de texto em slides separados sempre que houver uma linha em branco.
  *
  * @param lines - Vetor de linhas brutas da anotação ou aviso.

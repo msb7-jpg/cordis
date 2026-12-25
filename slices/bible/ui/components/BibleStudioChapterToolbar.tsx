@@ -19,6 +19,7 @@ interface BibleStudioChapterToolbarProps {
   targetReferenceLabel: string;
   feedbackMessage: string | null;
   onStepChapter: (delta: -1 | 1) => void;
+  onStepVerse?: (delta: -1 | 1) => void;
   onSetRange: (start: number, end: number, maxVerse: number) => void;
   onClearRange: () => void;
   onProjectSelection: () => void;
@@ -87,14 +88,44 @@ function VerseRangeSelects({
   );
 }
 
+const VERSE_NAV_LABELS = {
+  prevLabel: 'Versículo anterior',
+  nextLabel: 'Próximo versículo',
+  prevTitle: 'Versículo anterior (←)',
+  nextTitle: 'Próximo versículo (→)',
+} as const;
+
+const CHAPTER_NAV_LABELS = {
+  prevLabel: 'Capítulo anterior',
+  nextLabel: 'Próximo capítulo',
+  prevTitle: 'Capítulo anterior',
+  nextTitle: 'Próximo capítulo',
+} as const;
+
+function resolveToolbarNavState(props: BibleStudioChapterToolbarProps) {
+  const { lookup, activeBook, selectedRange, onStepVerse, onStepChapter } = props;
+  const labels = onStepVerse ? VERSE_NAV_LABELS : CHAPTER_NAV_LABELS;
+  const stepHandler = onStepVerse ?? onStepChapter;
+  const stepBack = () => stepHandler(-1);
+  const stepForward = () => stepHandler(1);
+  if (!activeBook || !lookup) {
+    return { canPrev: false, canNext: false, ...labels, stepBack, stepForward };
+  }
+  const canPrevChapter = lookup.chapter > 1;
+  const canNextChapter = lookup.chapter < activeBook.chaptersCount;
+  const currentVerse = selectedRange?.start ?? 1;
+  const canPrev = onStepVerse ? currentVerse > 1 || canPrevChapter : canPrevChapter;
+  const canNext = onStepVerse ? currentVerse < lookup.verses.length || canNextChapter : canNextChapter;
+  return { canPrev, canNext, ...labels, stepBack, stepForward };
+}
+
 /**
- * Renderiza navegação de capítulo, controles `De–Até` e ações `Projetar` / `+ Roteiro`.
+ * Renderiza navegação de capítulo/versículo, controles `De–Até` e ações `Projetar` / `+ Roteiro`.
  */
 export function BibleStudioChapterToolbar(props: BibleStudioChapterToolbarProps) {
-  const { lookup, activeBook, selectedRange, feedbackMessage } = props;
+  const { lookup, selectedRange, feedbackMessage } = props;
   const verseNumbers = lookup ? lookup.verses.map(item => item.verse) : [];
-  const canPrev = Boolean(activeBook && lookup && lookup.chapter > 1);
-  const canNext = Boolean(activeBook && lookup && lookup.chapter < activeBook.chaptersCount);
+  const nav = resolveToolbarNavState(props);
   const projectLabel =
     selectedRange && selectedRange.start < selectedRange.end
       ? `Projetar ${selectedRange.start}–${selectedRange.end}`
@@ -107,9 +138,10 @@ export function BibleStudioChapterToolbar(props: BibleStudioChapterToolbarProps)
           <Button
             size="icon-sm"
             variant="secondary"
-            disabled={!canPrev}
-            aria-label="Capítulo anterior"
-            onClick={() => props.onStepChapter(-1)}
+            disabled={!nav.canPrev}
+            aria-label={nav.prevLabel}
+            title={nav.prevTitle}
+            onClick={nav.stepBack}
           >
             <ChevronLeft className="h-3.5 w-3.5" />
           </Button>
@@ -119,9 +151,10 @@ export function BibleStudioChapterToolbar(props: BibleStudioChapterToolbarProps)
           <Button
             size="icon-sm"
             variant="secondary"
-            disabled={!canNext}
-            aria-label="Próximo capítulo"
-            onClick={() => props.onStepChapter(1)}
+            disabled={!nav.canNext}
+            aria-label={nav.nextLabel}
+            title={nav.nextTitle}
+            onClick={nav.stepForward}
           >
             <ChevronRight className="h-3.5 w-3.5" />
           </Button>

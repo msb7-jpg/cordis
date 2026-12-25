@@ -98,7 +98,8 @@ export function BibleVerseGrid(props: BibleVerseGridProps) {
   const targetRef = range.selectedRange
     ? formatVerseSelectionReference(activeBible.book, activeBible.chapter, range.selectedRange, maxVerse)
     : activeBible.reference;
-  const versionBadge = `${activeBible.version}${activeBible.dualVersion ? ` + ${activeBible.dualVersion}` : ''}`;
+  const hasSecondaryVerses = Boolean(activeBible.secondaryVerses && activeBible.secondaryVerses.length > 0);
+  const versionBadge = `${activeBible.version}${activeBible.dualVersion && hasSecondaryVerses ? ` + ${activeBible.dualVersion}` : ''}`;
 
   return (
     <div className="flex flex-col gap-1">

@@ -6,11 +6,10 @@
 import { FileText, Pencil, Tv } from '@ui/components/ui/icons';
 import type { SlideItem } from '@cordis/core';
 import { stageService } from '@slices/stage/ui/services/stage-service';
-import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import { Surface } from '@ui/components/ui/surface';
-import { TEXT_NOTE_CATEGORY_LABELS, type TextNoteCategory } from '../../contracts/note-slide-helpers';
+import type { TextNoteCategory } from '../../contracts/note-slide-helpers';
 
 /**
  * Propriedades do painel de visualização de anotações de culto no Workspace central.
@@ -32,7 +31,7 @@ interface TextNoteWorkspacePanelProps {
  */
 export function TextNoteWorkspacePanel({
   title,
-  category,
+  category: _category,
   slides,
   isLiveOnScreen = false,
   activeSlideIndex = 0,
@@ -53,9 +52,6 @@ export function TextNoteWorkspacePanel({
         <div className="flex min-w-0 items-center gap-2">
           <FileText className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
           <span className="truncate font-semibold uppercase text-foreground">{title}</span>
-          <Badge variant="secondary" size="xs">
-            {TEXT_NOTE_CATEGORY_LABELS[category]}
-          </Badge>
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">

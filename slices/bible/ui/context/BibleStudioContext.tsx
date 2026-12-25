@@ -35,6 +35,7 @@ interface BibleStudioNavigatorState {
 interface BibleStudioActions {
   openChapter: (bookNumber: number, chapter: number) => Promise<void>;
   handleStepChapter: (delta: -1 | 1) => void;
+  handleStepVerse: (delta: -1 | 1) => void;
   handleClickVerse: (verseNumber: number, shiftKey: boolean) => void;
   handleProjectVerse: (verseIndex: number) => void;
   handleProjectSelection: () => void;

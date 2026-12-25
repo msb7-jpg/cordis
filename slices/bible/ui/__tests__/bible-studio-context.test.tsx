@@ -52,6 +52,7 @@ describe('BibleStudioContext', () => {
       actions: {
         openChapter: async () => {},
         handleStepChapter: noop,
+        handleStepVerse: noop,
         handleClickVerse: noop,
         handleProjectVerse: noop,
         handleProjectSelection: noop,

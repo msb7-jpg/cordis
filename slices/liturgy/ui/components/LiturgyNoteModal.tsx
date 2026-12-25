@@ -9,10 +9,9 @@ import { Button } from '@ui/components/ui/button';
 import { Input } from '@ui/components/ui/input';
 import { Field } from '@ui/components/ui/label';
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '@ui/components/ui/modal';
-import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
 import { Textarea } from '@ui/components/ui/textarea';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
-import { normalizeNoteLines, type TextNoteCategory } from '../../contracts/note-slide-helpers';
+import { normalizeNoteLines } from '../../contracts/note-slide-helpers';
 
 type LiturgyTextItem = Extract<LiturgyItem, { type: 'TEXT' }>;
 
@@ -26,16 +25,9 @@ interface LiturgyNoteModalProps {
   onSave: (item: LiturgyTextItem) => void;
 }
 
-const NOTE_CATEGORIES: readonly { id: TextNoteCategory; label: string }[] = [
-  { id: 'PASTORAL_NOTE', label: 'Nota Pastoral' },
-  { id: 'ANNOUNCEMENT', label: 'Aviso Geral' },
-  { id: 'FREE_TEXT', label: 'Texto Livre' },
-];
-
 function LiturgyNoteFormContent({ noteToEdit, onClose, onSave }: Omit<LiturgyNoteModalProps, 'isOpen'>) {
   const title = useSignal(noteToEdit?.title ?? 'Anotação de Culto');
   const content = useSignal(noteToEdit ? noteToEdit.content.join('\n') : '');
-  const category = useSignal<TextNoteCategory>(noteToEdit?.category ?? 'PASTORAL_NOTE');
 
   const lines = normalizeNoteLines(content.value);
   const canSave = title.value.trim().length > 0 && lines.some(line => line.length > 0);
@@ -47,7 +39,7 @@ function LiturgyNoteFormContent({ noteToEdit, onClose, onSave }: Omit<LiturgyNot
       type: 'TEXT',
       title: title.value.trim(),
       content: lines,
-      category: category.value,
+      category: 'FREE_TEXT',
     });
     onClose();
   };
@@ -84,23 +76,6 @@ function LiturgyNoteFormContent({ noteToEdit, onClose, onSave }: Omit<LiturgyNot
               placeholder={'Sábado às 19h teremos ensaio geral.\n\nDomingo café da manhã às 09h.'}
             />
           </Field>
-
-          <div className="flex items-center gap-2">
-            <span className="text-caption text-muted-foreground">Categoria:</span>
-            <SegmentedControl tone="recessed">
-              {NOTE_CATEGORIES.map(option => (
-                <SegmentedControlItem
-                  key={option.id}
-                  active={category.value === option.id}
-                  onClick={() => {
-                    category.value = option.id;
-                  }}
-                >
-                  {option.label}
-                </SegmentedControlItem>
-              ))}
-            </SegmentedControl>
-          </div>
         </div>
       </ModalBody>
 

@@ -14,8 +14,16 @@ import type { KeyActionId, Keybinding } from '../../contracts/keymap-contracts';
 import { DEFAULT_KEYBINDINGS } from '../../contracts/keymap-contracts';
 import { keymapService } from '../services/keymap-service';
 
-const BIBLE_SHORTCUT_KEY = 'F7' as const;
+const BIBLE_SHORTCUT_KEY = 'b' as const;
 const EDITABLE_TAGS: ReadonlySet<string> = new Set(['INPUT', 'TEXTAREA']);
+
+function isBibleShortcutEvent(event: KeyboardEvent): boolean {
+  if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return false;
+  if (event.key.toLowerCase() !== BIBLE_SHORTCUT_KEY) return false;
+  const target = event.target as HTMLElement | null;
+  if (!target) return true;
+  return !EDITABLE_TAGS.has(target.tagName) && !target.isContentEditable;
+}
 
 /**
  * Callbacks e estado modal para conectar atalhos declarativos ao console do operador.
@@ -107,9 +115,7 @@ export function useOperatorShortcuts(options: OperatorShortcutsOptions): void {
   useEffect(() => {
     if (!onOpenBible) return;
     const handleBibleKey = (event: KeyboardEvent) => {
-      if (event.key !== BIBLE_SHORTCUT_KEY) return;
-      const target = event.target as HTMLElement | null;
-      if ((target !== null && EDITABLE_TAGS.has(target.tagName)) || target?.isContentEditable) return;
+      if (!isBibleShortcutEvent(event)) return;
       event.preventDefault();
       onOpenBible();
     };

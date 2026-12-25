@@ -60,6 +60,7 @@ export function BibleStudioReadingPane() {
         targetReferenceLabel={targetReferenceLabel}
         feedbackMessage={feedbackMessage}
         onStepChapter={actions.handleStepChapter}
+        onStepVerse={actions.handleStepVerse}
         onSetRange={range.setRange}
         onClearRange={range.clearRange}
         onProjectSelection={actions.handleProjectSelection}

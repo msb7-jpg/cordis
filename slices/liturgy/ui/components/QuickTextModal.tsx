@@ -73,7 +73,8 @@ export function QuickTextModal({ isOpen, onClose }: QuickTextModalProps) {
     <Modal isOpen={isOpen} onClose={onClose} size="sm" testId="quick-text-modal">
       <ModalHeader
         icon={<MessageSquareText className="h-4 w-4" strokeWidth={1.75} />}
-        title="Projeção Rápida de Texto"
+        title="Aviso Rápido no Telão"
+        description="Projete um aviso imediato sem sair da música ou leitura atual"
         onClose={onClose}
       />
 
