@@ -27,6 +27,7 @@ export function ContextMenu({ left, top, onClose, testId, width = 'md', classNam
         onClick={onClose}
         onContextMenu={event => {
           event.preventDefault();
+          event.stopPropagation();
           onClose();
         }}
       />
@@ -35,6 +36,10 @@ export function ContextMenu({ left, top, onClose, testId, width = 'md', classNam
         data-testid={testId}
         style={{ left, top }}
         onClick={event => event.stopPropagation()}
+        onContextMenu={event => {
+          event.preventDefault();
+          event.stopPropagation();
+        }}
         className={cn(
           'fixed z-50 rounded-lg border border-border bg-canvas/85 backdrop-blur-md py-1 text-xs shadow-2xl',
           widthClass,

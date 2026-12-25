@@ -5,6 +5,7 @@
 
 import { useEffect } from 'react';
 import { useComputed, useSignal } from '@preact/signals-react';
+import { toast } from '@ui/components/ui/sonner';
 import type { Keybinding } from '../../contracts/keymap-contracts';
 import { DEFAULT_KEYMAP_CONFIG } from '../../contracts/keymap-contracts';
 import { keymapService } from '../services/keymap-service';
@@ -74,12 +75,15 @@ export function useKeymapModal(isOpen: boolean, onClose: () => void) {
       if (config?.bindings) {
         bindings.value = config.bindings;
         resetFeedback.value = true;
+        toast.success('Atalhos restaurados para o padrão.');
         setTimeout(() => {
           resetFeedback.value = false;
         }, 2500);
       }
-    } catch {
-      // Ignora erro de reset
+    } catch (error) {
+      toast.error('Falha ao restaurar atalhos', {
+        description: error instanceof Error ? error.message : 'Verifique a conexão com o daemon.',
+      });
     }
   };
 

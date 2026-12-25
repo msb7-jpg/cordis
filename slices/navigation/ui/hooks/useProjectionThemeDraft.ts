@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useRef, type RefObject } from 'react';
 import { useSignal } from '@preact/signals-react';
 import { confirmDialog } from '@ui/core/dialog/dialog-store';
+import { toast } from '@ui/components/ui/sonner';
 import { mediaService } from '@slices/media/ui/services/media-service';
 import type { BackgroundMediaScope, MediaItem } from '@slices/media/contracts/media-contracts';
 import { DEFAULT_GLOBAL_THEME, type GlobalThemeConfig } from '../../contracts/projector-contracts';
@@ -100,6 +101,7 @@ export function useProjectionThemeDraft(isOpen: boolean, globalTheme: GlobalThem
     if (!confirmed) return;
     await mediaService.deleteItem(itemId);
     await loadScopeItems(scope);
+    toast.info('Plano de fundo excluído.');
   };
 
   const openBackgroundFolder = async (scope: BackgroundMediaScope) => {
@@ -112,6 +114,11 @@ export function useProjectionThemeDraft(isOpen: boolean, globalTheme: GlobalThem
     try {
       await displayService.saveGlobalTheme(draft.value);
       savedNotice.value = true;
+      toast.success('Tema Global salvo e sincronizado.');
+    } catch (error) {
+      toast.error('Falha ao salvar Tema Global', {
+        description: error instanceof Error ? error.message : 'Tente novamente.',
+      });
     } finally {
       isSaving.value = false;
     }

@@ -135,7 +135,16 @@ export function OperatorModalsStack({
           modals.isSongImporterOpen.value = false;
           modals.songBeingEdited.value = null;
         }}
-        onImported={() => {
+        onImported={savedSong => {
+          if (savedSong) {
+            queryClient.setQueryData(songKeys.detail(savedSong.id), savedSong);
+            if (state.mode === 'SONG' && state.activeItemId === savedSong.id) {
+              dispatch({
+                type: 'SET_BACKGROUND',
+                background: savedSong.defaultBackground ?? { type: 'color', source: '#0F172A' },
+              });
+            }
+          }
           void queryClient.invalidateQueries({ queryKey: songKeys.all });
           void queryClient.refetchQueries({ queryKey: songKeys.all });
           modals.isSongImporterOpen.value = false;

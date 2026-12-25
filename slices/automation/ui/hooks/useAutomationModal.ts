@@ -6,6 +6,7 @@
 import { useCallback, useEffect } from 'react';
 import { useComputed, useSignal } from '@preact/signals-react';
 import { confirmDialog, dialogStore, promptDialog } from '@ui/core/dialog/dialog-store';
+import { toast } from '@ui/components/ui/sonner';
 import type { AutomationFlow, AutomationGraph, ObsConnectionConfig } from '../../contracts/automation-contracts';
 import { DEFAULT_AUTOMATION_GRAPH } from '../../contracts/automation-contracts';
 import {
@@ -49,6 +50,7 @@ export function useAutomationModal(isOpen: boolean, onClose: () => void) {
       })
       .catch(() => {
         history.value = [];
+        toast.error('Falha ao carregar histórico de automações.');
       });
   }, [history]);
 
@@ -91,6 +93,7 @@ export function useAutomationModal(isOpen: boolean, onClose: () => void) {
     const nextGraph: AutomationGraph = { ...graph.value, obsConnection: nextObsConfig };
     await handleSaveGraph(nextGraph);
     obsStatus.value = await automationService.reconnectObs();
+    toast.info(obsStatus.value.connected ? 'OBS Studio conectado.' : 'Configuração OBS salva (desconectado).');
   };
 
   const handleCreateFlow = async () => {
@@ -107,6 +110,7 @@ export function useAutomationModal(isOpen: boolean, onClose: () => void) {
     graph.value = nextGraph;
     activeFlowId.value = newFlow.id;
     await handleSaveGraph(nextGraph);
+    toast.success(`Fluxo "${newFlow.name}" criado.`);
   };
 
   const handleToggleFlow = async (flowId: string) => {
@@ -131,6 +135,7 @@ export function useAutomationModal(isOpen: boolean, onClose: () => void) {
     graph.value = nextGraph;
     activeFlowId.value = nextFlows[0]?.id ?? 'default';
     await handleSaveGraph(nextGraph);
+    toast.info('Fluxo excluído.');
   };
 
   const handleTestTrigger = async (triggerType: string): Promise<TestTriggerResponse> => {
@@ -150,6 +155,7 @@ export function useAutomationModal(isOpen: boolean, onClose: () => void) {
     if (!confirmed) return;
     await automationService.clearHistory();
     history.value = [];
+    toast.info('Histórico de execuções limpo.');
   };
 
   return {
