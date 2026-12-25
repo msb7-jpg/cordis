@@ -51,7 +51,7 @@ Each slice encapsulates `contracts/` (Zod v4 schemas), `daemon/` (persistence & 
 | `pptx` | Native OpenXML metadata extraction, convert-once rasterization (`PowerPoint COM` / `LibreOffice + PDF rasterizer`), HTTP slide serving (`/api/pptx/slides/:deckId/:slideIndex`, `/capabilities`, `/rerender`), deck folders | Filesystem (`assets/media/files/` & `.renders/`) + JSON (`data/pptx-decks.json`) |
 | `hitems` | Legacy `.hly` / quick alert & notice items | Filesystem (`data/alerts.hly`) |
 | `holyrics-import` | Guided Holyrics migration scanner & selective importer (`.hbac`, `.zip`, `database.db`, `*.hly`, `history.json`, `.bib`, media) showing `importable` / `partial` / `unsupported` items | In-memory scan staging + target slice repositories |
-| `navigation` | Output controls (Blackout/Clear Text/Freeze), bottom `LiveSlideStrip`, themes, monitor config, diagnostics, top bar | JSON (`*-settings.json`) + FSM |
+| `navigation` | Output controls (Blackout/Clear Text/Freeze), bottom `LiveSlideStrip`, themes, monitor config, diagnostics, opt-in CLI control (`CliAccessModal`, `/api/cli/config`), top bar | JSON (`*-settings.json`, `data/cli-config.json`) + FSM |
 | `stage` | Stage display clock, timers, preacher alerts, stage theme | FSM + Daemon state |
 | `broadcast` | Broadcast lower-third configuration and rendering contracts | FSM + JSON |
 | `remote` | LAN QR pairing, role-scoped tokens (Operator / Preacher), remote views | JSON (`data/remote-config.json`) |

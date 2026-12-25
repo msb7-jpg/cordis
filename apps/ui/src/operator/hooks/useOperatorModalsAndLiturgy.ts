@@ -65,7 +65,7 @@ export function useOperatorModalsAndLiturgy(options: UseOperatorModalsAndLiturgy
   const noteBeingEdited = useSignal<Extract<LiturgyItem, { type: 'TEXT' }> | null>(null);
   const isDiagnosticsOpen = useSignal(false);
   const isTrashOpen = useSignal(false);
-  const isSkillsOpen = useSignal(false);
+  const isCliModalOpen = useSignal(false);
   const isHolyricsImportOpen = useSignal(false);
   const isThemeModalOpen = useSignal(false);
   const selectedLiturgyItemId = useSignal<string | null>(null);
@@ -132,7 +132,7 @@ export function useOperatorModalsAndLiturgy(options: UseOperatorModalsAndLiturgy
     noteBeingEdited,
     isDiagnosticsOpen,
     isTrashOpen,
-    isSkillsOpen,
+    isCliModalOpen,
     isHolyricsImportOpen,
     isThemeModalOpen,
     openStageControl: (tab: StageModalTab = 'stage') => {

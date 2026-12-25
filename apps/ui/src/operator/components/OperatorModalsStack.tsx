@@ -10,7 +10,7 @@ import { BibleStudioModal } from '@slices/bible/ui/components/BibleStudioModal';
 import { AutomationModal } from '@slices/automation/ui/components/AutomationModal';
 import { KeymapModal } from '@slices/keymap/ui/components/KeymapModal';
 import { LiturgyNoteModal } from '@slices/liturgy/ui/components/LiturgyNoteModal';
-import { AgentSkillsModal } from '@slices/navigation/ui/components/AgentSkillsModal';
+import { CliAccessModal } from '@slices/navigation/ui/components/CliAccessModal';
 import { DiagnosticsModal } from '@slices/navigation/ui/components/DiagnosticsModal';
 import type { useAppUpdater } from '@slices/navigation/ui/hooks/useAppUpdater';
 import { PptxDeckModal } from '@slices/pptx/ui/components/PptxDeckModal';
@@ -181,10 +181,10 @@ export function OperatorModalsStack({
           modals.isHolyricsImportOpen.value = false;
         }}
       />
-      <AgentSkillsModal
-        isOpen={modals.isSkillsOpen.value}
+      <CliAccessModal
+        isOpen={modals.isCliModalOpen.value}
         onClose={() => {
-          modals.isSkillsOpen.value = false;
+          modals.isCliModalOpen.value = false;
         }}
       />
     </>

@@ -3,6 +3,8 @@
  * @description Roteador REST modular para controle do Monitor de Palco, Alertas Lower Thirds e Cronômetros (`/api/stage/*`).
  */
 
+import type { Server } from 'bun';
+import { authorizeSharedMutation } from '../../../../apps/daemon/src/api/cli-access-guard';
 import { jsonResponse } from '../../../../apps/daemon/src/api/context';
 import type { ApiContext } from '../../../../apps/daemon/src/api/context';
 import type { StageEngine } from '../stage-engine';
@@ -189,6 +191,8 @@ async function handleUppercase(
   }
 }
 
+const STAGE_PUBLIC_ROUTES: ReadonlySet<string> = new Set(['GET /api/stage/state']);
+
 const STAGE_ROUTES: Record<string, StageRouteHandler> = {
   'GET /api/stage/state': handleGetState,
   'POST /api/stage/alert': handleCreateAlert,
@@ -204,12 +208,14 @@ const STAGE_ROUTES: Record<string, StageRouteHandler> = {
  * @param request - Requisição HTTP recebida pelo servidor Bun.
  * @param targetUrl - Objeto URL da requisição.
  * @param context - Contexto da API com motores e repositórios injetados.
+ * @param serverInstance - Instância opcional do servidor Bun para checagem de loopback.
  * @returns Resposta HTTP ou null caso a rota não pertença a esta fatia.
  */
 export async function handleStageRoutes(
   request: Request,
   targetUrl: URL,
   context: ApiContext,
+  serverInstance?: Server<unknown>,
 ): Promise<Response | null> {
   const pathname = targetUrl.pathname;
 
@@ -222,9 +228,15 @@ export async function handleStageRoutes(
     return jsonResponse({ ok: false, error: 'StageEngine não inicializado' }, 500);
   }
 
-  const routeHandler = STAGE_ROUTES[`${request.method} ${pathname}`];
+  const routeKey = `${request.method} ${pathname}`;
+  const routeHandler = STAGE_ROUTES[routeKey];
   if (!routeHandler) {
     return null;
+  }
+
+  if (!STAGE_PUBLIC_ROUTES.has(routeKey)) {
+    const denied = authorizeSharedMutation(request, serverInstance, context);
+    if (denied) return denied;
   }
 
   return routeHandler(request, targetUrl, context, stageEngine);

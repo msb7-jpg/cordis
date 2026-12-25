@@ -163,4 +163,11 @@
   - `'preacher'` role is strictly limited to `NAV_NEXT`, `NAV_PREV`, and `NAV_GOTO`.
   - `'operator'` role is permitted all `ActionCommand` types.
 - Rotating tokens (`POST /api/remote/rotate`) immediately invalidates previously issued tokens on subsequent verify/dispatch calls.
-- **`[AUDIT GAP]`:** `/api/remote/info|rotate|config` and `/api/stage/alert` (called by `OperatorRemoteView`) are currently unauthenticated, and `http-client.ts`/`ws-client.ts` hardcode `localhost:4040`.
+- `/api/remote/info|rotate|config` and `/api/cli/config` require loopback origin (`403 LOOPBACK_ONLY`). Shared mutating routes (`/api/stage/*` except `GET /state`, `/api/liturgy/quick-text`, `/api/liturgy/item`) accept either the loopback Operator UI WS session nonce (`X-Cordis-Ui-Session`), a valid `operator` remote token (`X-Cordis-Remote-Token`), or authorized CLI calls.
+
+### BR-CLI-01: Opt-In CLI Access & Fixed Operator UI Invariant
+- `data/cli-config.json` (validated via `CliConfigSchema`) holds `{ enabled: boolean }` and defaults fail-closed to `{ enabled: false }` across all environments.
+- Direct CLI/API mutations (`POST /api/fsm/dispatch` and unauthorized shared mutations) enforce three sequential checks: (1) loopback origin (`403 LOOPBACK_ONLY`), (2) `cliConfig.enabled === true` (`403 CLI_DISABLED`), and (3) at least one active loopback `operator` WebSocket client (`403 OPERATOR_UI_CLOSED`). Requiring the Operator UI is a fixed, non-toggleable invariant.
+- Non-operator WebSocket sockets (`projector`, `stage`, `broadcast`) and non-loopback `operator` sockets are strictly read-only and cannot dispatch WS `DISPATCH` messages.
+- `GET /api/status` stays readable on loopback for Tauri boot polling and `cordis status`, exposing `clientCounts` and `cli.enabled`. When a CLI command succeeds with `clientCounts.projector === 0`, the CLI prints a non-fatal warning (`NO_PROJECTOR_CONNECTED`).
+- When the daemon is unreachable (e.g. packaged `.exe` closed), the CLI fails cleanly with `DAEMON_UNREACHABLE` instead of launching the desktop app.

@@ -18,8 +18,10 @@ import { handleStageRoutes } from '@slices/stage';
 import { handleTrashRoutes } from '@slices/trash';
 import type { Server } from 'bun';
 import type { WebSocketData } from '../ws/ws-handler';
+import { isLoopbackRequest } from './cli-access-guard';
 import type { ApiContext } from './context';
 import { CORS_HEADERS } from './context';
+import { handleCliRoutes } from './routes/cli-router';
 import { handleFsmRoutes } from './routes/fsm-router';
 import { handleStatusRoute } from './routes/status-router';
 import { handleStaticAssets } from './static-server';
@@ -37,9 +39,13 @@ type SliceRouteHandler = (
   request: Request,
   targetUrl: URL,
   context: ApiContext,
+  serverInstance?: Server<WebSocketData>,
 ) => Promise<Response | null> | Response | null;
 
+const VALID_WS_CLIENT_TYPES: ReadonlySet<string> = new Set(['operator', 'projector', 'stage', 'broadcast']);
+
 const SLICE_ROUTE_HANDLERS: readonly SliceRouteHandler[] = [
+  handleCliRoutes,
   handleFsmRoutes,
   handleDisplayRoutes,
   handleStageRoutes,
@@ -79,11 +85,15 @@ export function createApiRouter(context: ApiContext) {
       }
 
       if (targetUrl.pathname === CoreRoutes.WS) {
-        const clientCategory = (targetUrl.searchParams.get('type') || 'operator') as WebSocketData['clientType'];
+        const rawClientType = targetUrl.searchParams.get('type') || 'operator';
+        const clientCategory = (
+          VALID_WS_CLIENT_TYPES.has(rawClientType) ? rawClientType : 'projector'
+        ) as WebSocketData['clientType'];
         const upgraded = serverInstance.upgrade(request, {
           data: {
             id: crypto.randomUUID(),
             clientType: clientCategory,
+            isLoopback: isLoopbackRequest(request, serverInstance),
           },
         });
         if (upgraded) return undefined;
@@ -94,7 +104,7 @@ export function createApiRouter(context: ApiContext) {
       }
 
       for (const routeHandler of SLICE_ROUTE_HANDLERS) {
-        const response = await routeHandler(request, targetUrl, context);
+        const response = await routeHandler(request, targetUrl, context, serverInstance);
         if (response) return response;
       }
 

@@ -12,6 +12,7 @@ import {
   type ProjectorDisplayConfig,
 } from '@slices/navigation/contracts/projector-contracts';
 import { INITIAL_LIVE_STAGE_STATE, type LiveStageState } from '@slices/stage/contracts/stage-contracts';
+import { setOperatorSessionNonce } from '../network/http-client';
 import {
   resolveWsUrl,
   type ConnectionListener,
@@ -99,6 +100,7 @@ export class CordisWebSocketStore {
 
       this.socket.onclose = () => {
         this.isConnected = false;
+        setOperatorSessionNonce(null);
         this.connectionChannel.emit(false);
         this.socket = null;
         this.scheduleReconnect();
@@ -163,31 +165,42 @@ export class CordisWebSocketStore {
   private handleIncomingMessage(rawData: string): void {
     try {
       const payload = JSON.parse(rawData) as WsServerMessage;
-      if (payload.type === 'SYNC_STATE' || payload.type === 'STATE_CHANGED') {
-        if (payload.state) {
-          this.screenState = payload.state;
-          this.stateChannel.emit(this.screenState);
-        }
-        if (payload.stageState) {
-          this.stageState = payload.stageState;
-          this.stageChannel.emit(this.stageState);
-        }
-        this.applyDisplayConfig(payload.projectorConfig, payload.globalTheme);
-      } else if (payload.type === 'STAGE_STATE_CHANGED' && payload.stageState) {
-        this.stageState = payload.stageState;
-        this.stageChannel.emit(this.stageState);
-      } else if (payload.type === 'DISPLAY_CONFIG_CHANGED') {
-        this.applyDisplayConfig(payload.projectorConfig, payload.globalTheme);
-      } else if (payload.type === 'MEDIA_PLAYBACK_COMMAND' && payload.command) {
-        this.mediaCommandChannel.emit(payload.command);
-      } else if (payload.type === 'MEDIA_PLAYBACK_STATUS' && payload.status) {
-        this.mediaStatusChannel.emit(payload.status);
-      } else if (payload.type === 'OPERATOR_TOAST' && payload.toast) {
-        this.operatorToastChannel.emit(payload.toast);
-      }
+      this.routeServerMessage(payload);
     } catch {
       // Ignora mensagens malformadas
     }
+  }
+
+  private routeServerMessage(payload: WsServerMessage): void {
+    if (payload.type === 'SYNC_STATE' || payload.type === 'STATE_CHANGED') {
+      this.applySyncPayload(payload);
+    } else if (payload.type === 'STAGE_STATE_CHANGED' && payload.stageState) {
+      this.stageState = payload.stageState;
+      this.stageChannel.emit(this.stageState);
+    } else if (payload.type === 'DISPLAY_CONFIG_CHANGED') {
+      this.applyDisplayConfig(payload.projectorConfig, payload.globalTheme);
+    } else if (payload.type === 'MEDIA_PLAYBACK_COMMAND' && payload.command) {
+      this.mediaCommandChannel.emit(payload.command);
+    } else if (payload.type === 'MEDIA_PLAYBACK_STATUS' && payload.status) {
+      this.mediaStatusChannel.emit(payload.status);
+    } else if (payload.type === 'OPERATOR_TOAST' && payload.toast) {
+      this.operatorToastChannel.emit(payload.toast);
+    }
+  }
+
+  private applySyncPayload(payload: Extract<WsServerMessage, { type: 'SYNC_STATE' | 'STATE_CHANGED' }>): void {
+    if (payload.type === 'SYNC_STATE' && payload.operatorSessionNonce) {
+      setOperatorSessionNonce(payload.operatorSessionNonce);
+    }
+    if (payload.state) {
+      this.screenState = payload.state;
+      this.stateChannel.emit(this.screenState);
+    }
+    if (payload.stageState) {
+      this.stageState = payload.stageState;
+      this.stageChannel.emit(this.stageState);
+    }
+    this.applyDisplayConfig(payload.projectorConfig, payload.globalTheme);
   }
 
   private applyDisplayConfig(projectorConfig?: ProjectorDisplayConfig, globalTheme?: GlobalThemeConfig): void {

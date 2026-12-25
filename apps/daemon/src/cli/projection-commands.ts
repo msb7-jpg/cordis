@@ -66,15 +66,24 @@ async function handleStatus(context: CliContext): Promise<boolean> {
     ok: boolean;
     state: { mode: string; outputControl: Record<string, boolean> };
     clients: number;
+    clientCounts?: { operator: number; projector: number; stage: number; broadcast: number };
     songsCount: number;
+    cli?: { enabled: boolean };
   }>(context, '/api/status');
 
   if (context.isJson) {
     console.log(JSON.stringify(result, null, 2));
   } else {
+    const cliLabel = result.cli?.enabled ? '\x1b[32mAtiva\x1b[0m' : '\x1b[33mDesativada\x1b[0m';
     console.log('\n\x1b[1m--- TELEMETRIA DO CORDIS ---\x1b[0m');
     console.log(`Modo Master:       \x1b[36m${result.state.mode}\x1b[0m`);
+    console.log(`CLI Opt-In:        ${cliLabel}`);
     console.log(`Clientes WS:       \x1b[32m${result.clients}\x1b[0m`);
+    if (result.clientCounts) {
+      console.log(
+        `  Operador: ${result.clientCounts.operator} | Telão: ${result.clientCounts.projector} | Palco: ${result.clientCounts.stage}`,
+      );
+    }
     console.log(`Acervo de Hinos:   \x1b[33m${result.songsCount}\x1b[0m`);
     console.log(`Saída Blackout:    ${result.state.outputControl.blackout ? '\x1b[31mATIVO\x1b[0m' : 'Inativo'}`);
     console.log(`Saída ClearText:   ${result.state.outputControl.clearText ? '\x1b[31mATIVO\x1b[0m' : 'Inativo'}`);

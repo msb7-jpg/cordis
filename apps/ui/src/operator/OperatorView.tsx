@@ -44,7 +44,7 @@ export function OperatorView(props: OperatorViewProps) {
     modals.isPptxOpen.value,
     modals.isBibleDownloadsOpen.value,
     modals.isTrashOpen.value,
-    modals.isSkillsOpen.value,
+    modals.isCliModalOpen.value,
     modals.isHolyricsImportOpen.value,
     modals.isDiagnosticsOpen.value,
   ].some(Boolean);
@@ -82,7 +82,7 @@ export function OperatorView(props: OperatorViewProps) {
           system: {
             onOpenKeymap: () => (modals.isKeymapOpen.value = true),
             onOpenAutomation: () => (modals.isAutomationOpen.value = true),
-            onOpenSkills: () => (modals.isSkillsOpen.value = true),
+            onOpenCli: () => (modals.isCliModalOpen.value = true),
             onOpenHolyricsImport: () => (modals.isHolyricsImportOpen.value = true),
             onOpenTrash: () => (modals.isTrashOpen.value = true),
             onOpenDiagnostics: () => (modals.isDiagnosticsOpen.value = true),
