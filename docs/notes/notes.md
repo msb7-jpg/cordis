@@ -13,50 +13,13 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
 
 ---
 
-## Bugs
-
-- [ ] **Toasts duplicados com mensagens inline (remover duplicatas)**
-  - Auditoria de todas as ocorrências de `toast.*` que ainda renderizam mensagem inline em paralelo:
-    - `slices/stage/ui/components/AlertsTabPanel.tsx` — `alertError` / `alertSuccess` inline duplicam `toast.error` / `toast.success`.
-    - `slices/stage/ui/components/TimerTabPanel.tsx` + `slices/stage/ui/hooks/timer-actions.ts` — `timerError` inline duplica `toast.error`.
-    - `slices/navigation/ui/components/MonitorConfigModal.tsx` + `useMonitorConfigDraft.ts` — `savedNotice` no rodapé duplica `toast.success`.
-    - `slices/navigation/ui/components/ProjectionThemeModal.tsx` + `useProjectionThemeDraft.ts` — `savedNotice` no rodapé duplica `toast.success`.
-    - `slices/songs/ui/components/SongImporterModal.tsx` + `useSongImporterController.ts` — `renderStatusBanner` (`status`) duplica `toast.success` / `toast.error` em `setFeedback`.
-    - `slices/keymap/ui/hooks/useKeymapModal.ts` — mantém sinal `resetFeedback` sem uso visual junto de `toast.success`.
-  - *(Sem duplicata: `useAutomationCanvas.ts`, `useAutomationModal.ts` e `usePastorNoteForm.ts`.)*
-  - ![Toast duplicado em Alertas Lower Third](duplicate-toast-alerts.jpg)
-
-- [ ] **Palco & Recados — Clicar em `Projetar` com campo vazio mostra "Recado do palco removido."**
-  - Quando não há texto digitado (e nenhum recado ativo), `sendMessage()` em `slices/stage/ui/hooks/usePastorNoteForm.ts` chama `setPastorMessage(null)` e dispara `toast.success('Recado do palco removido.')`, o que não faz sentido.
-  - **Correção esperada:** desabilitar `Projetar` quando vazio (ou validar e mostrar aviso para digitar um recado), deixando remoção apenas para o botão explícito de ocultar quando há recado ativo.
-  - ![Toast incorreto ao projetar recado vazio](stage-empty-message-toast.jpg)
-
----
-
 ## Ajustes de UI e UX
 
-- [ ] **Arquivos (PPTX) — Remover botão `+ Roteiro` da linha**
-  - Remover o botão `+ Roteiro` exibido inline ao lado do ícone de lixeira em `PptxDeckRow`.
-  - ![Botão + Roteiro na aba Arquivos](pptx-remove-roteiro-btn.jpg)
-
-- [ ] **Player de áudio — Redesign estilo Spotify e correção de corte horizontal**
-  - Remover o cabeçalho redundante (`🎵 Player de Áudio`) já que os controles deixam óbvio o papel do painel.
-  - Adotar visual mais limpo e compacto na vibe Spotify (e corrigir o corte lateral direito visto no print: botão de equalizador, duração `04:0x` e slider de volume).
-  - **Onde olhar:** `slices/media/ui/components/UnifiedMediaPlayerPanel.tsx`, `PlayerTransportControls.tsx`.
-  - ![Player de áudio atual](audio-player-spotify-vibe.png)
-
-- [ ] **Command Palette — Expandir ações base**
-  - Expandir as ações base no Command Palette (`SpotlightDialog`) para cobrir tudo o que é suportado em `Ferramentas`.
-
-- [ ] **Barra superior — Relógio/Cronômetro verde apenas em andamento**
-  - O ícone de relógio só deve ficar verde quando houver uma contagem efetivamente em andamento.
-  - ![Relógio destacado incorretamente](warning-wrong.png)
-
-- [ ] **Mobile Remote (Bíblia) — Aumentar alvos de toque**
+- [ ] **Mobile Remote (Bíblia) — Aumentar alvos de toque** *(Fase 4)*
   - Nomes dos livros e barra de pesquisa estão pequenos para uso em celular e tablet.
   - **Onde olhar:** `slices/remote/ui/components/OperatorRemoteBibleTab.tsx`.
 
-- [ ] **Ícone do app instalado — Borda mais arredondada**
+- [ ] **Ícone do app instalado — Borda mais arredondada** *(Fase 6)*
   - Deixar os cantos do ícone principal e derivados mais arredondados no instalador (requer regenerar binários `.png`/`.ico`/`.icns` em `apps/ui/src-tauri/icons/`).
 
 ---
@@ -65,47 +28,56 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
 
 - [ ] **Importar do Holyrics — Erro ao decodificar JSON**
   - ![Erro "Unexpected token 'C', Cordis Daemon Active is not valid JSON"](import-holyrics-error.png)
-  - O commit `0193c7f` corrigiu o envelope JSON e o handling de `multipart/form-data`, e a rota está montada em `apps/daemon/src/api/router.ts`.
-  - **Próximo passo:** retestar com o daemon reiniciado na build atual. Se passar, remover este item e a imagem.
-
----
-
-## Precisa investigar
-
-- [ ] **`Ocultar Letra` (`clearText`) com slide PPTX ativo fica tudo preto**
-  - **Causa atual no Cordis (`ProjectorScreen.tsx:54,63`):** `showBackground` desliga o fundo quando `mode === 'PPTX'` (renderiza `scrim` preto), e `ProjectorForegroundLayer` retorna `null` quando `clearText` está ativo (escondendo também a imagem do slide dentro de `ForegroundTextDisplay`).
-  - **Próximo passo:** confirmar/comparar o comportamento esperado no Holyrics (ex.: ignorar `clearText` para slides de imagem/PPTX, ou exibir o fundo global/padrão em vez de tela preta, já que tela preta é papel do `Blackout`).
-
-- [ ] **Vazamento de áudio e som dividido** *(Fora de escopo por enquanto)*
-  - Pensar se há como evitar vazamento de áudios externos (ex.: WhatsApp) no telão por regras simples.
-  - Investigar como permitir som dividido para o operador ouvir algo no fone/PC sem configurações complexas de áudio no sistema operacional, garantindo compatibilidade entre Windows e Linux.
-
----
-
-## Precisa de decisão
-
-- [ ] **Preview de áudio (retorno no fone)** *(Fora de escopo por enquanto)*
-  - O Holyrics usa apenas um player integrado, sem cue separado no fone.
-  - Decidir: manter seleção por clique + botão Play apenas, ou adicionar saída separada para fone (`setSinkId`).
-
-- [ ] **Linguagem ubíqua do sistema**
-  - O jargão de automação já foi limpo (`9730384`), mas ainda restam termos misturados em PT/EN (`Blackout`, `Lower Third`, `Reset`, `Preview`, `fallback`, `Timer`).
-  - Definir uma lista padrão para a revisão final.
+  - O commit `0193c7f` corrigiu o envelope JSON e o handling de `multipart/form-data`, a rota está montada em `apps/daemon/src/api/router.ts`, e `581fad1` adicionou testes de rota HTTP para `detect` e `scan` (multipart `.zip`).
+  - **Próximo passo:** retestar ao vivo com o daemon reiniciado na build atual. Se passar, remover este item e a imagem.
 
 ---
 
 ## Precisa de design
 
-- [ ] **Barra superior — Contador de monitores e blocos favoritáveis**
-  - Mostrar o número de monitores conectados ao lado do ícone principal e avaliar agrupar esse ícone com `Abrir Telão` em um botão `ghost`.
-  - Explorar alternativas/MVPs para o topo da tela inicial: mover a Bíblia também para `Ferramentas` e transformar a área superior em blocos favoritáveis/arrastáveis (automações, Bíblia, cronômetro até 17h ou configurável, etc.).
+- [ ] **Preacher Remote — Unificar preview e slides, imagens reais e cronômetro ghost** *(Fase 4 — proposta em `mobile-remotes-proposal.html`)*
+  - ![Preview duplicado no controle do pregador](preacher-preview-duplicated.png)
+  - Unificar preview do telão e faixa de slides em um único carrossel visual mostrando sempre as imagens/fundos reais dos slides (nunca só texto).
+  - Cronômetro em formato ghost e oculto quando parado (remover exibição fantasma de `30:00`).
 
-- [ ] **Melhorias visuais conversadas com o Gemini**
-  - Item anotado sem detalhes ainda — registrar exatamente quais ajustes visuais ficaram definidos nessa conversa.
+- [ ] **Operator Remote Control — Unificar slides, ícone de Alertas e botões na base** *(Fase 4 — proposta em `mobile-remotes-proposal.html`)*
+  - ![Controle remoto do operador](operator-remote-control.png)
+  - Unificar preview e faixa de slides com imagens reais.
+  - Corrigir ícone de `Alertas` esmagado nas abas superiores (`shrink-0` + pilha vertical).
+  - Reorganizar `Blackout`, `Ocultar letra` e `Congelar` em botões arredondados (ícone em cima + texto abaixo) na zona inferior do polegar.
+
+- [ ] **Cabeçalho da música — Remover travessão entre título e artista** *(Fase 5)*
+  - ![Cabeçalho de música e artista](lyrics-and-singer.png)
+  - Melhorar a hierarquia de `Na Eternidade — Bruna Karla` em `SongStanzaGrid.tsx` (ex.: título em uma linha e artista menor na linha de baixo estilo Spotify, ou ícone sutil antes do artista).
+
+- [ ] **Melhorias visuais conversadas com o Gemini (delta restante)** *(Fase 5)*
+  - Referência: `docs/plans/gemini-ui-design-improvements.md` (adaptando princípios aos tokens `@theme` existentes).
+  - Pendentes: **Ambient Glow** atrás do preview 16:9, moldura de "monitor de estúdio", verde ativo mais sutil em `card.tsx`, foco/opacidade em `LiveSlideThumbCard`, `backdrop-blur` sutil nas barras flutuantes e empty state do player de áudio.
 
 ---
 
-## Adiado
+## Precisa de decisão
+
+- [ ] **Linguagem ubíqua do sistema (passada final)** *(Fase 6)*
+  - Decisão fechada: manter **`Blackout`**; substituir **`Lower Third`** por **`Alertas na Tela`** / **`Alertas`** / **`Alerta Rápido`**; ajustar `Reset` → `Restaurar`, `Timer` → `Cronômetro` *(feito)*, `Preview` → `Prévia` e remover `fallback` / `(Freeze)` *(parcialmente feito)*.
+
+---
+
+## Fora de escopo / Adiado
+
+- [ ] **Vazamento de áudio e som dividido** *(Fora de escopo)*
+  - Pensar se há como evitar vazamento de áudios externos (ex.: WhatsApp) no telão por regras simples.
+  - Investigar como permitir som dividido para o operador ouvir algo no fone/PC sem configurações complexas de áudio no sistema operacional, garantindo compatibilidade entre Windows e Linux.
+
+- [ ] **Preview de áudio (retorno no fone)** *(Fora de escopo por enquanto)*
+  - O Holyrics usa apenas um player integrado, sem cue separado no fone.
+  - Decidir: manter seleção por clique + botão Play apenas, ou adicionar saída separada para fone (`setSinkId`).
+
+- [ ] **Barra superior — Blocos favoritáveis/arrastáveis** *(Fora de escopo atualmente)*
+  - Transformar a área superior em blocos favoritáveis/arrastáveis (automações, Bíblia, cronômetro até 17h ou configurável, etc.).
+
+- [ ] **Padrão obrigatório para hooks (`use*Options` / `use*Return`)** *(Fora de escopo)*
+  - Definir todas as funções dentro do hook (não no objeto de retorno), padronizar interfaces `use<Nome>Options` e `use<Nome>Return` com tipagem completa e TSDoc em todas as propriedades (planejar refatorações dedicadas para hooks que passarem do limite de linhas).
 
 - [ ] **Integração com Lumikit SHOW (DMX / Iluminação)** *(Fora de escopo por enquanto)*
   - Endpoints mapeados a partir da instalação local e testados ao vivo via WebRemote HTTP (`http://192.168.1.12:5000/`).
