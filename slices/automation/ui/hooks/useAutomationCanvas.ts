@@ -24,11 +24,11 @@ import {
   confirmDeleteCanvasNode,
   createNodeTemplate,
   decoratePlaybackGraph,
-  formatCompactError,
   mergeFlowIntoGraph,
   resolveHandleStroke,
   toFlowNode,
 } from './automation-canvas-helpers';
+import { formatCompactError } from './automation-error-formatter';
 import { useAutomationExecutionPlayback } from './useAutomationExecutionPlayback';
 
 interface CanvasContextMenuState {
@@ -163,7 +163,7 @@ export function useAutomationCanvas(options: UseAutomationCanvasOptions) {
       await onSaveGraph(mergedGraph);
       toast.success('Automações salvas', { description: 'As regras foram atualizadas no daemon.' });
     } catch (error) {
-      const description = formatCompactError(error, 'Falha ao salvar grafo.');
+      const description = formatCompactError(error, 'Falha ao salvar grafo.', nodes.value);
       toast.error('Falha ao salvar', { description });
     }
   };

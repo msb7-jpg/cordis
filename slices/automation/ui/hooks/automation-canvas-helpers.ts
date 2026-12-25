@@ -241,28 +241,3 @@ export async function confirmDeleteCanvasNode(nodes: Node[], nodeId: string): Pr
     destructive: true,
   });
 }
-
-/**
- * Converte erros brutos (incluindo arrays JSON de validação Zod) em mensagem curta para toasts.
- *
- * @param error - Exceção capturada ao salvar ou testar o grafo.
- * @param fallback - Texto padrão caso o erro não possua mensagem legível.
- * @returns Descrição concisa pronta para exibição no HUD de notificação.
- */
-export function formatCompactError(error: unknown, fallback: string): string {
-  const raw = error instanceof Error ? error.message.trim() : '';
-  if (!raw) return fallback;
-  if (raw.startsWith('[')) {
-    try {
-      const parsed = JSON.parse(raw) as Array<{ path?: Array<string | number>; message?: string }>;
-      const first = parsed[0];
-      if (first?.message) {
-        const location = first.path && first.path.length > 0 ? ` (${first.path.join('.')})` : '';
-        return `Validação falhou${location}: ${first.message}`;
-      }
-    } catch {
-      return fallback;
-    }
-  }
-  return raw.length > 160 ? `${raw.slice(0, 157)}...` : raw;
-}

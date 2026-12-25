@@ -107,20 +107,43 @@ async function handleWebhookTrigger(pathname: string, context: ApiContext): Prom
   return jsonResponse({ ok: true, message: `Webhook ${triggerId} processado com sucesso` });
 }
 
-function formatAutomationError(error: unknown, fallback: string): string {
-  if (error instanceof ZodError) {
-    const first = error.issues[0];
-    if (first) {
-      const location = first.path.length > 0 ? ` (${first.path.join('.')})` : '';
-      return `Configuração inválida${location}: ${first.message}`;
-    }
+const NODES_SECTION = 'nodes' as const;
+
+const AUTOMATION_FIELD_LABELS: Readonly<Record<string, string>> = {
+  kind: 'tipo de nó',
+  label: 'nome do nó',
+  title: 'título',
+  description: 'mensagem',
+  url: 'URL',
+  durationMs: 'duração',
+  timeoutMs: 'tempo limite',
+  variant: 'tipo de notificação',
+};
+
+function formatZodAutomationIssue(first: ZodError['issues'][number], rawBody?: unknown): string {
+  const [section, index, field] = first.path;
+  const bodyNodes = (rawBody as { nodes?: Array<{ label?: string }> } | undefined)?.nodes;
+  const label = section === NODES_SECTION && typeof index === 'number' ? bodyNodes?.[index]?.label : undefined;
+  const fieldName = typeof field === 'string' ? (AUTOMATION_FIELD_LABELS[field] ?? field) : null;
+  if (!label) {
+    return fieldName ? `Configuração inválida no campo ${fieldName}.` : 'Configuração de automação inválida.';
+  }
+  return fieldName
+    ? `Configuração inválida no nó "${label}" (${fieldName}).`
+    : `Configuração inválida no nó "${label}".`;
+}
+
+function formatAutomationError(error: unknown, fallback: string, rawBody?: unknown): string {
+  if (error instanceof ZodError && error.issues[0]) {
+    return formatZodAutomationIssue(error.issues[0], rawBody);
   }
   return error instanceof Error ? error.message : fallback;
 }
 
 async function handleSaveGraph(request: Request, context: ApiContext): Promise<Response> {
+  let body: unknown;
   try {
-    const body = await request.json();
+    body = await request.json();
     const parsedGraph = AutomationGraphSchema.parse(body);
 
     const validation = validateGraphAcyclic(parsedGraph.nodes, parsedGraph.edges);
@@ -142,7 +165,7 @@ async function handleSaveGraph(request: Request, context: ApiContext): Promise<R
     }
     return jsonResponse({ ok: true, data: parsedGraph });
   } catch (error: unknown) {
-    return jsonResponse({ ok: false, error: formatAutomationError(error, 'Falha ao salvar automações') }, 400);
+    return jsonResponse({ ok: false, error: formatAutomationError(error, 'Falha ao salvar automações', body) }, 400);
   }
 }
 

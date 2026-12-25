@@ -9,6 +9,7 @@ import { ReactFlowProvider } from '@xyflow/react';
 import { AutomationHistoryPanel } from '../components/AutomationHistoryPanel';
 import { AutomationCanvasToolbar } from '../components/AutomationCanvasToolbar';
 import { ActionNode } from '../components/ActionNode';
+import { formatCompactError } from '../hooks/automation-error-formatter';
 
 describe('Automation UI (labels & history trace)', () => {
   it('exibe rótulos amigáveis em português sem jargão FSM na barra de ferramentas', () => {
@@ -83,5 +84,27 @@ describe('Automation UI (labels & history trace)', () => {
     expect(html).toContain('Telão');
     expect(html).not.toContain('FSM Projeção');
     expect(html).not.toContain('TOGGLE_OUTPUT_CONTROL');
+  });
+
+  it('traduz erro de daemon desatualizado e exibe nome do nó em erros de validação', () => {
+    const staleDaemonError = new Error(
+      JSON.stringify([
+        {
+          code: 'invalid_value',
+          path: ['nodes', 2, 'kind'],
+          message: 'Invalid option: expected one of "TRIGGER"|"CONDITION"|"ACTION_OBS"|"ACTION_HTTP"',
+        },
+      ]),
+    );
+    expect(formatCompactError(staleDaemonError, 'fallback')).toContain('daemon em execução está desatualizado');
+
+    const titleError = new Error(
+      JSON.stringify([{ code: 'too_small', path: ['nodes', 0, 'title'], message: 'Too small: >=1' }]),
+    );
+    const formatted = formatCompactError(titleError, 'fallback', [
+      { id: 'n1', position: { x: 0, y: 0 }, data: { label: 'Aviso Refrão' } },
+    ]);
+    expect(formatted).toContain('Aviso Refrão');
+    expect(formatted).toContain('título');
   });
 });
