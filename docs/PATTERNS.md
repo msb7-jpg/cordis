@@ -30,7 +30,7 @@ Cordis uses a **Vertical Slice (Full-Stack Slice)** monorepo layout:
 - **Thin Orchestrators (`<= 120` lines):** Entrypoints (`apps/daemon/src/index.ts`, `apps/daemon/src/api/router.ts`, `apps/ui/src/App.tsx`, `OperatorView.tsx`, `apps/broadcast/src/App.tsx`) compose dependencies and delegate routing/logic.
 - **Strict Layer Isolation:** `core` ↛ `slices`/`apps`; `contracts` ↛ `daemon`/`ui`/`apps`; `daemon` ↛ `ui`/`broadcast`; `ui`/`broadcast` ↛ `daemon`; `apps/ui/src/components/ui` ↛ `slices/*/ui`/`operator`.
 - **No Barrel Re-Exports (`export * from`):** Named exports only. Import React components directly from their concrete `.tsx` file.
-- **Read-Only Legacy Reference:** Any legacy Holyrics extraction folders (`src/com/`, `extracted_*`) are strictly read-only.
+- **Read-Only Legacy Reference:** Any legacy Holyrics extraction folders (`holyrics-source`) are strictly read-only.
 
 ---
 

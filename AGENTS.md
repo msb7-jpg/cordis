@@ -34,4 +34,4 @@ Scoped engineering rules for the Cordis TypeScript/Bun monorepo. See [`GEMINI.md
 - **Pure FSM Core:** `packages/core/src/fsm/` is a pure reducer `(ScreenState, ActionCommand) => ScreenState` with zero side effects.
 - **Structured Logging:** Never use `console.log` in daemon/core; always use `createLogger(moduleName)` from `@cordis/core` (Pino).
 - **Clean Code & TSDoc:** `id-length >= 3` (exceptions: `_`, `id`, `on`, `cn`, `ky`), zero `export * from`, zero untyped string comparisons, and valid TSDoc (`tsdoc/syntax`, `jsdoc/require-jsdoc`) on public symbols.
-- **Read-Only Legacy Reference:** Never edit `src/com/` or `extracted_*`.
+- **Read-Only Legacy Reference:** Never edit `holyrics-source/`.

@@ -125,8 +125,9 @@ Instead of adding a separate menu entry, **replace the existing `AgentSkillsModa
   - `apps/ui/src/operator/OperatorView.tsx` (lines 47, 85) and `apps/ui/src/operator/components/OperatorModalsStack.tsx` (lines 13, 184-189): wire `CliAccessModal`.
 
 - **Visual layout (matching `RemoteServerControls.tsx` Slate Pro Studio language — `Modal`, `Surface`, `Switch`, `Badge`, `Button`):**
-  1. **Control Header — Permitir CLI (`Switch` → `cliConfig.enabled`) + single status badge (`Ativa` / `Desativada`):**
-     - Clear explanation: scripts or an AI agent can control projection, create OBS automations/integrations, or build the liturgy schedule from a description.
+  1. **Control Card — Acesso da CLI (`Power` button matching `RemoteServerControls.tsx` → `cliConfig.enabled`):**
+     - Clear status subtitle: `Ativa neste computador` vs. `Desativada`.
+     - Short explanation: scripts or an AI agent can control projection, create OBS automations/integrations, or build the liturgy schedule from a description.
      - Fixed invariant notice right below (no toggle, no window counters): *"Os comandos só funcionam enquanto a janela do Cordis estiver aberta."*
   2. **Quick Commands & Agent Prompts Reference (migrated from `AgentSkillsModal`):**
      - Ordered groups: **Montar roteiro do culto**, **Automações e OBS**, **Controle de projeção**, **Status e diagnóstico**.
