@@ -59,7 +59,13 @@ Registro vivo dos bugs reais, anti-padrões de teste e lacunas de cobertura enco
 - **Assertions `.toBeDefined()` finais endurecidas:** `http-client.test.ts` e `bible-repository.test.ts`.
 - **E2E CLI ↔ UI criado:** `e2e/cli-live-sync.e2e.ts` valida bloqueio `CLI_DISABLED` e sincronização real de `Blackout ativo` via WebSocket no Chromium.
 
+### Corrigidos na Fase 4 (`happy-dom` isolado)
+- **Dependência `happy-dom` adicionada (aprovada pelo usuário)** sem registro global no `bunfig.toml` para preservar isolamento F.I.R.S.T. dos testes SSR/daemon/core.
+- **Harness reutilizável criado:** `apps/ui/src/core/testing/happy-dom-harness.ts` (`renderInHappyDom` com `createRoot`, `act`, `click`, `doubleClick`, `keyDown` e restauração estrita de globais).
+- **Testes migrados para DOM interativo real:** `song-search-list.test.tsx` (agora valida clique e duplo clique via eventos DOM reais sem tocar em `element.props.children`) e `liturgy-phase5.test.tsx` (valida clique em `Duplicar no Roteiro` + fechamento do menu).
+- **Regra atualizada:** `.agents/rules/testing.md` documenta o uso obrigatório de `renderInHappyDom` para testes interativos de UI.
+
 ### Backlog restante (fora da rodada ou dependente de decisão)
-- **Testes de UI (12 arquivos `.test.tsx` apenas com `renderToString`):** aguarda decisão do usuário sobre adicionar `happy-dom` + `@testing-library/react` ou manter cobertura interativa apenas via Playwright E2E.
+- **Demais `.test.tsx` (10 arquivos ainda com `renderToString`):** podem ser migrados gradualmente para `renderInHappyDom` conforme forem alterados.
 - **`e2e/automation.e2e.ts`:** ainda ramifica entre `entryCount > 0` e estado vazio porque o dev server reutiliza estado persistido.
 - **Gaps menores em `docs/BUSINESS_RULES.md` (não alterados aqui):** `broadcastOnly` em `QuickTextPayloadSchema` + lock de concorrência em `LiturgyRepository` (`:107`), e edge case de nomes duplicados entre pastas em `POST /api/media/rescan` (`:120`).

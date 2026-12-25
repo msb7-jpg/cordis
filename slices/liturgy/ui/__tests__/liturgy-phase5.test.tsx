@@ -3,8 +3,9 @@
  * @description Testes unitários da Fase 5: detecção de duplicatas, parsing de `dualVersion` e menu de contexto.
  */
 
-import { describe, expect, it } from 'bun:test';
+import { describe, expect, it, mock } from 'bun:test';
 import { renderToString } from 'react-dom/server';
+import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
 import { LiturgyContextMenu } from '../components/LiturgyContextMenu';
 import type { LiturgyMenuActions } from '../types/liturgy-context-menu-types';
@@ -119,5 +120,24 @@ describe('LiturgyContextMenu', () => {
     );
     expect(html).toContain('Adicionar ao Roteiro');
     expect(html).not.toContain('Duplicar no Roteiro');
+  });
+
+  it('aciona Duplicar no Roteiro e fecha o menu ao clicar no item via DOM real', async () => {
+    const onDuplicateItem = mock(() => undefined);
+    const onClose = mock(() => undefined);
+    const actions: LiturgyMenuActions = { ...SAMPLE_ACTIONS, onDuplicateItem, onClose };
+
+    await renderInHappyDom(
+      <LiturgyContextMenu target={{ posX: 100, posY: 100, targetItem: SONG_ITEM }} actions={actions} />,
+      ({ container, click }) => {
+        const buttons = Array.from(container.querySelectorAll('button'));
+        const duplicateButton = buttons.find(button => button.textContent?.includes('Duplicar no Roteiro'));
+        expect(duplicateButton?.textContent).toContain('Duplicar no Roteiro');
+
+        click(duplicateButton!);
+        expect(onDuplicateItem).toHaveBeenCalledTimes(1);
+        expect(onClose).toHaveBeenCalledTimes(1);
+      },
+    );
   });
 });
