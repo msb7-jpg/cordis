@@ -39,12 +39,26 @@ describe('CliConfigRepository', () => {
     expect(reader.getConfig()).toEqual({ enabled: true, autoStart: true });
   });
 
-  it('desabilita enabled no boot quando autoStart é false', () => {
+  it('desabilita enabled no boot quando autoStart é false mesmo se enabled foi salvo como true', () => {
     const writer = new CliConfigRepository(testConfigPath);
     writer.saveConfig({ enabled: true, autoStart: false });
 
     const reader = new CliConfigRepository(testConfigPath);
     expect(reader.getConfig()).toEqual({ enabled: false, autoStart: false });
+  });
+
+  it('habilita enabled no boot quando autoStart é true mesmo se enabled foi salvo como false', () => {
+    const writer = new CliConfigRepository(testConfigPath);
+    writer.saveConfig({ enabled: false, autoStart: true });
+
+    const reader = new CliConfigRepository(testConfigPath);
+    expect(reader.getConfig()).toEqual({ enabled: true, autoStart: true });
+  });
+
+  it('retorna padrão seguro quando JSON é válido mas não respeita o schema Zod', () => {
+    writeFileSync(testConfigPath, JSON.stringify({ enabled: 'sim', autoStart: 123 }), 'utf-8');
+    const repo = new CliConfigRepository(testConfigPath);
+    expect(repo.getConfig()).toEqual({ enabled: false, autoStart: false });
   });
 
   it('mescla atualizações parciais via updateConfig sem perder campos existentes', () => {

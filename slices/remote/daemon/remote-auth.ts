@@ -4,9 +4,10 @@
  */
 
 import { networkInterfaces } from 'node:os';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import type { ActionCommand } from '@cordis/core';
+import { createLogger } from '@cordis/core/logger';
 import {
   RemoteServerConfigSchema,
   type RemoteAuthorizationResult,
@@ -15,6 +16,7 @@ import {
   type RemoteServerConfig,
 } from '../contracts/remote-contracts';
 
+const logger = createLogger('remote-auth');
 const PREACHER_ALLOWED_COMMANDS: ReadonlySet<ActionCommand['type']> = new Set(['NAV_NEXT', 'NAV_PREV', 'NAV_GOTO']);
 
 const HOST_PRESET = {
@@ -124,12 +126,16 @@ export class RemoteAuthManager {
         if (parsed.success) {
           return {
             ...parsed.data,
-            enabled: parsed.data.autoStart ? parsed.data.enabled : false,
+            enabled: parsed.data.autoStart,
           };
         }
+        logger.warn(
+          { error: parsed.error.message, path: this.configPath },
+          'remote-config.json inválido; usando padrão',
+        );
       }
-    } catch {
-      // Fallback para padrão
+    } catch (error: unknown) {
+      logger.warn({ error, path: this.configPath }, 'Falha ao ler remote-config.json; usando padrão');
     }
     return { enabled: true, autoStart: true, selectedHost: HOST_PRESET.AUTO };
   }
@@ -140,9 +146,11 @@ export class RemoteAuthManager {
       if (!existsSync(dir)) {
         mkdirSync(dir, { recursive: true });
       }
-      writeFileSync(this.configPath, JSON.stringify(next, null, 2), 'utf-8');
-    } catch {
-      // Ignora erro de gravação em ambientes read-only
+      const tempPath = `${this.configPath}.tmp`;
+      writeFileSync(tempPath, JSON.stringify(next, null, 2), 'utf-8');
+      renameSync(tempPath, this.configPath);
+    } catch (error: unknown) {
+      logger.warn({ error, path: this.configPath }, 'Falha ao salvar remote-config.json');
     }
   }
 

@@ -300,6 +300,10 @@ export class DagRunner {
       });
       const responseText = await response.text().catch(() => '');
       logger.debug({ status: response.status }, 'Resposta do webhook HTTP recebida');
+      if (!response.ok) {
+        const detail = responseText ? `: ${truncateTraceText(responseText)}` : '';
+        throw new Error(`HTTP ${response.status}${detail}`);
+      }
       return { status: response.status, ok: response.ok, body: responseText ? truncateTraceText(responseText) : '' };
     } finally {
       clearTimeout(timer);

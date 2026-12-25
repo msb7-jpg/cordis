@@ -24,7 +24,9 @@ Registro vivo dos bugs reais, anti-padrões de teste e lacunas de cobertura enco
 | **TEST-BUG-10** | CLI resposta 200 não-JSON | `requestApi` não capturava falha de `JSON.parse` em respostas 2xx, estourando stack trace em vez de código estruturado. | **Corrigido** | `INVALID_RESPONSE` em `apps/daemon/src/cli/client.ts`, coberto por `cli.test.ts` |
 | **TEST-BUG-11** | FSM `fsm-reducer.ts` | `NAV_GOTO` com `NaN` gravava `NaN` em `slideIndex` (`Math.max(0, Math.min(NaN, max)) === NaN`), corrompendo navegações seguintes. `PRESENT_ITEM` não fazia clamp de `slideIndex` fora do limite. | **Corrigido** | `packages/core/src/fsm/fsm-reducer.ts`, coberto por `fsm.test.ts` |
 | **TEST-BUG-12** | `obs-client.test.ts` | Teste de erro chamava `expect(client.sendRequest('SetCurrentPreviewScene', {})).rejects.toThrow()` **sem `await`** e para um `requestType` não mockado (o mock só tratava `ErrorSimulated`, que nem faz parte da união tipada). | **Corrigido** | `slices/automation/daemon/__tests__/obs-client.test.ts` agora mocka e aguarda erro real `600` em `SetCurrentPreviewScene` |
-| **TEST-BUG-13** | `dag-runner.ts` (`ACTION_HTTP`) | Respostas HTTP `4xx`/`5xx` (ex.: `500`) retornam `output: { status: 500, ok: false }` mas o passo é contabilizado como `status: 'success'` (`trace.errors === 0`). | **Aberto (decisão)** | Avaliar se `!response.ok` deve marcar o step como `error` no trace/histórico (`BR-AUTO-01`) |
+| **TEST-BUG-13** | `dag-runner.ts` (`ACTION_HTTP`) | Respostas HTTP `4xx`/`5xx` (ex.: `500`) retornam `output: { status: 500, ok: false }` mas o passo era contabilizado como `status: 'success'` (`trace.errors === 0`). | **Corrigido** | `slices/automation/daemon/dag-runner.ts` agora lança erro `HTTP <status>` para `!response.ok`, marcando step `error` e incrementando `trace.errors` |
+| **TEST-BUG-14** | `CliConfigRepository` & `RemoteAuthManager` | No boot, ambos usavam `enabled: autoStart ? enabled : false`. Se o usuário ligasse o switch **"Iniciar junto com o aplicativo (Startup)"** (`autoStart: true`) sem clicar no botão Power (ou pausasse na sessão anterior), o serviço **não** iniciava ligado no próximo boot. | **Corrigido** | `enabled = autoStart` no boot em ambos + suíte `apps/daemon/src/__tests__/cli-autostart-integration.test.ts` |
+| **TEST-BUG-15** | `RemoteAuthManager.saveConfig` | Persistência não atômica (`writeFileSync` direto) e `catch {}` silencioso engolindo erros de gravação/leitura. | **Corrigido** | `slices/remote/daemon/remote-auth.ts` agora grava via `.tmp` + `renameSync` e registra warnings com `createLogger` |
 
 ---
 
@@ -40,22 +42,17 @@ Registro vivo dos bugs reais, anti-padrões de teste e lacunas de cobertura enco
 - **Acoplamento interno React removido:** `song-search-list.test.tsx` deixou de invocar `SongSearchList({...})` e inspecionar `element.props.children[0]`.
 - **E2E menos frágil:** `operator-console.e2e.ts` removeu `waitForTimeout(150)` e `if (secondThumb.count() > 0)`.
 
+### Corrigidos na Fase 2
+- **Auto-start real CLI ↔ Controle Remoto:** criado `apps/daemon/src/__tests__/cli-autostart-integration.test.ts` testando boot desligado (`autoStart: false, enabled: true`), boot ligado (`autoStart: true, enabled: false`), bloqueio imediato ao desligar ao vivo via `PUT /api/cli/config` e `PUT /api/remote/config`, e confirmação de que `cordis` falha com `CLI_DISABLED` quando desligado.
+- **Todos os 6 temp files fixos restantes migrados para `mkdtempSync`:** `keymap-repository.test.ts`, `liturgy-repository.test.ts`, `media-repository.test.ts`, `display-repository.test.ts`, `pptx-extractor.test.ts`, `pptx-renderer.test.ts` (zero temp files fixos restantes no repo).
+- **Código morto removido:** `AUTOMATION_SUBCOMMANDS` duplicado removido de `apps/daemon/src/cli/system-commands.ts`.
+- **Assertions `.toBeDefined()` endurecidas** em `liturgy-repository.test.ts` e `media-repository.test.ts`.
+
 ### Backlog pendente (próximas rodadas)
-- **Temp files fixos restantes (6 arquivos):**
-  - `slices/keymap/daemon/__tests__/keymap-repository.test.ts`
-  - `slices/liturgy/daemon/__tests__/liturgy-repository.test.ts`
-  - `slices/media/daemon/__tests__/media-repository.test.ts`
-  - `slices/navigation/daemon/__tests__/display-repository.test.ts`
-  - `slices/pptx/daemon/__tests__/pptx-extractor.test.ts`
-  - `slices/pptx/daemon/__tests__/pptx-renderer.test.ts`
 - **Assertions `.toBeDefined()` fracas restantes (revisar):**
   - `apps/ui/src/core/network/__tests__/http-client.test.ts`
   - `slices/bible/daemon/__tests__/bible-repository.test.ts`
-  - `slices/liturgy/daemon/__tests__/liturgy-repository.test.ts`
-  - `slices/media/daemon/__tests__/media-repository.test.ts`
-- **Código duplicado / morto encontrado na CLI:**
-  - `AUTOMATION_SUBCOMMANDS` em `apps/daemon/src/cli/system-commands.ts` é sobrescrito por `AUTOMATION_COMMANDS` de `automation-commands.ts` em `cli.ts`.
-  - `apps/daemon/src/cli/automation-commands.ts` está acima do limite ideal de 300 linhas (335 linhas antes do ajuste).
+- **`apps/daemon/src/cli/automation-commands.ts`:** está acima do limite ideal de 300 linhas (335 linhas antes do ajuste).
 - **Testes de UI (12 arquivos `.test.tsx` apenas com `renderToString`):**
   - Avaliar se vale aprovar dependência de teste interativo (ex.: `happy-dom` + `@testing-library/react`) ou ampliar a cobertura E2E Playwright para interações críticas (clique/duplo clique/teclado/Signals).
 - **`e2e/automation.e2e.ts`:** ainda ramifica entre `entryCount > 0` e estado vazio porque o servidor de dev reutiliza estado persistido; ideal isolar o estado de teste ou disparar um fluxo antes de abrir a aba Histórico.

@@ -1,20 +1,25 @@
-import { describe, expect, it, afterAll } from 'bun:test';
-import { existsSync, rmSync, unlinkSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { describe, expect, it, beforeAll, afterAll } from 'bun:test';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { zipSync, strToU8 } from 'fflate';
 import { extractPptxFromBuffer } from '../pptx-extractor';
 import { PptxRepository } from '../pptx-repository';
 
-const TEST_PPTX_JSON = resolve(import.meta.dir, 'test-pptx-decks.json');
-const TEST_PPTX_FILES_DIR = resolve(import.meta.dir, 'test-pptx-files');
-
 describe('PPTX Native Extractor & Repository (RF-21)', () => {
+  let tempDir = '';
+  let TEST_PPTX_JSON = '';
+  let TEST_PPTX_FILES_DIR = '';
+
+  beforeAll(() => {
+    tempDir = mkdtempSync(join(tmpdir(), 'cordis-pptx-extract-'));
+    TEST_PPTX_JSON = join(tempDir, 'pptx-decks.json');
+    TEST_PPTX_FILES_DIR = join(tempDir, 'files');
+  });
+
   afterAll(() => {
-    if (existsSync(TEST_PPTX_JSON)) {
-      unlinkSync(TEST_PPTX_JSON);
-    }
-    if (existsSync(TEST_PPTX_FILES_DIR)) {
-      rmSync(TEST_PPTX_FILES_DIR, { recursive: true, force: true });
+    if (tempDir && existsSync(tempDir)) {
+      rmSync(tempDir, { recursive: true, force: true });
     }
   });
 

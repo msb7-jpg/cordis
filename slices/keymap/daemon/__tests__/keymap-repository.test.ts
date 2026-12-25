@@ -1,15 +1,22 @@
-import { describe, it, expect, afterAll } from 'bun:test';
+import { describe, it, expect, beforeAll, afterAll } from 'bun:test';
 import { join } from 'node:path';
-import { existsSync, unlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { KeymapRepository } from '../keymap-repository';
 import { DEFAULT_KEYMAP_CONFIG } from '../../contracts/keymap-contracts';
 
 describe('KeymapRepository (slices/keymap/daemon)', () => {
-  const testJsonPath = join(process.cwd(), 'slices/keymap/daemon/__tests__/test-keybindings.json');
+  let tempDir = '';
+  let testJsonPath = '';
+
+  beforeAll(() => {
+    tempDir = mkdtempSync(join(tmpdir(), 'cordis-keymap-'));
+    testJsonPath = join(tempDir, 'keybindings.json');
+  });
 
   afterAll(() => {
-    if (existsSync(testJsonPath)) {
-      unlinkSync(testJsonPath);
+    if (tempDir && existsSync(tempDir)) {
+      rmSync(tempDir, { recursive: true, force: true });
     }
   });
 

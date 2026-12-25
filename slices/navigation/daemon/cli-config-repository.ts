@@ -51,7 +51,7 @@ export class CliConfigRepository {
       }
       this.cachedConfig = {
         ...parsed.data,
-        enabled: parsed.data.autoStart ? parsed.data.enabled : false,
+        enabled: parsed.data.autoStart,
       };
       return this.cachedConfig;
     } catch (error: unknown) {
