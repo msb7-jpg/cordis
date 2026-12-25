@@ -27,8 +27,8 @@ test.describe('Cordis Commercial Product & UI/UX Suite', () => {
     expect(bodyText).not.toMatch(new RegExp(['p', 'ânico'].join(''), 'i'));
     expect(bodyText).not.toMatch(new RegExp(['Not', 'as do Orad', 'or'].join(''), 'i'));
 
-    // Header direito simplificado exibindo contagem real de monitores (FEAT-010)
-    await expect(page.getByTestId('monitor-config-button')).toContainText(/\d+ Monitor(es)?/);
+    // Indicador compacto na barra superior exibindo contagem real de monitores (FEAT-010)
+    await expect(page.getByTestId('monitor-config-button')).toContainText(/^\d+$/);
 
     // Controles de saída (FEAT-011 / FEAT-017) e botão Tema no rodapé (FEAT-013)
     await expect(page.getByRole('button', { name: 'Blackout', exact: true })).toBeVisible();

@@ -42,15 +42,16 @@ function ModeButtons({
     );
   }
   return (
-    <div className="flex items-center gap-0.5">
+    <div className="flex shrink-0 items-center gap-0.5">
       <Button
         size="icon-xs"
         variant={repeatMode !== 'off' ? 'subtle' : 'ghost'}
         onClick={onCycleRepeat}
         aria-label={`Modo de repetição: ${repeatMode}`}
         title={`Modo de repetição: ${repeatMode}`}
+        className="shrink-0"
       >
-        <Repeat className="h-3 w-3" />
+        <Repeat className="h-3 w-3 shrink-0" />
       </Button>
       <Button
         size="icon-xs"
@@ -58,8 +59,9 @@ function ModeButtons({
         onClick={onToggleShuffle}
         aria-label={`Ordem aleatória: ${shuffle ? 'Ativa' : 'Desativada'}`}
         title={`Ordem aleatória: ${shuffle ? 'Ativa' : 'Desativada'}`}
+        className="shrink-0"
       >
-        <Shuffle className="h-3 w-3" />
+        <Shuffle className="h-3 w-3 shrink-0" />
       </Button>
     </div>
   );
@@ -75,15 +77,20 @@ function VolumeSliderControl({
   const { volume, isMuted } = state;
   const { onToggleMute, onVolumeChange } = actions;
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex min-w-0 flex-1 max-w-24 items-center justify-end gap-1">
       <Button
         size="icon-xs"
         variant="ghost"
         onClick={onToggleMute}
         aria-label="Silenciar / Restaurar som"
         title="Silenciar / Restaurar som"
+        className="shrink-0"
       >
-        {isMuted || volume === 0 ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+        {isMuted || volume === 0 ? (
+          <VolumeX className="h-3.5 w-3.5 shrink-0" />
+        ) : (
+          <Volume2 className="h-3.5 w-3.5 shrink-0" />
+        )}
       </Button>
       <Slider
         size="sm"
@@ -93,7 +100,7 @@ function VolumeSliderControl({
         value={isMuted ? 0 : volume}
         aria-label="Volume"
         onChange={event => onVolumeChange(parseFloat(event.target.value))}
-        className="w-14"
+        className="min-w-8 flex-1 max-w-16"
       />
     </div>
   );
@@ -111,10 +118,10 @@ export function PlayerTransportControls(props: PlayerTransportControlsProps) {
   const transportDisabled = !isVideoMode && !hasTrack;
 
   return (
-    <div className="flex items-center justify-between pt-0.5">
+    <div className="flex min-w-0 items-center justify-between gap-1 pt-0.5">
       <ModeButtons state={state} actions={actions} />
 
-      <div className="flex items-center gap-1">
+      <div className="flex shrink-0 items-center gap-0.5">
         {!isVideoMode && (
           <Button
             size="icon-xs"

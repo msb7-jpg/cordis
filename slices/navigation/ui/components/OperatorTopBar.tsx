@@ -14,6 +14,7 @@ import type {
   OperatorTopBarToolActions,
 } from '../types/topbar-types';
 import { TopBarEventMenu } from './TopBarEventMenu';
+import { TopBarMonitorButton } from './TopBarMonitorButton';
 import { TopBarStageStatusButtons } from './TopBarStageStatusButtons';
 import { TopBarToolsMenu } from './TopBarToolsMenu';
 import { WindowControls } from './WindowControls';
@@ -122,6 +123,14 @@ export function OperatorTopBar({ status, event, tools }: OperatorTopBarProps) {
           availableUpdateVersion={status.availableUpdateVersion ?? null}
           onOpenUpdate={tools.onOpenUpdate}
         />
+        {tools.operation.onOpenMonitorConfig && (
+          <TopBarMonitorButton
+            monitorCount={status.monitorCount ?? 1}
+            isOutputLive={Boolean(status.isOutputLive)}
+            isBlackout={Boolean(status.isBlackout)}
+            onOpenMonitorConfig={tools.operation.onOpenMonitorConfig}
+          />
+        )}
         <TopBarStageStatusButtons
           hasRunningTimer={Boolean(status.hasRunningTimer)}
           hasActivePastorMessage={Boolean(status.hasActivePastorMessage)}

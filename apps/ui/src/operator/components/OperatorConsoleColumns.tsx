@@ -112,6 +112,7 @@ export function OperatorConsoleColumns({
           onCloseThemeModal={() => {
             modals.isThemeModalOpen.value = false;
           }}
+          onOpenProjectorWindow={modals.openProjectorWindow}
         />
       </ResizableSplitPane>
     </main>

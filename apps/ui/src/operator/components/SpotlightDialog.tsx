@@ -10,6 +10,9 @@ import { Modal } from '@ui/components/ui/modal';
 import { Surface } from '@ui/components/ui/surface';
 import { useSpotlightController } from '../spotlight/useSpotlightController';
 import { SpotlightQuickActions } from '../spotlight/SpotlightQuickActions';
+import { SpotlightToolActions } from '../spotlight/SpotlightToolActions';
+import { buildSpotlightToolEntries, matchesSpotlightTool } from '../spotlight/spotlight-tool-actions';
+import type { SpotlightToolActions as SpotlightToolActionSet } from '../spotlight/operator-tool-actions';
 import { SpotlightBibleResults } from '../spotlight/SpotlightBibleResults';
 import { SpotlightSongResults } from '../spotlight/SpotlightSongResults';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
@@ -23,20 +26,10 @@ interface SpotlightDialogProps {
   onSelectSong: (songId: string) => void;
   onSelectBible: (lookup: BibleLookupResponse) => void;
   onToggleOutputControl?: (target: 'blackout' | 'clearText' | 'freeze') => void;
-  onOpenTrash?: () => void;
+  toolActions?: SpotlightToolActionSet;
 }
 
-const QUICK_ACTION_KEYWORDS = [
-  'blackout',
-  'ocultar',
-  'congelar',
-  'tela',
-  'limpar',
-  'lixeira',
-  'f1',
-  'f2',
-  'f4',
-] as const;
+const QUICK_ACTION_KEYWORDS = ['blackout', 'ocultar', 'congelar', 'tela', 'limpar', 'f1', 'f2', 'f4'] as const;
 
 /**
  * Diálogo modal de Command Palette limpo e desacoplado.
@@ -47,7 +40,7 @@ export function SpotlightDialog({
   onSelectSong,
   onSelectBible,
   onToggleOutputControl,
-  onOpenTrash,
+  toolActions,
 }: SpotlightDialogProps) {
   const {
     searchTerm,
@@ -60,19 +53,21 @@ export function SpotlightDialog({
     handleSelectSongItem,
     handleSelectBibleSearchItem,
     handleExecuteOutputControl,
-    handleOpenTrash,
+    handleExecuteAction,
   } = useSpotlightController({
     isOpen,
     onClose,
     onSelectSong,
     onSelectBible,
     onToggleOutputControl,
-    onOpenTrash,
   });
 
-  const normalizedSearch = searchTerm.toLowerCase();
+  const normalizedSearch = searchTerm.trim().toLowerCase();
   const isQuickActionsVisible =
-    !searchTerm || QUICK_ACTION_KEYWORDS.some(keyword => keyword.includes(normalizedSearch));
+    !normalizedSearch || QUICK_ACTION_KEYWORDS.some(keyword => keyword.includes(normalizedSearch));
+  const matchingTools = buildSpotlightToolEntries(toolActions).filter(entry =>
+    matchesSpotlightTool(entry, normalizedSearch),
+  );
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} align="top" size="spotlight" testId="spotlight-dialog">
@@ -99,9 +94,9 @@ export function SpotlightDialog({
             Nenhum resultado encontrado para &quot;{searchTerm}&quot;
           </Command.Empty>
 
-          {isQuickActionsVisible && (
-            <SpotlightQuickActions onExecuteOutputControl={handleExecuteOutputControl} onOpenTrash={handleOpenTrash} />
-          )}
+          {isQuickActionsVisible && <SpotlightQuickActions onExecuteOutputControl={handleExecuteOutputControl} />}
+
+          <SpotlightToolActions entries={matchingTools} onExecute={handleExecuteAction} />
 
           <SpotlightBibleResults
             bibleLookup={bibleLookup}

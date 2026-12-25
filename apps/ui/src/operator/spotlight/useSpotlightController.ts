@@ -26,7 +26,6 @@ interface UseSpotlightControllerOptions {
   onSelectSong: (songId: string) => void;
   onSelectBible: (lookup: BibleLookupResponse) => void;
   onToggleOutputControl?: (target: 'blackout' | 'clearText' | 'freeze') => void;
-  onOpenTrash?: () => void;
 }
 
 /**
@@ -36,7 +35,7 @@ interface UseSpotlightControllerOptions {
  * @returns Estado da busca, listas filtradas e manipuladores de ação.
  */
 export function useSpotlightController(options: UseSpotlightControllerOptions) {
-  const { isOpen, onClose, onSelectSong, onSelectBible, onToggleOutputControl, onOpenTrash } = options;
+  const { isOpen, onClose, onSelectSong, onSelectBible, onToggleOutputControl } = options;
 
   const searchTerm = useSignal('');
   const debouncedSearch = useDebounce(searchTerm.value, 120);
@@ -104,9 +103,9 @@ export function useSpotlightController(options: UseSpotlightControllerOptions) {
     onClose();
   };
 
-  const handleOpenTrash = () => {
+  const handleExecuteAction = (action: () => void) => {
     onClose();
-    onOpenTrash?.();
+    action();
   };
 
   return {
@@ -122,6 +121,6 @@ export function useSpotlightController(options: UseSpotlightControllerOptions) {
     handleSelectSongItem,
     handleSelectBibleSearchItem,
     handleExecuteOutputControl,
-    handleOpenTrash: onOpenTrash ? handleOpenTrash : undefined,
+    handleExecuteAction,
   };
 }
