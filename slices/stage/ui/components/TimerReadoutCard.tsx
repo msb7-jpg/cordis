@@ -20,19 +20,22 @@ interface TimerReadoutCardProps {
  * Exibe a leitura tabular decrescente do cronômetro de palco.
  */
 export function TimerReadoutCard({ timer, liveRemainingSeconds, isOvertime }: TimerReadoutCardProps) {
-  const readoutTone: SurfaceProps['tone'] = isOvertime ? 'destructive' : 'positive';
-  const readoutClass = isOvertime ? 'text-destructive-soft' : 'text-live-foreground';
-  const iconClass = isOvertime ? 'text-destructive-foreground' : 'text-live-foreground';
+  const isActive = timer.isRunning;
+  const readoutTone: SurfaceProps['tone'] = isOvertime ? 'destructive' : isActive ? 'positive' : 'base';
+  const readoutBorder: SurfaceProps['border'] = isOvertime ? 'destructive' : isActive ? 'positive' : 'all';
+  const readoutClass = isOvertime
+    ? 'text-destructive-soft'
+    : isActive
+      ? 'text-live-foreground'
+      : 'text-muted-foreground';
+  const iconClass = isOvertime
+    ? 'text-destructive-foreground'
+    : isActive
+      ? 'text-live-foreground'
+      : 'text-muted-foreground';
 
   return (
-    <Surface
-      tone={readoutTone}
-      border={isOvertime ? 'destructive' : 'positive'}
-      radius="xl"
-      padding="md"
-      gap="sm"
-      className="flex items-center"
-    >
+    <Surface tone={readoutTone} border={readoutBorder} radius="xl" padding="md" gap="sm" className="flex items-center">
       <Timer className={`h-5 w-5 shrink-0 ${iconClass}`} />
       <span
         data-testid="stage-modal-countdown-readout"

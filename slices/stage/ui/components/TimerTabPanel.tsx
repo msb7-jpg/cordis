@@ -46,7 +46,6 @@ export function TimerTabPanel({ stageState }: TimerTabPanelProps) {
   const timerMode = useSignal<StageTimerMode>(timer.mode || 'DURATION');
   const textBefore = useSignal(timer.textBefore || 'Início em');
   const textAfter = useSignal(timer.textAfter || 'Bem-vindos ao Culto');
-  const timerError = useSignal<string | null>(null);
 
   const liveRemainingSeconds = useLiveCountdown(timer);
   const isOvertime = timer.isRunning && liveRemainingSeconds < 0;
@@ -65,7 +64,6 @@ export function TimerTabPanel({ stageState }: TimerTabPanelProps) {
       textBefore: textBefore.value,
       textAfter: textAfter.value,
     });
-    timerError.value = outcome.error;
     if (action === 'start' && outcome.normalizedTarget) targetTime.value = outcome.normalizedTarget;
   };
 
@@ -81,7 +79,6 @@ export function TimerTabPanel({ stageState }: TimerTabPanelProps) {
             active={timerMode.value === 'DURATION'}
             onClick={() => {
               timerMode.value = 'DURATION';
-              timerError.value = null;
             }}
           >
             Contagem (Minutos)
@@ -90,7 +87,6 @@ export function TimerTabPanel({ stageState }: TimerTabPanelProps) {
             active={timerMode.value === 'TARGET_TIME'}
             onClick={() => {
               timerMode.value = 'TARGET_TIME';
-              timerError.value = null;
             }}
           >
             Até Horário (HH:mm)
@@ -112,15 +108,12 @@ export function TimerTabPanel({ stageState }: TimerTabPanelProps) {
             mode={timerMode.value}
             minutes={timerMinutes.value}
             targetTime={targetTime.value}
-            hasError={Boolean(timerError.value)}
             targetPreviewSeconds={targetPreviewSeconds}
             onMinutesChange={value => {
               timerMinutes.value = value;
-              timerError.value = null;
             }}
             onTargetTimeChange={value => {
               targetTime.value = value;
-              timerError.value = null;
             }}
           />
         </div>
@@ -145,8 +138,6 @@ export function TimerTabPanel({ stageState }: TimerTabPanelProps) {
             />
           </Field>
         </div>
-
-        {timerError.value && <p className="text-caption font-medium text-destructive-foreground">{timerError.value}</p>}
 
         <div className="flex items-center justify-between gap-4 pt-2">
           <div className="flex items-center gap-2">

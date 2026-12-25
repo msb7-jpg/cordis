@@ -22,7 +22,6 @@ const ESCAPE_KEY = 'Escape' as const;
 export function useKeymapModal(isOpen: boolean, onClose: () => void) {
   const bindings = useSignal<Keybinding[]>(DEFAULT_KEYMAP_CONFIG.bindings);
   const searchQuery = useSignal('');
-  const resetFeedback = useSignal(false);
 
   const isApple = useComputed(() => {
     if (typeof navigator === 'undefined') return false;
@@ -74,11 +73,7 @@ export function useKeymapModal(isOpen: boolean, onClose: () => void) {
       const config = await keymapService.resetKeymap();
       if (config?.bindings) {
         bindings.value = config.bindings;
-        resetFeedback.value = true;
         toast.success('Atalhos restaurados para o padrão.');
-        setTimeout(() => {
-          resetFeedback.value = false;
-        }, 2500);
       }
     } catch (error) {
       toast.error('Falha ao restaurar atalhos', {
@@ -92,7 +87,6 @@ export function useKeymapModal(isOpen: boolean, onClose: () => void) {
     setSearchQuery: (value: string) => {
       searchQuery.value = value;
     },
-    resetFeedback: resetFeedback.value,
     isApple: isApple.value,
     filteredBindings: filteredBindings.value,
     handleReset,

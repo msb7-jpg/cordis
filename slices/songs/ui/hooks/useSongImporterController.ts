@@ -26,11 +26,6 @@ import {
  */
 export type SongImporterTab = 'EDITOR' | 'ONLINE' | 'BACKUP';
 
-interface ImporterStatus {
-  type: 'success' | 'error';
-  text: string;
-}
-
 /**
  * Controla o estado e as operações de rede do `SongImporterModal`.
  *
@@ -57,7 +52,6 @@ export function useSongImporterController(
   const isFetchingLyrics = useSignal(false);
   const previewOnlineSong = useSignal<Song | null>(null);
 
-  const status = useSignal<ImporterStatus | null>(null);
   const isSaving = useSignal(false);
   const zipInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -68,8 +62,7 @@ export function useSongImporterController(
     rawLyrics.value = songToEdit ? formatSongLyrics(songToEdit) : '';
     selectedBgId.value = resolveSongBackgroundId(songToEdit);
     if (songToEdit) activeTab.value = 'EDITOR';
-    status.value = null;
-  }, [isOpen, songToEdit, activeTab, artist, rawLyrics, selectedBgId, status, title]);
+  }, [isOpen, songToEdit, activeTab, artist, rawLyrics, selectedBgId, title]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -86,20 +79,13 @@ export function useSongImporterController(
   const liveSlides = useComputed(() => parseLyricsToBlocks(rawLyrics.value));
   const selectedMediaBg = useComputed(() => mediaItems.value.find(item => item.id === selectedBgId.value) ?? null);
 
-  const setFeedback = (type: 'success' | 'error', text: string) => {
-    status.value = { type, text };
-    if (type === 'success') toast.success(text);
-    else toast.error(text);
-  };
-
   const handleSaveEditorSong = async () => {
     if (!title.value.trim() || liveSlides.value.length === 0) {
-      status.value = { type: 'error', text: 'Preencha o título e pelo menos uma estrofe para salvar a música.' };
+      toast.error('Preencha o título e pelo menos uma estrofe para salvar a música.');
       return;
     }
 
     isSaving.value = true;
-    status.value = null;
     try {
       const payload = buildEditorSongPayload({
         title: title.value,
@@ -116,14 +102,13 @@ export function useSongImporterController(
         selectedBgId.value = '';
       }
       onImported?.(payload);
-      setFeedback(
-        'success',
+      toast.success(
         songToEdit
           ? `Música "${payload.title}" atualizada com sucesso!`
           : `Música "${payload.title}" salva no acervo com sucesso!`,
       );
     } catch (error) {
-      setFeedback('error', error instanceof Error ? error.message : 'Erro ao salvar a música no acervo.');
+      toast.error(error instanceof Error ? error.message : 'Erro ao salvar a música no acervo.');
     } finally {
       isSaving.value = false;
     }
@@ -133,17 +118,13 @@ export function useSongImporterController(
     event?.preventDefault();
     if (!onlineQuery.value.trim()) return;
     isSearchingOnline.value = true;
-    status.value = null;
     previewOnlineSong.value = null;
     try {
       const results = await searchOnlineSongs(onlineQuery.value);
       onlineResults.value = results;
-      if (results.length === 0) status.value = { type: 'error', text: 'Nenhuma letra encontrada para essa busca.' };
+      if (results.length === 0) toast.error('Nenhuma letra encontrada para essa busca.');
     } catch (error) {
-      status.value = {
-        type: 'error',
-        text: error instanceof Error ? error.message : 'Erro ao consultar busca online.',
-      };
+      toast.error(error instanceof Error ? error.message : 'Erro ao consultar busca online.');
     } finally {
       isSearchingOnline.value = false;
     }
@@ -151,14 +132,10 @@ export function useSongImporterController(
 
   const handleFetchOnlineSong = async (musId: string) => {
     isFetchingLyrics.value = true;
-    status.value = null;
     try {
       previewOnlineSong.value = await fetchOnlineSong(musId);
     } catch (error) {
-      status.value = {
-        type: 'error',
-        text: error instanceof Error ? error.message : 'Erro ao baixar letra selecionada.',
-      };
+      toast.error(error instanceof Error ? error.message : 'Erro ao baixar letra selecionada.');
     } finally {
       isFetchingLyrics.value = false;
     }
@@ -169,18 +146,17 @@ export function useSongImporterController(
     artist.value = song.artist || '';
     rawLyrics.value = formatSongLyrics(song);
     activeTab.value = 'EDITOR';
-    status.value = { type: 'success', text: `Letra "${song.title}" carregada no editor!` };
+    toast.success(`Letra "${song.title}" carregada no editor!`);
   };
 
   const handleSaveOnlineDirect = async (song: Song) => {
     isSaving.value = true;
-    status.value = null;
     try {
       await songsService.upsert(song);
-      setFeedback('success', `"${song.title}" importada para o acervo!`);
+      toast.success(`"${song.title}" importada para o acervo!`);
       onImported?.(song);
     } catch (error) {
-      setFeedback('error', error instanceof Error ? error.message : 'Erro ao salvar música no acervo.');
+      toast.error(error instanceof Error ? error.message : 'Erro ao salvar música no acervo.');
     } finally {
       isSaving.value = false;
     }
@@ -190,15 +166,13 @@ export function useSongImporterController(
     const file = event.target.files?.[0];
     if (!file) return;
     isSaving.value = true;
-    status.value = null;
     try {
       const zipBase64 = encodeBytesToBase64(new Uint8Array(await file.arrayBuffer()));
       const report = await songsService.importHolyrics({ zipBase64 });
-      setFeedback('success', `${report.importedCount} música(s) importada(s) do pacote ZIP com sucesso!`);
+      toast.success(`${report.importedCount} música(s) importada(s) do pacote ZIP com sucesso!`);
       onImported?.();
     } catch (error) {
-      setFeedback(
-        'error',
+      toast.error(
         error instanceof Error ? error.message : 'Falha ao importar pacote ZIP. Verifique se é um backup válido.',
       );
     } finally {
@@ -220,7 +194,6 @@ export function useSongImporterController(
     isSearchingOnline,
     isFetchingLyrics,
     previewOnlineSong,
-    status,
     isSaving,
     zipInputRef,
     handleSaveEditorSong,

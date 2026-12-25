@@ -42,10 +42,14 @@ export function usePastorNoteForm(activeMessage: PastorMessage | null): PastorNo
 
   const sendMessage = async () => {
     const trimmed = pastorNote.value.trim();
+    if (!trimmed) {
+      toast.warning('Digite um recado para projetar no palco.');
+      return;
+    }
     isSending.value = true;
     try {
-      await stageService.setPastorMessage(trimmed || null, level.value);
-      toast.success(trimmed ? 'Recado enviado ao monitor de palco.' : 'Recado do palco removido.');
+      await stageService.setPastorMessage(trimmed, level.value);
+      toast.success('Recado enviado ao monitor de palco.');
     } catch (error) {
       toast.error('Falha ao atualizar recado do palco', {
         description: error instanceof Error ? error.message : 'Tente novamente.',

@@ -11,6 +11,8 @@ import { parseJavaProperties } from '../holyrics-mappers';
 import { parseJavaSerializedStream } from '../java-serialization';
 import { deleteStagedScan, readFilesFromZip, scanHolyricsFiles } from '../holyrics-scanner';
 import { detectHolyricsInstalls } from '../holyrics-detector';
+import { handleHolyricsImportRoutes } from '../routes/holyrics-import-router';
+import type { ApiContext } from '../../../../apps/daemon/src/api/context';
 
 describe('holyrics-crypto', () => {
   test('deriva chave de 16 bytes a partir do SHA-256 em hex maiúsculo', () => {
@@ -109,5 +111,42 @@ describe('holyrics-detector', () => {
     if (localInstall) {
       expect(localInstall.hasHistory).toBe(true);
     }
+  });
+});
+
+describe('holyrics-import-router', () => {
+  const dummyContext = {} as ApiContext;
+
+  test('GET /api/holyrics-import/detect retorna envelope JSON válido', async () => {
+    const targetUrl = new URL('http://localhost:4040/api/holyrics-import/detect');
+    const request = new Request(targetUrl.toString(), { method: 'GET' });
+    const response = await handleHolyricsImportRoutes(request, targetUrl, dummyContext);
+
+    expect(response).not.toBeNull();
+    expect(response?.status).toBe(200);
+    expect(response?.headers.get('content-type')).toContain('application/json');
+
+    const body = (await response?.json()) as { ok: boolean; data: { installs: unknown[] } };
+    expect(body.ok).toBe(true);
+    expect(Array.isArray(body.data.installs)).toBe(true);
+  });
+
+  test('POST /api/holyrics-import/scan aceita multipart/form-data com .zip e retorna envelope JSON', async () => {
+    const zipBytes = zipSync({
+      'history.json': strToU8(JSON.stringify({ '42': ['2026-11-15T19:20:50.066Z'] })),
+    });
+    const formData = new FormData();
+    formData.append('files', new File([zipBytes], 'backup.zip', { type: 'application/zip' }));
+
+    const targetUrl = new URL('http://localhost:4040/api/holyrics-import/scan');
+    const request = new Request(targetUrl.toString(), { method: 'POST', body: formData });
+    const response = await handleHolyricsImportRoutes(request, targetUrl, dummyContext);
+
+    expect(response).not.toBeNull();
+    expect(response?.status).toBe(200);
+    const body = (await response?.json()) as { ok: boolean; data: { scanId: string; sourceType: string } };
+    expect(body.ok).toBe(true);
+    expect(body.data.sourceType).toBe('zip');
+    deleteStagedScan(body.data.scanId);
   });
 });

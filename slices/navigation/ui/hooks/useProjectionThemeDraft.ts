@@ -21,7 +21,6 @@ interface ProjectionThemeDraftState {
   bibleInputRef: RefObject<HTMLInputElement | null>;
   isSaving: boolean;
   isUploadingScope: BackgroundMediaScope | null;
-  savedNotice: boolean;
   updateDraft: (updater: (prev: GlobalThemeConfig) => GlobalThemeConfig) => void;
   uploadBackgrounds: (files: FileList | null, scope: BackgroundMediaScope) => Promise<void>;
   deleteBackground: (itemId: string, scope: BackgroundMediaScope) => Promise<void>;
@@ -43,7 +42,6 @@ export function useProjectionThemeDraft(isOpen: boolean, globalTheme: GlobalThem
   const bibleBackgrounds = useSignal<MediaItem[]>([]);
   const isSaving = useSignal(false);
   const isUploadingScope = useSignal<BackgroundMediaScope | null>(null);
-  const savedNotice = useSignal(false);
   const worshipInputRef = useRef<HTMLInputElement | null>(null);
   const bibleInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -60,10 +58,9 @@ export function useProjectionThemeDraft(isOpen: boolean, globalTheme: GlobalThem
   useEffect(() => {
     if (!isOpen) return;
     draft.value = globalTheme;
-    savedNotice.value = false;
     void loadScopeItems('WORSHIP_BG');
     void loadScopeItems('BIBLE_BG');
-  }, [isOpen, globalTheme, draft, savedNotice, loadScopeItems]);
+  }, [isOpen, globalTheme, draft, loadScopeItems]);
 
   const uploadBackgrounds = async (files: FileList | null, scope: BackgroundMediaScope) => {
     if (!files || files.length === 0) return;
@@ -110,10 +107,8 @@ export function useProjectionThemeDraft(isOpen: boolean, globalTheme: GlobalThem
 
   const saveTheme = async () => {
     isSaving.value = true;
-    savedNotice.value = false;
     try {
       await displayService.saveGlobalTheme(draft.value);
-      savedNotice.value = true;
       toast.success('Tema Global salvo e sincronizado.');
     } catch (error) {
       toast.error('Falha ao salvar Tema Global', {
@@ -132,7 +127,6 @@ export function useProjectionThemeDraft(isOpen: boolean, globalTheme: GlobalThem
     bibleInputRef,
     isSaving: isSaving.value,
     isUploadingScope: isUploadingScope.value,
-    savedNotice: savedNotice.value,
     updateDraft: updater => {
       draft.value = updater(draft.value);
     },

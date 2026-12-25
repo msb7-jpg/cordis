@@ -45,7 +45,6 @@ export function StageTabPanel({ stageState }: StageTabPanelProps) {
             Visível apenas no palco e púlpito (slide atual, próximo, relógio e recados).
           </p>
         </div>
-
         <div className="flex items-center gap-2">
           <Button
             variant={stageState.uppercaseMode ? 'subtle' : 'secondary'}
@@ -116,7 +115,12 @@ export function StageTabPanel({ stageState }: StageTabPanelProps) {
             }}
             placeholder="Digite um recado visível apenas no palco e púlpito..."
           />
-          <Button size="lg" className="shrink-0" disabled={isSending} onClick={() => void sendMessage()}>
+          <Button
+            size="lg"
+            className="shrink-0"
+            disabled={isSending || !pastorNote.trim()}
+            onClick={() => void sendMessage()}
+          >
             <Tv className="h-3.5 w-3.5" />
             <span>Projetar</span>
           </Button>

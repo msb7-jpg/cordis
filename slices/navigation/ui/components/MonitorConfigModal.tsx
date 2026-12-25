@@ -36,16 +36,8 @@ export function MonitorConfigModal({
   monitors,
   onOpenProjectorWindow,
 }: MonitorConfigModalProps) {
-  const {
-    draft,
-    isSaving,
-    savedNotice,
-    updateDraft,
-    persistDraft,
-    updateCalibration,
-    nudgeCalibration,
-    resetCalibration,
-  } = useMonitorConfigDraft(isOpen, config);
+  const { draft, isSaving, updateDraft, persistDraft, updateCalibration, nudgeCalibration, resetCalibration } =
+    useMonitorConfigDraft(isOpen, config);
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="xl" testId="monitor-config-modal">
@@ -111,10 +103,7 @@ export function MonitorConfigModal({
         </div>
       </ModalBody>
 
-      <ModalFooter className="justify-between">
-        <span className="text-caption text-live-foreground">
-          {savedNotice ? 'Calibração aplicada e sincronizada com o telão.' : ''}
-        </span>
+      <ModalFooter className="justify-end">
         <div className="flex items-center gap-2">
           <Button variant="secondary" size="sm" onClick={onClose}>
             Fechar
