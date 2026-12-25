@@ -13,6 +13,15 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
 
 ---
 
+## Bugs
+
+- [ ] **Palco & Recados — Clicar em `Projetar` com campo vazio mostra "Recado do palco removido."**
+  - Quando não há texto digitado (e nenhum recado ativo), `sendMessage()` em `slices/stage/ui/hooks/usePastorNoteForm.ts` chama `setPastorMessage(null)` e dispara `toast.success('Recado do palco removido.')`, o que não faz sentido.
+  - **Correção esperada:** desabilitar `Projetar` quando vazio (ou validar e mostrar aviso para digitar um recado), deixando remoção apenas para o botão explícito de ocultar quando há recado ativo.
+  - ![Toast incorreto ao projetar recado vazio](stage-empty-message-toast.jpg)
+
+---
+
 ## Ajustes de UI e UX
 
 - [ ] **Arquivos (PPTX) — Remover botão `+ Roteiro` da linha**
