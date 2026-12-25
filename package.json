@@ -25,7 +25,8 @@
     "format:check": "bun x biome format",
     "lint": "bun x eslint packages/core/src slices/ apps/",
     "lint:docs": "bun x eslint packages/core/src slices/ apps/ --rule 'jsdoc/require-jsdoc: error'",
-    "analyze": "bun x fallow --only dead-code,dupes,health"
+    "analyze": "bun x fallow --only dead-code,dupes,health",
+    "hooks:install": "git config core.hooksPath .githooks"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

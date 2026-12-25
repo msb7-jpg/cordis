@@ -42,7 +42,7 @@ check: ## Executa todos os gates mecanicos (tsc, biome, eslint, fallow, bun test
 	bun run format:check
 	bun run lint
 	bun run analyze
-	bun test
+	CI=true bun test
 
 win-app: ## [Windows] Sobe Daemon + UI no WSL e abre janela desktop limpa via Edge (--app)
 	@echo "Iniciando Daemon + UI no WSL e abrindo janela nativa no Windows..."
