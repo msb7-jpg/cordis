@@ -15,7 +15,6 @@ import { displayService } from '../services/display-service';
 interface MonitorConfigDraftState {
   draft: ProjectorDisplayConfig;
   isSaving: boolean;
-  savedNotice: boolean;
   updateDraft: (updater: (prev: ProjectorDisplayConfig) => ProjectorDisplayConfig) => void;
   persistDraft: (nextDraft: ProjectorDisplayConfig) => Promise<void>;
   updateCalibration: (patch: Partial<ProjectorDisplayConfig['calibration']>) => void;
@@ -33,14 +32,12 @@ interface MonitorConfigDraftState {
 export function useMonitorConfigDraft(isOpen: boolean, config: ProjectorDisplayConfig): MonitorConfigDraftState {
   const draft = useSignal<ProjectorDisplayConfig>(config);
   const isSaving = useSignal(false);
-  const savedNotice = useSignal(false);
 
   useEffect(() => {
     if (isOpen) {
       draft.value = config;
-      savedNotice.value = false;
     }
-  }, [isOpen, config, draft, savedNotice]);
+  }, [isOpen, config, draft]);
 
   const updateDraft = (updater: (prev: ProjectorDisplayConfig) => ProjectorDisplayConfig) => {
     draft.value = updater(draft.value);
@@ -49,10 +46,8 @@ export function useMonitorConfigDraft(isOpen: boolean, config: ProjectorDisplayC
   const persistDraft = async (nextDraft: ProjectorDisplayConfig) => {
     draft.value = nextDraft;
     isSaving.value = true;
-    savedNotice.value = false;
     try {
       await displayService.saveProjectorConfig(nextDraft);
-      savedNotice.value = true;
       toast.success('Configuração de monitor aplicada.');
     } catch (error) {
       toast.error('Falha ao aplicar configuração do monitor', {
@@ -98,7 +93,6 @@ export function useMonitorConfigDraft(isOpen: boolean, config: ProjectorDisplayC
   return {
     draft: draft.value,
     isSaving: isSaving.value,
-    savedNotice: savedNotice.value,
     updateDraft,
     persistDraft,
     updateCalibration,

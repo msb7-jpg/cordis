@@ -186,7 +186,6 @@ export function PptxFilesPanel({ onSelectDeck, onAddToLiturgy }: PptxFilesPanelP
                 isMarqueeActive={controller.isMarqueeActive}
                 onItemClick={controller.handleItemClick}
                 onSelectDeck={onSelectDeck}
-                onAddToLiturgy={onAddToLiturgy}
                 onDeleteDeck={deckId => void controller.handleDeleteDeck(deckId)}
                 onRerenderDeck={deckId => void controller.handleRerenderDeck(deckId)}
                 onOpenContextMenu={(posX, posY, isBatch) => {

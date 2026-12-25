@@ -11,7 +11,6 @@ interface TimerModeInputProps {
   mode: StageTimerMode;
   minutes: string;
   targetTime: string;
-  hasError: boolean;
   targetPreviewSeconds: number | null;
   onMinutesChange: (value: string) => void;
   onTargetTimeChange: (value: string) => void;
@@ -24,7 +23,6 @@ export function TimerModeInput({
   mode,
   minutes,
   targetTime,
-  hasError,
   targetPreviewSeconds,
   onMinutesChange,
   onTargetTimeChange,
@@ -55,7 +53,6 @@ export function TimerModeInput({
         value={targetTime}
         onChange={event => onTargetTimeChange(event.target.value)}
         placeholder="Ex: 7:30 ou 19:30"
-        aria-invalid={hasError || undefined}
       />
     </Field>
   );

@@ -35,25 +35,16 @@ export function AlertsTabPanel({ stageState }: AlertsTabPanelProps) {
   const alertMessage = useSignal('');
   const alertStyle = useSignal<AlertStyle>('classic');
   const alertDuration = useSignal(15);
-  const alertError = useSignal<string | null>(null);
-  const alertSuccess = useSignal(false);
 
   const handleTriggerAlert = async () => {
     if (!alertMessage.value.trim()) {
-      const message = 'Digite a mensagem do alerta para disparar.';
-      alertError.value = message;
-      alertSuccess.value = false;
-      toast.error(message);
+      toast.error('Digite a mensagem do alerta para disparar.');
       return;
     }
     if (!Number.isFinite(alertDuration.value) || alertDuration.value < 3 || alertDuration.value > 600) {
-      const message = 'A duração do alerta deve estar entre 3 e 600 segundos.';
-      alertError.value = message;
-      alertSuccess.value = false;
-      toast.error(message);
+      toast.error('A duração do alerta deve estar entre 3 e 600 segundos.');
       return;
     }
-    alertError.value = null;
     try {
       await stageService.triggerAlert({
         label: alertLabel.value,
@@ -62,15 +53,9 @@ export function AlertsTabPanel({ stageState }: AlertsTabPanelProps) {
         durationSeconds: alertDuration.value,
       });
       alertMessage.value = '';
-      alertSuccess.value = true;
       toast.success('Alerta disparado no telão.');
-      setTimeout(() => {
-        alertSuccess.value = false;
-      }, 2500);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Falha ao projetar alerta.';
-      alertSuccess.value = false;
-      alertError.value = message;
       toast.error('Falha ao projetar alerta', { description: message });
     }
   };
@@ -140,16 +125,10 @@ export function AlertsTabPanel({ stageState }: AlertsTabPanelProps) {
             value={alertMessage.value}
             onChange={event => {
               alertMessage.value = event.target.value;
-              if (alertError.value) alertError.value = null;
             }}
             placeholder="Ex: Pais do pequeno Davi, comparecer ao berçário"
           />
         </Field>
-
-        {alertError.value && <p className="text-caption font-medium text-destructive-foreground">{alertError.value}</p>}
-        {alertSuccess.value && (
-          <p className="text-caption font-medium text-live-foreground">Alerta disparado no telão.</p>
-        )}
 
         <div className="flex flex-wrap items-end justify-between gap-4 pt-2">
           <div className="flex flex-col gap-1">

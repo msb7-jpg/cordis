@@ -38,10 +38,7 @@ async function confirmRunningReset(timer: LiveStageState['timer']): Promise<bool
   });
 }
 
-async function sendTimerPayload(params: DispatchTimerParams): Promise<{
-  error: string | null;
-  normalizedTarget?: string;
-}> {
+async function sendTimerPayload(params: DispatchTimerParams): Promise<{ normalizedTarget?: string }> {
   const result = buildTimerPayload({
     action: params.action,
     mode: params.mode,
@@ -55,25 +52,22 @@ async function sendTimerPayload(params: DispatchTimerParams): Promise<{
   if (result.error || !result.payload) {
     const message = result.error ?? 'Parâmetros inválidos.';
     toast.error('Cronômetro inválido', { description: message });
-    return { error: message };
+    return {};
   }
   await stageService.controlTimer(result.payload);
   if (params.action === 'start' && params.projectOnScreen) toast.success('Cronômetro projetado no telão.');
-  return { error: null, normalizedTarget: result.normalizedTarget };
+  return { normalizedTarget: result.normalizedTarget };
 }
 
 /**
  * Executa ação de iniciar/reprojetar (preservando tempo restante) ou reiniciar (com confirmação se ativo).
  *
  * @param params - Estado atual do cronômetro e parâmetros do formulário.
- * @returns Mensagem de erro opcional e horário alvo normalizado.
+ * @returns Horário alvo normalizado quando aplicável.
  */
-export async function executeTimerDispatch(params: DispatchTimerParams): Promise<{
-  error: string | null;
-  normalizedTarget?: string;
-}> {
+export async function executeTimerDispatch(params: DispatchTimerParams): Promise<{ normalizedTarget?: string }> {
   if (params.action === 'reset' && !(await confirmRunningReset(params.timer))) {
-    return { error: null };
+    return {};
   }
   if (canResumeTimer(params)) {
     await stageService.controlTimer({
@@ -84,7 +78,7 @@ export async function executeTimerDispatch(params: DispatchTimerParams): Promise
       projectOnScreen: true,
     });
     toast.info('Cronômetro projetado no telão.');
-    return { error: null };
+    return {};
   }
   return sendTimerPayload(params);
 }

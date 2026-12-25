@@ -18,7 +18,6 @@ interface PptxDeckRowProps {
   isMarqueeActive: boolean;
   onItemClick: (id: string, event: React.MouseEvent) => { handledAsMultiSelect: boolean };
   onSelectDeck?: (deck: PptxPresentation) => void;
-  onAddToLiturgy?: (deck: PptxPresentation) => void;
   onDeleteDeck: (deckId: string) => void;
   onRerenderDeck?: (deckId: string) => void;
   onOpenContextMenu: (posX: number, posY: number, isBatch: boolean) => void;
@@ -36,7 +35,6 @@ export function PptxDeckRow({
   isMarqueeActive,
   onItemClick,
   onSelectDeck,
-  onAddToLiturgy,
   onDeleteDeck,
   onRerenderDeck,
   onOpenContextMenu,
@@ -107,9 +105,6 @@ export function PptxDeckRow({
               <RefreshCw className={isRerendering ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'} />
             </Button>
           )}
-          <Button variant="subtle" size="xs" onClick={() => onAddToLiturgy?.(deck)} title="Adicionar ao Roteiro">
-            + Roteiro
-          </Button>
           <Button
             variant="ghost"
             size="icon-xs"

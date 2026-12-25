@@ -30,7 +30,7 @@ interface ProjectionThemeModalProps {
  */
 export function ProjectionThemeModal({ isOpen, onClose, globalTheme }: ProjectionThemeModalProps) {
   const themeDraft = useProjectionThemeDraft(isOpen, globalTheme);
-  const { draft, isSaving, savedNotice, updateDraft, resetDefaults, saveTheme } = themeDraft;
+  const { draft, isSaving, updateDraft, resetDefaults, saveTheme } = themeDraft;
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="xl" testId="projection-theme-modal">
@@ -146,12 +146,9 @@ export function ProjectionThemeModal({ isOpen, onClose, globalTheme }: Projectio
       </ModalBody>
 
       <ModalFooter className="justify-between">
-        <div className="flex items-center gap-3">
-          <Button variant="ghost" size="sm" onClick={resetDefaults}>
-            Restaurar Padrões
-          </Button>
-          {savedNotice && <span className="text-caption text-live-foreground">Tema Global aplicado no telão.</span>}
-        </div>
+        <Button variant="ghost" size="sm" onClick={resetDefaults}>
+          Restaurar Padrões
+        </Button>
         <div className="flex items-center gap-2">
           <Button variant="secondary" size="sm" onClick={onClose}>
             Fechar

@@ -3,7 +3,7 @@
  * @description Editor Visual de Músicas (estilo MusicView.java) com preview 16:9 em tempo real, fundo associado, busca online sem API key e importação .zip.
  */
 
-import { CheckCircle2, AlertCircle, FileArchive, Globe, Music, Upload } from '@ui/components/ui/icons';
+import { FileArchive, Globe, Music, Upload } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { FileInput } from '@ui/components/ui/file-input';
 import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
@@ -120,24 +120,6 @@ function renderImporterTabBody(
   );
 }
 
-function renderStatusBanner(status: { type: 'success' | 'error'; text: string } | null) {
-  if (!status) return null;
-  const isError = status.type === 'error';
-  return (
-    <Surface
-      tone={isError ? 'destructive' : 'positive'}
-      border={isError ? 'destructive' : 'positive'}
-      radius="lg"
-      padding="bar-sm"
-      gap="sm"
-      className="mt-4 flex items-center"
-    >
-      {isError ? <AlertCircle className="h-4 w-4 shrink-0" /> : <CheckCircle2 className="h-4 w-4 shrink-0" />}
-      <span>{status.text}</span>
-    </Surface>
-  );
-}
-
 /**
  * Modal unificado de Edição Visual de Músicas, Busca Online e Importação de Backup.
  */
@@ -147,7 +129,6 @@ export function SongImporterModal({ isOpen, onClose, onImported, songToEdit }: S
   const activeTab = controller.activeTab.value;
   const selectTab = (tab: SongImporterTab) => {
     controller.activeTab.value = tab;
-    controller.status.value = null;
   };
   const modalTitle = songToEdit
     ? `Editar Música: ${controller.title.value || songToEdit.title}`
@@ -177,10 +158,7 @@ export function SongImporterModal({ isOpen, onClose, onImported, songToEdit }: S
       />
 
       <ModalBody padding="lg">
-        <div className="text-xs">
-          {renderImporterTabBody(activeTab, controller, songToEdit)}
-          {renderStatusBanner(controller.status.value)}
-        </div>
+        <div className="text-xs">{renderImporterTabBody(activeTab, controller, songToEdit)}</div>
       </ModalBody>
     </Modal>
   );
