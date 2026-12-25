@@ -1,6 +1,7 @@
-import { describe, it, expect, beforeAll, afterAll } from 'bun:test';
+import { describe, it, expect, beforeAll, beforeEach, afterAll } from 'bun:test';
 import { join } from 'node:path';
-import { unlinkSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import type { ScreenState, ActionCommand } from '@cordis/core';
 import { INITIAL_SCREEN_STATE } from '@cordis/core';
 import { DagRunner } from '../dag-runner';
@@ -8,26 +9,39 @@ import { AutomationRepository } from '../automation-repository';
 import type { ActionNotifyPayload, AutomationGraph } from '../../contracts/automation-contracts';
 
 describe('DagRunner (slices/automation/daemon)', () => {
-  const testJsonPath = join(process.cwd(), 'slices/automation/daemon/__tests__/dag-test.json');
+  let tempDir = '';
+  let testJsonPath = '';
   let repository: AutomationRepository;
   let mockHttpServer: ReturnType<typeof Bun.serve>;
+  let mockHttpBaseUrl = '';
   let httpRequestsReceived: string[] = [];
 
   beforeAll(() => {
+    tempDir = mkdtempSync(join(tmpdir(), 'cordis-dag-'));
+    testJsonPath = join(tempDir, 'dag-test.json');
+    repository = new AutomationRepository(testJsonPath);
     mockHttpServer = Bun.serve({
-      port: 4567,
+      port: 0,
       async fetch(req) {
         const url = new URL(req.url);
         httpRequestsReceived.push(url.pathname);
+        if (url.pathname === '/api/fail-500') {
+          return new Response(JSON.stringify({ ok: false, error: 'boom' }), { status: 500 });
+        }
         return new Response(JSON.stringify({ ok: true }));
       },
     });
+    mockHttpBaseUrl = `http://127.0.0.1:${mockHttpServer.port}`;
+  });
+
+  beforeEach(() => {
+    httpRequestsReceived = [];
   });
 
   afterAll(() => {
-    mockHttpServer.stop();
-    if (existsSync(testJsonPath)) {
-      unlinkSync(testJsonPath);
+    mockHttpServer?.stop(true);
+    if (tempDir && existsSync(tempDir)) {
+      rmSync(tempDir, { recursive: true, force: true });
     }
   });
 
@@ -119,7 +133,7 @@ describe('DagRunner (slices/automation/daemon)', () => {
           label: 'Chama API de Luzes',
           position: { x: 100, y: 0 },
           actionHttpConfig: {
-            url: 'http://localhost:4567/api/dmx/preset-1',
+            url: `${mockHttpBaseUrl}/api/dmx/preset-1`,
             method: 'POST',
             timeoutMs: 800,
           },
@@ -172,13 +186,130 @@ describe('DagRunner (slices/automation/daemon)', () => {
     repository.save(testGraph);
     const runner = new DagRunner(repository, null, null);
 
-    // Deve resolver sem estourar exceção não tratada e registrar o trace
+    // Deve resolver sem estourar exceção não tratada e registrar o erro no trace
     const result = await runner.executeTrigger('ON_OUTPUT_CONTROL', {
       triggerType: 'ON_OUTPUT_CONTROL',
       state: INITIAL_SCREEN_STATE,
     });
     expect(result.executed).toBe(2);
+    expect(result.errors).toBe(1);
     expect(result.steps.length).toBe(2);
+    expect(result.steps[1]?.status).toBe('error');
+  });
+
+  it('registra status 500 e ok=false no output quando ação HTTP recebe erro do servidor', async () => {
+    const testGraph: AutomationGraph = {
+      version: 1,
+      enabled: true,
+      obsConnection: { host: 'localhost', port: 4455, autoReconnect: false },
+      nodes: [
+        {
+          id: 'trig-500',
+          kind: 'TRIGGER',
+          label: 'Trigger 500',
+          position: { x: 0, y: 0 },
+          triggerConfig: { type: 'ON_SLIDE_CHANGE' },
+        },
+        {
+          id: 'act-500',
+          kind: 'ACTION_HTTP',
+          label: 'Endpoint 500',
+          position: { x: 100, y: 0 },
+          actionHttpConfig: {
+            url: `${mockHttpBaseUrl}/api/fail-500`,
+            method: 'POST',
+            timeoutMs: 800,
+          },
+        },
+      ],
+      edges: [{ id: 'e-500', source: 'trig-500', target: 'act-500', conditionOutcome: 'always' }],
+    };
+
+    repository.save(testGraph);
+    const runner = new DagRunner(repository, null, null);
+    const trace = await runner.executeTrigger('ON_SLIDE_CHANGE', {
+      triggerType: 'ON_SLIDE_CHANGE',
+      state: INITIAL_SCREEN_STATE,
+    });
+    expect(trace.steps[1]?.output?.status).toBe(500);
+    expect(trace.steps[1]?.output?.ok).toBe(false);
+  });
+
+  it('não quebra com regex inválida em nó CONDITION e não aciona ramo true', async () => {
+    const testGraph: AutomationGraph = {
+      version: 1,
+      enabled: true,
+      obsConnection: { host: 'localhost', port: 4455, autoReconnect: false },
+      nodes: [
+        {
+          id: 'trig-bad-rx',
+          kind: 'TRIGGER',
+          label: 'Trigger',
+          position: { x: 0, y: 0 },
+          triggerConfig: { type: 'ON_SLIDE_CHANGE' },
+        },
+        {
+          id: 'cond-bad-rx',
+          kind: 'CONDITION',
+          label: 'Regex Inválida',
+          position: { x: 100, y: 0 },
+          conditionConfig: { field: 'content', operator: 'regex', value: '[unclosed' },
+        },
+        {
+          id: 'act-never',
+          kind: 'ACTION_HTTP',
+          label: 'Nunca Deve Rodar',
+          position: { x: 200, y: 0 },
+          actionHttpConfig: {
+            url: `${mockHttpBaseUrl}/api/never-hit`,
+            method: 'POST',
+            timeoutMs: 500,
+          },
+        },
+      ],
+      edges: [
+        { id: 'e1', source: 'trig-bad-rx', target: 'cond-bad-rx', conditionOutcome: 'always' },
+        { id: 'e2', source: 'cond-bad-rx', target: 'act-never', conditionOutcome: 'true' },
+      ],
+    };
+
+    repository.save(testGraph);
+    const runner = new DagRunner(repository, null, null);
+    const trace = await runner.executeTrigger('ON_SLIDE_CHANGE', {
+      triggerType: 'ON_SLIDE_CHANGE',
+      state: { ...INITIAL_SCREEN_STATE, foreground: { ...INITIAL_SCREEN_STATE.foreground, content: ['Teste'] } },
+    });
+    expect(trace.steps[1]?.conditionResult).toBe(false);
+    expect(httpRequestsReceived).toEqual([]);
+  });
+
+  it('rejeita grafo cíclico ao salvar no AutomationRepository', () => {
+    const cyclicGraph: AutomationGraph = {
+      version: 1,
+      enabled: true,
+      obsConnection: { host: 'localhost', port: 4455, autoReconnect: false },
+      nodes: [
+        {
+          id: 'a',
+          kind: 'CONDITION',
+          label: 'A',
+          position: { x: 0, y: 0 },
+          conditionConfig: { field: 'mode', operator: 'equals', value: 'SONG' },
+        },
+        {
+          id: 'b',
+          kind: 'CONDITION',
+          label: 'B',
+          position: { x: 100, y: 0 },
+          conditionConfig: { field: 'mode', operator: 'equals', value: 'BIBLE' },
+        },
+      ],
+      edges: [
+        { id: 'e-ab', source: 'a', target: 'b', conditionOutcome: 'true' },
+        { id: 'e-ba', source: 'b', target: 'a', conditionOutcome: 'true' },
+      ],
+    };
+    expect(() => repository.save(cyclicGraph)).toThrow();
   });
 
   it('retorna steps estruturados com viaEdgeId e avalia outputControl específico', async () => {
@@ -261,7 +392,7 @@ describe('DagRunner (slices/automation/daemon)', () => {
           label: 'Webhook Match',
           position: { x: 200, y: 0 },
           actionHttpConfig: {
-            url: 'http://localhost:4567/api/regex-matched',
+            url: `${mockHttpBaseUrl}/api/regex-matched`,
             method: 'POST',
             timeoutMs: 1000,
           },

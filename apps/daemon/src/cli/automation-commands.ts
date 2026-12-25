@@ -4,7 +4,7 @@
  */
 
 import type { CliCommandHandler, CliContext } from './client';
-import { requestApi } from './client';
+import { exitWithCliError, requestApi } from './client';
 
 interface AutomationFlowSummary {
   id: string;
@@ -167,8 +167,7 @@ async function handleList(context: CliContext): Promise<boolean> {
 async function handleGet(context: CliContext): Promise<boolean> {
   const flowId = context.tertiary;
   if (!flowId) {
-    console.error('Uso: cordis automation get <flowId>');
-    process.exit(1);
+    exitWithCliError(context, 'INVALID_ARGUMENT', 'Uso: cordis automation get <flowId>');
   }
   const result = await requestApi<AutomationGraphResponse>(context, '/api/automation');
   const nodes = filterFlowNodes(result.data.graph.nodes, flowId);
@@ -288,8 +287,7 @@ async function handleNode(context: CliContext): Promise<boolean> {
   const flowId = context.positionals[2];
   const nodeId = context.positionals[3];
   if (!flowId || !nodeId) {
-    console.error('Uso: cordis automation node <flowId> <nodeId>');
-    process.exit(1);
+    exitWithCliError(context, 'INVALID_ARGUMENT', 'Uso: cordis automation node <flowId> <nodeId>');
   }
 
   const [graphResult, historyResult] = await Promise.all([
@@ -301,8 +299,7 @@ async function handleNode(context: CliContext): Promise<boolean> {
   const node =
     flowNodes.find(item => item.id === nodeId) ?? graphResult.data.graph.nodes.find(item => item.id === nodeId);
   if (!node) {
-    console.error(`Nó "${nodeId}" não encontrado no fluxo "${flowId}".`);
-    process.exit(1);
+    exitWithCliError(context, 'NOT_FOUND', `Nó "${nodeId}" não encontrado no fluxo "${flowId}".`);
   }
 
   const latestStep = historyResult.data

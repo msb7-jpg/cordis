@@ -12,21 +12,36 @@
 import { parseArgs } from 'node:util';
 import { AUTOMATION_COMMANDS } from './cli/automation-commands';
 import type { CliCommandHandler, CliContext } from './cli/client';
-import { printHelp } from './cli/client';
+import { exitWithCliError, printHelp } from './cli/client';
 import { CONTENT_COMMANDS } from './cli/content-commands';
 import { PROJECTION_COMMANDS } from './cli/projection-commands';
 import { SYSTEM_COMMANDS } from './cli/system-commands';
 
-const { values, positionals } = parseArgs({
-  args: Bun.argv.slice(2),
-  options: {
-    help: { type: 'boolean', short: 'h' },
-    json: { type: 'boolean', short: 'j' },
-    url: { type: 'string', default: 'http://localhost:4040' },
-  },
-  allowPositionals: true,
-});
+const rawArgs = Bun.argv.slice(2);
+const hasJsonFlag = rawArgs.includes('--json') || rawArgs.includes('-j');
 
+let parsedArgs: ReturnType<typeof parseArgs>;
+try {
+  parsedArgs = parseArgs({
+    args: rawArgs,
+    options: {
+      help: { type: 'boolean', short: 'h' },
+      json: { type: 'boolean', short: 'j' },
+      url: { type: 'string', default: 'http://localhost:4040' },
+    },
+    allowPositionals: true,
+  });
+} catch (error: unknown) {
+  const message = error instanceof Error ? error.message : 'Argumentos inválidos.';
+  if (hasJsonFlag) {
+    console.error(JSON.stringify({ ok: false, code: 'INVALID_ARGUMENT', error: message }));
+  } else {
+    console.error(`\x1b[31m[Erro]\x1b[0m ${message}`);
+  }
+  process.exit(1);
+}
+
+const { values, positionals } = parsedArgs;
 const firstPositional = positionals[0];
 if (values.help || !firstPositional) {
   printHelp();
@@ -34,7 +49,7 @@ if (values.help || !firstPositional) {
 }
 
 const context: CliContext = {
-  baseUrl: values.url || 'http://localhost:4040',
+  baseUrl: typeof values.url === 'string' && values.url ? values.url : 'http://localhost:4040',
   isJson: Boolean(values.json),
   positionals,
   primary: firstPositional.toLowerCase(),
@@ -54,7 +69,8 @@ if (handler && (await handler(context))) {
   process.exit(0);
 }
 
-console.error(
-  `\x1b[31mComando desconhecido:\x1b[0m "${context.primary} ${context.secondary}". Digite \x1b[1mcordis --help\x1b[0m para ver a lista de comandos.`,
+exitWithCliError(
+  context,
+  'UNKNOWN_COMMAND',
+  `Comando desconhecido: "${[context.primary, context.secondary].filter(Boolean).join(' ')}". Digite "cordis --help" para ver a lista de comandos.`,
 );
-process.exit(1);

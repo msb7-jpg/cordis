@@ -4,7 +4,7 @@
  */
 
 import type { CliCommandHandler, CliContext } from './client';
-import { dispatchFsm, requestApi } from './client';
+import { dispatchFsm, exitWithCliError, parseStrictNonNegativeInt, requestApi } from './client';
 
 const MEDIA_TYPE_VIDEO = 'VIDEO' as const;
 
@@ -106,8 +106,7 @@ const MEDIA_SUBCOMMANDS: Record<string, CliCommandHandler> = {
   bg: async context => {
     const mediaId = context.tertiary;
     if (!mediaId) {
-      console.error('Uso: cordis media bg <mediaId>');
-      process.exit(1);
+      exitWithCliError(context, 'INVALID_ARGUMENT', 'Uso: cordis media bg <mediaId>');
     }
 
     const mediaResult = await requestApi<{ ok: boolean; data: { id: string; path: string; type: string } }>(
@@ -120,7 +119,7 @@ const MEDIA_SUBCOMMANDS: Record<string, CliCommandHandler> = {
       type: 'SET_BACKGROUND',
       background: {
         type: isVideo ? 'video' : 'image',
-        source: mediaResult.data.path,
+        source: `/api/media/stream/${encodeURIComponent(mediaResult.data.id)}`,
         loop: isVideo,
         muted: true,
       },
@@ -155,65 +154,75 @@ const STAGE_SUBCOMMANDS: Record<string, CliCommandHandler> = {
   alert: async context => {
     const text = context.positionals.slice(2).join(' ');
     if (!text) {
-      console.error('Uso: cordis stage alert "<texto do aviso>"');
-      process.exit(1);
+      exitWithCliError(context, 'INVALID_ARGUMENT', 'Uso: cordis stage alert "<texto do aviso>"');
     }
-    const result = await requestApi<{ id: string; text: string }>(context, '/api/stage/alert', {
-      method: 'POST',
-      body: JSON.stringify({
-        text,
-        durationSeconds: 15,
-        position: 'BOTTOM',
-        showOnProjector: true,
-        showOnStage: true,
-        showOnBroadcast: true,
-      }),
-    });
+    const result = await requestApi<{ ok: boolean; data: { id: string; message: string } }>(
+      context,
+      '/api/stage/alert',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          label: 'AVISO',
+          message: text,
+          durationSeconds: 15,
+          position: 'bottom',
+        }),
+      },
+    );
     if (context.isJson) {
       console.log(JSON.stringify(result));
     } else {
-      console.log(`\x1b[32m✔\x1b[0m Alerta Lower Third enfileirado: "${result.text}"`);
+      console.log(`\x1b[32m✔\x1b[0m Alerta Lower Third enfileirado: "${result.data.message}"`);
     }
     return true;
   },
   countdown: async context => {
-    const seconds = parseInt(context.tertiary || '300', 10);
-    const result = await requestApi(context, '/api/stage/countdown', {
+    const rawSeconds = context.tertiary;
+    const durationSeconds = rawSeconds ? parseStrictNonNegativeInt(rawSeconds) : 300;
+    if (durationSeconds === null || durationSeconds < 1 || durationSeconds > 86400) {
+      exitWithCliError(
+        context,
+        'INVALID_ARGUMENT',
+        'Informe uma duração inteira entre 1 e 86400 segundos. Ex: cordis stage countdown 300',
+      );
+    }
+    const result = await requestApi<{ ok: boolean; data: { durationSeconds: number } }>(context, '/api/stage/timer', {
       method: 'POST',
       body: JSON.stringify({
+        action: 'start',
         mode: 'DURATION',
-        durationSeconds: Number.isNaN(seconds) ? 300 : seconds,
+        durationSeconds,
         label: 'Início do Culto',
-        showOnProjectorOverlay: true,
-        showOnStage: true,
-        isRunning: true,
+        projectOnScreen: true,
       }),
     });
     if (context.isJson) {
       console.log(JSON.stringify(result));
     } else {
-      console.log(`\x1b[32m✔\x1b[0m Cronômetro iniciado (${seconds}s).`);
+      console.log(`\x1b[32m✔\x1b[0m Cronômetro iniciado (${result.data.durationSeconds}s).`);
     }
     return true;
   },
   message: async context => {
     const text = context.positionals.slice(2).join(' ');
     if (!text) {
-      console.error('Uso: cordis stage message "<mensagem ao pastor>"');
-      process.exit(1);
+      exitWithCliError(context, 'INVALID_ARGUMENT', 'Uso: cordis stage message "<mensagem ao pastor>"');
     }
-    const result = await requestApi<{ id: string; text: string }>(context, '/api/stage/message', {
-      method: 'POST',
-      body: JSON.stringify({
-        text,
-        urgent: true,
-        durationSeconds: 60,
-      }),
-    });
+    const result = await requestApi<{ ok: boolean; data: { id: string; message: string } | null }>(
+      context,
+      '/api/stage/pastor-message',
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          message: text,
+          level: 'urgent',
+        }),
+      },
+    );
     if (context.isJson) {
       console.log(JSON.stringify(result));
     } else {
-      console.log(`\x1b[32m✔\x1b[0m Mensagem enviada ao monitor de palco: "${result.text}"`);
+      console.log(`\x1b[32m✔\x1b[0m Mensagem enviada ao monitor de palco: "${result.data?.message ?? ''}"`);
     }
     return true;
   },

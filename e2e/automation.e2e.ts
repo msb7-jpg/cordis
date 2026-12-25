@@ -25,9 +25,10 @@ test.describe('Automation Modal & Run History Viewer', () => {
     await modal.getByRole('button', { name: /Histórico/i }).click();
     await expect(modal.getByText(/Últimas Execuções/)).toBeVisible();
 
-    // If runs exist, click the first run and verify the inspector pane appears
+    // Assert explicitly on whichever state is rendered (avoid silent skips)
     const runEntries = modal.locator('[data-testid^="history-entry-"]');
-    if ((await runEntries.count()) > 0) {
+    const entryCount = await runEntries.count();
+    if (entryCount > 0) {
       await runEntries.first().click();
       await expect(modal.getByTestId('history-trace-steps')).toBeVisible();
       await expect(modal.getByTestId('history-inspector')).toBeVisible();

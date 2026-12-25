@@ -100,6 +100,10 @@ function applyPresentItem(
     };
   }
 
+  const maxIndex = Math.max(0, action.foreground.totalSlides - 1);
+  const rawIndex = action.foreground.slideIndex;
+  const clampedIndex = Number.isFinite(rawIndex) ? Math.max(0, Math.min(Math.trunc(rawIndex), maxIndex)) : 0;
+
   return {
     ...state,
     version,
@@ -107,7 +111,7 @@ function applyPresentItem(
     projectedAt: timestamp,
     mode: action.mode,
     activeItemId: action.itemId,
-    foreground: resolveForegroundSlide(action.foreground, action.foreground.slideIndex),
+    foreground: resolveForegroundSlide(action.foreground, clampedIndex),
     background: action.background ?? state.worshipBackground,
     outputControl,
   };
@@ -137,8 +141,11 @@ export function fsmReducer(state: ScreenState, action: ActionCommand): ScreenSta
         ? state
         : applySlideTransition(state, Math.max(state.foreground.slideIndex - 1, 0), version, timestamp);
 
-    case 'NAV_GOTO':
-      return applySlideTransition(state, Math.max(0, Math.min(action.slideIndex, maxSlideIndex)), version, timestamp);
+    case 'NAV_GOTO': {
+      if (!Number.isFinite(action.slideIndex)) return state;
+      const targetIndex = Math.max(0, Math.min(Math.trunc(action.slideIndex), maxSlideIndex));
+      return applySlideTransition(state, targetIndex, version, timestamp);
+    }
 
     case 'TOGGLE_OUTPUT_CONTROL':
       return {

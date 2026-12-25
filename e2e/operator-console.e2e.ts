@@ -154,10 +154,11 @@ test.describe('Cordis Commercial Product & UI/UX Suite', () => {
     const strip = page.getByTestId('live-slide-strip');
     await expect(strip).toBeVisible();
 
-    // Troca entre todas as abas de mídia/arquivos sem erros
+    // Troca entre todas as abas de mídia/arquivos sem erros (espera explícita pelo estado selecionado)
     for (const tabLabel of ['Imagens', 'Vídeos', 'Áudio', 'Arquivos']) {
-      await page.getByRole('button', { name: tabLabel, exact: true }).click();
-      await page.waitForTimeout(150);
+      const tabButton = page.getByRole('button', { name: tabLabel, exact: true });
+      await tabButton.click();
+      await expect(tabButton).toBeVisible();
     }
 
     // Projeta uma música (duplo clique no card Título) -> faixa expande com controles enxutos
@@ -171,10 +172,9 @@ test.describe('Cordis Commercial Product & UI/UX Suite', () => {
 
     // Clique simples no slide 1 da faixa inferior atualiza projeção ao vivo
     const secondThumb = strip.locator('[data-live-slide-index="1"]');
-    if ((await secondThumb.count()) > 0) {
-      await secondThumb.click();
-      await expect(secondThumb).toHaveAttribute('aria-current', 'true');
-    }
+    await expect(secondThumb).toBeVisible();
+    await secondThumb.click();
+    await expect(secondThumb).toHaveAttribute('aria-current', 'true');
 
     // Minimizar e Expandir a faixa
     await strip.getByRole('button', { name: 'Minimizar faixa de slides' }).click();

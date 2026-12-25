@@ -4,14 +4,13 @@
  */
 
 import type { CliCommandHandler, CliContext } from './client';
-import { dispatchFsm, requestApi } from './client';
+import { dispatchFsm, exitWithCliError, parseStrictNonNegativeInt, requestApi } from './client';
 
 const SONG_SUBCOMMANDS: Record<string, CliCommandHandler> = {
   search: async context => {
     const query = context.positionals.slice(2).join(' ');
     if (!query) {
-      console.error('Uso: cordis song search <termo>');
-      process.exit(1);
+      exitWithCliError(context, 'INVALID_ARGUMENT', 'Uso: cordis song search <termo>');
     }
     const result = await requestApi<{ ok: boolean; data: Array<{ id: string; title: string; artist: string }> }>(
       context,
@@ -30,10 +29,13 @@ const SONG_SUBCOMMANDS: Record<string, CliCommandHandler> = {
   },
   play: async context => {
     const songId = context.positionals[2];
-    const slideIdx = parseInt(context.positionals[3] || '0', 10);
+    const rawSlideIdx = context.positionals[3];
     if (!songId) {
-      console.error('Uso: cordis song play <songId> [slideIndex]');
-      process.exit(1);
+      exitWithCliError(context, 'INVALID_ARGUMENT', 'Uso: cordis song play <songId> [slideIndex]');
+    }
+    const parsedSlideIdx = rawSlideIdx === undefined ? 0 : parseStrictNonNegativeInt(rawSlideIdx);
+    if (parsedSlideIdx === null) {
+      exitWithCliError(context, 'INVALID_ARGUMENT', 'Informe um slideIndex inteiro >= 0. Ex: cordis song play id 0');
     }
 
     const songData = await requestApi<{
@@ -46,7 +48,8 @@ const SONG_SUBCOMMANDS: Record<string, CliCommandHandler> = {
       slideIndex: index,
       content: section.lines,
     }));
-    const initialLines = slides[slideIdx]?.content ?? slides[0]?.content ?? [];
+    const clampedIdx = slides.length > 0 ? Math.min(parsedSlideIdx, slides.length - 1) : 0;
+    const initialLines = slides[clampedIdx]?.content ?? [];
 
     await dispatchFsm(context, {
       type: 'PRESENT_ITEM',
@@ -56,7 +59,7 @@ const SONG_SUBCOMMANDS: Record<string, CliCommandHandler> = {
         title: songData.data.title,
         content: initialLines,
         slides,
-        slideIndex: slideIdx,
+        slideIndex: clampedIdx,
         totalSlides: slides.length,
       },
     });
@@ -68,26 +71,31 @@ const BIBLE_SUBCOMMANDS: Record<string, CliCommandHandler> = {
   quick: async context => {
     const reference = context.positionals.slice(2).join(' ');
     if (!reference) {
-      console.error('Uso: cordis bible quick <referência> (ex: cordis bible quick jo 3 16)');
-      process.exit(1);
+      exitWithCliError(
+        context,
+        'INVALID_ARGUMENT',
+        'Uso: cordis bible quick <referência> (ex: cordis bible quick jo 3 16)',
+      );
     }
-    const result = await requestApi<{ ok: boolean; data: { reference: string; text: string } }>(
-      context,
-      `/api/bible/quick?ref=${encodeURIComponent(reference)}`,
-    );
+    const result = await requestApi<{
+      ok: boolean;
+      data: { reference: string; verses: Array<{ verse: number; text: string }> };
+    }>(context, `/api/bible/lookup?ref=${encodeURIComponent(reference)}`);
     if (context.isJson) {
       console.log(JSON.stringify(result));
     } else {
       console.log(`\n\x1b[1m\x1b[36m${result.data.reference}\x1b[0m`);
-      console.log(`"${result.data.text}"\n`);
+      for (const verseItem of result.data.verses) {
+        console.log(`${verseItem.verse}. "${verseItem.text}"`);
+      }
+      console.log();
     }
     return true;
   },
   search: async context => {
     const query = context.positionals.slice(2).join(' ');
     if (!query) {
-      console.error('Uso: cordis bible search <termo>');
-      process.exit(1);
+      exitWithCliError(context, 'INVALID_ARGUMENT', 'Uso: cordis bible search <termo>');
     }
     const result = await requestApi<{
       ok: boolean;
@@ -126,8 +134,7 @@ const LITURGY_SUBCOMMANDS: Record<string, CliCommandHandler> = {
   'quick-text': async context => {
     const text = context.positionals.slice(2).join(' ');
     if (!text) {
-      console.error('Uso: cordis liturgy quick-text "<texto de emergência>"');
-      process.exit(1);
+      exitWithCliError(context, 'INVALID_ARGUMENT', 'Uso: cordis liturgy quick-text "<texto de emergência>"');
     }
     const result = await requestApi<{ ok: boolean; message: string }>(context, '/api/liturgy/quick-text', {
       method: 'POST',
@@ -143,8 +150,7 @@ const LITURGY_SUBCOMMANDS: Record<string, CliCommandHandler> = {
   'add-note': async context => {
     const text = context.positionals.slice(2).join(' ');
     if (!text) {
-      console.error('Uso: cordis liturgy add-note "<texto da nota>"');
-      process.exit(1);
+      exitWithCliError(context, 'INVALID_ARGUMENT', 'Uso: cordis liturgy add-note "<texto da nota>"');
     }
     const result = await requestApi<{ ok: boolean; data?: { itemId?: string } }>(context, '/api/liturgy/quick-text', {
       method: 'POST',
@@ -160,8 +166,7 @@ const LITURGY_SUBCOMMANDS: Record<string, CliCommandHandler> = {
   remove: async context => {
     const itemId = context.positionals[2];
     if (!itemId) {
-      console.error('Uso: cordis liturgy remove <itemId>');
-      process.exit(1);
+      exitWithCliError(context, 'INVALID_ARGUMENT', 'Uso: cordis liturgy remove <itemId>');
     }
     const result = await requestApi<{ ok: boolean }>(context, `/api/liturgy/item/${encodeURIComponent(itemId)}`, {
       method: 'DELETE',

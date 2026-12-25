@@ -3,12 +3,22 @@ import { ObsClient } from '../obs-client';
 
 describe('ObsClient (slices/automation/daemon)', () => {
   let mockServer: ReturnType<typeof Bun.serve>;
-  const testPort = 4499;
+  let testPort = 0;
+
+  async function waitForConnected(client: ObsClient, timeoutMs = 2000): Promise<void> {
+    const deadline = Date.now() + timeoutMs;
+    while (!client.getStatus().connected && Date.now() < deadline) {
+      await Bun.sleep(20);
+    }
+    if (!client.getStatus().connected) {
+      throw new Error(`ObsClient não conectou dentro de ${timeoutMs}ms`);
+    }
+  }
 
   beforeAll(() => {
     // Cria servidor WebSocket simulando o OBS Studio v5
     mockServer = Bun.serve({
-      port: testPort,
+      port: 0,
       fetch(req, server) {
         if (server.upgrade(req, { data: undefined })) {
           return undefined;
@@ -58,7 +68,7 @@ describe('ObsClient (slices/automation/daemon)', () => {
                   },
                 }),
               );
-            } else if (requestType === 'ErrorSimulated') {
+            } else if (requestType === 'SetCurrentPreviewScene') {
               ws.send(
                 JSON.stringify({
                   op: 7,
@@ -74,10 +84,11 @@ describe('ObsClient (slices/automation/daemon)', () => {
         },
       },
     });
+    testPort = mockServer.port ?? 0;
   });
 
   afterAll(() => {
-    mockServer.stop();
+    mockServer?.stop(true);
   });
 
   it('conecta ao mock OBS Studio v5 e completa o handshake', async () => {
@@ -87,20 +98,16 @@ describe('ObsClient (slices/automation/daemon)', () => {
       autoReconnect: false,
     });
 
-    client.connect();
+    try {
+      client.connect();
+      await waitForConnected(client);
 
-    // Aguarda o handshake
-    let retries = 20;
-    while (!client.getStatus().connected && retries > 0) {
-      await new Promise(resolve => setTimeout(resolve, 50));
-      retries--;
+      const status = client.getStatus();
+      expect(status.connected).toBe(true);
+      expect(status.port).toBe(testPort);
+    } finally {
+      client.dispose();
     }
-
-    const status = client.getStatus();
-    expect(status.connected).toBe(true);
-    expect(status.port).toBe(testPort);
-
-    client.dispose();
   });
 
   it('envia comando SetCurrentProgramScene e recebe resposta com sucesso', async () => {
@@ -110,19 +117,18 @@ describe('ObsClient (slices/automation/daemon)', () => {
       autoReconnect: false,
     });
 
-    client.connect();
+    try {
+      client.connect();
+      await waitForConnected(client);
 
-    while (!client.getStatus().connected) {
-      await new Promise(resolve => setTimeout(resolve, 30));
+      const response = await client.sendRequest<{ sceneChanged: boolean }>('SetCurrentProgramScene', {
+        sceneName: 'Púlpito',
+      });
+
+      expect(response.sceneChanged).toBe(true);
+    } finally {
+      client.dispose();
     }
-
-    const response = await client.sendRequest<{ sceneChanged: boolean }>('SetCurrentProgramScene', {
-      sceneName: 'Púlpito',
-    });
-
-    expect(response.sceneChanged).toBe(true);
-
-    client.dispose();
   });
 
   it('rejeita promise caso o OBS retorne erro de execução', async () => {
@@ -132,14 +138,13 @@ describe('ObsClient (slices/automation/daemon)', () => {
       autoReconnect: false,
     });
 
-    client.connect();
+    try {
+      client.connect();
+      await waitForConnected(client);
 
-    while (!client.getStatus().connected) {
-      await new Promise(resolve => setTimeout(resolve, 30));
+      await expect(client.sendRequest('SetCurrentPreviewScene', {})).rejects.toThrow('Cena não encontrada');
+    } finally {
+      client.dispose();
     }
-
-    expect(client.sendRequest('SetCurrentPreviewScene', {})).rejects.toThrow();
-
-    client.dispose();
   });
 });

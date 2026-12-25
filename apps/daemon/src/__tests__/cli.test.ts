@@ -5,12 +5,12 @@ import { resolve } from 'node:path';
 describe('Cordis Headless CLI (apps/daemon/src/cli.ts)', () => {
   const cliPath = resolve(import.meta.dir, '../cli.ts');
   let mockDaemonServer: ReturnType<typeof Bun.serve>;
-  const mockPort = 4991;
+  let mockPort = 0;
   const dispatchedTypes: string[] = [];
 
   beforeAll(() => {
     mockDaemonServer = Bun.serve({
-      port: mockPort,
+      port: 0,
       async fetch(req) {
         const url = new URL(req.url);
 
@@ -119,6 +119,7 @@ describe('Cordis Headless CLI (apps/daemon/src/cli.ts)', () => {
         return new Response('Not Found', { status: 404 });
       },
     });
+    mockPort = mockDaemonServer.port ?? 0;
   });
 
   afterAll(() => {
@@ -243,5 +244,25 @@ describe('Cordis Headless CLI (apps/daemon/src/cli.ts)', () => {
     const json = JSON.parse(stdout);
     expect(json.ok).toBe(true);
     expect(json.message).toContain('flow-obs');
+  });
+
+  it('falha com INVALID_RESPONSE quando servidor responde HTTP 200 em texto plano', async () => {
+    const plainServer = Bun.serve({
+      port: 0,
+      fetch: () => new Response('Cordis Daemon Active', { status: 200 }),
+    });
+    try {
+      const child = Bun.spawn(['bun', cliPath, 'status', '--json', '--url', `http://127.0.0.1:${plainServer.port}`], {
+        stdout: 'pipe',
+        stderr: 'pipe',
+      });
+      const [stderr, code] = await Promise.all([new Response(child.stderr).text(), child.exited]);
+      expect(code).toBe(1);
+      const json = JSON.parse(stderr) as { ok: boolean; code: string };
+      expect(json.ok).toBe(false);
+      expect(json.code).toBe('INVALID_RESPONSE');
+    } finally {
+      plainServer.stop(true);
+    }
   });
 });

@@ -1,8 +1,9 @@
-import { describe, expect, it, beforeAll, afterAll } from 'bun:test';
+import { describe, expect, it, beforeAll, beforeEach, afterAll } from 'bun:test';
 import type { Server } from 'bun';
 import { Database } from 'bun:sqlite';
-import { resolve } from 'node:path';
-import { existsSync, unlinkSync } from 'node:fs';
+import { resolve, join } from 'node:path';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { FsmEngine } from '@cordis/core';
 import { SongRepository, VagalumeClient } from '@slices/songs';
 import type { Song } from '@slices/songs';
@@ -22,8 +23,10 @@ describe('Daemon API Router', () => {
   let automationRepo: AutomationRepository;
   let cliConfigRepo: CliConfigRepository;
   let operatorCount = 0;
+  let tempDir = '';
 
   beforeAll(() => {
+    tempDir = mkdtempSync(join(tmpdir(), 'cordis-router-'));
     const database = new Database(':memory:');
     songRepo = new SongRepository(database);
     const bibleRepo = new BibleRepository(database);
@@ -34,12 +37,12 @@ describe('Daemon API Router', () => {
 
     const fsm = new FsmEngine();
     const vagalumeClient = new VagalumeClient();
-    const liturgyRepo = new LiturgyRepository(resolve(import.meta.dir, 'test-culto-router.json'));
-    automationRepo = new AutomationRepository(resolve(import.meta.dir, 'test-automation-router.json'));
-    const keymapRepo = new KeymapRepository(resolve(import.meta.dir, 'test-keymap-router.json'));
-    const mediaRepo = new MediaRepository(resolve(import.meta.dir, 'test-media-router.json'));
-    const displayRepo = new DisplayRepository(resolve(import.meta.dir, 'test-display-router.json'));
-    cliConfigRepo = new CliConfigRepository(resolve(import.meta.dir, 'test-cli-config-router.json'));
+    const liturgyRepo = new LiturgyRepository(join(tempDir, 'culto.json'));
+    automationRepo = new AutomationRepository(join(tempDir, 'automation.json'));
+    const keymapRepo = new KeymapRepository(join(tempDir, 'keymap.json'));
+    const mediaRepo = new MediaRepository(join(tempDir, 'media.json'));
+    const displayRepo = new DisplayRepository(join(tempDir, 'display.json'));
+    cliConfigRepo = new CliConfigRepository(join(tempDir, 'cli-config.json'));
     const dagRunner = new DagRunner(automationRepo, null, cmd => fsm.dispatch(cmd));
 
     router = createApiRouter({
@@ -83,24 +86,15 @@ describe('Daemon API Router', () => {
     } as unknown as Server<WebSocketData>;
   });
 
+  beforeEach(() => {
+    operatorCount = 0;
+    cliConfigRepo.saveConfig({ enabled: false, autoStart: false });
+  });
+
   afterAll(() => {
-    const testCultoPath = resolve(import.meta.dir, 'test-culto-router.json');
-    if (existsSync(testCultoPath)) unlinkSync(testCultoPath);
-
-    const testAutoPath = resolve(import.meta.dir, 'test-automation-router.json');
-    if (existsSync(testAutoPath)) unlinkSync(testAutoPath);
-
-    const testKeymapPath = resolve(import.meta.dir, 'test-keymap-router.json');
-    if (existsSync(testKeymapPath)) unlinkSync(testKeymapPath);
-
-    const testMediaPath = resolve(import.meta.dir, 'test-media-router.json');
-    if (existsSync(testMediaPath)) unlinkSync(testMediaPath);
-
-    const testDisplayPath = resolve(import.meta.dir, 'test-display-router.json');
-    if (existsSync(testDisplayPath)) unlinkSync(testDisplayPath);
-
-    const testCliConfigPath = resolve(import.meta.dir, 'test-cli-config-router.json');
-    if (existsSync(testCliConfigPath)) unlinkSync(testCliConfigPath);
+    if (tempDir && existsSync(tempDir)) {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
   });
 
   it('deve responder requisições OPTIONS com cabeçalhos CORS completos', async () => {
@@ -172,13 +166,19 @@ describe('Daemon API Router', () => {
     expect(songRepo.count()).toBe(2);
   });
 
-  it('deve retornar rota de fallback amigável para endpoints desconhecidos', async () => {
+  it('deve retornar rota de fallback amigável para / e 404 JSON para /api/* desconhecida', async () => {
     const request = new Request('http://localhost:4040/', { method: 'GET' });
     const response = await router.handle(request, mockServer);
 
     expect(response?.status).toBe(200);
     const text = await response?.text();
     expect(text).toBe('Cordis Daemon Active');
+
+    const missingApi = new Request('http://localhost:4040/api/inexistente', { method: 'GET' });
+    const missingRes = await router.handle(missingApi, mockServer);
+    expect(missingRes?.status).toBe(404);
+    const missingJson = await missingRes?.json();
+    expect(missingJson.ok).toBe(false);
   });
 
   it('deve realizar lookup bíblico via GET /api/bible/lookup', async () => {
