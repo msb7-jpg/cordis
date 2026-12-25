@@ -70,5 +70,42 @@ export function buildNodeInputSnapshot(
   if (node.kind === 'ACTION_DELAY' && node.actionDelayConfig) {
     return { durationMs: node.actionDelayConfig.durationMs };
   }
+  if (node.kind === 'NOTIFY_OPERATOR' && node.actionNotifyConfig) {
+    return { ...node.actionNotifyConfig };
+  }
   return {};
+}
+
+const NODE_SUMMARIZERS: Record<
+  AutomationNode['kind'],
+  (node: AutomationNode, conditionResult: boolean | null) => string
+> = {
+  TRIGGER: () => 'Gatilho disparado',
+  CONDITION: (node, conditionResult) =>
+    node.conditionConfig
+      ? `${node.conditionConfig.field} ${node.conditionConfig.operator} "${node.conditionConfig.value}" → ${conditionResult ? 'Verdadeiro' : 'Falso'}`
+      : 'Condição avaliada',
+  ACTION_OBS: node =>
+    node.actionObsConfig?.sceneName ??
+    node.actionObsConfig?.inputName ??
+    node.actionObsConfig?.requestType ??
+    'Ação OBS',
+  ACTION_HTTP: node => (node.actionHttpConfig ? `${node.actionHttpConfig.method} enviado` : 'Requisição HTTP'),
+  ACTION_FSM: node => node.actionFsmConfig?.outputControlTarget ?? node.actionFsmConfig?.commandType ?? 'Ação Telão',
+  ACTION_DELAY: node => (node.actionDelayConfig ? `Aguardou ${node.actionDelayConfig.durationMs}ms` : 'Aguardou'),
+  NOTIFY_OPERATOR: node =>
+    node.actionNotifyConfig
+      ? `[${node.actionNotifyConfig.variant}] ${node.actionNotifyConfig.title}`
+      : 'Notificação enviada',
+};
+
+/**
+ * Gera resumo legível do resultado de execução de um nó DAG para o histórico e playback.
+ *
+ * @param node - Nó executado.
+ * @param conditionResult - Veredito booleano para nós `CONDITION`.
+ * @returns Descrição concisa do desfecho da etapa.
+ */
+export function summarizeNodeResult(node: AutomationNode, conditionResult: boolean | null): string {
+  return NODE_SUMMARIZERS[node.kind](node, conditionResult);
 }

@@ -3,7 +3,7 @@
  * @description Barra superior de status OBS, criação de nós (incluindo FSM), controle de simulação e salvamento.
  */
 
-import { Plus, Save, Play, Square, CheckCircle2, AlertCircle, Clock, Layers } from '@ui/components/ui/icons';
+import { Plus, Save, Play, Square, CheckCircle2, AlertCircle, Clock, Layers, Bell } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Surface } from '@ui/components/ui/surface';
@@ -30,6 +30,7 @@ const NODE_ADD_ITEMS: readonly { kind: AutomationNode['kind']; label: string; Ic
   { kind: 'ACTION_FSM', label: 'Ação no Telão', Icon: Layers },
   { kind: 'ACTION_HTTP', label: 'Requisição HTTP', Icon: Plus },
   { kind: 'ACTION_DELAY', label: 'Aguardar', Icon: Clock },
+  { kind: 'NOTIFY_OPERATOR', label: 'Notificar', Icon: Bell },
 ];
 
 function ToolbarStatusBadges({

@@ -107,9 +107,9 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
 - [ ] **Melhorias visuais conversadas com o Gemini**
   - Item anotado sem detalhes ainda — registrar exatamente quais ajustes visuais ficaram definidos nessa conversa.
 
-- [ ] **Feedback UX — MVP de Toasts Globais (Notificações de Sucesso/Erro)**
-  - Decidido implementar toasts globais para dar feedback reativo ao operador em fluxos de automação (ex.: disparos ao trocar slides, avisos de erro em comandos externos).
-  - Criar MVP do componente visual para avaliação e conclusão do design.
+- [x] **Feedback UX — MVP de Toasts Globais & Nó `NOTIFY_OPERATOR`**
+  - Host global Sonner instalado (`apps/ui/src/components/ui/sonner.tsx`), ponte WebSocket `OPERATOR_TOAST` conectada (`useOperatorToastBridge`) e nó genérico `NOTIFY_OPERATOR` disponível no editor e no executor DAG (independente do Lumikit).
+  - **Próximo passo (separado):** padronizar `confirmDialog` nos modais restantes e expandir toasts nas ações de feedback inline.
   - **Especificação completa:** Ver `docs/plans/lumikit-integration-and-global-toasts.md`.
 
 ---

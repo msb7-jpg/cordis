@@ -61,7 +61,13 @@ const activeAutomationGraph = automationRepo.load();
 const obsClient = new ObsClient(activeAutomationGraph.obsConnection);
 obsClient.connect();
 
-const dagRunner = new DagRunner(automationRepo, obsClient, command => fsm.dispatch(command));
+const wsHandler = createWebSocketHandler({ fsm, stageEngine, displayRepo, logger });
+const dagRunner = new DagRunner(
+  automationRepo,
+  obsClient,
+  command => fsm.dispatch(command),
+  toastPayload => wsHandler.publishOperatorToast(toastPayload),
+);
 
 songRepo.seedIfEmpty(defaultSongs as Song[]);
 logger.info({ songsCount: songRepo.count() }, 'Acervo inicializado');
@@ -96,7 +102,6 @@ const apiRouter = createApiRouter({
   uiDistDir: paths.uiDistDir,
   broadcastDistDir: paths.broadcastDistDir,
 });
-const wsHandler = createWebSocketHandler({ fsm, stageEngine, displayRepo, logger });
 
 logger.info({ port: PORT }, 'Inicializando Daemon Cordis...');
 const server = Bun.serve<WebSocketData>({

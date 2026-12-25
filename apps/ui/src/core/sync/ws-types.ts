@@ -4,6 +4,7 @@
  */
 
 import type { ScreenState } from '@cordis/core';
+import type { ActionNotifyPayload } from '@slices/automation/contracts/automation-contracts';
 import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigation/contracts/projector-contracts';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
 
@@ -68,6 +69,11 @@ export type MediaCommandListener = (command: MediaPlaybackCommand) => void;
 export type MediaStatusListener = (status: MediaPlaybackStatus) => void;
 
 /**
+ * Callback notificado ao receber uma notificação toast emitida pelo daemon.
+ */
+export type OperatorToastListener = (payload: ActionNotifyPayload) => void;
+
+/**
  * Envelope de mensagem recebida do servidor WebSocket do daemon.
  */
 export type WsServerMessage =
@@ -94,6 +100,10 @@ export type WsServerMessage =
   | {
       type: 'MEDIA_PLAYBACK_STATUS';
       status?: MediaPlaybackStatus;
+    }
+  | {
+      type: 'OPERATOR_TOAST';
+      toast?: ActionNotifyPayload;
     };
 
 const HTTPS_PROTOCOL = 'https:' as const;

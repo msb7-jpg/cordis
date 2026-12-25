@@ -11,6 +11,7 @@ import { Textarea } from '@ui/components/ui/textarea';
 import type { AutomationNode, ObsRequestType } from '../../contracts/automation-contracts';
 import { OBS_REQUEST_CATALOG } from '../../contracts/automation-field-catalog';
 import { AutomationFsmActionFields } from './AutomationFsmActionFields';
+import { AutomationNotifyActionFields } from './AutomationNotifyActionFields';
 
 /**
  * Propriedades dos campos de ação do Inspector de nós DAG.
@@ -184,7 +185,7 @@ function HttpActionFields({ node, onUpdateNode }: AutomationActionFieldsProps) {
 }
 
 /**
- * Renderiza os campos específicos para nós `ACTION_OBS`, `ACTION_HTTP`, `ACTION_FSM` e `ACTION_DELAY`.
+ * Renderiza os campos específicos para nós `ACTION_OBS`, `ACTION_HTTP`, `ACTION_FSM`, `ACTION_DELAY` e `NOTIFY_OPERATOR`.
  */
 export function AutomationActionFields({ node, onUpdateNode }: AutomationActionFieldsProps) {
   switch (node.kind) {
@@ -194,6 +195,8 @@ export function AutomationActionFields({ node, onUpdateNode }: AutomationActionF
       return <HttpActionFields node={node} onUpdateNode={onUpdateNode} />;
     case 'ACTION_FSM':
       return <AutomationFsmActionFields node={node} onUpdateNode={onUpdateNode} />;
+    case 'NOTIFY_OPERATOR':
+      return <AutomationNotifyActionFields node={node} onUpdateNode={onUpdateNode} />;
     case 'ACTION_DELAY':
       return (
         <Field label="Duração (ms)" hint="Aguarda antes de disparar os nós conectados.">

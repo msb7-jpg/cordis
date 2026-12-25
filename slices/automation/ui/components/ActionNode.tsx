@@ -4,7 +4,7 @@
  */
 
 import { Handle, Position } from '@xyflow/react';
-import { Video, Globe, Layers, Clock } from '@ui/components/ui/icons';
+import { Video, Globe, Layers, Clock, Bell } from '@ui/components/ui/icons';
 import { Badge, type BadgeProps } from '@ui/components/ui/badge';
 import { Card, type CardProps } from '@ui/components/ui/card';
 import type { AutomationNode } from '../../contracts/automation-contracts';
@@ -19,7 +19,7 @@ interface ActionNodeProps {
   data: AutomationNode & { execState?: NodeExecutionState };
 }
 
-type ActionKind = 'ACTION_OBS' | 'ACTION_HTTP' | 'ACTION_FSM' | 'ACTION_DELAY';
+type ActionKind = 'ACTION_OBS' | 'ACTION_HTTP' | 'ACTION_FSM' | 'ACTION_DELAY' | 'NOTIFY_OPERATOR';
 
 interface ActionNodeMeta {
   cardVariant: CardProps['variant'];
@@ -33,6 +33,7 @@ const ACTION_NODE_META: Record<ActionKind, ActionNodeMeta> = {
   ACTION_HTTP: { cardVariant: 'info', badgeVariant: 'info', label: 'Requisição HTTP', Icon: Globe },
   ACTION_FSM: { cardVariant: 'selected', badgeVariant: 'accent', label: 'Telão', Icon: Layers },
   ACTION_DELAY: { cardVariant: 'default', badgeVariant: 'secondary', label: 'Aguardar', Icon: Clock },
+  NOTIFY_OPERATOR: { cardVariant: 'warning', badgeVariant: 'warning', label: 'Notificar', Icon: Bell },
 };
 
 function formatObsSubtitle(obs: AutomationNode['actionObsConfig']): string | null {
@@ -66,6 +67,12 @@ function resolveActionSubtitle(data: AutomationNode): { text: string; tone: stri
   if (data.kind === 'ACTION_DELAY' && data.actionDelayConfig) {
     return { text: `Pausa: ${data.actionDelayConfig.durationMs}ms`, tone: 'text-muted-foreground' };
   }
+  if (data.kind === 'NOTIFY_OPERATOR' && data.actionNotifyConfig) {
+    return {
+      text: `${data.actionNotifyConfig.variant.toUpperCase()} → ${data.actionNotifyConfig.title}`,
+      tone: 'text-warning-soft',
+    };
+  }
   return null;
 }
 
@@ -81,11 +88,14 @@ function ActionNodeSubtitle({ data }: { data: AutomationNode }) {
   if (data.kind === 'ACTION_FSM') {
     return <p className="mt-1 truncate font-mono text-2xs text-accent-soft">{subtitle.text}</p>;
   }
+  if (data.kind === 'NOTIFY_OPERATOR') {
+    return <p className="mt-1 truncate font-mono text-2xs text-warning-soft">{subtitle.text}</p>;
+  }
   return <p className="mt-1 truncate font-mono text-2xs text-muted-foreground">{subtitle.text}</p>;
 }
 
 /**
- * Nó de Ação externa (OBS Studio, HTTP REST, FSM, Delay).
+ * Nó de Ação externa (OBS Studio, HTTP REST, FSM, Delay, Notificação).
  */
 export function ActionNode({ data }: ActionNodeProps) {
   const meta = ACTION_NODE_META[data.kind as ActionKind] ?? ACTION_NODE_META.ACTION_DELAY;
