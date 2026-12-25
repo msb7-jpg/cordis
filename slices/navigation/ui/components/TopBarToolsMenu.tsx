@@ -97,7 +97,7 @@ function buildOperationEntries(
     createEntry(
       'bible-open',
       <BookOpen className={iconClass} strokeWidth={1.75} />,
-      'Bíblia Sagrada (F7)',
+      'Bíblia Sagrada (Ctrl+B)',
       actions.onOpenBible,
       status.isBibleActive,
     ),

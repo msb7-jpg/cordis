@@ -28,7 +28,7 @@ interface BibleWorkspacePanelProps {
 }
 
 /**
- * Exibe apenas a passagem bíblica selecionada no Roteiro ou convida a abrir o `BibleStudioModal (F7)`.
+ * Exibe apenas a passagem bíblica selecionada no Roteiro ou convida a abrir o `BibleStudioModal (Ctrl+B)`.
  */
 export function BibleWorkspacePanel({
   activeBible,
@@ -62,12 +62,12 @@ export function BibleWorkspacePanel({
         <EmptyState
           icon={<BookOpen className="h-7 w-7 text-subtle-foreground" />}
           title="Nenhuma leitura bíblica selecionada"
-          description="Use o botão abaixo ou pressione F7 para pesquisar, navegar em 3 cliques ou adicionar intervalos ao roteiro."
+          description="Use o botão abaixo ou pressione Ctrl+B para pesquisar, navegar em 3 cliques ou adicionar intervalos ao roteiro."
           action={
             onOpenBibleStudio ? (
               <Button variant="default" size="lg" onClick={onOpenBibleStudio}>
                 <BookOpen className="h-4 w-4" strokeWidth={1.75} />
-                <span>Abrir Bíblia (F7)</span>
+                <span>Abrir Bíblia (Ctrl+B)</span>
               </Button>
             ) : undefined
           }

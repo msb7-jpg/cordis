@@ -149,8 +149,8 @@ export type GlobalThemeConfig = z.infer<typeof GlobalThemeConfigSchema>;
  */
 export const DEFAULT_GLOBAL_THEME: GlobalThemeConfig = {
   defaultBackground: {
-    type: 'none',
-    source: '',
+    type: 'image',
+    source: '/api/media/stream/bg-worship-cordis-amber-horizon',
     muted: true,
     loop: false,
   },

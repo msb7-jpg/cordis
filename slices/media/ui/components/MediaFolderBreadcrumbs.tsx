@@ -3,7 +3,7 @@
  * @description Barra de navegação breadcrumb de subpastas com suporte a soltar itens arrastados.
  */
 
-import { ChevronRight } from '@ui/components/ui/icons';
+import { ChevronRight, Folder } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Surface } from '@ui/components/ui/surface';
@@ -42,26 +42,30 @@ export function MediaFolderBreadcrumbs({
       className="flex items-center justify-between shrink-0"
     >
       <div className="flex items-center gap-1 overflow-x-auto">
-        <Button
-          size="xs"
-          variant={dropTargetFolder === '' ? 'accent' : !currentFolder ? 'subtle' : 'ghost'}
-          onClick={() => onSelectFolder('')}
-          onDragOver={event => {
-            if (event.dataTransfer.types.includes('application/cordis-move-ids')) {
-              event.preventDefault();
-              onDropTargetChange('');
-            }
-          }}
-          onDragLeave={() => onDropTargetChange(null)}
-          onDrop={event => onFolderDropMove(event, '')}
-        >
-          Raiz
-        </Button>
+        {currentFolder && (
+          <Button
+            size="icon-xs"
+            variant={dropTargetFolder === '' ? 'accent' : 'ghost'}
+            aria-label="Voltar para pasta principal"
+            title="Pasta principal"
+            onClick={() => onSelectFolder('')}
+            onDragOver={event => {
+              if (event.dataTransfer.types.includes('application/cordis-move-ids')) {
+                event.preventDefault();
+                onDropTargetChange('');
+              }
+            }}
+            onDragLeave={() => onDropTargetChange(null)}
+            onDrop={event => onFolderDropMove(event, '')}
+          >
+            <Folder className="h-3 w-3" />
+          </Button>
+        )}
         {breadcrumbs.map((segment, index) => {
           const path = breadcrumbs.slice(0, index + 1).join('/');
           return (
             <span key={path} className="flex shrink-0 items-center gap-1">
-              <ChevronRight className="h-2.5 w-2.5 text-faint-foreground" />
+              {index > 0 && <ChevronRight className="h-2.5 w-2.5 text-faint-foreground" />}
               <Button
                 size="xs"
                 variant={dropTargetFolder === path ? 'accent' : path === currentFolder ? 'subtle' : 'ghost'}

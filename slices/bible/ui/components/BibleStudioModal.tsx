@@ -21,7 +21,7 @@ import { BibleStudioSearchBar } from './BibleStudioSearchBar';
 import { BibleThreeClickNavigator } from './BibleThreeClickNavigator';
 
 /**
- * Propriedades do diálogo dedicado `BibleStudioModal` (aberto via `F7` ou botão `Bíblia` na barra superior).
+ * Propriedades do diálogo dedicado `BibleStudioModal` (aberto via `Ctrl+B` ou botão `Bíblia` na barra superior).
  */
 interface BibleStudioModalProps {
   isOpen: boolean;
@@ -162,6 +162,7 @@ export function BibleStudioModal(props: BibleStudioModalProps) {
                 actions: {
                   openChapter: ctrl.openChapter,
                   handleStepChapter: ctrl.handleStepChapter,
+                  handleStepVerse: ctrl.handleStepVerse,
                   handleClickVerse: ctrl.handleClickVerse,
                   handleProjectVerse: ctrl.handleProjectVerse,
                   handleProjectSelection: ctrl.handleProjectSelection,

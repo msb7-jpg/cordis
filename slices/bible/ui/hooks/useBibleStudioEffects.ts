@@ -9,6 +9,10 @@ import type { BibleBookSummary, BibleLookupResponse } from '../../contracts/bibl
 import type { OpenChapterOptions } from './bible-studio-actions';
 import { resolveInitialStudioTarget } from './bible-studio-helpers';
 
+const ARROW_LEFT_KEY = 'ArrowLeft' as const;
+const ARROW_RIGHT_KEY = 'ArrowRight' as const;
+const EDITABLE_ELEMENT_TAGS: ReadonlySet<string> = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
+
 interface BibleStudioEffectsParams {
   isOpen: boolean;
   allBooks: readonly BibleBookSummary[];
@@ -24,6 +28,7 @@ interface BibleStudioEffectsParams {
   suggestVerseStart?: number;
   suggestVerseEnd?: number;
   openChapter: (bookNumber: number, chapter: number, opts?: OpenChapterOptions) => Promise<void>;
+  onStepVerse?: (delta: -1 | 1) => void;
 }
 
 /**
@@ -47,6 +52,7 @@ export function useBibleStudioEffects(params: BibleStudioEffectsParams): void {
     suggestVerseStart,
     suggestVerseEnd,
     openChapter,
+    onStepVerse,
   } = params;
   const initializedRef = useRef(false);
   const lastSuggestKeyRef = useRef('');
@@ -86,4 +92,19 @@ export function useBibleStudioEffects(params: BibleStudioEffectsParams): void {
     lastSuggestKeyRef.current = syncKey;
     void openChapter(suggestBookNumber, suggestChapter, { focusVerse: suggestVerseStart, rangeEnd: suggestVerseEnd });
   });
+
+  useEffect(() => {
+    if (!isOpen || !onStepVerse) return;
+    const handleArrowKey = (event: KeyboardEvent) => {
+      if (event.key !== ARROW_LEFT_KEY && event.key !== ARROW_RIGHT_KEY) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (EDITABLE_ELEMENT_TAGS.has(target.tagName) || target.isContentEditable)) {
+        return;
+      }
+      event.preventDefault();
+      onStepVerse(event.key === ARROW_LEFT_KEY ? -1 : 1);
+    };
+    window.addEventListener('keydown', handleArrowKey);
+    return () => window.removeEventListener('keydown', handleArrowKey);
+  }, [isOpen, onStepVerse]);
 }

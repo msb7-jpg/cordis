@@ -62,23 +62,6 @@ export function useBibleStudioController(options: UseBibleStudioControllerOption
     onProjectLookup: options.onProjectLookup,
   });
 
-  useBibleStudioEffects({
-    isOpen: options.isOpen,
-    allBooks,
-    initialLookup: options.initialLookup,
-    initialDualVersion: options.initialDualVersion,
-    searchQuery,
-    debouncedQuery,
-    selectedVersion,
-    dualVersion,
-    feedbackMessage,
-    suggestBookNumber: suggestData?.selectedBookNumber,
-    suggestChapter: suggestData?.parsedChapter,
-    suggestVerseStart: suggestData?.parsedVerseStart,
-    suggestVerseEnd: suggestData?.parsedVerseEnd,
-    openChapter,
-  });
-
   const meta = resolveLookupMeta(currentLookup.value, allBooks, range);
   const handleAddReferenceToLiturgy = (reference: string) => {
     options.onAddToLiturgy(reference, selectedVersion.value, dualVersion.value || undefined);
@@ -104,6 +87,24 @@ export function useBibleStudioController(options: UseBibleStudioControllerOption
     onProjectLookup: options.onProjectLookup,
     onChangeDualVersion: options.onChangeDualVersion,
     onAddReferenceToLiturgy: handleAddReferenceToLiturgy,
+  });
+
+  useBibleStudioEffects({
+    isOpen: options.isOpen,
+    allBooks,
+    initialLookup: options.initialLookup,
+    initialDualVersion: options.initialDualVersion,
+    searchQuery,
+    debouncedQuery,
+    selectedVersion,
+    dualVersion,
+    feedbackMessage,
+    suggestBookNumber: suggestData?.selectedBookNumber,
+    suggestChapter: suggestData?.parsedChapter,
+    suggestVerseStart: suggestData?.parsedVerseStart,
+    suggestVerseEnd: suggestData?.parsedVerseEnd,
+    openChapter,
+    onStepVerse: actions.handleStepVerse,
   });
 
   return {
