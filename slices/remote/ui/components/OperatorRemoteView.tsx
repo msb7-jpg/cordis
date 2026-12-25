@@ -4,7 +4,17 @@
  */
 
 import { useSignal } from '@preact/signals-react';
-import { ChevronLeft, ChevronRight, BookOpen, Bell, ListMusic, MonitorOff } from '@ui/components/ui/icons';
+import {
+  Bell,
+  BookOpen,
+  ChevronLeft,
+  ChevronRight,
+  EyeOff,
+  FileText,
+  ListMusic,
+  MonitorOff,
+  Snowflake,
+} from '@ui/components/ui/icons';
 import type { ActionCommand, ScreenState } from '@cordis/core';
 import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigation/contracts/projector-contracts';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
@@ -13,9 +23,7 @@ import { Surface } from '@ui/components/ui/surface';
 import { OperatorRemoteControlTab } from './OperatorRemoteControlTab';
 import { OperatorRemoteSecondaryTabs } from './OperatorRemoteSecondaryTabs';
 
-/**
- * Propriedades do console web móvel do operador.
- */
+/** Propriedades do console web móvel do operador. */
 interface OperatorRemoteViewProps {
   state: ScreenState;
   stageState?: LiveStageState;
@@ -25,6 +33,43 @@ interface OperatorRemoteViewProps {
 }
 
 type OperatorRemoteTab = 'control' | 'liturgy' | 'bible' | 'alerts';
+
+function OperatorOutputPills({
+  outputControl,
+  dispatch,
+}: {
+  outputControl: ScreenState['outputControl'];
+  dispatch: (command: ActionCommand) => void;
+}) {
+  return (
+    <div className="grid grid-cols-3 gap-2">
+      <Button
+        size="tile"
+        variant={outputControl.blackout ? 'destructive-solid' : 'secondary'}
+        onClick={() => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'blackout' })}
+      >
+        <EyeOff className="h-5 w-5 shrink-0" strokeWidth={1.75} />
+        <span>Blackout</span>
+      </Button>
+      <Button
+        size="tile"
+        variant={outputControl.clearText ? 'subtle' : 'secondary'}
+        onClick={() => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'clearText' })}
+      >
+        <FileText className="h-5 w-5 shrink-0" strokeWidth={1.75} />
+        <span>Ocultar letra</span>
+      </Button>
+      <Button
+        size="tile"
+        variant={outputControl.freeze ? 'subtle' : 'secondary'}
+        onClick={() => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'freeze' })}
+      >
+        <Snowflake className="h-5 w-5 shrink-0" strokeWidth={1.75} />
+        <span>Congelar</span>
+      </Button>
+    </div>
+  );
+}
 
 /**
  * Aplicação Web Móvel do Operador (`/remote/operator`).
@@ -57,43 +102,35 @@ export function OperatorRemoteView({
 
       <Surface as="nav" tone="canvas" border="bottom" padding="xs" gap="xs" className="grid grid-cols-4">
         <Button
-          size="touch"
+          size="tile"
           variant={activeTab.value === 'control' ? 'subtle' : 'ghost'}
-          onClick={() => {
-            activeTab.value = 'control';
-          }}
+          onClick={() => (activeTab.value = 'control')}
         >
-          <MonitorOff className="h-4 w-4" />
+          <MonitorOff className="h-4 w-4 shrink-0" strokeWidth={1.75} />
           <span>Saída</span>
         </Button>
         <Button
-          size="touch"
+          size="tile"
           variant={activeTab.value === 'liturgy' ? 'subtle' : 'ghost'}
-          onClick={() => {
-            activeTab.value = 'liturgy';
-          }}
+          onClick={() => (activeTab.value = 'liturgy')}
         >
-          <ListMusic className="h-4 w-4" />
+          <ListMusic className="h-4 w-4 shrink-0" strokeWidth={1.75} />
           <span>Culto</span>
         </Button>
         <Button
-          size="touch"
+          size="tile"
           variant={activeTab.value === 'bible' ? 'subtle' : 'ghost'}
-          onClick={() => {
-            activeTab.value = 'bible';
-          }}
+          onClick={() => (activeTab.value = 'bible')}
         >
-          <BookOpen className="h-4 w-4" />
+          <BookOpen className="h-4 w-4 shrink-0" strokeWidth={1.75} />
           <span>Bíblia</span>
         </Button>
         <Button
-          size="touch"
+          size="tile"
           variant={activeTab.value === 'alerts' ? 'subtle' : 'ghost'}
-          onClick={() => {
-            activeTab.value = 'alerts';
-          }}
+          onClick={() => (activeTab.value = 'alerts')}
         >
-          <Bell className="h-4 w-4" />
+          <Bell className="h-4 w-4 shrink-0" strokeWidth={1.75} />
           <span>Alertas</span>
         </Button>
       </Surface>
@@ -112,15 +149,20 @@ export function OperatorRemoteView({
         )}
       </main>
 
-      <Surface as="footer" tone="canvas" border="top" padding="md" gap="md" className="grid grid-cols-2">
-        <Button variant="secondary" size="xl" onClick={() => dispatch({ type: 'NAV_PREV' })}>
-          <ChevronLeft className="h-4 w-4" />
-          <span>Slide Anterior</span>
-        </Button>
-        <Button variant="default" size="xl" onClick={() => dispatch({ type: 'NAV_NEXT' })}>
-          <span>Próximo Slide</span>
-          <ChevronRight className="h-4 w-4" />
-        </Button>
+      <Surface as="footer" tone="canvas" border="top" padding="md" gap="sm" className="flex flex-col">
+        {activeTab.value === 'control' && (
+          <OperatorOutputPills outputControl={state.outputControl} dispatch={dispatch} />
+        )}
+        <div className="grid grid-cols-2 gap-2.5">
+          <Button variant="secondary" size="xl" onClick={() => dispatch({ type: 'NAV_PREV' })}>
+            <ChevronLeft className="h-4 w-4 shrink-0" />
+            <span>Slide Anterior</span>
+          </Button>
+          <Button variant="default" size="xl" onClick={() => dispatch({ type: 'NAV_NEXT' })}>
+            <span>Próximo Slide</span>
+            <ChevronRight className="h-4 w-4 shrink-0" />
+          </Button>
+        </div>
       </Surface>
     </Surface>
   );

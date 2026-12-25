@@ -1,19 +1,22 @@
 /**
  * @module slices/remote/ui/components/SlideStageCarousel
- * @description Carrossel 16:9 com peek dos slides anterior/próximo e suporte a swipe horizontal para controles remotos móveis.
+ * @description Carrossel 16:9 unificado com arte real em todos os slides e swipe horizontal para controles remotos móveis.
  */
 
 import type { ActionCommand, ScreenState, SlideItem } from '@cordis/core';
-import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigation/contracts/projector-contracts';
+import {
+  DEFAULT_PROJECTOR_CONFIG,
+  resolveEffectiveProjectionBackground,
+  type GlobalThemeConfig,
+  type ProjectorDisplayConfig,
+} from '@slices/navigation/contracts/projector-contracts';
 import { ProjectorScreen } from '@slices/navigation/ui/components/ProjectorScreen';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
-import { Card } from '@ui/components/ui/card';
 import { Surface } from '@ui/components/ui/surface';
 import { useSlideStageCarousel } from '../hooks/useSlideStageCarousel';
+import { AdjacentSlidePeekCard } from './AdjacentSlidePeekCard';
 
-/**
- * Propriedades do carrossel horizontal 16:9 dos controles remotos.
- */
+/** Propriedades do carrossel horizontal 16:9 dos controles remotos. */
 interface SlideStageCarouselProps {
   state: ScreenState;
   stageState?: LiveStageState;
@@ -26,54 +29,19 @@ function shouldUseSinglePreview(state: ScreenState, slides: SlideItem[]): boolea
   return slides.length <= 1 || state.mode === 'EMPTY' || state.mode === 'MEDIA' || state.mode === 'COUNTDOWN';
 }
 
-function AdjacentSlidePeekCard({
-  slide,
-  slideIndex,
-  onSelect,
-}: {
-  slide: SlideItem;
-  slideIndex: number;
-  onSelect: () => void;
-}) {
-  return (
-    <Card
-      variant="default"
-      padding="none"
-      interactive
-      onClick={onSelect}
-      aria-label={`Ir para slide ${slideIndex + 1}`}
-      className="relative flex aspect-video w-full flex-col items-center justify-center overflow-hidden text-center"
-    >
-      {slide.imageUrl ? (
-        <img
-          src={slide.imageUrl}
-          alt={`Prévia do slide ${slideIndex + 1}`}
-          className="h-full w-full bg-scrim object-contain"
-        />
-      ) : (
-        <div className="flex flex-col items-center justify-center gap-1 px-4">
-          {slide.reference && <span className="font-mono text-2xs uppercase text-accent">{slide.reference}</span>}
-          <p className="line-clamp-4 text-xs font-semibold leading-snug text-foreground-secondary">
-            {slide.content.join(' ')}
-          </p>
-        </div>
-      )}
-    </Card>
-  );
-}
-
 /**
- * Exibe o palco 16:9 ao vivo com prévia lateral (peek) e swipe horizontal para navegar entre slides.
+ * Exibe o palco 16:9 ao vivo com prévia lateral (peek) exibindo a arte real de cada slide.
  */
 export function SlideStageCarousel({
   state,
   stageState,
-  projectorConfig,
+  projectorConfig = DEFAULT_PROJECTOR_CONFIG,
   globalTheme,
   dispatch,
 }: SlideStageCarouselProps) {
   const slides = state.foreground.slides ?? [];
   const activeSlideIndex = state.foreground.slideIndex;
+  const effectiveBackground = resolveEffectiveProjectionBackground(state.background, state.mode, globalTheme ?? null);
   const { carouselRef, handleScroll, scrollToSlide } = useSlideStageCarousel({
     slideCount: slides.length,
     activeSlideIndex,
@@ -117,13 +85,13 @@ export function SlideStageCarousel({
             className={
               isActive
                 ? 'w-[88%] shrink-0 snap-center transition-transform duration-200'
-                : 'w-[88%] shrink-0 snap-center scale-95 opacity-60 transition-transform duration-200'
+                : 'w-[88%] shrink-0 snap-center scale-95 opacity-70 transition-transform duration-200'
             }
           >
             {isActive ? (
               <Surface
                 tone="canvas"
-                border="all"
+                border="positive"
                 radius="xl"
                 shadow="2xl"
                 overflow="hidden"
@@ -138,7 +106,12 @@ export function SlideStageCarousel({
                 />
               </Surface>
             ) : (
-              <AdjacentSlidePeekCard slide={slide} slideIndex={index} onSelect={() => scrollToSlide(index)} />
+              <AdjacentSlidePeekCard
+                slide={slide}
+                slideIndex={index}
+                background={effectiveBackground}
+                onSelect={() => scrollToSlide(index)}
+              />
             )}
           </div>
         );

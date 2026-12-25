@@ -123,14 +123,14 @@ export function BibleSearchExplorer({
     >
       <div className="flex items-center gap-2">
         <SearchInput
-          size={isMobile ? 'default' : 'sm'}
+          size={isMobile ? 'xl' : 'sm'}
           containerClassName="flex-1 min-w-0"
           placeholder="Livro, intervalo ou palavra (ex: Jó 3:1-10)..."
           value={explorer.searchQuery}
           onChange={event => explorer.setSearchQuery(event.target.value)}
         />
         <Select
-          size={isMobile ? 'default' : 'sm'}
+          size={isMobile ? 'touch' : 'sm'}
           aria-label="Versão bíblica"
           value={explorer.selectedVersion}
           onChange={event => explorer.setSelectedVersion(event.target.value)}
@@ -159,7 +159,7 @@ export function BibleSearchExplorer({
                   variant={
                     explorer.preferredBookNumber === book.number && !explorer.isAmbiguousBook ? 'subtle' : 'outline'
                   }
-                  size="xs"
+                  size={isMobile ? 'touch' : 'xs'}
                   onClick={() => explorer.handlePickBookChip(book)}
                 >
                   {book.name}
@@ -171,6 +171,7 @@ export function BibleSearchExplorer({
             <BibleSearchRangeCard
               lookup={explorer.resolvedRangeLookup}
               version={explorer.selectedVersion}
+              isMobile={isMobile}
               onAddToLiturgy={onAddVerseToLiturgy}
               onProject={onProjectLookup}
             />

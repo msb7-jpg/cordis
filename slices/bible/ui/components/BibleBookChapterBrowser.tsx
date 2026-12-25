@@ -60,18 +60,18 @@ export function BibleBookChapterBrowser({
     return (
       <div className="flex flex-col gap-2">
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="xs" onClick={onBackToBooks}>
-            <ChevronLeft className="h-3 w-3" />
+          <Button variant="ghost" size={isMobile ? 'touch' : 'xs'} onClick={onBackToBooks}>
+            <ChevronLeft className={isMobile ? 'h-4 w-4' : 'h-3 w-3'} />
             <span>Livros</span>
           </Button>
           <span className="truncate text-xs font-semibold text-foreground">{selectedBook.name}</span>
         </div>
-        <div className="grid grid-cols-6 gap-1 sm:grid-cols-8">
+        <div className={isMobile ? 'grid grid-cols-5 gap-1.5' : 'grid grid-cols-6 gap-1 sm:grid-cols-8'}>
           {chapters.map(chapter => (
             <Button
               key={chapter}
               variant="secondary"
-              size="xs"
+              size={isMobile ? 'touch' : 'xs'}
               onClick={() => onOpenChapter(selectedBook, chapter, isMobile)}
             >
               {chapter}
@@ -95,9 +95,20 @@ export function BibleBookChapterBrowser({
           </SegmentedControlItem>
         ))}
       </SegmentedControl>
-      <div className="grid max-h-56 grid-cols-2 gap-1 overflow-y-auto pr-0.5 sm:grid-cols-3">
+      <div
+        className={
+          isMobile
+            ? 'grid max-h-72 grid-cols-2 gap-1.5 overflow-y-auto pr-0.5'
+            : 'grid max-h-56 grid-cols-2 gap-1 overflow-y-auto pr-0.5 sm:grid-cols-3'
+        }
+      >
         {books.map(book => (
-          <Button key={book.number} variant="secondary" size="xs" onClick={() => onSelectBook(book)}>
+          <Button
+            key={book.number}
+            variant="secondary"
+            size={isMobile ? 'touch' : 'xs'}
+            onClick={() => onSelectBook(book)}
+          >
             <span className="truncate">{book.name}</span>
           </Button>
         ))}
