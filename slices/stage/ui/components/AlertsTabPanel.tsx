@@ -5,6 +5,8 @@
 
 import { useSignal } from '@preact/signals-react';
 import { Trash2, Tv } from '@ui/components/ui/icons';
+import { confirmDialog } from '@ui/core/dialog/dialog-store';
+import { toast } from '@ui/components/ui/sonner';
 import { Button } from '@ui/components/ui/button';
 import { Input } from '@ui/components/ui/input';
 import { Field, Label } from '@ui/components/ui/label';
@@ -38,13 +40,17 @@ export function AlertsTabPanel({ stageState }: AlertsTabPanelProps) {
 
   const handleTriggerAlert = async () => {
     if (!alertMessage.value.trim()) {
-      alertError.value = 'Digite a mensagem do alerta para disparar.';
+      const message = 'Digite a mensagem do alerta para disparar.';
+      alertError.value = message;
       alertSuccess.value = false;
+      toast.error(message);
       return;
     }
     if (!Number.isFinite(alertDuration.value) || alertDuration.value < 3 || alertDuration.value > 600) {
-      alertError.value = 'A duração do alerta deve estar entre 3 e 600 segundos.';
+      const message = 'A duração do alerta deve estar entre 3 e 600 segundos.';
+      alertError.value = message;
       alertSuccess.value = false;
+      toast.error(message);
       return;
     }
     alertError.value = null;
@@ -57,13 +63,30 @@ export function AlertsTabPanel({ stageState }: AlertsTabPanelProps) {
       });
       alertMessage.value = '';
       alertSuccess.value = true;
+      toast.success('Alerta disparado no telão.');
       setTimeout(() => {
         alertSuccess.value = false;
       }, 2500);
     } catch (error) {
+      const message = error instanceof Error ? error.message : 'Falha ao projetar alerta.';
       alertSuccess.value = false;
-      alertError.value = error instanceof Error ? error.message : 'Falha ao projetar alerta.';
+      alertError.value = message;
+      toast.error('Falha ao projetar alerta', { description: message });
     }
+  };
+
+  const handleClearAlerts = async () => {
+    if (stageState.alertQueue.length > 0) {
+      const confirmed = await confirmDialog({
+        title: 'Remover Alertas',
+        description: `Deseja remover o alerta ativo e mais ${stageState.alertQueue.length} alerta(s) na fila?`,
+        confirmLabel: 'Remover Todos',
+        destructive: true,
+      });
+      if (!confirmed) return;
+    }
+    await stageService.dismissAlert(true);
+    toast.info('Alerta removido do telão.');
   };
 
   return (
@@ -91,7 +114,7 @@ export function AlertsTabPanel({ stageState }: AlertsTabPanelProps) {
             <Button
               size="sm"
               variant="destructive"
-              onClick={() => void stageService.dismissAlert(true)}
+              onClick={() => void handleClearAlerts()}
               title="Ocultar alerta imediatamente"
             >
               <Trash2 className="h-3.5 w-3.5" />

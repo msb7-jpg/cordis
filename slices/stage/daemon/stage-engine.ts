@@ -174,6 +174,42 @@ export class StageEngine {
       };
     }
 
+    const commonFields = this.buildCommonTimerFields(currentTimer, parsed, now);
+
+    if (parsed.action === 'reset') {
+      return {
+        ...commonFields,
+        isRunning: false,
+        startedAt: null,
+        endTime: null,
+        pausedRemainingSeconds: commonFields.durationSeconds,
+      };
+    }
+
+    if (this.shouldPreserveRunningTimer(currentTimer, parsed, now)) {
+      return {
+        ...currentTimer,
+        label: commonFields.label,
+        textBefore: commonFields.textBefore,
+        textAfter: commonFields.textAfter,
+      };
+    }
+
+    const baseSeconds =
+      commonFields.mode === 'TARGET_TIME' || parsed.durationSeconds !== undefined
+        ? commonFields.durationSeconds
+        : (currentTimer.pausedRemainingSeconds ?? commonFields.durationSeconds);
+
+    return {
+      ...commonFields,
+      isRunning: true,
+      startedAt: now,
+      endTime: now + baseSeconds * 1000,
+      pausedRemainingSeconds: null,
+    };
+  }
+
+  private buildCommonTimerFields(currentTimer: LiveStageState['timer'], parsed: TimerActionInput, now: number) {
     const mode = parsed.mode ?? currentTimer.mode;
     const rawTargetTime = parsed.targetTime ?? currentTimer.targetTime;
     const normalizedTargetTime = rawTargetTime ? (normalizeTargetTime(rawTargetTime) ?? undefined) : undefined;
@@ -184,8 +220,7 @@ export class StageEngine {
       currentTimer.durationSeconds,
       now,
     );
-
-    const commonFields = {
+    return {
       ...currentTimer,
       mode,
       label: parsed.label ?? currentTimer.label,
@@ -194,29 +229,11 @@ export class StageEngine {
       textBefore: parsed.textBefore ?? currentTimer.textBefore,
       textAfter: parsed.textAfter ?? currentTimer.textAfter,
     };
+  }
 
-    if (parsed.action === 'reset') {
-      return {
-        ...commonFields,
-        isRunning: false,
-        startedAt: null,
-        endTime: null,
-        pausedRemainingSeconds: durationSeconds,
-      };
-    }
-
-    const baseSeconds =
-      mode === 'TARGET_TIME' || parsed.durationSeconds !== undefined
-        ? durationSeconds
-        : (currentTimer.pausedRemainingSeconds ?? durationSeconds);
-
-    return {
-      ...commonFields,
-      isRunning: true,
-      startedAt: now,
-      endTime: now + baseSeconds * 1000,
-      pausedRemainingSeconds: null,
-    };
+  private shouldPreserveRunningTimer(timer: LiveStageState['timer'], parsed: TimerActionInput, now: number): boolean {
+    if (parsed.action !== 'start' || !timer.isRunning || !timer.endTime || timer.endTime <= now) return false;
+    return parsed.durationSeconds === undefined && parsed.targetTime === undefined;
   }
 
   private resolveTimerDuration(

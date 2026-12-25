@@ -5,6 +5,7 @@
 
 import { useEffect } from 'react';
 import { useSignal } from '@preact/signals-react';
+import { toast } from '@ui/components/ui/sonner';
 import { DEFAULT_PROJECTOR_CONFIG, type ProjectorDisplayConfig } from '../../contracts/projector-contracts';
 import { displayService } from '../services/display-service';
 
@@ -52,6 +53,11 @@ export function useMonitorConfigDraft(isOpen: boolean, config: ProjectorDisplayC
     try {
       await displayService.saveProjectorConfig(nextDraft);
       savedNotice.value = true;
+      toast.success('Configuração de monitor aplicada.');
+    } catch (error) {
+      toast.error('Falha ao aplicar configuração do monitor', {
+        description: error instanceof Error ? error.message : 'Tente novamente.',
+      });
     } finally {
       isSaving.value = false;
     }

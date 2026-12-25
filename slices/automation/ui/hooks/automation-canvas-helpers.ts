@@ -4,6 +4,7 @@
  */
 
 import type { Edge, Node } from '@xyflow/react';
+import { confirmDialog } from '@ui/core/dialog/dialog-store';
 import type { AutomationGraph, AutomationNode } from '../../contracts/automation-contracts';
 import type { NodeExecutionState } from './useAutomationExecutionPlayback';
 
@@ -221,4 +222,22 @@ export function decoratePlaybackGraph(
   });
 
   return { decoratedNodes, decoratedEdges };
+}
+
+/**
+ * Solicita confirmação do operador antes de remover um nó do canvas DAG.
+ *
+ * @param nodes - Nós atuais do canvas.
+ * @param nodeId - Identificador do nó selecionado para remoção.
+ * @returns Verdadeiro quando o operador confirma a exclusão.
+ */
+export async function confirmDeleteCanvasNode(nodes: Node[], nodeId: string): Promise<boolean> {
+  const target = nodes.find(node => node.id === nodeId);
+  const label = (target?.data as unknown as AutomationNode | undefined)?.label ?? 'este nó';
+  return confirmDialog({
+    title: 'Excluir Nó',
+    description: `Deseja excluir "${label}" e suas conexões?`,
+    confirmLabel: 'Excluir',
+    destructive: true,
+  });
 }

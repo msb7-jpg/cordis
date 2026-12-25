@@ -5,6 +5,7 @@
 
 import { useEffect, useRef } from 'react';
 import { useSignal, useComputed } from '@preact/signals-react';
+import { toast } from '@ui/components/ui/sonner';
 import type { MediaItem } from '@slices/media/contracts/media-contracts';
 import { mediaService } from '@slices/media/ui/services/media-service';
 import type { Song } from '../../contracts/song-contracts';
@@ -38,7 +39,11 @@ interface ImporterStatus {
  * @param onImported - Callback opcional executado após salvar ou importar músicas.
  * @returns Sinais reativos e manipuladores do modal.
  */
-export function useSongImporterController(isOpen: boolean, songToEdit?: Song | null, onImported?: () => void) {
+export function useSongImporterController(
+  isOpen: boolean,
+  songToEdit?: Song | null,
+  onImported?: (savedSong?: Song) => void,
+) {
   const activeTab = useSignal<SongImporterTab>('EDITOR');
   const title = useSignal('');
   const artist = useSignal('');
@@ -81,6 +86,12 @@ export function useSongImporterController(isOpen: boolean, songToEdit?: Song | n
   const liveSlides = useComputed(() => parseLyricsToBlocks(rawLyrics.value));
   const selectedMediaBg = useComputed(() => mediaItems.value.find(item => item.id === selectedBgId.value) ?? null);
 
+  const setFeedback = (type: 'success' | 'error', text: string) => {
+    status.value = { type, text };
+    if (type === 'success') toast.success(text);
+    else toast.error(text);
+  };
+
   const handleSaveEditorSong = async () => {
     if (!title.value.trim() || liveSlides.value.length === 0) {
       status.value = { type: 'error', text: 'Preencha o título e pelo menos uma estrofe para salvar a música.' };
@@ -104,18 +115,15 @@ export function useSongImporterController(isOpen: boolean, songToEdit?: Song | n
         rawLyrics.value = '';
         selectedBgId.value = '';
       }
-      onImported?.();
-      status.value = {
-        type: 'success',
-        text: songToEdit
+      onImported?.(payload);
+      setFeedback(
+        'success',
+        songToEdit
           ? `Música "${payload.title}" atualizada com sucesso!`
           : `Música "${payload.title}" salva no acervo com sucesso!`,
-      };
+      );
     } catch (error) {
-      status.value = {
-        type: 'error',
-        text: error instanceof Error ? error.message : 'Erro ao salvar a música no acervo.',
-      };
+      setFeedback('error', error instanceof Error ? error.message : 'Erro ao salvar a música no acervo.');
     } finally {
       isSaving.value = false;
     }
@@ -130,9 +138,7 @@ export function useSongImporterController(isOpen: boolean, songToEdit?: Song | n
     try {
       const results = await searchOnlineSongs(onlineQuery.value);
       onlineResults.value = results;
-      if (results.length === 0) {
-        status.value = { type: 'error', text: 'Nenhuma letra encontrada para essa busca.' };
-      }
+      if (results.length === 0) status.value = { type: 'error', text: 'Nenhuma letra encontrada para essa busca.' };
     } catch (error) {
       status.value = {
         type: 'error',
@@ -171,10 +177,10 @@ export function useSongImporterController(isOpen: boolean, songToEdit?: Song | n
     status.value = null;
     try {
       await songsService.upsert(song);
-      status.value = { type: 'success', text: `"${song.title}" importada para o acervo!` };
-      onImported?.();
-    } catch {
-      status.value = { type: 'error', text: 'Erro ao salvar música no acervo.' };
+      setFeedback('success', `"${song.title}" importada para o acervo!`);
+      onImported?.(song);
+    } catch (error) {
+      setFeedback('error', error instanceof Error ? error.message : 'Erro ao salvar música no acervo.');
     } finally {
       isSaving.value = false;
     }
@@ -188,16 +194,13 @@ export function useSongImporterController(isOpen: boolean, songToEdit?: Song | n
     try {
       const zipBase64 = encodeBytesToBase64(new Uint8Array(await file.arrayBuffer()));
       const report = await songsService.importHolyrics({ zipBase64 });
-      status.value = {
-        type: 'success',
-        text: `${report.importedCount} música(s) importada(s) do pacote ZIP com sucesso!`,
-      };
+      setFeedback('success', `${report.importedCount} música(s) importada(s) do pacote ZIP com sucesso!`);
       onImported?.();
-    } catch {
-      status.value = {
-        type: 'error',
-        text: 'Falha ao importar pacote ZIP. Verifique se o arquivo é um backup válido.',
-      };
+    } catch (error) {
+      setFeedback(
+        'error',
+        error instanceof Error ? error.message : 'Falha ao importar pacote ZIP. Verifique se é um backup válido.',
+      );
     } finally {
       isSaving.value = false;
     }

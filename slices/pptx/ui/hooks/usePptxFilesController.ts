@@ -13,6 +13,7 @@ import {
   promptRenamePptxDeck,
   promptRenamePptxFolder,
 } from './pptx-files-actions';
+import { confirmDialog } from '@ui/core/dialog/dialog-store';
 import type { PptxPresentation } from '../../contracts/pptx-contracts';
 import { pptxService } from '../services/pptx-service';
 import { pptxQueryKeys, usePptxCatalogQuery } from '../queries/pptx-queries';
@@ -136,6 +137,13 @@ export function usePptxFilesController() {
   };
 
   const handleDeleteDeck = async (deckId: string) => {
+    const confirmed = await confirmDialog({
+      title: 'Excluir Apresentação',
+      description: 'Deseja excluir esta apresentação? Esta ação não pode ser desfeita.',
+      confirmLabel: 'Excluir',
+      destructive: true,
+    });
+    if (!confirmed) return;
     await pptxService.deletePresentation(deckId);
     clearSelection();
     invalidateCatalog();
@@ -143,7 +151,6 @@ export function usePptxFilesController() {
 
   const handleDeleteFolder = async (folderPath: string) => {
     if (!(await confirmDeletePptxFolder(folderPath))) return;
-    await pptxService.deleteFolder(folderPath);
     if (currentFolder.value === folderPath || currentFolder.value.startsWith(`${folderPath}/`)) {
       currentFolder.value = '';
     }

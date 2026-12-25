@@ -24,9 +24,20 @@ import { OperatorRemoteView } from '@slices/remote/ui/components/OperatorRemoteV
 const APP_ROUTE = {
   PROJECTOR: '/projector',
   STAGE: '/stage',
+  BROADCAST: '/broadcast',
   REMOTE_PREACHER: '/remote/preacher',
   REMOTE_OPERATOR: '/remote/operator',
 } as const;
+
+const BROADCAST_PATHS: ReadonlySet<string> = new Set([APP_ROUTE.BROADCAST, `${APP_ROUTE.BROADCAST}/`]);
+const SUB_APP_PATHS: ReadonlySet<string> = new Set([
+  APP_ROUTE.PROJECTOR,
+  APP_ROUTE.STAGE,
+  APP_ROUTE.BROADCAST,
+  `${APP_ROUTE.BROADCAST}/`,
+  APP_ROUTE.REMOTE_PREACHER,
+  APP_ROUTE.REMOTE_OPERATOR,
+]);
 
 /**
  * Componente raiz da aplicação cliente React 19.
@@ -39,12 +50,19 @@ export function App() {
   const connected = useWsConnected();
   const dispatch = useCommandDispatch();
   const path = window.location.pathname;
-  const isOperatorRoute =
-    path !== APP_ROUTE.PROJECTOR &&
-    path !== APP_ROUTE.STAGE &&
-    path !== APP_ROUTE.REMOTE_PREACHER &&
-    path !== APP_ROUTE.REMOTE_OPERATOR;
-  useOperatorToastBridge(isOperatorRoute);
+  useOperatorToastBridge(!SUB_APP_PATHS.has(path));
+
+  if (BROADCAST_PATHS.has(path)) {
+    return (
+      <main className="flex h-screen flex-col items-center justify-center gap-2 bg-canvas p-6 text-center text-foreground">
+        <p className="text-sm font-semibold">Overlay de Transmissão (/broadcast)</p>
+        <p className="max-w-md text-xs text-muted-foreground">
+          Em desenvolvimento, abra o servidor do overlay em <span className="font-mono">http://localhost:5174</span>. No
+          aplicativo empacotado, o daemon serve este endereço automaticamente.
+        </p>
+      </main>
+    );
+  }
 
   if (path === APP_ROUTE.PROJECTOR) {
     return (

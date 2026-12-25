@@ -20,7 +20,7 @@ import { SongOnlineSearchTab } from './SongOnlineSearchTab';
 interface SongImporterModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onImported?: () => void;
+  onImported?: (savedSong?: Song) => void;
   songToEdit?: Song | null;
 }
 

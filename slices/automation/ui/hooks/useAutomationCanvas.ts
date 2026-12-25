@@ -21,6 +21,7 @@ import { toast } from '@ui/components/ui/sonner';
 import type { TestTriggerResponse } from '../services/automation-service';
 import {
   buildFlowEdges,
+  confirmDeleteCanvasNode,
   createNodeTemplate,
   decoratePlaybackGraph,
   mergeFlowIntoGraph,
@@ -159,16 +160,17 @@ export function useAutomationCanvas(options: UseAutomationCanvasOptions) {
     const acyclicCheck = validateGraphAcyclic(mergedGraph.nodes, mergedGraph.edges);
     if (!acyclicCheck.isValid) {
       errorMessage.value = acyclicCheck.error || 'Grafo possui ciclos inválidos';
+      toast.error('Grafo inválido', { description: errorMessage.value });
       return;
     }
     try {
       await onSaveGraph(mergedGraph);
       saveStatus.value = 'Automações salvas com sucesso!';
-      setTimeout(() => {
-        saveStatus.value = null;
-      }, 3000);
+      toast.success('Automações salvas', { description: 'As regras foram atualizadas no daemon.' });
+      setTimeout(() => (saveStatus.value = null), 3000);
     } catch (error) {
       errorMessage.value = error instanceof Error ? error.message : 'Falha ao salvar grafo';
+      toast.error('Falha ao salvar', { description: errorMessage.value });
     }
   };
 
@@ -184,14 +186,19 @@ export function useAutomationCanvas(options: UseAutomationCanvasOptions) {
       toast.success('Automação Disparada', {
         description: result.message || `${result.steps.length} etapas executadas com sucesso.`,
       });
-      setTimeout(() => {
-        saveStatus.value = null;
-      }, 3500);
+      setTimeout(() => (saveStatus.value = null), 3500);
     } catch (error) {
-      const msg = error instanceof Error ? error.message : 'Erro ao testar fluxo';
-      errorMessage.value = msg;
-      toast.error('Falha na Automação', { description: msg });
+      errorMessage.value = error instanceof Error ? error.message : 'Erro ao testar fluxo';
+      toast.error('Falha na Automação', { description: errorMessage.value });
     }
+  };
+
+  const handleDeleteNode = async (nodeId: string) => {
+    if (!(await confirmDeleteCanvasNode(nodes.value, nodeId))) return;
+    nodes.value = nodes.value.filter(node => node.id !== nodeId);
+    edges.value = edges.value.filter(edge => edge.source !== nodeId && edge.target !== nodeId);
+    if (selectedNodeId.value === nodeId) selectedNodeId.value = null;
+    toast.info('Nó removido', { description: 'Salve o fluxo para persistir a alteração.' });
   };
 
   return {
@@ -211,11 +218,7 @@ export function useAutomationCanvas(options: UseAutomationCanvasOptions) {
     updateNodeData,
     handleAddNode,
     handleDuplicateNode,
-    handleDeleteNode: (nodeId: string) => {
-      nodes.value = nodes.value.filter(node => node.id !== nodeId);
-      edges.value = edges.value.filter(edge => edge.source !== nodeId && edge.target !== nodeId);
-      if (selectedNodeId.value === nodeId) selectedNodeId.value = null;
-    },
+    handleDeleteNode: (nodeId: string) => void handleDeleteNode(nodeId),
     handleDeleteEdge: (edgeId: string) => (edges.value = edges.value.filter(edge => edge.id !== edgeId)),
     handleSave,
     handleRunTest,

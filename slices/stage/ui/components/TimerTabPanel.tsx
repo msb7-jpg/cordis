@@ -18,7 +18,7 @@ import {
 } from '../../contracts/stage-contracts';
 import { stageService } from '../services/stage-service';
 import { useLiveCountdown } from '../hooks/useLiveCountdown';
-import { buildTimerPayload } from '../hooks/timer-payload';
+import { executeTimerDispatch } from '../hooks/timer-actions';
 import { TimerModeInput } from './TimerModeInput';
 import { TimerReadoutCard } from './TimerReadoutCard';
 
@@ -53,27 +53,20 @@ export function TimerTabPanel({ stageState }: TimerTabPanelProps) {
   const targetPreviewSeconds = resolveTargetPreviewSeconds(timerMode.value, targetTime.value);
 
   const dispatchTimerAction = async (action: 'start' | 'reset', projectOnScreen = false) => {
-    const result = buildTimerPayload({
+    const outcome = await executeTimerDispatch({
       action,
+      projectOnScreen,
+      timer,
+      liveRemainingSeconds,
       mode: timerMode.value,
       label: timerLabel.value,
       minutesRaw: timerMinutes.value,
       targetTimeRaw: targetTime.value,
       textBefore: textBefore.value,
       textAfter: textAfter.value,
-      projectOnScreen,
     });
-
-    if (result.error || !result.payload) {
-      timerError.value = result.error ?? 'Parâmetros inválidos.';
-      return;
-    }
-
-    timerError.value = null;
-    if (action === 'start' && result.normalizedTarget) {
-      targetTime.value = result.normalizedTarget;
-    }
-    await stageService.controlTimer(result.payload);
+    timerError.value = outcome.error;
+    if (action === 'start' && outcome.normalizedTarget) targetTime.value = outcome.normalizedTarget;
   };
 
   return (

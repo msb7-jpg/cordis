@@ -5,6 +5,7 @@
 
 import { useEffect } from 'react';
 import { useSignal } from '@preact/signals-react';
+import { toast } from '@ui/components/ui/sonner';
 import type { PastorMessage } from '../../contracts/stage-contracts';
 import { stageService } from '../services/stage-service';
 
@@ -44,6 +45,11 @@ export function usePastorNoteForm(activeMessage: PastorMessage | null): PastorNo
     isSending.value = true;
     try {
       await stageService.setPastorMessage(trimmed || null, level.value);
+      toast.success(trimmed ? 'Recado enviado ao monitor de palco.' : 'Recado do palco removido.');
+    } catch (error) {
+      toast.error('Falha ao atualizar recado do palco', {
+        description: error instanceof Error ? error.message : 'Tente novamente.',
+      });
     } finally {
       isSending.value = false;
     }
@@ -54,6 +60,11 @@ export function usePastorNoteForm(activeMessage: PastorMessage | null): PastorNo
     try {
       pastorNote.value = '';
       await stageService.setPastorMessage(null);
+      toast.info('Recado do palco ocultado.');
+    } catch (error) {
+      toast.error('Falha ao ocultar recado', {
+        description: error instanceof Error ? error.message : 'Tente novamente.',
+      });
     } finally {
       isSending.value = false;
     }

@@ -89,15 +89,16 @@ export async function confirmDeletePptxFolder(folderPath: string): Promise<boole
 export async function deletePptxBatchWithConfirm(ids: string[]): Promise<boolean> {
   const firstId = ids[0];
   if (!firstId) return false;
-  if (ids.length > 1) {
-    const confirmed = await confirmDialog({
-      title: 'Excluir Apresentações',
-      description: `Excluir ${ids.length} apresentações selecionadas? Esta ação não pode ser desfeita.`,
-      confirmLabel: 'Excluir',
-      destructive: true,
-    });
-    if (!confirmed) return false;
-  }
+  const confirmed = await confirmDialog({
+    title: ids.length > 1 ? 'Excluir Apresentações' : 'Excluir Apresentação',
+    description:
+      ids.length > 1
+        ? `Excluir ${ids.length} apresentações selecionadas? Esta ação não pode ser desfeita.`
+        : 'Excluir a apresentação selecionada? Esta ação não pode ser desfeita.',
+    confirmLabel: 'Excluir',
+    destructive: true,
+  });
+  if (!confirmed) return false;
   if (ids.length === 1) await pptxService.deletePresentation(firstId);
   else await pptxService.deleteBatch(ids);
   return true;

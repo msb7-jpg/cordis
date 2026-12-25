@@ -3,9 +3,9 @@
  * @description Modal de Ingestão Nativa e Projeção de Apresentações PowerPoint (`.pptx`) e PDF (RF-21).
  */
 
-import { useSignal } from '@preact/signals-react';
 import { Presentation, Upload, Tv, Trash2 } from '@ui/components/ui/icons';
 import type { ActionCommand, ScreenState } from '@cordis/core';
+import { confirmDialog } from '@ui/core/dialog/dialog-store';
 import { Button } from '@ui/components/ui/button';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { FileInput } from '@ui/components/ui/file-input';
@@ -27,7 +27,6 @@ interface PptxDeckModalProps {
  * Modal de gerenciamento e projeção de apresentações PPTX/PDF (RF-21).
  */
 export function PptxDeckModal({ isOpen, state, onClose, dispatch }: PptxDeckModalProps) {
-  const confirmDeleteDeckId = useSignal<string | null>(null);
   const {
     decks,
     selectedDeck,
@@ -88,20 +87,22 @@ export function PptxDeckModal({ isOpen, state, onClose, dispatch }: PptxDeckModa
                 onSelect={() => selectDeck(deck)}
                 trailing={
                   <Button
-                    size={confirmDeleteDeckId.value === deck.id ? 'xs' : 'icon-sm'}
-                    variant={confirmDeleteDeckId.value === deck.id ? 'destructive' : 'ghost'}
+                    size="icon-sm"
+                    variant="ghost"
                     aria-label={`Excluir ${deck.title}`}
-                    title={confirmDeleteDeckId.value === deck.id ? 'Clique novamente para excluir' : 'Excluir'}
+                    title="Excluir apresentação"
                     onClick={() => {
-                      if (confirmDeleteDeckId.value !== deck.id) {
-                        confirmDeleteDeckId.value = deck.id;
-                        return;
-                      }
-                      confirmDeleteDeckId.value = null;
-                      void handleDeleteDeck(deck.id);
+                      void confirmDialog({
+                        title: 'Excluir Apresentação',
+                        description: `Deseja excluir "${deck.title}"?`,
+                        confirmLabel: 'Excluir',
+                        destructive: true,
+                      }).then(confirmed => {
+                        if (confirmed) void handleDeleteDeck(deck.id);
+                      });
                     }}
                   >
-                    {confirmDeleteDeckId.value === deck.id ? <span>Excluir?</span> : <Trash2 className="h-3.5 w-3.5" />}
+                    <Trash2 className="h-3.5 w-3.5" />
                   </Button>
                 }
               >
