@@ -103,6 +103,7 @@ export function OperatorView(props: OperatorViewProps) {
         state={state}
         stageState={stageState}
         projectorConfig={projectorConfig}
+        globalTheme={globalTheme}
         connected={connected}
         dispatch={dispatch}
         controller={controller}

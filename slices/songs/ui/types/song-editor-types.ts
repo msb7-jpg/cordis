@@ -13,6 +13,7 @@ export interface SongEditorFormData {
   artist: string;
   rawLyrics: string;
   selectedBgId: string;
+  defaultThemeBgId?: string | null;
   mediaItems: MediaItem[];
   liveSlides: string[][];
   selectedMediaBg: MediaItem | null;

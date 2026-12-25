@@ -15,6 +15,7 @@ import { getMediaThumbUrl } from '@slices/media/ui/services/media-urls';
 interface SongBackgroundCarouselProps {
   mediaItems: MediaItem[];
   selectedBgId: string;
+  defaultThemeBgId?: string | null;
   onSelectBgId: (mediaId: string) => void;
 }
 
@@ -24,8 +25,15 @@ interface SongBackgroundCarouselProps {
  * @param props - Lista de mídias `WORSHIP_BG`, ID selecionado e callback de seleção.
  * @returns Carrossel horizontal interativo.
  */
-export function SongBackgroundCarousel({ mediaItems, selectedBgId, onSelectBgId }: SongBackgroundCarouselProps) {
+export function SongBackgroundCarousel({
+  mediaItems,
+  selectedBgId,
+  defaultThemeBgId = null,
+  onSelectBgId,
+}: SongBackgroundCarouselProps) {
   const isNoneSelected = selectedBgId === '';
+  const defaultMediaItem = defaultThemeBgId ? mediaItems.find(item => item.id === defaultThemeBgId) : undefined;
+  const defaultLabel = defaultThemeBgId ? 'Padrão do Tema' : 'Nenhum';
 
   return (
     <div
@@ -41,12 +49,33 @@ export function SongBackgroundCarousel({ mediaItems, selectedBgId, onSelectBgId 
         padding="none"
         interactive
         onClick={() => onSelectBgId('')}
+        title={
+          defaultThemeBgId
+            ? `Usa o fundo global do tema${defaultMediaItem ? `: ${defaultMediaItem.name}` : ''}`
+            : 'Sem fundo próprio'
+        }
         className="flex w-28 shrink-0 flex-col overflow-hidden"
       >
-        <Surface tone="canvas" className="flex aspect-video w-full items-center justify-center">
-          <Ban className="h-4 w-4 text-subtle-foreground" strokeWidth={1.75} />
+        <Surface
+          tone="canvas"
+          overflow="hidden"
+          className="relative flex aspect-video w-full items-center justify-center"
+        >
+          {defaultThemeBgId ? (
+            <img
+              src={getMediaThumbUrl(defaultThemeBgId)}
+              alt={defaultLabel}
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover opacity-85"
+            />
+          ) : (
+            <Ban className="h-4 w-4 text-subtle-foreground" strokeWidth={1.75} />
+          )}
         </Surface>
-        <span className="truncate px-2 py-1 text-center text-2xs font-medium text-muted-foreground">Nenhum</span>
+        <span className="truncate px-2 py-1 text-center text-2xs font-medium text-muted-foreground">
+          {defaultLabel}
+        </span>
       </Card>
 
       {mediaItems.map(media => {
