@@ -39,6 +39,7 @@ export function BibleStudioReadingPane() {
 
   const chapterKey = lookup ? `${lookup.version}:${lookup.book}:${lookup.chapter}` : '';
   const scrollContainerRef = useScrollToSelectedVerse(selectedRange?.start ?? null, chapterKey);
+  const secondaryByVerse = new Map((lookup?.secondaryVerses ?? []).map(secondary => [secondary.verse, secondary]));
   if (hasKeywordSearch) {
     return (
       <BibleStudioKeywordResults
@@ -83,7 +84,7 @@ export function BibleStudioReadingPane() {
             const isInRange = Boolean(
               selectedRange && verseItem.verse >= selectedRange.start && verseItem.verse <= selectedRange.end,
             );
-            const secondaryVerse = lookup.secondaryVerses?.[index];
+            const secondaryVerse = secondaryByVerse.get(verseItem.verse);
             const cardVariant = isLive ? 'positive' : isInRange ? 'active' : 'ghost';
             const verseRef = `${lookup.book} ${lookup.chapter}:${verseItem.verse}`;
             return (

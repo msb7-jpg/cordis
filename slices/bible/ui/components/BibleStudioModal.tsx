@@ -104,10 +104,16 @@ export function BibleStudioModal(props: BibleStudioModalProps) {
                 size="sm"
                 aria-label="Segunda versão da Bíblia"
                 value={ctrl.dualVersion ?? ''}
+                disabled={dualCandidates.length === 0}
+                title={
+                  dualCandidates.length === 0
+                    ? 'Instale outra tradução no botão Versões para comparar'
+                    : 'Selecione a segunda tradução para comparar'
+                }
                 onChange={event => ctrl.handleChangeDualVersion(event.target.value || null)}
                 className="w-32"
               >
-                <option value="">Sem 2ª versão</option>
+                <option value="">{dualCandidates.length === 0 ? 'Instale 2ª versão' : 'Sem 2ª versão'}</option>
                 {dualCandidates.map(ver => (
                   <option key={ver.id} value={ver.id}>
                     + {ver.abbrev}

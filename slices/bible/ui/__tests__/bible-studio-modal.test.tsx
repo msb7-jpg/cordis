@@ -39,31 +39,34 @@ describe('BibleStudioModal', () => {
   });
 
   it('renderiza BibleVerseGrid com ação de roteiro sem botão redundante Abrir Bíblia (Ctrl+B)', () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const html = renderToString(
-      <BibleVerseGrid
-        activeBible={{
-          reference: 'Jó 3:1-2',
-          book: 'Jó',
-          chapter: 3,
-          verseStart: 1,
-          verseEnd: 2,
-          version: 'ACF',
-          verses: [
-            {
-              id: 'ACF_18_3_1',
-              bibleId: 'ACF',
-              bookNumber: 18,
-              bookName: 'Jó',
-              bookAbbrev: 'Jó',
-              chapter: 3,
-              verse: 1,
-              text: 'Depois disto abriu Jó a sua boca.',
-            },
-          ],
-        }}
-        onAddToLiturgy={() => undefined}
-        onOpenBibleStudio={() => undefined}
-      />,
+      <QueryClientProvider client={queryClient}>
+        <BibleVerseGrid
+          activeBible={{
+            reference: 'Jó 3:1-2',
+            book: 'Jó',
+            chapter: 3,
+            verseStart: 1,
+            verseEnd: 2,
+            version: 'ACF',
+            verses: [
+              {
+                id: 'ACF_18_3_1',
+                bibleId: 'ACF',
+                bookNumber: 18,
+                bookName: 'Jó',
+                bookAbbrev: 'Jó',
+                chapter: 3,
+                verse: 1,
+                text: 'Depois disto abriu Jó a sua boca.',
+              },
+            ],
+          }}
+          onAddToLiturgy={() => undefined}
+          onOpenBibleStudio={() => undefined}
+        />
+      </QueryClientProvider>,
     );
     expect(html).toContain('Jó 3:1-2');
     expect(html).not.toContain('Abrir Bíblia (Ctrl+B)');
