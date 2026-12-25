@@ -119,7 +119,17 @@ export function BibleStudioReadingPane() {
                     {String(verseItem.verse).padStart(2, '0')}
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-                    <span className="text-sm leading-relaxed text-foreground">{verseItem.text}</span>
+                    <span
+                      className={
+                        isLive
+                          ? 'text-sm leading-7 text-foreground-strong'
+                          : liveVerseNumber !== null
+                            ? 'text-sm leading-7 text-foreground-soft/75 transition-colors group-hover:text-foreground'
+                            : 'text-sm leading-7 text-foreground'
+                      }
+                    >
+                      {verseItem.text}
+                    </span>
                     {secondaryVerse && (
                       <Surface border="top" padding="t-sm">
                         <span className="text-sm leading-relaxed text-warning-soft">

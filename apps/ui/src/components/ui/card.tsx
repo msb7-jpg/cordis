@@ -4,7 +4,7 @@ import { cn } from '@ui/lib/utils';
 
 const ACTIVATION_KEYS = new Set(['Enter', ' ']);
 
-export const cardVariants = cva('rounded-xl border transition select-none', {
+export const cardVariants = cva('rounded-xl border transition-all duration-300 select-none', {
   variants: {
     variant: {
       default: 'bg-surface border-border text-foreground',
@@ -12,7 +12,8 @@ export const cardVariants = cva('rounded-xl border transition select-none', {
       recessed: 'bg-canvas border-border text-foreground',
       selected: 'bg-elevated border-accent-strong/60 ring-1 ring-accent-strong/40 text-foreground',
       active: 'bg-elevated border-border-focus ring-1 ring-border-focus text-foreground',
-      positive: 'bg-live/10 border-live/55 ring-1 ring-live/35 text-foreground',
+      positive:
+        'bg-live/[0.04] border-live/40 ring-1 ring-live/20 shadow-[0_0_25px_-5px_rgba(16,185,129,0.18)] text-foreground',
       warning: 'bg-warning/10 border-warning/40 text-foreground',
       destructive: 'bg-destructive/10 border-destructive/40 text-foreground',
       info: 'bg-info/10 border-info/40 text-foreground',
@@ -48,6 +49,7 @@ export const cardVariants = cva('rounded-xl border transition select-none', {
     },
     dimmed: {
       true: 'opacity-40',
+      soft: 'opacity-60 hover:opacity-100',
       false: '',
     },
   },

@@ -91,7 +91,8 @@ export function OperatorTopBar({ status, event, tools }: OperatorTopBarProps) {
   return (
     <Surface
       as="header"
-      tone="canvas"
+      tone="glass-canvas"
+      glass="xl"
       border="bottom"
       padding="px-md"
       gap="lg"

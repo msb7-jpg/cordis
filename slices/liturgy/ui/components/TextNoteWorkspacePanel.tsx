@@ -88,7 +88,18 @@ export function TextNoteWorkspacePanel({
               className="group relative flex flex-col"
             >
               {slide.content.map((line, lineIdx) => (
-                <p key={lineIdx} className="font-sans text-sm leading-relaxed text-foreground">
+                <p
+                  key={lineIdx}
+                  className={
+                    isCurrentLive
+                      ? 'font-sans text-sm leading-7 text-foreground-strong transition-colors'
+                      : isFocused
+                        ? 'font-sans text-sm leading-7 text-foreground transition-colors'
+                        : isLiveOnScreen
+                          ? 'font-sans text-sm leading-7 text-foreground-soft/75 transition-colors group-hover:text-foreground'
+                          : 'font-sans text-sm leading-7 text-foreground-soft transition-colors group-hover:text-foreground'
+                  }
+                >
                   {line}
                 </p>
               ))}

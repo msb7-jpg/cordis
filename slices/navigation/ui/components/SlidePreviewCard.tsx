@@ -22,6 +22,8 @@ interface SlidePreviewCardProps {
   isLive?: boolean;
   /** Indica se este slide está focado no workspace. */
   isFocused?: boolean;
+  /** Suaviza visualmente o card quando outro slide está ao vivo. */
+  isDimmed?: boolean;
   /** Variante visual: compact (grades 2 colunas) ou detailed (lista ampliada). */
   variant?: 'compact' | 'detailed';
   /** Callback de clique simples. */
@@ -38,6 +40,7 @@ interface ResolvedSlideCardProps {
   imageUrl?: string;
   backgroundThumbUrl?: string;
   cardVariant: 'positive' | 'active' | 'default';
+  isDimmed: boolean;
   isInteractive: boolean;
   className: string;
   onClick?: () => void;
@@ -64,6 +67,7 @@ function DetailedSlideCard(props: ResolvedSlideCardProps) {
   return (
     <Card
       variant={props.cardVariant}
+      dimmed={props.isDimmed ? 'soft' : false}
       padding="none"
       interactive={props.isInteractive}
       onClick={props.onClick}
@@ -113,6 +117,7 @@ function CompactSlideCard(props: ResolvedSlideCardProps) {
   return (
     <Card
       variant={props.cardVariant}
+      dimmed={props.isDimmed ? 'soft' : false}
       padding="none"
       interactive={props.isInteractive}
       onClick={props.onClick}
@@ -166,6 +171,7 @@ export function SlidePreviewCard({
   backgroundThumbUrl,
   isLive = false,
   isFocused = false,
+  isDimmed = false,
   variant = 'compact',
   onClick,
   onDoubleClick,
@@ -177,6 +183,7 @@ export function SlidePreviewCard({
     imageUrl,
     backgroundThumbUrl,
     cardVariant: isLive ? 'positive' : isFocused ? 'active' : 'default',
+    isDimmed,
     isInteractive: Boolean(onClick || onDoubleClick),
     className,
     onClick,

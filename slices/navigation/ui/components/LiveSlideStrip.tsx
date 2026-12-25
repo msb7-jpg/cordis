@@ -57,7 +57,8 @@ export function LiveSlideStrip({
     return (
       <Surface
         as="footer"
-        tone="canvas"
+        tone="glass-canvas"
+        glass="xl"
         border="top"
         padding="px-sm"
         gap="sm"
@@ -86,7 +87,8 @@ export function LiveSlideStrip({
   return (
     <Surface
       as="footer"
-      tone="canvas"
+      tone="glass-canvas"
+      glass="xl"
       border="top"
       data-testid="live-slide-strip"
       data-mode={state.mode}
@@ -117,7 +119,7 @@ export function LiveSlideStrip({
         <div
           ref={scrollContainerRef}
           onWheel={handleHorizontalWheel}
-          className="flex flex-1 min-w-0 items-center gap-2.5 overflow-x-auto p-2.5"
+          className="flex flex-1 min-w-0 items-center gap-2.5 overflow-x-auto px-3 py-3"
         >
           {slides.map((slide, slideIdx) => (
             <LiveSlideThumbCard

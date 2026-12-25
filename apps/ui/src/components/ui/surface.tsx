@@ -10,6 +10,8 @@ export const surfaceVariants = cva('', {
       base: 'bg-surface text-foreground',
       'base-subtle': 'bg-surface/80 text-foreground',
       'canvas-subtle': 'bg-canvas/80 text-foreground',
+      'glass-canvas': 'bg-canvas/75 text-foreground',
+      'glass-surface': 'bg-surface/70 text-foreground',
       elevated: 'bg-elevated text-foreground',
       'elevated-subtle': 'bg-elevated/80 text-foreground',
       accent: 'bg-accent/10 text-accent',
@@ -57,6 +59,7 @@ export const surfaceVariants = cva('', {
       none: '',
       pulse: 'animate-pulse',
       transition: 'transition-all duration-300',
+      ambient: 'transition-all duration-700 ease-out',
       colors: 'transition-colors duration-100',
     },
     mono: {
@@ -120,7 +123,12 @@ export const surfaceVariants = cva('', {
     dimmed: {
       true: 'opacity-40 grayscale',
       soft: 'opacity-50',
+      subtle: 'opacity-70',
       false: '',
+    },
+    blur: {
+      none: '',
+      '2xl': 'blur-2xl',
     },
     divided: {
       true: 'divide-y divide-border-subtle',
@@ -131,6 +139,10 @@ export const surfaceVariants = cva('', {
       sm: 'shadow-sm',
       lg: 'shadow-lg',
       '2xl': 'shadow-2xl',
+    },
+    glass: {
+      none: '',
+      xl: 'backdrop-blur-xl',
     },
     overflow: {
       visible: '',
@@ -151,8 +163,10 @@ export const surfaceVariants = cva('', {
     gap: 'none',
     radius: 'none',
     dimmed: false,
+    blur: 'none',
     divided: false,
     shadow: 'none',
+    glass: 'none',
     overflow: 'visible',
   },
 });
@@ -181,8 +195,10 @@ export function Surface({
   gap,
   radius,
   dimmed,
+  blur,
   divided,
   shadow,
+  glass,
   overflow,
   ref,
   ...props
@@ -204,8 +220,10 @@ export function Surface({
           gap,
           radius,
           dimmed,
+          blur,
           divided,
           shadow,
+          glass,
           overflow,
         }),
         className,

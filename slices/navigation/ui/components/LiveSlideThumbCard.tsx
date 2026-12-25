@@ -69,6 +69,7 @@ export function LiveSlideThumbCard({
   return (
     <Card
       variant={isActive ? 'positive' : 'default'}
+      dimmed={isActive ? false : 'soft'}
       padding="none"
       interactive
       data-live-slide-index={slideIndex}
@@ -76,7 +77,11 @@ export function LiveSlideThumbCard({
       aria-current={isActive ? 'true' : undefined}
       onClick={() => onSelect(slideIndex)}
       style={{ width: `${cardWidthPx}px` }}
-      className="group relative flex shrink-0 flex-col overflow-hidden text-left"
+      className={
+        isActive
+          ? 'group relative z-10 flex shrink-0 scale-[1.02] flex-col overflow-hidden text-left'
+          : 'group relative flex shrink-0 flex-col overflow-hidden text-left'
+      }
     >
       <Surface
         tone="canvas"

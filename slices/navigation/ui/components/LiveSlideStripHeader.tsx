@@ -31,7 +31,7 @@ export function LiveSlideStripHeader({ state, actions }: LiveSlideStripHeaderPro
 
   return (
     <Surface
-      tone="base-subtle"
+      tone="glass-surface"
       border="bottom"
       padding="px-sm"
       gap="md"

@@ -10,6 +10,7 @@ import {
   type GlobalThemeConfig,
   type ProjectorDisplayConfig,
 } from '@slices/navigation/contracts/projector-contracts';
+import { PreviewAmbientGlow } from '@slices/navigation/ui/components/PreviewAmbientGlow';
 import { ProjectorScreen } from '@slices/navigation/ui/components/ProjectorScreen';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
 import { Surface } from '@ui/components/ui/surface';
@@ -50,22 +51,25 @@ export function SlideStageCarousel({
 
   if (shouldUseSinglePreview(state, slides)) {
     return (
-      <Surface
-        tone="canvas"
-        border="all"
-        radius="xl"
-        shadow="2xl"
-        overflow="hidden"
-        className="relative aspect-video w-full"
-      >
-        <ProjectorScreen
-          state={state}
-          stageState={stageState}
-          config={projectorConfig}
-          globalTheme={globalTheme}
-          isPreview={true}
-        />
-      </Surface>
+      <div className="relative p-2">
+        <PreviewAmbientGlow state={state} globalTheme={globalTheme} />
+        <Surface
+          tone="canvas"
+          border="strong"
+          radius="xl"
+          shadow="2xl"
+          overflow="hidden"
+          className="relative z-10 aspect-video w-full"
+        >
+          <ProjectorScreen
+            state={state}
+            stageState={stageState}
+            config={projectorConfig}
+            globalTheme={globalTheme}
+            isPreview={true}
+          />
+        </Surface>
+      </div>
     );
   }
 
@@ -74,7 +78,7 @@ export function SlideStageCarousel({
       ref={carouselRef}
       onScroll={handleScroll}
       data-testid="remote-slide-stage-carousel"
-      className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 pb-1"
+      className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 py-2"
     >
       {slides.map((slide, index) => {
         const isActive = index === activeSlideIndex;
@@ -84,27 +88,30 @@ export function SlideStageCarousel({
             data-active={isActive ? 'true' : 'false'}
             className={
               isActive
-                ? 'w-[88%] shrink-0 snap-center transition-transform duration-200'
-                : 'w-[88%] shrink-0 snap-center scale-95 opacity-70 transition-transform duration-200'
+                ? 'relative w-[88%] shrink-0 snap-center transition-transform duration-200'
+                : 'w-[88%] shrink-0 snap-center scale-95 opacity-60 transition-transform duration-200'
             }
           >
             {isActive ? (
-              <Surface
-                tone="canvas"
-                border="positive"
-                radius="xl"
-                shadow="2xl"
-                overflow="hidden"
-                className="relative aspect-video w-full"
-              >
-                <ProjectorScreen
-                  state={state}
-                  stageState={stageState}
-                  config={projectorConfig}
-                  globalTheme={globalTheme}
-                  isPreview={true}
-                />
-              </Surface>
+              <>
+                <PreviewAmbientGlow state={state} globalTheme={globalTheme} />
+                <Surface
+                  tone="canvas"
+                  border="positive"
+                  radius="xl"
+                  shadow="2xl"
+                  overflow="hidden"
+                  className="relative z-10 aspect-video w-full"
+                >
+                  <ProjectorScreen
+                    state={state}
+                    stageState={stageState}
+                    config={projectorConfig}
+                    globalTheme={globalTheme}
+                    isPreview={true}
+                  />
+                </Surface>
+              </>
             ) : (
               <AdjacentSlidePeekCard
                 slide={slide}

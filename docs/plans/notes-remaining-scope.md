@@ -80,7 +80,7 @@
 
 ---
 
-## Phase 7 — Gemini UI Visual Polish
+## Phase 7 — Gemini UI Visual Polish ✅ *(Completed)*
 
 - **Net-new deltas from [`gemini-ui-design-improvements.md`](gemini-ui-design-improvements.md):**
   - *Already implemented (skip):* soft charcoal surface hierarchy, translucent hairlines, `leading-relaxed` lyrics, minimal monospace `<Kbd>`, clean right-column spacing.
