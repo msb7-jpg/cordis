@@ -20,6 +20,7 @@
     "core:window:allow-set-position",
     "core:window:allow-set-size",
     "core:window:allow-available-monitors",
+    "dialog:default",
     "updater:default"
   ]
 }

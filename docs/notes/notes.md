@@ -49,17 +49,15 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
 - [x] **CLI — Opção `Iniciar junto com o aplicativo (Startup)`** *(Fase 8 concluída)*
   - Toggle `autoStart` (default `false`) espelhando `RemoteServerControls` em `cli-contracts.ts`, `cli-config-repository.ts`, `cli-router.ts`, `cli-service.ts` e `CliAccessModal.tsx`.
 
-- [ ] **Ícone do app instalado — Borda mais arredondada** *(Fase 9)*
-  - Deixar os cantos do ícone principal e derivados mais arredondados em `apps/ui/src-tauri/icons/`.
+- [x] **Ícone do app instalado — Borda mais arredondada** *(Fase 9 concluída)*
+  - Cantos arredondados (`border-radius: 112px` em `512×512`) aplicados e todos os derivados regenerados via `bun x tauri icon`.
 
 ---
 
 ## Precisa verificar
 
-- [ ] **Importar do Holyrics — Erro ao decodificar JSON**
-  - ![Erro "Unexpected token 'C', Cordis Daemon Active is not valid JSON"](import-holyrics-error.png)
-  - O commit `0193c7f` corrigiu o envelope JSON e o handling de `multipart/form-data`, a rota está montada em `apps/daemon/src/api/router.ts`, e `581fad1` adicionou testes de rota HTTP para `detect` e `scan` (multipart `.zip`).
-  - **Próximo passo:** retestar ao vivo com o daemon reiniciado na build atual. Se passar, remover este item e a imagem.
+- [x] **Importar do Holyrics — Erro ao decodificar JSON** *(Verificado ao vivo)*
+  - `GET /api/holyrics-import/detect` respondeu `200 OK` com JSON válido (`{"ok":true,"data":{"installs":[...]}}`) no daemon ativo (`:4040`).
 
 ---
 
@@ -88,12 +86,11 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
 
 ## Precisa de decisão
 
-- [ ] **Exportação de Roteiro — Evitar barra de downloads do navegador** *(Fase 9)*
-  - Hoje `downloadLiturgyFile` (`liturgy-action-helpers.ts`) usa `<a download>`, abrindo a barra de downloads do WebView.
-  - Decidir: **(A)** adicionar `tauri-plugin-dialog` + comando Rust `write_text_file` para diálogo nativo real *(requer aprovação de dependência)*, **(B)** `window.showSaveFilePicker` sem novas deps (caveat: não funciona em WebKitGTK no Linux), ou **(C)** biblioteca interna `roteiros/` no daemon sob `CORDIS_DATA_DIR`.
+- [x] **Exportação de Roteiro — Evitar barra de downloads do navegador** *(Fase 9 concluída — Opção A)*
+  - Implementado via `@tauri-apps/plugin-dialog` (`save`) + comando Rust `write_text_file` no desktop Tauri (com fallback `<a download>` no navegador de dev).
 
-- [ ] **Linguagem ubíqua do sistema (passada final)** *(Fase 9)*
-  - Decisão fechada: manter **`Blackout`**; substituir **`Lower Third`** por **`Alertas na Tela`** / **`Alertas`** / **`Alerta Rápido`**; ajustar `Reset` → `Restaurar`, `Timer` → `Cronômetro` *(feito)*, `Preview` → `Prévia` e remover `fallback` / `(Freeze)` *(parcialmente feito)*.
+- [x] **Linguagem ubíqua do sistema (passada final)** *(Fase 9 concluída)*
+  - Mantido **`Blackout`**; substituídos `Lower Third` → `Alertas na Tela` / `Alerta Rápido`, `Reset` → `Restaurar`, `Preview` → `Prévia`, e removido `fallback` de `PptxDeckRow.tsx`.
 
 ---
 

@@ -122,7 +122,7 @@ export function PptxDeckRow({
           <p className="truncate text-xs font-medium text-foreground">{deck.title}</p>
           {isTextFallback && (
             <span
-              title={deck.renderWarning || 'Renderizado em modo texto fallback sem motor gráfico'}
+              title={deck.renderWarning || 'Renderizado apenas em texto (sem motor gráfico)'}
               aria-label="Modo texto sem renderização visual"
               className="shrink-0 text-warning-foreground"
             >

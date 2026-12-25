@@ -130,7 +130,7 @@ export function OperatorRemoteSecondaryTabs({ activeTab, state, dispatch }: Oper
 
   return (
     <Surface tone="base" border="all" radius="xl" padding="md" gap="md" className="flex flex-col">
-      <span className="text-xs font-semibold uppercase text-warning-foreground">Alerta Rápido Lower Third</span>
+      <span className="text-xs font-semibold uppercase text-warning-foreground">Alerta Rápido</span>
       <Input
         value={alertInput.value}
         onChange={event => {

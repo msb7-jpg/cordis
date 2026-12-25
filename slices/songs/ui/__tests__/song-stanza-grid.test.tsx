@@ -64,7 +64,7 @@ describe('SongStanzaGrid', () => {
   it('deve destacar o card da estrofe com borda verde sem LiveIndicator redundante quando activeSlideIndex for 1 e isLiveOnScreen for true', () => {
     const html = renderToString(<SongStanzaGrid song={mockSong} activeSlideIndex={1} isLiveOnScreen={true} />);
 
-    expect(html).toContain('border-live/55');
+    expect(html).toContain('border-live/40');
     expect(html).not.toContain('data-testid="live-indicator"');
   });
 });

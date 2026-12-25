@@ -110,7 +110,7 @@
 
 ---
 
-## Phase 9 — Liturgy Export, Ubiquitous Language, App Icon & Final Verification
+## Phase 9 — Liturgy Export, Ubiquitous Language, App Icon & Final Verification ✅ *(Completed)*
 
 - **Liturgy export without browser Downloads bar (`apps/ui/src/operator/hooks/liturgy-action-helpers.ts`):**
   - Currently uses `<a download>` blob click (shows WebView download bar). **Needs decision before coding:**
