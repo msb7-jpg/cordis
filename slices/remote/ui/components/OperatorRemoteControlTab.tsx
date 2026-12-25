@@ -34,11 +34,12 @@ export function OperatorRemoteControlTab({
       : state.outputControl.clearText
         ? 'Texto oculto'
         : 'Ao vivo';
-  const statusClass = state.outputControl.blackout
-    ? 'font-mono text-destructive-foreground'
-    : state.outputControl.freeze
-      ? 'font-mono text-warning-foreground'
-      : 'font-mono text-live-foreground';
+  const statusClass =
+    state.outputControl.blackout || state.outputControl.clearText
+      ? 'font-mono text-muted-foreground'
+      : state.outputControl.freeze
+        ? 'font-mono text-warning-foreground'
+        : 'font-mono text-live-foreground';
 
   return (
     <div className="flex flex-col gap-3">
