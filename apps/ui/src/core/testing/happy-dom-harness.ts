@@ -18,8 +18,23 @@ const GLOBAL_KEYS = [
   'MouseEvent',
   'KeyboardEvent',
   'DocumentFragment',
+  'ResizeObserver',
   'IS_REACT_ACT_ENVIRONMENT',
 ] as const;
+
+class NoopResizeObserver {
+  observe(): void {
+    // No-op em ambiente DOM virtual sem motor de layout.
+  }
+
+  unobserve(): void {
+    // No-op em ambiente DOM virtual sem motor de layout.
+  }
+
+  disconnect(): void {
+    // No-op em ambiente DOM virtual sem motor de layout.
+  }
+}
 
 type GlobalKey = (typeof GLOBAL_KEYS)[number];
 type SavedGlobal = { existed: boolean; value: unknown };
@@ -73,6 +88,7 @@ function installDomGlobals(domWindow: Window): void {
   setGlobalValue('MouseEvent', domWindow.MouseEvent);
   setGlobalValue('KeyboardEvent', domWindow.KeyboardEvent);
   setGlobalValue('DocumentFragment', domWindow.DocumentFragment);
+  setGlobalValue('ResizeObserver', NoopResizeObserver);
   setGlobalValue('IS_REACT_ACT_ENVIRONMENT', true);
 }
 

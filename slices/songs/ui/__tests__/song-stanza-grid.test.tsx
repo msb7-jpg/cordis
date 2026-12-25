@@ -1,10 +1,10 @@
 /**
  * @module @slices/songs/ui/__tests__/song-stanza-grid.test
- * @description Testes unitários para SongStanzaGrid minimalista (FEAT-014).
+ * @description Testes interativos (`happy-dom`) para `SongStanzaGrid` minimalista (FEAT-014).
  */
 
-import { describe, expect, it } from 'bun:test';
-import { renderToString } from 'react-dom/server';
+import { describe, expect, it, mock } from 'bun:test';
+import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
 import type { Song } from '../../contracts/song-contracts';
 import { SongStanzaGrid } from '../components/SongStanzaGrid';
 
@@ -27,44 +27,75 @@ const mockSong: Song = {
 };
 
 describe('SongStanzaGrid', () => {
-  it('deve renderizar o cabeçalho da música em 2 linhas sem rótulo Título, sem travessão, sem 00 e sem contagem de estrofes', () => {
-    const html = renderToString(<SongStanzaGrid song={mockSong} />);
-
-    expect(html).toContain('data-testid="song-cover-card"');
-    expect(html).not.toContain('Título');
-    expect(html).not.toContain('—');
-    expect(html).toContain('Maranata');
-    expect(html).toContain('Ministério Avivah');
-    expect(html).not.toContain('>00<');
-    expect(html).not.toContain('estrofes');
+  it('renderiza o cabeçalho em 2 linhas sem rótulo Título, sem travessão, sem 00 e sem contagem de estrofes', async () => {
+    await renderInHappyDom(<SongStanzaGrid song={mockSong} />, ({ container }) => {
+      expect(container.querySelector('[data-testid="song-cover-card"]')).not.toBeNull();
+      expect(container.textContent).not.toContain('Título');
+      expect(container.textContent).not.toContain('—');
+      expect(container.textContent).toContain('Maranata');
+      expect(container.textContent).toContain('Ministério Avivah');
+      expect(container.innerHTML).not.toContain('>00<');
+      expect(container.textContent).not.toContain('estrofes');
+    });
   });
 
-  it('deve renderizar o texto das estrofes sem numeração 01 e 02', () => {
-    const html = renderToString(<SongStanzaGrid song={mockSong} />);
-
-    expect(html).toContain('Tu és a minha luz');
-    expect(html).toContain('Maranata, vem, Senhor Jesus');
-    expect(html).not.toContain('>01<');
-    expect(html).not.toContain('>02<');
+  it('renderiza o texto das estrofes sem numeração 01 e 02', async () => {
+    await renderInHappyDom(<SongStanzaGrid song={mockSong} />, ({ container }) => {
+      expect(container.textContent).toContain('Tu és a minha luz');
+      expect(container.textContent).toContain('Maranata, vem, Senhor Jesus');
+      expect(container.innerHTML).not.toContain('>01<');
+      expect(container.innerHTML).not.toContain('>02<');
+    });
   });
 
-  it('deve destacar a estrofe focada apenas com fundo cinza semitransparente', () => {
-    const html = renderToString(<SongStanzaGrid song={mockSong} focusedIndex={1} />);
+  it('destaca a estrofe focada e o card ao vivo sem LiveIndicator redundante', async () => {
+    await renderInHappyDom(<SongStanzaGrid song={mockSong} focusedIndex={1} />, ({ container }) => {
+      expect(container.innerHTML).toContain('bg-elevated/80');
+    });
 
-    expect(html).toContain('bg-elevated/80');
+    await renderInHappyDom(
+      <SongStanzaGrid song={mockSong} activeSlideIndex={1} isLiveOnScreen={true} />,
+      ({ container }) => {
+        expect(container.innerHTML).toContain('border-live/40');
+        expect(container.querySelector('[data-testid="live-indicator"]')).toBeNull();
+      },
+    );
   });
 
-  it('deve renderizar o botão minimalista de Editar com texto e título corretos', () => {
-    const html = renderToString(<SongStanzaGrid song={mockSong} />);
+  it('aciona callbacks reais ao clicar no botão Editar e ao clicar/duplo-clicar na capa e estrofes', async () => {
+    const onEditSong = mock(() => undefined);
+    const onSelectStanza = mock((_slideIndex: number) => undefined);
+    const onProjectStanza = mock((_slideIndex: number) => undefined);
 
-    expect(html).toContain('Editar');
-    expect(html).toContain('Editar letra, título e fundo desta música');
-  });
+    await renderInHappyDom(
+      <SongStanzaGrid
+        song={mockSong}
+        onEditSong={onEditSong}
+        onSelectStanza={onSelectStanza}
+        onProjectStanza={onProjectStanza}
+      />,
+      ({ container, click, doubleClick }) => {
+        const editButton = container.querySelector('button[title="Editar letra, título e fundo desta música"]');
+        expect(editButton?.textContent).toContain('Editar');
+        click(editButton!);
+        expect(onEditSong).toHaveBeenCalledTimes(1);
+        expect(onEditSong).toHaveBeenCalledWith(mockSong);
 
-  it('deve destacar o card da estrofe com borda verde sem LiveIndicator redundante quando activeSlideIndex for 1 e isLiveOnScreen for true', () => {
-    const html = renderToString(<SongStanzaGrid song={mockSong} activeSlideIndex={1} isLiveOnScreen={true} />);
+        const coverCard = container.querySelector('[data-testid="song-cover-card"]');
+        click(coverCard!);
+        expect(onSelectStanza).toHaveBeenCalledWith(0);
 
-    expect(html).toContain('border-live/40');
-    expect(html).not.toContain('data-testid="live-indicator"');
+        doubleClick(coverCard!);
+        expect(onProjectStanza).toHaveBeenCalledWith(0);
+
+        const stanzaCards = container.querySelectorAll('[role="button"]');
+        const firstStanza = stanzaCards[0];
+        expect(firstStanza?.textContent).toContain('Tu és a minha luz');
+        click(firstStanza!);
+        expect(onSelectStanza).toHaveBeenCalledWith(1);
+        doubleClick(firstStanza!);
+        expect(onProjectStanza).toHaveBeenCalledWith(1);
+      },
+    );
   });
 });

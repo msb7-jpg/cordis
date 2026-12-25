@@ -1,10 +1,10 @@
 /**
  * @module slices/bible/ui/__tests__/bible-studio-context.test
- * @description Testes unitários do contexto scoped `BibleStudioContext`.
+ * @description Testes unitários do contexto scoped `BibleStudioContext` em `happy-dom`.
  */
 
 import { describe, expect, it } from 'bun:test';
-import { renderToString } from 'react-dom/server';
+import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
 import {
   BibleStudioProvider,
   useBibleStudioContext,
@@ -17,8 +17,8 @@ function ConsumerTest() {
 }
 
 describe('BibleStudioContext', () => {
-  it('fornece o contexto corretamente para componentes filhos', () => {
-    const noop = () => {};
+  it('fornece o contexto corretamente para componentes filhos', async () => {
+    const noop = () => undefined;
     const mockValue: BibleStudioContextValue = {
       reading: {
         currentLookup: null,
@@ -50,7 +50,7 @@ describe('BibleStudioContext', () => {
         isLoadingBooks: false,
       },
       actions: {
-        openChapter: async () => {},
+        openChapter: async () => undefined,
         handleStepChapter: noop,
         handleStepVerse: noop,
         handleClickVerse: noop,
@@ -65,19 +65,20 @@ describe('BibleStudioContext', () => {
       },
     };
 
-    const html = renderToString(
+    await renderInHappyDom(
       <BibleStudioProvider value={mockValue}>
         <ConsumerTest />
       </BibleStudioProvider>,
+      ({ container }) => {
+        const badge = container.querySelector('[data-testid="live-verse"]');
+        expect(badge?.textContent).toBe('42');
+      },
     );
-
-    expect(html).toContain('data-testid="live-verse"');
-    expect(html).toContain('42');
   });
 
-  it('lança erro quando useBibleStudioContext é consumido fora do BibleStudioProvider', () => {
-    expect(() => {
-      renderToString(<ConsumerTest />);
-    }).toThrow('useBibleStudioContext must be used within a BibleStudioProvider');
+  it('lança erro quando useBibleStudioContext é consumido fora do BibleStudioProvider', async () => {
+    await expect(renderInHappyDom(<ConsumerTest />, () => undefined)).rejects.toThrow(
+      'useBibleStudioContext must be used within a BibleStudioProvider',
+    );
   });
 });

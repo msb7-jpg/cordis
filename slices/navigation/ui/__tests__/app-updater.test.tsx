@@ -1,23 +1,25 @@
 /**
  * @module slices/navigation/ui/__tests__/app-updater.test
- * @description Testes unitários do detector de ambiente desktop e renderização do `DiagnosticsModal`.
+ * @description Testes interativos (`happy-dom`) do detector de ambiente desktop e do `DiagnosticsModal`.
  */
 
-import { describe, expect, it } from 'bun:test';
-import { renderToString } from 'react-dom/server';
+import { describe, expect, it, mock } from 'bun:test';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { INITIAL_SCREEN_STATE } from '@cordis/core';
+import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
 import { DiagnosticsModal } from '../components/DiagnosticsModal';
 import { isTauriDesktopRuntime, runUpdateInstallSequence } from '../hooks/useAppUpdater';
 
 describe('useAppUpdater runtime detection & DiagnosticsModal', () => {
-  it('retorna false fora do ambiente desktop Tauri sem lançar erros', () => {
+  it('retorna false fora do ambiente desktop Tauri sem lançar erros (sem vazamento de happy-dom)', () => {
     expect(isTauriDesktopRuntime()).toBe(false);
   });
 
-  it('renderiza seção de atualizações no DiagnosticsModal quando em desktop Tauri', () => {
+  it('renderiza seção de atualizações no DiagnosticsModal e dispara installUpdate ao clicar em Atualizar agora', async () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const html = renderToString(
+    const installUpdate = mock(async () => undefined);
+
+    await renderInHappyDom(
       <QueryClientProvider client={queryClient}>
         <DiagnosticsModal
           isOpen
@@ -30,15 +32,72 @@ describe('useAppUpdater runtime detection & DiagnosticsModal', () => {
             progressPercent: null,
             errorMessage: null,
             checkForUpdates: async () => undefined,
+            installUpdate,
+          }}
+          onClose={() => undefined}
+        />
+      </QueryClientProvider>,
+      ({ container, click }) => {
+        expect(container.textContent).toContain('Atualizações (GitHub Releases)');
+        expect(container.textContent).toContain('Atualização disponível');
+        const installButton = Array.from(container.querySelectorAll('button')).find(button =>
+          button.textContent?.includes('Atualizar agora'),
+        );
+        expect(installButton?.textContent).toContain('Atualizar agora');
+        click(installButton!);
+        expect(installUpdate).toHaveBeenCalledTimes(1);
+      },
+    );
+  });
+
+  it('exibe erro quando atualização falha e oculta seção quando não está em desktop Tauri', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+    await renderInHappyDom(
+      <QueryClientProvider client={queryClient}>
+        <DiagnosticsModal
+          isOpen
+          isConnected
+          state={INITIAL_SCREEN_STATE}
+          updater={{
+            isDesktopApp: true,
+            status: 'error',
+            availableVersion: null,
+            progressPercent: null,
+            errorMessage: 'Falha ao consultar GitHub Releases',
+            checkForUpdates: async () => undefined,
             installUpdate: async () => undefined,
           }}
           onClose={() => undefined}
         />
       </QueryClientProvider>,
+      ({ container }) => {
+        expect(container.textContent).toContain('Falha ao consultar GitHub Releases');
+      },
     );
-    expect(html).toContain('Atualizações (GitHub Releases)');
-    expect(html).toContain('Atualização disponível');
-    expect(html).toContain('Atualizar agora');
+
+    await renderInHappyDom(
+      <QueryClientProvider client={queryClient}>
+        <DiagnosticsModal
+          isOpen
+          isConnected
+          state={INITIAL_SCREEN_STATE}
+          updater={{
+            isDesktopApp: false,
+            status: 'idle',
+            availableVersion: null,
+            progressPercent: null,
+            errorMessage: null,
+            checkForUpdates: async () => undefined,
+            installUpdate: async () => undefined,
+          }}
+          onClose={() => undefined}
+        />
+      </QueryClientProvider>,
+      ({ container }) => {
+        expect(container.textContent).not.toContain('Atualizações (GitHub Releases)');
+      },
+    );
   });
 
   it('baixa a atualização antes de encerrar o daemon e instalar', async () => {
