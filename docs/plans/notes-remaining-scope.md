@@ -71,17 +71,17 @@
 
 ---
 
-## Phase 6 — Automation Palette, CLI Startup & Song/Gemini UI Polish
+## Phase 6 — Automation `+ Adicionar Nó` Menu *(Current)*
 
 - **Automation toolbar redesign (`automation-many-buttons.png`):**
-  - Collapse the 7 inline `NODE_ADD_ITEMS` buttons in `slices/automation/ui/components/AutomationCanvasToolbar.tsx` into a single categorized **`+ Adicionar Nó`** `PopoverMenu` (`Gatilhos`, `Lógica & Controle`, `Ações` — n8n / Power Automate style, with optional search input so future integrations like Lumikit don't crowd the bar).
-  - Bring the toolbar cleanly down to **1 single row (4 controls)**: `OBS Status`, `+ Adicionar Nó`, `Testar Fluxo`/`Parar`, `Salvar Regras`.
-- **CLI `autoStart` toggle (matching Remote Server):**
-  - `slices/navigation/contracts/cli-contracts.ts`: add `autoStart: z.boolean().default(false)` and make `UpdateCliConfigPayloadSchema` partial.
-  - `slices/navigation/daemon/cli-config-repository.ts`: apply `enabled: parsed.data.autoStart ? parsed.data.enabled : false` on startup load and add `updateConfig(partial)` merging with atomic save.
-  - `apps/daemon/src/api/routes/cli-router.ts` & `slices/navigation/ui/services/cli-service.ts`: switch to partial `updateConfig`.
-  - `slices/navigation/ui/components/CliAccessModal.tsx`: add `<Switch>` `"Iniciar junto com o aplicativo (Startup)"` inside `CliPowerControlCard` (matching `RemoteServerControls.tsx`).
-  - Update `cli-config-repository.test.ts` and `cli-access-guard.test.ts`.
+  - Collapse the 7 inline `NODE_ADD_ITEMS` buttons in `slices/automation/ui/components/AutomationCanvasToolbar.tsx` into a single categorized, searchable **`+ Adicionar Nó`** `PopoverMenu` (`Gatilhos`, `Lógica & Controle`, `Ações` — n8n / Power Automate style) via `AutomationAddNodeMenu.tsx`, `useAddNodeMenu.ts`, and `automation-node-palette.ts`.
+  - Toolbar sits cleanly on **1 single row (4 controls)**: `OBS Status`, `+ Adicionar Nó`, `Testar Fluxo`/`Parar`, `Salvar Regras`.
+  - *(Note: unit test updates in `slices/automation/ui/__tests__/automation-history-panel.test.tsx` and `fallow` are deferred to the final verification phase per user instruction.)*
+
+---
+
+## Phase 7 — Gemini UI Visual Polish
+
 - **Net-new deltas from [`gemini-ui-design-improvements.md`](gemini-ui-design-improvements.md):**
   - *Already implemented (skip):* soft charcoal surface hierarchy, translucent hairlines, `leading-relaxed` lyrics, minimal monospace `<Kbd>`, clean right-column spacing.
   - **Ambient Glow** behind `OutputMonitorPanel` 16:9 preview (blurred mirror of active background/image, cool/emerald fallback when dark, `duration-700` transition).
@@ -93,11 +93,28 @@
 
 ---
 
-## Phase 7 — Liturgy Export, Ubiquitous Language, App Icon & Final Verification
+## Phase 8 — CLI Startup Toggle, Splash Screen & Delayed Portal Tooltips
+
+- **CLI `autoStart` toggle (matching Remote Server):**
+  - `slices/navigation/contracts/cli-contracts.ts`: add `autoStart: z.boolean().default(false)` and make `UpdateCliConfigPayloadSchema` partial.
+  - `slices/navigation/daemon/cli-config-repository.ts`: apply `enabled: parsed.data.autoStart ? parsed.data.enabled : false` on startup load and add `updateConfig(partial)` merging with atomic save.
+  - `apps/daemon/src/api/routes/cli-router.ts` & `slices/navigation/ui/services/cli-service.ts`: switch to partial `updateConfig`.
+  - `slices/navigation/ui/components/CliAccessModal.tsx`: add `<Switch>` `"Iniciar junto com o aplicativo (Startup)"` inside `CliPowerControlCard` (matching `RemoteServerControls.tsx`).
+- **Tauri boot/loading screen in fullscreen 16:9 (`loading-image.png`):**
+  - Make the splash/loading layout occupy the full 16:9 viewport cleanly instead of rendering as a narrow portrait vertical strip inside a widescreen window.
+- **Tauri boot error state clarity & recovery controls (`error-state.png`):**
+  - Currently `"Tempo limite excedido aguardando o daemon na porta 4040."` leaves the app stuck with no close/retry buttons and little explanation of what happened.
+  - Provide clearer error copy/details and explicit recovery actions (**Tentar novamente**, **Fechar aplicativo** / window controls).
+- **Delayed portal tooltips (replacing native `title` tooltips):**
+  - Replace native browser `title` attributes with a modern shadcn-style Tooltip primitive (using portal rendering so tooltips always sit above modals/dialogs) with hover delay before appearing.
+
+---
+
+## Phase 9 — Liturgy Export, Ubiquitous Language, App Icon & Final Verification
 
 - **Liturgy export without browser Downloads bar (`apps/ui/src/operator/hooks/liturgy-action-helpers.ts`):**
   - Currently uses `<a download>` blob click (shows WebView download bar). **Needs decision before coding:**
-    - **Option A (True native OS Save dialog — requires approval for new dep):** add `tauri-plugin-dialog` + tiny Rust `write_text_file` command (defaulting to Downloads).
+    - **Option A (True native OS Save dialog — requires approval for new dep):** add `tauri-plugin-dialog` + comando Rust `write_text_file` (defaulting to Downloads).
     - **Option B (Zero new deps):** `window.showSaveFilePicker` on Chromium/WebView2 (note: not supported on Linux WebKitGTK).
     - **Option C (Zero new deps):** daemon-side `roteiros/` folder under `CORDIS_DATA_DIR` with save/list/load endpoints (pairs well with Option A for external export).
 - **Remaining PT-BR language cleanup:**
@@ -107,12 +124,13 @@
   - Remove `fallback` word in `PptxDeckRow.tsx:130`.
   - Keep **`Blackout`** across all views.
 - **Rounded app icon (`apps/ui/src-tauri/icons/`):** Apply rounded-rect transparent alpha mask to icon master copy and regenerate via `cd apps/ui && bun x tauri icon <rounded.png>`.
-- **Final verification & cleanup:**
+- **Final verification & deferred gates:**
+  - Update `slices/automation/ui/__tests__/automation-history-panel.test.tsx` (closed `+ Adicionar Nó` menu assertions) and `cli-config-repository.test.ts` / `cli-access-guard.test.ts`.
   - Fix stale assertion in `e2e/operator-console.e2e.ts:125` (`Blackout` inside `output-monitor-top-pane`).
-  - Run `make check` + `make test-e2e`.
+  - Run full deferred `fallow` + `bun test` + `make check` + `make test-e2e`.
   - Live-retest **Importar do Holyrics** against a restarted daemon binary, then prune resolved entries and obsolete screenshots from `docs/notes/`.
 
 ---
 
 ## Verification Gate
-Every phase must exit `0` on `make check` (`tsc --noEmit`, `biome format`, `eslint`, `fallow`, `bun test`).
+During intermediate phases (per user preference): `tsc --noEmit` + `eslint` (+ `biome format`). Full `fallow`, `bun test`, and `make test-e2e` run in **Phase 9**.

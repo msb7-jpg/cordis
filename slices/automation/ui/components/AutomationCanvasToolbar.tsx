@@ -3,11 +3,13 @@
  * @description Barra superior de status OBS, criação de nós (incluindo FSM), controle de simulação e salvamento.
  */
 
-import { Plus, Save, Play, Square, Clock, Layers, Bell } from '@ui/components/ui/icons';
+import { Play, Save, Square } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
+import { Separator } from '@ui/components/ui/separator';
 import { Surface } from '@ui/components/ui/surface';
 import type { AutomationNode } from '../../contracts/automation-contracts';
+import { AutomationAddNodeMenu } from './AutomationAddNodeMenu';
 
 interface AutomationCanvasToolbarProps {
   obsConnected: boolean;
@@ -20,16 +22,6 @@ interface AutomationCanvasToolbarProps {
   onStopTest?: () => void;
   onSave: () => void;
 }
-
-const NODE_ADD_ITEMS: readonly { kind: AutomationNode['kind']; label: string; Icon: typeof Plus }[] = [
-  { kind: 'TRIGGER', label: 'Gatilho', Icon: Plus },
-  { kind: 'CONDITION', label: 'Condição', Icon: Plus },
-  { kind: 'ACTION_OBS', label: 'OBS Studio', Icon: Plus },
-  { kind: 'ACTION_FSM', label: 'Ação no Telão', Icon: Layers },
-  { kind: 'ACTION_HTTP', label: 'Requisição HTTP', Icon: Plus },
-  { kind: 'ACTION_DELAY', label: 'Aguardar', Icon: Clock },
-  { kind: 'NOTIFY_OPERATOR', label: 'Notificar', Icon: Bell },
-];
 
 function ToolbarStatusBadges({
   obsConnected,
@@ -76,7 +68,7 @@ export function AutomationCanvasToolbar(props: AutomationCanvasToolbarProps) {
       border="bottom"
       padding="bar-md"
       gap="sm"
-      className="flex flex-wrap items-center justify-between shrink-0"
+      className="flex flex-nowrap items-center justify-between shrink-0"
     >
       <ToolbarStatusBadges
         obsConnected={props.obsConnected}
@@ -85,12 +77,8 @@ export function AutomationCanvasToolbar(props: AutomationCanvasToolbarProps) {
         onOpenObsConfig={props.onOpenObsConfig}
       />
 
-      <div className="flex flex-1 flex-wrap items-center justify-end gap-1.5">
-        {NODE_ADD_ITEMS.map(({ kind, label, Icon }) => (
-          <Button key={kind} variant="secondary" size="sm" onClick={() => onAddNode(kind)}>
-            <Icon className="h-3.5 w-3.5" /> {label}
-          </Button>
-        ))}
+      <div className="flex min-w-0 shrink-0 items-center justify-end gap-1.5">
+        <AutomationAddNodeMenu onAddNode={onAddNode} />
 
         {hasTestTrigger &&
           (isPlaying && onStopTest ? (
@@ -103,7 +91,7 @@ export function AutomationCanvasToolbar(props: AutomationCanvasToolbarProps) {
             </Button>
           ))}
 
-        <span aria-hidden="true" className="mx-1 h-4 w-px bg-border" />
+        <Separator orientation="vertical" spacing="none" className="mx-1 h-4" />
 
         <Button variant="default" size="sm" onClick={onSave}>
           <Save className="h-3.5 w-3.5" /> Salvar Regras
