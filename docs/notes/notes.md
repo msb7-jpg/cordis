@@ -25,15 +25,18 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
 - [x] **Menu de contexto do Roteiro — `Adicionar ao Roteiro` aparece em itens já adicionados** *(Fase 5 concluída)*
   - `Adicionar ao Roteiro` ocultado quando `targetItem != null` (`LiturgyContextMenu.tsx`) e guarda de duplicata com `confirmDialog` adicionada em `liturgy-duplicate-guard.ts` (preservando `Duplicar no Roteiro` explícito).
 
+- [ ] **Tauri Splash — Tela de erro sem clareza e sem botões de fechar/tentar novamente** *(Fase 8)*
+  - ![Tela de erro no boot do Tauri](error-state.png)
+  - A mensagem `"Tempo limite excedido aguardando o daemon na porta 4040."` não explica o ocorrido nem oferece ações de recuperação ou fechamento da janela.
+
+- [ ] **Tauri Splash — Tela de carregamento em proporção 16:9 cheia** *(Fase 8)*
+  - ![Tela de carregamento estreita em janela widescreen](loading-image.png)
+  - Ajustar o layout de carregamento para ocupar a tela cheia em 16:9 em vez de uma faixa vertical estreita.
+
+- [ ] **Tooltips modernos (shadcn + portal + delay)** *(Fase 8)*
+  - Substituir os tooltips nativos (`title`) por um componente Tooltip moderno via portal (sempre acima de modais/diálogos) com pequeno atraso de hover antes de exibir.
+
 ---
-
-![alt text](error-state.png) Então, basicamente, na hora que eu fui abrir essa tela, ele deu esse erro que não é muito claro. Não explico o que aconteceu e fica nesse estado de limbo, sabe? E nesse estado também, por algum motivo, a tela não mostra os botões de fechar.
-
-![alt text](loading-image.png) Cara então essa imagem de carregamento ela tá muito boa, mas eu queria que essa nossa tela de carregamento justamente ela fosse na tela cheia, entende? No caso eu me refiro na proporção 16x9, e não nessa tela horizontal como se fosse de um celular.
-
-Queria trocar os two tips nativos que a gente tem, portal tips do chat CN, que eu vou te mandar, e basicamente adicionar a mesma propriedade que a gente tem nas interfaces modernas, que seria a propriedade de ele demorar pouco pra aparecer. Não é logo quando eu passo o mouse em cima. E sim apenas quando eu passo o mouse e permaneço o mouse selecionado. É, em cima do elemento. Aí sim ele mostra o tooltip. Entende? E já vamos prevenir alguns como por exemplo, a gente tem muitos modais, muitos dialogos na nossa interface. Então a gente tem que garantir que o tooltip sempre apareça na frente. Seja por um portal ou alguma coisa assim.
-
-
 
 ## Ajustes de UI e UX
 
@@ -45,10 +48,10 @@ Queria trocar os two tips nativos que a gente tem, portal tips do chat CN, que e
   - Versículos arrastáveis (`draggable` + `application/cordis-item`) preservando intervalo `X–Y` e `dualVersion` em `liturgy-drop-parser.ts`.
   - Reordenação no Roteiro: drop na área vazia move para o fim, `onDragEnd` limpa `draggedIndex`, fallback `text/plain` e linha indicadora de inserção (`<Surface tone="accent-solid" radius="full">`).
 
-- [ ] **CLI — Opção `Iniciar junto com o aplicativo (Startup)`** *(Fase 6)*
+- [ ] **CLI — Opção `Iniciar junto com o aplicativo (Startup)`** *(Fase 8)*
   - Espelhar o toggle `autoStart` de `RemoteServerControls` em `cli-contracts.ts`, `cli-config-repository.ts`, `cli-router.ts`, `cli-service.ts` e `CliAccessModal.tsx` (default `false`).
 
-- [ ] **Ícone do app instalado — Borda mais arredondada** *(Fase 7)*
+- [ ] **Ícone do app instalado — Borda mais arredondada** *(Fase 9)*
   - Deixar os cantos do ícone principal e derivados mais arredondados em `apps/ui/src-tauri/icons/`.
 
 ---
@@ -75,11 +78,10 @@ Queria trocar os two tips nativos que a gente tem, portal tips do chat CN, que e
   - Corrigir ícone de `Alertas` esmagado nas abas superiores (`shrink-0` + pilha vertical).
   - Reorganizar `Blackout`, `Ocultar letra` e `Congelar` em botões arredondados (ícone em cima + texto abaixo) na zona inferior do polegar.
 
-- [ ] **Automações — Consolidar botões de criação em menu `+ Adicionar Nó`** *(Fase 6)*
-  - ![Barra de automações com muitos botões](automation-many-buttons.png)
-  - `AutomationCanvasToolbar.tsx` renderiza 7 botões inline de criação e quebra em 2 linhas. Consolidar em um único menu categorizado (estilo n8n / Power Automate: `Gatilhos`, `Lógica & Controle`, `Ações`, com busca opcional), deixando 1 linha com 4 controles.
+- [x] **Automações — Consolidar botões de criação em menu `+ Adicionar Nó`** *(Fase 6 concluída)*
+  - Os 7 botões inline de `AutomationCanvasToolbar.tsx` foram consolidados em um único `PopoverMenu` categorizado e pesquisável (`AutomationAddNodeMenu.tsx`: `Gatilhos`, `Lógica & Controle`, `Ações`), deixando a barra em 1 linha com 4 controles.
 
-- [ ] **Melhorias visuais conversadas com o Gemini (delta restante)** *(Fase 6)*
+- [ ] **Melhorias visuais conversadas com o Gemini (delta restante)** *(Fase 7 — fase própria)*
   - Referência: `docs/plans/gemini-ui-design-improvements.md` (adaptando princípios aos tokens `@theme` existentes).
   - Pendentes: **Ambient Glow** atrás do preview 16:9, moldura de "monitor de estúdio", verde ativo mais sutil em `card.tsx`, foco/opacidade em `LiveSlideThumbCard`, `backdrop-blur` sutil nas barras flutuantes e empty state do player de áudio.
 
@@ -88,11 +90,11 @@ Queria trocar os two tips nativos que a gente tem, portal tips do chat CN, que e
 
 ## Precisa de decisão
 
-- [ ] **Exportação de Roteiro — Evitar barra de downloads do navegador** *(Fase 7)*
+- [ ] **Exportação de Roteiro — Evitar barra de downloads do navegador** *(Fase 9)*
   - Hoje `downloadLiturgyFile` (`liturgy-action-helpers.ts`) usa `<a download>`, abrindo a barra de downloads do WebView.
   - Decidir: **(A)** adicionar `tauri-plugin-dialog` + comando Rust `write_text_file` para diálogo nativo real *(requer aprovação de dependência)*, **(B)** `window.showSaveFilePicker` sem novas deps (caveat: não funciona em WebKitGTK no Linux), ou **(C)** biblioteca interna `roteiros/` no daemon sob `CORDIS_DATA_DIR`.
 
-- [ ] **Linguagem ubíqua do sistema (passada final)** *(Fase 7)*
+- [ ] **Linguagem ubíqua do sistema (passada final)** *(Fase 9)*
   - Decisão fechada: manter **`Blackout`**; substituir **`Lower Third`** por **`Alertas na Tela`** / **`Alertas`** / **`Alerta Rápido`**; ajustar `Reset` → `Restaurar`, `Timer` → `Cronômetro` *(feito)*, `Preview` → `Prévia` e remover `fallback` / `(Freeze)` *(parcialmente feito)*.
 
 ---
