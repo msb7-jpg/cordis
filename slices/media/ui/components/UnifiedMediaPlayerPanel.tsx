@@ -15,6 +15,7 @@ import { mediaPlaybackStore } from '../store/media-playback-store';
 import { formatPlaybackTime } from '../store/media-playback-helpers';
 import { PlayerTransportControls } from './PlayerTransportControls';
 import { PlayerEqualizerDrawer } from './PlayerEqualizerDrawer';
+import { UnifiedPlayerEmptyState } from './UnifiedPlayerEmptyState';
 import { createTransportHandlers, resolvePlayerView } from './unified-player-helpers';
 
 /** Propriedades do painel unificado de player de mídia. */
@@ -113,23 +114,27 @@ export function UnifiedMediaPlayerPanel({ state, className = '' }: UnifiedMediaP
           },
         })}
 
-        <div className="flex min-w-0 flex-col gap-1">
-          <Slider
-            key={sliderKey}
-            min={0}
-            max={Math.max(view.duration, 0.1)}
-            step={0.1}
-            value={Math.min(view.currentTime, view.duration || 0)}
-            disabled={isSeekDisabled}
-            aria-label={view.isVideoMode ? 'Progresso do vídeo' : 'Progresso do áudio'}
-            data-testid="unified-player-progress"
-            onChange={event => handlers.onSeek(parseFloat(event.target.value))}
-          />
-          <div className="flex min-w-0 justify-between font-mono text-2xs tabular-nums text-muted-foreground">
-            <span>{formatPlaybackTime(view.currentTime)}</span>
-            <span>{formatPlaybackTime(view.duration)}</span>
+        {!view.isVideoMode && !snapshot.currentTrack ? (
+          <UnifiedPlayerEmptyState />
+        ) : (
+          <div className="flex min-w-0 flex-col gap-1">
+            <Slider
+              key={sliderKey}
+              min={0}
+              max={Math.max(view.duration, 0.1)}
+              step={0.1}
+              value={Math.min(view.currentTime, view.duration || 0)}
+              disabled={isSeekDisabled}
+              aria-label={view.isVideoMode ? 'Progresso do vídeo' : 'Progresso do áudio'}
+              data-testid="unified-player-progress"
+              onChange={event => handlers.onSeek(parseFloat(event.target.value))}
+            />
+            <div className="flex min-w-0 justify-between font-mono text-2xs tabular-nums text-muted-foreground">
+              <span>{formatPlaybackTime(view.currentTime)}</span>
+              <span>{formatPlaybackTime(view.duration)}</span>
+            </div>
           </div>
-        </div>
+        )}
 
         <PlayerTransportControls
           state={{

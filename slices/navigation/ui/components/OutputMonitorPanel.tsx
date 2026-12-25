@@ -9,6 +9,7 @@ import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
 import { UnifiedMediaPlayerPanel } from '@slices/media/ui/components/UnifiedMediaPlayerPanel';
 import { AspectFitFrame } from '@ui/components/ui/aspect-fit-frame';
 import { Button } from '@ui/components/ui/button';
+import { LiveIndicator } from '@ui/components/ui/live-indicator';
 import { ResizableSplitPane } from '@ui/components/ui/ResizableSplitPane';
 import { Surface } from '@ui/components/ui/surface';
 import {
@@ -17,6 +18,7 @@ import {
   type GlobalThemeConfig,
   type ProjectorDisplayConfig,
 } from '../../contracts/projector-contracts';
+import { PreviewAmbientGlow } from './PreviewAmbientGlow';
 import { ProjectorScreen } from './ProjectorScreen';
 import { ProjectionThemeModal } from './ProjectionThemeModal';
 
@@ -49,16 +51,17 @@ export function OutputMonitorPanel({
     <Surface as="section" tone="canvas" border="left" padding="sm" overflow="hidden" className="flex h-full flex-col">
       <ResizableSplitPane
         direction="vertical"
-        initialSizes={[35, 65]}
+        initialSizes={[38, 62]}
         minSizes={[25, 25]}
         storageKey="cordis-split-output-vertical"
         className="flex-1"
       >
         <div
           data-testid="output-monitor-top-pane"
-          className="flex h-full min-h-0 flex-1 flex-col gap-1 overflow-hidden pb-2"
+          className="relative flex h-full min-h-0 flex-1 flex-col gap-1.5 overflow-hidden pb-2"
         >
-          <AspectFitFrame ratio="16/9" frameTestId="output-monitor-canvas" frameClassName="group">
+          <PreviewAmbientGlow state={state} globalTheme={globalTheme} />
+          <AspectFitFrame ratio="16/9" bezel="studio" frameTestId="output-monitor-canvas" frameClassName="group">
             <ProjectorScreen
               state={state}
               stageState={stageState}
@@ -85,10 +88,35 @@ export function OutputMonitorPanel({
           </AspectFitFrame>
         </div>
 
-        <div className="flex h-full flex-col gap-2 overflow-hidden pt-2">
-          <div className="flex-1 min-h-0 overflow-y-auto">
+        <div className="flex h-full flex-col justify-between gap-2 overflow-hidden pt-2">
+          <div className="min-h-0 flex-1 overflow-y-auto">
             <UnifiedMediaPlayerPanel state={state} />
           </div>
+          <Surface
+            tone="transparent"
+            border="top"
+            padding="t-sm"
+            textSize="2xs"
+            textTone="subtle"
+            data-testid="output-monitor-status-bar"
+            className="shrink-0"
+          >
+            <div className="flex w-full items-center justify-between gap-2 px-1">
+              <span className="flex min-w-0 items-center gap-1.5">
+                {state.mode !== 'EMPTY' && !state.outputControl.blackout && <LiveIndicator variant="dot" />}
+                <span className="truncate font-mono uppercase tracking-wider">
+                  {state.outputControl.blackout
+                    ? 'Blackout ativo'
+                    : state.mode !== 'EMPTY'
+                      ? 'Ao vivo'
+                      : 'Aguardando projeção'}
+                </span>
+              </span>
+              <span className="shrink-0 font-mono tabular-nums">
+                {projectorConfig.resolution.width}×{projectorConfig.resolution.height}
+              </span>
+            </div>
+          </Surface>
         </div>
       </ResizableSplitPane>
 

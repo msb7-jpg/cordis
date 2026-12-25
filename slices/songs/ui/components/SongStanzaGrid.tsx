@@ -79,7 +79,17 @@ export function SongStanzaGrid({
             onDoubleClick={() => onProjectStanza?.(slideIndex)}
             className="group relative flex"
           >
-            <p className="flex-1 whitespace-pre-line font-sans text-sm leading-relaxed text-foreground">
+            <p
+              className={
+                isCurrentLive
+                  ? 'flex-1 whitespace-pre-line font-sans text-sm leading-7 text-foreground-strong transition-colors'
+                  : isFocused
+                    ? 'flex-1 whitespace-pre-line font-sans text-sm leading-7 text-foreground transition-colors'
+                    : isLiveOnScreen
+                      ? 'flex-1 whitespace-pre-line font-sans text-sm leading-7 text-foreground-soft/75 transition-colors group-hover:text-foreground'
+                      : 'flex-1 whitespace-pre-line font-sans text-sm leading-7 text-foreground-soft transition-colors group-hover:text-foreground'
+              }
+            >
               {section.lines.join('\n')}
             </p>
           </Card>

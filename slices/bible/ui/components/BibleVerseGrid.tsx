@@ -33,6 +33,7 @@ function BibleVerseRowCard({
   secondaryVerse,
   dualVersion,
   variant,
+  isDimmed,
   onClick,
   onDoubleClick,
   onDragStart,
@@ -41,10 +42,18 @@ function BibleVerseRowCard({
   secondaryVerse?: BibleVerse;
   dualVersion?: string;
   variant: 'positive' | 'selected' | 'active' | 'muted' | 'ghost' | 'default';
+  isDimmed: boolean;
   onClick: (isShiftKey: boolean) => void;
   onDoubleClick: () => void;
   onDragStart: (event: React.DragEvent<HTMLDivElement>) => void;
 }) {
+  const isLive = variant === 'positive';
+  const textToneClass = isLive
+    ? 'text-foreground-strong'
+    : isDimmed
+      ? 'text-foreground-soft/75 transition-colors group-hover:text-foreground'
+      : 'text-foreground';
+
   return (
     <Card
       variant={variant}
@@ -62,7 +71,7 @@ function BibleVerseRowCard({
           {String(verseItem.verse).padStart(2, '0')}
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <span className="font-sans text-sm leading-relaxed text-foreground">{verseItem.text}</span>
+          <span className={`font-sans text-sm leading-7 ${textToneClass}`}>{verseItem.text}</span>
           {secondaryVerse && (
             <Surface border="top" padding="t-sm">
               <span className="font-sans text-sm leading-relaxed text-warning-soft">
@@ -120,6 +129,7 @@ export function BibleVerseGrid(props: BibleVerseGridProps) {
             secondaryVerse={secondaryByVerse.get(verseItem.verse)}
             dualVersion={activeBible.dualVersion}
             variant={variant}
+            isDimmed={Boolean(isLiveOnScreen && !isCurrentLive)}
             onClick={shift => {
               props.onSelectVerse?.(index);
               if (shift) range.extendTo(verseItem.verse, maxVerse);

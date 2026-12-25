@@ -81,9 +81,9 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
 - [x] **Automações — Consolidar botões de criação em menu `+ Adicionar Nó`** *(Fase 6 concluída)*
   - Os 7 botões inline de `AutomationCanvasToolbar.tsx` foram consolidados em um único `PopoverMenu` categorizado e pesquisável (`AutomationAddNodeMenu.tsx`: `Gatilhos`, `Lógica & Controle`, `Ações`), deixando a barra em 1 linha com 4 controles.
 
-- [ ] **Melhorias visuais conversadas com o Gemini (delta restante)** *(Fase 7 — fase própria)*
+- [x] **Melhorias visuais conversadas com o Gemini (delta restante)** *(Fase 7 concluída)*
   - Referência: `docs/plans/gemini-ui-design-improvements.md` (adaptando princípios aos tokens `@theme` existentes).
-  - Pendentes: **Ambient Glow** atrás do preview 16:9, moldura de "monitor de estúdio", verde ativo mais sutil em `card.tsx`, foco/opacidade em `LiveSlideThumbCard`, `backdrop-blur` sutil nas barras flutuantes e empty state do player de áudio.
+  - Aplicado: **Ambient Glow** (`PreviewAmbientGlow`), moldura studio bezel (`AspectFitFrame bezel="studio"`), verde ativo luminoso em `card.tsx`, foco `scale-[1.02]`/`opacity-60` em `LiveSlideThumbCard`, `backdrop-blur-xl` em `OperatorTopBar`/`LiveSlideStrip`, status bar `Ao vivo · WxH` em `OutputMonitorPanel`, `<Kbd>` minimalista translúcido, contraste/respiro `leading-7` em `SongStanzaGrid` e `BibleVerseGrid`, e waveform empty state em `UnifiedPlayerEmptyState`.
 
 
 ---

@@ -145,6 +145,7 @@ export function PptxWorkspacePanel({
                 imageUrl={slide.imageUrl}
                 isLive={isSlideLive}
                 isFocused={isFocused}
+                isDimmed={isLive && !isSlideLive && !isFocused}
                 onClick={() => setWorkspaceFocusedIndex(slideIdx)}
                 onDoubleClick={() => handleProjectSlide(slideIdx)}
               />

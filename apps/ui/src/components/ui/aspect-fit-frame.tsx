@@ -11,6 +11,7 @@ const RATIO_DIMENSIONS: Record<AspectFitRatio, { width: number; height: number }
 
 export interface AspectFitFrameProps extends HTMLAttributes<HTMLDivElement> {
   ratio?: AspectFitRatio;
+  bezel?: 'default' | 'studio';
   frameClassName?: string;
   frameTestId?: string;
   children: ReactNode;
@@ -22,6 +23,7 @@ export interface AspectFitFrameProps extends HTMLAttributes<HTMLDivElement> {
  */
 export function AspectFitFrame({
   ratio = '16/9',
+  bezel = 'default',
   frameClassName,
   frameTestId,
   className,
@@ -30,12 +32,22 @@ export function AspectFitFrame({
   ...props
 }: AspectFitFrameProps) {
   const { width, height } = RATIO_DIMENSIONS[ratio];
+  const bezelClass =
+    bezel === 'studio'
+      ? 'rounded-xl ring-1 ring-border-strong shadow-2xl shadow-scrim/60 bg-scrim'
+      : 'rounded-lg border border-border bg-scrim';
+
+  const stagePadding = bezel === 'studio' ? 'p-4' : '';
 
   return (
     <div
       data-slot="aspect-fit-stage"
       style={{ containerType: 'size', ...style }}
-      className={cn('flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden', className)}
+      className={cn(
+        'relative flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden',
+        stagePadding,
+        className,
+      )}
       {...props}
     >
       <div
@@ -45,7 +57,7 @@ export function AspectFitFrame({
           width: `min(100cqw, calc(100cqh * ${width} / ${height}))`,
           height: `min(100cqh, calc(100cqw * ${height} / ${width}))`,
         }}
-        className={cn('relative overflow-hidden rounded-lg border border-border bg-scrim', frameClassName)}
+        className={cn('relative z-10 overflow-hidden', bezelClass, frameClassName)}
       >
         {children}
       </div>
