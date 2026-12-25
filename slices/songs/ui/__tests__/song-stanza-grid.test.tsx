@@ -27,7 +27,7 @@ const mockSong: Song = {
 };
 
 describe('SongStanzaGrid', () => {
-  it('deve renderizar a capa minimalista sem rótulo Título, sem travessão duplicado, sem 00 e sem contagem de estrofes', () => {
+  it('deve renderizar o cabeçalho da música em 2 linhas sem rótulo Título, sem travessão, sem 00 e sem contagem de estrofes', () => {
     const html = renderToString(<SongStanzaGrid song={mockSong} />);
 
     expect(html).toContain('data-testid="song-cover-card"');
@@ -59,13 +59,6 @@ describe('SongStanzaGrid', () => {
 
     expect(html).toContain('Editar');
     expect(html).toContain('Editar letra, título e fundo desta música');
-  });
-
-  it('deve destacar o card da capa com borda verde sem LiveIndicator redundante quando activeSlideIndex for 0 e isLiveOnScreen for true', () => {
-    const html = renderToString(<SongStanzaGrid song={mockSong} activeSlideIndex={0} isLiveOnScreen={true} />);
-
-    expect(html).toContain('border-live/55');
-    expect(html).not.toContain('data-testid="live-indicator"');
   });
 
   it('deve destacar o card da estrofe com borda verde sem LiveIndicator redundante quando activeSlideIndex for 1 e isLiveOnScreen for true', () => {

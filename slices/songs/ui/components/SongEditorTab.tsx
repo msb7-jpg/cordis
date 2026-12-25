@@ -28,8 +28,19 @@ interface SongEditorTabProps {
  * Editor de letra e metadados com grade de pré-visualização de slides 16:9.
  */
 export function SongEditorTab({ data, actions, isSaving }: SongEditorTabProps) {
-  const { title, artist, rawLyrics, selectedBgId, mediaItems, liveSlides, selectedMediaBg, isEditing } = data;
+  const {
+    title,
+    artist,
+    rawLyrics,
+    selectedBgId,
+    defaultThemeBgId,
+    mediaItems,
+    liveSlides,
+    selectedMediaBg,
+    isEditing,
+  } = data;
   const { onChangeTitle, onChangeArtist, onChangeLyrics, onChangeSelectedBgId, onSave } = actions;
+  const previewBgId = selectedMediaBg && selectedMediaBg.type !== 'AUDIO' ? selectedMediaBg.id : defaultThemeBgId;
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
       <div className="flex flex-col gap-3">
@@ -57,6 +68,7 @@ export function SongEditorTab({ data, actions, isSaving }: SongEditorTabProps) {
           <SongBackgroundCarousel
             mediaItems={mediaItems}
             selectedBgId={selectedBgId}
+            defaultThemeBgId={defaultThemeBgId}
             onSelectBgId={onChangeSelectedBgId}
           />
         </Field>
@@ -103,9 +115,7 @@ export function SongEditorTab({ data, actions, isSaving }: SongEditorTabProps) {
                 key={idx}
                 slideNumber={idx + 1}
                 lines={lines}
-                backgroundThumbUrl={
-                  selectedMediaBg && selectedMediaBg.type !== 'AUDIO' ? getMediaThumbUrl(selectedMediaBg.id) : undefined
-                }
+                backgroundThumbUrl={previewBgId ? getMediaThumbUrl(previewBgId) : undefined}
               />
             ))}
           </div>

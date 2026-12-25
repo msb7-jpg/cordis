@@ -12,8 +12,10 @@ import { KeymapModal } from '@slices/keymap/ui/components/KeymapModal';
 import { LiturgyNoteModal } from '@slices/liturgy/ui/components/LiturgyNoteModal';
 import {
   DEFAULT_PROJECTOR_CONFIG,
+  type GlobalThemeConfig,
   type ProjectorDisplayConfig,
 } from '@slices/navigation/contracts/projector-contracts';
+import { extractMediaIdFromSrc } from '@slices/media/ui/services/media-urls';
 import { CliAccessModal } from '@slices/navigation/ui/components/CliAccessModal';
 import { DiagnosticsModal } from '@slices/navigation/ui/components/DiagnosticsModal';
 import { MonitorConfigModal } from '@slices/navigation/ui/components/MonitorConfigModal';
@@ -39,6 +41,7 @@ interface OperatorModalsStackProps {
   state: ScreenState;
   stageState: LiveStageState;
   projectorConfig?: ProjectorDisplayConfig;
+  globalTheme?: GlobalThemeConfig;
   connected: boolean;
   dispatch: (cmd: ActionCommand) => void;
   controller: ReturnType<typeof useOperatorController>;
@@ -53,6 +56,7 @@ export function OperatorModalsStack({
   state,
   stageState,
   projectorConfig = DEFAULT_PROJECTOR_CONFIG,
+  globalTheme,
   connected,
   dispatch,
   controller,
@@ -61,6 +65,9 @@ export function OperatorModalsStack({
 }: OperatorModalsStackProps) {
   const queryClient = useQueryClient();
   const spotlightTools = buildOperatorToolActions(controller, modals);
+  const themeBg = globalTheme?.defaultBackground;
+  const defaultThemeBgId =
+    themeBg && (themeBg.type === 'image' || themeBg.type === 'video') ? extractMediaIdFromSrc(themeBg.source) : null;
 
   return (
     <>
@@ -145,6 +152,7 @@ export function OperatorModalsStack({
       <SongImporterModal
         isOpen={modals.isSongImporterOpen.value}
         songToEdit={modals.songBeingEdited.value}
+        defaultThemeBgId={defaultThemeBgId}
         onClose={() => {
           modals.isSongImporterOpen.value = false;
           modals.songBeingEdited.value = null;

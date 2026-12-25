@@ -33,43 +33,36 @@ export function SongStanzaGrid({
   onProjectStanza,
   onEditSong,
 }: SongStanzaGridProps) {
-  const isCoverLive = Boolean(isLiveOnScreen && activeSlideIndex === 0);
-  const isCoverFocused = !isCoverLive && focusedIndex === 0;
-
   return (
     <div className="flex flex-col gap-2">
-      {/* Slide 0: Cabeçalho clicável (Capa: Título & Artista) */}
-      <Card
-        data-testid="song-cover-card"
-        variant={isCoverLive ? 'positive' : isCoverFocused ? 'muted' : 'ghost'}
-        padding="sm"
-        gap="md"
-        interactive
-        onClick={() => onSelectStanza?.(0)}
-        onDoubleClick={() => onProjectStanza?.(0)}
-        className="flex items-center justify-between"
-      >
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-sans text-ui font-semibold leading-tight tracking-tight text-foreground">
+      <div className="mb-1 flex items-center justify-between gap-2 text-ui">
+        <Button
+          variant="unstyled"
+          size="fill"
+          data-testid="song-cover-card"
+          onClick={() => onSelectStanza?.(0)}
+          onDoubleClick={() => onProjectStanza?.(0)}
+          title="Clique para focar ou duplo clique para projetar a capa"
+          className="flex min-w-0 flex-1 flex-col items-start text-left"
+        >
+          <span className="w-full truncate font-semibold leading-tight tracking-tight text-foreground">
             {song.title}
-          </p>
-          {song.artist && <p className="mt-0.5 truncate font-sans text-caption text-muted-foreground">{song.artist}</p>}
-        </div>
+          </span>
+          {song.artist && (
+            <span className="w-full truncate text-caption font-normal text-muted-foreground">{song.artist}</span>
+          )}
+        </Button>
         <Button
           variant="ghost"
           size="sm"
-          onClick={event => {
-            event.stopPropagation();
-            onEditSong?.(song);
-          }}
-          onDoubleClick={event => event.stopPropagation()}
+          onClick={() => onEditSong?.(song)}
           title="Editar letra, título e fundo desta música"
           className="shrink-0"
         >
           <Pencil className="h-3 w-3" strokeWidth={1.75} />
           <span>Editar</span>
         </Button>
-      </Card>
+      </div>
 
       {song.sections.map((section, index) => {
         const slideIndex = index + 1;

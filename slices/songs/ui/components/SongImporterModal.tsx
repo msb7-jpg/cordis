@@ -22,6 +22,7 @@ interface SongImporterModalProps {
   onClose: () => void;
   onImported?: (savedSong?: Song) => void;
   songToEdit?: Song | null;
+  defaultThemeBgId?: string | null;
 }
 
 const IMPORTER_TABS: Array<{ id: SongImporterTab; label: string; icon?: typeof Globe }> = [
@@ -34,6 +35,7 @@ function renderImporterTabBody(
   activeTab: SongImporterTab,
   controller: ReturnType<typeof useSongImporterController>,
   songToEdit?: Song | null,
+  defaultThemeBgId?: string | null,
 ) {
   if (activeTab === 'EDITOR') {
     return (
@@ -43,6 +45,7 @@ function renderImporterTabBody(
           artist: controller.artist.value,
           rawLyrics: controller.rawLyrics.value,
           selectedBgId: controller.selectedBgId.value,
+          defaultThemeBgId,
           mediaItems: controller.mediaItems.value,
           liveSlides: controller.liveSlides.value,
           selectedMediaBg: controller.selectedMediaBg.value,
@@ -123,7 +126,13 @@ function renderImporterTabBody(
 /**
  * Modal unificado de Edição Visual de Músicas, Busca Online e Importação de Backup.
  */
-export function SongImporterModal({ isOpen, onClose, onImported, songToEdit }: SongImporterModalProps) {
+export function SongImporterModal({
+  isOpen,
+  onClose,
+  onImported,
+  songToEdit,
+  defaultThemeBgId,
+}: SongImporterModalProps) {
   const controller = useSongImporterController(isOpen, songToEdit, onImported);
 
   const activeTab = controller.activeTab.value;
@@ -158,7 +167,7 @@ export function SongImporterModal({ isOpen, onClose, onImported, songToEdit }: S
       />
 
       <ModalBody padding="lg">
-        <div className="text-xs">{renderImporterTabBody(activeTab, controller, songToEdit)}</div>
+        <div className="text-xs">{renderImporterTabBody(activeTab, controller, songToEdit, defaultThemeBgId)}</div>
       </ModalBody>
     </Modal>
   );
