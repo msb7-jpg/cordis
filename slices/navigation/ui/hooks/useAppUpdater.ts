@@ -37,8 +37,36 @@ export function isTauriDesktopRuntime(): boolean {
 async function prepareDaemonForUpdate(): Promise<void> {
   const internals = (window as unknown as TauriInternalsWindow).__TAURI_INTERNALS__;
   if (internals?.invoke) {
-    await internals.invoke('prepare_app_update').catch(() => undefined);
+    await internals.invoke('prepare_app_update');
   }
+}
+
+/**
+ * Operações mínimas de um pacote `Update` necessárias para baixar e instalar uma atualização.
+ */
+interface UpdatePackageActions {
+  /** Baixa o pacote de atualização emitindo eventos de progresso. */
+  download: (onEvent?: (event: DownloadEvent) => void) => Promise<void>;
+  /** Executa o instalador do pacote previamente baixado. */
+  install: () => Promise<void>;
+}
+
+/**
+ * Baixa a atualização enquanto o daemon local permanece ativo, encerra o daemon
+ * apenas após o download concluir e então aciona a instalação.
+ *
+ * @param update - Pacote retornado por `check()` do Tauri Updater.
+ * @param onEvent - Callback de progresso do download.
+ * @param prepareDaemon - Função que solicita o encerramento síncrono do daemon local.
+ */
+export async function runUpdateInstallSequence(
+  update: UpdatePackageActions,
+  onEvent: (event: DownloadEvent) => void,
+  prepareDaemon: () => Promise<void>,
+): Promise<void> {
+  await update.download(onEvent);
+  await prepareDaemon();
+  await update.install();
 }
 
 /**
@@ -116,8 +144,7 @@ export function useAppUpdater() {
     progressPercent.value = 0;
     errorMessage.value = null;
     try {
-      await prepareDaemonForUpdate();
-      await update.downloadAndInstall(handleDownloadEvent);
+      await runUpdateInstallSequence(update, handleDownloadEvent, prepareDaemonForUpdate);
     } catch (error: unknown) {
       status.value = 'error';
       errorMessage.value = error instanceof Error ? error.message : 'Falha ao baixar ou instalar atualização';
