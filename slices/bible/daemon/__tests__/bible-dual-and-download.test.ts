@@ -104,8 +104,9 @@ describe('Bible Dual Version & Downloader (RF-14, RF-17)', () => {
     expect(missingDualRes?.status).toBe(200);
     const missingDualBody = (await missingDualRes?.json()) as {
       ok: boolean;
-      data: { secondaryVerses?: Array<{ text: string }> };
+      data: { dualVersion?: string; secondaryVerses?: Array<{ text: string }> };
     };
+    expect(missingDualBody.data.dualVersion).toBeUndefined();
     expect(missingDualBody.data.secondaryVerses).toBeUndefined();
 
     // Installing non-ACF version without .bib buffer or extractedData must throw instead of cloning ACF

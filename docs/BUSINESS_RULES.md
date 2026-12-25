@@ -30,8 +30,8 @@
 - Projector rendering (`slices/navigation/ui/components/ProjectorScreen.tsx:48-52, 72-129`) enforces strict precedence:
   1. **`freeze`**: Displays the last non-frozen `ScreenState` snapshot (`frozenStateRef`), ignoring live updates until unfrozen.
   2. **`blackout`**: Overrides every layer (including `LowerThirdOverlay`) with solid black.
-  3. **`clearBg` or `mode === 'PPTX'`**: Hides `BackgroundVideoLoop` and renders a black background.
-  4. **`clearText`**: Hides `CountdownOverlayDisplay` and `ForegroundTextDisplay`.
+  3. **`clearBg` or `mode === 'PPTX'` (when active slide has an image, or `!clearText` on text fallback)**: Hides `BackgroundVideoLoop` and renders a black scrim behind the slide.
+  4. **`clearText`**: Hides `CountdownOverlayDisplay` and `ForegroundTextDisplay` — **except** when `mode === 'PPTX' && Boolean(foreground.imageUrl)` (Holyrics `F9` parity: full-frame slide images remain visible since there is no separate text overlay). For `text_fallback` PPTX decks (`!foreground.imageUrl`), `clearText` restores `effectiveBackground` instead of a solid black screen. Solid black is exclusive to **`blackout`**.
   5. **`mode === 'MEDIA'`**: Suppresses `ForegroundTextDisplay`.
   6. **`LowerThirdOverlay`**: Visible on all modes whenever `!blackout`.
 - Broadcast overlay (`apps/broadcast/src/BroadcastView.tsx:17-26`) renders transparent/empty when `!isConnected || outputControl.blackout`, and hides slide text when `clearText || mode === 'EMPTY' || content.length === 0`.
@@ -94,7 +94,7 @@
 - `BibleRepository.removeVersion` (`bible-repository.ts:358-363`) **forbids removing the last remaining Bible version** (`totalVersions <= 1` returns `false`).
 - `.bib` files are decrypted via AES-128-CBC (SHA-256 derived key of `'$%#@keyOBJ*&¨bib'`, IV `'AAAAAAAAAAAAAAAA'`) + `zlib.inflateSync` (`bib-extractor.ts:20-98`).
 - `BibleDownloader.installVersionAsync` installs bundled `ACF` (`pt_acrf.bib`), uploaded `.bib` buffers, or fetches supported online translations (`NVI`, `ARA`, `NAA`, `NVT`, `ARC`, `KJV`) via `bible-online-sources.ts` (`fetchOnlineBibleData`). Uninstalled catalog items report `verseCount: 0` and their `source` (`ONLINE` / `BUNDLED` / `CUSTOM`) rather than hardcoded counts.
-- `GET /api/bible/lookup` leaves `secondaryVerses` undefined when `dualVersion` is not installed.
+- `GET /api/bible/lookup` omits both `dualVersion` and `secondaryVerses` when the requested `dualVersion` is not installed (matching `GET /api/bible/chapter`). `BibleVerseGrid` and `BibleStudioModal` derive secondary candidates strictly from installed versions and disable comparison with an explicit hint when only 1 version is installed.
 
 ### BR-LIT-01: Liturgy Persistence & Preflight Validation
 - `culto.json` must conform to `LiturgyFileSchema` (`liturgy-schema.ts:29-37`), where items conform to the 6-variant `HItemSchema` union (`SONG`, `BIBLE`, `MEDIA`, `PPTX`, `TEXT`, `COUNTDOWN` — `hitem-contracts.ts:16-117`).

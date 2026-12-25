@@ -51,7 +51,8 @@ function ProjectorForegroundLayer({
   effectiveConfig,
   stageState,
 }: Pick<ProjectorStageLayersProps, 'clearText' | 'mode' | 'foreground' | 'effectiveConfig' | 'stageState'>) {
-  if (clearText) return null;
+  const isPptxImageSlide = mode === 'PPTX' && Boolean(foreground.imageUrl);
+  if (clearText && !isPptxImageSlide) return null;
   if (mode === 'COUNTDOWN') {
     return <CountdownOverlayDisplay timer={stageState?.timer} foreground={foreground} config={effectiveConfig} />;
   }
@@ -60,7 +61,8 @@ function ProjectorForegroundLayer({
 }
 
 function ProjectorStageLayers(props: ProjectorStageLayersProps) {
-  const showBackground = !props.clearBg && props.mode !== 'PPTX';
+  const isPptxTextFallback = props.mode === 'PPTX' && !props.foreground.imageUrl;
+  const showBackground = !props.clearBg && (props.mode !== 'PPTX' || (props.clearText && isPptxTextFallback));
   const showLegibilityScrim =
     showBackground &&
     !props.clearText &&

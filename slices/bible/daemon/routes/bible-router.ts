@@ -61,10 +61,11 @@ function handleBibleLookup(url: URL, context: ApiContext): Response {
       ? context.bibleRepo.lookupReference(parsedReference, dualVersionId)
       : [];
   const secondaryVerses = dualResult.length > 0 ? dualResult : undefined;
+  const effectiveDualVersion = secondaryVerses ? dualVersionId : undefined;
 
   return jsonResponse({
     ok: true,
-    data: buildLookupResponsePayload(parsedReference, verses, versionId, dualVersionId, secondaryVerses),
+    data: buildLookupResponsePayload(parsedReference, verses, versionId, effectiveDualVersion, secondaryVerses),
   });
 }
 
