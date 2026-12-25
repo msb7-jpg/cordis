@@ -29,6 +29,7 @@ describe('Cordis Headless CLI (apps/daemon/src/cli.ts)', () => {
           return Response.json({
             ok: true,
             data: { mode: 'SONG', foreground: { slideIndex: 1 } },
+            clientCounts: { total: 1, operator: 1, projector: 0, stage: 0, broadcast: 0 },
           });
         }
 
@@ -163,6 +164,22 @@ describe('Cordis Headless CLI (apps/daemon/src/cli.ts)', () => {
     const json = JSON.parse(stdout);
     expect(json.ok).toBe(true);
     expect(dispatchedTypes).toContain('TOGGLE_OUTPUT_CONTROL');
+    expect(json.warnings).toContain('NO_PROJECTOR_CONNECTED');
+  });
+
+  it('reporta erro claro DAEMON_UNREACHABLE quando o Cordis está fechado', async () => {
+    const child = spawn('bun', [cliPath, 'status', '--json', '--url', 'http://127.0.0.1:4999']);
+    let stderr = '';
+    child.stderr.on('data', data => {
+      stderr += data.toString();
+    });
+    const code = await new Promise<number>(resolveCode => {
+      child.on('close', exitCode => resolveCode(exitCode ?? 1));
+    });
+    expect(code).toBe(1);
+    const json = JSON.parse(stderr);
+    expect(json.ok).toBe(false);
+    expect(json.code).toBe('DAEMON_UNREACHABLE');
   });
 
   it('consulta telemetria com cordis status --json', async () => {

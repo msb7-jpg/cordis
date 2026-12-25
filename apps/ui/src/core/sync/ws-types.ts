@@ -83,6 +83,7 @@ export type WsServerMessage =
       stageState?: LiveStageState;
       projectorConfig?: ProjectorDisplayConfig;
       globalTheme?: GlobalThemeConfig;
+      operatorSessionNonce?: string;
     }
   | {
       type: 'STAGE_STATE_CHANGED';

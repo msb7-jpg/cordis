@@ -90,6 +90,7 @@ import {
   Smartphone as RawSmartphone,
   Snowflake as RawSnowflake,
   Square as RawSquare,
+  Terminal as RawTerminal,
   Timer as RawTimer,
   Trash2 as RawTrash2,
   Tv as RawTv,
@@ -202,6 +203,7 @@ export const SlidersHorizontal = adaptIcon(RawSlidersHorizontal);
 export const Smartphone = adaptIcon(RawSmartphone);
 export const Snowflake = adaptIcon(RawSnowflake);
 export const Square = adaptIcon(RawSquare);
+export const Terminal = adaptIcon(RawTerminal);
 export const Timer = adaptIcon(RawTimer);
 export const Trash2 = adaptIcon(RawTrash2);
 export const Tv = adaptIcon(RawTv);

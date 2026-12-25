@@ -4,7 +4,10 @@ import { LiturgyRepository } from '../liturgy-repository';
 import { handleLiturgyRoutes } from '../routes/liturgy-router';
 import { existsSync, unlinkSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { OPERATOR_SESSION_HEADER } from '../../../../apps/daemon/src/api/cli-access-guard';
 import type { ApiContext } from '../../../../apps/daemon/src/api/context';
+
+const TEST_SESSION_NONCE = 'test-ui-session-nonce';
 
 describe('Liturgy Router (daemon)', () => {
   const testFilePath = resolve(import.meta.dir, 'router-test-culto.json');
@@ -14,6 +17,7 @@ describe('Liturgy Router (daemon)', () => {
   const fakeContext = {
     fsm,
     liturgyRepo,
+    operatorSessionNonce: TEST_SESSION_NONCE,
   } as unknown as ApiContext;
 
   it('GET /api/liturgy/current retorna o roteiro ativo', async () => {
@@ -33,7 +37,7 @@ describe('Liturgy Router (daemon)', () => {
   it('POST /api/liturgy/quick-text dispara texto avulso na FSM', async () => {
     const request = new Request('http://localhost:4040/api/liturgy/quick-text', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', [OPERATOR_SESSION_HEADER]: TEST_SESSION_NONCE },
       body: JSON.stringify({
         title: 'Recado Pastoral',
         text: 'Atenção pais das crianças da salinha 2.',
@@ -65,7 +69,7 @@ describe('Liturgy Router (daemon)', () => {
 
     const addRequest = new Request('http://localhost:4040/api/liturgy/item', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', [OPERATOR_SESSION_HEADER]: TEST_SESSION_NONCE },
       body: JSON.stringify({ item: newItem }),
     });
     const addUrl = new URL(addRequest.url);
@@ -76,6 +80,7 @@ describe('Liturgy Router (daemon)', () => {
     // 2. Remover item
     const delRequest = new Request('http://localhost:4040/api/liturgy/item/test-hitem-custom', {
       method: 'DELETE',
+      headers: { [OPERATOR_SESSION_HEADER]: TEST_SESSION_NONCE },
     });
     const delUrl = new URL(delRequest.url);
     const delResponse = await handleLiturgyRoutes(delRequest, delUrl, fakeContext);
@@ -91,6 +96,7 @@ describe('Liturgy Router (daemon)', () => {
     const dispatchedCommands: Array<{ type: string; mode?: string }> = [];
     const fakeContext = {
       liturgyRepo: new LiturgyRepository(testFilePath),
+      operatorSessionNonce: TEST_SESSION_NONCE,
       fsm: {
         dispatch: (command: { type: string; mode?: string }) => {
           dispatchedCommands.push(command);
@@ -100,7 +106,7 @@ describe('Liturgy Router (daemon)', () => {
 
     const quickRequest = new Request('http://localhost:4040/api/liturgy/quick-text', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', [OPERATOR_SESSION_HEADER]: TEST_SESSION_NONCE },
       body: JSON.stringify({
         title: 'Aviso Urgente',
         text: 'Placa ABC-1234 favor mover o veículo',
@@ -128,6 +134,7 @@ describe('Liturgy Router (daemon)', () => {
     const repo = new LiturgyRepository(testFilePath);
     const localContext = {
       liturgyRepo: repo,
+      operatorSessionNonce: TEST_SESSION_NONCE,
       fsm: {
         dispatch: (command: (typeof dispatchedCommands)[number]) => {
           dispatchedCommands.push(command);
@@ -137,7 +144,7 @@ describe('Liturgy Router (daemon)', () => {
 
     const quickRequest = new Request('http://localhost:4040/api/liturgy/quick-text', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', [OPERATOR_SESSION_HEADER]: TEST_SESSION_NONCE },
       body: JSON.stringify({
         title: 'Avisos',
         text: 'Slide 1 linha A\nSlide 1 linha B\n\nSlide 2 único',

@@ -105,6 +105,26 @@ export function printHelp(): void {
 `);
 }
 
+interface CliErrorEnvelope {
+  code?: string;
+  error?: string;
+}
+
+interface CliDispatchResponse {
+  ok: boolean;
+  data: { mode: string; foreground: { slideIndex: number } };
+  clientCounts?: { total: number; operator: number; projector: number; stage: number; broadcast: number };
+}
+
+function exitWithCliError(context: CliContext, code: string, message: string): never {
+  if (context.isJson) {
+    console.error(JSON.stringify({ ok: false, code, error: message }));
+  } else {
+    console.error(`\x1b[31m[Erro]\x1b[0m ${message}`);
+  }
+  process.exit(1);
+}
+
 /**
  * Utilitário de requisição HTTP para a API do Daemon.
  *
@@ -115,31 +135,39 @@ export function printHelp(): void {
  */
 export async function requestApi<T = unknown>(context: CliContext, path: string, options?: RequestInit): Promise<T> {
   const target = `${context.baseUrl}${path}`;
+  let response: Response;
   try {
-    const response = await fetch(target, {
+    response = await fetch(target, {
       ...options,
       headers: {
         'Content-Type': 'application/json',
         ...(options?.headers || {}),
       },
     });
-
-    if (!response.ok) {
-      const errorBody = await response.text();
-      throw new Error(`HTTP ${response.status}: ${errorBody}`);
-    }
-
-    return (await response.json()) as T;
-  } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : String(err);
-    if (context.isJson) {
-      console.error(JSON.stringify({ ok: false, error: msg }));
-    } else {
-      console.error(`\x1b[31m[Erro]\x1b[0m Falha ao comunicar com o daemon (${context.baseUrl}): ${msg}`);
-      console.error('Certifique-se de que o daemon está ativo: bun run dev:daemon');
-    }
-    process.exit(1);
+  } catch {
+    exitWithCliError(
+      context,
+      'DAEMON_UNREACHABLE',
+      'Cordis não está aberto. Abra o aplicativo Cordis e tente novamente.',
+    );
   }
+
+  if (!response.ok) {
+    const rawBody = await response.text();
+    let parsedError: CliErrorEnvelope;
+    try {
+      parsedError = JSON.parse(rawBody) as CliErrorEnvelope;
+    } catch {
+      parsedError = { error: rawBody || `HTTP ${response.status}` };
+    }
+    exitWithCliError(
+      context,
+      parsedError.code || `HTTP_${response.status}`,
+      parsedError.error || `HTTP ${response.status}`,
+    );
+  }
+
+  return (await response.json()) as T;
 }
 
 /**
@@ -149,21 +177,22 @@ export async function requestApi<T = unknown>(context: CliContext, path: string,
  * @param command - Objeto do comando de ação.
  */
 export async function dispatchFsm(context: CliContext, command: Record<string, unknown>): Promise<void> {
-  const result = await requestApi<{ ok: boolean; data: { mode: string; foreground: { slideIndex: number } } }>(
-    context,
-    '/api/fsm/dispatch',
-    {
-      method: 'POST',
-      body: JSON.stringify({ command }),
-    },
-  );
+  const result = await requestApi<CliDispatchResponse>(context, '/api/fsm/dispatch', {
+    method: 'POST',
+    body: JSON.stringify({ command }),
+  });
 
+  const hasProjectorWarning = result.clientCounts !== undefined && result.clientCounts.projector === 0;
   if (context.isJson) {
-    console.log(JSON.stringify(result));
+    const payload = hasProjectorWarning ? { ...result, warnings: ['NO_PROJECTOR_CONNECTED'] } : result;
+    console.log(JSON.stringify(payload));
   } else {
     console.log(`\x1b[32m✔\x1b[0m Comando \x1b[1m${String(command.type)}\x1b[0m despachado com sucesso.`);
     console.log(
       `  Modo Atual: \x1b[36m${result.data.mode}\x1b[0m | Slide: \x1b[33m${result.data.foreground.slideIndex}\x1b[0m`,
     );
+    if (hasProjectorWarning) {
+      console.log('  \x1b[33mAviso:\x1b[0m nenhum telão (/projector) conectado.');
+    }
   }
 }

@@ -18,7 +18,7 @@ import { KeymapRepository } from '@slices/keymap';
 import { LiturgyRepository } from '@slices/liturgy/daemon/liturgy-repository';
 import { MediaRepository } from '@slices/media';
 import { MediaPlayerStateRepository } from '@slices/media/daemon/media-player-state-repository';
-import { DisplayRepository } from '@slices/navigation';
+import { CliConfigRepository, DisplayRepository } from '@slices/navigation';
 import { PptxRepository } from '@slices/pptx';
 import { RemoteAuthManager } from '@slices/remote';
 import type { Song } from '@slices/songs';
@@ -53,15 +53,14 @@ if (seedDefaultBackgrounds(paths.backgroundsSeedDir, paths.mediaDir, logger) > 0
   mediaRepo.scanMediaDirectory(true);
 }
 const displayRepo = new DisplayRepository(paths.displaySettingsPath);
+const cliConfigRepo = new CliConfigRepository(paths.cliConfigPath);
+const operatorSessionNonce = crypto.randomUUID();
 const stageEngine = new StageEngine();
 const remoteAuth = new RemoteAuthManager(PORT, uiPort, paths.remoteConfigPath);
 const pptxRepo = new PptxRepository(paths.pptxDecksPath, paths.pptxFilesDir);
-
-const activeAutomationGraph = automationRepo.load();
-const obsClient = new ObsClient(activeAutomationGraph.obsConnection);
+const obsClient = new ObsClient(automationRepo.load().obsConnection);
 obsClient.connect();
-
-const wsHandler = createWebSocketHandler({ fsm, stageEngine, displayRepo, logger });
+const wsHandler = createWebSocketHandler({ fsm, stageEngine, displayRepo, operatorSessionNonce, logger });
 const dagRunner = new DagRunner(
   automationRepo,
   obsClient,
@@ -92,6 +91,9 @@ const apiRouter = createApiRouter({
   mediaRepo,
   playerStateRepo,
   displayRepo,
+  cliConfigRepo,
+  operatorSessionNonce,
+  getClientCounts: () => wsHandler.getClientCounts(),
   stageEngine,
   remoteAuth,
   pptxRepo,

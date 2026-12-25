@@ -11,6 +11,8 @@
  * - POST `/api/liturgy/quick-text`: Dispara projeção instantânea de texto livre de emergência (RF-22A).
  */
 
+import type { Server } from 'bun';
+import { authorizeSharedMutation } from '../../../../apps/daemon/src/api/cli-access-guard';
 import { jsonResponse } from '../../../../apps/daemon/src/api/context';
 import type { ApiContext } from '../../../../apps/daemon/src/api/context';
 import {
@@ -157,18 +159,25 @@ const STATIC_ROUTES = new Map<string, LiturgyRouteHandler>([
 
 const DELETE_METHOD = 'DELETE' as const;
 
+const CLI_SHARED_MUTATION_ROUTES: ReadonlySet<string> = new Set([
+  'POST /api/liturgy/quick-text',
+  'POST /api/liturgy/item',
+]);
+
 /**
  * Processa requisições HTTP direcionadas à fatia de liturgia.
  *
  * @param request - Requisição HTTP recebida pelo servidor Bun.
  * @param targetUrl - Objeto URL parseado com parâmetros e rota.
  * @param context - Contexto global com repositórios e instâncias da FSM.
+ * @param serverInstance - Instância opcional do servidor Bun para checagem de loopback.
  * @returns Response formatada ou null caso a rota não pertença à fatia.
  */
 export async function handleLiturgyRoutes(
   request: Request,
   targetUrl: URL,
   context: ApiContext,
+  serverInstance?: Server<unknown>,
 ): Promise<Response | null> {
   const pathname = targetUrl.pathname;
 
@@ -176,12 +185,20 @@ export async function handleLiturgyRoutes(
     return null;
   }
 
-  const staticHandler = STATIC_ROUTES.get(`${request.method} ${pathname}`);
+  const routeKey = `${request.method} ${pathname}`;
+  const staticHandler = STATIC_ROUTES.get(routeKey);
   if (staticHandler) {
+    if (CLI_SHARED_MUTATION_ROUTES.has(routeKey)) {
+      const denied = authorizeSharedMutation(request, serverInstance, context);
+      if (denied) return denied;
+    }
     return staticHandler(request, context);
   }
 
   if (pathname.startsWith('/api/liturgy/item/') && request.method.toUpperCase() === DELETE_METHOD) {
+    const denied = authorizeSharedMutation(request, serverInstance, context);
+    if (denied) return denied;
+
     const itemId = decodeURIComponent(pathname.replace('/api/liturgy/item/', ''));
     if (!itemId) {
       return jsonResponse({ ok: false, error: 'ID do item obrigatório' }, 400);

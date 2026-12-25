@@ -11,7 +11,7 @@ import { LiturgyRepository } from '@slices/liturgy/daemon/liturgy-repository';
 import { AutomationRepository, DagRunner } from '@slices/automation';
 import { KeymapRepository } from '@slices/keymap';
 import { MediaRepository } from '@slices/media';
-import { DisplayRepository } from '@slices/navigation';
+import { CliConfigRepository, DisplayRepository } from '@slices/navigation';
 import type { WebSocketData } from '../../ws/ws-handler';
 import { createApiRouter } from '../router';
 
@@ -20,6 +20,8 @@ describe('Daemon API Router', () => {
   let songRepo: SongRepository;
   let mockServer: Server<WebSocketData>;
   let automationRepo: AutomationRepository;
+  let cliConfigRepo: CliConfigRepository;
+  let operatorCount = 0;
 
   beforeAll(() => {
     const database = new Database(':memory:');
@@ -37,6 +39,7 @@ describe('Daemon API Router', () => {
     const keymapRepo = new KeymapRepository(resolve(import.meta.dir, 'test-keymap-router.json'));
     const mediaRepo = new MediaRepository(resolve(import.meta.dir, 'test-media-router.json'));
     const displayRepo = new DisplayRepository(resolve(import.meta.dir, 'test-display-router.json'));
+    cliConfigRepo = new CliConfigRepository(resolve(import.meta.dir, 'test-cli-config-router.json'));
     const dagRunner = new DagRunner(automationRepo, null, cmd => fsm.dispatch(cmd));
 
     router = createApiRouter({
@@ -50,6 +53,14 @@ describe('Daemon API Router', () => {
       keymapRepo,
       mediaRepo,
       displayRepo,
+      cliConfigRepo,
+      getClientCounts: () => ({
+        total: operatorCount,
+        operator: operatorCount,
+        projector: 0,
+        stage: 0,
+        broadcast: 0,
+      }),
     });
 
     const sampleSong: Song = {
@@ -87,6 +98,9 @@ describe('Daemon API Router', () => {
 
     const testDisplayPath = resolve(import.meta.dir, 'test-display-router.json');
     if (existsSync(testDisplayPath)) unlinkSync(testDisplayPath);
+
+    const testCliConfigPath = resolve(import.meta.dir, 'test-cli-config-router.json');
+    if (existsSync(testCliConfigPath)) unlinkSync(testCliConfigPath);
   });
 
   it('deve responder requisições OPTIONS com cabeçalhos CORS completos', async () => {
@@ -109,6 +123,7 @@ describe('Daemon API Router', () => {
     expect(json.clients).toBe(2);
     expect(json.songsCount).toBe(1);
     expect(json.state.mode).toBe('EMPTY');
+    expect(json.cli.enabled).toBe(false);
   });
 
   it('deve buscar músicas no banco FTS5 via GET /api/songs', async () => {
@@ -227,7 +242,33 @@ describe('Daemon API Router', () => {
     expect(json.ok).toBe(true);
   });
 
-  it('deve despachar comandos FSM via POST /api/fsm/dispatch e consultar estado via GET /api/fsm/state', async () => {
+  it('bloqueia POST /api/fsm/dispatch por padrão e libera após ativar CLI com operador conectado', async () => {
+    const blockedReq = new Request('http://localhost:4040/api/fsm/dispatch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        command: { type: 'TOGGLE_OUTPUT_CONTROL', target: 'blackout' },
+      }),
+    });
+    const blockedRes = await router.handle(blockedReq, mockServer);
+    expect(blockedRes?.status).toBe(403);
+    const blockedJson = await blockedRes?.json();
+    expect(blockedJson.code).toBe('CLI_DISABLED');
+
+    cliConfigRepo.saveConfig({ enabled: true });
+    const noUiReq = new Request('http://localhost:4040/api/fsm/dispatch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        command: { type: 'TOGGLE_OUTPUT_CONTROL', target: 'blackout' },
+      }),
+    });
+    const noUiRes = await router.handle(noUiReq, mockServer);
+    expect(noUiRes?.status).toBe(403);
+    const noUiJson = await noUiRes?.json();
+    expect(noUiJson.code).toBe('OPERATOR_UI_CLOSED');
+
+    operatorCount = 1;
     const postReq = new Request('http://localhost:4040/api/fsm/dispatch', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

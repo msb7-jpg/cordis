@@ -6,6 +6,7 @@
 import type { ActionCommand, FsmEngine, ScreenState } from '@cordis/core';
 import type { ActionNotifyPayload } from '@slices/automation/contracts/automation-contracts';
 import type { DisplayRepository } from '@slices/navigation';
+import type { WsClientCounts } from '@slices/navigation/contracts/cli-contracts';
 import type { LiveStageState, StageEngine } from '@slices/stage';
 import type { Server, ServerWebSocket } from 'bun';
 import type { Logger } from 'pino';
@@ -16,12 +17,14 @@ import type { Logger } from 'pino';
 export interface WebSocketData {
   id: string;
   clientType: 'operator' | 'projector' | 'stage' | 'broadcast';
+  isLoopback?: boolean;
 }
 
 interface WebSocketHandlerParams {
   fsm: FsmEngine;
   stageEngine?: StageEngine;
   displayRepo?: DisplayRepository;
+  operatorSessionNonce?: string;
   logger: Logger;
 }
 
@@ -39,10 +42,21 @@ interface IncomingWsMessage {
  * @returns Manipuladores de eventos de socket e função de vinculação à FSM.
  */
 export function createWebSocketHandler(params: WebSocketHandlerParams) {
-  const { fsm, stageEngine, displayRepo, logger } = params;
+  const { fsm, stageEngine, displayRepo, operatorSessionNonce, logger } = params;
   let boundServer: Server<WebSocketData> | null = null;
+  const activeClients = new Map<string, WebSocketData['clientType']>();
+
+  function getClientCounts(): WsClientCounts {
+    const counts: WsClientCounts = { total: 0, operator: 0, projector: 0, stage: 0, broadcast: 0 };
+    for (const clientType of activeClients.values()) {
+      counts.total += 1;
+      counts[clientType] += 1;
+    }
+    return counts;
+  }
 
   return {
+    getClientCounts,
     websocket: {
       /**
        * Invocado quando um novo cliente WebSocket estabelece conexão.
@@ -51,7 +65,9 @@ export function createWebSocketHandler(params: WebSocketHandlerParams) {
        */
       open(socket: ServerWebSocket<WebSocketData>) {
         socket.subscribe('screen-state');
+        activeClients.set(socket.data.id, socket.data.clientType);
         logger.info({ clientType: socket.data.clientType, id: socket.data.id }, 'Cliente WebSocket conectado');
+        const canReceiveSessionNonce = socket.data.clientType === 'operator' && Boolean(socket.data.isLoopback);
         socket.send(
           JSON.stringify({
             type: 'SYNC_STATE',
@@ -59,6 +75,7 @@ export function createWebSocketHandler(params: WebSocketHandlerParams) {
             stageState: stageEngine?.getState(),
             projectorConfig: displayRepo?.getProjectorConfig(),
             globalTheme: displayRepo?.getGlobalTheme(),
+            operatorSessionNonce: canReceiveSessionNonce ? operatorSessionNonce : undefined,
           }),
         );
       },
@@ -75,6 +92,13 @@ export function createWebSocketHandler(params: WebSocketHandlerParams) {
           const parsedData = JSON.parse(rawMessage) as IncomingWsMessage;
 
           if (parsedData.type === 'DISPATCH' && parsedData.command) {
+            if (socket.data.clientType !== 'operator' || !socket.data.isLoopback) {
+              logger.warn(
+                { clientType: socket.data.clientType, isLoopback: Boolean(socket.data.isLoopback) },
+                'Comando WS DISPATCH recusado para cliente sem privilégio de operador local',
+              );
+              return;
+            }
             fsm.dispatch(parsedData.command);
           } else if (parsedData.type === 'MEDIA_PLAYBACK_COMMAND' || parsedData.type === 'MEDIA_PLAYBACK_STATUS') {
             socket.publish('screen-state', rawMessage);
@@ -90,6 +114,7 @@ export function createWebSocketHandler(params: WebSocketHandlerParams) {
        * @param socket - Socket do cliente que desconectou.
        */
       close(socket: ServerWebSocket<WebSocketData>) {
+        activeClients.delete(socket.data.id);
         logger.info({ clientType: socket.data.clientType, id: socket.data.id }, 'Cliente WebSocket desconectado');
       },
     },

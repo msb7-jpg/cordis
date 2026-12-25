@@ -3,6 +3,8 @@
  * @description Roteador REST para pareamento via QR Code e despacho autenticado de comandos móveis (`/api/remote/*`).
  */
 
+import type { Server } from 'bun';
+import { requireLoopbackAccess } from '../../../../apps/daemon/src/api/cli-access-guard';
 import { jsonResponse } from '../../../../apps/daemon/src/api/context';
 import type { ApiContext } from '../../../../apps/daemon/src/api/context';
 import type { ActionCommand } from '@cordis/core';
@@ -63,23 +65,32 @@ const REMOTE_ROUTE_HANDLERS: ReadonlyMap<string, RemoteRouteHandler> = new Map<s
   ],
 ]);
 
+const ADMIN_ROUTES: ReadonlySet<string> = new Set([REMOTE_ROUTE.INFO, REMOTE_ROUTE.ROTATE, REMOTE_ROUTE.CONFIG]);
+
 /**
  * Processa requisições HTTP para a fatia Remote (`/api/remote/*`).
  *
  * @param request - Requisição HTTP recebida.
  * @param targetUrl - Objeto URL com caminho e query params.
  * @param context - Contexto global de dependências do daemon.
+ * @param serverInstance - Instância opcional do servidor Bun para validação de loopback.
  * @returns Resposta HTTP ou null se a rota não corresponder.
  */
 export async function handleRemoteRoutes(
   request: Request,
   targetUrl: URL,
   context: ApiContext,
+  serverInstance?: Server<unknown>,
 ): Promise<Response | null> {
   const pathname = targetUrl.pathname;
 
   if (!pathname.startsWith('/api/remote')) {
     return null;
+  }
+
+  if (ADMIN_ROUTES.has(pathname)) {
+    const denied = requireLoopbackAccess(request, serverInstance);
+    if (denied) return denied;
   }
 
   const remoteAuth = context.remoteAuth;

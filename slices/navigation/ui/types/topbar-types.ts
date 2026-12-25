@@ -38,7 +38,7 @@ interface OperatorTopBarOperationActions {
 interface OperatorTopBarSystemActions {
   onOpenKeymap?: () => void;
   onOpenAutomation?: () => void;
-  onOpenSkills?: () => void;
+  onOpenCli?: () => void;
   onOpenHolyricsImport?: () => void;
   onOpenTrash?: () => void;
   onOpenDiagnostics?: () => void;

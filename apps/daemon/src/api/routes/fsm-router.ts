@@ -7,7 +7,9 @@
  * - GET `/api/fsm/state`: Retorna o estado atual da projeção (`ScreenState`).
  */
 
+import type { Server } from 'bun';
 import type { ActionCommand } from '@cordis/core';
+import { authorizeCliMutation, resolveClientCounts } from '../cli-access-guard';
 import type { ApiContext } from '../context';
 import { jsonResponse } from '../context';
 
@@ -27,9 +29,15 @@ const HttpMethod = {
  * @param request - Requisição HTTP recebida pelo servidor Bun.
  * @param targetUrl - Objeto URL contendo rota e parâmetros.
  * @param context - Contexto global com serviços injetados.
+ * @param serverInstance - Instância opcional do servidor Bun para validação de loopback.
  * @returns Response formatada ou null se a rota não corresponder a esta fatia.
  */
-export async function handleFsmRoutes(request: Request, targetUrl: URL, context: ApiContext): Promise<Response | null> {
+export async function handleFsmRoutes(
+  request: Request,
+  targetUrl: URL,
+  context: ApiContext,
+  serverInstance?: Server<unknown>,
+): Promise<Response | null> {
   const pathname = targetUrl.pathname;
 
   if (!pathname.startsWith('/api/fsm')) {
@@ -44,8 +52,11 @@ export async function handleFsmRoutes(request: Request, targetUrl: URL, context:
     });
   }
 
-  // 2. POST /api/fsm/dispatch - Despacha comando na FSM
+  // 2. POST /api/fsm/dispatch - Despacha comando na FSM (exige loopback + CLI ativa + operador conectado)
   if (pathname === FsmRoutes.DISPATCH && request.method === HttpMethod.POST) {
+    const denied = authorizeCliMutation(request, serverInstance, context);
+    if (denied) return denied;
+
     try {
       const body = (await request.json()) as { command?: ActionCommand };
       if (!body.command || !body.command.type) {
@@ -59,6 +70,7 @@ export async function handleFsmRoutes(request: Request, targetUrl: URL, context:
         ok: true,
         data: nextState,
         dispatched: body.command.type,
+        clientCounts: resolveClientCounts(context),
       });
     } catch (error: unknown) {
       return jsonResponse(

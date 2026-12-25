@@ -15,6 +15,7 @@ import {
   Presentation,
   QrCode,
   SlidersHorizontal,
+  Terminal,
   Timer,
   Trash2,
   Tv,
@@ -145,7 +146,7 @@ function buildSystemEntries(actions: OperatorTopBarToolActions['system']): Tools
       'Automações & OBS Studio',
       actions.onOpenAutomation,
     ),
-    createEntry('skills', <Keyboard className={iconClass} strokeWidth={1.75} />, 'Skills & CLI', actions.onOpenSkills),
+    createEntry('cli', <Terminal className={iconClass} />, 'Linha de Comando (CLI)', actions.onOpenCli),
     createEntry(
       'holyrics-import',
       <FileArchive className={iconClass} strokeWidth={1.75} />,

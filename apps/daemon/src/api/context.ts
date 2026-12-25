@@ -12,6 +12,8 @@ import type { KeymapRepository } from '@slices/keymap';
 import type { MediaRepository } from '@slices/media';
 import type { MediaPlayerStateRepository } from '@slices/media/daemon/media-player-state-repository';
 import type { DisplayRepository } from '@slices/navigation';
+import type { CliConfigRepository } from '@slices/navigation/daemon/cli-config-repository';
+import type { WsClientCounts } from '@slices/navigation/contracts/cli-contracts';
 import type { StageEngine } from '@slices/stage';
 import type { RemoteAuthManager } from '@slices/remote';
 import type { PptxRepository } from '@slices/pptx';
@@ -32,6 +34,9 @@ export interface ApiContext {
   mediaRepo: MediaRepository;
   playerStateRepo?: MediaPlayerStateRepository;
   displayRepo: DisplayRepository;
+  cliConfigRepo?: CliConfigRepository;
+  operatorSessionNonce?: string;
+  getClientCounts?: () => WsClientCounts;
   stageEngine?: StageEngine;
   remoteAuth?: RemoteAuthManager;
   pptxRepo?: PptxRepository;
@@ -49,7 +54,7 @@ export interface ApiContext {
 export const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Headers': 'Content-Type, X-Cordis-Ui-Session, X-Cordis-Remote-Token',
 } as const;
 
 /**

@@ -151,11 +151,12 @@ describe('StageEngine & Countdown Utilities (RF-24, RF-25)', () => {
   it('POST /api/stage/timer projects COUNTDOWN and clears projector on reset/pause', async () => {
     const stageEngine = new StageEngine();
     const fsm = new FsmEngine();
-    const fakeContext = { stageEngine, fsm } as unknown as ApiContext;
+    const sessionNonce = 'test-stage-session';
+    const fakeContext = { stageEngine, fsm, operatorSessionNonce: sessionNonce } as unknown as ApiContext;
 
     const startReq = new Request('http://localhost:4040/api/stage/timer', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-Cordis-Ui-Session': sessionNonce },
       body: JSON.stringify({
         action: 'start',
         mode: 'DURATION',
@@ -171,7 +172,7 @@ describe('StageEngine & Countdown Utilities (RF-24, RF-25)', () => {
 
     const resetReq = new Request('http://localhost:4040/api/stage/timer', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-Cordis-Ui-Session': sessionNonce },
       body: JSON.stringify({
         action: 'reset',
         projectOnScreen: true,

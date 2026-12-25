@@ -110,10 +110,46 @@ export function resolveApiBaseUrl(): string {
   return 'http://localhost:4040';
 }
 
+const OPERATOR_SESSION_HEADER = 'X-Cordis-Ui-Session' as const;
+const REMOTE_TOKEN_HEADER = 'X-Cordis-Remote-Token' as const;
+
+let activeOperatorSessionNonce: string | null = null;
+let activeRemoteOperatorToken: string | null = null;
+
+/**
+ * Define o nonce efêmero de sessão da UI do operador recebido via WebSocket local.
+ *
+ * @param nonce - Nonce retornado pelo daemon no `SYNC_STATE`, ou `null` ao desconectar.
+ */
+export function setOperatorSessionNonce(nonce: string | null): void {
+  activeOperatorSessionNonce = nonce;
+}
+
+/**
+ * Define o token de controle remoto do operador para chamadas autenticadas em `/remote/operator`.
+ *
+ * @param token - Token de papel `operator`, ou `null` ao sair.
+ */
+export function setRemoteOperatorToken(token: string | null): void {
+  activeRemoteOperatorToken = token;
+}
+
 export const rawKy = ky.create({
   prefix: resolveApiBaseUrl(),
   timeout: 8000,
   retry: 0,
+  hooks: {
+    beforeRequest: [
+      ({ request }) => {
+        if (activeOperatorSessionNonce && !request.headers.has(OPERATOR_SESSION_HEADER)) {
+          request.headers.set(OPERATOR_SESSION_HEADER, activeOperatorSessionNonce);
+        }
+        if (activeRemoteOperatorToken && !request.headers.has(REMOTE_TOKEN_HEADER)) {
+          request.headers.set(REMOTE_TOKEN_HEADER, activeRemoteOperatorToken);
+        }
+      },
+    ],
+  },
 });
 
 export const httpClient = {

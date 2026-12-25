@@ -8,6 +8,7 @@ import { useSignal } from '@preact/signals-react';
 import type { ActionCommand } from '@cordis/core';
 import { remoteService } from '@slices/remote/ui/services/remote-service';
 import type { RemoteRole } from '@slices/remote/contracts/remote-contracts';
+import { setRemoteOperatorToken } from '@ui/core/network/http-client';
 
 /**
  * Status de verificação do token de acesso remoto.
@@ -42,14 +43,21 @@ export function useRemoteTokenGate(requiredRole: RemoteRole) {
       .then(res => {
         if (cancelled) return;
         if (!res.valid) {
+          setRemoteOperatorToken(null);
           status.value = 'denied';
           errorReason.value = res.reason || 'Token inválido ou controle remoto desativado.';
           return;
         }
         if (requiredRole === 'operator' && res.role !== 'operator') {
+          setRemoteOperatorToken(null);
           status.value = 'denied';
           errorReason.value = 'Este token é restrito ao modo Pregador.';
           return;
+        }
+        if (res.role === 'operator') {
+          setRemoteOperatorToken(currentToken);
+        } else {
+          setRemoteOperatorToken(null);
         }
         status.value = 'authorized';
       })
