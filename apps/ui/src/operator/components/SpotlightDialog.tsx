@@ -71,11 +71,7 @@ export function SpotlightDialog({
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} align="top" size="spotlight" testId="spotlight-dialog">
-      <Command
-        shouldFilter={false}
-        label="Spotlight Command Menu"
-        className="flex max-h-screen flex-col overflow-hidden"
-      >
+      <Command shouldFilter={false} label="Spotlight Command Menu" className="flex min-h-0 flex-col overflow-hidden">
         <Surface tone="base-subtle" border="bottom" padding="bar-md" className="relative flex items-center">
           <Search className="mr-3 h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
           <Command.Input
@@ -89,7 +85,7 @@ export function SpotlightDialog({
           <Kbd>ESC</Kbd>
         </Surface>
 
-        <Command.List className="flex-1 overflow-y-auto p-2 scroll-py-2">
+        <Command.List className="max-h-80 min-h-0 flex-1 overflow-y-auto p-2 scroll-py-2">
           <Command.Empty className="py-8 text-center text-xs text-subtle-foreground">
             Nenhum resultado encontrado para &quot;{searchTerm}&quot;
           </Command.Empty>
