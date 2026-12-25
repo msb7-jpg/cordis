@@ -88,15 +88,11 @@ export function useSlideStageCarousel(options: UseSlideStageCarouselOptions): Us
   }, []);
 
   const commitScrollPosition = useCallback(() => {
+    // Arrastar apenas inspeciona os slides; trocar o slide exige toque explícito (`scrollToSlide`).
     const container = carouselRef.current;
     if (!container || isProgrammaticRef.current || slideCount <= 1) return;
-
-    const closestIndex = findClosestSlideIndex(container);
-    if (closestIndex !== activeSlideIndex && closestIndex !== lastDispatchedRef.current) {
-      lastDispatchedRef.current = closestIndex;
-      dispatch({ type: 'NAV_GOTO', slideIndex: closestIndex });
-    }
-  }, [activeSlideIndex, slideCount, dispatch]);
+    lastDispatchedRef.current = findClosestSlideIndex(container);
+  }, [slideCount]);
 
   const handleScroll = useCallback(() => {
     if (isProgrammaticRef.current || slideCount <= 1) return;

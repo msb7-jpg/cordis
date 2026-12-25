@@ -4,8 +4,8 @@
  * controle de ligar/desligar servidor e inicialização automática.
  */
 
-import { useSignal } from '@preact/signals-react';
 import { QrCode, Smartphone, RefreshCw, ExternalLink, Copy, Check } from '@ui/components/ui/icons';
+import { confirmDialog } from '@ui/core/dialog/dialog-store';
 import { Button } from '@ui/components/ui/button';
 import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
 import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
@@ -48,7 +48,6 @@ function RemoteQrCodeBox({ qrMatrix, enabled }: { qrMatrix: boolean[][]; enabled
  * Modal de pareamento e configuração do Controle Remoto Mobile.
  */
 export function RemotePairingModal({ isOpen, onClose }: RemotePairingModalProps) {
-  const confirmRotateToken = useSignal(false);
   const {
     pairingInfo,
     selectedRole,
@@ -115,19 +114,22 @@ export function RemotePairingModal({ isOpen, onClose }: RemotePairingModalProps)
             </Button>
 
             <Button
-              variant={confirmRotateToken.value ? 'destructive' : 'ghost'}
+              variant="ghost"
               onClick={() => {
-                if (!confirmRotateToken.value) {
-                  confirmRotateToken.value = true;
-                  return;
-                }
-                confirmRotateToken.value = false;
-                void handleRotateTokens();
+                void confirmDialog({
+                  title: 'Renovar Token de Acesso',
+                  description:
+                    'Gerar um novo token desconectará imediatamente todos os celulares e tablets pareados. Deseja continuar?',
+                  confirmLabel: 'Renovar Token',
+                  destructive: true,
+                }).then(confirmed => {
+                  if (confirmed) void handleRotateTokens();
+                });
               }}
               title="Gerar novo token de segurança (desconecta dispositivos atuais)"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              <span>{confirmRotateToken.value ? 'Confirmar Renovação?' : 'Renovar Token'}</span>
+              <span>Renovar Token</span>
             </Button>
           </div>
         </div>

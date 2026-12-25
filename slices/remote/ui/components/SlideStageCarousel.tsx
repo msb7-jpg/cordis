@@ -7,7 +7,6 @@ import type { ActionCommand, ScreenState, SlideItem } from '@cordis/core';
 import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigation/contracts/projector-contracts';
 import { ProjectorScreen } from '@slices/navigation/ui/components/ProjectorScreen';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
-import { Badge } from '@ui/components/ui/badge';
 import { Card } from '@ui/components/ui/card';
 import { Surface } from '@ui/components/ui/surface';
 import { useSlideStageCarousel } from '../hooks/useSlideStageCarousel';
@@ -59,9 +58,6 @@ function AdjacentSlidePeekCard({
           </p>
         </div>
       )}
-      <Badge variant="default" size="xs" className="absolute top-2 left-2">
-        Slide {slideIndex + 1}
-      </Badge>
     </Card>
   );
 }
