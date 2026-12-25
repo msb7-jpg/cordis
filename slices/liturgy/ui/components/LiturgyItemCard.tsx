@@ -5,7 +5,16 @@
 
 import { Music, BookOpen, Film, FileText, Clock, Presentation } from '@ui/components/ui/icons';
 import { Card } from '@ui/components/ui/card';
+import { Surface } from '@ui/components/ui/surface';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
+
+/** Callbacks de Drag & Drop agrupados para o card do roteiro litúrgico. */
+interface LiturgyItemDragHandlers {
+  onDragStart: (event: React.DragEvent, index: number) => void;
+  onDragOver: (event: React.DragEvent, index: number) => void;
+  onDragEnd?: () => void;
+  onDrop: (event: React.DragEvent, index: number) => void;
+}
 
 /**
  * Propriedades do card de item litúrgico na coluna de roteiro.
@@ -16,12 +25,11 @@ interface LiturgyItemCardProps {
   isLive: boolean;
   isSelected?: boolean;
   isDragging?: boolean;
+  isDropTarget?: boolean;
   onSelect: (item: LiturgyItem) => void;
   onProject?: (item: LiturgyItem) => void;
   onContextMenu: (event: React.MouseEvent, item: LiturgyItem) => void;
-  onDragStart: (event: React.DragEvent, index: number) => void;
-  onDragOver: (event: React.DragEvent, index: number) => void;
-  onDrop: (event: React.DragEvent, index: number) => void;
+  drag: LiturgyItemDragHandlers;
 }
 
 type ItemMeta = {
@@ -76,54 +84,65 @@ export function LiturgyItemCard({
   isLive,
   isSelected = false,
   isDragging = false,
+  isDropTarget = false,
   onSelect,
   onProject,
   onContextMenu,
-  onDragStart,
-  onDragOver,
-  onDrop,
+  drag,
 }: LiturgyItemCardProps) {
   const meta = getItemMeta(item);
   const Icon = meta.icon;
 
   return (
-    <Card
-      variant={isLive ? 'positive' : isSelected ? 'muted' : 'ghost'}
-      padding="sm"
-      dimmed={isDragging}
-      interactive
-      draggable
-      onDragStart={event => onDragStart(event, index)}
-      onDragOver={event => onDragOver(event, index)}
-      onDrop={event => onDrop(event, index)}
-      onContextMenu={event => onContextMenu(event, item)}
-      onClick={() => onSelect(item)}
-      onDoubleClick={() => onProject?.(item)}
-      className="relative flex flex-col"
-    >
-      <div className="flex items-center justify-between gap-1">
-        <span
-          className={
-            isLive
-              ? 'flex items-center gap-1.5 font-mono text-caption font-medium uppercase text-foreground-soft'
-              : isSelected
-                ? 'flex items-center gap-1.5 font-mono text-caption font-medium uppercase text-foreground-secondary'
-                : 'flex items-center gap-1.5 font-mono text-caption font-medium uppercase text-subtle-foreground'
-          }
-        >
-          <Icon className="h-3 w-3" strokeWidth={1.75} />
-          {meta.label}
-        </span>
-      </div>
+    <div className="relative flex flex-col">
+      {isDropTarget && (
+        <Surface
+          tone="accent-solid"
+          radius="full"
+          aria-hidden="true"
+          data-testid="liturgy-drop-indicator"
+          className="pointer-events-none absolute -top-0.5 right-1 left-1 z-10 h-0.5"
+        />
+      )}
+      <Card
+        variant={isLive ? 'positive' : isSelected ? 'muted' : 'ghost'}
+        padding="sm"
+        dimmed={isDragging}
+        interactive
+        draggable
+        onDragStart={event => drag.onDragStart(event, index)}
+        onDragOver={event => drag.onDragOver(event, index)}
+        onDragEnd={() => drag.onDragEnd?.()}
+        onDrop={event => drag.onDrop(event, index)}
+        onContextMenu={event => onContextMenu(event, item)}
+        onClick={() => onSelect(item)}
+        onDoubleClick={() => onProject?.(item)}
+        className="relative flex flex-col"
+      >
+        <div className="flex items-center justify-between gap-1">
+          <span
+            className={
+              isLive
+                ? 'flex items-center gap-1.5 font-mono text-caption font-medium uppercase text-foreground-soft'
+                : isSelected
+                  ? 'flex items-center gap-1.5 font-mono text-caption font-medium uppercase text-foreground-secondary'
+                  : 'flex items-center gap-1.5 font-mono text-caption font-medium uppercase text-subtle-foreground'
+            }
+          >
+            <Icon className="h-3 w-3" strokeWidth={1.75} />
+            {meta.label}
+          </span>
+        </div>
 
-      <p className="mt-1 truncate text-ui font-medium text-foreground">
-        <span className="mr-1 font-mono tabular-nums text-subtle-foreground">
-          {String(index + 1).padStart(2, '0')}.
-        </span>
-        {item.title}
-      </p>
+        <p className="mt-1 truncate text-ui font-medium text-foreground">
+          <span className="mr-1 font-mono tabular-nums text-subtle-foreground">
+            {String(index + 1).padStart(2, '0')}.
+          </span>
+          {item.title}
+        </p>
 
-      <p className="truncate text-xs text-muted-foreground">{meta.subtitle}</p>
-    </Card>
+        <p className="truncate text-xs text-muted-foreground">{meta.subtitle}</p>
+      </Card>
+    </div>
   );
 }

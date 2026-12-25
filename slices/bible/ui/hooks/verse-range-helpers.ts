@@ -116,3 +116,60 @@ export function buildRangeLookup(
     secondaryVerses: secondaryVerses && secondaryVerses.length > 0 ? secondaryVerses : undefined,
   };
 }
+
+/**
+ * Payload de referência bíblica gravado em `DataTransfer` durante operações de Drag & Drop.
+ */
+interface BibleDragPayload {
+  reference: string;
+  version: string;
+  dualVersion?: string;
+}
+
+/**
+ * Serializa uma passagem bíblica (`application/cordis-item`) no `DataTransfer` para inserção no Roteiro.
+ *
+ * @param dataTransfer - Objeto nativo de transferência do evento `dragstart`.
+ * @param payload - Referência, versão principal e tradução secundária opcional.
+ */
+export function writeBibleDragData(dataTransfer: DataTransfer, payload: BibleDragPayload): void {
+  dataTransfer.effectAllowed = 'copyMove';
+  dataTransfer.setData(
+    'application/cordis-item',
+    JSON.stringify({
+      type: 'BIBLE',
+      title: `Leitura: ${payload.reference}`,
+      reference: payload.reference,
+      version: payload.version,
+      dualVersion: payload.dualVersion || undefined,
+    }),
+  );
+}
+
+/**
+ * Resolve a referência efetiva ao iniciar o arraste de um versículo (intervalo completo ou versículo único).
+ *
+ * @param bookName - Nome canônico do livro.
+ * @param chapter - Número do capítulo.
+ * @param verseNumber - Versículo onde o arraste começou.
+ * @param selectedRange - Intervalo selecionado atualmente (se houver).
+ * @param maxVerse - Último versículo do capítulo.
+ * @returns Referência formatada a enviar no payload de Drag & Drop.
+ */
+export function resolveBibleDragReference(
+  bookName: string,
+  chapter: number,
+  verseNumber: number,
+  selectedRange: VerseRangeBounds | null,
+  maxVerse: number,
+): string {
+  const isMultiRangeDrag =
+    selectedRange !== null &&
+    selectedRange.start < selectedRange.end &&
+    verseNumber >= selectedRange.start &&
+    verseNumber <= selectedRange.end;
+  if (isMultiRangeDrag) {
+    return formatVerseSelectionReference(bookName, chapter, selectedRange, maxVerse);
+  }
+  return `${bookName} ${chapter}:${verseNumber}`;
+}

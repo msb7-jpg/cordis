@@ -3,14 +3,14 @@
  * @description Coluna esquerda de leitura, seleção de intervalo X–Y e projeção do `BibleStudioModal`.
  */
 
-import { BookOpen, Plus } from '@ui/components/ui/icons';
-import { Button } from '@ui/components/ui/button';
+import { BookOpen } from '@ui/components/ui/icons';
 import { Card } from '@ui/components/ui/card';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { Skeleton } from '@ui/components/ui/skeleton';
 import { Surface } from '@ui/components/ui/surface';
 import { useBibleStudioContext } from '../context/BibleStudioContext';
 import { useScrollToSelectedVerse } from '../hooks/useScrollToSelectedVerse';
+import { resolveBibleDragReference, writeBibleDragData } from '../hooks/verse-range-helpers';
 import { BibleStudioChapterToolbar } from './BibleStudioChapterToolbar';
 import { BibleStudioKeywordResults } from './BibleStudioKeywordResults';
 
@@ -86,51 +86,49 @@ export function BibleStudioReadingPane() {
             );
             const secondaryVerse = secondaryByVerse.get(verseItem.verse);
             const cardVariant = isLive ? 'positive' : isInRange ? 'active' : 'ghost';
-            const verseRef = `${lookup.book} ${lookup.chapter}:${verseItem.verse}`;
+            const maxVerse = lookup.verses[lookup.verses.length - 1]?.verse ?? lookup.verses.length;
             return (
               <Card
                 key={verseItem.id}
                 variant={cardVariant}
                 padding="sm"
                 gap="sm"
+                interactive
+                draggable
                 data-verse-number={verseItem.verse}
+                onDragStart={event => {
+                  const dragRef = resolveBibleDragReference(
+                    lookup.book,
+                    lookup.chapter,
+                    verseItem.verse,
+                    selectedRange,
+                    maxVerse,
+                  );
+                  writeBibleDragData(event.dataTransfer, {
+                    reference: dragRef,
+                    version: lookup.version,
+                    dualVersion: lookup.dualVersion || undefined,
+                  });
+                }}
+                onClick={event => actions.handleClickVerse(verseItem.verse, event.shiftKey)}
+                onDoubleClick={() => actions.handleProjectVerse(index)}
                 className="group flex items-start"
               >
-                <Button
-                  variant="unstyled"
-                  size="fill"
-                  onClick={event => actions.handleClickVerse(verseItem.verse, event.shiftKey)}
-                  onDoubleClick={() => actions.handleProjectVerse(index)}
-                  className="min-w-0 flex-1"
-                >
-                  <span className="flex min-w-0 items-start gap-3 text-left">
-                    <span className="w-6 shrink-0 pt-0.5 font-mono text-xs tabular-nums text-subtle-foreground">
-                      {String(verseItem.verse).padStart(2, '0')}
-                    </span>
-                    <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-                      <span className="text-sm leading-relaxed text-foreground">{verseItem.text}</span>
-                      {secondaryVerse && (
-                        <Surface border="top" padding="t-sm">
-                          <span className="text-sm leading-relaxed text-warning-soft">
-                            [{lookup.dualVersion}] {secondaryVerse.text}
-                          </span>
-                        </Surface>
-                      )}
-                    </span>
+                <span className="flex min-w-0 flex-1 items-start gap-3 text-left">
+                  <span className="w-6 shrink-0 pt-0.5 font-mono text-xs tabular-nums text-subtle-foreground">
+                    {String(verseItem.verse).padStart(2, '0')}
                   </span>
-                </Button>
-                <div className="flex shrink-0 items-center gap-1 pt-0.5">
-                  <Button
-                    variant="ghost"
-                    size="icon-xs"
-                    reveal="hover"
-                    aria-label={`Adicionar ${verseRef} ao roteiro`}
-                    title={`Adicionar ${verseRef} ao roteiro`}
-                    onClick={() => actions.handleAddReferenceToLiturgy(verseRef)}
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
+                  <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+                    <span className="text-sm leading-relaxed text-foreground">{verseItem.text}</span>
+                    {secondaryVerse && (
+                      <Surface border="top" padding="t-sm">
+                        <span className="text-sm leading-relaxed text-warning-soft">
+                          [{lookup.dualVersion}] {secondaryVerse.text}
+                        </span>
+                      </Surface>
+                    )}
+                  </span>
+                </span>
               </Card>
             );
           })

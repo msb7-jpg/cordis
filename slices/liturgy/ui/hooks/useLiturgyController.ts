@@ -15,6 +15,7 @@ import {
 } from '../queries/liturgy-queries';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
 import { parseDroppedBatch, parseDroppedCordisItem } from '../utils/liturgy-drop-parser';
+import { confirmAddLiturgyBatch, confirmAddLiturgyItem } from '../utils/liturgy-duplicate-guard';
 
 type LiturgyTextItem = Extract<LiturgyItem, { type: 'TEXT' }>;
 
@@ -25,8 +26,16 @@ interface ContextMenuState {
   item?: LiturgyItem | null;
 }
 
+function parseSourceDragIndex(draggedValue: number | null, dataTransfer: DataTransfer): number | null {
+  if (draggedValue !== null) return draggedValue;
+  const raw = dataTransfer.getData('text/plain');
+  if (!raw) return null;
+  const parsed = Number.parseInt(raw, 10);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+}
+
 /**
- * Hook orquestrador do roteiro litúrgico na UI com Drag & Drop universal e menu de contexto.
+ * Hook orquestrador do roteiro litúrgico na UI com Drag & Drop universal, dedup e menu de contexto.
  *
  * @returns Estados e manipuladores de Drag & Drop, menu de contexto, notas e adições.
  */
@@ -39,6 +48,7 @@ export function useLiturgyController() {
   const { mutate: updateTitle } = useUpdateLiturgyTitleMutation();
 
   const draggedIndex = useSignal<number | null>(null);
+  const dropTargetIndex = useSignal<number | null>(null);
   const contextMenu = useSignal<ContextMenuState>({ isOpen: false, posX: 0, posY: 0, item: null });
   const isQuickTextOpen = useSignal(false);
   const isNoteModalOpen = useSignal(false);
@@ -50,9 +60,15 @@ export function useLiturgyController() {
     event.dataTransfer.setData('text/plain', String(index));
   };
 
-  const handleDragOver = (event: React.DragEvent, _index?: number) => {
+  const handleDragOver = (event: React.DragEvent, index?: number) => {
     event.preventDefault();
     event.dataTransfer.dropEffect = 'move';
+    dropTargetIndex.value = typeof index === 'number' ? index : (liturgy?.items.length ?? 0);
+  };
+
+  const handleDragEnd = () => {
+    draggedIndex.value = null;
+    dropTargetIndex.value = null;
   };
 
   const insertBatchItems = (newItems: LiturgyItem[], dropIndex?: number) => {
@@ -70,34 +86,44 @@ export function useLiturgyController() {
   };
 
   const tryHandleExternalDrop = (dataTransfer: DataTransfer, dropIndex?: number): boolean => {
+    const currentItems = liturgy?.items ?? [];
     const batchPayload = dataTransfer.getData('application/cordis-items');
     const batchItems = batchPayload ? parseDroppedBatch(batchPayload) : [];
     if (batchItems.length > 0) {
-      insertBatchItems(batchItems, dropIndex);
+      void confirmAddLiturgyBatch(currentItems, batchItems).then(allowed => {
+        if (allowed) insertBatchItems(batchItems, dropIndex);
+      });
       return true;
     }
     const customPayload = dataTransfer.getData('application/cordis-item');
     if (!customPayload) return false;
     const newItem = parseDroppedCordisItem(customPayload);
-    if (newItem) addItem({ item: newItem, insertIndex: dropIndex });
+    if (newItem) {
+      void confirmAddLiturgyItem(currentItems, newItem).then(allowed => {
+        if (allowed) addItem({ item: newItem, insertIndex: dropIndex });
+      });
+    }
     return true;
   };
 
   const reorderDroppedItem = (sourceIndex: number | null, dropIndex?: number) => {
-    if (sourceIndex === null || typeof dropIndex !== 'number' || sourceIndex === dropIndex || !liturgy) return;
+    if (sourceIndex === null || !liturgy || liturgy.items.length === 0) return;
+    const targetIndex = typeof dropIndex === 'number' ? dropIndex : liturgy.items.length - 1;
+    if (sourceIndex === targetIndex || sourceIndex >= liturgy.items.length) return;
     const items = [...liturgy.items];
     const [moved] = items.splice(sourceIndex, 1);
     if (!moved) return;
-    items.splice(dropIndex, 0, moved);
+    items.splice(targetIndex, 0, moved);
     reorderLiturgy(items.map(item => item.id));
   };
 
   const handleDrop = (event: React.DragEvent, dropIndex?: number) => {
     event.preventDefault();
     if (!tryHandleExternalDrop(event.dataTransfer, dropIndex)) {
-      reorderDroppedItem(draggedIndex.value, dropIndex);
+      const sourceIndex = parseSourceDragIndex(draggedIndex.value, event.dataTransfer);
+      reorderDroppedItem(sourceIndex, dropIndex);
     }
-    draggedIndex.value = null;
+    handleDragEnd();
   };
 
   const handleOpenContextMenu = (event: React.MouseEvent, item?: LiturgyItem | null) => {
@@ -116,16 +142,6 @@ export function useLiturgyController() {
         description: 'Início do culto',
       },
     });
-  };
-
-  const handleOpenNewNote = () => {
-    editingNoteItem.value = null;
-    isNoteModalOpen.value = true;
-  };
-
-  const handleOpenEditNote = (item: LiturgyTextItem) => {
-    editingNoteItem.value = item;
-    isNoteModalOpen.value = true;
   };
 
   const handleSaveNoteItem = (noteItem: LiturgyTextItem) => {
@@ -149,10 +165,17 @@ export function useLiturgyController() {
     reorderLiturgy(items.map(entry => entry.id));
   };
 
+  const handleAddCustomItem = (item: LiturgyItem, insertIndex?: number) => {
+    void confirmAddLiturgyItem(liturgy?.items ?? [], item).then(allowed => {
+      if (allowed) addItem({ item, insertIndex });
+    });
+  };
+
   return {
     liturgy,
     isLoading,
     draggedIndex: draggedIndex.value,
+    dropTargetIndex: dropTargetIndex.value,
     contextMenu: contextMenu.value,
     isQuickTextOpen: isQuickTextOpen.value,
     setIsQuickTextOpen: (open: boolean) => {
@@ -166,20 +189,27 @@ export function useLiturgyController() {
     },
     handleDragStart,
     handleDragOver,
+    handleDragEnd,
     handleDrop,
     handleOpenContextMenu,
     handleCloseContextMenu: () => {
       contextMenu.value = { ...contextMenu.value, isOpen: false };
     },
     handleAddCountdown,
-    handleAddNote: handleOpenNewNote,
-    handleEditNote: handleOpenEditNote,
+    handleAddNote: () => {
+      editingNoteItem.value = null;
+      isNoteModalOpen.value = true;
+    },
+    handleEditNote: (item: LiturgyTextItem) => {
+      editingNoteItem.value = item;
+      isNoteModalOpen.value = true;
+    },
     handleSaveNoteItem,
     handleDuplicateItem: (target: LiturgyItem) =>
       addItem({ item: { ...target, id: `${target.id}-copy-${Date.now()}`, title: `${target.title} (Cópia)` } }),
     handleMoveItemUp: (target: LiturgyItem) => handleMoveItemRelative(target, -1),
     handleMoveItemDown: (target: LiturgyItem) => handleMoveItemRelative(target, 1),
-    handleAddCustomItem: (item: LiturgyItem, insertIndex?: number) => addItem({ item, insertIndex }),
+    handleAddCustomItem,
     handleRemoveItem: async (id: string) => {
       const confirmed = await confirmDialog({
         title: 'Remover Item do Roteiro',

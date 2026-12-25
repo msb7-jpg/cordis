@@ -3,14 +3,16 @@
  * @description Grid enxuto de versículos de uma leitura do Roteiro com suporte a intervalo X–Y e Tela Dividida (Dual Version).
  */
 
-import { Plus } from '@ui/components/ui/icons';
-import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import { Surface } from '@ui/components/ui/surface';
 import type { BibleLookupResponse, BibleVerse } from '../../contracts/bible-contracts';
 import { useBibleVersionsQuery } from '../queries/bible-queries';
 import { useVerseRangeSelection } from '../hooks/useVerseRangeSelection';
-import { formatVerseSelectionReference } from '../hooks/verse-range-helpers';
+import {
+  formatVerseSelectionReference,
+  resolveBibleDragReference,
+  writeBibleDragData,
+} from '../hooks/verse-range-helpers';
 import { BibleVerseGridHeader } from './BibleVerseGridHeader';
 
 interface BibleVerseGridProps {
@@ -31,60 +33,45 @@ function BibleVerseRowCard({
   secondaryVerse,
   dualVersion,
   variant,
-  verseRef,
   onClick,
   onDoubleClick,
-  onAddSingle,
+  onDragStart,
 }: {
   verseItem: BibleVerse;
   secondaryVerse?: BibleVerse;
   dualVersion?: string;
   variant: 'positive' | 'selected' | 'active' | 'muted' | 'ghost' | 'default';
-  verseRef: string;
   onClick: (isShiftKey: boolean) => void;
   onDoubleClick: () => void;
-  onAddSingle?: () => void;
+  onDragStart: (event: React.DragEvent<HTMLDivElement>) => void;
 }) {
   return (
-    <Card variant={variant} padding="md" gap="sm" className="group flex items-start">
-      <Button
-        variant="unstyled"
-        size="fill"
-        onClick={event => onClick(event.shiftKey)}
-        onDoubleClick={onDoubleClick}
-        className="min-w-0 flex-1"
-      >
-        <span className="flex min-w-0 items-start gap-3 text-left">
-          <span className="w-6 shrink-0 pt-0.5 font-mono text-xs tabular-nums text-subtle-foreground">
-            {String(verseItem.verse).padStart(2, '0')}
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <span className="font-sans text-sm leading-relaxed text-foreground">{verseItem.text}</span>
-            {secondaryVerse && (
-              <Surface border="top" padding="t-sm">
-                <span className="font-sans text-sm leading-relaxed text-warning-soft">
-                  [{dualVersion}] {secondaryVerse.text}
-                </span>
-              </Surface>
-            )}
-          </span>
+    <Card
+      variant={variant}
+      padding="md"
+      gap="sm"
+      interactive
+      draggable
+      onDragStart={onDragStart}
+      onClick={event => onClick(event.shiftKey)}
+      onDoubleClick={onDoubleClick}
+      className="group flex items-start"
+    >
+      <span className="flex min-w-0 flex-1 items-start gap-3 text-left">
+        <span className="w-6 shrink-0 pt-0.5 font-mono text-xs tabular-nums text-subtle-foreground">
+          {String(verseItem.verse).padStart(2, '0')}
         </span>
-      </Button>
-
-      <div className="flex shrink-0 items-center gap-1 pt-0.5">
-        {onAddSingle && (
-          <Button
-            variant="ghost"
-            size="icon-xs"
-            reveal="hover"
-            aria-label={`Adicionar ${verseRef} ao roteiro`}
-            title={`Adicionar ${verseRef} ao roteiro`}
-            onClick={onAddSingle}
-          >
-            <Plus className="h-3.5 w-3.5" />
-          </Button>
-        )}
-      </div>
+        <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <span className="font-sans text-sm leading-relaxed text-foreground">{verseItem.text}</span>
+          {secondaryVerse && (
+            <Surface border="top" padding="t-sm">
+              <span className="font-sans text-sm leading-relaxed text-warning-soft">
+                [{dualVersion}] {secondaryVerse.text}
+              </span>
+            </Surface>
+          )}
+        </span>
+      </span>
     </Card>
   );
 }
@@ -94,7 +81,8 @@ function BibleVerseRowCard({
  */
 export function BibleVerseGrid(props: BibleVerseGridProps) {
   const { activeBible, activeSlideIndex, isLiveOnScreen, focusedIndex, dualVersion, onAddToLiturgy } = props;
-  const range = useVerseRangeSelection();
+  const resetKey = `${activeBible.version}:${activeBible.book}:${activeBible.chapter}`;
+  const range = useVerseRangeSelection(resetKey);
   const versionsQuery = useBibleVersionsQuery();
   const nextDualVersion = (versionsQuery.data ?? []).find(ver => ver.id !== activeBible.version)?.id ?? null;
   const secondaryByVerse = new Map((activeBible.secondaryVerses ?? []).map(secondary => [secondary.verse, secondary]));
@@ -102,6 +90,7 @@ export function BibleVerseGrid(props: BibleVerseGridProps) {
   const targetRef = range.selectedRange
     ? formatVerseSelectionReference(activeBible.book, activeBible.chapter, range.selectedRange, maxVerse)
     : activeBible.reference;
+  const effectiveDualVersion = (dualVersion !== undefined ? dualVersion : activeBible.dualVersion) || undefined;
   const hasSecondaryVerses = secondaryByVerse.size > 0;
   const versionBadge = `${activeBible.version}${activeBible.dualVersion && hasSecondaryVerses ? ` + ${activeBible.dualVersion}` : ''}`;
 
@@ -124,7 +113,6 @@ export function BibleVerseGrid(props: BibleVerseGridProps) {
         const isCurrentLive = Boolean(isLiveOnScreen && activeSlideIndex === index);
         const isInRange = range.isVerseInRange(verseItem.verse);
         const variant = isCurrentLive ? 'positive' : isInRange || focusedIndex === index ? 'muted' : 'ghost';
-        const verseRef = `${activeBible.book} ${activeBible.chapter}:${verseItem.verse}`;
         return (
           <BibleVerseRowCard
             key={verseItem.id}
@@ -132,16 +120,26 @@ export function BibleVerseGrid(props: BibleVerseGridProps) {
             secondaryVerse={secondaryByVerse.get(verseItem.verse)}
             dualVersion={activeBible.dualVersion}
             variant={variant}
-            verseRef={verseRef}
             onClick={shift => {
               props.onSelectVerse?.(index);
               if (shift) range.extendTo(verseItem.verse, maxVerse);
               else range.selectSingle(verseItem.verse);
             }}
             onDoubleClick={() => props.onProjectVerse?.(index)}
-            onAddSingle={
-              onAddToLiturgy ? () => onAddToLiturgy(verseRef, activeBible.version, dualVersion || undefined) : undefined
-            }
+            onDragStart={event => {
+              const dragRef = resolveBibleDragReference(
+                activeBible.book,
+                activeBible.chapter,
+                verseItem.verse,
+                range.selectedRange,
+                maxVerse,
+              );
+              writeBibleDragData(event.dataTransfer, {
+                reference: dragRef,
+                version: activeBible.version,
+                dualVersion: effectiveDualVersion,
+              });
+            }}
           />
         );
       })}
