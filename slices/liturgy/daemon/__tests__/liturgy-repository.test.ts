@@ -1,21 +1,22 @@
 import { describe, it, expect, beforeEach, afterEach } from 'bun:test';
-import { existsSync, unlinkSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { LiturgyRepository } from '../liturgy-repository';
 import type { LiturgyFile, LiturgyItem } from '../../contracts/liturgy-schema';
 
 describe('LiturgyRepository (daemon)', () => {
-  const testFilePath = resolve(import.meta.dir, 'test-culto.json');
+  let tempDir = '';
+  let testFilePath = '';
 
   beforeEach(() => {
-    if (existsSync(testFilePath)) {
-      unlinkSync(testFilePath);
-    }
+    tempDir = mkdtempSync(join(tmpdir(), 'cordis-liturgy-repo-'));
+    testFilePath = join(tempDir, 'culto.json');
   });
 
   afterEach(() => {
-    if (existsSync(testFilePath)) {
-      unlinkSync(testFilePath);
+    if (tempDir && existsSync(tempDir)) {
+      rmSync(tempDir, { recursive: true, force: true });
     }
   });
 
@@ -23,7 +24,6 @@ describe('LiturgyRepository (daemon)', () => {
     const repo = new LiturgyRepository(testFilePath);
     const liturgy = repo.getCurrentLiturgy();
 
-    expect(liturgy).toBeDefined();
     expect(liturgy.title).toContain('Culto');
     expect(liturgy.items.length).toBe(0);
     expect(existsSync(testFilePath)).toBe(true);

@@ -197,7 +197,7 @@ describe('DagRunner (slices/automation/daemon)', () => {
     expect(result.steps[1]?.status).toBe('error');
   });
 
-  it('registra status 500 e ok=false no output quando ação HTTP recebe erro do servidor', async () => {
+  it('marca step como error e incrementa trace.errors quando ação HTTP recebe status 500', async () => {
     const testGraph: AutomationGraph = {
       version: 1,
       enabled: true,
@@ -231,8 +231,9 @@ describe('DagRunner (slices/automation/daemon)', () => {
       triggerType: 'ON_SLIDE_CHANGE',
       state: INITIAL_SCREEN_STATE,
     });
-    expect(trace.steps[1]?.output?.status).toBe(500);
-    expect(trace.steps[1]?.output?.ok).toBe(false);
+    expect(trace.errors).toBe(1);
+    expect(trace.steps[1]?.status).toBe('error');
+    expect(trace.steps[1]?.error).toContain('HTTP 500');
   });
 
   it('não quebra com regex inválida em nó CONDITION e não aciona ramo true', async () => {

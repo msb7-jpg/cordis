@@ -1,15 +1,21 @@
-import { describe, it, expect, afterAll } from 'bun:test';
+import { describe, it, expect, beforeAll, afterAll } from 'bun:test';
 import { join } from 'node:path';
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { DisplayRepository, DEFAULT_BROADCAST_SETTINGS } from '../display-repository';
 import { DEFAULT_GLOBAL_THEME, DEFAULT_PROJECTOR_CONFIG } from '../../contracts/projector-contracts';
 
 describe('DisplayRepository', () => {
-  const tempDir = join(process.cwd(), 'slices/navigation/daemon/__tests__/test-display-dir');
-  const testConfigPath = join(tempDir, 'test-broadcast-settings.json');
+  let tempDir = '';
+  let testConfigPath = '';
+
+  beforeAll(() => {
+    tempDir = mkdtempSync(join(tmpdir(), 'cordis-display-repo-'));
+    testConfigPath = join(tempDir, 'broadcast-settings.json');
+  });
 
   afterAll(() => {
-    if (existsSync(tempDir)) {
+    if (tempDir && existsSync(tempDir)) {
       rmSync(tempDir, { recursive: true, force: true });
     }
   });

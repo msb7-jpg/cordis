@@ -151,7 +151,7 @@
 - `DagRunner.executeTrigger` returns structured `ExecutionTraceResult` (`steps[]` with `nodeId`, `viaEdgeId`, `conditionResult`, `durationMs`, `summary`) for step-by-step playback animation (`POST /api/automation/test-trigger` accepts optional `flowId`).
 - Condition evaluator supports `regex`, `tag` (`title`/`reference`/`content`), and targeted `outputControl` mask flags (`any`, `blackout`, `clearText`, `clearBg`, `freeze`). `ACTION_FSM` supports `SET_BACKGROUND` alongside navigation and output controls.
 - `useAutomationModal` uses typed `automationService` (`httpClient` + Zod v4) and reads live `graph.value` on every flow CRUD action (no stale closure).
-- HTTP actions enforce `timeoutMs ∈ [50, 10000]` (default `500ms`); Delay actions enforce `durationMs ∈ [1, 60000]`; OBS requests enforce `1000ms` timeout (`automation-contracts.ts:82-106`, `obs-client.ts:210-242`).
+- HTTP actions enforce `timeoutMs ∈ [50, 10000]` (default `500ms`), and non-2xx responses (`!response.ok`) mark the step as `status: 'error'` and increment `trace.errors` without aborting sibling nodes; Delay actions enforce `durationMs ∈ [1, 60000]`; OBS requests enforce `1000ms` timeout (`automation-contracts.ts:82-106`, `obs-client.ts:210-242`, `dag-runner.ts`).
 
 ### BR-STAGE-01: Alert Queue, Timer & Pastor Messages
 - **Alerts:** `message` must be non-empty, `durationSeconds ∈ [3, 600]` (`stage-contracts.ts:38-44`). Active alerts auto-dismiss via `setTimeout` and advance the FIFO `alertQueue` (`stage-engine.ts:107-171`).
@@ -159,7 +159,7 @@
 - **Pastor Messages:** Empty/whitespace-only messages clear `pastorMessage` to `null` (`stage-engine.ts:283-309`).
 
 ### BR-REM-01: Remote Access & Role-Based Command Authorization
-- If `remote-config.json` has `autoStart === false`, remote access boots with `enabled: false` (`remote-auth.ts:117`).
+- On boot, `remote-config.json` sets `enabled = autoStart` (`remote-auth.ts`): `autoStart === false` always boots with `enabled: false` (even if `enabled` was saved as `true`), and `autoStart === true` always boots with `enabled: true` (even if manually paused in the previous session). Config writes are atomic (`.tmp` + `renameSync`) and log failures via `createLogger`.
 - When `enabled === false`, `verifyToken` rejects all tokens (`remote-auth.ts:190-200`).
 - **RBAC (`remote-auth.ts:18-22, 229-251`):**
   - `'preacher'` role is strictly limited to `NAV_NEXT`, `NAV_PREV`, and `NAV_GOTO`.
@@ -168,7 +168,7 @@
 - `/api/remote/info|rotate|config` and `/api/cli/config` require loopback origin (`403 LOOPBACK_ONLY`). Shared mutating routes (`/api/stage/*` except `GET /state`, `/api/liturgy/quick-text`, `/api/liturgy/item`) accept either the loopback Operator UI WS session nonce (`X-Cordis-Ui-Session`), a valid `operator` remote token (`X-Cordis-Remote-Token`), or authorized CLI calls.
 
 ### BR-CLI-01: Opt-In CLI Access & Fixed Operator UI Invariant
-- `data/cli-config.json` (validated via `CliConfigSchema`) holds `{ enabled: boolean }` and defaults fail-closed to `{ enabled: false }` across all environments.
+- `data/cli-config.json` (validated via `CliConfigSchema`) holds `{ enabled: boolean, autoStart: boolean }` and defaults fail-closed to `{ enabled: false, autoStart: false }` across all environments. On boot, `enabled = autoStart` (matching `BR-REM-01`).
 - Direct CLI/API mutations (`POST /api/fsm/dispatch` and unauthorized shared mutations) enforce three sequential checks: (1) loopback origin (`403 LOOPBACK_ONLY`), (2) `cliConfig.enabled === true` (`403 CLI_DISABLED`), and (3) at least one active loopback `operator` WebSocket client (`403 OPERATOR_UI_CLOSED`). Requiring the Operator UI is a fixed, non-toggleable invariant.
 - Non-operator WebSocket sockets (`projector`, `stage`, `broadcast`) and non-loopback `operator` sockets are strictly read-only and cannot dispatch WS `DISPATCH` messages.
 - `GET /api/status` stays readable on loopback for Tauri boot polling and `cordis status`, exposing `clientCounts` and `cli.enabled`. When a CLI command succeeds with `clientCounts.projector === 0`, the CLI prints a non-fatal warning (`NO_PROJECTOR_CONNECTED`).

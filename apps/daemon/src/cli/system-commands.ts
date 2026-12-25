@@ -1,50 +1,12 @@
 /**
  * @module cordis/daemon/cli/system-commands
- * @description Comandos CLI para automação, atalhos, mídia, áudio, palco e controle remoto.
+ * @description Comandos CLI para atalhos, mídia, áudio, palco e controle remoto.
  */
 
 import type { CliCommandHandler, CliContext } from './client';
 import { dispatchFsm, exitWithCliError, parseStrictNonNegativeInt, requestApi } from './client';
 
 const MEDIA_TYPE_VIDEO = 'VIDEO' as const;
-
-const AUTOMATION_SUBCOMMANDS: Record<string, CliCommandHandler> = {
-  status: async context => {
-    const result = await requestApi<{
-      ok: boolean;
-      data: {
-        graph: { enabled: boolean; nodes: Array<unknown> };
-        obsStatus: { connected: boolean; host: string; port: number };
-      };
-    }>(context, '/api/automation');
-    if (context.isJson) {
-      console.log(JSON.stringify(result, null, 2));
-    } else {
-      console.log('\n\x1b[1m--- AUTOMAÇÃO LITÚRGICA (DAG) ---\x1b[0m');
-      console.log(
-        `Status do Grafo:   ${result.data.graph.enabled ? '\x1b[32mAtivo\x1b[0m' : '\x1b[31mDesativado\x1b[0m'}`,
-      );
-      console.log(`Total de Nós:      \x1b[33m${result.data.graph.nodes.length}\x1b[0m`);
-      console.log(
-        `OBS WebSocket v5:  ${result.data.obsStatus.connected ? `\x1b[32mConectado\x1b[0m (${result.data.obsStatus.host}:${result.data.obsStatus.port})` : '\x1b[31mDesconectado\x1b[0m'}\n`,
-      );
-    }
-    return true;
-  },
-  trigger: async context => {
-    const triggerType = context.tertiary || 'ON_SLIDE_CHANGE';
-    const result = await requestApi<{ ok: boolean; message: string }>(context, '/api/automation/test-trigger', {
-      method: 'POST',
-      body: JSON.stringify({ triggerType }),
-    });
-    if (context.isJson) {
-      console.log(JSON.stringify(result));
-    } else {
-      console.log(`\x1b[32m✔\x1b[0m Gatilho ${triggerType} disparado no motor DAG.`);
-    }
-    return true;
-  },
-};
 
 const KEYMAP_SUBCOMMANDS: Record<string, CliCommandHandler> = {
   list: async context => {
@@ -260,10 +222,9 @@ function createSubcommandDispatcher(subcommands: Record<string, CliCommandHandle
 }
 
 /**
- * Mapa de comandos CLI de sistema, automação, mídia, palco e acesso remoto.
+ * Mapa de comandos CLI de sistema, mídia, palco e acesso remoto.
  */
 export const SYSTEM_COMMANDS: Record<string, CliCommandHandler> = {
-  automation: createSubcommandDispatcher(AUTOMATION_SUBCOMMANDS),
   keymap: createSubcommandDispatcher(KEYMAP_SUBCOMMANDS),
   media: createSubcommandDispatcher(MEDIA_SUBCOMMANDS),
   audio: createSubcommandDispatcher(AUDIO_SUBCOMMANDS),

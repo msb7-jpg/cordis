@@ -1,17 +1,20 @@
 import { describe, it, expect, afterAll, beforeAll } from 'bun:test';
 import { join } from 'node:path';
-import { existsSync, unlinkSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { MediaRepository } from '../media-repository';
 import { DEFAULT_AUDIO_PLAYLISTS } from '../../contracts/media-contracts';
 
 describe('MediaRepository (slices/media/daemon)', () => {
-  const testPlaylistsPath = join(process.cwd(), 'slices/media/daemon/__tests__/test-media-playlists.json');
-  const testMediaDir = join(process.cwd(), 'slices/media/daemon/__tests__/test-media-dir');
+  let tempDir = '';
+  let testPlaylistsPath = '';
+  let testMediaDir = '';
 
   beforeAll(() => {
-    if (!existsSync(testMediaDir)) {
-      mkdirSync(testMediaDir, { recursive: true });
-    }
+    tempDir = mkdtempSync(join(tmpdir(), 'cordis-media-repo-'));
+    testPlaylistsPath = join(tempDir, 'media-playlists.json');
+    testMediaDir = join(tempDir, 'media');
+    mkdirSync(testMediaDir, { recursive: true });
     // Cria arquivos legados na raiz para validar migração automática para images/, videos/, audios/
     writeFileSync(join(testMediaDir, 'background_loop.mp4'), 'mock-video-binary');
     writeFileSync(join(testMediaDir, 'cross_vector.png'), 'mock-image-binary');
@@ -19,11 +22,8 @@ describe('MediaRepository (slices/media/daemon)', () => {
   });
 
   afterAll(() => {
-    if (existsSync(testPlaylistsPath)) {
-      unlinkSync(testPlaylistsPath);
-    }
-    if (existsSync(testMediaDir)) {
-      rmSync(testMediaDir, { recursive: true, force: true });
+    if (tempDir && existsSync(tempDir)) {
+      rmSync(tempDir, { recursive: true, force: true });
     }
   });
 
@@ -125,8 +125,8 @@ describe('MediaRepository (slices/media/daemon)', () => {
     const secondUpload = repo.saveUploadedMedia('outro-banner.png', Buffer.from('img-b'), 'culto', 'IMAGE');
 
     const reloadedRepo = new MediaRepository(testPlaylistsPath, testMediaDir);
-    expect(reloadedRepo.getMediaById(firstUpload.id)).toBeDefined();
-    expect(reloadedRepo.getMediaById(secondUpload.id)).toBeDefined();
+    expect(reloadedRepo.getMediaById(firstUpload.id)?.id).toBe(firstUpload.id);
+    expect(reloadedRepo.getMediaById(secondUpload.id)?.id).toBe(secondUpload.id);
 
     // Renomear para nome já existente deve falhar sem sobrescrever
     expect(() => reloadedRepo.renameMediaItem(firstUpload.id, 'outro-banner')).toThrow();

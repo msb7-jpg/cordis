@@ -1,21 +1,31 @@
-import { afterAll, describe, expect, it } from 'bun:test';
-import { existsSync, mkdirSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type { ApiContext } from '../../../../apps/daemon/src/api/context';
 import { persistDataUrlSlidesToDisk, resolveDeckRenderDir, resolveRenderedSlideFile } from '../pptx-render-storage';
 import { enqueuePptxRenderTask } from '../pptx-renderer';
 import { PptxRepository } from '../pptx-repository';
 import { handlePptxRoutes } from '../routes/pptx-router';
 
-const TEST_JSON = resolve(import.meta.dir, 'test-renderer-decks.json');
-const TEST_FILES_DIR = resolve(import.meta.dir, 'test-renderer-files');
 const TINY_PNG_BASE64 =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
 describe('PPTX Render Storage, Security & Queue', () => {
+  let tempDir = '';
+  let TEST_JSON = '';
+  let TEST_FILES_DIR = '';
+
+  beforeAll(() => {
+    tempDir = mkdtempSync(join(tmpdir(), 'cordis-pptx-render-'));
+    TEST_JSON = join(tempDir, 'renderer-decks.json');
+    TEST_FILES_DIR = join(tempDir, 'files');
+  });
+
   afterAll(() => {
-    if (existsSync(TEST_JSON)) unlinkSync(TEST_JSON);
-    if (existsSync(TEST_FILES_DIR)) rmSync(TEST_FILES_DIR, { recursive: true, force: true });
+    if (tempDir && existsSync(tempDir)) {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
   });
 
   it('persists data URLs to .renders and hides .renders from listFolders()', () => {
