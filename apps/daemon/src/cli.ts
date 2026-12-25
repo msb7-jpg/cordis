@@ -34,7 +34,7 @@ try {
 } catch (error: unknown) {
   const message = error instanceof Error ? error.message : 'Argumentos inválidos.';
   if (hasJsonFlag) {
-    console.error(JSON.stringify({ ok: false, code: 'INVALID_ARGUMENT', error: message }));
+    process.stderr.write(`${JSON.stringify({ ok: false, code: 'INVALID_ARGUMENT', error: message })}\n`);
   } else {
     console.error(`\x1b[31m[Erro]\x1b[0m ${message}`);
   }

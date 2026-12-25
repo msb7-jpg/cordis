@@ -3,7 +3,7 @@
  * @description Testes unitários da Fase 5: detecção de duplicatas, parsing de `dualVersion` e menu de contexto.
  */
 
-import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 import { renderToString } from 'react-dom/server';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
 import { LiturgyContextMenu } from '../components/LiturgyContextMenu';
@@ -104,28 +104,6 @@ describe('parseDroppedCordisItem', () => {
 });
 
 describe('LiturgyContextMenu', () => {
-  const originalWindow = globalThis.window;
-
-  beforeAll(() => {
-    Object.defineProperty(globalThis, 'window', {
-      configurable: true,
-      writable: true,
-      value: { innerWidth: 1280, innerHeight: 800 },
-    });
-  });
-
-  afterAll(() => {
-    if (originalWindow === undefined) {
-      Reflect.deleteProperty(globalThis, 'window');
-    } else {
-      Object.defineProperty(globalThis, 'window', {
-        configurable: true,
-        writable: true,
-        value: originalWindow,
-      });
-    }
-  });
-
   it('oculta Adicionar ao Roteiro quando clicado sobre um item existente', () => {
     const html = renderToString(
       <LiturgyContextMenu target={{ posX: 100, posY: 100, targetItem: SONG_ITEM }} actions={SAMPLE_ACTIONS} />,

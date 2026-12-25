@@ -27,6 +27,10 @@ Registro vivo dos bugs reais, anti-padrões de teste e lacunas de cobertura enco
 | **TEST-BUG-13** | `dag-runner.ts` (`ACTION_HTTP`) | Respostas HTTP `4xx`/`5xx` (ex.: `500`) retornam `output: { status: 500, ok: false }` mas o passo era contabilizado como `status: 'success'` (`trace.errors === 0`). | **Corrigido** | `slices/automation/daemon/dag-runner.ts` agora lança erro `HTTP <status>` para `!response.ok`, marcando step `error` e incrementando `trace.errors` |
 | **TEST-BUG-14** | `CliConfigRepository` & `RemoteAuthManager` | No boot, ambos usavam `enabled: autoStart ? enabled : false`. Se o usuário ligasse o switch **"Iniciar junto com o aplicativo (Startup)"** (`autoStart: true`) sem clicar no botão Power (ou pausasse na sessão anterior), o serviço **não** iniciava ligado no próximo boot. | **Corrigido** | `enabled = autoStart` no boot em ambos + suíte `apps/daemon/src/__tests__/cli-autostart-integration.test.ts` |
 | **TEST-BUG-15** | `RemoteAuthManager.saveConfig` | Persistência não atômica (`writeFileSync` direto) e `catch {}` silencioso engolindo erros de gravação/leitura. | **Corrigido** | `slices/remote/daemon/remote-auth.ts` agora grava via `.tmp` + `renameSync` e registra warnings com `createLogger` |
+| **TEST-BUG-16** | `fsm-router.ts` & `ws-handler.ts` | `ForegroundLayerSchema` não era validado em runtime para `PRESENT_ITEM` (`BUSINESS_RULES.md:41`). | **Corrigido** | Validação `ForegroundLayerSchema.safeParse` adicionada em ambos + teste HTTP/WS em `cli-integration.test.ts` |
+| **TEST-BUG-17** | `LiturgyContextMenu.tsx` | Acesso direto a `window.innerWidth`/`window.innerHeight` impedia SSR sem mutar `globalThis.window`. | **Corrigido** | Guard `typeof window !== 'undefined'` + removido override global em `liturgy-phase5.test.tsx` |
+| **TEST-BUG-18** | CLI `--json` com `FORCE_COLOR` | `console.error(JSON.stringify(...))` em Bun envolve `stderr` com códigos ANSI vermelhos (`\u001b[0m\u001b[31m...\u001b[0m`) quando `FORCE_COLOR` está ativo (ex.: Playwright/CI), quebrando `JSON.parse`! | **Corrigido** | Trocado por `process.stderr.write(\`${JSON.stringify(...)}\n\`)` em `cli/client.ts` e `cli.ts`, validado em `e2e/cli-live-sync.e2e.ts` |
+| **TEST-BUG-19** | `LiveSlideStripHeader.tsx` (WCAG) | `button[aria-label="Sair"]` continha `<Kbd>ESC</Kbd>`, gerando violação séria `label-content-name-mismatch` no axe-core. | **Corrigido** | Removido `aria-label="Sair"` redundante; `e2e/a11y.e2e.ts` voltou a 0 violações |
 
 ---
 
@@ -48,14 +52,14 @@ Registro vivo dos bugs reais, anti-padrões de teste e lacunas de cobertura enco
 - **Código morto removido:** `AUTOMATION_SUBCOMMANDS` duplicado removido de `apps/daemon/src/cli/system-commands.ts`.
 - **Assertions `.toBeDefined()` endurecidas** em `liturgy-repository.test.ts` e `media-repository.test.ts`.
 
-### Backlog pendente (próximas rodadas)
-- **Assertions `.toBeDefined()` fracas restantes (revisar):**
-  - `apps/ui/src/core/network/__tests__/http-client.test.ts`
-  - `slices/bible/daemon/__tests__/bible-repository.test.ts`
-- **`apps/daemon/src/cli/automation-commands.ts`:** está acima do limite ideal de 300 linhas (335 linhas antes do ajuste).
-- **Testes de UI (12 arquivos `.test.tsx` apenas com `renderToString`):**
-  - Avaliar se vale aprovar dependência de teste interativo (ex.: `happy-dom` + `@testing-library/react`) ou ampliar a cobertura E2E Playwright para interações críticas (clique/duplo clique/teclado/Signals).
-- **`e2e/automation.e2e.ts`:** ainda ramifica entre `entryCount > 0` e estado vazio porque o servidor de dev reutiliza estado persistido; ideal isolar o estado de teste ou disparar um fluxo antes de abrir a aba Histórico.
-- **`slices/liturgy/ui/__tests__/liturgy-phase5.test.tsx`:** sobrescreve `globalThis.window` (restaura no `afterAll`); ideal injetar dimensões de viewport via parâmetro ou helper.
-- **E2E CLI ↔ UI no browser:** adicionar spec Playwright que abre a janela do operador, executa comando CLI (`bun apps/daemon/src/cli.ts ...`) e confirma a atualização visual em tempo real via WebSocket.
-- **Gap pré-existente em `docs/BUSINESS_RULES.md:41`:** `ForegroundLayerSchema` ainda não é validado em runtime no `fsm-router.ts` nem no `ws-handler.ts`.
+### Corrigidos na Fase 3
+- **Validação runtime FSM (`ForegroundLayerSchema`):** aplicada em `fsm-router.ts` (HTTP `400`) e `ws-handler.ts` (warning + drop), coberta em `cli-integration.test.ts`.
+- **Higiene de docs e gates:** removidos marcadores `[AUDIT GAP]` desatualizados de `BUSINESS_RULES.md` (`SpotlightDialog` e `useOperatorShortcuts`), atualizado status da Fase 6 em `notes-remaining-scope.md`, removido `sonner` ocioso de `.fallowrc.json`.
+- **Refatoração `automation-commands.ts`:** tipos extraídos para `apps/daemon/src/cli/automation-types.ts`, trazendo `automation-commands.ts` para abaixo de 300 linhas.
+- **Assertions `.toBeDefined()` finais endurecidas:** `http-client.test.ts` e `bible-repository.test.ts`.
+- **E2E CLI ↔ UI criado:** `e2e/cli-live-sync.e2e.ts` valida bloqueio `CLI_DISABLED` e sincronização real de `Blackout ativo` via WebSocket no Chromium.
+
+### Backlog restante (fora da rodada ou dependente de decisão)
+- **Testes de UI (12 arquivos `.test.tsx` apenas com `renderToString`):** aguarda decisão do usuário sobre adicionar `happy-dom` + `@testing-library/react` ou manter cobertura interativa apenas via Playwright E2E.
+- **`e2e/automation.e2e.ts`:** ainda ramifica entre `entryCount > 0` e estado vazio porque o dev server reutiliza estado persistido.
+- **Gaps menores em `docs/BUSINESS_RULES.md` (não alterados aqui):** `broadcastOnly` em `QuickTextPayloadSchema` + lock de concorrência em `LiturgyRepository` (`:107`), e edge case de nomes duplicados entre pastas em `POST /api/media/rescan` (`:120`).

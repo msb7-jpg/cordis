@@ -2,10 +2,10 @@ import { describe, it, expect } from 'bun:test';
 import { httpClient, ApiError, resolveApiBaseUrl } from '../http-client';
 
 describe('httpClient (Ky Service Wrapper)', () => {
-  it('instancia o cliente HTTP corretamente', () => {
-    expect(httpClient).toBeDefined();
+  it('expõe os métodos HTTP suportados pelo wrapper', () => {
     expect(typeof httpClient.get).toBe('function');
     expect(typeof httpClient.post).toBe('function');
+    expect(typeof httpClient.delete).toBe('function');
   });
 
   it('resolveApiBaseUrl retorna fallback localhost fora do navegador', () => {

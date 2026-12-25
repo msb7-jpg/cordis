@@ -3,81 +3,17 @@
  * @description Comandos CLI para inspeção, execução e depuração de fluxos DAG (`automation`).
  */
 
+import type {
+  AutomationEdgeSummary,
+  AutomationFlowSummary,
+  AutomationGraphResponse,
+  AutomationNodeSummary,
+  ExecutionStepSummary,
+  HistoryResponse,
+  TestTriggerResponse,
+} from './automation-types';
 import type { CliCommandHandler, CliContext } from './client';
 import { exitWithCliError, requestApi } from './client';
-
-interface AutomationFlowSummary {
-  id: string;
-  name: string;
-  enabled: boolean;
-}
-
-interface AutomationNodeSummary {
-  id: string;
-  flowId?: string;
-  kind: string;
-  label: string;
-  triggerConfig?: { type: string; webhookTriggerId?: string };
-  conditionConfig?: { field: string; operator: string; value: string };
-  actionObsConfig?: Record<string, unknown>;
-  actionHttpConfig?: Record<string, unknown>;
-  actionFsmConfig?: Record<string, unknown>;
-  actionDelayConfig?: Record<string, unknown>;
-}
-
-interface AutomationEdgeSummary {
-  id: string;
-  source: string;
-  target: string;
-  conditionOutcome: string;
-}
-
-interface AutomationGraphResponse {
-  ok: boolean;
-  data: {
-    graph: {
-      enabled: boolean;
-      flows?: AutomationFlowSummary[];
-      nodes: AutomationNodeSummary[];
-      edges: AutomationEdgeSummary[];
-    };
-    obsStatus: { connected: boolean; host: string; port: number };
-  };
-}
-
-interface ExecutionStepSummary {
-  nodeId: string;
-  kind: string;
-  label: string;
-  status: string;
-  durationMs: number;
-  summary: string;
-  input?: Record<string, unknown>;
-  output?: Record<string, unknown>;
-  error?: string;
-}
-
-interface ExecutionHistoryEntrySummary {
-  id: string;
-  timestamp: number;
-  triggerType: string;
-  flowId?: string;
-  nodesExecuted: number;
-  status: string;
-  details: string;
-  steps: ExecutionStepSummary[];
-}
-
-interface HistoryResponse {
-  ok: boolean;
-  data: ExecutionHistoryEntrySummary[];
-}
-
-interface TestTriggerResponse {
-  ok: boolean;
-  message: string;
-  steps?: ExecutionStepSummary[];
-}
 
 const DEFAULT_FLOW_ID = 'default';
 const DEFAULT_TRIGGER = 'ON_SLIDE_CHANGE';

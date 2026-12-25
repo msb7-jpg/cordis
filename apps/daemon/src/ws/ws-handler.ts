@@ -3,7 +3,7 @@
  * @description Manipulador de ciclo de vida das conexões WebSocket e sincronização reativa com a FSM e StageEngine.
  */
 
-import type { ActionCommand, FsmEngine, ScreenState } from '@cordis/core';
+import { ForegroundLayerSchema, type ActionCommand, type FsmEngine, type ScreenState } from '@cordis/core';
 import type { ActionNotifyPayload } from '@slices/automation/contracts/automation-contracts';
 import type { DisplayRepository } from '@slices/navigation';
 import type { WsClientCounts } from '@slices/navigation/contracts/cli-contracts';
@@ -98,6 +98,16 @@ export function createWebSocketHandler(params: WebSocketHandlerParams) {
                 'Comando WS DISPATCH recusado para cliente sem privilégio de operador local',
               );
               return;
+            }
+            if (parsedData.command.type === 'PRESENT_ITEM') {
+              const parsedFg = ForegroundLayerSchema.safeParse(parsedData.command.foreground);
+              if (!parsedFg.success) {
+                logger.warn(
+                  { error: parsedFg.error.message },
+                  'Comando WS PRESENT_ITEM recusado por foreground inválido',
+                );
+                return;
+              }
             }
             fsm.dispatch(parsedData.command);
           } else if (parsedData.type === 'MEDIA_PLAYBACK_COMMAND' || parsedData.type === 'MEDIA_PLAYBACK_STATUS') {

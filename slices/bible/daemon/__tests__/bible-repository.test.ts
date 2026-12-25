@@ -61,7 +61,8 @@ describe('BibleRepository (FTS5 & SQLite WAL)', () => {
     const results = repository.search('luz do mundo', { versionId: 'ACF', limit: 5 });
     expect(results.length).toBeGreaterThan(0);
     expect(results[0]?.snippet).toContain('<mark');
-    expect(results[0]?.reference).toBeDefined();
+    expect(typeof results[0]?.reference).toBe('string');
+    expect(results[0]?.reference.length).toBeGreaterThan(0);
   });
 
   it('lista versões cadastradas com resumo estruturado', () => {

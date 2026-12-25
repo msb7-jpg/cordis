@@ -323,4 +323,34 @@ describe('CLI ↔ Daemon Real Integration', () => {
       expect(parsed.code).toBe(expectedCode);
     }
   });
+
+  it('valida ForegroundLayerSchema em runtime no HTTP e no WebSocket para PRESENT_ITEM', async () => {
+    cliConfigRepo.saveConfig({ enabled: true, autoStart: false });
+    const operator = await openWsClient(`${wsBaseUrl}?type=operator`);
+    try {
+      await waitForClientCount(baseUrl, 'operator', 1);
+
+      const badHttp = await fetch(`${baseUrl}/api/fsm/dispatch`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          command: { type: 'PRESENT_ITEM', itemId: 'bad', mode: 'SONG', foreground: { content: 'not-array' } },
+        }),
+      });
+      expect(badHttp.status).toBe(400);
+      expect(fsm.getState().mode).toBe('EMPTY');
+
+      operator.socket.send(
+        JSON.stringify({
+          type: 'DISPATCH',
+          command: { type: 'PRESENT_ITEM', itemId: 'bad-ws', mode: 'SONG', foreground: { content: 'not-array' } },
+        }),
+      );
+      await Bun.sleep(50);
+      expect(fsm.getState().mode).toBe('EMPTY');
+    } finally {
+      operator.socket.close();
+      await waitForClientCount(baseUrl, 'operator', 0);
+    }
+  });
 });

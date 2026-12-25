@@ -73,7 +73,7 @@ export function LiveSlideStripHeader({ state, actions }: LiveSlideStripHeaderPro
           <ChevronRight className="h-3.5 w-3.5" />
         </Button>
 
-        <Button variant="ghost" size="sm" onClick={onClearScreen} aria-label="Sair" title="Limpar tela ao vivo (ESC)">
+        <Button variant="ghost" size="sm" onClick={onClearScreen} title="Limpar tela ao vivo (ESC)">
           <X className="h-3 w-3" strokeWidth={2.25} />
           <span className="font-bold text-foreground">Sair</span>
           <Kbd variant="recessed" size="xs" aria-hidden="true">
