@@ -19,25 +19,31 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
   - Ao reenviar o mesmo código errado, `token.value` não muda e `useEffect` não dispara novamente (`useRemoteTokenGate.ts`), travando o spinner infinito; timeout de 8s sem `AbortController` e erros 403/rede colapsados em `"Token inválido"`.
   - Trocar por função async explícita, timeout de `4s`, diferenciar erro 403 vs rede e exibir alerta (`role="alert"`) mantendo o formulário visível.
 
-- [ ] **Bíblia — `Shift+Click` falha nas bordas dos cards de versículo** *(Fase 5)*
-  - `onClick` / `onDoubleClick` estão presos ao `<Button>` interno dentro de `<Card padding="md">` (`BibleVerseGrid.tsx`, `BibleStudioReadingPane.tsx`). Mover os handlers diretamente para `<Card>`.
+- [x] **Bíblia — `Shift+Click` falha nas bordas dos cards de versículo** *(Fase 5 concluída)*
+  - `onClick` / `onDoubleClick` e `interactive` movidos diretamente para `<Card>` em `BibleVerseGrid.tsx`, `BibleStudioReadingPane.tsx` e `BibleStudioKeywordResults.tsx`. Reset automático de seleção ao trocar passagem em `useVerseRangeSelection`.
 
-- [ ] **Menu de contexto do Roteiro — `Adicionar ao Roteiro` aparece em itens já adicionados** *(Fase 5)*
-  - ![Menu de contexto exibindo Adicionar ao Roteiro em item existente](context-menu-add-roteiro.png)
-  - Ocultar a seção `Adicionar ao Roteiro` quando `targetItem != null` (`LiturgyContextMenu.tsx`) e avisar via `confirmDialog` ao adicionar/arrastar item duplicado (preservando `Duplicar no Roteiro` explícito).
+- [x] **Menu de contexto do Roteiro — `Adicionar ao Roteiro` aparece em itens já adicionados** *(Fase 5 concluída)*
+  - `Adicionar ao Roteiro` ocultado quando `targetItem != null` (`LiturgyContextMenu.tsx`) e guarda de duplicata com `confirmDialog` adicionada em `liturgy-duplicate-guard.ts` (preservando `Duplicar no Roteiro` explícito).
 
 ---
+
+![alt text](error-state.png) Então, basicamente, na hora que eu fui abrir essa tela, ele deu esse erro que não é muito claro. Não explico o que aconteceu e fica nesse estado de limbo, sabe? E nesse estado também, por algum motivo, a tela não mostra os botões de fechar.
+
+![alt text](loading-image.png) Cara então essa imagem de carregamento ela tá muito boa, mas eu queria que essa nossa tela de carregamento justamente ela fosse na tela cheia, entende? No caso eu me refiro na proporção 16x9, e não nessa tela horizontal como se fosse de um celular.
+
+Queria trocar os two tips nativos que a gente tem, portal tips do chat CN, que eu vou te mandar, e basicamente adicionar a mesma propriedade que a gente tem nas interfaces modernas, que seria a propriedade de ele demorar pouco pra aparecer. Não é logo quando eu passo o mouse em cima. E sim apenas quando eu passo o mouse e permaneço o mouse selecionado. É, em cima do elemento. Aí sim ele mostra o tooltip. Entende? E já vamos prevenir alguns como por exemplo, a gente tem muitos modais, muitos dialogos na nossa interface. Então a gente tem que garantir que o tooltip sempre apareça na frente. Seja por um portal ou alguma coisa assim.
+
+
 
 ## Ajustes de UI e UX
 
 - [ ] **Mobile Remote (Bíblia) — Aumentar alvos de toque** *(Fase 4)*
   - Nomes dos livros e barra de pesquisa estão pequenos para uso em celular e tablet (`OperatorRemoteBibleTab.tsx`, `BibleSearchExplorer.tsx`, `BibleBookChapterBrowser.tsx`, `select.tsx`).
 
-- [ ] **Bíblia & Roteiro — Remover `+` duplicado, arrastar versículos e melhorar reordenação** *(Fase 5)*
-  - ![Botões duplicados de adicionar ao roteiro](roteiro-cult-botoes-duplicados.png)
-  - Remover o botão `+` duplicado nos cards (`BibleVerseGrid.tsx`, `BibleStudioReadingPane.tsx`), mantendo o `+ Roteiro · ...` no cabeçalho.
-  - Tornar versículos arrastáveis (`draggable` + `application/cordis-item`), preservando seleção de intervalo `X–Y` e `dualVersion` em `liturgy-drop-parser.ts`.
-  - Melhorar reordenação no Roteiro: soltar na área vazia move para o fim, `onDragEnd` limpa `draggedIndex`, fallback `text/plain` e linha indicadora de inserção.
+- [x] **Bíblia & Roteiro — Remover `+` duplicado, arrastar versículos e melhorar reordenação** *(Fase 5 concluída)*
+  - Botão `+` duplicado removido de `BibleVerseGrid.tsx` e `BibleStudioReadingPane.tsx`, mantendo `+ Roteiro · ...` no cabeçalho.
+  - Versículos arrastáveis (`draggable` + `application/cordis-item`) preservando intervalo `X–Y` e `dualVersion` em `liturgy-drop-parser.ts`.
+  - Reordenação no Roteiro: drop na área vazia move para o fim, `onDragEnd` limpa `draggedIndex`, fallback `text/plain` e linha indicadora de inserção (`<Surface tone="accent-solid" radius="full">`).
 
 - [ ] **CLI — Opção `Iniciar junto com o aplicativo (Startup)`** *(Fase 6)*
   - Espelhar o toggle `autoStart` de `RemoteServerControls` em `cli-contracts.ts`, `cli-config-repository.ts`, `cli-router.ts`, `cli-service.ts` e `CliAccessModal.tsx` (default `false`).
@@ -76,6 +82,7 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
 - [ ] **Melhorias visuais conversadas com o Gemini (delta restante)** *(Fase 6)*
   - Referência: `docs/plans/gemini-ui-design-improvements.md` (adaptando princípios aos tokens `@theme` existentes).
   - Pendentes: **Ambient Glow** atrás do preview 16:9, moldura de "monitor de estúdio", verde ativo mais sutil em `card.tsx`, foco/opacidade em `LiveSlideThumbCard`, `backdrop-blur` sutil nas barras flutuantes e empty state do player de áudio.
+
 
 ---
 

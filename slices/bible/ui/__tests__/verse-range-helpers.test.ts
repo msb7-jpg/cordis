@@ -5,7 +5,12 @@
 
 import { describe, expect, it } from 'bun:test';
 import type { BibleLookupResponse } from '../../contracts/bible-contracts';
-import { buildRangeLookup, formatVerseSelectionReference, normalizeVerseRange } from '../hooks/verse-range-helpers';
+import {
+  buildRangeLookup,
+  formatVerseSelectionReference,
+  normalizeVerseRange,
+  resolveBibleDragReference,
+} from '../hooks/verse-range-helpers';
 
 const SAMPLE_CHAPTER: BibleLookupResponse = {
   reference: 'Jó 3:1-3',
@@ -44,5 +49,12 @@ describe('verse-range-helpers', () => {
     expect(sliced.reference).toBe('Jó 3:2-3');
     expect(sliced.verses.map(item => item.text)).toEqual(['V2', 'V3']);
     expect(sliced.secondaryVerses?.map(item => item.text)).toEqual(['S2', 'S3']);
+  });
+
+  it('resolve referência de drag usando intervalo multi-versículo apenas quando arraste inicia dentro da seleção', () => {
+    expect(resolveBibleDragReference('Jó', 3, 2, { start: 2, end: 5 }, 26)).toBe('Jó 3:2-5');
+    expect(resolveBibleDragReference('Jó', 3, 7, { start: 2, end: 5 }, 26)).toBe('Jó 3:7');
+    expect(resolveBibleDragReference('Jó', 3, 2, { start: 2, end: 2 }, 26)).toBe('Jó 3:2');
+    expect(resolveBibleDragReference('Jó', 3, 4, null, 26)).toBe('Jó 3:4');
   });
 });

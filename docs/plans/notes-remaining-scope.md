@@ -11,7 +11,8 @@
 | `8941bc7` | Holyrics `F9` parity for `clearText` on PPTX (`ProjectorScreen`), Bible dual-version comparison guards & verse-number matching (`bible-router`, `BibleVerseGrid`, `BibleStudioModal`, `BibleStudioReadingPane`), updated `BUSINESS_RULES.md` & `FLOWS.md` |
 | `87d2b87` | Top bar monitor counter (`TopBarMonitorButton`), ghost status pills (`Cronômetro`/`Recado`/`Alerta`), full Command Palette parity with `Ferramentas` (`SpotlightToolActions`), Spotify-style audio player header removal & clipping fix |
 | `01e46d0` | Moved elapsed projection clock to TopBar in ghost style (`TopBarElapsedClock`) and removed badge from `OutputMonitorPanel` |
-| *(next)* | Simplified `SongStanzaGrid` cover slide: removed duplicate top title—artist line and `TÍTULO` label |
+| `43a04f7` / `1f3b448` / `52bc9dd` | Phase 4: mobile remotes redesign, pairing timeout & StrictMode abort fix, `h-dvh` pinned footer actions, neutral `Blackout` pill colors |
+| *(Phase 5)* | Liturgy & Bible interaction polish: hide `Adicionar ao Roteiro` on existing items, Option A duplicate `confirmDialog` guard, remove duplicate row `+` buttons, draggable Bible verses/ranges with `dualVersion`, full-card `Shift+Click`, chapter range reset, Roteiro empty-area drop & insertion indicator |
 
 *(Still waiting for a quick live check with a restarted daemon binary: **Importar do Holyrics — Erro ao decodificar JSON**.)*
 
@@ -50,7 +51,7 @@
 
 ---
 
-## Phase 5 — Liturgy & Bible Interaction Polish
+## Phase 5 — Liturgy & Bible Interaction Polish ✅ *(Completed)*
 
 - **Context menu on existing Roteiro items (`context-menu-add-roteiro.png`):**
   - `slices/liturgy/ui/components/LiturgyContextMenu.tsx`: hide the **`Adicionar ao Roteiro`** section when right-clicking an existing item (`targetItem != null`); `Duplicar no Roteiro` already lives in `targetActions`.

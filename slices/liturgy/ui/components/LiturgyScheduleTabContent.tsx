@@ -54,15 +54,19 @@ export function LiturgyScheduleTabContent(props: LiturgyScheduleTabContentProps)
         items={controller.liturgy?.items || []}
         isLoading={controller.isLoading}
         draggedIndex={controller.draggedIndex}
+        dropTargetIndex={controller.dropTargetIndex}
         selectedLiturgyItemId={selectedLiturgyItemId}
         isItemLive={item => isLiturgyItemLive(state, item)}
         onSelectItem={onSelectItem}
         onProjectItem={onProjectItem}
         onOpenContextMenu={controller.handleOpenContextMenu}
-        onDragStart={controller.handleDragStart}
-        onDragOver={controller.handleDragOver}
-        onDrop={controller.handleDrop}
-        onOsFilesDrop={tabs.handleOsFilesDropOnRoteiro}
+        drag={{
+          onDragStart: controller.handleDragStart,
+          onDragOver: controller.handleDragOver,
+          onDragEnd: controller.handleDragEnd,
+          onDrop: controller.handleDrop,
+          onOsFilesDrop: tabs.handleOsFilesDropOnRoteiro,
+        }}
       />
     );
   }

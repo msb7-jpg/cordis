@@ -8,10 +8,20 @@ import { Card } from '@ui/components/ui/card';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { Label } from '@ui/components/ui/label';
 import { Skeleton } from '@ui/components/ui/skeleton';
+import { Surface } from '@ui/components/ui/surface';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
 import { LiturgyItemCard } from './LiturgyItemCard';
 
 const ROTEIRO_SKELETON_SLOTS = [0, 1, 2, 3, 4] as const;
+
+/** Callbacks de Drag & Drop agrupados para a lista do roteiro litúrgico. */
+interface LiturgyRoteiroDragHandlers {
+  onDragStart: (event: React.DragEvent, index: number) => void;
+  onDragOver: (event: React.DragEvent, index?: number) => void;
+  onDragEnd?: () => void;
+  onDrop: (event: React.DragEvent, dropIndex?: number) => void;
+  onOsFilesDrop: (files: FileList) => Promise<void>;
+}
 
 /**
  * Propriedades da aba de ordem do culto (Roteiro).
@@ -20,15 +30,13 @@ interface LiturgyRoteiroTabProps {
   items: LiturgyItem[];
   isLoading: boolean;
   draggedIndex: number | null;
+  dropTargetIndex?: number | null;
   selectedLiturgyItemId?: string | null;
   isItemLive: (item: LiturgyItem) => boolean;
   onSelectItem?: (item: LiturgyItem) => void;
   onProjectItem?: (item: LiturgyItem) => void;
   onOpenContextMenu: (event: React.MouseEvent, item?: LiturgyItem | null) => void;
-  onDragStart: (event: React.DragEvent, index: number) => void;
-  onDragOver: (event: React.DragEvent, index?: number) => void;
-  onDrop: (event: React.DragEvent, dropIndex?: number) => void;
-  onOsFilesDrop: (files: FileList) => Promise<void>;
+  drag: LiturgyRoteiroDragHandlers;
 }
 
 /**
@@ -38,27 +46,25 @@ export function LiturgyRoteiroTab({
   items,
   isLoading,
   draggedIndex,
+  dropTargetIndex = null,
   selectedLiturgyItemId,
   isItemLive,
   onSelectItem,
   onProjectItem,
   onOpenContextMenu,
-  onDragStart,
-  onDragOver,
-  onDrop,
-  onOsFilesDrop,
+  drag,
 }: LiturgyRoteiroTabProps) {
   return (
     <div
       className="flex flex-1 min-h-0 flex-col overflow-y-auto"
-      onDragOver={event => onDragOver(event)}
+      onDragOver={event => drag.onDragOver(event)}
       onDrop={event => {
         if (event.dataTransfer.files && event.dataTransfer.files.length > 0) {
           event.preventDefault();
-          void onOsFilesDrop(event.dataTransfer.files);
+          void drag.onOsFilesDrop(event.dataTransfer.files);
           return;
         }
-        onDrop(event);
+        drag.onDrop(event);
       }}
     >
       <div className="mb-2.5 flex items-center justify-between shrink-0">
@@ -95,25 +101,43 @@ export function LiturgyRoteiroTab({
             className="flex-1"
           />
         ) : (
-          items.map((item, index) => (
-            <LiturgyItemCard
-              key={item.id}
-              item={item}
-              index={index}
-              isLive={isItemLive(item)}
-              isSelected={selectedLiturgyItemId === item.id}
-              isDragging={draggedIndex === index}
-              onSelect={selected => onSelectItem?.(selected)}
-              onProject={projected => onProjectItem?.(projected)}
-              onContextMenu={onOpenContextMenu}
-              onDragStart={onDragStart}
-              onDragOver={onDragOver}
-              onDrop={(event, dropIdx) => {
-                event.stopPropagation();
-                onDrop(event, dropIdx);
-              }}
-            />
-          ))
+          <>
+            {items.map((item, index) => (
+              <LiturgyItemCard
+                key={item.id}
+                item={item}
+                index={index}
+                isLive={isItemLive(item)}
+                isSelected={selectedLiturgyItemId === item.id}
+                isDragging={draggedIndex === index}
+                isDropTarget={dropTargetIndex === index && draggedIndex !== index}
+                onSelect={selected => onSelectItem?.(selected)}
+                onProject={projected => onProjectItem?.(projected)}
+                onContextMenu={onOpenContextMenu}
+                drag={{
+                  onDragStart: drag.onDragStart,
+                  onDragOver: (event, hoverIdx) => {
+                    event.stopPropagation();
+                    drag.onDragOver(event, hoverIdx);
+                  },
+                  onDragEnd: drag.onDragEnd,
+                  onDrop: (event, dropIdx) => {
+                    event.stopPropagation();
+                    drag.onDrop(event, dropIdx);
+                  },
+                }}
+              />
+            ))}
+            {dropTargetIndex === items.length && (
+              <Surface
+                tone="accent-solid"
+                radius="full"
+                aria-hidden="true"
+                data-testid="liturgy-drop-indicator-end"
+                className="h-0.5"
+              />
+            )}
+          </>
         )}
       </div>
     </div>

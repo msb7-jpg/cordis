@@ -18,12 +18,15 @@ function buildSongItem(parsed: Record<string, unknown>, itemId: string): Liturgy
 
 function buildBibleItem(parsed: Record<string, unknown>, itemId: string): LiturgyItem | null {
   if (typeof parsed.reference !== 'string') return null;
+  const dualVersion =
+    typeof parsed.dualVersion === 'string' && parsed.dualVersion.trim() ? parsed.dualVersion.trim() : undefined;
   return {
     id: itemId,
     type: 'BIBLE',
     title: String(parsed.title || `Leitura: ${parsed.reference}`),
     reference: parsed.reference,
     version: typeof parsed.version === 'string' ? parsed.version : 'ACF',
+    dualVersion,
   };
 }
 

@@ -11,6 +11,7 @@ import { EmptyState } from '@ui/components/ui/empty-state';
 import { Skeleton } from '@ui/components/ui/skeleton';
 import { Surface } from '@ui/components/ui/surface';
 import type { BibleSearchResult } from '../../contracts/bible-contracts';
+import { writeBibleDragData } from '../hooks/verse-range-helpers';
 
 /**
  * Propriedades da lista de resultados textuais (FTS5) no `BibleStudioModal`.
@@ -64,33 +65,45 @@ export function BibleStudioKeywordResults({
           />
         ) : (
           results.map(item => (
-            <Card key={item.id} variant="default" padding="sm" gap="sm" className="group flex items-start">
-              <Button
-                variant="unstyled"
-                size="fill"
+            <div key={item.id} className="group relative flex items-start">
+              <Card
+                variant="default"
+                padding="sm"
+                interactive
+                draggable
+                onDragStart={event =>
+                  writeBibleDragData(event.dataTransfer, {
+                    reference: item.reference,
+                    version: item.bibleId,
+                  })
+                }
                 onClick={() => onSelectResult(item, false)}
                 onDoubleClick={() => onSelectResult(item, true)}
                 className="min-w-0 flex-1"
               >
-                <span className="flex min-w-0 flex-col gap-1 text-left">
+                <span className="flex min-w-0 flex-col gap-1 pr-8 text-left">
                   <Badge variant="secondary" size="xs">
                     {item.reference}
                   </Badge>
                   <span className="line-clamp-2 text-sm leading-relaxed text-foreground-soft">{item.text}</span>
                 </span>
-              </Button>
+              </Card>
               <Button
                 variant="ghost"
                 size="icon-xs"
                 reveal="hover"
                 aria-label={`Adicionar ${item.reference} ao roteiro`}
                 title={`Adicionar ${item.reference} ao roteiro`}
-                onClick={() => onAddReferenceToLiturgy(item.reference)}
-                className="shrink-0"
+                onClick={event => {
+                  event.stopPropagation();
+                  onAddReferenceToLiturgy(item.reference);
+                }}
+                onDoubleClick={event => event.stopPropagation()}
+                className="absolute top-2 right-2 shrink-0"
               >
                 <Plus className="h-3.5 w-3.5" />
               </Button>
-            </Card>
+            </div>
           ))
         )}
       </div>

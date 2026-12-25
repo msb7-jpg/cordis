@@ -8,13 +8,11 @@ import { useSignal } from '@preact/signals-react';
 import { useDebounce } from '@reactuses/core';
 import type { ActionCommand, ScreenState, SlideItem } from '@cordis/core';
 import { useSongSearchQuery, useSongDetailQuery } from '@slices/songs/ui/queries/songs-queries';
-import { songsService } from '@slices/songs/ui/services/songs-service';
 import { useBibleLookupQuery } from '@slices/bible/ui/queries/bible-queries';
-import { bibleService } from '@slices/bible/ui/services/bible-service';
 import { useAddLiturgyItemMutation } from '@slices/liturgy/ui/queries/liturgy-queries';
+import type { LiturgyItem } from '@slices/liturgy/contracts/liturgy-schema';
 import { useOperatorShortcuts } from '@slices/keymap/ui/hooks/useOperatorShortcuts';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
-import type { LiturgyItem } from '@slices/liturgy/contracts/liturgy-schema';
 import type { Song } from '@slices/songs/contracts/song-contracts';
 import type { PptxPresentation } from '@slices/pptx/contracts/pptx-contracts';
 import { mediaPlaybackStore } from '@slices/media/ui/store/media-playback-store';
@@ -27,8 +25,13 @@ import {
   type WorkspaceItem,
 } from './operator-projection-helpers';
 import {
+  addBibleLiturgyItemWithConfirm,
+  buildBibleLiturgyItem,
   buildPptxWorkspaceItem,
   buildTextNoteWorkspaceItem,
+  loadLiturgyBibleItem,
+  reloadBibleWithDualVersion,
+  resolveSongForProjection,
   resolveWorkspacePresentCommand,
 } from './operator-workspace-helpers';
 
@@ -36,6 +39,10 @@ import {
 interface UseOperatorControllerOptions {
   state: ScreenState;
   dispatch: (cmd: ActionCommand) => void;
+}
+
+function dispatchIfCommand(dispatch: (cmd: ActionCommand) => void, command: ActionCommand | null): void {
+  if (command) dispatch(command);
 }
 
 /**
@@ -87,50 +94,34 @@ export function useOperatorController(options: UseOperatorControllerOptions) {
     setWorkspace({ type: 'BIBLE', lookup }, null, lookup);
     workspaceFocusedIndex.value = focusVerseIndex;
   };
-  const handleAddBibleToLiturgy = (reference: string, version = 'ACF', dualVersion?: string) =>
-    addLiturgyItem({
-      item: {
-        id: `item-bible-${Date.now()}`,
-        type: 'BIBLE',
-        title: `Leitura: ${reference}`,
-        reference,
-        version,
-        dualVersion: dualVersion || undefined,
-      },
-    });
+  const handleAddBibleToLiturgy = (reference: string, version = 'ACF', dualVersion?: string) => {
+    addBibleLiturgyItemWithConfirm(buildBibleLiturgyItem(reference, version, dualVersion), addLiturgyItem);
+  };
   const handleSelectTextNote = (item: Extract<LiturgyItem, { type: 'TEXT' }>) =>
     setWorkspace(buildTextNoteWorkspaceItem(item));
   const handleInspectPptxDeck = (deck: PptxPresentation | { id?: string; title?: string; slides: SlideItem[] }) =>
     setWorkspace(buildPptxWorkspaceItem(deck));
 
   const handleProjectSongStanza = useCallback(
-    (song: Song, stanzaIndex: number) => {
-      const command = buildSongPresentCommand(song, stanzaIndex);
-      if (command) dispatch(command);
-    },
+    (song: Song, stanzaIndex: number) => dispatchIfCommand(dispatch, buildSongPresentCommand(song, stanzaIndex)),
     [dispatch],
   );
 
   const handleProjectSongById = async (songId: string) => {
     handleSelectSong(songId);
-    const cached = currentSong?.id === songId ? currentSong : null;
-    const songToProject = cached ?? (await songsService.getById(songId).catch(() => null));
+    const songToProject = await resolveSongForProjection(songId, currentSong);
     if (songToProject) handleProjectSongStanza(songToProject, 0);
   };
 
   const handleProjectBibleVerse = useCallback(
-    (lookup: BibleLookupResponse, verseIndex: number) => {
-      const command = buildBiblePresentCommand(lookup, verseIndex);
-      if (command) dispatch(command);
-    },
+    (lookup: BibleLookupResponse, verseIndex: number) =>
+      dispatchIfCommand(dispatch, buildBiblePresentCommand(lookup, verseIndex)),
     [dispatch],
   );
 
   const handleProjectTextSlide = useCallback(
-    (item: Extract<WorkspaceItem, { type: 'TEXT' }>, slideIndex: number) => {
-      const command = buildTextNotePresentCommand(item, slideIndex);
-      if (command) dispatch(command);
-    },
+    (item: Extract<WorkspaceItem, { type: 'TEXT' }>, slideIndex: number) =>
+      dispatchIfCommand(dispatch, buildTextNotePresentCommand(item, slideIndex)),
     [dispatch],
   );
 
@@ -141,21 +132,19 @@ export function useOperatorController(options: UseOperatorControllerOptions) {
     dispatch(built.command);
   };
 
-  const handleProjectWorkspaceCurrent = useCallback(() => {
-    const command = resolveWorkspacePresentCommand(workspaceItem.value, currentSong, workspaceFocusedIndex.value);
-    if (command) dispatch(command);
-  }, [workspaceItem, currentSong, workspaceFocusedIndex, dispatch]);
+  const handleProjectWorkspaceCurrent = useCallback(
+    () =>
+      dispatchIfCommand(
+        dispatch,
+        resolveWorkspacePresentCommand(workspaceItem.value, currentSong, workspaceFocusedIndex.value),
+      ),
+    [workspaceItem, currentSong, workspaceFocusedIndex, dispatch],
+  );
 
   const handleChangeDualVersion = async (nextDualVersion: string | null) => {
     dualBibleVersion.value = nextDualVersion;
     const currentBible = workspaceItem.value?.type === 'BIBLE' ? workspaceItem.value.lookup : activeBible.value;
-    if (!currentBible) return;
-    const updated = await bibleService.lookup(
-      currentBible.reference,
-      currentBible.version,
-      undefined,
-      nextDualVersion || undefined,
-    );
+    const updated = await reloadBibleWithDualVersion(currentBible, nextDualVersion);
     if (updated) handleSelectBible(updated);
   };
 
@@ -163,14 +152,10 @@ export function useOperatorController(options: UseOperatorControllerOptions) {
     if (item.type === 'SONG') handleSelectSong(item.songId);
     else if (item.type === 'TEXT') handleSelectTextNote(item);
     else if (item.type === 'BIBLE') {
-      void bibleService
-        .lookup(item.reference, item.version || 'ACF', undefined, item.dualVersion)
-        .then(lookup => {
-          if (!lookup) return;
-          dualBibleVersion.value = item.dualVersion || null;
-          handleSelectBible(lookup);
-        })
-        .catch(() => undefined);
+      loadLiturgyBibleItem(item, (lookup, nextDual) => {
+        dualBibleVersion.value = nextDual;
+        handleSelectBible(lookup);
+      });
     }
   };
 

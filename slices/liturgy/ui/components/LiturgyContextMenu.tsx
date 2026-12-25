@@ -49,17 +49,18 @@ export function LiturgyContextMenu({ target, actions }: LiturgyContextMenuProps)
       top={Math.min(posY, window.innerHeight - 340)}
       onClose={onClose}
     >
-      {targetItem && (
+      {targetItem ? (
         <>
           <ContextMenuLabel>{targetItem.title}</ContextMenuLabel>
           <ContextMenuSeparator />
           {targetActions.map(renderActionItem)}
-          <ContextMenuSeparator />
+        </>
+      ) : (
+        <>
+          <ContextMenuLabel>Adicionar ao Roteiro</ContextMenuLabel>
+          {addActions.map(renderActionItem)}
         </>
       )}
-
-      <ContextMenuLabel>Adicionar ao Roteiro</ContextMenuLabel>
-      {addActions.map(renderActionItem)}
     </ContextMenu>
   );
 }
