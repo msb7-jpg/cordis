@@ -13,6 +13,7 @@ import type {
   OperatorTopBarStatus,
   OperatorTopBarToolActions,
 } from '../types/topbar-types';
+import { TopBarElapsedClock } from './TopBarElapsedClock';
 import { TopBarEventMenu } from './TopBarEventMenu';
 import { TopBarMonitorButton } from './TopBarMonitorButton';
 import { TopBarStageStatusButtons } from './TopBarStageStatusButtons';
@@ -123,6 +124,7 @@ export function OperatorTopBar({ status, event, tools }: OperatorTopBarProps) {
           availableUpdateVersion={status.availableUpdateVersion ?? null}
           onOpenUpdate={tools.onOpenUpdate}
         />
+        <TopBarElapsedClock projectedAt={status.projectedAt} mode={status.projectionMode} />
         {tools.operation.onOpenMonitorConfig && (
           <TopBarMonitorButton
             monitorCount={status.monitorCount ?? 1}
