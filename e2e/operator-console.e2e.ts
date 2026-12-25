@@ -95,9 +95,9 @@ test.describe('Cordis Commercial Product & UI/UX Suite', () => {
     const centerWorkspace = page.locator('section').nth(1);
     await expect(centerWorkspace).not.toContainText('estrofes');
 
-    // Duplo clique no card Título projeta ao vivo e mantém 16:9 sem vazar NO AR
-    const titleCardLabel = centerWorkspace.getByText('Título').first();
-    await titleCardLabel.dblclick();
+    // Duplo clique no primeiro slide (capa da música) projeta ao vivo e mantém 16:9 sem vazar NO AR
+    const coverCard = centerWorkspace.getByTestId('song-cover-card');
+    await coverCard.dblclick();
     await expect(page.locator('body')).not.toContainText('NO AR');
 
     // Verifica escala tipográfica da barra de abas (impede regressão de tailwind-merge em text-caption)

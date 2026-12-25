@@ -11,6 +11,7 @@
 | `8941bc7` | Holyrics `F9` parity for `clearText` on PPTX (`ProjectorScreen`), Bible dual-version comparison guards & verse-number matching (`bible-router`, `BibleVerseGrid`, `BibleStudioModal`, `BibleStudioReadingPane`), updated `BUSINESS_RULES.md` & `FLOWS.md` |
 | `87d2b87` | Top bar monitor counter (`TopBarMonitorButton`), ghost status pills (`Cronômetro`/`Recado`/`Alerta`), full Command Palette parity with `Ferramentas` (`SpotlightToolActions`), Spotify-style audio player header removal & clipping fix |
 | `01e46d0` | Moved elapsed projection clock to TopBar in ghost style (`TopBarElapsedClock`) and removed badge from `OutputMonitorPanel` |
+| *(next)* | Simplified `SongStanzaGrid` cover slide: removed duplicate top title—artist line and `TÍTULO` label |
 
 *(Still waiting for a quick live check with a restarted daemon binary: **Importar do Holyrics — Erro ao decodificar JSON**.)*
 
@@ -80,8 +81,6 @@
   - `apps/daemon/src/api/routes/cli-router.ts` & `slices/navigation/ui/services/cli-service.ts`: switch to partial `updateConfig`.
   - `slices/navigation/ui/components/CliAccessModal.tsx`: add `<Switch>` `"Iniciar junto com o aplicativo (Startup)"` inside `CliPowerControlCard` (matching `RemoteServerControls.tsx`).
   - Update `cli-config-repository.test.ts` and `cli-access-guard.test.ts`.
-- **Song header hierarchy (`lyrics-and-singer.png`):**
-  - Update `slices/songs/ui/components/SongStanzaGrid.tsx` to remove the inline `"Na Eternidade — Bruna Karla"` em-dash separator (choice: 2-line Spotify-style stack vs subtle artist icon).
 - **Net-new deltas from [`gemini-ui-design-improvements.md`](gemini-ui-design-improvements.md):**
   - *Already implemented (skip):* soft charcoal surface hierarchy, translucent hairlines, `leading-relaxed` lyrics, minimal monospace `<Kbd>`, clean right-column spacing.
   - **Ambient Glow** behind `OutputMonitorPanel` 16:9 preview (blurred mirror of active background/image, cool/emerald fallback when dark, `duration-700` transition).

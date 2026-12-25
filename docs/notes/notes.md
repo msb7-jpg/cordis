@@ -73,10 +73,6 @@ Backlog vivo de bugs, decisões de produto, investigações e ideias de UX ainda
   - ![Barra de automações com muitos botões](automation-many-buttons.png)
   - `AutomationCanvasToolbar.tsx` renderiza 7 botões inline de criação e quebra em 2 linhas. Consolidar em um único menu categorizado (estilo n8n / Power Automate: `Gatilhos`, `Lógica & Controle`, `Ações`, com busca opcional), deixando 1 linha com 4 controles.
 
-- [ ] **Cabeçalho da música — Remover travessão entre título e artista** *(Fase 6)*
-  - ![Cabeçalho de música e artista](lyrics-and-singer.png)
-  - Melhorar a hierarquia de `Na Eternidade — Bruna Karla` em `SongStanzaGrid.tsx` (ex.: título em uma linha e artista menor na linha de baixo estilo Spotify, ou ícone sutil antes do artista).
-
 - [ ] **Melhorias visuais conversadas com o Gemini (delta restante)** *(Fase 6)*
   - Referência: `docs/plans/gemini-ui-design-improvements.md` (adaptando princípios aos tokens `@theme` existentes).
   - Pendentes: **Ambient Glow** atrás do preview 16:9, moldura de "monitor de estúdio", verde ativo mais sutil em `card.tsx`, foco/opacidade em `LiveSlideThumbCard`, `backdrop-blur` sutil nas barras flutuantes e empty state do player de áudio.
