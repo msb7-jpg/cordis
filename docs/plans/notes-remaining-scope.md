@@ -93,7 +93,7 @@
 
 ---
 
-## Phase 8 — CLI Startup Toggle, Splash Screen & Delayed Portal Tooltips
+## Phase 8 — CLI Startup Toggle, Splash Screen & Delayed Portal Tooltips ✅ *(Completed)*
 
 - **CLI `autoStart` toggle (matching Remote Server):**
   - `slices/navigation/contracts/cli-contracts.ts`: add `autoStart: z.boolean().default(false)` and make `UpdateCliConfigPayloadSchema` partial.

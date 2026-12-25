@@ -255,7 +255,7 @@ describe('Daemon API Router', () => {
     const blockedJson = await blockedRes?.json();
     expect(blockedJson.code).toBe('CLI_DISABLED');
 
-    cliConfigRepo.saveConfig({ enabled: true });
+    cliConfigRepo.saveConfig({ enabled: true, autoStart: true });
     const noUiReq = new Request('http://localhost:4040/api/fsm/dispatch', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

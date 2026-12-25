@@ -23,12 +23,12 @@ export const cliService = {
   },
 
   /**
-   * Atualiza a ativação opt-in da CLI no daemon.
+   * Atualiza parcialmente a configuração da CLI (`enabled` e/ou `autoStart`) no daemon.
    *
-   * @param config - Novo estado de `enabled`.
+   * @param config - Campos parciais a atualizar.
    * @returns Snapshot atualizado validado `CliAccessStatus`.
    */
-  async updateConfig(config: CliConfig): Promise<CliAccessStatus> {
+  async updateConfig(config: Partial<CliConfig>): Promise<CliAccessStatus> {
     return httpClient.post(CLI_CONFIG_ENDPOINT, config, {
       schema: CliAccessStatusSchema,
     });

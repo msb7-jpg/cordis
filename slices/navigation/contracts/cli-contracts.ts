@@ -11,6 +11,7 @@ import { z } from 'zod';
  */
 export const CliConfigSchema = z.object({
   enabled: z.boolean().default(false),
+  autoStart: z.boolean().default(false),
 });
 
 /**
@@ -23,13 +24,15 @@ export type CliConfig = z.infer<typeof CliConfigSchema>;
  */
 export const DEFAULT_CLI_CONFIG: CliConfig = {
   enabled: false,
+  autoStart: false,
 };
 
 /**
  * Schema Zod para atualização parcial da configuração da CLI.
  */
 export const UpdateCliConfigPayloadSchema = z.object({
-  enabled: z.boolean(),
+  enabled: z.boolean().optional(),
+  autoStart: z.boolean().optional(),
 });
 
 /**
