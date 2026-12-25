@@ -4,6 +4,7 @@
  */
 
 import { INITIAL_SCREEN_STATE, type ActionCommand, type ScreenState } from '@cordis/core';
+import type { ActionNotifyPayload } from '@slices/automation/contracts/automation-contracts';
 import {
   DEFAULT_GLOBAL_THEME,
   DEFAULT_PROJECTOR_CONFIG,
@@ -19,6 +20,7 @@ import {
   type MediaPlaybackCommand,
   type MediaPlaybackStatus,
   type MediaStatusListener,
+  type OperatorToastListener,
   type ProjectorConfigListener,
   type StageStateListener,
   type StateListener,
@@ -65,6 +67,7 @@ export class CordisWebSocketStore {
   private readonly connectionChannel = createChannel<boolean>();
   private readonly mediaCommandChannel = createChannel<MediaPlaybackCommand>();
   private readonly mediaStatusChannel = createChannel<MediaPlaybackStatus>();
+  private readonly operatorToastChannel = createChannel<ActionNotifyPayload>();
 
   /**
    * Constrói a instância do WebSocket store com a URL do servidor local.
@@ -142,6 +145,8 @@ export class CordisWebSocketStore {
     this.mediaCommandChannel.subscribe(listener);
   public subscribeMediaStatus = (listener: MediaStatusListener): (() => void) =>
     this.mediaStatusChannel.subscribe(listener);
+  public subscribeOperatorToast = (listener: OperatorToastListener): (() => void) =>
+    this.operatorToastChannel.subscribe(listener);
 
   public sendMediaPlaybackCommand = (command: MediaPlaybackCommand): void => {
     if (this.socket && this.socket.readyState === WebSocket.OPEN) {
@@ -177,6 +182,8 @@ export class CordisWebSocketStore {
         this.mediaCommandChannel.emit(payload.command);
       } else if (payload.type === 'MEDIA_PLAYBACK_STATUS' && payload.status) {
         this.mediaStatusChannel.emit(payload.status);
+      } else if (payload.type === 'OPERATOR_TOAST' && payload.toast) {
+        this.operatorToastChannel.emit(payload.toast);
       }
     } catch {
       // Ignora mensagens malformadas

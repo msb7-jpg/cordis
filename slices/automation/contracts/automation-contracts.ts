@@ -117,6 +117,30 @@ const ActionDelayPayloadSchema = z.object({
 });
 
 /**
+ * Schema Zod para variantes visuais de notificação (toast) exibidas ao operador.
+ */
+const ToastVariantSchema = z.enum(['success', 'error', 'warning', 'info']);
+
+/**
+ * Variante visual de uma notificação toast ao operador.
+ */
+export type ToastVariant = z.infer<typeof ToastVariantSchema>;
+
+/**
+ * Schema Zod para carga de configuração de nó de notificação ao operador (`NOTIFY_OPERATOR`).
+ */
+const ActionNotifyPayloadSchema = z.object({
+  title: z.string().min(1),
+  description: z.string().optional(),
+  variant: ToastVariantSchema.default('info'),
+});
+
+/**
+ * Payload de notificação toast emitido pelo motor DAG para a interface do operador.
+ */
+export type ActionNotifyPayload = z.infer<typeof ActionNotifyPayloadSchema>;
+
+/**
  * Schema Zod para categoria e discriminador do nó no DAG.
  */
 const AutomationNodeKindSchema = z.enum([
@@ -126,6 +150,7 @@ const AutomationNodeKindSchema = z.enum([
   'ACTION_HTTP',
   'ACTION_FSM',
   'ACTION_DELAY',
+  'NOTIFY_OPERATOR',
 ]);
 
 /**
@@ -159,6 +184,7 @@ const AutomationNodeSchema = z.object({
   actionHttpConfig: ActionHttpPayloadSchema.optional(),
   actionFsmConfig: ActionFsmPayloadSchema.optional(),
   actionDelayConfig: ActionDelayPayloadSchema.optional(),
+  actionNotifyConfig: ActionNotifyPayloadSchema.optional(),
 });
 
 /**

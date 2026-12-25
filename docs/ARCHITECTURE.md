@@ -55,7 +55,7 @@ Each slice encapsulates `contracts/` (Zod v4 schemas), `daemon/` (persistence & 
 | `stage` | Stage display clock, timers, preacher alerts, stage theme | FSM + Daemon state |
 | `broadcast` | Broadcast lower-third configuration and rendering contracts | FSM + JSON |
 | `remote` | LAN QR pairing, role-scoped tokens (Operator / Preacher), remote views | JSON (`data/remote-config.json`) |
-| `automation` | Visual DAG node editor (`@xyflow/react`) and OBS/HTTP webhook runner | JSON (`automation.json`) |
+| `automation` | Visual DAG node editor (`@xyflow/react`) and OBS/HTTP/toast (`NOTIFY_OPERATOR` → `OPERATOR_TOAST` WS) runner | JSON (`automation.json`) |
 | `keymap` | Customizable global keyboard shortcuts and chord matcher | JSON (`keybindings.json`) |
 
 ---

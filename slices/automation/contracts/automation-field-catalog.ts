@@ -4,7 +4,7 @@
  */
 
 import type { MasterMode, OutputControlMask } from '@cordis/core';
-import type { ConditionOperator, ObsRequestType, TriggerType } from './automation-contracts';
+import type { ConditionOperator, ObsRequestType, ToastVariant, TriggerType } from './automation-contracts';
 
 /**
  * Opção estruturada para campos de seleção tipada no Inspector.
@@ -223,3 +223,13 @@ export const FSM_COMMAND_CATALOG: Readonly<
     fieldGroup: 'background',
   },
 };
+
+/**
+ * Opções de variante visual para nós `NOTIFY_OPERATOR` exibidos no Toaster global (Sonner).
+ */
+export const NOTIFY_VARIANT_OPTIONS: readonly TypedFieldOption[] = [
+  { value: 'info' satisfies ToastVariant, label: 'Informação', description: 'Aviso neutro de contexto operacional.' },
+  { value: 'success' satisfies ToastVariant, label: 'Sucesso', description: 'Confirmação de etapa concluída.' },
+  { value: 'warning' satisfies ToastVariant, label: 'Alerta', description: 'Atenção para o operador verificar.' },
+  { value: 'error' satisfies ToastVariant, label: 'Erro', description: 'Notificação crítica de falha.' },
+];

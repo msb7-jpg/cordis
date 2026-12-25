@@ -15,6 +15,7 @@ import { OperatorView } from './operator/OperatorView';
 import { ProjectorView } from './projector/ProjectorView';
 import { RemoteTokenGate } from './remote/RemoteTokenGate';
 import { DialogHost } from './core/dialog/DialogHost';
+import { useOperatorToastBridge } from './core/hooks/useOperatorToastBridge';
 import { Toaster } from './components/ui/sonner';
 import { StageView } from '@slices/stage/ui/components/StageView';
 import { PreacherRemoteView } from '@slices/remote/ui/components/PreacherRemoteView';
@@ -38,6 +39,12 @@ export function App() {
   const connected = useWsConnected();
   const dispatch = useCommandDispatch();
   const path = window.location.pathname;
+  const isOperatorRoute =
+    path !== APP_ROUTE.PROJECTOR &&
+    path !== APP_ROUTE.STAGE &&
+    path !== APP_ROUTE.REMOTE_PREACHER &&
+    path !== APP_ROUTE.REMOTE_OPERATOR;
+  useOperatorToastBridge(isOperatorRoute);
 
   if (path === APP_ROUTE.PROJECTOR) {
     return (

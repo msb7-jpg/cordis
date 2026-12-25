@@ -115,6 +115,16 @@ export function createNodeTemplate(kind: AutomationNode['kind'], newId: string, 
       actionDelayConfig: { durationMs: 500 },
     };
   }
+  if (kind === 'NOTIFY_OPERATOR') {
+    return {
+      id: newId,
+      flowId: activeFlowId,
+      kind: 'NOTIFY_OPERATOR',
+      label: 'Notificar Operador',
+      position: { x: 500, y: 260 },
+      actionNotifyConfig: { title: 'Alerta de Automação', description: '', variant: 'info' },
+    };
+  }
   return {
     id: newId,
     flowId: activeFlowId,

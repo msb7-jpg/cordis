@@ -4,6 +4,7 @@
  */
 
 import type { ActionCommand, FsmEngine, ScreenState } from '@cordis/core';
+import type { ActionNotifyPayload } from '@slices/automation/contracts/automation-contracts';
 import type { DisplayRepository } from '@slices/navigation';
 import type { LiveStageState, StageEngine } from '@slices/stage';
 import type { Server, ServerWebSocket } from 'bun';
@@ -39,6 +40,7 @@ interface IncomingWsMessage {
  */
 export function createWebSocketHandler(params: WebSocketHandlerParams) {
   const { fsm, stageEngine, displayRepo, logger } = params;
+  let boundServer: Server<WebSocketData> | null = null;
 
   return {
     websocket: {
@@ -93,11 +95,28 @@ export function createWebSocketHandler(params: WebSocketHandlerParams) {
     },
 
     /**
+     * Publica um toast global (`OPERATOR_TOAST`) para os clientes conectados ao canal `screen-state`.
+     *
+     * @param toastPayload - Título, descrição opcional e variante semântica da notificação.
+     */
+    publishOperatorToast(toastPayload: ActionNotifyPayload) {
+      if (!boundServer) return;
+      boundServer.publish(
+        'screen-state',
+        JSON.stringify({
+          type: 'OPERATOR_TOAST',
+          toast: toastPayload,
+        }),
+      );
+    },
+
+    /**
      * Vincula a emissão de novos estados da FSM, StageEngine e DisplayRepository ao pub/sub do Bun.
      *
      * @param serverInstance - Instância ativa do servidor Bun.
      */
     bindFsm(serverInstance: Server<WebSocketData>) {
+      boundServer = serverInstance;
       fsm.subscribe((newState: ScreenState) => {
         serverInstance.publish(
           'screen-state',

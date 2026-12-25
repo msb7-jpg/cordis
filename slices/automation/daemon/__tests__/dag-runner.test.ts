@@ -5,7 +5,7 @@ import type { ScreenState, ActionCommand } from '@cordis/core';
 import { INITIAL_SCREEN_STATE } from '@cordis/core';
 import { DagRunner } from '../dag-runner';
 import { AutomationRepository } from '../automation-repository';
-import type { AutomationGraph } from '../../contracts/automation-contracts';
+import type { ActionNotifyPayload, AutomationGraph } from '../../contracts/automation-contracts';
 
 describe('DagRunner (slices/automation/daemon)', () => {
   const testJsonPath = join(process.cwd(), 'slices/automation/daemon/__tests__/dag-test.json');
@@ -289,5 +289,82 @@ describe('DagRunner (slices/automation/daemon)', () => {
     });
 
     expect(httpRequestsReceived).toContain('/api/regex-matched');
+  });
+
+  it('emite notificação NOTIFY_OPERATOR apenas no ramo condicional atendido e registra trace', async () => {
+    const emittedToasts: ActionNotifyPayload[] = [];
+    const testGraph: AutomationGraph = {
+      version: 1,
+      enabled: true,
+      obsConnection: { host: 'localhost', port: 4455, autoReconnect: false },
+      nodes: [
+        {
+          id: 'trig-notify',
+          kind: 'TRIGGER',
+          label: 'Troca de Slide',
+          position: { x: 0, y: 0 },
+          triggerConfig: { type: 'ON_SLIDE_CHANGE' },
+        },
+        {
+          id: 'cond-chorus',
+          kind: 'CONDITION',
+          label: 'Contém Aleluia?',
+          position: { x: 100, y: 0 },
+          conditionConfig: { field: 'content', operator: 'contains', value: 'Aleluia' },
+        },
+        {
+          id: 'act-notify-true',
+          kind: 'NOTIFY_OPERATOR',
+          label: 'Aviso Refrão',
+          position: { x: 200, y: -40 },
+          actionNotifyConfig: {
+            title: 'Refrão em andamento',
+            description: 'Trocar câmera para plano aberto',
+            variant: 'warning',
+          },
+        },
+        {
+          id: 'act-notify-false',
+          kind: 'NOTIFY_OPERATOR',
+          label: 'Aviso Falso',
+          position: { x: 200, y: 40 },
+          actionNotifyConfig: {
+            title: 'Não deve disparar',
+            variant: 'info',
+          },
+        },
+      ],
+      edges: [
+        { id: 'e-t-c', source: 'trig-notify', target: 'cond-chorus', conditionOutcome: 'always' },
+        { id: 'e-c-true', source: 'cond-chorus', target: 'act-notify-true', conditionOutcome: 'true' },
+        { id: 'e-c-false', source: 'cond-chorus', target: 'act-notify-false', conditionOutcome: 'false' },
+      ],
+    };
+
+    repository.save(testGraph);
+    const runner = new DagRunner(repository, null, null, payload => emittedToasts.push(payload));
+    const trace = await runner.executeTrigger('ON_SLIDE_CHANGE', {
+      triggerType: 'ON_SLIDE_CHANGE',
+      state: {
+        ...INITIAL_SCREEN_STATE,
+        mode: 'SONG',
+        foreground: {
+          ...INITIAL_SCREEN_STATE.foreground,
+          content: ['Aleluia ao Rei'],
+        },
+      },
+    });
+
+    expect(emittedToasts).toEqual([
+      {
+        title: 'Refrão em andamento',
+        description: 'Trocar câmera para plano aberto',
+        variant: 'warning',
+      },
+    ]);
+    const notifyStep = trace.steps.find(step => step.nodeId === 'act-notify-true');
+    expect(notifyStep?.status).toBe('success');
+    expect(notifyStep?.output?.notified).toBe(true);
+    expect(notifyStep?.summary).toContain('Refrão em andamento');
   });
 });

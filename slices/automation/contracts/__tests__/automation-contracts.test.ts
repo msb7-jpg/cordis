@@ -10,6 +10,7 @@ import {
   CONDITION_FIELD_CATALOG,
   FSM_COMMAND_CATALOG,
   MASTER_MODE_OPTIONS,
+  NOTIFY_VARIANT_OPTIONS,
   OBS_REQUEST_CATALOG,
   TRIGGER_CATALOG,
 } from '../automation-field-catalog';
@@ -109,5 +110,28 @@ describe('Automation Contracts & DAG Validation (slices/automation)', () => {
     expect(CONDITION_FIELD_CATALOG.some(field => field.id === 'mode')).toBe(true);
     expect(Object.keys(OBS_REQUEST_CATALOG).length).toBe(9);
     expect(Object.keys(FSM_COMMAND_CATALOG).length).toBe(5);
+    expect(NOTIFY_VARIANT_OPTIONS.map(option => option.value)).toEqual(['info', 'success', 'warning', 'error']);
+  });
+
+  it('valida nó NOTIFY_OPERATOR com payload tipado e variante padrão', () => {
+    const graphWithNotify = {
+      ...DEFAULT_AUTOMATION_GRAPH,
+      nodes: [
+        ...DEFAULT_AUTOMATION_GRAPH.nodes,
+        {
+          id: 'node-notify',
+          kind: 'NOTIFY_OPERATOR',
+          label: 'Avisar Operador',
+          position: { x: 700, y: 120 },
+          actionNotifyConfig: { title: 'Refrão no ar', description: 'Preparar câmera 2' },
+        },
+      ],
+    };
+
+    const parsed = AutomationGraphSchema.safeParse(graphWithNotify);
+    expect(parsed.success).toBe(true);
+    const notifyNode = parsed.data?.nodes.find(node => node.id === 'node-notify');
+    expect(notifyNode?.actionNotifyConfig?.variant).toBe('info');
+    expect(notifyNode?.actionNotifyConfig?.title).toBe('Refrão no ar');
   });
 });

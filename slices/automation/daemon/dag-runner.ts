@@ -5,6 +5,7 @@
 
 import { createLogger, type ActionCommand, type ScreenState } from '@cordis/core';
 import type {
+  ActionNotifyPayload,
   AutomationGraph,
   AutomationNode,
   ExecutionHistoryEntry,
@@ -14,10 +15,15 @@ import type {
 } from '../contracts/automation-contracts';
 import type { AutomationRepository } from './automation-repository';
 import { evaluateConditionNode } from './dag-condition-evaluator';
-import { buildNodeInputSnapshot, truncateTraceText } from './dag-trace-helpers';
+import { buildNodeInputSnapshot, summarizeNodeResult, truncateTraceText } from './dag-trace-helpers';
 import type { ObsClient } from './obs-client';
 
 const logger = createLogger('dag-runner');
+
+/**
+ * Callback disparado quando um nó `NOTIFY_OPERATOR` solicita exibir um toast ao operador.
+ */
+type NotifyOperatorHandler = (payload: ActionNotifyPayload) => void;
 
 interface AutomationExecutionContext {
   triggerType: TriggerType;
@@ -31,26 +37,6 @@ interface ExecutionTrace {
   executed: number;
   errors: number;
   steps: ExecutionTraceStep[];
-}
-
-function summarizeNodeResult(node: AutomationNode, conditionResult: boolean | null): string {
-  if (node.kind === 'CONDITION' && node.conditionConfig) {
-    const verdict = conditionResult ? 'Verdadeiro' : 'Falso';
-    return `${node.conditionConfig.field} ${node.conditionConfig.operator} "${node.conditionConfig.value}" → ${verdict}`;
-  }
-  if (node.kind === 'ACTION_OBS' && node.actionObsConfig) {
-    return node.actionObsConfig.sceneName ?? node.actionObsConfig.inputName ?? node.actionObsConfig.requestType;
-  }
-  if (node.kind === 'ACTION_HTTP' && node.actionHttpConfig) {
-    return `${node.actionHttpConfig.method} enviado`;
-  }
-  if (node.kind === 'ACTION_FSM' && node.actionFsmConfig) {
-    return node.actionFsmConfig.outputControlTarget ?? node.actionFsmConfig.commandType;
-  }
-  if (node.kind === 'ACTION_DELAY' && node.actionDelayConfig) {
-    return `Aguardou ${node.actionDelayConfig.durationMs}ms`;
-  }
-  return 'Gatilho disparado';
 }
 
 function resolveBackgroundLayer(source: string) {
@@ -68,6 +54,7 @@ export class DagRunner {
   private repository: AutomationRepository;
   private obsClient: ObsClient | null;
   private fsmDispatch: ((command: ActionCommand) => void) | null;
+  private onNotify: NotifyOperatorHandler | null;
   private history: ExecutionHistoryEntry[] = [];
 
   /**
@@ -76,15 +63,18 @@ export class DagRunner {
    * @param repository - Repositório para consulta das regras ativas.
    * @param obsClient - Cliente opcional do OBS Studio.
    * @param fsmDispatch - Despachante opcional de comandos da FSM interna.
+   * @param onNotify - Emissor opcional de notificações toast ao operador via WebSocket.
    */
   constructor(
     repository: AutomationRepository,
     obsClient: ObsClient | null = null,
     fsmDispatch: ((command: ActionCommand) => void) | null = null,
+    onNotify: NotifyOperatorHandler | null = null,
   ) {
     this.repository = repository;
     this.obsClient = obsClient;
     this.fsmDispatch = fsmDispatch;
+    this.onNotify = onNotify;
   }
 
   /**
@@ -272,6 +262,9 @@ export class DagRunner {
       await new Promise(resolve => setTimeout(resolve, delayMs));
       return { conditionResult: null, output: { waitedMs: delayMs } };
     }
+    if (currentNode.kind === 'NOTIFY_OPERATOR') {
+      return { conditionResult: null, output: this.executeNotifyAction(currentNode) };
+    }
     return { conditionResult: null, output: { triggered: true, triggerType: context.triggerType } };
   }
 
@@ -328,5 +321,13 @@ export class DagRunner {
       this.fsmDispatch({ type: 'CLEAR_SCREEN' });
     }
     return { dispatched: true, commandType: config.commandType, target: config.outputControlTarget ?? null };
+  }
+
+  private executeNotifyAction(node: AutomationNode): Record<string, unknown> {
+    const config = node.actionNotifyConfig;
+    if (!config) return { skipped: true, reason: 'Configuração de notificação ausente' };
+    if (!this.onNotify) return { skipped: true, reason: 'Emissor de notificações indisponível' };
+    this.onNotify(config);
+    return { notified: true, title: config.title, variant: config.variant, description: config.description ?? null };
   }
 }
