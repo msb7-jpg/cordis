@@ -1,6 +1,6 @@
 /**
  * @module slices/navigation/ui/components/CliAccessModal
- * @description Modal de controle opt-in da Linha de Comando (CLI), status de displays e referência copiável.
+ * @description Modal de ativação opt-in da Linha de Comando (CLI) e prompts prontos para agentes de IA.
  */
 
 import { useSignal } from '@preact/signals-react';
@@ -12,7 +12,6 @@ import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
 import { Skeleton } from '@ui/components/ui/skeleton';
 import { Surface } from '@ui/components/ui/surface';
 import { Switch } from '@ui/components/ui/switch';
-import type { CliAccessStatus } from '../../contracts/cli-contracts';
 import { cliAccessStatusQueryOptions, cliKeys } from '../queries/cli-queries';
 import { cliService } from '../services/cli-service';
 import { CLI_COMMAND_GROUPS, type CliCommandGroup } from './cli-command-catalog';
@@ -25,39 +24,17 @@ interface CliAccessModalProps {
   onClose: () => void;
 }
 
-function CliStatusPills({ status }: { status: CliAccessStatus }) {
-  const { operator, projector, stage } = status.clientCounts;
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <Badge variant={operator > 0 ? 'positive' : 'default'} size="sm">
-        Operador: {operator}
-      </Badge>
-      <Badge variant={projector > 0 ? 'positive' : 'warning'} size="sm">
-        Telão: {projector}
-      </Badge>
-      <Badge variant={stage > 0 ? 'positive' : 'default'} size="sm">
-        Palco: {stage}
-      </Badge>
-    </div>
-  );
-}
-
 function CliCommandRow({
   group,
   isCliEnabled,
-  copiedKey,
-  onCopy,
+  isCopied,
+  onCopyPrompt,
 }: {
   group: CliCommandGroup;
   isCliEnabled: boolean;
-  copiedKey: string | null;
-  onCopy: (key: string, text: string) => void;
+  isCopied: boolean;
+  onCopyPrompt: (group: CliCommandGroup) => void;
 }) {
-  const commandKey = `cmd:${group.id}`;
-  const promptKey = `prompt:${group.id}`;
-  const isCommandCopied = copiedKey === commandKey;
-  const isPromptCopied = copiedKey === promptKey;
-
   return (
     <div className={isCliEnabled ? 'flex flex-col gap-2 py-4 text-xs' : 'flex flex-col gap-2 py-4 text-xs opacity-70'}>
       <div className="flex items-start justify-between gap-3">
@@ -65,16 +42,10 @@ function CliCommandRow({
           <span className="font-semibold text-foreground">{group.title}</span>
           <span className="text-caption text-muted-foreground">{group.description}</span>
         </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          <Button variant="secondary" size="sm" onClick={() => onCopy(commandKey, group.commands)}>
-            {isCommandCopied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-            <span>{isCommandCopied ? 'Copiado' : 'Copiar'}</span>
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => onCopy(promptKey, group.agentPrompt)}>
-            {isPromptCopied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-            <span>{isPromptCopied ? 'Prompt copiado' : 'Prompt'}</span>
-          </Button>
-        </div>
+        <Button variant="secondary" size="sm" className="shrink-0" onClick={() => onCopyPrompt(group)}>
+          {isCopied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+          <span>{isCopied ? 'Copiado' : 'Copiar prompt'}</span>
+        </Button>
       </div>
 
       <pre className="overflow-x-auto whitespace-pre-wrap font-mono text-caption text-foreground-secondary">
@@ -85,11 +56,11 @@ function CliCommandRow({
 }
 
 /**
- * Renderiza o controle opt-in e a referência rápida da Linha de Comando (CLI) do Cordis.
+ * Renderiza o controle opt-in e os prompts da Linha de Comando (CLI) do Cordis.
  */
 export function CliAccessModal({ isOpen, onClose }: CliAccessModalProps) {
   const queryClient = useQueryClient();
-  const copiedKey = useSignal<string | null>(null);
+  const copiedGroupId = useSignal<string | null>(null);
   const query = useQuery(cliAccessStatusQueryOptions(isOpen));
 
   const toggleMutation = useMutation({
@@ -99,12 +70,12 @@ export function CliAccessModal({ isOpen, onClose }: CliAccessModalProps) {
     },
   });
 
-  const handleCopy = (key: string, text: string) => {
-    void navigator.clipboard.writeText(text).then(() => {
-      copiedKey.value = key;
+  const handleCopyPrompt = (group: CliCommandGroup) => {
+    void navigator.clipboard.writeText(group.agentPrompt).then(() => {
+      copiedGroupId.value = group.id;
       setTimeout(() => {
-        if (copiedKey.value === key) {
-          copiedKey.value = null;
+        if (copiedGroupId.value === group.id) {
+          copiedGroupId.value = null;
         }
       }, 2000);
     });
@@ -126,8 +97,8 @@ export function CliAccessModal({ isOpen, onClose }: CliAccessModalProps) {
           {query.isLoading && (
             <div className="flex flex-col gap-3 pb-4">
               <Skeleton className="h-6 w-48" />
-              <Skeleton className="h-4 w-72" />
-              <Skeleton className="h-6 w-64" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-64" />
             </div>
           )}
 
@@ -147,13 +118,11 @@ export function CliAccessModal({ isOpen, onClose }: CliAccessModalProps) {
           {query.data && (
             <div className="flex flex-col gap-3 pb-5">
               <div className="flex items-center justify-between gap-4">
-                <div className="flex min-w-0 flex-col gap-0.5">
+                <div className="flex min-w-0 items-center gap-2">
                   <span className="text-ui font-medium text-foreground">Permitir CLI</span>
-                  <span className="text-caption text-muted-foreground">
-                    {isCliEnabled
-                      ? 'Ativa apenas neste computador (127.0.0.1).'
-                      : 'Desativada por padrão. Ative para aceitar comandos via terminal.'}
-                  </span>
+                  <Badge variant={isCliEnabled ? 'positive' : 'default'} size="xs">
+                    {isCliEnabled ? 'Ativa' : 'Desativada'}
+                  </Badge>
                 </div>
                 <Switch
                   checked={isCliEnabled}
@@ -163,12 +132,15 @@ export function CliAccessModal({ isOpen, onClose }: CliAccessModalProps) {
                 />
               </div>
 
+              <span className="text-caption leading-relaxed text-muted-foreground">
+                Permite que scripts ou um agente de IA controlem a projeção, criem automações e integrações com o OBS ou
+                montem o roteiro do culto a partir de uma descrição.
+              </span>
+
               <div className="flex items-center gap-2 text-caption text-muted-foreground">
                 <Lock className="h-3.5 w-3.5 shrink-0" />
-                <span>Comandos de alteração da CLI exigem que a janela do operador esteja aberta.</span>
+                <span>Os comandos só funcionam enquanto a janela do Cordis estiver aberta.</span>
               </div>
-
-              <CliStatusPills status={query.data} />
 
               {toggleMutation.isError && (
                 <span className="text-caption text-destructive">
@@ -183,8 +155,8 @@ export function CliAccessModal({ isOpen, onClose }: CliAccessModalProps) {
               key={group.id}
               group={group}
               isCliEnabled={isCliEnabled}
-              copiedKey={copiedKey.value}
-              onCopy={handleCopy}
+              isCopied={copiedGroupId.value === group.id}
+              onCopyPrompt={handleCopyPrompt}
             />
           ))}
         </Surface>

@@ -125,18 +125,13 @@ Instead of adding a separate menu entry, **replace the existing `AgentSkillsModa
   - `apps/ui/src/operator/OperatorView.tsx` (lines 47, 85) and `apps/ui/src/operator/components/OperatorModalsStack.tsx` (lines 13, 184-189): wire `CliAccessModal`.
 
 - **Visual layout (matching `RemoteServerControls.tsx` Slate Pro Studio language — `Modal`, `Surface`, `Switch`, `Badge`, `Button`):**
-  1. **Control Header — Permitir CLI (`Switch` → `cliConfig.enabled`):**
-     - Clear subtitle: `Ativa nesta máquina (127.0.0.1)` vs. `Desativada`.
-     - Fixed invariant notice right below (no toggle): *"Comandos de alteração da CLI exigem que a janela do operador esteja aberta."*
-  2. **Live Status Pills:** Operador conectado (`1`/`0`), Telão (`/projector`), Palco (`/stage`).
-  3. **Quick Commands & Automation Reference (migrated from `AgentSkillsModal`):**
-     - Grouped, copyable CLI command snippets for:
-       - **Projeção:** `cordis next`, `cordis prev`, `cordis clear`, `cordis blackout`
-       - **Roteiro & Acervo:** `cordis song search "Graça"`, `cordis bible search "amor"`, `cordis liturgy add-note "..."`
-       - **Automação & Logs:** `cordis automation list --json`, `cordis automation run <flowId> --json`, `cordis automation logs --json`
-       - **Diagnóstico:** `cordis status`
-     - Secondary **"Copiar Prompt para Agentes"** button per group so agent-workflow prompts stay accessible without dominating the screen.
-     - Visually dimmed/hinted when `enabled` is `false` (still copyable so users can explore before turning it on).
+  1. **Control Header — Permitir CLI (`Switch` → `cliConfig.enabled`) + single status badge (`Ativa` / `Desativada`):**
+     - Clear explanation: scripts or an AI agent can control projection, create OBS automations/integrations, or build the liturgy schedule from a description.
+     - Fixed invariant notice right below (no toggle, no window counters): *"Os comandos só funcionam enquanto a janela do Cordis estiver aberta."*
+  2. **Quick Commands & Agent Prompts Reference (migrated from `AgentSkillsModal`):**
+     - Ordered groups: **Montar roteiro do culto**, **Automações e OBS**, **Controle de projeção**, **Status e diagnóstico**.
+     - Single **`Copiar prompt`** button per group (`Copiado` feedback), with mono command preview underneath.
+     - Visually dimmed when `enabled` is `false` (still copyable so users can explore before turning it on).
 - Note on **File Size & Component Rules:** keep UI modal `<= 200` lines (extract static command catalog into a `.ts` file), use `useSignal` / TanStack Query v5 + Ky + Zod v4, max 12 props, no raw HTML controls.
 
 ---

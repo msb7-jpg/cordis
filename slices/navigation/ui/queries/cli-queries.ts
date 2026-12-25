@@ -25,6 +25,5 @@ export function cliAccessStatusQueryOptions(enabled: boolean) {
     queryKey: cliKeys.status(),
     queryFn: ({ signal }) => cliService.getAccessStatus(signal),
     enabled,
-    refetchInterval: enabled ? 3000 : false,
   });
 }

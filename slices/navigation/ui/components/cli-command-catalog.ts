@@ -1,6 +1,6 @@
 /**
  * @module slices/navigation/ui/components/cli-command-catalog
- * @description Catálogo estático de comandos copiáveis e prompts para a tela Linha de Comando (CLI).
+ * @description Catálogo estático de prompts e exemplos de comandos para a tela Linha de Comando (CLI).
  */
 
 /**
@@ -15,40 +15,40 @@ export interface CliCommandGroup {
 }
 
 /**
- * Grupos de comandos organizados por fluxo operacional (migrados de AgentSkillsModal).
+ * Grupos de fluxos com prompts prontos para agentes de IA e referência de comandos da CLI.
  */
 export const CLI_COMMAND_GROUPS: readonly CliCommandGroup[] = [
   {
-    id: 'projection',
-    title: 'Controle de Projeção',
-    description: 'Navega slides, limpa o telão ou alterna Blackout para scripts locais e atalhos.',
-    commands: 'cordis next\ncordis prev\ncordis clear\ncordis blackout',
-    agentPrompt:
-      'Controle a projeção ativa do Cordis pelo terminal usando `cordis next`, `cordis prev`, `cordis clear` e `cordis blackout`. Use `--json` para validar o estado retornado pela FSM.',
-  },
-  {
     id: 'liturgy',
-    title: 'Roteiro & Acervo Offline',
-    description: 'Pesquisa músicas e versículos offline e adiciona notas rápidas ao roteiro ativo.',
+    title: 'Montar roteiro do culto',
+    description: 'Cole uma descrição do culto e peça ao agente para buscar músicas, versículos e montar o roteiro.',
     commands:
       'cordis song search "Graça"\ncordis bible search "amor"\ncordis liturgy add-note "Aviso: Culto Jovem às 19h"',
     agentPrompt:
-      'Monte o roteiro do culto usando o CLI do Cordis: pesquise músicas (`cordis song search <termo>`), busque versículos (`cordis bible search <termo>`) e adicione notas (`cordis liturgy add-note "<texto>"`). Ao final, confirme com `cordis liturgy show --json`.',
+      'Use a CLI do Cordis para montar o roteiro do culto a partir da descrição que vou enviar abaixo: pesquise músicas (`cordis song search <termo>`), busque versículos (`cordis bible search <termo>`) e adicione notas ou avisos (`cordis liturgy add-note "<texto>"`). Ao final, confirme o resultado com `cordis liturgy show --json`.',
   },
   {
     id: 'automation',
-    title: 'Automações OBS & Logs',
-    description: 'Lista fluxos configurados, dispara testes de execução e inspeciona logs recentes.',
+    title: 'Automações e OBS',
+    description: 'Liste fluxos, teste integrações com o OBS e inspecione logs recentes.',
     commands: 'cordis automation list --json\ncordis automation run <flowId> --json\ncordis automation logs --json',
     agentPrompt:
-      'Use o CLI do Cordis para listar fluxos de automação (`cordis automation list --json`), executar um teste (`cordis automation run <flowId> --json`) e validar os logs (`cordis automation logs --json`).',
+      'Use a CLI do Cordis para consultar os fluxos de automação e integrações com o OBS (`cordis automation list --json`), disparar um teste do fluxo desejado (`cordis automation run <flowId> --json`) e revisar os logs recentes (`cordis automation logs --json`).',
+  },
+  {
+    id: 'projection',
+    title: 'Controle de projeção',
+    description: 'Avance ou volte slides, limpe o telão ou alterne Blackout pelo terminal.',
+    commands: 'cordis next\ncordis prev\ncordis clear\ncordis blackout',
+    agentPrompt:
+      'Controle o telão do Cordis pela CLI usando `cordis next`, `cordis prev`, `cordis clear` e `cordis blackout`. Use `--json` para confirmar o estado retornado após cada comando.',
   },
   {
     id: 'diagnostics',
-    title: 'Status & Diagnóstico',
-    description: 'Consulta telemetria em modo somente leitura mesmo quando a CLI está desativada.',
+    title: 'Status e diagnóstico',
+    description: 'Consulte o estado atual do Cordis em modo somente leitura.',
     commands: 'cordis status\ncordis status --json',
     agentPrompt:
-      'Consulte a telemetria atual do Cordis com `cordis status --json` para conferir modo ativo, clientes conectados e se a CLI está habilitada.',
+      'Consulte a telemetria atual do Cordis com `cordis status --json` para verificar o modo em exibição e se a CLI está habilitada.',
   },
 ];
