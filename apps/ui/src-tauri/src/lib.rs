@@ -58,6 +58,12 @@ fn close_app(app_handle: tauri::AppHandle) {
     app_handle.exit(0);
 }
 
+#[tauri::command]
+fn write_text_file(path: String, content: String) -> Result<(), String> {
+    std::fs::write(&path, content.as_bytes())
+        .map_err(|err| format!("Falha ao salvar arquivo em {path}: {err}"))
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let app = tauri::Builder::default()
@@ -68,9 +74,15 @@ pub fn run() {
                 let _ = main_win.set_focus();
             }
         }))
+        .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .invoke_handler(tauri::generate_handler![prepare_app_update, retry_boot, close_app])
+        .invoke_handler(tauri::generate_handler![
+            prepare_app_update,
+            retry_boot,
+            close_app,
+            write_text_file
+        ])
         .manage(daemon::DaemonProcess(Mutex::new(None)))
         .setup(|app| {
             #[cfg(not(debug_assertions))]

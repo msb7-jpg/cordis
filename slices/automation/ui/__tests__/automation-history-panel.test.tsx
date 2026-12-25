@@ -7,12 +7,14 @@ import { describe, expect, it } from 'bun:test';
 import { renderToString } from 'react-dom/server';
 import { ReactFlowProvider } from '@xyflow/react';
 import { AutomationHistoryPanel } from '../components/AutomationHistoryPanel';
+import { AutomationAddNodeMenu } from '../components/AutomationAddNodeMenu';
+import { filterNodePaletteGroups } from '../utils/automation-node-palette';
 import { AutomationCanvasToolbar } from '../components/AutomationCanvasToolbar';
 import { ActionNode } from '../components/ActionNode';
 import { formatCompactError } from '../hooks/automation-error-formatter';
 
 describe('Automation UI (labels & history trace)', () => {
-  it('exibe rótulos amigáveis em português sem jargão FSM na barra de ferramentas', () => {
+  it('exibe botão consolidado Adicionar Nó e filtra paleta por rótulo sem jargão FSM', () => {
     const html = renderToString(
       <AutomationCanvasToolbar
         obsConnected={false}
@@ -24,11 +26,23 @@ describe('Automation UI (labels & history trace)', () => {
       />,
     );
 
-    expect(html).toContain('Ação no Telão');
     expect(html).toContain('OBS Desconectado · Configurar');
-    expect(html).toContain('Requisição HTTP');
-    expect(html).toContain('Aguardar');
-    expect(html).not.toContain('Ação FSM');
+    expect(html).toContain('Adicionar Nó');
+    expect(html).toContain('Testar Fluxo');
+    expect(html).toContain('Salvar Regras');
+
+    const menuHtml = renderToString(<AutomationAddNodeMenu onAddNode={() => {}} />);
+    expect(menuHtml).toContain('add-node-menu-trigger');
+
+    const allGroups = filterNodePaletteGroups('');
+    const labels = allGroups.flatMap(group => group.items.map(item => item.label));
+    expect(labels).toContain('Ação no Telão');
+    expect(labels).toContain('Requisição HTTP');
+    expect(labels).toContain('Aguardar');
+    expect(labels).not.toContain('Ação FSM');
+
+    const filtered = filterNodePaletteGroups('lumikit');
+    expect(filtered.flatMap(group => group.items.map(item => item.kind))).toEqual(['ACTION_HTTP']);
   });
 
   it('exibe histórico com status e gatilho localizados', () => {

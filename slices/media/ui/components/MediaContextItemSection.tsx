@@ -87,7 +87,7 @@ function buildItemMenuActions(props: MediaContextItemSectionProps): ItemMenuActi
   });
   appendItemAction(actions, props.actions.onPreviewItem, {
     key: 'preview',
-    label: 'Visualizar Preview',
+    label: 'Visualizar Prévia',
     icon: Eye,
     iconClass: 'text-muted-foreground',
   });

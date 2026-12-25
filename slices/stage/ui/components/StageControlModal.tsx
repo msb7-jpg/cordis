@@ -1,6 +1,6 @@
 /**
  * @module slices/stage/ui/components/StageControlModal
- * @description Modal dedicado no Console do Operador para Palco/Recados, Cronômetros ou Alertas Lower Thirds.
+ * @description Modal dedicado no Console do Operador para Palco/Recados, Cronômetros ou Alertas na Tela.
  */
 
 import { useSignal } from '@preact/signals-react';
@@ -25,7 +25,7 @@ export interface StageControlModalProps {
 const SECTION_META: Record<StageModalTab, { title: string; shortLabel: string; icon: typeof Tv }> = {
   stage: { title: 'Palco & Recados', shortLabel: 'Palco', icon: Tv },
   timer: { title: 'Cronômetros & Contagem', shortLabel: 'Cronômetro', icon: Timer },
-  alerts: { title: 'Alertas Lower Third', shortLabel: 'Alertas', icon: Bell },
+  alerts: { title: 'Alertas na Tela', shortLabel: 'Alertas', icon: Bell },
 };
 
 const STAGE_TABS: readonly StageModalTab[] = ['stage', 'timer', 'alerts'];

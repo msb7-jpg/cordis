@@ -126,7 +126,7 @@ export function MediaGridCard({ item }: MediaGridCardProps) {
               onPreviewItem(item);
             }}
             aria-label={`Visualizar ${item.name}`}
-            title="Visualizar Preview Ampliado"
+            title="Visualizar Prévia Ampliada"
           >
             <Eye className="h-2.5 w-2.5" />
           </Button>

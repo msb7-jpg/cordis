@@ -89,7 +89,7 @@ function buildOperationEntries(
         createEntry('timer', <Timer className={iconClass} strokeWidth={1.75} />, 'Cronômetros & Contagem', () =>
           actions.onOpenStageControl?.('timer'),
         ),
-        createEntry('alerts', <Bell className={iconClass} strokeWidth={1.75} />, 'Alertas Lower Third', () =>
+        createEntry('alerts', <Bell className={iconClass} strokeWidth={1.75} />, 'Alertas na Tela', () =>
           actions.onOpenStageControl?.('alerts'),
         ),
       ]

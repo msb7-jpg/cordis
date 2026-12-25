@@ -4,6 +4,8 @@
  */
 
 import type { ActionCommand } from '@cordis/core';
+import { save } from '@tauri-apps/plugin-dialog';
+import { toast } from 'sonner';
 import { bibleService } from '@slices/bible/ui/services/bible-service';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
 import type { LiturgyFile, LiturgyItem } from '@slices/liturgy/contracts/liturgy-schema';
@@ -13,20 +15,58 @@ import { mediaPlaybackStore } from '@slices/media/ui/store/media-playback-store'
 import { stageService } from '@slices/stage/ui/services/stage-service';
 import type { MediaProjectInput } from './operator-projection-helpers';
 
+interface TauriInternalsWindow {
+  __TAURI_INTERNALS__?: {
+    invoke?: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
+  };
+}
+
+function getTauriInvoke(): ((cmd: string, args?: Record<string, unknown>) => Promise<unknown>) | null {
+  if (typeof window === 'undefined') return null;
+  const internals = (window as TauriInternalsWindow).__TAURI_INTERNALS__;
+  return typeof internals?.invoke === 'function' ? internals.invoke : null;
+}
+
+function fallbackBrowserDownload(jsonText: string, fileName: string): void {
+  const blob = new Blob([jsonText], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = fileName;
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
+
 /**
- * Exporta o roteiro litúrgico atual como arquivo JSON para download no navegador.
+ * Exporta o roteiro litúrgico atual como JSON via diálogo nativo do sistema (Tauri)
+ * ou download direto no navegador durante desenvolvimento web.
  *
  * @param liturgy - Arquivo de roteiro litúrgico carregado.
  */
 export function downloadLiturgyFile(liturgy: LiturgyFile): void {
-  const blob = new Blob([JSON.stringify(liturgy, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
   const safeName = (liturgy.title || 'roteiro-culto').toLowerCase().replace(/[^a-z0-9-_]+/gi, '-');
-  anchor.href = url;
-  anchor.download = `${safeName}.json`;
-  anchor.click();
-  URL.revokeObjectURL(url);
+  const fileName = `${safeName}.json`;
+  const jsonText = JSON.stringify(liturgy, null, 2);
+  const invoke = getTauriInvoke();
+
+  if (!invoke) {
+    fallbackBrowserDownload(jsonText, fileName);
+    return;
+  }
+
+  void save({
+    defaultPath: fileName,
+    filters: [{ name: 'Roteiro Cordis (JSON)', extensions: ['json'] }],
+  })
+    .then(async selectedPath => {
+      if (!selectedPath) return;
+      await invoke('write_text_file', { path: selectedPath, content: jsonText });
+      toast.success('Roteiro exportado com sucesso.');
+    })
+    .catch((error: unknown) => {
+      const detail = error instanceof Error ? error.message : 'Erro desconhecido ao salvar arquivo.';
+      toast.error(`Não foi possível exportar o roteiro: ${detail}`);
+    });
 }
 
 /**

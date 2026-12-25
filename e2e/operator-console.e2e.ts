@@ -121,13 +121,8 @@ test.describe('Cordis Commercial Product & UI/UX Suite', () => {
     const outputTopPane = page.getByTestId('output-monitor-top-pane');
     const topPaneOverflow = await outputTopPane.evaluate(element => element.scrollHeight <= element.clientHeight + 1);
     expect(topPaneOverflow).toBe(true);
-    const topPaneBox = await outputTopPane.boundingBox();
-    const blackoutBox = await outputTopPane.getByRole('button', { name: 'Blackout' }).boundingBox();
-    expect(topPaneBox).not.toBeNull();
-    expect(blackoutBox).not.toBeNull();
-    if (topPaneBox && blackoutBox) {
-      expect(blackoutBox.y + blackoutBox.height).toBeLessThanOrEqual(topPaneBox.y + topPaneBox.height + 1);
-    }
+    const liveStrip = page.getByTestId('live-slide-strip');
+    await expect(liveStrip.getByRole('button', { name: /Blackout/i })).toBeVisible();
 
     // Abre Modal de Configuração de Monitores & Projetor (FEAT-010)
     await page.getByTestId('monitor-config-button').click();

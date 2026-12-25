@@ -1,6 +1,5 @@
 import { createPortal } from 'react-dom';
 import { cn } from '@ui/lib/utils';
-import { useGlobalTooltip } from '@ui/core/hooks/useGlobalTooltip';
 
 const VIEWPORT_MARGIN_PX = 8;
 const TOOLTIP_GAP_PX = 8;
@@ -22,9 +21,9 @@ function computeTooltipPosition(anchorRect: DOMRect): { top: number; left: numbe
 }
 
 /**
- * Propriedades visuais do balão de tooltip renderizado em portal.
+ * Propriedades do balão de tooltip renderizado em portal.
  */
-interface TooltipBubbleProps {
+export interface TooltipBubbleProps {
   text: string;
   anchorRect: DOMRect;
   className?: string;
@@ -33,7 +32,7 @@ interface TooltipBubbleProps {
 /**
  * Balão de tooltip padronizado (Slate Pro Studio) sempre renderizado acima de modais e diálogos.
  */
-function TooltipBubble({ text, anchorRect, className }: TooltipBubbleProps) {
+export function TooltipBubble({ text, anchorRect, className }: TooltipBubbleProps) {
   if (typeof document === 'undefined') return null;
   const pos = computeTooltipPosition(anchorRect);
 
@@ -52,21 +51,4 @@ function TooltipBubble({ text, anchorRect, className }: TooltipBubbleProps) {
     </div>,
     document.body,
   );
-}
-
-/**
- * Propriedades da camada global de tooltips em portal.
- */
-export interface TooltipLayerProps {
-  delayMs?: number;
-}
-
-/**
- * Camada única montada na raiz da aplicação que converte atributos `title` nativos
- * em tooltips modernos em portal com delay de hover, garantindo z-index acima de modais.
- */
-export function TooltipLayer({ delayMs = 450 }: TooltipLayerProps) {
-  const active = useGlobalTooltip(delayMs);
-  if (!active) return null;
-  return <TooltipBubble text={active.text} anchorRect={active.anchorRect} />;
 }

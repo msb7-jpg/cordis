@@ -43,4 +43,10 @@ describe('CliConfigRepository', () => {
     const reader = new CliConfigRepository(TEST_CONFIG_PATH);
     expect(reader.getConfig()).toEqual({ enabled: false, autoStart: false });
   });
+
+  it('mescla atualizações parciais via updateConfig sem perder campos existentes', () => {
+    const repo = new CliConfigRepository(TEST_CONFIG_PATH);
+    expect(repo.updateConfig({ autoStart: true })).toEqual({ enabled: false, autoStart: true });
+    expect(repo.updateConfig({ enabled: true })).toEqual({ enabled: true, autoStart: true });
+  });
 });

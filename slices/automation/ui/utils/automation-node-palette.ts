@@ -9,7 +9,7 @@ import type { AutomationNode } from '../../contracts/automation-contracts';
 /**
  * Entrada individual exibida na paleta de criação de nós.
  */
-export interface NodePaletteItem {
+interface NodePaletteItem {
   kind: AutomationNode['kind'];
   label: string;
   description: string;
@@ -20,7 +20,7 @@ export interface NodePaletteItem {
 /**
  * Categoria exibida no menu suspenso `+ Adicionar Nó`.
  */
-export interface NodePaletteGroup {
+interface NodePaletteGroup {
   id: 'triggers' | 'logic' | 'actions';
   label: string;
   items: readonly NodePaletteItem[];
@@ -29,7 +29,7 @@ export interface NodePaletteGroup {
 /**
  * Grupos canônicos de nós do grafo DAG (estilo n8n / Power Automate).
  */
-export const NODE_PALETTE_GROUPS: readonly NodePaletteGroup[] = [
+const NODE_PALETTE_GROUPS: readonly NodePaletteGroup[] = [
   {
     id: 'triggers',
     label: 'Gatilhos',

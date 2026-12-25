@@ -9,7 +9,7 @@ import { useSignal } from '@preact/signals-react';
 /**
  * Estado reativo de um tooltip exibido em portal sobre o elemento ancorado.
  */
-export interface ActiveTooltipState {
+interface ActiveTooltipState {
   text: string;
   anchorRect: DOMRect;
 }
