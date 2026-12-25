@@ -43,7 +43,7 @@ export function AutomationAddNodeMenu({ onAddNode }: AutomationAddNodeMenuProps)
       </Button>
 
       {isOpen && (
-        <PopoverMenu align="right" width="lg" data-testid="add-node-menu-popover" className="overflow-hidden">
+        <PopoverMenu align="right" width="xl" data-testid="add-node-menu-popover" className="overflow-hidden">
           <Surface border="bottom" padding="x-sm">
             <SearchInput
               size="sm"
@@ -55,7 +55,7 @@ export function AutomationAddNodeMenu({ onAddNode }: AutomationAddNodeMenuProps)
             />
           </Surface>
 
-          <div className="max-h-80 overflow-y-auto py-1">
+          <div className="max-h-128 overflow-y-auto py-1">
             {filteredGroups.length === 0 ? (
               <p className="px-3 py-4 text-center text-xs text-muted-foreground">Nenhum nó encontrado.</p>
             ) : (

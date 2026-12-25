@@ -3,14 +3,14 @@ import { cn } from '@ui/lib/utils';
 
 export interface PopoverMenuProps extends HTMLAttributes<HTMLDivElement> {
   align?: 'left' | 'right';
-  width?: 'sm' | 'md' | 'lg';
+  width?: 'sm' | 'md' | 'lg' | 'xl';
 }
 
 /**
  * Painel flutuante padronizado para menus dropdown de barras de ferramentas.
  */
 export function PopoverMenu({ align = 'left', width = 'md', className, ...props }: PopoverMenuProps) {
-  const widthClass = width === 'sm' ? 'w-48' : width === 'lg' ? 'w-64' : 'w-56';
+  const widthClass = width === 'sm' ? 'w-48' : width === 'lg' ? 'w-64' : width === 'xl' ? 'w-80' : 'w-56';
   const alignClass = align === 'right' ? 'right-0' : 'left-0';
 
   return (
