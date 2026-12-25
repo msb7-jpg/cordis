@@ -3,6 +3,7 @@
  * @description Tipos e agrupamentos de opções da barra superior do operador.
  */
 
+import type { ScreenState } from '@cordis/core';
 import type { StageModalTab } from '@slices/stage/contracts/stage-contracts';
 
 /** Status operacional e alertas exibidos na barra superior. */
@@ -11,6 +12,8 @@ export interface OperatorTopBarStatus {
   monitorCount?: number;
   isOutputLive?: boolean;
   isBlackout?: boolean;
+  projectedAt?: number | null;
+  projectionMode?: ScreenState['mode'];
   hasActivePastorMessage?: boolean;
   hasRunningTimer?: boolean;
   hasActiveAlert?: boolean;

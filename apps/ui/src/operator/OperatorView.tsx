@@ -61,6 +61,8 @@ export function OperatorView(props: OperatorViewProps) {
           monitorCount: modals.monitors.length,
           isOutputLive: state.mode !== 'EMPTY' && !state.outputControl.blackout,
           isBlackout: state.outputControl.blackout,
+          projectedAt: state.projectedAt,
+          projectionMode: state.mode,
           hasActivePastorMessage: Boolean(stageState.pastorMessage),
           hasRunningTimer: stageState.timer.isRunning,
           hasActiveAlert: Boolean(stageState.activeAlert),
