@@ -113,7 +113,7 @@ async function handlePrefixMediaRoutes(
   }
 
   if (pathname.startsWith('/api/media/') && method === 'GET') {
-    const mediaItem = context.mediaRepo.getMediaById(pathname.replace('/api/media/', ''));
+    const mediaItem = context.mediaRepo.getMediaById(decodeURIComponent(pathname.replace('/api/media/', '')));
     if (!mediaItem) return jsonResponse({ ok: false, error: 'Item de mídia não encontrado' }, 404);
     return jsonResponse({ ok: true, data: mediaItem });
   }

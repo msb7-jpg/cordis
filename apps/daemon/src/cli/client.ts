@@ -116,13 +116,49 @@ interface CliDispatchResponse {
   clientCounts?: { total: number; operator: number; projector: number; stage: number; broadcast: number };
 }
 
-function exitWithCliError(context: CliContext, code: string, message: string): never {
+/**
+ * Encerra a CLI com código de saída 1 respeitando o formato `--json`.
+ *
+ * @param context - Contexto de execução da CLI.
+ * @param code - Código estruturado do erro.
+ * @param message - Mensagem legível para o operador.
+ */
+export function exitWithCliError(context: CliContext, code: string, message: string): never {
   if (context.isJson) {
     console.error(JSON.stringify({ ok: false, code, error: message }));
   } else {
     console.error(`\x1b[31m[Erro]\x1b[0m ${message}`);
   }
   process.exit(1);
+}
+
+/**
+ * Converte uma string exclusivamente numérica em inteiro não-negativo (rejeita `"2abc"`, `"-1"`, `"1.5"`, `""`).
+ *
+ * @param rawValue - Argumento textual informado pelo usuário.
+ * @returns Inteiro válido ou `null` quando inválido.
+ */
+export function parseStrictNonNegativeInt(rawValue: string): number | null {
+  const trimmed = rawValue.trim();
+  if (!/^\d+$/.test(trimmed)) return null;
+  const parsed = Number(trimmed);
+  return Number.isSafeInteger(parsed) ? parsed : null;
+}
+
+function parseErrorResponse(rawBody: string, status: number): CliErrorEnvelope {
+  try {
+    return JSON.parse(rawBody) as CliErrorEnvelope;
+  } catch {
+    return { error: rawBody || `HTTP ${status}` };
+  }
+}
+
+function parseSuccessJson<T>(context: CliContext, path: string, status: number, rawBody: string): T {
+  try {
+    return JSON.parse(rawBody) as T;
+  } catch {
+    exitWithCliError(context, 'INVALID_RESPONSE', `Resposta inválida (não-JSON) recebida de ${path} (HTTP ${status}).`);
+  }
 }
 
 /**
@@ -134,10 +170,9 @@ function exitWithCliError(context: CliContext, code: string, message: string): n
  * @returns Resposta formatada em JSON.
  */
 export async function requestApi<T = unknown>(context: CliContext, path: string, options?: RequestInit): Promise<T> {
-  const target = `${context.baseUrl}${path}`;
   let response: Response;
   try {
-    response = await fetch(target, {
+    response = await fetch(`${context.baseUrl}${path}`, {
       ...options,
       headers: {
         'Content-Type': 'application/json',
@@ -152,14 +187,9 @@ export async function requestApi<T = unknown>(context: CliContext, path: string,
     );
   }
 
+  const rawBody = await response.text();
   if (!response.ok) {
-    const rawBody = await response.text();
-    let parsedError: CliErrorEnvelope;
-    try {
-      parsedError = JSON.parse(rawBody) as CliErrorEnvelope;
-    } catch {
-      parsedError = { error: rawBody || `HTTP ${response.status}` };
-    }
+    const parsedError = parseErrorResponse(rawBody, response.status);
     exitWithCliError(
       context,
       parsedError.code || `HTTP_${response.status}`,
@@ -167,7 +197,7 @@ export async function requestApi<T = unknown>(context: CliContext, path: string,
     );
   }
 
-  return (await response.json()) as T;
+  return parseSuccessJson<T>(context, path, response.status, rawBody);
 }
 
 /**

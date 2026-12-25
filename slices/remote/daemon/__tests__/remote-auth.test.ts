@@ -41,4 +41,14 @@ describe('RemoteAuthManager (RF-26A, RF-26B)', () => {
     expect(manager.authorizeCommand(oldPreacher, { type: 'NAV_NEXT' }).authorized).toBe(false);
     expect(manager.authorizeCommand(rotated.preacherToken, { type: 'NAV_NEXT' }).authorized).toBe(true);
   });
+
+  it('rejeita tokens vazios/com espaços e bloqueia comandos fora do papel preacher', () => {
+    const manager = new RemoteAuthManager(4040, 3000);
+    const info = manager.getPairingInfo();
+
+    expect(manager.authorizeCommand('', { type: 'NAV_NEXT' }).authorized).toBe(false);
+    expect(manager.authorizeCommand('   ', { type: 'NAV_NEXT' }).authorized).toBe(false);
+    expect(manager.authorizeCommand(info.preacherToken, { type: 'CLEAR_SCREEN' }).authorized).toBe(false);
+    expect(manager.authorizeCommand(info.preacherToken, { type: 'CLEAR_OUTPUT_CONTROL' }).authorized).toBe(false);
+  });
 });

@@ -122,4 +122,47 @@ describe('cli-access-guard', () => {
     );
     expect(response).toBeNull();
   });
+
+  it('aceita endereços IPv6 de loopback (::1 e ::ffff:127.0.0.1)', () => {
+    for (const loopbackIp of ['::1', '::ffff:127.0.0.1']) {
+      const request = new Request('http://localhost:4040/api/cli/config');
+      expect(requireLoopbackAccess(request, createMockServer(loopbackIp))).toBeNull();
+    }
+  });
+
+  it('rejeita nonce com tamanho diferente/vazio e token remoto de role preacher', async () => {
+    const shortNonceReq = new Request('http://127.0.0.1:4040/api/stage/alert', {
+      method: 'POST',
+      headers: { [OPERATOR_SESSION_HEADER]: 'short' },
+    });
+    const shortNonceRes = authorizeSharedMutation(shortNonceReq, createMockServer('127.0.0.1'), createMockContext());
+    expect(shortNonceRes?.status).toBe(403);
+    const shortNonceJson = await shortNonceRes?.json();
+    expect(shortNonceJson?.code).toBe(CliErrorCode.CLI_DISABLED);
+
+    const preacherReq = new Request('http://192.168.1.50:4040/api/stage/alert', {
+      method: 'POST',
+      headers: { [REMOTE_TOKEN_HEADER]: 'prc-valid' },
+    });
+    const preacherRes = authorizeSharedMutation(
+      preacherReq,
+      createMockServer('192.168.1.25'),
+      createMockContext({
+        remoteAuth: {
+          verifyToken: () => ({ valid: true, role: 'preacher', enabled: true }),
+        } as unknown as RemoteAuthManager,
+      }),
+    );
+    expect(preacherRes?.status).toBe(403);
+    const preacherJson = await preacherRes?.json();
+    expect(preacherJson?.code).toBe(CliErrorCode.LOOPBACK_ONLY);
+  });
+
+  it('falha fechado quando request.url é inválida e requestIP está ausente', async () => {
+    const brokenReq = { url: 'not-a-valid-url', headers: new Headers() } as unknown as Request;
+    const response = requireLoopbackAccess(brokenReq);
+    expect(response?.status).toBe(403);
+    const json = await response?.json();
+    expect(json?.code).toBe(CliErrorCode.LOOPBACK_ONLY);
+  });
 });

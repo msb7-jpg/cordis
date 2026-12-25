@@ -41,6 +41,41 @@ describe('FSM Reducer', () => {
 
     const prev = fsmReducer(beyond, { type: 'NAV_PREV' });
     expect(prev.foreground.slideIndex).toBe(0);
+
+    // Não deve ficar negativo
+    const beforeFirst = fsmReducer(prev, { type: 'NAV_PREV' });
+    expect(beforeFirst.foreground.slideIndex).toBe(0);
+    expect(beforeFirst).toBe(prev);
+  });
+
+  it('protege NAV_GOTO e PRESENT_ITEM contra índices negativos, fora do limite, NaN e Infinity', () => {
+    const presenting = fsmReducer(INITIAL_SCREEN_STATE, {
+      type: 'PRESENT_ITEM',
+      itemId: 'hino-edge',
+      mode: 'SONG',
+      foreground: {
+        title: 'Hino Edge',
+        content: ['L1'],
+        slides: [{ content: ['L1'] }, { content: ['L2'] }, { content: ['L3'] }],
+        slideIndex: 999,
+        totalSlides: 3,
+      },
+    });
+    expect(presenting.foreground.slideIndex).toBe(2);
+    expect(presenting.foreground.content).toEqual(['L3']);
+
+    expect(fsmReducer(presenting, { type: 'NAV_GOTO', slideIndex: -10 }).foreground.slideIndex).toBe(0);
+    expect(fsmReducer(presenting, { type: 'NAV_GOTO', slideIndex: 99999 }).foreground.slideIndex).toBe(2);
+    expect(fsmReducer(presenting, { type: 'NAV_GOTO', slideIndex: Number.NaN }).foreground.slideIndex).toBe(2);
+    expect(
+      fsmReducer(presenting, { type: 'NAV_GOTO', slideIndex: Number.POSITIVE_INFINITY }).foreground.slideIndex,
+    ).toBe(2);
+  });
+
+  it('ignora navegação quando totalSlides é 0', () => {
+    expect(fsmReducer(INITIAL_SCREEN_STATE, { type: 'NAV_NEXT' })).toBe(INITIAL_SCREEN_STATE);
+    expect(fsmReducer(INITIAL_SCREEN_STATE, { type: 'NAV_PREV' })).toBe(INITIAL_SCREEN_STATE);
+    expect(fsmReducer(INITIAL_SCREEN_STATE, { type: 'NAV_GOTO', slideIndex: 5 })).toBe(INITIAL_SCREEN_STATE);
   });
 
   it('limpa texto e slides de foreground quando PRESENT_ITEM possui mode MEDIA', () => {
@@ -139,6 +174,10 @@ describe('FsmEngine & ReturnStack', () => {
     expect(engine.getState().activeItemId).toBe('versiculo-rapido');
 
     // Retorno da interrupção
+    engine.returnFromInterrupt();
+    expect(engine.getState().activeItemId).toBe('hino-principal');
+
+    // Edge case: retorno extra com pilha vazia não quebra nem corrompe o estado
     engine.returnFromInterrupt();
     expect(engine.getState().activeItemId).toBe('hino-principal');
   });

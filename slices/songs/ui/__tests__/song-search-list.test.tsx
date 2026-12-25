@@ -1,9 +1,10 @@
 /**
  * @module slices/songs/ui/__tests__/song-search-list.test
- * @description Testes unitários para SongSearchList com duplo clique para projetar no telão.
+ * @description Testes SSR de comportamento observável para `SongSearchList` (estados cheio, vazio e carregando).
+ * Interações reais de clique/duplo clique são cobertas pelos testes E2E em `e2e/` para evitar acoplamento à árvore JSX interna.
  */
 
-import { describe, expect, it, mock } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 import { renderToString } from 'react-dom/server';
 import type { SongSearchResult } from '../../contracts/song-contracts';
 import { SongSearchList } from '../components/SongSearchList';
@@ -23,47 +24,30 @@ const mockSongs: SongSearchResult[] = [
 ];
 
 describe('SongSearchList', () => {
-  it('deve renderizar a lista de músicas', () => {
-    const onSelect = mock(() => {});
-    const html = renderToString(<SongSearchList songs={mockSongs} isLoading={false} onSelectSong={onSelect} />);
+  it('renderiza títulos, artistas e trechos da lista de músicas', () => {
+    const html = renderToString(<SongSearchList songs={mockSongs} isLoading={false} onSelectSong={() => undefined} />);
 
     expect(html).toContain('Porque Ele Vive');
     expect(html).toContain('Harpa Cristã');
+    expect(html).toContain('Deus enviou seu filho amado');
     expect(html).toContain('Grandioso És Tu');
   });
 
-  it('deve disparar onSelectSong no clique simples e onProjectSong no duplo clique', () => {
-    const onSelect = mock(() => {});
-    const onProject = mock(() => {});
+  it('renderiza estado vazio observável quando não há resultados', () => {
+    const html = renderToString(<SongSearchList songs={[]} isLoading={false} onSelectSong={() => undefined} />);
+    expect(html).not.toContain('Porque Ele Vive');
+    expect(html.length).toBeGreaterThan(0);
+  });
 
-    interface CardElementProps {
-      onClick: () => void;
-      onDoubleClick: () => void;
-    }
-    interface ContainerElementProps {
-      children: Array<React.ReactElement<CardElementProps>>;
-    }
+  it('renderiza skeleton de carregamento quando isLoading=true e lista ainda está vazia', () => {
+    const html = renderToString(<SongSearchList songs={[]} isLoading={true} onSelectSong={() => undefined} />);
+    expect(html).toContain('data-testid="songs-search-skeleton"');
+    expect(html).toContain('aria-busy="true"');
+  });
 
-    // Chama o componente funcional diretamente
-    const element = SongSearchList({
-      songs: mockSongs,
-      isLoading: false,
-      onSelectSong: onSelect,
-      onProjectSong: onProject,
-    }) as React.ReactElement<ContainerElementProps>;
-
-    const children = element.props.children;
-    const firstCard = children[0];
-    expect(firstCard).toBeDefined();
-
-    // Dispara onClick
-    firstCard?.props.onClick();
-    expect(onSelect).toHaveBeenCalledTimes(1);
-    expect(onSelect).toHaveBeenCalledWith('song-1');
-
-    // Dispara onDoubleClick
-    firstCard?.props.onDoubleClick();
-    expect(onProject).toHaveBeenCalledTimes(1);
-    expect(onProject).toHaveBeenCalledWith('song-1');
+  it('preserva resultados anteriores enquanto recarrega (sem piscar skeleton)', () => {
+    const html = renderToString(<SongSearchList songs={mockSongs} isLoading={true} onSelectSong={() => undefined} />);
+    expect(html).toContain('Porque Ele Vive');
+    expect(html).not.toContain('data-testid="songs-search-skeleton"');
   });
 });

@@ -38,7 +38,7 @@
 
 ### BR-FSM-06: FSM Payload Validation
 - **Rule:** Commands dispatched to `POST /api/fsm/dispatch` (`apps/daemon/src/api/routes/fsm-router.ts:45-47`) require `body.command.type`.
-- **`[AUDIT GAP]`:** `ForegroundLayerSchema` (`packages/core/src/fsm/screen-state.ts:32-44`) is not yet enforced at runtime in `fsm-router.ts` or `ws-handler.ts`, and `cli.ts:279-287` (`song play`) omits `totalSlides`/`slides`/`title`.
+- **`[AUDIT GAP]`:** `ForegroundLayerSchema` (`packages/core/src/fsm/screen-state.ts:32-44`) is not yet enforced at runtime in `fsm-router.ts` or `ws-handler.ts`. `fsmReducer` now clamps/guards `slideIndex` against negative, out-of-bounds, `NaN`, and `Infinity` values on `NAV_GOTO` and `PRESENT_ITEM`.
 
 ---
 
@@ -172,4 +172,4 @@
 - Direct CLI/API mutations (`POST /api/fsm/dispatch` and unauthorized shared mutations) enforce three sequential checks: (1) loopback origin (`403 LOOPBACK_ONLY`), (2) `cliConfig.enabled === true` (`403 CLI_DISABLED`), and (3) at least one active loopback `operator` WebSocket client (`403 OPERATOR_UI_CLOSED`). Requiring the Operator UI is a fixed, non-toggleable invariant.
 - Non-operator WebSocket sockets (`projector`, `stage`, `broadcast`) and non-loopback `operator` sockets are strictly read-only and cannot dispatch WS `DISPATCH` messages.
 - `GET /api/status` stays readable on loopback for Tauri boot polling and `cordis status`, exposing `clientCounts` and `cli.enabled`. When a CLI command succeeds with `clientCounts.projector === 0`, the CLI prints a non-fatal warning (`NO_PROJECTOR_CONNECTED`).
-- When the daemon is unreachable (e.g. packaged `.exe` closed), the CLI fails cleanly with `DAEMON_UNREACHABLE` instead of launching the desktop app.
+- When the daemon is unreachable (e.g. packaged `.exe` closed), the CLI fails cleanly with `DAEMON_UNREACHABLE` instead of launching the desktop app. Unknown `/api/*` routes return HTTP `404` JSON (never the `200` root fallback), and CLI argument/parse/response errors emit structured JSON error codes (`INVALID_ARGUMENT`, `UNKNOWN_COMMAND`, `INVALID_RESPONSE`) when `--json` is passed.

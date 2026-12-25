@@ -20,7 +20,7 @@ import type { Server } from 'bun';
 import type { WebSocketData } from '../ws/ws-handler';
 import { isLoopbackRequest } from './cli-access-guard';
 import type { ApiContext } from './context';
-import { CORS_HEADERS } from './context';
+import { CORS_HEADERS, jsonResponse } from './context';
 import { handleCliRoutes } from './routes/cli-router';
 import { handleFsmRoutes } from './routes/fsm-router';
 import { handleStatusRoute } from './routes/status-router';
@@ -111,6 +111,9 @@ export function createApiRouter(context: ApiContext) {
       const staticResponse = handleStaticAssets(request, targetUrl, context);
       if (staticResponse) return staticResponse;
 
+      if (targetUrl.pathname.startsWith('/api/')) {
+        return jsonResponse({ ok: false, error: `Rota não encontrada: ${targetUrl.pathname}` }, 404);
+      }
       return new Response('Cordis Daemon Active', { status: 200, headers: CORS_HEADERS });
     },
   };
