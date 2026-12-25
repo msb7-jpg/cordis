@@ -27,10 +27,12 @@ const mockSong: Song = {
 };
 
 describe('SongStanzaGrid', () => {
-  it('deve renderizar a capa minimalista sem numeração 00 ou contagem de estrofes', () => {
+  it('deve renderizar a capa minimalista sem rótulo Título, sem travessão duplicado, sem 00 e sem contagem de estrofes', () => {
     const html = renderToString(<SongStanzaGrid song={mockSong} />);
 
-    expect(html).toContain('Título');
+    expect(html).toContain('data-testid="song-cover-card"');
+    expect(html).not.toContain('Título');
+    expect(html).not.toContain('—');
     expect(html).toContain('Maranata');
     expect(html).toContain('Ministério Avivah');
     expect(html).not.toContain('>00<');

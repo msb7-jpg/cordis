@@ -38,12 +38,7 @@ export function SongStanzaGrid({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="mb-1 flex items-center justify-between gap-2 text-ui">
-        <div className="flex min-w-0 items-center gap-2">
-          <span className="truncate font-semibold tracking-tight text-foreground">
-            {song.title} <span className="font-normal text-muted-foreground">— {song.artist}</span>
-          </span>
-        </div>
+      <div className="flex items-center justify-end">
         <Button
           variant="ghost"
           size="sm"
@@ -58,6 +53,7 @@ export function SongStanzaGrid({
 
       {/* Slide 0: Capa da Música (Título & Artista) */}
       <Card
+        data-testid="song-cover-card"
         variant={isCoverLive ? 'positive' : isCoverFocused ? 'muted' : 'ghost'}
         padding="md"
         interactive
@@ -66,10 +62,9 @@ export function SongStanzaGrid({
         className="group relative flex"
       >
         <div className="flex-1 min-w-0">
-          <span className="mb-0.5 block text-caption font-medium uppercase tracking-wider text-subtle-foreground">
-            Título
-          </span>
-          <p className="truncate font-sans text-sm font-medium leading-relaxed text-foreground">{song.title}</p>
+          <p className="truncate font-sans text-base font-semibold leading-snug tracking-tight text-foreground">
+            {song.title}
+          </p>
           {song.artist && <p className="mt-0.5 truncate font-sans text-xs text-muted-foreground">{song.artist}</p>}
         </div>
       </Card>
