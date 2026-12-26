@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
-import { AnimatePresence, m } from 'motion/react';
+import { AnimatePresence, MotionGlobalConfig, m, useReducedMotion } from 'motion/react';
 import { X } from '@ui/components/ui/icons';
 import { cn } from '@ui/lib/utils';
 import { Button } from './button';
@@ -15,7 +15,13 @@ interface FrameRect {
   top: number;
   width: number;
   height: number;
-  borderRadius: number;
+}
+
+interface TransformState {
+  x: number;
+  y: number;
+  scale: number;
+  clipPath: string;
 }
 
 function computeTargetRect(aspectRatio?: number): FrameRect {
@@ -37,7 +43,6 @@ function computeTargetRect(aspectRatio?: number): FrameRect {
     top: Math.round((viewportHeight - height) / 2),
     width: Math.round(width),
     height: Math.round(height),
-    borderRadius: TARGET_RADIUS_PX,
   };
 }
 
@@ -47,25 +52,42 @@ function measureOriginRect(originSelector?: string): FrameRect | null {
   if (!element) return null;
   const rect = element.getBoundingClientRect();
   if (rect.width <= 0 || rect.height <= 0) return null;
+  return { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
+}
+
+function computeOriginTransform(origin: FrameRect, target: FrameRect): TransformState {
+  const originCenterX = origin.left + origin.width / 2;
+  const originCenterY = origin.top + origin.height / 2;
+  const targetCenterX = target.left + target.width / 2;
+  const targetCenterY = target.top + target.height / 2;
+  const scale = Math.max(origin.width / target.width, origin.height / target.height);
+  const cropX = Math.max(0, (target.width - origin.width / scale) / 2);
+  const cropY = Math.max(0, (target.height - origin.height / scale) / 2);
+  const radius = ORIGIN_RADIUS_PX / scale;
+
   return {
-    left: Math.round(rect.left),
-    top: Math.round(rect.top),
-    width: Math.round(rect.width),
-    height: Math.round(rect.height),
-    borderRadius: ORIGIN_RADIUS_PX,
+    x: originCenterX - targetCenterX,
+    y: originCenterY - targetCenterY,
+    scale,
+    clipPath: `inset(${cropY.toFixed(1)}px ${cropX.toFixed(1)}px ${cropY.toFixed(1)}px ${cropX.toFixed(1)}px round ${radius.toFixed(1)}px)`,
   };
 }
 
-function buildFallbackRect(target: FrameRect): FrameRect {
-  const scale = 0.92;
-  const width = Math.round(target.width * scale);
-  const height = Math.round(target.height * scale);
+function buildTargetTransform(): TransformState {
   return {
-    left: Math.round(target.left + (target.width - width) / 2),
-    top: Math.round(target.top + (target.height - height) / 2),
-    width,
-    height,
-    borderRadius: TARGET_RADIUS_PX,
+    x: 0,
+    y: 0,
+    scale: 1,
+    clipPath: `inset(0px 0px 0px 0px round ${TARGET_RADIUS_PX}px)`,
+  };
+}
+
+function buildFallbackTransform(): TransformState {
+  return {
+    x: 0,
+    y: 0,
+    scale: 0.92,
+    clipPath: `inset(0px 0px 0px 0px round ${TARGET_RADIUS_PX}px)`,
   };
 }
 
@@ -79,13 +101,13 @@ export interface LightboxProps {
   closeLabel?: string;
   testId?: string;
   className?: string;
+  onOpenComplete?: () => void;
   children: ReactNode;
 }
 
 /**
- * Lightbox em tela cheia sem bordas com transição FLIP spring (`ui-layouts/media-modal`)
- * em camada `fixed` independente — evita clipping de containers com scroll, telas pretas no
- * fechamento e distorção de proporção. Sem `backdrop-filter` animado para fluidez no WebView/Tauri.
+ * Lightbox em tela cheia sem bordas com transição FLIP spring GPU-composited
+ * (`transform` + `clip-path`, sem reflow de `width`/`height`) inspirada em `ui-layouts/media-modal`.
  */
 export function Lightbox({
   isOpen,
@@ -97,8 +119,11 @@ export function Lightbox({
   closeLabel = 'Fechar visualização',
   testId,
   className,
+  onOpenComplete,
   children,
 }: LightboxProps) {
+  const prefersReducedMotion = useReducedMotion();
+
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -108,12 +133,20 @@ export function Lightbox({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
+  useEffect(() => {
+    if (!isOpen || !onOpenComplete) return;
+    if (MotionGlobalConfig.skipAnimations || prefersReducedMotion) {
+      onOpenComplete();
+    }
+  }, [isOpen, onOpenComplete, prefersReducedMotion]);
+
   const targetRect = computeTargetRect(aspectRatio);
   const originRect = isOpen ? measureOriginRect(originSelector) : null;
-  const startRect = originRect ?? buildFallbackRect(targetRect);
+  const startTransform = originRect ? computeOriginTransform(originRect, targetRect) : buildFallbackTransform();
+  const targetTransform = buildTargetTransform();
   const exitTransition = {
     ...STUDIO_TRANSITION.mediaModalSpring,
-    opacity: { duration: 0.14, delay: 0.14, ease: STUDIO_EASE_IN },
+    opacity: { duration: 0.14, delay: 0.12, ease: STUDIO_EASE_IN },
   };
 
   return (
@@ -137,11 +170,15 @@ export function Lightbox({
         <m.div
           key={originSelector ?? 'lightbox-media'}
           data-slot="lightbox-media"
-          initial={{ ...startRect, opacity: originRect ? 1 : 0 }}
-          animate={{ ...targetRect, opacity: 1, transition: STUDIO_TRANSITION.mediaModalSpring }}
-          exit={{ ...startRect, opacity: 0, transition: exitTransition }}
+          style={targetRect}
+          initial={{ ...startTransform, opacity: originRect ? 1 : 0 }}
+          animate={{ ...targetTransform, opacity: 1, transition: STUDIO_TRANSITION.mediaModalSpring }}
+          exit={{ ...startTransform, opacity: 0, transition: exitTransition }}
+          onAnimationComplete={() => {
+            if (isOpen) onOpenComplete?.();
+          }}
           onClick={event => event.stopPropagation()}
-          className={cn('fixed z-50 overflow-hidden bg-canvas will-change-[left,top,width,height]', className)}
+          className={cn('fixed z-50 overflow-hidden bg-canvas will-change-[transform,clip-path]', className)}
         >
           {children}
         </m.div>
