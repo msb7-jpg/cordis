@@ -5,7 +5,7 @@
 
 import { Power, Wifi } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
-import { Select } from '@ui/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ui/components/ui/select';
 import { Surface } from '@ui/components/ui/surface';
 import { Switch } from '@ui/components/ui/switch';
 import type { RemoteServerConfig } from '../../contracts/remote-contracts';
@@ -63,18 +63,20 @@ export function RemoteServerControls({
           <span>Interface / IP:</span>
         </span>
         <Select
-          variant="recessed"
-          size="sm"
           value={serverConfig.selectedHost}
           disabled={isUpdatingConfig}
-          onChange={event => void onUpdateConfig({ selectedHost: event.target.value })}
-          className="max-w-64 flex-1"
+          onValueChange={nextHost => void onUpdateConfig({ selectedHost: nextHost })}
         >
-          {availableHosts.map(host => (
-            <option key={host.address} value={host.address}>
-              {host.label}
-            </option>
-          ))}
+          <SelectTrigger variant="recessed" size="sm" className="max-w-64 flex-1" aria-label="Interface / IP">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {availableHosts.map(host => (
+              <SelectItem key={host.address} value={host.address}>
+                {host.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
         </Select>
       </Surface>
     </Surface>

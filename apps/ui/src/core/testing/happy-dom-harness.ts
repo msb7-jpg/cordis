@@ -20,6 +20,7 @@ const GLOBAL_KEYS = [
   'KeyboardEvent',
   'DocumentFragment',
   'ResizeObserver',
+  'MutationObserver',
   'getComputedStyle',
   'IS_REACT_ACT_ENVIRONMENT',
 ] as const;
@@ -91,8 +92,26 @@ function installDomGlobals(domWindow: Window): void {
   setGlobalValue('KeyboardEvent', domWindow.KeyboardEvent);
   setGlobalValue('DocumentFragment', domWindow.DocumentFragment);
   setGlobalValue('ResizeObserver', NoopResizeObserver);
+  setGlobalValue('MutationObserver', domWindow.MutationObserver);
   setGlobalValue('getComputedStyle', domWindow.getComputedStyle.bind(domWindow));
   setGlobalValue('IS_REACT_ACT_ENVIRONMENT', true);
+}
+
+/**
+ * Executa um callback assíncrono com globais `happy-dom` ativos (ex.: import dinâmico de módulos Radix UI que avaliam `canUseDOM` no import).
+ *
+ * @param loader - Função assíncrona executada com `window` e `document` disponíveis.
+ * @returns Valor retornado por `loader`.
+ */
+export async function withHappyDomGlobals<T>(loader: () => Promise<T>): Promise<T> {
+  const savedGlobals = captureGlobals();
+  const domWindow = new Window({ url: 'http://localhost:3000' });
+  installDomGlobals(domWindow);
+  try {
+    return await loader();
+  } finally {
+    restoreGlobals(savedGlobals);
+  }
 }
 
 /**

@@ -7,11 +7,12 @@ import { Trash2, Copy, Sliders, X } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Input } from '@ui/components/ui/input';
 import { Field } from '@ui/components/ui/label';
-import { Select } from '@ui/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ui/components/ui/select';
 import { Surface } from '@ui/components/ui/surface';
-import type { AutomationNode, ConditionOperator, TriggerType } from '../../contracts/automation-contracts';
-import { CONDITION_FIELD_CATALOG, OPERATOR_CATALOG, TRIGGER_CATALOG } from '../../contracts/automation-field-catalog';
+import type { AutomationNode, TriggerType } from '../../contracts/automation-contracts';
+import { TRIGGER_CATALOG } from '../../contracts/automation-field-catalog';
 import { AutomationActionFields } from './AutomationActionFields';
+import { AutomationConditionFields } from './AutomationConditionFields';
 
 interface AutomationNodeInspectorProps {
   node: AutomationNode;
@@ -27,7 +28,6 @@ interface NodeFieldGroupProps {
 }
 
 const TRIGGER_TYPES = Object.keys(TRIGGER_CATALOG) as TriggerType[];
-const DEFAULT_CONDITION_CONFIG = { field: 'mode', operator: 'equals' as ConditionOperator, value: 'SONG' };
 
 function TriggerNodeFields({ node, onUpdateNode }: NodeFieldGroupProps) {
   const triggerType = node.triggerConfig?.type ?? 'ON_SLIDE_CHANGE';
@@ -35,21 +35,24 @@ function TriggerNodeFields({ node, onUpdateNode }: NodeFieldGroupProps) {
     <>
       <Field label="Tipo de Gatilho" hint={TRIGGER_CATALOG[triggerType].description}>
         <Select
-          variant="recessed"
-          size="sm"
           value={triggerType}
-          onChange={event =>
+          onValueChange={nextType =>
             onUpdateNode(node.id, prev => ({
               ...prev,
-              triggerConfig: { ...prev.triggerConfig, type: event.target.value as TriggerType },
+              triggerConfig: { ...prev.triggerConfig, type: nextType as TriggerType },
             }))
           }
         >
-          {TRIGGER_TYPES.map(type => (
-            <option key={type} value={type}>
-              {TRIGGER_CATALOG[type].label}
-            </option>
-          ))}
+          <SelectTrigger variant="recessed" size="sm" aria-label="Tipo de Gatilho">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {TRIGGER_TYPES.map(type => (
+              <SelectItem key={type} value={type}>
+                {TRIGGER_CATALOG[type].label}
+              </SelectItem>
+            ))}
+          </SelectContent>
         </Select>
       </Field>
       {triggerType === 'ON_HTTP_WEBHOOK' && (
@@ -70,91 +73,6 @@ function TriggerNodeFields({ node, onUpdateNode }: NodeFieldGroupProps) {
             placeholder="ex: cena-louvor"
           />
         </Field>
-      )}
-    </>
-  );
-}
-
-function ConditionNodeFields({ node, onUpdateNode }: NodeFieldGroupProps) {
-  const condition = node.conditionConfig ?? DEFAULT_CONDITION_CONFIG;
-  const fieldMeta = CONDITION_FIELD_CATALOG.find(item => item.id === condition.field) ?? CONDITION_FIELD_CATALOG[0]!;
-  const patchCondition = (patch: Partial<NonNullable<AutomationNode['conditionConfig']>>) =>
-    onUpdateNode(node.id, prev => ({
-      ...prev,
-      conditionConfig: { ...DEFAULT_CONDITION_CONFIG, ...prev.conditionConfig, ...patch },
-    }));
-
-  const selectedOperator = fieldMeta.allowedOperators.includes(condition.operator)
-    ? condition.operator
-    : fieldMeta.defaultOperator;
-
-  return (
-    <>
-      <Field label="Campo Avaliado" hint={fieldMeta.description}>
-        <Select
-          variant="recessed"
-          size="sm"
-          value={fieldMeta.id}
-          onChange={event => {
-            const nextField =
-              CONDITION_FIELD_CATALOG.find(item => item.id === event.target.value) ?? CONDITION_FIELD_CATALOG[0]!;
-            patchCondition({ field: nextField.id, operator: nextField.defaultOperator, value: nextField.defaultValue });
-          }}
-        >
-          {CONDITION_FIELD_CATALOG.map(item => (
-            <option key={item.id} value={item.id}>
-              {item.label}
-            </option>
-          ))}
-        </Select>
-      </Field>
-      <Field label="Operador" hint={OPERATOR_CATALOG[selectedOperator].description}>
-        <Select
-          variant="recessed"
-          size="sm"
-          value={selectedOperator}
-          onChange={event => patchCondition({ operator: event.target.value as ConditionOperator })}
-        >
-          {fieldMeta.allowedOperators.map(operator => (
-            <option key={operator} value={operator}>
-              {OPERATOR_CATALOG[operator].label}
-            </option>
-          ))}
-        </Select>
-      </Field>
-      <Field label="Valor Esperado">
-        {fieldMeta.inputKind === 'select' && fieldMeta.options ? (
-          <Select
-            variant="recessed"
-            size="sm"
-            value={condition.value}
-            onChange={event => patchCondition({ value: event.target.value })}
-          >
-            {fieldMeta.options.map(option => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </Select>
-        ) : (
-          <Input
-            variant="recessed"
-            size="sm"
-            type={fieldMeta.inputKind === 'number' ? 'number' : 'text'}
-            value={condition.value}
-            onChange={event => patchCondition({ value: event.target.value })}
-          />
-        )}
-      </Field>
-      {fieldMeta.suggestions && (
-        <div className="flex flex-wrap items-center gap-1">
-          <span className="text-2xs text-subtle-foreground">Sugestões:</span>
-          {fieldMeta.suggestions.map(suggestion => (
-            <Button key={suggestion} variant="outline" size="xs" onClick={() => patchCondition({ value: suggestion })}>
-              {suggestion}
-            </Button>
-          ))}
-        </div>
       )}
     </>
   );
@@ -201,7 +119,7 @@ export function AutomationNodeInspector({
       </Field>
 
       {node.kind === 'TRIGGER' && <TriggerNodeFields node={node} onUpdateNode={onUpdateNode} />}
-      {node.kind === 'CONDITION' && <ConditionNodeFields node={node} onUpdateNode={onUpdateNode} />}
+      {node.kind === 'CONDITION' && <AutomationConditionFields node={node} onUpdateNode={onUpdateNode} />}
       <AutomationActionFields node={node} onUpdateNode={onUpdateNode} />
 
       <Surface border="top" padding="t-md" gap="sm" className="mt-auto flex">

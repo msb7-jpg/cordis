@@ -5,7 +5,7 @@
 
 import { Input } from '@ui/components/ui/input';
 import { Field } from '@ui/components/ui/label';
-import { Select } from '@ui/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ui/components/ui/select';
 import type { AutomationNode } from '../../contracts/automation-contracts';
 import {
   FSM_COMMAND_CATALOG,
@@ -36,11 +36,9 @@ export function AutomationFsmActionFields({ node, onUpdateNode }: AutomationFsmA
     <>
       <Field label="Comando do Telão" hint={meta.description}>
         <Select
-          variant="recessed"
-          size="sm"
           value={fsmConfig.commandType}
-          onChange={event => {
-            const nextCommand = event.target.value as FsmAutomationCommand;
+          onValueChange={nextValue => {
+            const nextCommand = nextValue as FsmAutomationCommand;
             onUpdateNode(node.id, prev => ({
               ...prev,
               actionFsmConfig: {
@@ -51,35 +49,43 @@ export function AutomationFsmActionFields({ node, onUpdateNode }: AutomationFsmA
             }));
           }}
         >
-          {FSM_COMMANDS.map(cmd => (
-            <option key={cmd} value={cmd}>
-              {FSM_COMMAND_CATALOG[cmd].label}
-            </option>
-          ))}
+          <SelectTrigger variant="recessed" size="sm" aria-label="Comando do Telão">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {FSM_COMMANDS.map(cmd => (
+              <SelectItem key={cmd} value={cmd}>
+                {FSM_COMMAND_CATALOG[cmd].label}
+              </SelectItem>
+            ))}
+          </SelectContent>
         </Select>
       </Field>
 
       {meta.fieldGroup === 'outputControl' && (
         <Field label="Alvo do Controle de Saída">
           <Select
-            variant="recessed"
-            size="sm"
             value={fsmConfig.outputControlTarget ?? 'clearText'}
-            onChange={event =>
+            onValueChange={nextTarget =>
               onUpdateNode(node.id, prev => ({
                 ...prev,
                 actionFsmConfig: {
                   ...fsmConfig,
-                  outputControlTarget: event.target.value as 'blackout' | 'clearText' | 'clearBg' | 'freeze',
+                  outputControlTarget: nextTarget as 'blackout' | 'clearText' | 'clearBg' | 'freeze',
                 },
               }))
             }
           >
-            {CONTROL_TARGETS.map(option => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
+            <SelectTrigger variant="recessed" size="sm" aria-label="Alvo do Controle de Saída">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {CONTROL_TARGETS.map(option => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
           </Select>
         </Field>
       )}

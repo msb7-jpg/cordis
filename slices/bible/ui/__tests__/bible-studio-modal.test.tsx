@@ -6,12 +6,12 @@
 import { describe, expect, it, mock } from 'bun:test';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { INITIAL_SCREEN_STATE } from '@cordis/core';
-import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
-import { BibleStudioModal } from '../components/BibleStudioModal';
+import { renderInHappyDom, withHappyDomGlobals } from '@ui/core/testing/happy-dom-harness';
 import { BibleVerseGrid } from '../components/BibleVerseGrid';
 
 describe('BibleStudioModal', () => {
   it('renderiza modal aberto, fecha ao clicar em fechar e oculta quando isOpen=false', async () => {
+    const { BibleStudioModal } = await withHappyDomGlobals(() => import('../components/BibleStudioModal'));
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const onClose = mock(() => undefined);
 

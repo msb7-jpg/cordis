@@ -8,7 +8,7 @@ import { Button } from '@ui/components/ui/button';
 import { ColorInput } from '@ui/components/ui/color-input';
 import { Field } from '@ui/components/ui/label';
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '@ui/components/ui/modal';
-import { Select } from '@ui/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ui/components/ui/select';
 import { Slider } from '@ui/components/ui/slider';
 import { Surface } from '@ui/components/ui/surface';
 import type { GlobalThemeConfig } from '../../contracts/projector-contracts';
@@ -82,13 +82,18 @@ export function ProjectionThemeModal({ isOpen, onClose, globalTheme }: Projectio
             <Field label="Fonte Padrão">
               <Select
                 value={draft.fontFamily}
-                onChange={event => updateDraft(prev => ({ ...prev, fontFamily: event.target.value }))}
+                onValueChange={nextFont => updateDraft(prev => ({ ...prev, fontFamily: nextFont }))}
               >
-                {PROJECTION_FONT_FAMILIES.map(font => (
-                  <option key={font.label} value={font.value}>
-                    {font.label}
-                  </option>
-                ))}
+                <SelectTrigger aria-label="Fonte Padrão">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {PROJECTION_FONT_FAMILIES.map(font => (
+                    <SelectItem key={font.label} value={font.value}>
+                      {font.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
               </Select>
             </Field>
 
@@ -106,19 +111,24 @@ export function ProjectionThemeModal({ isOpen, onClose, globalTheme }: Projectio
             <Field label="Alinhamento Vertical">
               <Select
                 value={draft.alignment.vertical}
-                onChange={event =>
+                onValueChange={nextVertical =>
                   updateDraft(prev => ({
                     ...prev,
                     alignment: {
                       ...prev.alignment,
-                      vertical: event.target.value as 'top' | 'center' | 'bottom',
+                      vertical: nextVertical as 'top' | 'center' | 'bottom',
                     },
                   }))
                 }
               >
-                <option value="top">Superior</option>
-                <option value="center">Centralizado</option>
-                <option value="bottom">Inferior</option>
+                <SelectTrigger aria-label="Alinhamento Vertical">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="top">Superior</SelectItem>
+                  <SelectItem value="center">Centralizado</SelectItem>
+                  <SelectItem value="bottom">Inferior</SelectItem>
+                </SelectContent>
               </Select>
             </Field>
 
