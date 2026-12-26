@@ -12,10 +12,35 @@
 make dev                   # Sobe Daemon (:4040) + UI (:3000) em modo dev
 make build                 # Gera build de produção Web (UI + Broadcast)
 make check                 # Gate completo: tsc, biome format, eslint, fallow, bun test
-make test                  # Suíte de testes unitários/integração (bun test)
+make test                  # Suíte de testes unitários/integração (bun test + happy-dom isolado)
 make test-e2e              # Testes E2E Playwright + auditoria WCAG axe-core
+make screenshots           # Atualiza assets/screenshots/*.png e assets/screenshots/areas/*.png
+make link-dev              # Registra cordis-dev e cordis-cli via bun link (sem colidir com `cordis`)
 make format                # Formata código com Biome
 ```
+
+## Binários Locais via `bun link` (`cordis-dev` e `cordis-cli`)
+
+Para desenvolver e testar a CLI sem colidir com o aplicativo desktop `cordis` instalado no sistema (`/usr/bin/cordis`), o pacote `@cordis/daemon` expõe apenas dois nomes exclusivos:
+
+```bash
+make link-dev              # Executa: cd apps/daemon && bun link
+
+cordis-dev                 # Sobe Daemon (:4040) + UI (:3000) a partir de qualquer diretório
+cordis-dev cli status      # Atalho para a CLI local do repositório
+cordis-cli --help          # Executa apps/daemon/src/cli.ts diretamente (sempre usa o código local)
+```
+
+> Os comandos mutadores da CLI (`cordis-cli next`, `blackout`, etc.) continuam exigindo **Ferramentas → Linha de Comando (CLI)** ativada e a janela do operador aberta (`OPERATOR_UI_CLOSED`).
+
+## Captura Automatizada de Screenshots
+
+```bash
+make screenshots                                    # Captura as 6 imagens do README + todas as demais áreas
+bun run scripts/capture-screenshots.ts --readme-only # Atualiza apenas as 6 capturas oficiais do README
+```
+
+O script sobe o Daemon/UI automaticamente se ainda não estiverem ativos, captura as rotas `/`, `/stage`, `/projector`, `/broadcast/`, `/remote/preacher` e `/remote/operator` (com tokens ao vivo de `/api/remote/info`), todas as abas laterais e os modais do menu **Ferramentas**.
 
 ## Estrutura do Repositório
 

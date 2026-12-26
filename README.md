@@ -36,15 +36,17 @@
 
 Escolha a última versão para instalação padrão ou uma versão específica abaixo.
 
-### Última versão (`v0.5.0-beta.2`)
+### Última versão (`v0.5.0-beta.4`)
 
-- **Windows 10 / 11 (x64):** [Baixar instalador (`Cordis_0.5.0-beta.2_x64-setup.exe`)](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.2/Cordis_0.5.0-beta.2_x64-setup.exe)
-- **Linux Debian / Ubuntu (x64):** [Baixar pacote `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.2/Cordis_0.5.0-beta.2_amd64.deb)
-- **Linux Universal (x64):** [Baixar `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.2/Cordis_0.5.0-beta.2_amd64.AppImage)
+- **Windows 10 / 11 (x64):** [Baixar instalador (`Cordis_0.5.0-beta.4_x64-setup.exe`)](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.4/Cordis_0.5.0-beta.4_x64-setup.exe)
+- **Linux Debian / Ubuntu (x64):** [Baixar pacote `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.4/Cordis_0.5.0-beta.4_amd64.deb)
+- **Linux Universal (x64):** [Baixar `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.4/Cordis_0.5.0-beta.4_amd64.AppImage)
 
 <details>
 <summary>Versões específicas</summary>
 
+- **v0.5.0-beta.4:** [Página da release](https://github.com/msb7-jpg/cordis/releases/tag/v0.5.0-beta.4) · [Windows `.exe`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.4/Cordis_0.5.0-beta.4_x64-setup.exe) · [Linux `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.4/Cordis_0.5.0-beta.4_amd64.deb) · [Linux `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.4/Cordis_0.5.0-beta.4_amd64.AppImage)
+- **v0.5.0-beta.3:** [Página da release](https://github.com/msb7-jpg/cordis/releases/tag/v0.5.0-beta.3) · [Windows `.exe`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.3/Cordis_0.5.0-beta.3_x64-setup.exe) · [Linux `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.3/Cordis_0.5.0-beta.3_amd64.deb) · [Linux `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.3/Cordis_0.5.0-beta.3_amd64.AppImage)
 - **v0.5.0-beta.2:** [Página da release](https://github.com/msb7-jpg/cordis/releases/tag/v0.5.0-beta.2) · [Windows `.exe`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.2/Cordis_0.5.0-beta.2_x64-setup.exe) · [Linux `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.2/Cordis_0.5.0-beta.2_amd64.deb) · [Linux `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.2/Cordis_0.5.0-beta.2_amd64.AppImage)
 - **v0.5.0-beta.1:** [Página da release](https://github.com/msb7-jpg/cordis/releases/tag/v0.5.0-beta.1) · [Windows `.exe`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.1/Cordis_0.5.0-beta.1_x64-setup.exe) · [Linux `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.1/Cordis_0.5.0-beta.1_amd64.deb) · [Linux `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.1/Cordis_0.5.0-beta.1_amd64.AppImage)
 - [Ver todas as versões no GitHub Releases](https://github.com/msb7-jpg/cordis/releases)
@@ -154,5 +156,7 @@ O Cordis consulta `latest.json` em cada [GitHub Release](https://github.com/msb7
 
 ## Mais Informações
 
-- **[Desenvolvimento, Build e `make check`](docs/DEVELOPMENT.md):** estrutura do monorepo, empacotamento local, dependências Linux e comparativo com o Holyrics legado.
-- **[Arquitetura](docs/ARCHITECTURE.md)** · **[Regras de Negócio](docs/BUSINESS_RULES.md)** · **[Fluxos](docs/FLOWS.md)** · **[Design System](docs/DESIGN.md)**
+- **[Desenvolvimento, Build, `bun link`, Screenshots e `make check`](docs/DEVELOPMENT.md):** estrutura do monorepo, `cordis-dev` / `cordis-cli` (sem colidir com o app `cordis` instalado), captura automatizada (`make screenshots`), testes (`bun test` + `happy-dom` + Playwright E2E) e empacotamento local.
+- **[Arquitetura](docs/ARCHITECTURE.md)** · **[Regras de Negócio](docs/BUSINESS_RULES.md)** · **[Fluxos](docs/FLOWS.md)** · **[Design System](docs/DESIGN.md)** · **[Auditoria de Testes](docs/audits/test-effectiveness-audit.md)**
+
+Para regenerar todas as capturas de tela do app (incluindo abas, modais, overlays e views remotas em `assets/screenshots/areas/`), execute `make screenshots`.
