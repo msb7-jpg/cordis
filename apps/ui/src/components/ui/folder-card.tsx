@@ -24,21 +24,21 @@ export interface FolderCardProps extends Omit<ComponentProps<'button'>, 'title'>
 const MAX_STACK_CLASS = 4;
 
 const REST_AND_HOVER_FAN: Record<number, readonly string[]> = {
-  1: ['inset-x-6 top-2 rotate-0 group-hover:-translate-y-2 group-hover:scale-[1.03]'],
+  1: ['inset-x-2 top-1.5 rotate-0 group-hover:-translate-y-1.5 group-hover:scale-[1.02]'],
   2: [
-    'left-4 right-9 top-2.5 -rotate-5 group-hover:-translate-x-1 group-hover:-translate-y-2.5 group-hover:-rotate-8',
-    'left-9 right-4 top-2 rotate-5 group-hover:translate-x-1 group-hover:-translate-y-3 group-hover:rotate-8',
+    'left-1.5 right-6 top-2 -rotate-4 group-hover:-translate-x-0.5 group-hover:-translate-y-2 group-hover:-rotate-6',
+    'left-6 right-1.5 top-1.5 rotate-4 group-hover:translate-x-0.5 group-hover:-translate-y-2.5 group-hover:rotate-6',
   ],
   3: [
-    'left-3 right-11 top-3 -rotate-7 opacity-90 group-hover:-translate-x-1 group-hover:-translate-y-2.5 group-hover:-rotate-11 group-hover:opacity-100',
-    'left-11 right-3 top-3 rotate-7 opacity-90 group-hover:translate-x-1 group-hover:-translate-y-2.5 group-hover:rotate-11 group-hover:opacity-100',
-    'inset-x-6 top-1.5 rotate-0 group-hover:-translate-y-3.5 group-hover:scale-[1.03]',
+    'left-1 right-8 top-2.5 -rotate-5 opacity-90 group-hover:-translate-x-0.5 group-hover:-translate-y-2 group-hover:-rotate-8 group-hover:opacity-100',
+    'left-8 right-1 top-2.5 rotate-5 opacity-90 group-hover:translate-x-0.5 group-hover:-translate-y-2 group-hover:rotate-8 group-hover:opacity-100',
+    'inset-x-2.5 top-1 rotate-0 group-hover:-translate-y-3 group-hover:scale-[1.02]',
   ],
   4: [
-    'left-2.5 right-12 top-3 -rotate-8 opacity-85 group-hover:-translate-x-1 group-hover:-translate-y-2 group-hover:-rotate-12 group-hover:opacity-100',
-    'left-12 right-2.5 top-3 rotate-8 opacity-85 group-hover:translate-x-1 group-hover:-translate-y-2 group-hover:rotate-12 group-hover:opacity-100',
-    'left-5 right-8 top-2 -rotate-3 opacity-95 group-hover:-translate-x-0.5 group-hover:-translate-y-3 group-hover:-rotate-5',
-    'left-8 right-5 top-1.5 rotate-3 opacity-95 group-hover:translate-x-0.5 group-hover:-translate-y-3.5 group-hover:rotate-5',
+    'left-1 right-9 top-3 -rotate-6 opacity-85 group-hover:-translate-x-0.5 group-hover:-translate-y-1.5 group-hover:-rotate-9 group-hover:opacity-100',
+    'left-9 right-1 top-3 rotate-6 opacity-85 group-hover:translate-x-0.5 group-hover:-translate-y-1.5 group-hover:rotate-9 group-hover:opacity-100',
+    'left-3 right-5 top-1.5 -rotate-2 opacity-95 group-hover:-translate-x-0.5 group-hover:-translate-y-2.5 group-hover:-rotate-4',
+    'left-5 right-3 top-1 rotate-2 opacity-95 group-hover:translate-x-0.5 group-hover:-translate-y-3 group-hover:rotate-4',
   ],
 };
 
@@ -90,14 +90,14 @@ export function FolderCard({
             : 'border-border-strong/50 bg-elevated/90 shadow-md group-hover:border-border-strong/80 group-hover:shadow-lg',
         )}
       >
-        {/* Fanned preview thumbnails */}
+        {/* Fanned preview thumbnails extending behind frosted glass pocket */}
         {stackCount > 0 && (
-          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-14">
+          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 bottom-0 overflow-visible">
             {visible.map((entry, idx) => (
               <span
                 key={entry.key}
                 className={cn(
-                  'absolute flex h-12 items-center justify-center overflow-hidden rounded-md border border-border-strong/70 bg-surface shadow-md',
+                  'absolute flex h-20 items-center justify-center overflow-hidden rounded-md border border-border-strong/60 bg-surface shadow-md',
                   'transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
                   idx === stackCount - 1 ? 'z-20' : 'z-10',
                   slotClasses[idx] ?? '',
@@ -109,27 +109,28 @@ export function FolderCard({
           </span>
         )}
 
-        {/* Frosted translucent front flap/pocket */}
+        {/* Liquid Glass translucent front flap/pocket */}
         <span
           className={cn(
-            'relative z-30 flex h-11 w-full items-center gap-2 rounded-b-lg border-t px-2.5 backdrop-blur-md',
+            'relative z-30 flex h-11 w-full items-center gap-2 rounded-b-lg border-t px-2.5',
             'transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
-            isDropTarget
-              ? 'border-accent-strong/60 bg-accent/20'
-              : 'border-border-strong/60 bg-surface/92 group-hover:bg-surface/85',
+            isDropTarget ? 'border-accent-strong/60 bg-accent/25 backdrop-blur-md' : 'glass-pocket',
           )}
         >
-          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-foreground/10" />
           <Folder
             className={cn(
               'h-3.5 w-3.5 shrink-0 transition-colors',
-              isDropTarget ? 'text-accent' : 'text-muted-foreground group-hover:text-foreground-soft',
+              isDropTarget ? 'text-accent' : 'text-foreground-soft',
             )}
             strokeWidth={1.75}
           />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-xs font-medium leading-tight text-foreground-strong">{name}</span>
-            <span className="block truncate text-2xs leading-tight text-muted-foreground">{subtitle}</span>
+            <span className="glass-pocket-text block truncate text-xs font-medium leading-tight text-foreground-strong">
+              {name}
+            </span>
+            <span className="glass-pocket-text block truncate text-2xs leading-tight text-foreground-soft/80">
+              {subtitle}
+            </span>
           </span>
         </span>
       </span>
