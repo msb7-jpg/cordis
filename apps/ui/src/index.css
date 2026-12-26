@@ -168,17 +168,12 @@
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
   }
 
-  /* Crystal Liquid Glass front pocket for FolderCard (N2: vibrant passthrough + crisp contrast) */
-  .glass-pocket {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(0, 0, 0, 0.1) 100%), rgba(14, 14, 20, 0.18);
-    border-top-color: rgba(255, 255, 255, 0.3);
-    -webkit-backdrop-filter: blur(8px) saturate(195%) brightness(1.04);
-    backdrop-filter: blur(8px) saturate(195%) brightness(1.04);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
-  }
-
-  .glass-pocket-text {
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  /* Unified S1 Smoke Glass bottom caption bar shared by FolderCard, MediaGridCard, and PptxDeckRow */
+  .glass-card-bar {
+    background: rgba(15, 15, 18, 0.58);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    -webkit-backdrop-filter: blur(10px) saturate(150%);
+    backdrop-filter: blur(10px) saturate(150%);
   }
 
   [cmdk-group-heading] {

@@ -5,8 +5,9 @@
 
 import { useSignal } from '@preact/signals-react';
 import { Card } from '@ui/components/ui/card';
-import { AlertTriangle, Loader2, Presentation } from '@ui/components/ui/icons';
+import { AlertTriangle, GalleryVerticalEnd, Loader2, Presentation } from '@ui/components/ui/icons';
 import { Surface } from '@ui/components/ui/surface';
+import { splitDisplayFileName } from '@slices/media/ui/components/media-grid-card-helpers';
 import type { PptxPresentation } from '../../contracts/pptx-contracts';
 
 /** Propriedades do card visual de apresentação PPTX/PDF. */
@@ -70,6 +71,9 @@ export function PptxDeckRow({
   onOpenContextMenu,
 }: PptxDeckRowProps) {
   const isTextFallback = deck.renderEngine === 'text_fallback';
+  const { stem, extension } = splitDisplayFileName(deck.title, deck.filename, deck.format.toLowerCase());
+  const slidesCount = deck.slides.length;
+  const slidesTooltip = `${slidesCount} ${slidesCount === 1 ? 'slide' : 'slides'}`;
 
   return (
     <Card
@@ -140,13 +144,27 @@ export function PptxDeckRow({
         </Surface>
 
         <Surface
-          tone="canvas-subtle"
+          tone="glass-card"
           padding="px-xs"
           gap="xs"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex h-6 items-center justify-between"
+          className="absolute inset-x-0 bottom-0 z-10 flex h-6 items-center justify-between"
         >
-          <span className="min-w-0 truncate text-caption font-medium text-foreground-strong">{deck.title}</span>
-          <span className="shrink-0 text-2xs tabular-nums text-muted-foreground">{deck.slides.length}</span>
+          <span className="flex min-w-0 items-baseline">
+            <span className="min-w-0 truncate text-caption font-medium leading-none text-foreground-strong">
+              {stem}
+            </span>
+            {extension && (
+              <span className="shrink-0 text-2xs font-medium leading-none text-muted-foreground">{extension}</span>
+            )}
+          </span>
+          <span
+            title={slidesTooltip}
+            aria-label={slidesTooltip}
+            className="inline-flex shrink-0 items-center gap-0.5 text-2xs font-medium leading-none tabular-nums text-muted-foreground"
+          >
+            <GalleryVerticalEnd className="h-2.5 w-2.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <span>{slidesCount}</span>
+          </span>
         </Surface>
       </Surface>
     </Card>
