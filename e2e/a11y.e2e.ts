@@ -7,6 +7,7 @@ test.describe('Accessibility (WCAG 2.1 A/AA) across Cordis views', () => {
   }) => {
     await page.goto('/');
     await expect(page.locator('body')).toBeVisible();
+    await page.waitForTimeout(350);
     await expectNoA11yViolations(page);
   });
 

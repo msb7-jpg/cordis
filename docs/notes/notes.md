@@ -2,6 +2,14 @@
 
 Backlog vivo de itens ainda em aberto ou fora de escopo. Itens concluídos e suas capturas antigas foram removidos (histórico completo no Git).
 
+- [ ] **Transições configuráveis entre slides** *(Spec escrita — implementação pendente)*
+  - **Especificação:** Ver [`docs/plans/slide-transitions.md`](../plans/slide-transitions.md).
+  - Decidir mapeamento de transições importadas do Holyrics e comportamento ao trocar entre tipos diferentes de item (`SONG` ↔ `BIBLE`).
+
+- [ ] **Divisão inteligente de músicas em slides e repetições (`1x`, `2x`)** *(Spec escrita — aguardando exemplos práticos)*
+  - **Especificação:** Ver [`docs/plans/song-auto-split.md`](../plans/song-auto-split.md).
+  - Compartilhar 3–5 letras reais com quebras problemáticas e confirmar onde exibir indicadores `1x`/`2x` e sintaxe de manter linhas juntas.
+
 ---
 
 ## Fora de escopo / Adiado
