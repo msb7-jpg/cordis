@@ -118,8 +118,8 @@ export const TOPBAR_TOOL_CATALOG: readonly TopBarToolCatalogEntry[] = [
   },
   {
     id: 'settings',
-    label: 'Configurações (settings.json)',
-    shortLabel: 'Config JSON',
+    label: 'Configurações (JSON)',
+    shortLabel: 'Config (JSON)',
     icon: Braces,
     resolveAction: tools => tools.system.onOpenSettings,
   },

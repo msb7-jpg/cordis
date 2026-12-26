@@ -1,14 +1,17 @@
 /**
  * @module slices/media/ui/components/MediaGridFolderList
- * @description Grade compacta de subpastas filhas com suporte a drag-and-drop e menu de contexto.
+ * @description Grade compacta de subpastas filhas com miniaturas espiando, drag-and-drop e menu de contexto.
  */
 
-import { Folder } from '@ui/components/ui/icons';
-import { ListItem } from '@ui/components/ui/list-item';
+import type { MediaItem } from '../../contracts/media-contracts';
+import { collectMediaFolderPreviews, type MediaGridFilterType } from '../hooks/media-grid-helpers';
+import { FolderPreviewCard } from './FolderPreviewCard';
 
 /** Propriedades da grade de subpastas filhas na grade de mídias. */
 interface MediaGridFolderListProps {
   folders: string[];
+  allMedia: MediaItem[];
+  selectedType: MediaGridFilterType;
   dropTargetFolder: string | null;
   onSelectFolder: (folderPath: string) => void;
   onDropTargetChange: (folderPath: string | null) => void;
@@ -17,10 +20,12 @@ interface MediaGridFolderListProps {
 }
 
 /**
- * Renderiza grade de 2 colunas com subpastas clicáveis e receptivas a arraste de itens.
+ * Renderiza grade de 2 colunas com subpastas clicáveis mostrando previews do conteúdo interno.
  */
 export function MediaGridFolderList({
   folders,
+  allMedia,
+  selectedType,
   dropTargetFolder,
   onSelectFolder,
   onDropTargetChange,
@@ -31,12 +36,14 @@ export function MediaGridFolderList({
     <div className="grid grid-cols-2 gap-1.5">
       {folders.map(folderPath => {
         const folderName = folderPath.split('/').pop() || folderPath;
+        const { itemCount, previews } = collectMediaFolderPreviews(allMedia, folderPath, selectedType);
         return (
-          <ListItem
+          <FolderPreviewCard
             key={folderPath}
-            variant="bordered"
-            size="sm"
-            active={dropTargetFolder === folderPath}
+            name={folderName}
+            itemCount={itemCount}
+            previews={previews}
+            isDropTarget={dropTargetFolder === folderPath}
             onSelect={() => onSelectFolder(folderPath)}
             onDragOver={event => {
               if (event.dataTransfer.types.includes('application/cordis-move-ids')) {
@@ -52,11 +59,7 @@ export function MediaGridFolderList({
               event.stopPropagation();
               onOpenFolderMenu(folderPath, event.clientX, event.clientY);
             }}
-            className="h-9"
-          >
-            <Folder className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
-            <span className="truncate text-xs font-medium text-foreground-secondary">{folderName}</span>
-          </ListItem>
+          />
         );
       })}
     </div>

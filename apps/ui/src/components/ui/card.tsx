@@ -4,64 +4,67 @@ import { cn } from '@ui/lib/utils';
 
 const ACTIVATION_KEYS = new Set(['Enter', ' ']);
 
-export const cardVariants = cva('rounded-xl border transition-[transform,opacity] duration-150 ease-out select-none', {
-  variants: {
-    variant: {
-      default: 'bg-surface border-border text-foreground',
-      elevated: 'bg-elevated border-border-strong text-foreground',
-      recessed: 'bg-canvas border-border text-foreground',
-      selected: 'bg-elevated border-accent-strong/60 ring-1 ring-accent-strong/40 text-foreground',
-      active: 'bg-elevated border-border-focus ring-1 ring-border-focus text-foreground',
-      positive:
-        'bg-live/[0.06] border-live/75 ring-2 ring-live/35 shadow-[0_0_24px_-4px_rgba(16,185,129,0.3)] text-foreground',
-      warning: 'bg-warning/10 border-warning/40 text-foreground',
-      destructive: 'bg-destructive/10 border-destructive/40 text-foreground',
-      info: 'bg-info/10 border-info/40 text-foreground',
-      dashed: 'bg-transparent border-dashed border-border hover:border-border-strong text-muted-foreground',
-      ghost: 'bg-transparent border-transparent hover:bg-elevated/60 text-foreground-soft',
-      muted: 'bg-elevated/80 border-transparent text-foreground',
-      strong: 'bg-hover/50 border-muted-foreground/50 text-foreground-strong',
+export const cardVariants = cva(
+  'rounded-xl border transition-[transform,opacity,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] select-none',
+  {
+    variants: {
+      variant: {
+        default: 'bg-surface border-border text-foreground',
+        elevated: 'bg-elevated border-border-strong text-foreground',
+        recessed: 'bg-canvas border-border text-foreground',
+        selected: 'bg-elevated border-accent-strong/60 ring-1 ring-accent-strong/40 text-foreground',
+        active: 'bg-elevated border-border-focus ring-1 ring-border-focus text-foreground',
+        positive:
+          'bg-live/[0.04] border-live/45 ring-1 ring-live/20 shadow-[0_0_14px_-6px_rgba(16,185,129,0.2)] text-foreground',
+        warning: 'bg-warning/10 border-warning/40 text-foreground',
+        destructive: 'bg-destructive/10 border-destructive/40 text-foreground',
+        info: 'bg-info/10 border-info/40 text-foreground',
+        dashed: 'bg-transparent border-dashed border-border hover:border-border-strong text-muted-foreground',
+        ghost: 'bg-transparent border-transparent hover:bg-elevated/60 text-foreground-soft',
+        muted: 'bg-elevated/80 border-transparent text-foreground',
+        strong: 'bg-hover/50 border-muted-foreground/50 text-foreground-strong',
+      },
+      padding: {
+        none: 'p-0',
+        xs: 'p-2',
+        sm: 'p-2.5',
+        md: 'p-3.5',
+        lg: 'p-5',
+      },
+      gap: {
+        none: '',
+        '2xs': 'gap-0.5',
+        xs: 'gap-1',
+        sm: 'gap-2',
+        md: 'gap-3',
+        lg: 'gap-4',
+      },
+      interactive: {
+        true: 'cursor-pointer hover:bg-elevated/80 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-border-focus',
+        false: '',
+      },
+      shadow: {
+        none: '',
+        sm: 'shadow-sm',
+        lg: 'shadow-lg',
+        '2xl': 'shadow-2xl',
+      },
+      dimmed: {
+        true: 'opacity-40',
+        soft: 'opacity-60 hover:opacity-100',
+        false: '',
+      },
     },
-    padding: {
-      none: 'p-0',
-      xs: 'p-2',
-      sm: 'p-2.5',
-      md: 'p-3.5',
-      lg: 'p-5',
-    },
-    gap: {
-      none: '',
-      '2xs': 'gap-0.5',
-      xs: 'gap-1',
-      sm: 'gap-2',
-      md: 'gap-3',
-      lg: 'gap-4',
-    },
-    interactive: {
-      true: 'cursor-pointer hover:bg-elevated/80 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-border-focus',
-      false: '',
-    },
-    shadow: {
-      none: '',
-      sm: 'shadow-sm',
-      lg: 'shadow-lg',
-      '2xl': 'shadow-2xl',
-    },
-    dimmed: {
-      true: 'opacity-40',
-      soft: 'opacity-60 hover:opacity-100',
-      false: '',
+    defaultVariants: {
+      variant: 'default',
+      padding: 'sm',
+      gap: 'none',
+      interactive: false,
+      shadow: 'none',
+      dimmed: false,
     },
   },
-  defaultVariants: {
-    variant: 'default',
-    padding: 'sm',
-    gap: 'none',
-    interactive: false,
-    shadow: 'none',
-    dimmed: false,
-  },
-});
+);
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement>, VariantProps<typeof cardVariants> {}
 

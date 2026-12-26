@@ -79,7 +79,7 @@ export function LiveSlideThumbCard({
       style={{ width: `${cardWidthPx}px` }}
       className={
         isActive
-          ? 'group relative z-10 flex shrink-0 -translate-y-1.5 scale-[1.1] flex-col overflow-hidden text-left'
+          ? 'group relative z-10 flex shrink-0 -translate-y-1.5 scale-[1.09] flex-col overflow-hidden text-left'
           : 'group relative flex shrink-0 translate-y-0 scale-100 flex-col overflow-hidden text-left'
       }
     >

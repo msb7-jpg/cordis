@@ -4,6 +4,8 @@
  */
 
 import type { MediaItem, MediaType } from '../../contracts/media-contracts';
+import type { FolderPreviewEntry } from '../types/folder-preview-types';
+import { getMediaThumbUrl } from '../services/media-urls';
 
 /** Filtro de visualização aceito pela grade de mídias. */
 export type MediaGridFilterType = MediaType | 'ALL' | 'VISUAL';
@@ -108,4 +110,34 @@ export function resolveMediaAcceptTypes(selectedType: MediaGridFilterType): stri
   if (selectedType === 'IMAGE') return 'image/*';
   if (selectedType === 'VIDEO') return 'video/*';
   return 'image/*,video/*';
+}
+
+/**
+ * Coleta contagem e até 3 miniaturas para uma pasta (incluindo subpastas) conforme o filtro ativo.
+ *
+ * @param mediaList - Catálogo completo carregado.
+ * @param folderPath - Caminho relativo da pasta.
+ * @param selectedType - Categoria ou filtro visual ativo.
+ * @returns Total de itens correspondentes e lista de até 3 previews.
+ */
+export function collectMediaFolderPreviews(
+  mediaList: MediaItem[],
+  folderPath: string,
+  selectedType: MediaGridFilterType,
+): { itemCount: number; previews: FolderPreviewEntry[] } {
+  const prefix = `${folderPath}/`;
+  const matched = mediaList.filter(item => {
+    const itemFolder = item.folder || '';
+    const isInside = itemFolder === folderPath || itemFolder.startsWith(prefix);
+    return isInside && matchesMediaType(item, selectedType);
+  });
+
+  const previews: FolderPreviewEntry[] = matched.slice(0, 3).map(item => {
+    if (item.type === 'AUDIO') {
+      return { key: item.id, kind: 'audio' };
+    }
+    return { key: item.id, kind: 'image', src: getMediaThumbUrl(item.id) };
+  });
+
+  return { itemCount: matched.length, previews };
 }

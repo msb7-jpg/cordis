@@ -1,12 +1,14 @@
 /**
  * @module slices/navigation/ui/components/TopBarToolSlots
- * @description Slots editáveis de atalhos rápidos na barra superior persistidos no `settings.json` global.
+ * @description Slots editáveis de atalhos rápidos na barra superior com reordenação por drag-and-drop.
  */
 
-import { ArrowDown, ArrowUp, Check, Plus } from '@ui/components/ui/icons';
+import { useSignal } from '@preact/signals-react';
+import { Check, GripVertical, Plus } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { ContextMenuLabel, ContextMenuSeparator } from '@ui/components/ui/context-menu';
 import { PopoverMenuPresence } from '@ui/components/ui/popover-menu';
+import { Surface } from '@ui/components/ui/surface';
 import { toast } from '@ui/components/ui/sonner';
 import { MAX_TOPBAR_SLOTS, type TopBarToolId } from '../../contracts/settings-contracts';
 import { useTopBarToolsMenu } from '../hooks/useTopBarMenus';
@@ -29,32 +31,34 @@ function toggleSlot(current: TopBarToolId[], toolId: TopBarToolId): TopBarToolId
   return [...current, toolId];
 }
 
-function moveSlot(current: TopBarToolId[], toolId: TopBarToolId, delta: -1 | 1): TopBarToolId[] {
-  const index = current.indexOf(toolId);
-  const nextIndex = index + delta;
-  if (index < 0 || nextIndex < 0 || nextIndex >= current.length) return current;
+function reorderSlots(current: TopBarToolId[], fromIndex: number, toIndex: number): TopBarToolId[] {
+  if (fromIndex === toIndex || fromIndex < 0 || toIndex < 0 || fromIndex >= current.length) return current;
   const copy = [...current];
-  const [moved] = copy.splice(index, 1);
+  const [moved] = copy.splice(fromIndex, 1);
   if (!moved) return current;
-  copy.splice(nextIndex, 0, moved);
+  copy.splice(Math.min(toIndex, copy.length), 0, moved);
   return copy;
 }
 
 /**
- * Renderiza os slots rápidos fixados na barra superior e o popover para personalizá-los em `settings.json`.
+ * Renderiza os slots rápidos fixados na barra superior e o popover com seção Fixados (arrastável) e Disponíveis.
  */
 export function TopBarToolSlots({ status, tools }: TopBarToolSlotsProps) {
   const { data: settings } = useSettingsQuery();
   const updateSettings = useUpdateSettingsMutation();
   const { isOpen, menuRef, toggleMenu } = useTopBarToolsMenu();
+  const draggedSlotIndex = useSignal<number | null>(null);
+  const dropTargetIndex = useSignal<number | null>(null);
   const activeSlots = settings.topbar.slots;
+  const pinnedEntries = activeSlots.map(id => TOPBAR_TOOL_MAP[id]);
+  const unpinnedEntries = TOPBAR_TOOL_CATALOG.filter(entry => !activeSlots.includes(entry.id));
 
   const persistSlots = (nextSlots: TopBarToolId[]) => {
     updateSettings.mutate(
       { topbar: { slots: nextSlots } },
       {
         onError: error => {
-          toast.error('Falha ao salvar settings.json', {
+          toast.error('Falha ao salvar atalhos', {
             description: error instanceof Error ? error.message : 'Tente novamente.',
           });
         },
@@ -65,12 +69,17 @@ export function TopBarToolSlots({ status, tools }: TopBarToolSlotsProps) {
   const handleToggle = (toolId: TopBarToolId) => {
     const nextSlots = toggleSlot(activeSlots, toolId);
     if (!nextSlots) {
-      toast.info(`Limite de ${MAX_TOPBAR_SLOTS} slots atingido`, {
-        description: 'Remova um atalho antes de adicionar outro.',
+      toast.info(`Limite de ${MAX_TOPBAR_SLOTS} atalhos atingido`, {
+        description: 'Remova um atalho fixo antes de adicionar outro.',
       });
       return;
     }
     persistSlots(nextSlots);
+  };
+
+  const resetDrag = () => {
+    draggedSlotIndex.value = null;
+    dropTargetIndex.value = null;
   };
 
   return (
@@ -100,7 +109,7 @@ export function TopBarToolSlots({ status, tools }: TopBarToolSlotsProps) {
           variant="ghost"
           size="icon-sm"
           onClick={toggleMenu}
-          title="Personalizar atalhos da barra superior (settings.json)"
+          title="Personalizar atalhos"
           aria-label="Personalizar atalhos da barra superior"
           data-testid="topbar-slots-customize-btn"
         >
@@ -109,54 +118,87 @@ export function TopBarToolSlots({ status, tools }: TopBarToolSlotsProps) {
 
         <PopoverMenuPresence isOpen={isOpen} align="left" width="lg">
           <ContextMenuLabel>
-            Atalhos fixos ({activeSlots.length}/{MAX_TOPBAR_SLOTS})
+            Fixados ({activeSlots.length}/{MAX_TOPBAR_SLOTS})
           </ContextMenuLabel>
-          <ContextMenuSeparator />
           <div className="flex max-h-96 flex-col gap-0.5 overflow-y-auto px-1.5 py-1">
-            {TOPBAR_TOOL_CATALOG.map(entry => {
+            {pinnedEntries.map((entry, index) => {
               const Icon = entry.icon;
-              const slotIndex = activeSlots.indexOf(entry.id);
-              const isPinned = slotIndex >= 0;
+              const isDropTarget = dropTargetIndex.value === index && draggedSlotIndex.value !== index;
               return (
                 <div
                   key={entry.id}
-                  className={isPinned ? 'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1' : 'flex items-center'}
+                  draggable
+                  data-testid={`pinned-slot-${entry.id}`}
+                  onDragStart={event => {
+                    draggedSlotIndex.value = index;
+                    event.dataTransfer.effectAllowed = 'move';
+                    event.dataTransfer.setData('text/plain', String(index));
+                  }}
+                  onDragOver={event => {
+                    if (draggedSlotIndex.value === null) return;
+                    event.preventDefault();
+                    event.dataTransfer.dropEffect = 'move';
+                    dropTargetIndex.value = index;
+                  }}
+                  onDragEnd={resetDrag}
+                  onDrop={event => {
+                    event.preventDefault();
+                    const fromIdx = draggedSlotIndex.value;
+                    resetDrag();
+                    if (fromIdx === null) return;
+                    const reordered = reorderSlots(activeSlots, fromIdx, index);
+                    if (reordered !== activeSlots) persistSlots(reordered);
+                  }}
+                  className="relative flex items-center"
                 >
+                  {isDropTarget && (
+                    <Surface
+                      tone="accent-solid"
+                      radius="full"
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -top-0.5 right-1 left-1 z-10 h-0.5"
+                    />
+                  )}
                   <Button
-                    variant={isPinned ? 'subtle' : 'ghost'}
+                    variant="subtle"
                     size="sm"
                     onClick={() => handleToggle(entry.id)}
                     className="w-full min-w-0 justify-start overflow-hidden"
                   >
+                    <GripVertical
+                      aria-hidden="true"
+                      className="h-3 w-3 shrink-0 cursor-grab text-faint-foreground"
+                      strokeWidth={1.5}
+                    />
                     <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
                     <span className="truncate">{entry.shortLabel}</span>
-                    {isPinned && <Check className="ml-auto h-3 w-3 shrink-0 text-live-foreground" />}
+                    <Check className="ml-auto h-3 w-3 shrink-0 text-live-foreground" />
                   </Button>
-                  {isPinned && (
-                    <div className="flex shrink-0 items-center gap-0.5">
-                      <Button
-                        variant="ghost"
-                        size="icon-xs"
-                        disabled={slotIndex === 0}
-                        aria-label={`Mover ${entry.shortLabel} para esquerda`}
-                        onClick={() => persistSlots(moveSlot(activeSlots, entry.id, -1))}
-                      >
-                        <ArrowUp className="h-3 w-3 -rotate-90" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon-xs"
-                        disabled={slotIndex === activeSlots.length - 1}
-                        aria-label={`Mover ${entry.shortLabel} para direita`}
-                        onClick={() => persistSlots(moveSlot(activeSlots, entry.id, 1))}
-                      >
-                        <ArrowDown className="h-3 w-3 -rotate-90" />
-                      </Button>
-                    </div>
-                  )}
                 </div>
               );
             })}
+
+            {unpinnedEntries.length > 0 && (
+              <>
+                <ContextMenuSeparator />
+                <ContextMenuLabel>Disponíveis</ContextMenuLabel>
+                {unpinnedEntries.map(entry => {
+                  const Icon = entry.icon;
+                  return (
+                    <Button
+                      key={entry.id}
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleToggle(entry.id)}
+                      className="w-full min-w-0 justify-start overflow-hidden"
+                    >
+                      <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                      <span className="truncate">{entry.shortLabel}</span>
+                    </Button>
+                  );
+                })}
+              </>
+            )}
           </div>
         </PopoverMenuPresence>
       </div>

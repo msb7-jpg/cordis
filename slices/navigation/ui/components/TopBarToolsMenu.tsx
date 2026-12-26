@@ -138,7 +138,7 @@ function buildSystemEntries(actions: OperatorTopBarToolActions['system']): Tools
     createEntry(
       'settings',
       <Braces className={iconClass} strokeWidth={1.75} />,
-      'Configurações (settings.json)',
+      'Configurações (JSON)',
       actions.onOpenSettings,
     ),
     createEntry(

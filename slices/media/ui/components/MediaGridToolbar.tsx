@@ -49,18 +49,9 @@ function MediaTypeFilterTabs({
  * Renderiza filtros de categoria, campo de busca, ações de diretório e breadcrumbs da grade de mídias.
  */
 export function MediaGridToolbar({ state, actions }: MediaGridToolbarProps) {
-  const {
-    filterType,
-    selectedType,
-    searchQuery,
-    currentFolder,
-    immediateChildFoldersCount,
-    isUploading,
-    dropTargetFolder,
-    fileInputRef,
-  } = state;
+  const { filterType, selectedType, searchQuery, currentFolder, isUploading, dropTargetFolder, fileInputRef } = state;
   const showTypeTabs = filterType === 'ALL' || filterType === 'VISUAL';
-  const showBreadcrumbs = Boolean(currentFolder) || immediateChildFoldersCount > 0;
+  const showBreadcrumbs = Boolean(currentFolder);
   const uploadTitle =
     selectedType === 'VIDEO' ? `Importar vídeos (${RECOMMENDED_VIDEO_FORMAT_HINT})` : 'Importar arquivos do computador';
 

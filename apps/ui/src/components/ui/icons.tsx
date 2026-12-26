@@ -51,6 +51,7 @@ import {
   FolderPlus as RawFolderPlus,
   GitBranch as RawGitBranch,
   Globe as RawGlobe,
+  GripVertical as RawGripVertical,
   Headphones as RawHeadphones,
   History as RawHistory,
   Image as RawImage,
@@ -169,6 +170,7 @@ export const FolderOpen = adaptIcon(RawFolderOpen);
 export const FolderPlus = adaptIcon(RawFolderPlus);
 export const GitBranch = adaptIcon(RawGitBranch);
 export const Globe = adaptIcon(RawGlobe);
+export const GripVertical = adaptIcon(RawGripVertical);
 export const Headphones = adaptIcon(RawHeadphones);
 export const History = adaptIcon(RawHistory);
 export const Image = adaptIcon(RawImage);

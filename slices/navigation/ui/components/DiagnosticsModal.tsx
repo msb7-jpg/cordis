@@ -135,7 +135,7 @@ export function DiagnosticsModal({ isOpen, isConnected, state, updater, onClose 
                 Serviço Local
               </span>
               <span className="font-mono font-medium tabular-nums text-foreground">
-                {isConnected ? 'Online (WebSocket Ativo)' : 'Reconectando...'}
+                {isConnected ? 'Conectado' : 'Reconectando...'}
               </span>
             </div>
 

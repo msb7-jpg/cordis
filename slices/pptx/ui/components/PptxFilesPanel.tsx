@@ -1,18 +1,19 @@
 /**
  * @module slices/pptx/ui/components/PptxFilesPanel
- * @description Painel padronizado de Apresentações e PDFs com busca, pastas reais em disco, seleção em lote (Marquee), menu de contexto rico e abertura no SO (FEAT-006..008).
+ * @description Painel padronizado de Apresentações e PDFs com busca, pastas reais em disco, seleção em lote (Marquee), prévia em lightbox, menu de contexto rico e abertura no SO (FEAT-006..008).
  */
 
-import { Folder } from '@ui/components/ui/icons';
-import { ListItem } from '@ui/components/ui/list-item';
+import { useSignal } from '@preact/signals-react';
 import { PresencePanel, type PresenceDirection } from '@ui/components/ui/motion/presence-primitives';
 import { Surface } from '@ui/components/ui/surface';
 import type { PptxPresentation } from '../../contracts/pptx-contracts';
 import { MediaContextMenu } from '@slices/media/ui/components/MediaContextMenu';
 import { usePptxFilesController } from '../hooks/usePptxFilesController';
 import { PptxFilesToolbar } from './PptxFilesToolbar';
+import { PptxFolderList } from './PptxFolderList';
 import { PptxDeckRow } from './PptxDeckRow';
 import { PptxFilesStatusView } from './PptxFilesStatusView';
+import { PptxPreviewModal } from './PptxPreviewModal';
 import { buildPptxMenuActions, type PptxPanelController } from './pptx-files-menu-helpers';
 
 /** Propriedades do painel de arquivos PPTX e PDF. */
@@ -22,7 +23,11 @@ interface PptxFilesPanelProps {
   contentDirection?: PresenceDirection;
 }
 
-function renderPptxContextMenu(controller: PptxPanelController, onAddToLiturgy?: (deck: PptxPresentation) => void) {
+function renderPptxContextMenu(
+  controller: PptxPanelController,
+  onAddToLiturgy?: (deck: PptxPresentation) => void,
+  onPreviewDeck?: (deck: PptxPresentation) => void,
+) {
   const menu = controller.contextMenu;
   if (!menu) return null;
   const { mode, posX, posY, folderPath, deck } = menu;
@@ -36,40 +41,7 @@ function renderPptxContextMenu(controller: PptxPanelController, onAddToLiturgy?:
     folderPath,
     itemLabel: deck?.title,
   };
-  return <MediaContextMenu target={target} actions={buildPptxMenuActions(controller, onAddToLiturgy)} />;
-}
-
-function renderPptxFolders(controller: PptxPanelController) {
-  if (controller.searchQuery) return null;
-  return controller.immediateChildFolders.map(folderPath => {
-    const folderName = folderPath.split('/').pop() || folderPath;
-    return (
-      <ListItem
-        key={folderPath}
-        variant="bordered"
-        size="sm"
-        active={controller.dropTargetFolder === folderPath}
-        onSelect={() => controller.setCurrentFolder(folderPath)}
-        onDragOver={event => {
-          if (event.dataTransfer.types.includes('application/cordis-move-ids')) {
-            event.preventDefault();
-            event.stopPropagation();
-            controller.setDropTargetFolder(folderPath);
-          }
-        }}
-        onDragLeave={() => controller.setDropTargetFolder(null)}
-        onDrop={event => controller.handleFolderDropMove(event, folderPath)}
-        onContextMenu={event => {
-          event.preventDefault();
-          event.stopPropagation();
-          controller.setContextMenu({ mode: 'folder', posX: event.clientX, posY: event.clientY, folderPath });
-        }}
-      >
-        <Folder className="h-4 w-4 text-muted-foreground shrink-0" strokeWidth={1.75} />
-        <span className="truncate text-xs font-medium text-foreground-secondary">{folderName}</span>
-      </ListItem>
-    );
-  });
+  return <MediaContextMenu target={target} actions={buildPptxMenuActions(controller, onAddToLiturgy, onPreviewDeck)} />;
 }
 
 /**
@@ -77,6 +49,7 @@ function renderPptxFolders(controller: PptxPanelController) {
  */
 export function PptxFilesPanel({ onSelectDeck, onAddToLiturgy, contentDirection = 'none' }: PptxFilesPanelProps) {
   const { fileInputRef, scrollContainerRef, ...controller } = usePptxFilesController();
+  const previewDeck = useSignal<PptxPresentation | null>(null);
   const isEmpty = controller.immediateChildFolders.length === 0 && controller.filteredDecks.length === 0;
 
   return (
@@ -156,8 +129,20 @@ export function PptxFilesPanel({ onSelectDeck, onAddToLiturgy, contentDirection 
               onImportClick={controller.openFilePicker}
             />
           ) : (
-            <div className="flex flex-col gap-1.5">
-              {renderPptxFolders(controller)}
+            <div className="flex flex-col gap-2">
+              {!controller.searchQuery && controller.immediateChildFolders.length > 0 && (
+                <PptxFolderList
+                  folders={controller.immediateChildFolders}
+                  allDecks={controller.allDecks}
+                  dropTargetFolder={controller.dropTargetFolder}
+                  onSelectFolder={controller.setCurrentFolder}
+                  onDropTargetChange={controller.setDropTargetFolder}
+                  onFolderDropMove={controller.handleFolderDropMove}
+                  onOpenFolderMenu={(folderPath, posX, posY) => {
+                    controller.setContextMenu({ mode: 'folder', posX, posY, folderPath });
+                  }}
+                />
+              )}
 
               {controller.filteredDecks.map(deck => (
                 <PptxDeckRow
@@ -195,7 +180,17 @@ export function PptxFilesPanel({ onSelectDeck, onAddToLiturgy, contentDirection 
         )}
       </div>
 
-      {renderPptxContextMenu(controller, onAddToLiturgy)}
+      {renderPptxContextMenu(controller, onAddToLiturgy, deck => {
+        previewDeck.value = deck;
+      })}
+
+      <PptxPreviewModal
+        deck={previewDeck.value}
+        onClose={() => {
+          previewDeck.value = null;
+        }}
+        onOpenWorkspace={deck => onSelectDeck?.(deck)}
+      />
     </Surface>
   );
 }
