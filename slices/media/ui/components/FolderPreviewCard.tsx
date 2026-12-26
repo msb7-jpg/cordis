@@ -26,14 +26,14 @@ function renderPreviewContent(entry: FolderPreviewEntry) {
   }
   const Icon = entry.kind === 'audio' ? Music : Presentation;
   return (
-    <span className="flex h-full w-full items-start justify-center pt-2.5">
-      <Icon className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+    <span className="flex h-full w-full items-start justify-center pt-3.5">
+      <Icon className="h-4.5 w-4.5 text-muted-foreground" strokeWidth={1.5} />
     </span>
   );
 }
 
 /**
- * Renderiza uma pasta física estilizada (aba superior + pocket fosco + miniaturas em leque no hover).
+ * Renderiza uma pasta física estilizada (aba superior + miniaturas em leque + pocket de vidro cristalino).
  */
 export function FolderPreviewCard({
   name,
@@ -46,7 +46,6 @@ export function FolderPreviewCard({
   onDrop,
   onContextMenu,
 }: FolderPreviewCardProps) {
-  const countLabel = itemCount === 1 ? '1 item' : `${itemCount} itens`;
   const previewItems: FolderCardPreviewItem[] = previews.map(entry => ({
     key: entry.key,
     content: renderPreviewContent(entry),
@@ -55,7 +54,7 @@ export function FolderPreviewCard({
   return (
     <FolderCard
       name={name}
-      subtitle={countLabel}
+      count={itemCount}
       previews={previewItems}
       isDropTarget={isDropTarget}
       onClick={onSelect}

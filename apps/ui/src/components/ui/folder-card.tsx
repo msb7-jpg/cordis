@@ -1,10 +1,10 @@
 /**
  * @module ui/components/ui/folder-card
- * @description Cartão de pasta estilo macOS dark mode com aba superior, pocket translúcido e leque de miniaturas no hover.
+ * @description Cartão de pasta compacto estilo macOS dark mode com aba superior, vidro cristalino (N2) e contagem com ícone de camadas.
  */
 
 import type { ComponentProps, ReactNode } from 'react';
-import { Folder } from '@ui/components/ui/icons';
+import { Layers } from '@ui/components/ui/icons';
 import { cn } from '@ui/lib/utils';
 
 /** Item visual renderizado dentro do leque de previews do `FolderCard`. */
@@ -16,7 +16,7 @@ export interface FolderCardPreviewItem {
 /** Propriedades do cartão de pasta estilo macOS com previews em leque. */
 export interface FolderCardProps extends Omit<ComponentProps<'button'>, 'title'> {
   name: string;
-  subtitle: string;
+  count: number;
   previews: FolderCardPreviewItem[];
   isDropTarget?: boolean;
 }
@@ -43,11 +43,11 @@ const REST_AND_HOVER_FAN: Record<number, readonly string[]> = {
 };
 
 /**
- * Renderiza uma pasta física estilizada (aba superior + pocket fosco + miniaturas empilhadas com fan-out no hover).
+ * Renderiza uma pasta física compacta (aba superior + miniaturas em leque + pocket de vidro cristalino com nome e contagem).
  */
 export function FolderCard({
   name,
-  subtitle,
+  count,
   previews,
   isDropTarget = false,
   className,
@@ -84,15 +84,15 @@ export function FolderCard({
       {/* Folder back body */}
       <span
         className={cn(
-          'relative flex h-24 w-full flex-col justify-end rounded-lg rounded-tl-none border transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+          'relative flex h-23 w-full flex-col justify-end rounded-lg rounded-tl-none border transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
           isDropTarget
             ? 'border-accent-strong/80 bg-accent/10 ring-1 ring-accent-strong/40'
             : 'border-border-strong/50 bg-elevated/90 shadow-md group-hover:border-border-strong/80 group-hover:shadow-lg',
         )}
       >
-        {/* Fanned preview thumbnails extending behind frosted glass pocket */}
+        {/* Fanned preview thumbnails extending behind crystal glass pocket */}
         {stackCount > 0 && (
-          <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 bottom-0 overflow-visible">
+          <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-visible">
             {visible.map((entry, idx) => (
               <span
                 key={entry.key}
@@ -109,28 +109,21 @@ export function FolderCard({
           </span>
         )}
 
-        {/* Liquid Glass translucent front flap/pocket */}
+        {/* Compact crystal glass front pocket (no redundant folder icon, no "itens" word) */}
         <span
           className={cn(
-            'relative z-30 flex h-11 w-full items-center gap-2 rounded-b-lg border-t px-2.5',
+            'relative z-30 flex h-7.5 w-full items-center justify-between gap-2 rounded-b-lg border-t px-2.5',
             'transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
             isDropTarget ? 'border-accent-strong/60 bg-accent/25 backdrop-blur-md' : 'glass-pocket',
           )}
         >
-          <Folder
-            className={cn(
-              'h-3.5 w-3.5 shrink-0 transition-colors',
-              isDropTarget ? 'text-accent' : 'text-foreground-soft',
-            )}
-            strokeWidth={1.75}
-          />
-          <span className="min-w-0 flex-1">
-            <span className="glass-pocket-text block truncate text-xs font-medium leading-tight text-foreground-strong">
-              {name}
-            </span>
-            <span className="glass-pocket-text block truncate text-2xs leading-tight text-foreground-soft/80">
-              {subtitle}
-            </span>
+          <span className="glass-pocket-text min-w-0 truncate text-xs font-medium text-foreground-strong">{name}</span>
+          <span
+            aria-label={`${count} ${count === 1 ? 'item' : 'itens'}`}
+            className="glass-pocket-text inline-flex shrink-0 items-center gap-1 text-caption font-medium tabular-nums text-foreground-soft/90"
+          >
+            <Layers className="h-3 w-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <span>{count}</span>
           </span>
         </span>
       </span>
