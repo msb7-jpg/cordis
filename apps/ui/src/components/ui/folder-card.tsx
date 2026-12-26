@@ -90,12 +90,6 @@ export function FolderCard({
             : 'border-border-strong/50 bg-elevated/90 shadow-md group-hover:border-border-strong/80 group-hover:shadow-lg',
         )}
       >
-        {/* Inner dark pocket well */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-1 top-1 bottom-9 rounded-md bg-canvas/70"
-        />
-
         {/* Fanned preview thumbnails */}
         {stackCount > 0 && (
           <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-14">

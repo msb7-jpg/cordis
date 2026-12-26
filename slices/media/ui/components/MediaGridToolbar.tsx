@@ -45,6 +45,13 @@ function MediaTypeFilterTabs({
   );
 }
 
+function resolveRootLabel(filterType?: MediaGridFilterType): string {
+  if (filterType === 'IMAGE') return 'Imagens';
+  if (filterType === 'VIDEO') return 'Vídeos';
+  if (filterType === 'AUDIO') return 'Áudios';
+  return 'Mídias';
+}
+
 /**
  * Renderiza filtros de categoria, campo de busca, ações de diretório e breadcrumbs da grade de mídias.
  */
@@ -131,6 +138,7 @@ export function MediaGridToolbar({ state, actions }: MediaGridToolbarProps) {
       {showBreadcrumbs && (
         <MediaFolderBreadcrumbs
           currentFolder={currentFolder}
+          rootLabel={resolveRootLabel(filterType)}
           onSelectFolder={actions.onSelectFolder}
           dropTargetFolder={dropTargetFolder}
           onDropTargetChange={actions.onDropTargetChange}

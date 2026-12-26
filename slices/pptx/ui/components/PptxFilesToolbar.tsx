@@ -109,6 +109,7 @@ export function PptxFilesToolbar({ state, actions }: PptxFilesToolbarProps) {
       {showBreadcrumbs && (
         <MediaFolderBreadcrumbs
           currentFolder={currentFolder}
+          rootLabel="Arquivos"
           onSelectFolder={onSelectFolder}
           dropTargetFolder={dropTargetFolder}
           onDropTargetChange={onDropTargetChange}
