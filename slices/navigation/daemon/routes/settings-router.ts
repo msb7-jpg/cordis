@@ -4,16 +4,21 @@
  */
 
 import { jsonResponse, type ApiContext } from '../../../../apps/daemon/src/api/context';
-import { CordisSettingsPatchSchema, DEFAULT_CORDIS_SETTINGS } from '../../contracts/settings-contracts';
+import {
+  buildCordisSettingsJsonSchema,
+  CordisSettingsPatchSchema,
+  DEFAULT_CORDIS_SETTINGS,
+} from '../../contracts/settings-contracts';
 
 const SETTINGS_ENDPOINT = '/api/settings';
+const SETTINGS_SCHEMA_ENDPOINT = '/api/settings/schema';
 const HttpMethod = {
   GET: 'GET',
   POST: 'POST',
 } as const;
 
 /**
- * Trata requisições `GET /api/settings` e `POST /api/settings`.
+ * Trata requisições `GET /api/settings`, `POST /api/settings` e `GET /api/settings/schema`.
  *
  * @param request - Requisição HTTP recebida pelo daemon.
  * @param targetUrl - URL parseada da requisição.
@@ -25,6 +30,13 @@ export async function handleSettingsRoutes(
   targetUrl: URL,
   context: ApiContext,
 ): Promise<Response | null> {
+  if (targetUrl.pathname === SETTINGS_SCHEMA_ENDPOINT) {
+    if (request.method !== HttpMethod.GET) {
+      return jsonResponse({ ok: false, error: 'Método HTTP não suportado.' }, 405);
+    }
+    return jsonResponse({ ok: true, data: buildCordisSettingsJsonSchema() });
+  }
+
   if (targetUrl.pathname !== SETTINGS_ENDPOINT) {
     return null;
   }

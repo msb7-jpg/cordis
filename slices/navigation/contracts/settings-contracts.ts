@@ -21,6 +21,7 @@ const TopBarToolIdSchema = z.enum([
   'trash',
   'remote',
   'cli',
+  'settings',
 ]);
 
 /** Identificador de uma ferramenta fixável nos slots da barra superior. */
@@ -66,3 +67,35 @@ export const DEFAULT_CORDIS_SETTINGS: CordisSettings = {
     slots: [...DEFAULT_TOPBAR_SLOTS],
   },
 };
+
+/**
+ * Gera o JSON Schema Draft 2020-12 de `settings.json` diretamente de `CordisSettingsSchema`
+ * com metadados descritivos e restrição `uniqueItems` para autocomplete e validação no editor.
+ *
+ * @returns Objeto JSON Schema pronto para consumo por editores (ex.: Monaco).
+ */
+export function buildCordisSettingsJsonSchema(): Record<string, unknown> {
+  const schema = z.toJSONSchema(CordisSettingsSchema, { unrepresentable: 'any' }) as Record<string, unknown>;
+  const properties = (schema.properties ?? {}) as Record<string, Record<string, unknown>>;
+  const versionProp = properties.version;
+  const topbarProp = properties.topbar;
+  const topbarProps = (topbarProp?.properties ?? {}) as Record<string, Record<string, unknown>>;
+  const slotsProp = topbarProps.slots;
+
+  if (versionProp) {
+    versionProp.description = 'Versão do formato do arquivo settings.json.';
+  }
+  if (topbarProp) {
+    topbarProp.description = 'Configurações da barra superior do console do operador.';
+  }
+  if (slotsProp) {
+    slotsProp.description = `Atalhos fixados na barra superior (máximo ${MAX_TOPBAR_SLOTS}, sem duplicados).`;
+    slotsProp.uniqueItems = true;
+  }
+
+  return {
+    title: 'Cordis Settings (settings.json)',
+    description: 'Preferências globais do console Cordis validadas pelo daemon.',
+    ...schema,
+  };
+}

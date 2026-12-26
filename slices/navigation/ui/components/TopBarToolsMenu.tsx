@@ -8,6 +8,7 @@ import {
   Activity,
   Bell,
   BookOpen,
+  Braces,
   ChevronDown,
   FileArchive,
   Keyboard,
@@ -134,6 +135,12 @@ function buildSystemEntries(actions: OperatorTopBarToolActions['system']): Tools
     onSelect,
   });
   return [
+    createEntry(
+      'settings',
+      <Braces className={iconClass} strokeWidth={1.75} />,
+      'Configurações (settings.json)',
+      actions.onOpenSettings,
+    ),
     createEntry(
       'keymap',
       <Keyboard className={iconClass} strokeWidth={1.75} />,

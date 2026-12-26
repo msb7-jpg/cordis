@@ -13,6 +13,7 @@
     "class-variance-authority",
     "clsx",
     "lucide-react",
+    "monaco-editor",
     "motion",
     "pino-pretty",
     "radix-ui",

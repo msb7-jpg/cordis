@@ -45,6 +45,9 @@ export function buildOperatorToolActions(
       },
     },
     system: {
+      onOpenSettings: () => {
+        modals.isSettingsOpen.value = true;
+      },
       onOpenKeymap: () => {
         modals.isKeymapOpen.value = true;
       },

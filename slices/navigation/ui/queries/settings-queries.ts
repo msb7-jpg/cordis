@@ -15,6 +15,7 @@ import { settingsService } from '../services/settings-service';
 const settingsKeys = {
   all: ['settings'] as const,
   global: () => [...settingsKeys.all, 'global'] as const,
+  schema: () => [...settingsKeys.all, 'schema'] as const,
 };
 
 /**
@@ -38,6 +39,23 @@ function settingsQueryOptions() {
  */
 export function useSettingsQuery() {
   return useQuery(settingsQueryOptions());
+}
+
+/**
+ * Obtém o JSON Schema de `settings.json` servido pelo daemon para autocomplete e diagnóstico no editor.
+ *
+ * @param enabled - Controla quando a busca do schema deve ser disparada (ex.: modal aberto).
+ * @returns Query contendo o JSON Schema Draft 2020-12.
+ */
+export function useSettingsSchemaQuery(enabled: boolean) {
+  return useQuery(
+    queryOptions<Record<string, unknown>>({
+      queryKey: settingsKeys.schema(),
+      queryFn: ({ signal }) => settingsService.getSettingsSchema(signal),
+      enabled,
+      staleTime: Infinity,
+    }),
+  );
 }
 
 /**
