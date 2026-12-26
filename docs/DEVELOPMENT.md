@@ -15,20 +15,19 @@ make check                 # Gate completo: tsc, biome format, eslint, fallow, b
 make test                  # Suíte de testes unitários/integração (bun test + happy-dom isolado)
 make test-e2e              # Testes E2E Playwright + auditoria WCAG axe-core
 make screenshots           # Atualiza assets/screenshots/*.png e assets/screenshots/areas/*.png
-make link-dev              # Registra cordis-dev e cordis-cli via bun link (sem colidir com `cordis`)
+make link-dev              # Registra cordis-cli via bun link (sem colidir com `cordis`)
 make format                # Formata código com Biome
 ```
 
-## Binários Locais via `bun link` (`cordis-dev` e `cordis-cli`)
+## CLI Local via `bun link` (`cordis-cli`)
 
-Para desenvolver e testar a CLI sem colidir com o aplicativo desktop `cordis` instalado no sistema (`/usr/bin/cordis`), o pacote `@cordis/daemon` expõe apenas dois nomes exclusivos:
+Para testar e usar a CLI do repositório sem colidir com o aplicativo desktop `cordis` instalado no sistema (`/usr/bin/cordis`), o pacote `@cordis/daemon` expõe apenas o comando `cordis-cli` (o ambiente de desenvolvimento continua sendo iniciado via `make dev`):
 
 ```bash
 make link-dev              # Executa: cd apps/daemon && bun link
 
-cordis-dev                 # Sobe Daemon (:4040) + UI (:3000) a partir de qualquer diretório
-cordis-dev cli status      # Atalho para a CLI local do repositório
 cordis-cli --help          # Executa apps/daemon/src/cli.ts diretamente (sempre usa o código local)
+cordis-cli status --json   # Consulta telemetria do daemon aberto (:4040)
 ```
 
 > Os comandos mutadores da CLI (`cordis-cli next`, `blackout`, etc.) continuam exigindo **Ferramentas → Linha de Comando (CLI)** ativada e a janela do operador aberta (`OPERATOR_UI_CLOSED`).

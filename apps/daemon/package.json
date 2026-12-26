@@ -3,8 +3,7 @@
   "version": "0.1.0",
   "type": "module",
   "bin": {
-    "cordis-cli": "./src/cli.ts",
-    "cordis-dev": "./src/cordis-dev.ts"
+    "cordis-cli": "./src/cli.ts"
   },
   "scripts": {
     "dev": "bun --watch src/index.ts",

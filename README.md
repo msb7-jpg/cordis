@@ -156,7 +156,7 @@ O Cordis consulta `latest.json` em cada [GitHub Release](https://github.com/msb7
 
 ## Mais Informações
 
-- **[Desenvolvimento, Build, `bun link`, Screenshots e `make check`](docs/DEVELOPMENT.md):** estrutura do monorepo, `cordis-dev` / `cordis-cli` (sem colidir com o app `cordis` instalado), captura automatizada (`make screenshots`), testes (`bun test` + `happy-dom` + Playwright E2E) e empacotamento local.
+- **[Desenvolvimento, Build, `bun link`, Screenshots e `make check`](docs/DEVELOPMENT.md):** estrutura do monorepo, `cordis-cli` (sem colidir com o app `cordis` instalado), captura automatizada (`make screenshots`), testes (`bun test` + `happy-dom` + Playwright E2E) e empacotamento local.
 - **[Arquitetura](docs/ARCHITECTURE.md)** · **[Regras de Negócio](docs/BUSINESS_RULES.md)** · **[Fluxos](docs/FLOWS.md)** · **[Design System](docs/DESIGN.md)** · **[Auditoria de Testes](docs/audits/test-effectiveness-audit.md)**
 
 Para regenerar todas as capturas de tela do app (incluindo abas, modais, overlays e views remotas em `assets/screenshots/areas/`), execute `make screenshots`.

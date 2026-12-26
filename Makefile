@@ -25,7 +25,7 @@ test-e2e: ## Executa os testes E2E Playwright (UI + Daemon + WCAG a11y)
 screenshots: ## Captura screenshots atualizados de todas as areas do Cordis
 	bun run screenshots
 
-link-dev: ## Registra cordis-dev e cordis-cli via bun link sem colidir com o app instalado
+link-dev: ## Registra cordis-cli via bun link sem colidir com o app instalado
 	bun run link:dev
 
 typecheck: ## Executa verificacao estrita de tipos TypeScript (tsc --noEmit)
