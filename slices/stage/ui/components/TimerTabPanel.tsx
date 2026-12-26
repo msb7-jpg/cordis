@@ -5,6 +5,7 @@
 
 import { useSignal } from '@preact/signals-react';
 import { Pause, RotateCcw, Trash2, Tv } from '@ui/components/ui/icons';
+import { useAsyncAction } from '@ui/core/hooks/useAsyncAction';
 import { Button } from '@ui/components/ui/button';
 import { Input } from '@ui/components/ui/input';
 import { Field } from '@ui/components/ui/label';
@@ -50,21 +51,24 @@ export function TimerTabPanel({ stageState }: TimerTabPanelProps) {
   const liveRemainingSeconds = useLiveCountdown(timer);
   const isOvertime = timer.isRunning && liveRemainingSeconds < 0;
   const targetPreviewSeconds = resolveTargetPreviewSeconds(timerMode.value, targetTime.value);
+  const timerAction = useAsyncAction();
 
   const dispatchTimerAction = async (action: 'start' | 'reset', projectOnScreen = false) => {
-    const outcome = await executeTimerDispatch({
-      action,
-      projectOnScreen,
-      timer,
-      liveRemainingSeconds,
-      mode: timerMode.value,
-      label: timerLabel.value,
-      minutesRaw: timerMinutes.value,
-      targetTimeRaw: targetTime.value,
-      textBefore: textBefore.value,
-      textAfter: textAfter.value,
+    await timerAction.run(async () => {
+      const outcome = await executeTimerDispatch({
+        action,
+        projectOnScreen,
+        timer,
+        liveRemainingSeconds,
+        mode: timerMode.value,
+        label: timerLabel.value,
+        minutesRaw: timerMinutes.value,
+        targetTimeRaw: targetTime.value,
+        textBefore: textBefore.value,
+        textAfter: textAfter.value,
+      });
+      if (action === 'start' && outcome.normalizedTarget) targetTime.value = outcome.normalizedTarget;
     });
-    if (action === 'start' && outcome.normalizedTarget) targetTime.value = outcome.normalizedTarget;
   };
 
   return (
@@ -102,9 +106,9 @@ export function TimerTabPanel({ stageState }: TimerTabPanelProps) {
         </>
       }
       primaryAction={
-        <Button size="default" onClick={() => void dispatchTimerAction('start', true)}>
+        <Button size="default" disabled={timerAction.isPending} onClick={() => void dispatchTimerAction('start', true)}>
           <Tv className="h-3.5 w-3.5" />
-          <span>Projetar</span>
+          <span>{timerAction.isPending ? 'Projetando...' : 'Projetar'}</span>
         </Button>
       }
     >

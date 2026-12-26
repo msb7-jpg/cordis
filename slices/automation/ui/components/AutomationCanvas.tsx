@@ -54,6 +54,8 @@ export function AutomationCanvas({
     nodes,
     edges,
     isPlaying,
+    isSaving,
+    isTesting,
     stopPlayback,
     selectedNodeData,
     contextMenu,
@@ -83,6 +85,8 @@ export function AutomationCanvas({
         obsPort={obsPort}
         hasTestTrigger={Boolean(onTestTrigger)}
         isPlaying={isPlaying}
+        isSaving={isSaving}
+        isTesting={isTesting}
         onOpenObsConfig={onOpenObsConfig}
         onAddNode={handleAddNode}
         onRunTest={() => void handleRunTest()}

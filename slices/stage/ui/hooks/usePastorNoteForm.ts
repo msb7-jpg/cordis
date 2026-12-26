@@ -3,7 +3,7 @@
  * @description Hook de sincronização do formulário de recado pastoral com o estado do palco.
  */
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useSignal } from '@preact/signals-react';
 import { toast } from '@ui/components/ui/sonner';
 import type { PastorMessage } from '../../contracts/stage-contracts';
@@ -16,6 +16,7 @@ interface PastorNoteFormState {
   pastorNote: string;
   level: PastorMessage['level'];
   isSending: boolean;
+  noteError: string | null;
   setPastorNote: (value: string) => void;
   setLevel: (value: PastorMessage['level']) => void;
   sendMessage: () => Promise<void>;
@@ -31,7 +32,9 @@ interface PastorNoteFormState {
 export function usePastorNoteForm(activeMessage: PastorMessage | null): PastorNoteFormState {
   const pastorNote = useSignal(activeMessage?.message ?? '');
   const level = useSignal<PastorMessage['level']>(activeMessage?.level ?? 'warning');
+  const noteError = useSignal<string | null>(null);
   const isSending = useSignal(false);
+  const inFlightRef = useRef(false);
 
   useEffect(() => {
     pastorNote.value = activeMessage?.message ?? '';
@@ -43,10 +46,13 @@ export function usePastorNoteForm(activeMessage: PastorMessage | null): PastorNo
   const sendMessage = async () => {
     const trimmed = pastorNote.value.trim();
     if (!trimmed) {
-      toast.warning('Digite um recado para projetar no palco.');
+      noteError.value = 'Digite um recado para projetar no palco.';
       return;
     }
+    if (inFlightRef.current) return;
+    inFlightRef.current = true;
     isSending.value = true;
+    noteError.value = null;
     try {
       await stageService.setPastorMessage(trimmed, level.value);
       toast.success('Recado enviado ao monitor de palco.');
@@ -55,14 +61,18 @@ export function usePastorNoteForm(activeMessage: PastorMessage | null): PastorNo
         description: error instanceof Error ? error.message : 'Tente novamente.',
       });
     } finally {
+      inFlightRef.current = false;
       isSending.value = false;
     }
   };
 
   const clearMessage = async () => {
+    if (inFlightRef.current) return;
+    inFlightRef.current = true;
     isSending.value = true;
     try {
       pastorNote.value = '';
+      noteError.value = null;
       await stageService.setPastorMessage(null);
       toast.info('Recado do palco ocultado.');
     } catch (error) {
@@ -70,6 +80,7 @@ export function usePastorNoteForm(activeMessage: PastorMessage | null): PastorNo
         description: error instanceof Error ? error.message : 'Tente novamente.',
       });
     } finally {
+      inFlightRef.current = false;
       isSending.value = false;
     }
   };
@@ -78,8 +89,10 @@ export function usePastorNoteForm(activeMessage: PastorMessage | null): PastorNo
     pastorNote: pastorNote.value,
     level: level.value,
     isSending: isSending.value,
+    noteError: noteError.value,
     setPastorNote: (value: string) => {
       pastorNote.value = value;
+      if (noteError.value && value.trim()) noteError.value = null;
     },
     setLevel: (value: PastorMessage['level']) => {
       level.value = value;

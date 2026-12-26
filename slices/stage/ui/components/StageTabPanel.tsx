@@ -35,7 +35,7 @@ const PRIORITY_OPTIONS = [
  */
 export function StageTabPanel({ stageState }: StageTabPanelProps) {
   const activeMessage = stageState.pastorMessage;
-  const { pastorNote, level, isSending, setPastorNote, setLevel, sendMessage, clearMessage } =
+  const { pastorNote, level, isSending, noteError, setPastorNote, setLevel, sendMessage, clearMessage } =
     usePastorNoteForm(activeMessage);
 
   return (
@@ -57,9 +57,9 @@ export function StageTabPanel({ stageState }: StageTabPanelProps) {
         </>
       }
       primaryAction={
-        <Button size="default" disabled={isSending || !pastorNote.trim()} onClick={() => void sendMessage()}>
+        <Button size="default" disabled={isSending} onClick={() => void sendMessage()}>
           <Tv className="h-3.5 w-3.5" />
-          <span>Projetar</span>
+          <span>{isSending ? 'Enviando...' : 'Projetar'}</span>
         </Button>
       }
     >
@@ -88,9 +88,10 @@ export function StageTabPanel({ stageState }: StageTabPanelProps) {
         )}
       </CollapsibleRegion>
 
-      <Field label="Recado ao Pastor (exclusivo do palco)">
+      <Field label="Recado ao Pastor (exclusivo do palco)" error={noteError ?? undefined} reserveMessage>
         <Input
           value={pastorNote}
+          invalid={Boolean(noteError)}
           onChange={event => setPastorNote(event.target.value)}
           onKeyDown={event => {
             if (event.key === ENTER_KEY) {
