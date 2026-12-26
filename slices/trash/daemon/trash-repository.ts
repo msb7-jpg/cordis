@@ -120,6 +120,27 @@ export class TrashRepository {
   }
 
   /**
+   * Registra um item lógico (como fluxo de automação ou deck sem arquivo) com snapshot em JSON.
+   *
+   * @param item - Metadados descritivos e tipo do item excluído.
+   * @returns Registro criado na lixeira.
+   */
+  public recordDeletedLogicalItem(item: RecordDeletedMediaInput & { kind: TrashItemKind }): TrashItem {
+    const entryId = `trash-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
+    const entry: TrashItem = {
+      id: entryId,
+      kind: item.kind,
+      name: item.name,
+      metadata: item.metadata ?? {},
+      deletedAt: new Date().toISOString(),
+    };
+    const store = this.readStore();
+    this.writeStore({ version: 1, items: [entry, ...store.items] });
+    logger.info({ id: entry.id, kind: entry.kind, name: entry.name }, 'Item lógico movido para a lixeira');
+    return entry;
+  }
+
+  /**
    * Restaura um item da lixeira para o seu caminho original (quando disponível).
    *
    * @param id - Identificador do item na lixeira.

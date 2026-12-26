@@ -24,6 +24,7 @@ import { RemoteAuthManager } from '@slices/remote';
 import type { Song } from '@slices/songs';
 import { SongHistoryRepository, SongRepository, VagalumeClient } from '@slices/songs';
 import { StageEngine } from '@slices/stage';
+import { TrashRepository } from '@slices/trash';
 import defaultSongs from '../../../slices/songs/default-songs.json';
 import { createApiRouter } from './api/router';
 import { DbClient } from './db/db-client';
@@ -58,6 +59,7 @@ const operatorSessionNonce = crypto.randomUUID();
 const stageEngine = new StageEngine();
 const remoteAuth = new RemoteAuthManager(PORT, uiPort, paths.remoteConfigPath);
 const pptxRepo = new PptxRepository(paths.pptxDecksPath, paths.pptxFilesDir);
+const trashRepo = new TrashRepository(paths.dataDir);
 const obsClient = new ObsClient(automationRepo.load().obsConnection);
 obsClient.connect();
 const wsHandler = createWebSocketHandler({ fsm, stageEngine, displayRepo, operatorSessionNonce, logger });
@@ -97,6 +99,7 @@ const apiRouter = createApiRouter({
   stageEngine,
   remoteAuth,
   pptxRepo,
+  trashRepo,
   obsClient,
   thumbCacheDir: paths.thumbCacheDir,
   ffmpegBinaryPath: paths.ffmpegBinaryPath,

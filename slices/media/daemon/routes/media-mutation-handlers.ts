@@ -3,6 +3,9 @@
  * @description Manipuladores REST de mutação para catálogo de mídias, escopos de fundo isolados, playlists e ações no SO.
  */
 
+import { existsSync, readdirSync, statSync } from 'node:fs';
+import { basename, join, resolve } from 'node:path';
+import { createLogger } from '@cordis/core';
 import { jsonResponse, type ApiContext } from '../../../../apps/daemon/src/api/context';
 import { openFolderInOs, revealFileInOs } from '../../../../apps/daemon/src/utils/os-explorer';
 import {
@@ -11,10 +14,43 @@ import {
   MediaScopeSchema,
   MediaTypeSchema,
   type BackgroundMediaScope,
+  type MediaItem,
   type MediaScope,
   type MediaType,
 } from '../../contracts/media-contracts';
 import { resolveSafeMediaPath } from '../media-fs-helpers';
+
+const logger = createLogger('media-mutations');
+
+function collectFilesRecursively(dirPath: string): string[] {
+  if (!existsSync(dirPath)) return [];
+  const results: string[] = [];
+  for (const entry of readdirSync(dirPath)) {
+    const fullPath = join(dirPath, entry);
+    const stat = statSync(fullPath);
+    if (stat.isDirectory()) {
+      results.push(...collectFilesRecursively(fullPath));
+    } else if (stat.isFile()) {
+      results.push(fullPath);
+    }
+  }
+  return results;
+}
+
+/**
+ * Copia um item de mídia para a lixeira antes da exclusão física.
+ *
+ * @param context - Contexto da API contendo `trashRepo`.
+ * @param item - Item de mídia a respaldar.
+ */
+export function backupMediaItemToTrash(context: ApiContext, item: MediaItem): void {
+  if (!context.trashRepo) return;
+  context.trashRepo.recordDeletedMedia(item.path, {
+    name: item.name,
+    kind: 'MEDIA',
+    metadata: { mediaType: item.type, scope: item.scope, mediaId: item.id },
+  });
+}
 
 function errorMessage(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;
@@ -205,9 +241,21 @@ export function handleDeleteMediaFolder(_request: Request, targetUrl: URL, conte
   try {
     const folderPath = targetUrl.searchParams.get('path') || '';
     const category = parseMediaCategory(targetUrl.searchParams.get('type')) ?? 'IMAGE';
+    const categoryRoot = resolve(context.mediaRepo.getMediaDirectory(category));
+    const targetDir = resolveSafeMediaPath(categoryRoot, folderPath);
+    if (context.trashRepo && targetDir !== categoryRoot && existsSync(targetDir)) {
+      for (const filePath of collectFilesRecursively(targetDir)) {
+        context.trashRepo.recordDeletedMedia(filePath, {
+          name: basename(filePath),
+          kind: 'MEDIA',
+          metadata: { mediaType: category, scope: 'MEDIA', folder: folderPath },
+        });
+      }
+    }
     const deleted = context.mediaRepo.deleteFolder(folderPath, category);
     return jsonResponse({ ok: deleted, data: { path: folderPath } }, deleted ? 200 : 404);
   } catch (error: unknown) {
+    logger.error({ error }, 'Falha ao mover pasta de mídia para a lixeira');
     return jsonResponse({ ok: false, error: errorMessage(error, 'Falha ao remover pasta') }, 400);
   }
 }
@@ -346,8 +394,13 @@ export async function handleDeleteMediaBatch(
     if (!Array.isArray(body.itemIds) || body.itemIds.length === 0) {
       return jsonResponse({ ok: false, error: 'itemIds obrigatório' }, 400);
     }
+    for (const itemId of body.itemIds) {
+      const target = context.mediaRepo.getMediaById(itemId);
+      if (target) backupMediaItemToTrash(context, target);
+    }
     return jsonResponse({ ok: true, data: { deletedCount: context.mediaRepo.deleteMediaItems(body.itemIds) } });
   } catch (error: unknown) {
+    logger.error({ error }, 'Falha ao mover lote de mídias para a lixeira');
     return jsonResponse({ ok: false, error: errorMessage(error, 'Falha na exclusão em lote') }, 400);
   }
 }

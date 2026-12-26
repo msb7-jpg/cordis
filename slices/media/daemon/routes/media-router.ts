@@ -3,10 +3,12 @@
  * @description Roteador REST modular para o catálogo de mídias, playlists de áudio e streaming local (`/api/media/*`).
  */
 
+import { createLogger } from '@cordis/core';
 import { jsonResponse, type ApiContext } from '../../../../apps/daemon/src/api/context';
 import { handleMediaStreamRequest, handleMediaThumbRequest, handleMediaThumbUpload } from './media-stream-handlers';
 import { handleGetPlayerState, handleSavePlayerState } from './media-player-state-handlers';
 import {
+  backupMediaItemToTrash,
   handleAddPlaylistTrack,
   handleCopyMediaToScope,
   handleCreateMediaFolder,
@@ -22,6 +24,8 @@ import {
   parseMediaCategory,
   parseMediaScope,
 } from './media-mutation-handlers';
+
+const logger = createLogger('media-router');
 
 type HttpMethod = 'GET' | 'HEAD' | 'POST' | 'PUT' | 'DELETE';
 
@@ -83,6 +87,32 @@ function handleMediaThumbRoute(
   return null;
 }
 
+function handleDeleteSingleMedia(mediaId: string, context: ApiContext): Response {
+  const target = context.mediaRepo.getMediaById(mediaId);
+  if (!target) {
+    return jsonResponse({ ok: false, error: 'Item de mídia não encontrado' }, 404);
+  }
+  try {
+    backupMediaItemToTrash(context, target);
+  } catch (error: unknown) {
+    logger.error({ error, mediaId }, 'Falha ao respaldar mídia na lixeira antes da exclusão');
+    return jsonResponse(
+      { ok: false, error: error instanceof Error ? error.message : 'Falha ao mover mídia para a lixeira' },
+      500,
+    );
+  }
+  if (!context.mediaRepo.deleteMediaItem(mediaId)) {
+    return jsonResponse({ ok: false, error: 'Item de mídia não encontrado' }, 404);
+  }
+  return jsonResponse({ ok: true, data: { deletedId: mediaId } });
+}
+
+function handleGetSingleMedia(mediaId: string, context: ApiContext): Response {
+  const mediaItem = context.mediaRepo.getMediaById(mediaId);
+  if (!mediaItem) return jsonResponse({ ok: false, error: 'Item de mídia não encontrado' }, 404);
+  return jsonResponse({ ok: true, data: mediaItem });
+}
+
 async function handlePrefixMediaRoutes(
   method: HttpMethod | undefined,
   pathname: string,
@@ -105,17 +135,11 @@ async function handlePrefixMediaRoutes(
   }
 
   if (pathname.startsWith('/api/media/') && method === 'DELETE') {
-    const mediaId = decodeURIComponent(pathname.replace('/api/media/', ''));
-    if (!context.mediaRepo.deleteMediaItem(mediaId)) {
-      return jsonResponse({ ok: false, error: 'Item de mídia não encontrado' }, 404);
-    }
-    return jsonResponse({ ok: true, data: { deletedId: mediaId } });
+    return handleDeleteSingleMedia(decodeURIComponent(pathname.replace('/api/media/', '')), context);
   }
 
   if (pathname.startsWith('/api/media/') && method === 'GET') {
-    const mediaItem = context.mediaRepo.getMediaById(decodeURIComponent(pathname.replace('/api/media/', '')));
-    if (!mediaItem) return jsonResponse({ ok: false, error: 'Item de mídia não encontrado' }, 404);
-    return jsonResponse({ ok: true, data: mediaItem });
+    return handleGetSingleMedia(decodeURIComponent(pathname.replace('/api/media/', '')), context);
   }
 
   return null;

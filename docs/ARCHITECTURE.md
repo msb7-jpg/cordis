@@ -57,6 +57,7 @@ Each slice encapsulates `contracts/` (Zod v4 schemas), `daemon/` (persistence & 
 | `remote` | LAN QR pairing, role-scoped tokens (Operator / Preacher), remote views | JSON (`data/remote-config.json`) |
 | `automation` | Visual DAG node editor (`@xyflow/react`) and OBS/HTTP/toast (`NOTIFY_OPERATOR` → `OPERATOR_TOAST` WS) runner | JSON (`automation.json`) |
 | `keymap` | Customizable global keyboard shortcuts and chord matcher | JSON (`keybindings.json`) |
+| `trash` | Recoverable soft-delete backups (`MEDIA`, `DECK`, `FLOW`) injected into `ApiContext.trashRepo` | Filesystem (`.trash/`) + JSON (`data/trash.json`) |
 
 ---
 

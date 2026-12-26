@@ -38,6 +38,8 @@ export function useRestoreTrashItemMutation() {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: trashKeys.all });
       await queryClient.invalidateQueries({ queryKey: ['media'] });
+      await queryClient.invalidateQueries({ queryKey: ['pptx'] });
+      await queryClient.invalidateQueries({ queryKey: ['automation'] });
     },
   });
 }

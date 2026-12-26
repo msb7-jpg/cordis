@@ -13,6 +13,7 @@ import { renderPptxToSlideImages } from '../pptx-renderer';
 import { buildSlideImageUrl, prepareDeckRenderDir, resolveRenderedSlideFile } from '../pptx-render-storage';
 import type { PptxRepository } from '../pptx-repository';
 import { PptxPresentationSchema, type PptxPresentation, type PptxSlide } from '../../contracts/pptx-contracts';
+import { backupPptxExactDelete, backupSingleDeckDelete } from './pptx-trash-backup';
 
 type HttpMethod = 'GET' | 'POST' | 'DELETE';
 
@@ -318,8 +319,13 @@ export async function handlePptxRoutes(
     if (slideResponse) return slideResponse;
   }
 
-  const exactHandler = EXACT_ROUTES[`${request.method} ${pathname}`];
-  if (exactHandler) return exactHandler(request, targetUrl, pptxRepo);
+  const routeKey = `${request.method} ${pathname}`;
+  const exactHandler = EXACT_ROUTES[routeKey];
+  if (exactHandler) {
+    const backupError = await backupPptxExactDelete(routeKey, request, targetUrl, context, pptxRepo);
+    if (backupError) return backupError;
+    return exactHandler(request, targetUrl, pptxRepo);
+  }
 
   if (pathname.startsWith('/api/pptx/') && method === 'GET') {
     const presentation = pptxRepo.getById(pathname.replace('/api/pptx/', '').trim());
@@ -328,7 +334,10 @@ export async function handlePptxRoutes(
       : jsonResponse({ ok: false, error: 'Apresentação não encontrada' }, 404);
   }
   if (pathname.startsWith('/api/pptx/') && method === 'DELETE') {
-    return jsonResponse({ ok: true, data: pptxRepo.deletePresentations([pathname.replace('/api/pptx/', '').trim()]) });
+    const deckId = pathname.replace('/api/pptx/', '').trim();
+    const backupError = backupSingleDeckDelete(deckId, context, pptxRepo);
+    if (backupError) return backupError;
+    return jsonResponse({ ok: true, data: pptxRepo.deletePresentations([deckId]) });
   }
   return null;
 }

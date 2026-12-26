@@ -17,6 +17,7 @@ import type { WsClientCounts } from '@slices/navigation/contracts/cli-contracts'
 import type { StageEngine } from '@slices/stage';
 import type { RemoteAuthManager } from '@slices/remote';
 import type { PptxRepository } from '@slices/pptx';
+import type { TrashRepository } from '@slices/trash';
 
 /**
  * Contexto compartilhado de dependências injetado nos roteadores da API.
@@ -40,6 +41,7 @@ export interface ApiContext {
   stageEngine?: StageEngine;
   remoteAuth?: RemoteAuthManager;
   pptxRepo?: PptxRepository;
+  trashRepo?: TrashRepository;
   obsClient?: ObsClient | null;
   thumbCacheDir?: string;
   ffmpegBinaryPath?: string;
