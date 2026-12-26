@@ -9,6 +9,11 @@ const ESCAPE_KEYS = new Set(['Escape']);
 const DEFAULT_ASPECT_RATIO = 16 / 9;
 const ORIGIN_RADIUS_PX = 8;
 const TARGET_RADIUS_PX = 20;
+const COMPACT_MAX_WIDTH = 440;
+const COMPACT_MAX_HEIGHT = 180;
+const COMPACT_RADIUS_PX = 16;
+
+export type LightboxSize = 'full' | 'compact';
 
 interface FrameRect {
   left: number;
@@ -24,12 +29,13 @@ interface TransformState {
   clipPath: string;
 }
 
-function computeTargetRect(aspectRatio?: number): FrameRect {
+function computeTargetRect(aspectRatio?: number, size: LightboxSize = 'full'): FrameRect {
   const viewportWidth = typeof window === 'undefined' ? 1280 : window.innerWidth;
   const viewportHeight = typeof window === 'undefined' ? 720 : window.innerHeight;
-  const maxWidth = viewportWidth * 0.86;
-  const maxHeight = viewportHeight * 0.8;
-  const ratio = aspectRatio && Number.isFinite(aspectRatio) && aspectRatio > 0 ? aspectRatio : DEFAULT_ASPECT_RATIO;
+  const maxWidth = size === 'compact' ? Math.min(viewportWidth * 0.9, COMPACT_MAX_WIDTH) : viewportWidth * 0.86;
+  const maxHeight = size === 'compact' ? Math.min(viewportHeight * 0.6, COMPACT_MAX_HEIGHT) : viewportHeight * 0.8;
+  const defaultRatio = size === 'compact' ? COMPACT_MAX_WIDTH / COMPACT_MAX_HEIGHT : DEFAULT_ASPECT_RATIO;
+  const ratio = aspectRatio && Number.isFinite(aspectRatio) && aspectRatio > 0 ? aspectRatio : defaultRatio;
 
   let width = maxWidth;
   let height = width / ratio;
@@ -73,21 +79,21 @@ function computeOriginTransform(origin: FrameRect, target: FrameRect): Transform
   };
 }
 
-function buildTargetTransform(): TransformState {
+function buildTargetTransform(targetRadius: number): TransformState {
   return {
     x: 0,
     y: 0,
     scale: 1,
-    clipPath: `inset(0px 0px 0px 0px round ${TARGET_RADIUS_PX}px)`,
+    clipPath: `inset(0px 0px 0px 0px round ${targetRadius}px)`,
   };
 }
 
-function buildFallbackTransform(): TransformState {
+function buildFallbackTransform(targetRadius: number): TransformState {
   return {
     x: 0,
     y: 0,
     scale: 0.92,
-    clipPath: `inset(0px 0px 0px 0px round ${TARGET_RADIUS_PX}px)`,
+    clipPath: `inset(0px 0px 0px 0px round ${targetRadius}px)`,
   };
 }
 
@@ -96,6 +102,7 @@ export interface LightboxProps {
   onClose: () => void;
   originSelector?: string;
   aspectRatio?: number;
+  size?: LightboxSize;
   title?: ReactNode;
   action?: ReactNode;
   closeLabel?: string;
@@ -114,6 +121,7 @@ export function Lightbox({
   onClose,
   originSelector,
   aspectRatio,
+  size = 'full',
   title,
   action,
   closeLabel = 'Fechar visualização',
@@ -140,10 +148,13 @@ export function Lightbox({
     }
   }, [isOpen, onOpenComplete, prefersReducedMotion]);
 
-  const targetRect = computeTargetRect(aspectRatio);
+  const targetRadius = size === 'compact' ? COMPACT_RADIUS_PX : TARGET_RADIUS_PX;
+  const targetRect = computeTargetRect(aspectRatio, size);
   const originRect = isOpen ? measureOriginRect(originSelector) : null;
-  const startTransform = originRect ? computeOriginTransform(originRect, targetRect) : buildFallbackTransform();
-  const targetTransform = buildTargetTransform();
+  const startTransform = originRect
+    ? computeOriginTransform(originRect, targetRect)
+    : buildFallbackTransform(targetRadius);
+  const targetTransform = buildTargetTransform(targetRadius);
   const exitTransition = {
     ...STUDIO_TRANSITION.mediaModalSpring,
     opacity: { duration: 0.14, delay: 0.12, ease: STUDIO_EASE_IN },
