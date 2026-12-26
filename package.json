@@ -19,6 +19,8 @@
     "build": "bun run --filter \"@cordis/*\" build",
     "test": "bun test",
     "test:e2e": "bun x playwright test",
+    "screenshots": "bun run scripts/capture-screenshots.ts",
+    "link:dev": "cd apps/daemon && bun link",
     "typecheck": "bun x tsc --noEmit",
     "check": "bun x tsc --noEmit",
     "format": "bun x biome format --write",
