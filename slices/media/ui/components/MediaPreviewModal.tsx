@@ -23,15 +23,15 @@ export function MediaPreviewModal({ item, onClose, onApplyBackground }: MediaPre
   const streamUrl = getMediaStreamUrl(item.id);
 
   return (
-    <Modal isOpen onClose={onClose} size="xl" testId="media-preview-modal">
+    <Modal isOpen onClose={onClose} size="xl" height="fixed-lg" testId="media-preview-modal">
       <ModalHeader title={item.name} onClose={onClose} />
 
-      <ModalBody padding="none">
-        <Surface tone="canvas" padding="md" className="flex max-h-96 min-h-72 items-center justify-center">
+      <ModalBody padding="none" scrollable={false}>
+        <Surface tone="canvas" padding="md" className="flex h-full min-h-0 items-center justify-center">
           {item.type === 'IMAGE' ? (
-            <img src={streamUrl} alt={item.name} className="max-h-80 max-w-full object-contain" />
+            <img src={streamUrl} alt={item.name} className="max-h-full max-w-full object-contain" />
           ) : item.type === 'VIDEO' ? (
-            <video src={streamUrl} controls autoPlay className="max-h-80 max-w-full object-contain" />
+            <video src={streamUrl} controls autoPlay className="max-h-full max-w-full object-contain" />
           ) : (
             <audio src={streamUrl} controls autoPlay className="w-full max-w-md" />
           )}
