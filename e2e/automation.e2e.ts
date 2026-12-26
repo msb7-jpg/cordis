@@ -19,7 +19,7 @@ test.describe('Automation Modal & Run History Viewer', () => {
     await expect(modal.locator('.react-flow__controls')).toBeVisible({ timeout: 10000 });
     await modal.getByTestId('add-node-menu-trigger').click();
     await modal.getByTestId('add-node-option-NOTIFY_OPERATOR').click();
-    await expect(modal.getByText('Notificar Operador')).toBeVisible();
+    await expect(modal.getByText('Notificar Operador').last()).toBeVisible();
     await expect(modal.getByText('Tipo de Notificação')).toBeVisible();
 
     // Switch to Histórico tab

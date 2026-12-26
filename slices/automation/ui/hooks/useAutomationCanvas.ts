@@ -18,6 +18,7 @@ import {
 import type { AutomationGraph, AutomationNode } from '../../contracts/automation-contracts';
 import { validateGraphAcyclic } from '../../contracts/automation-contracts';
 import { toast } from '@ui/components/ui/sonner';
+import { useAsyncAction } from '@ui/core/hooks/useAsyncAction';
 import type { TestTriggerResponse } from '../services/automation-service';
 import {
   buildFlowEdges,
@@ -64,6 +65,8 @@ export function useAutomationCanvas(options: UseAutomationCanvasOptions) {
   const selectedNodeId = useSignal<string | null>(null);
   const contextMenu = useSignal<CanvasContextMenuState | null>(null);
   const playback = useAutomationExecutionPlayback();
+  const saveAction = useAsyncAction();
+  const testAction = useAsyncAction();
 
   useEffect(() => {
     const flowNodes = initialGraph.nodes.filter(node => (node.flowId || 'default') === activeFlowId).map(toFlowNode);
@@ -159,28 +162,32 @@ export function useAutomationCanvas(options: UseAutomationCanvasOptions) {
       toast.error('Grafo inválido', { description: acyclicCheck.error || 'Grafo possui ciclos inválidos' });
       return;
     }
-    try {
-      await onSaveGraph(mergedGraph);
-      toast.success('Automações salvas', { description: 'As regras foram atualizadas no daemon.' });
-    } catch (error) {
-      const description = formatCompactError(error, 'Falha ao salvar grafo.', nodes.value);
-      toast.error('Falha ao salvar', { description });
-    }
+    await saveAction.run(async () => {
+      try {
+        await onSaveGraph(mergedGraph);
+        toast.success('Automações salvas', { description: 'As regras foram atualizadas no daemon.' });
+      } catch (error) {
+        const description = formatCompactError(error, 'Falha ao salvar grafo.', nodes.value);
+        toast.error('Falha ao salvar', { description });
+      }
+    });
   };
 
   const handleRunTest = async () => {
     if (!onTestTrigger) return;
-    try {
-      const firstTrigger = nodes.value.find(node => (node.data as unknown as AutomationNode).kind === 'TRIGGER');
-      const triggerType = (firstTrigger?.data as unknown as AutomationNode)?.triggerConfig?.type || 'ON_SLIDE_CHANGE';
-      const result = await onTestTrigger(triggerType);
-      playback.startPlayback(result.steps);
-      toast.success('Automação Disparada', {
-        description: result.message || `${result.steps.length} etapas executadas com sucesso.`,
-      });
-    } catch (error) {
-      toast.error('Falha na Automação', { description: formatCompactError(error, 'Erro ao testar fluxo.') });
-    }
+    await testAction.run(async () => {
+      try {
+        const firstTrigger = nodes.value.find(node => (node.data as unknown as AutomationNode).kind === 'TRIGGER');
+        const triggerType = (firstTrigger?.data as unknown as AutomationNode)?.triggerConfig?.type || 'ON_SLIDE_CHANGE';
+        const result = await onTestTrigger(triggerType);
+        playback.startPlayback(result.steps);
+        toast.success('Automação Disparada', {
+          description: result.message || `${result.steps.length} etapas executadas com sucesso.`,
+        });
+      } catch (error) {
+        toast.error('Falha na Automação', { description: formatCompactError(error, 'Erro ao testar fluxo.') });
+      }
+    });
   };
 
   const handleDeleteNode = async (nodeId: string) => {
@@ -195,6 +202,8 @@ export function useAutomationCanvas(options: UseAutomationCanvasOptions) {
     nodes: decoratedNodes,
     edges: decoratedEdges,
     isPlaying: playback.isPlaying,
+    isSaving: saveAction.isPending,
+    isTesting: testAction.isPending,
     stopPlayback: playback.stopPlayback,
     selectedNodeData: selectedNodeData.value,
     contextMenu: contextMenu.value,

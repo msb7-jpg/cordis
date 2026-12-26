@@ -16,6 +16,8 @@ interface AutomationCanvasToolbarProps {
   obsPort?: number;
   hasTestTrigger: boolean;
   isPlaying?: boolean;
+  isSaving?: boolean;
+  isTesting?: boolean;
   onOpenObsConfig?: () => void;
   onAddNode: (kind: AutomationNode['kind']) => void;
   onRunTest: () => void;
@@ -61,7 +63,16 @@ function ToolbarStatusBadges({
  * Barra superior sóbria com status do OBS, criação de nós, simulação animada e salvamento.
  */
 export function AutomationCanvasToolbar(props: AutomationCanvasToolbarProps) {
-  const { hasTestTrigger, isPlaying = false, onAddNode, onRunTest, onStopTest, onSave } = props;
+  const {
+    hasTestTrigger,
+    isPlaying = false,
+    isSaving = false,
+    isTesting = false,
+    onAddNode,
+    onRunTest,
+    onStopTest,
+    onSave,
+  } = props;
   return (
     <Surface
       tone="base"
@@ -86,15 +97,21 @@ export function AutomationCanvasToolbar(props: AutomationCanvasToolbarProps) {
               <Square className="h-3.5 w-3.5" /> Parar
             </Button>
           ) : (
-            <Button variant="outline" size="sm" onClick={onRunTest} title="Simular disparo passo a passo deste fluxo">
-              <Play className="h-3.5 w-3.5" /> Testar Fluxo
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={isTesting}
+              onClick={onRunTest}
+              title="Simular disparo passo a passo deste fluxo"
+            >
+              <Play className="h-3.5 w-3.5" /> {isTesting ? 'Disparando...' : 'Testar Fluxo'}
             </Button>
           ))}
 
         <Separator orientation="vertical" spacing="none" className="mx-1 h-4" />
 
-        <Button variant="default" size="sm" onClick={onSave}>
-          <Save className="h-3.5 w-3.5" /> Salvar Regras
+        <Button variant="default" size="sm" disabled={isSaving} onClick={onSave}>
+          <Save className="h-3.5 w-3.5" /> {isSaving ? 'Salvando...' : 'Salvar Regras'}
         </Button>
       </div>
     </Surface>

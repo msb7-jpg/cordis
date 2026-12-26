@@ -19,10 +19,15 @@ export const inputVariants = cva(
         lg: 'h-9 px-3.5 text-sm',
         xl: 'h-11 px-4 text-sm',
       },
+      invalid: {
+        true: 'border-destructive/80 ring-1 ring-destructive/40 focus:border-destructive focus:ring-destructive/60',
+        false: '',
+      },
     },
     defaultVariants: {
       variant: 'default',
       size: 'default',
+      invalid: false,
     },
   },
 );
@@ -36,8 +41,15 @@ export interface InputProps
 /**
  * Campo de texto padrão com variantes genéricas no padrão Slate Pro Studio.
  */
-export function Input({ className, variant, size, type = 'text', ...props }: InputProps) {
-  return <input type={type} className={cn(inputVariants({ variant, size }), className)} {...props} />;
+export function Input({ className, variant, size, invalid, type = 'text', ...props }: InputProps) {
+  return (
+    <input
+      type={type}
+      aria-invalid={invalid ? true : props['aria-invalid']}
+      className={cn(inputVariants({ variant, size, invalid }), className)}
+      {...props}
+    />
+  );
 }
 
 export interface SearchInputProps extends InputProps {

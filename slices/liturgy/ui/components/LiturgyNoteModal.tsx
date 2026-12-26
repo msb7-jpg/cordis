@@ -28,12 +28,17 @@ interface LiturgyNoteModalProps {
 function LiturgyNoteFormContent({ noteToEdit, onClose, onSave }: Omit<LiturgyNoteModalProps, 'isOpen'>) {
   const title = useSignal(noteToEdit?.title ?? 'Anotação de Culto');
   const content = useSignal(noteToEdit ? noteToEdit.content.join('\n') : '');
+  const titleError = useSignal<string | null>(null);
+  const contentError = useSignal<string | null>(null);
 
   const lines = normalizeNoteLines(content.value);
-  const canSave = title.value.trim().length > 0 && lines.some(line => line.length > 0);
 
   const handleSubmit = () => {
-    if (!canSave) return;
+    const missingTitle = !title.value.trim();
+    const missingContent = !lines.some(line => line.length > 0);
+    titleError.value = missingTitle ? 'Digite um título para a anotação.' : null;
+    contentError.value = missingContent ? 'Digite o conteúdo da anotação.' : null;
+    if (missingTitle || missingContent) return;
     onSave({
       id: noteToEdit?.id ?? `item-note-${Date.now()}`,
       type: 'TEXT',
@@ -55,23 +60,31 @@ function LiturgyNoteFormContent({ noteToEdit, onClose, onSave }: Omit<LiturgyNot
 
       <ModalBody padding="lg">
         <div className="flex flex-col gap-3 text-xs">
-          <Field label="Título da Anotação">
+          <Field label="Título da Anotação" error={titleError.value ?? undefined} reserveMessage>
             <Input
               value={title.value}
+              invalid={Boolean(titleError.value)}
               onChange={event => {
                 title.value = event.target.value;
+                if (titleError.value && event.target.value.trim()) titleError.value = null;
               }}
               placeholder="Ex: Avisos da Semana"
               autoFocus
             />
           </Field>
 
-          <Field label="Conteúdo" hint="Linha em branco (Enter duplo) separa o texto em múltiplos slides.">
+          <Field
+            label="Conteúdo"
+            error={contentError.value ?? undefined}
+            hint="Linha em branco (Enter duplo) separa o texto em múltiplos slides."
+          >
             <Textarea
               rows={6}
               value={content.value}
+              invalid={Boolean(contentError.value)}
               onChange={event => {
                 content.value = event.target.value;
+                if (contentError.value && event.target.value.trim()) contentError.value = null;
               }}
               placeholder={'Sábado às 19h teremos ensaio geral.\n\nDomingo café da manhã às 09h.'}
             />
@@ -83,7 +96,7 @@ function LiturgyNoteFormContent({ noteToEdit, onClose, onSave }: Omit<LiturgyNot
         <Button variant="ghost" size="sm" onClick={onClose}>
           Cancelar
         </Button>
-        <Button size="sm" disabled={!canSave} onClick={handleSubmit}>
+        <Button size="sm" onClick={handleSubmit}>
           <Save className="h-3.5 w-3.5" />
           <span>{noteToEdit ? 'Salvar Alterações' : 'Salvar no Roteiro'}</span>
         </Button>

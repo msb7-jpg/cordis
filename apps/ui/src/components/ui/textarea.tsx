@@ -19,11 +19,16 @@ export const textareaVariants = cva(
         none: 'resize-none',
         vertical: 'resize-y',
       },
+      invalid: {
+        true: 'border-destructive/80 ring-1 ring-destructive/40 focus:border-destructive focus:ring-destructive/60',
+        false: '',
+      },
     },
     defaultVariants: {
       variant: 'default',
       size: 'default',
       resize: 'none',
+      invalid: false,
     },
   },
 );
@@ -37,6 +42,12 @@ export interface TextareaProps
 /**
  * Campo de texto multilinhas padronizado no padrão Slate Pro Studio.
  */
-export function Textarea({ className, variant, size, resize, ...props }: TextareaProps) {
-  return <textarea className={cn(textareaVariants({ variant, size, resize }), className)} {...props} />;
+export function Textarea({ className, variant, size, resize, invalid, ...props }: TextareaProps) {
+  return (
+    <textarea
+      aria-invalid={invalid ? true : props['aria-invalid']}
+      className={cn(textareaVariants({ variant, size, resize, invalid }), className)}
+      {...props}
+    />
+  );
 }

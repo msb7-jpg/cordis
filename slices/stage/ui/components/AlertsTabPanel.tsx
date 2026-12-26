@@ -6,6 +6,7 @@
 import { useSignal } from '@preact/signals-react';
 import { Trash2, Tv } from '@ui/components/ui/icons';
 import { confirmDialog } from '@ui/core/dialog/dialog-store';
+import { useAsyncAction } from '@ui/core/hooks/useAsyncAction';
 import { toast } from '@ui/components/ui/sonner';
 import { Button } from '@ui/components/ui/button';
 import { Input } from '@ui/components/ui/input';
@@ -37,44 +38,51 @@ export function AlertsTabPanel({ stageState }: AlertsTabPanelProps) {
   const alertLabel = useSignal('BERÇÁRIO / AVISO');
   const alertMessage = useSignal('');
   const alertStyle = useSignal<AlertStyle>('classic');
-  const alertDuration = useSignal(15);
+  const alertDuration = useSignal('15');
+  const messageError = useSignal<string | null>(null);
+  const durationError = useSignal<string | null>(null);
+  const submitAction = useAsyncAction();
 
   const handleTriggerAlert = async () => {
-    if (!alertMessage.value.trim()) {
-      toast.error('Digite a mensagem do alerta para disparar.');
-      return;
-    }
-    if (!Number.isFinite(alertDuration.value) || alertDuration.value < 3 || alertDuration.value > 600) {
-      toast.error('A duração do alerta deve estar entre 3 e 600 segundos.');
-      return;
-    }
-    try {
-      await stageService.triggerAlert({
-        label: alertLabel.value,
-        message: alertMessage.value.trim(),
-        style: alertStyle.value,
-        durationSeconds: alertDuration.value,
-      });
-      alertMessage.value = '';
-      toast.success('Alerta disparado no telão.');
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Falha ao projetar alerta.';
-      toast.error('Falha ao projetar alerta', { description: message });
-    }
+    const trimmedMessage = alertMessage.value.trim();
+    const parsedDuration = Number(alertDuration.value);
+    const hasMessageError = !trimmedMessage;
+    const hasDurationError = !Number.isFinite(parsedDuration) || parsedDuration < 3 || parsedDuration > 600;
+    messageError.value = hasMessageError ? 'Digite a mensagem do alerta.' : null;
+    durationError.value = hasDurationError ? 'Use entre 3 e 600 s.' : null;
+    if (hasMessageError || hasDurationError) return;
+
+    await submitAction.run(async () => {
+      try {
+        await stageService.triggerAlert({
+          label: alertLabel.value,
+          message: trimmedMessage,
+          style: alertStyle.value,
+          durationSeconds: parsedDuration,
+        });
+        alertMessage.value = '';
+        toast.success('Alerta disparado no telão.');
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'Falha ao projetar alerta.';
+        toast.error('Falha ao projetar alerta', { description: message });
+      }
+    });
   };
 
   const handleClearAlerts = async () => {
-    if (stageState.alertQueue.length > 0) {
-      const confirmed = await confirmDialog({
-        title: 'Remover Alertas',
-        description: `Deseja remover o alerta ativo e mais ${stageState.alertQueue.length} alerta(s) na fila?`,
-        confirmLabel: 'Remover Todos',
-        destructive: true,
-      });
-      if (!confirmed) return;
-    }
-    await stageService.dismissAlert(true);
-    toast.info('Alerta removido do telão.');
+    await submitAction.run(async () => {
+      if (stageState.alertQueue.length > 0) {
+        const confirmed = await confirmDialog({
+          title: 'Remover Alertas',
+          description: `Deseja remover o alerta ativo e mais ${stageState.alertQueue.length} alerta(s) na fila?`,
+          confirmLabel: 'Remover Todos',
+          destructive: true,
+        });
+        if (!confirmed) return;
+      }
+      await stageService.dismissAlert(true);
+      toast.info('Alerta removido do telão.');
+    });
   };
 
   return (
@@ -105,9 +113,9 @@ export function AlertsTabPanel({ stageState }: AlertsTabPanelProps) {
         </>
       }
       primaryAction={
-        <Button size="default" onClick={() => void handleTriggerAlert()}>
+        <Button size="default" disabled={submitAction.isPending} onClick={() => void handleTriggerAlert()}>
           <Tv className="h-3.5 w-3.5" />
-          <span>Projetar</span>
+          <span>{submitAction.isPending ? 'Projetando...' : 'Projetar'}</span>
         </Button>
       }
     >
@@ -150,11 +158,13 @@ export function AlertsTabPanel({ stageState }: AlertsTabPanelProps) {
         />
       </Field>
 
-      <Field label="Mensagem de Alerta">
+      <Field label="Mensagem de Alerta" error={messageError.value ?? undefined} reserveMessage>
         <Input
           value={alertMessage.value}
+          invalid={Boolean(messageError.value)}
           onChange={event => {
             alertMessage.value = event.target.value;
+            if (messageError.value && event.target.value.trim()) messageError.value = null;
           }}
           placeholder="Ex: Pais do pequeno Davi, comparecer ao berçário"
         />
@@ -179,13 +189,15 @@ export function AlertsTabPanel({ stageState }: AlertsTabPanelProps) {
             ))}
           </SegmentedControl>
         </div>
-        <div className="w-28 shrink-0">
-          <Field label="Duração (seg)">
+        <div className="w-32 shrink-0">
+          <Field label="Duração (seg)" error={durationError.value ?? undefined} reserveMessage>
             <Input
               type="number"
-              value={String(alertDuration.value)}
+              value={alertDuration.value}
+              invalid={Boolean(durationError.value)}
               onChange={event => {
-                alertDuration.value = Number(event.target.value) || 15;
+                alertDuration.value = event.target.value;
+                if (durationError.value) durationError.value = null;
               }}
             />
           </Field>

@@ -33,13 +33,19 @@ export function QuickTextModal({ isOpen, onClose }: QuickTextModalProps) {
   const queryClient = useQueryClient();
   const title = useSignal('Aviso Importante');
   const text = useSignal('');
+  const textError = useSignal<string | null>(null);
   const category = useSignal<'ALERT' | 'ANNOUNCEMENT' | 'PASTORAL_NOTE'>('ALERT');
   const addToLiturgy = useSignal(false);
 
   const { mutate: sendQuickText, isPending } = useQuickTextMutation();
 
   const handleSend = () => {
-    if (!text.value.trim()) return;
+    if (isPending) return;
+    if (!text.value.trim()) {
+      textError.value = 'Digite o conteúdo do aviso para projetar.';
+      return;
+    }
+    textError.value = null;
 
     sendQuickText(
       {
@@ -92,13 +98,16 @@ export function QuickTextModal({ isOpen, onClose }: QuickTextModalProps) {
 
           <Field
             label="Conteúdo do Recado"
+            error={textError.value ?? undefined}
             hint="Dica: Linha em branco separa em múltiplos slides. Pressione Ctrl+Enter para projetar."
           >
             <Textarea
               rows={4}
               value={text.value}
+              invalid={Boolean(textError.value)}
               onChange={(event: React.ChangeEvent<HTMLTextAreaElement>) => {
                 text.value = event.target.value;
+                if (textError.value && event.target.value.trim()) textError.value = null;
               }}
               placeholder="Digite o aviso que será exibido no telão imediatamente..."
               autoFocus
@@ -155,9 +164,9 @@ export function QuickTextModal({ isOpen, onClose }: QuickTextModalProps) {
         <Button variant="ghost" size="sm" onClick={onClose} disabled={isPending}>
           Cancelar
         </Button>
-        <Button size="sm" onClick={handleSend} disabled={!text.value.trim() || isPending}>
+        <Button size="sm" onClick={handleSend} disabled={isPending}>
           <Tv className="h-3.5 w-3.5" />
-          Lançar no Telão
+          {isPending ? 'Enviando...' : 'Lançar no Telão'}
         </Button>
       </ModalFooter>
     </Modal>

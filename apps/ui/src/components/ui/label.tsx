@@ -39,6 +39,8 @@ export function Label({ className, size, tone, uppercase, ...props }: LabelProps
 export interface FieldProps {
   label?: ReactNode;
   hint?: ReactNode;
+  error?: ReactNode;
+  reserveMessage?: boolean;
   htmlFor?: string;
   inline?: boolean;
   className?: string;
@@ -46,9 +48,18 @@ export interface FieldProps {
 }
 
 /**
- * Container semântico de campo de formulário combinando rótulo, controle e dica opcional.
+ * Container semântico de campo de formulário combinando rótulo, controle e mensagem de dica ou erro.
  */
-export function Field({ label, hint, htmlFor, inline = false, className, children }: FieldProps) {
+export function Field({
+  label,
+  hint,
+  error,
+  reserveMessage = false,
+  htmlFor,
+  inline = false,
+  className,
+  children,
+}: FieldProps) {
   return (
     <div className={cn(inline ? 'flex items-center justify-between gap-3' : 'flex flex-col gap-1', className)}>
       {label && (
@@ -57,7 +68,17 @@ export function Field({ label, hint, htmlFor, inline = false, className, childre
         </Label>
       )}
       {children}
-      {hint && <span className="text-caption text-subtle-foreground">{hint}</span>}
+      {error ? (
+        <span role="alert" className="text-caption text-destructive-soft">
+          {error}
+        </span>
+      ) : hint ? (
+        <span className="text-caption text-subtle-foreground">{hint}</span>
+      ) : reserveMessage ? (
+        <span aria-hidden="true" className="text-caption">
+          {'\u00A0'}
+        </span>
+      ) : null}
     </div>
   );
 }
