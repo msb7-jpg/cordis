@@ -25,7 +25,11 @@ function renderPreviewContent(entry: FolderPreviewEntry) {
     return <img src={entry.src} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />;
   }
   const Icon = entry.kind === 'audio' ? Music : Presentation;
-  return <Icon className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />;
+  return (
+    <span className="flex h-full w-full items-start justify-center pt-2.5">
+      <Icon className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
+    </span>
+  );
 }
 
 /**
