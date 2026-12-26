@@ -7,6 +7,8 @@ import { useEffect, useRef, type RefObject } from 'react';
 import { useSignal } from '@preact/signals-react';
 import type { OperatorTopBarEventOptions } from '../types/topbar-types';
 
+const ESCAPE_KEYS = new Set(['Escape']);
+
 /**
  * Estado e manipuladores de eventos do menu de roteiro/evento.
  */
@@ -49,8 +51,17 @@ export function useTopBarEventMenu(event: OperatorTopBarEventOptions): TopBarEve
         isMenuOpen.value = false;
       }
     };
+    const handleKeyDown = (keyEvent: KeyboardEvent) => {
+      if (ESCAPE_KEYS.has(keyEvent.key) && isMenuOpen.value) {
+        isMenuOpen.value = false;
+      }
+    };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isMenuOpen]);
 
   const commitTitle = () => {
@@ -115,8 +126,17 @@ export function useTopBarToolsMenu(): TopBarToolsMenuState {
         isOpen.value = false;
       }
     };
+    const handleKeyDown = (keyEvent: KeyboardEvent) => {
+      if (ESCAPE_KEYS.has(keyEvent.key) && isOpen.value) {
+        isOpen.value = false;
+      }
+    };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isOpen]);
 
   return {

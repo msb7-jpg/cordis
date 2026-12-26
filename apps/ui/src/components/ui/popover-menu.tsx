@@ -28,7 +28,7 @@ export function PopoverMenu({ align = 'left', width = 'md', testId, className, c
       exit={{ opacity: 0, scale: 0.97, y: -OVERLAY_OFFSET_PX.subtle }}
       transition={STUDIO_TRANSITION.micro}
       className={cn(
-        'absolute top-full z-50 mt-1.5 rounded-lg border border-border/60 bg-canvas/75 py-1 text-xs shadow-2xl backdrop-blur-md',
+        'absolute top-full z-50 mt-1.5 rounded-lg border border-border/60 bg-canvas/82 py-1 text-xs shadow-2xl backdrop-blur-lg',
         originClass,
         widthClass,
         alignClass,

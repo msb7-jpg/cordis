@@ -23,6 +23,8 @@ export function useTrashListQuery(enabled: boolean) {
     queryKey: trashKeys.list(),
     queryFn: ({ signal }) => trashService.listItems(signal),
     enabled,
+    staleTime: 0,
+    refetchOnMount: 'always',
   });
 }
 
