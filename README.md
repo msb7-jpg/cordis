@@ -126,11 +126,43 @@ O Cordis consulta `latest.json` em cada [GitHub Release](https://github.com/msb7
 
 ---
 
+## Em ação
+
+### Projeção ao vivo e faixa de slides
+
+![Projeção ao vivo e navegação entre slides](assets/screenshots/demos/live-projection.gif)
+
+### Pastas, abas e prévia de apresentações (PPTX / PDF)
+
+![Navegação entre abas, pastas e lightbox PPTX](assets/screenshots/demos/tabs-and-pptx.gif)
+
+### Configurações em JSONC (Monaco)
+
+![Editor de configurações e atalhos JSONC](assets/screenshots/demos/settings-jsonc.gif)
+
+---
+
 ## Screenshots
 
 ### Console do Operador
 
 ![Console do Operador](assets/screenshots/operator-console.png)
+
+### Pastas de Mídia e Arquivos
+
+| Imagens | Arquivos (PPTX / PDF) |
+| --- | --- |
+| ![Pastas de Imagens](assets/screenshots/areas/tab-imagens.png) | ![Grade de Arquivos PPTX/PDF](assets/screenshots/areas/tab-arquivos.png) |
+
+### Prévia de Slides (Lightbox 16:9)
+
+![Prévia de apresentações PPTX/PDF](assets/screenshots/pptx-preview-modal.png)
+
+### Atalhos Fixos e Configurações (JSONC)
+
+| Atalhos Fixos na Barra Superior | Configurações (JSONC) |
+| --- | --- |
+| ![Atalhos fixos reordenáveis](assets/screenshots/topbar-shortcuts.png) | ![Editor Monaco JSONC](assets/screenshots/settings-jsonc.png) |
 
 ### Bíblia
 
@@ -151,6 +183,14 @@ O Cordis consulta `latest.json` em cada [GitHub Release](https://github.com/msb7
 ### Projetor HDMI
 
 ![Saída do Projetor HDMI](assets/screenshots/projector-output.png)
+
+---
+
+## CLI (`cordis-cli`)
+
+A CLI headless permite controlar projeção, roteiro, mídia, palco, automações e configurações JSONC pelo terminal ou integrações como Stream Deck. Ela é opt-in: ative em **Ferramentas → Linha de Comando (CLI)** e mantenha a janela do operador aberta (até mesmo `cordis-cli --help` valida se o Cordis e a CLI estão ativos).
+
+![Cordis CLI em execução](assets/screenshots/cli-terminal.png)
 
 ---
 
