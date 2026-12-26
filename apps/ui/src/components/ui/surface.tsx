@@ -12,6 +12,7 @@ export const surfaceVariants = cva('', {
       'canvas-subtle': 'bg-canvas/80 text-foreground',
       'glass-canvas': 'bg-canvas/75 text-foreground',
       'glass-surface': 'bg-surface/70 text-foreground',
+      'glass-card': 'glass-card-bar text-foreground',
       elevated: 'bg-elevated text-foreground',
       'elevated-subtle': 'bg-elevated/80 text-foreground',
       accent: 'bg-accent/10 text-accent',

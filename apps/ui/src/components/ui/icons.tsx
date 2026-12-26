@@ -49,6 +49,7 @@ import {
   FolderInput as RawFolderInput,
   FolderOpen as RawFolderOpen,
   FolderPlus as RawFolderPlus,
+  GalleryVerticalEnd as RawGalleryVerticalEnd,
   GitBranch as RawGitBranch,
   Globe as RawGlobe,
   GripVertical as RawGripVertical,
@@ -169,6 +170,7 @@ export const Folder = adaptIcon(RawFolder);
 export const FolderInput = adaptIcon(RawFolderInput);
 export const FolderOpen = adaptIcon(RawFolderOpen);
 export const FolderPlus = adaptIcon(RawFolderPlus);
+export const GalleryVerticalEnd = adaptIcon(RawGalleryVerticalEnd);
 export const GitBranch = adaptIcon(RawGitBranch);
 export const Globe = adaptIcon(RawGlobe);
 export const GripVertical = adaptIcon(RawGripVertical);

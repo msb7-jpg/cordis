@@ -12,7 +12,7 @@ import { preloadMediaImage } from '../services/media-aspect-cache';
 import { getMediaThumbUrl } from '../services/media-urls';
 import { useVideoThumbnailFallback } from '../hooks/useVideoThumbnailFallback';
 import { useMediaGridContext } from '../context/MediaGridContext';
-import { isMediaItemActive, handleMediaCardDragStart } from './media-grid-card-helpers';
+import { isMediaItemActive, handleMediaCardDragStart, splitDisplayFileName } from './media-grid-card-helpers';
 
 /** Propriedades de um card de mídia na grade virtualizada. */
 interface MediaGridCardProps {
@@ -82,6 +82,7 @@ export function MediaGridCard({ item }: MediaGridCardProps) {
   const isCardSelected = isSelected(item.id);
   const isCurrentlyActive = isMediaItemActive(item, currentAudioTrackId, activeBackground);
   const cardVariant = isCurrentlyActive ? 'positive' : isCardSelected ? 'selected' : 'default';
+  const { stem, extension } = splitDisplayFileName(item.name, item.path);
 
   return (
     <Card
@@ -133,11 +134,18 @@ export function MediaGridCard({ item }: MediaGridCardProps) {
         </Surface>
 
         <Surface
-          tone="canvas-subtle"
+          tone="glass-card"
           padding="px-xs"
           className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex h-6 items-center"
         >
-          <span className="block truncate text-caption font-medium text-foreground-strong">{item.name}</span>
+          <span className="flex min-w-0 items-baseline">
+            <span className="min-w-0 truncate text-caption font-medium leading-none text-foreground-strong">
+              {stem}
+            </span>
+            {extension && (
+              <span className="shrink-0 text-2xs font-medium leading-none text-muted-foreground">{extension}</span>
+            )}
+          </span>
         </Surface>
       </Surface>
     </Card>
