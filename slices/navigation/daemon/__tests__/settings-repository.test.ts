@@ -7,7 +7,13 @@ import { describe, expect, it } from 'bun:test';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { DEFAULT_TOPBAR_SLOTS } from '../../contracts/settings-contracts';
+import type { ApiContext } from '../../../../apps/daemon/src/api/context';
+import {
+  buildCordisSettingsJsonSchema,
+  DEFAULT_TOPBAR_SLOTS,
+  MAX_TOPBAR_SLOTS,
+} from '../../contracts/settings-contracts';
+import { handleSettingsRoutes } from '../routes/settings-router';
 import { SettingsRepository } from '../settings-repository';
 
 describe('SettingsRepository (settings.json)', () => {
@@ -57,5 +63,31 @@ describe('SettingsRepository (settings.json)', () => {
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }
+  });
+
+  it('gera JSON Schema válido de settings.json com uniqueItems e enum de slots', () => {
+    const schema = buildCordisSettingsJsonSchema() as {
+      properties: {
+        version: { const: number };
+        topbar: { properties: { slots: { maxItems: number; uniqueItems: boolean; items: { enum: string[] } } } };
+      };
+    };
+
+    expect(schema.properties.version.const).toBe(1);
+    expect(schema.properties.topbar.properties.slots.maxItems).toBe(MAX_TOPBAR_SLOTS);
+    expect(schema.properties.topbar.properties.slots.uniqueItems).toBe(true);
+    expect(schema.properties.topbar.properties.slots.items.enum).toContain('bible');
+    expect(schema.properties.topbar.properties.slots.items.enum).toContain('settings');
+  });
+
+  it('expõe GET /api/settings/schema pelo router de configurações', async () => {
+    const req = new Request('http://127.0.0.1:4040/api/settings/schema', { method: 'GET' });
+    const res = await handleSettingsRoutes(req, new URL(req.url), {} as ApiContext);
+    expect(res).not.toBeNull();
+    expect(res?.status).toBe(200);
+    const body = (await res?.json()) as { ok: boolean; data: { properties: { topbar: unknown; version: unknown } } };
+    expect(body.ok).toBe(true);
+    expect(body.data.properties.version).toBeDefined();
+    expect(body.data.properties.topbar).toBeDefined();
   });
 });

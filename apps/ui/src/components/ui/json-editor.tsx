@@ -1,0 +1,228 @@
+import { useEffect, useRef } from 'react';
+import * as monaco from 'monaco-editor';
+import EditorWorker from 'monaco-editor/editor/editor.worker?worker';
+import JsonWorker from 'monaco-editor/language/json/json.worker?worker';
+import { cn } from '@ui/lib/utils';
+
+interface MonacoGlobalEnvironment {
+  getWorker: (moduleId: string, label: string) => Worker;
+}
+
+const SLATE_THEME_ID = 'cordis-slate-dark';
+const JSON_WORKER_LABEL = 'json' as const;
+
+let isMonacoEnvironmentReady = false;
+let isSlateThemeDefined = false;
+
+function ensureMonacoEnvironment(): void {
+  if (isMonacoEnvironmentReady) return;
+  const host = globalThis as typeof globalThis & { MonacoEnvironment?: MonacoGlobalEnvironment };
+  host.MonacoEnvironment = {
+    getWorker: (_moduleId: string, label: string) => {
+      if (label === JSON_WORKER_LABEL) {
+        return new JsonWorker();
+      }
+      return new EditorWorker();
+    },
+  };
+  isMonacoEnvironmentReady = true;
+}
+
+function ensureSlateTheme(): void {
+  if (isSlateThemeDefined) return;
+  monaco.editor.defineTheme(SLATE_THEME_ID, {
+    base: 'vs-dark',
+    inherit: true,
+    rules: [
+      { token: 'string.key.json', foreground: 'e4e4e7' },
+      { token: 'string.value.json', foreground: '6ee7b7' },
+      { token: 'number.json', foreground: 'fcd34d' },
+      { token: 'keyword.json', foreground: 'c084fc' },
+      { token: 'delimiter.bracket.json', foreground: '9b9ba5' },
+      { token: 'delimiter.array.json', foreground: '9b9ba5' },
+      { token: 'delimiter.colon.json', foreground: '8a8a96' },
+      { token: 'delimiter.comma.json', foreground: '8a8a96' },
+    ],
+    colors: {
+      'editor.background': '#0f0f12',
+      'editor.foreground': '#f4f4f5',
+      'editorGutter.background': '#0f0f12',
+      'editorLineNumber.foreground': '#52525b',
+      'editorLineNumber.activeForeground': '#d4d4d8',
+      'editor.lineHighlightBackground': '#16161a',
+      'editor.selectionBackground': '#32323a',
+      'editor.inactiveSelectionBackground': '#222227',
+      'editorCursor.foreground': '#f4f4f5',
+      'editorIndentGuide.background1': '#222227',
+      'editorIndentGuide.activeBackground1': '#32323a',
+      'editorWidget.background': '#16161a',
+      'editorWidget.border': '#32323a',
+      'editorSuggestWidget.background': '#16161a',
+      'editorSuggestWidget.border': '#32323a',
+      'editorSuggestWidget.selectedBackground': '#222227',
+      'editorSuggestWidget.highlightForeground': '#34d399',
+      'editorHoverWidget.background': '#16161a',
+      'editorHoverWidget.border': '#32323a',
+      'editorError.foreground': '#f87171',
+      'editorWarning.foreground': '#fbbf24',
+      'scrollbarSlider.background': '#ffffff24',
+      'scrollbarSlider.hoverBackground': '#ffffff40',
+      'scrollbarSlider.activeBackground': '#ffffff55',
+    },
+  });
+  isSlateThemeDefined = true;
+}
+
+export interface JsonEditorProps {
+  value: string;
+  onChange: (nextValue: string) => void;
+  schema?: Record<string, unknown>;
+  schemaUri?: string;
+  modelUri?: string;
+  readOnly?: boolean;
+  onSave?: () => void;
+  onDiagnosticsChange?: (errorCount: number, firstMessage: string | null) => void;
+  className?: string;
+}
+
+/**
+ * Editor JSON estilo VS Code encapsulado sobre Monaco com workers locais (100% offline),
+ * validação por JSON Schema e tema escuro alinhado ao Slate Pro Studio.
+ */
+export function JsonEditor({
+  value,
+  onChange,
+  schema,
+  schemaUri = 'cordis://schema.json',
+  modelUri = 'cordis://document.json',
+  readOnly = false,
+  onSave,
+  onDiagnosticsChange,
+  className,
+}: JsonEditorProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
+  const onChangeRef = useRef(onChange);
+  const onSaveRef = useRef(onSave);
+  const onDiagnosticsRef = useRef(onDiagnosticsChange);
+  const initialValueRef = useRef(value);
+  const initialReadOnlyRef = useRef(readOnly);
+  const isApplyingExternalRef = useRef(false);
+
+  useEffect(() => {
+    onChangeRef.current = onChange;
+    onSaveRef.current = onSave;
+    onDiagnosticsRef.current = onDiagnosticsChange;
+    initialValueRef.current = value;
+    initialReadOnlyRef.current = readOnly;
+  });
+
+  useEffect(() => {
+    monaco.json.jsonDefaults.setDiagnosticsOptions({
+      validate: true,
+      allowComments: false,
+      enableSchemaRequest: false,
+      schemas: schema
+        ? [
+            {
+              uri: schemaUri,
+              fileMatch: [modelUri],
+              schema,
+            },
+          ]
+        : [],
+    });
+  }, [schema, schemaUri, modelUri]);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    ensureMonacoEnvironment();
+    ensureSlateTheme();
+
+    const parsedUri = monaco.Uri.parse(modelUri);
+    const existingModel = monaco.editor.getModel(parsedUri);
+    const initialValue = initialValueRef.current;
+    const model = existingModel ?? monaco.editor.createModel(initialValue, 'json', parsedUri);
+    if (existingModel && existingModel.getValue() !== initialValue) {
+      existingModel.setValue(initialValue);
+    }
+
+    const editor = monaco.editor.create(container, {
+      model,
+      theme: SLATE_THEME_ID,
+      readOnly: initialReadOnlyRef.current,
+      automaticLayout: true,
+      fontFamily: '"Geist Mono Variable", ui-monospace, monospace',
+      fontSize: 13,
+      lineHeight: 21,
+      tabSize: 2,
+      insertSpaces: true,
+      minimap: { enabled: false },
+      lineNumbers: 'on',
+      renderLineHighlight: 'line',
+      scrollBeyondLastLine: false,
+      folding: true,
+      bracketPairColorization: { enabled: true },
+      formatOnPaste: true,
+      quickSuggestions: { other: true, comments: false, strings: true },
+      suggestOnTriggerCharacters: true,
+      hover: { enabled: 'on', delay: 250 },
+      padding: { top: 12, bottom: 12 },
+      overviewRulerBorder: false,
+      hideCursorInOverviewRuler: true,
+    });
+
+    editorRef.current = editor;
+
+    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => {
+      onSaveRef.current?.();
+    });
+
+    const contentSub = model.onDidChangeContent(() => {
+      if (isApplyingExternalRef.current) return;
+      onChangeRef.current(model.getValue());
+    });
+
+    const markerSub = monaco.editor.onDidChangeMarkers(uris => {
+      if (!uris.some(uri => uri.toString() === parsedUri.toString())) return;
+      const markers = monaco.editor.getModelMarkers({ resource: parsedUri });
+      const errors = markers.filter(marker => marker.severity >= monaco.MarkerSeverity.Warning);
+      onDiagnosticsRef.current?.(errors.length, errors[0]?.message ?? null);
+    });
+
+    editor.focus();
+
+    return () => {
+      markerSub.dispose();
+      contentSub.dispose();
+      editor.dispose();
+      if (!existingModel) {
+        model.dispose();
+      }
+      editorRef.current = null;
+    };
+  }, [modelUri]);
+
+  useEffect(() => {
+    editorRef.current?.updateOptions({ readOnly });
+  }, [readOnly]);
+
+  useEffect(() => {
+    const editor = editorRef.current;
+    const model = editor?.getModel();
+    if (!editor || !model || model.getValue() === value) return;
+    isApplyingExternalRef.current = true;
+    const position = editor.getPosition();
+    model.setValue(value);
+    if (position) {
+      editor.setPosition(position);
+    }
+    isApplyingExternalRef.current = false;
+  }, [value]);
+
+  return <div ref={containerRef} data-slot="json-editor" className={cn('h-full w-full min-h-0', className)} />;
+}
+
+export default JsonEditor;

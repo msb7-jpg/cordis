@@ -50,6 +50,7 @@ export function OperatorView(props: OperatorViewProps) {
     modals.isCliModalOpen.value,
     modals.isHolyricsImportOpen.value,
     modals.isDiagnosticsOpen.value,
+    modals.isSettingsOpen.value,
   ].some(Boolean);
   useTypeToSearch(!hasAnyModalOpen, () => controller.setIsSpotlightOpen(true));
 

@@ -19,6 +19,7 @@ import { extractMediaIdFromSrc } from '@slices/media/ui/services/media-urls';
 import { CliAccessModal } from '@slices/navigation/ui/components/CliAccessModal';
 import { DiagnosticsModal } from '@slices/navigation/ui/components/DiagnosticsModal';
 import { MonitorConfigModal } from '@slices/navigation/ui/components/MonitorConfigModal';
+import { SettingsModal } from '@slices/navigation/ui/components/SettingsModal';
 import type { useAppUpdater } from '@slices/navigation/ui/hooks/useAppUpdater';
 import { PptxDeckModal } from '@slices/pptx/ui/components/PptxDeckModal';
 import { RemotePairingModal } from '@slices/remote/ui/components/RemotePairingModal';
@@ -86,38 +87,22 @@ export function OperatorModalsStack({
         monitors={modals.monitors}
         onOpenProjectorWindow={modals.openProjectorWindow}
       />
-      <AutomationModal
-        isOpen={modals.isAutomationOpen.value}
-        onClose={() => {
-          modals.isAutomationOpen.value = false;
-        }}
-      />
-      <KeymapModal
-        isOpen={modals.isKeymapOpen.value}
-        onClose={() => {
-          modals.isKeymapOpen.value = false;
-        }}
-      />
+      <AutomationModal isOpen={modals.isAutomationOpen.value} onClose={() => (modals.isAutomationOpen.value = false)} />
+      <KeymapModal isOpen={modals.isKeymapOpen.value} onClose={() => (modals.isKeymapOpen.value = false)} />
       <StageControlModal
         isOpen={modals.isStageControlOpen.value}
         initialTab={modals.stageControlTab.value}
         stageState={stageState}
-        onClose={() => {
-          modals.isStageControlOpen.value = false;
-        }}
+        onClose={() => (modals.isStageControlOpen.value = false)}
       />
       <RemotePairingModal
         isOpen={modals.isRemotePairingOpen.value}
-        onClose={() => {
-          modals.isRemotePairingOpen.value = false;
-        }}
+        onClose={() => (modals.isRemotePairingOpen.value = false)}
       />
       <PptxDeckModal
         isOpen={modals.isPptxOpen.value}
         state={state}
-        onClose={() => {
-          modals.isPptxOpen.value = false;
-        }}
+        onClose={() => (modals.isPptxOpen.value = false)}
         dispatch={dispatch}
       />
       <BibleStudioModal
@@ -191,24 +176,13 @@ export function OperatorModalsStack({
         }}
         onSave={modals.handleSaveEditedNote}
       />
-      <TrashModal
-        isOpen={modals.isTrashOpen.value}
-        onClose={() => {
-          modals.isTrashOpen.value = false;
-        }}
-      />
+      <TrashModal isOpen={modals.isTrashOpen.value} onClose={() => (modals.isTrashOpen.value = false)} />
       <HolyricsImportModal
         isOpen={modals.isHolyricsImportOpen.value}
-        onClose={() => {
-          modals.isHolyricsImportOpen.value = false;
-        }}
+        onClose={() => (modals.isHolyricsImportOpen.value = false)}
       />
-      <CliAccessModal
-        isOpen={modals.isCliModalOpen.value}
-        onClose={() => {
-          modals.isCliModalOpen.value = false;
-        }}
-      />
+      <CliAccessModal isOpen={modals.isCliModalOpen.value} onClose={() => (modals.isCliModalOpen.value = false)} />
+      <SettingsModal isOpen={modals.isSettingsOpen.value} onClose={() => (modals.isSettingsOpen.value = false)} />
     </>
   );
 }

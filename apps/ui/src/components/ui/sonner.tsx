@@ -12,7 +12,7 @@ export type ToasterProps = ComponentProps<typeof SonnerToaster>;
 /**
  * Host de Toasts do sistema Slate Pro Studio com suporte a empilhamento físico e tema escuro.
  */
-export function Toaster({ position = 'top-center', offset = { top: 56 }, ...props }: ToasterProps) {
+export function Toaster({ position = 'bottom-right', offset = { bottom: 16, right: 16 }, ...props }: ToasterProps) {
   return (
     <SonnerToaster
       theme="dark"

@@ -23,6 +23,7 @@ import {
   BarChart3 as RawBarChart3,
   Bell as RawBell,
   BookOpen as RawBookOpen,
+  Braces as RawBraces,
   Calendar as RawCalendar,
   Check as RawCheck,
   CheckCircle2 as RawCheckCircle2,
@@ -82,6 +83,7 @@ import {
   Save as RawSave,
   Search as RawSearch,
   Send as RawSend,
+  Settings as RawSettings,
   Shuffle as RawShuffle,
   SkipBack as RawSkipBack,
   SkipForward as RawSkipForward,
@@ -98,6 +100,7 @@ import {
   Video as RawVideo,
   Volume2 as RawVolume2,
   VolumeX as RawVolumeX,
+  WandSparkles as RawWandSparkles,
   Wifi as RawWifi,
   WifiOff as RawWifiOff,
   Workflow as RawWorkflow,
@@ -136,6 +139,7 @@ export const Ban = adaptIcon(RawBan);
 export const BarChart3 = adaptIcon(RawBarChart3);
 export const Bell = adaptIcon(RawBell);
 export const BookOpen = adaptIcon(RawBookOpen);
+export const Braces = adaptIcon(RawBraces);
 export const Calendar = adaptIcon(RawCalendar);
 export const Check = adaptIcon(RawCheck);
 export const CheckCircle2 = adaptIcon(RawCheckCircle2);
@@ -195,6 +199,7 @@ export const RotateCcw = adaptIcon(RawRotateCcw);
 export const Save = adaptIcon(RawSave);
 export const Search = adaptIcon(RawSearch);
 export const Send = adaptIcon(RawSend);
+export const Settings = adaptIcon(RawSettings);
 export const Shuffle = adaptIcon(RawShuffle);
 export const SkipBack = adaptIcon(RawSkipBack);
 export const SkipForward = adaptIcon(RawSkipForward);
@@ -211,6 +216,7 @@ export const Upload = adaptIcon(RawUpload);
 export const Video = adaptIcon(RawVideo);
 export const Volume2 = adaptIcon(RawVolume2);
 export const VolumeX = adaptIcon(RawVolumeX);
+export const WandSparkles = adaptIcon(RawWandSparkles);
 export const Wifi = adaptIcon(RawWifi);
 export const WifiOff = adaptIcon(RawWifiOff);
 export const Workflow = adaptIcon(RawWorkflow);
