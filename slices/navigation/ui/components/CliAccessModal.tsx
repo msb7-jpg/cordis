@@ -149,7 +149,7 @@ export function CliAccessModal({ isOpen, onClose }: CliAccessModalProps) {
   const isAutoStart = query.data?.config.autoStart ?? false;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="lg" testId="cli-access-modal">
+    <Modal isOpen={isOpen} onClose={onClose} size="lg" height="fixed-lg" testId="cli-access-modal">
       <ModalHeader
         icon={<Terminal className="h-4 w-4" />}
         title="Linha de Comando (CLI)"

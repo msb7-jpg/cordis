@@ -8,7 +8,9 @@ import { QrCode, Smartphone, RefreshCw, ExternalLink, Copy, Check } from '@ui/co
 import { confirmDialog } from '@ui/core/dialog/dialog-store';
 import { Button } from '@ui/components/ui/button';
 import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
+import { PresencePanel } from '@ui/components/ui/motion/presence-primitives';
 import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
+import { Skeleton } from '@ui/components/ui/skeleton';
 import { Surface } from '@ui/components/ui/surface';
 import type { RemoteServerConfig } from '../../contracts/remote-contracts';
 import { useRemotePairing } from '../hooks/useRemotePairing';
@@ -61,13 +63,11 @@ export function RemotePairingModal({ isOpen, onClose }: RemotePairingModalProps)
     handleUpdateConfig,
   } = useRemotePairing(isOpen);
 
-  if (!pairingInfo) return null;
-
-  const serverConfig = pairingInfo.config ?? DEFAULT_SERVER_CONFIG;
-  const availableHosts = pairingInfo.availableHosts ?? DEFAULT_HOSTS;
+  const serverConfig = pairingInfo?.config ?? DEFAULT_SERVER_CONFIG;
+  const availableHosts = pairingInfo?.availableHosts ?? DEFAULT_HOSTS;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="md" testId="remote-pairing-modal">
+    <Modal isOpen={isOpen} onClose={onClose} size="md" height="fixed-md" testId="remote-pairing-modal">
       <ModalHeader
         icon={<QrCode className="h-4 w-4" strokeWidth={1.75} />}
         title="Controle Remoto Mobile"
@@ -75,64 +75,75 @@ export function RemotePairingModal({ isOpen, onClose }: RemotePairingModalProps)
       />
 
       <ModalBody padding="lg">
-        <div className="flex flex-col items-center gap-4">
-          <RemoteServerControls
-            serverConfig={serverConfig}
-            availableHosts={availableHosts}
-            isUpdatingConfig={isUpdatingConfig}
-            onUpdateConfig={handleUpdateConfig}
-          />
-
-          <SegmentedControl layout="grid" columns={2} tone="recessed">
-            <SegmentedControlItem active={selectedRole === 'preacher'} onClick={() => setSelectedRole('preacher')}>
-              <Smartphone className="h-3.5 w-3.5" />
-              <span>Púlpito do Pastor</span>
-            </SegmentedControlItem>
-            <SegmentedControlItem active={selectedRole === 'operator'} onClick={() => setSelectedRole('operator')}>
-              <QrCode className="h-3.5 w-3.5" />
-              <span>Operador Volante</span>
-            </SegmentedControlItem>
-          </SegmentedControl>
-
-          <RemoteQrCodeBox qrMatrix={qrMatrix} enabled={serverConfig.enabled} />
-
-          <p className="mt-1 break-all text-center font-mono text-xs text-foreground-soft">{activeUrl}</p>
-
-          <div className="flex w-full flex-wrap items-center justify-center gap-2 pt-1">
-            <Button variant="secondary" onClick={() => void handleCopy()}>
-              {copied ? <Check className="h-3.5 w-3.5 text-muted-foreground" /> : <Copy className="h-3.5 w-3.5" />}
-              <span>{copied ? 'Link Copiado' : 'Copiar URL'}</span>
-            </Button>
-
-            <Button
-              variant="outline"
-              disabled={!serverConfig.enabled}
-              onClick={() => window.open(activeUrl, '_blank', 'noopener,noreferrer')}
-            >
-              <ExternalLink className="h-3.5 w-3.5" />
-              <span>Abrir em Nova Aba</span>
-            </Button>
-
-            <Button
-              variant="ghost"
-              onClick={() => {
-                void confirmDialog({
-                  title: 'Renovar Token de Acesso',
-                  description:
-                    'Gerar um novo token desconectará imediatamente todos os celulares e tablets pareados. Deseja continuar?',
-                  confirmLabel: 'Renovar Token',
-                  destructive: true,
-                }).then(confirmed => {
-                  if (confirmed) void handleRotateTokens();
-                });
-              }}
-              title="Gerar novo token de segurança (desconecta dispositivos atuais)"
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-              <span>Renovar Token</span>
-            </Button>
+        {!pairingInfo ? (
+          <div className="flex h-full flex-col items-center justify-center gap-4">
+            <Skeleton className="h-16 w-full" />
+            <Skeleton className="h-48 w-48" />
+            <Skeleton className="h-4 w-64" />
           </div>
-        </div>
+        ) : (
+          <div className="flex flex-col items-center gap-4">
+            <RemoteServerControls
+              serverConfig={serverConfig}
+              availableHosts={availableHosts}
+              isUpdatingConfig={isUpdatingConfig}
+              onUpdateConfig={handleUpdateConfig}
+            />
+
+            <SegmentedControl layout="grid" columns={2} tone="recessed">
+              <SegmentedControlItem active={selectedRole === 'preacher'} onClick={() => setSelectedRole('preacher')}>
+                <Smartphone className="h-3.5 w-3.5" />
+                <span>Púlpito do Pastor</span>
+              </SegmentedControlItem>
+              <SegmentedControlItem active={selectedRole === 'operator'} onClick={() => setSelectedRole('operator')}>
+                <QrCode className="h-3.5 w-3.5" />
+                <span>Operador Volante</span>
+              </SegmentedControlItem>
+            </SegmentedControl>
+
+            <PresencePanel contentKey={selectedRole} direction="up" speed="micro" mode="enter-only">
+              <div className="flex flex-col items-center gap-4">
+                <RemoteQrCodeBox qrMatrix={qrMatrix} enabled={serverConfig.enabled} />
+                <p className="mt-1 break-all text-center font-mono text-xs text-foreground-soft">{activeUrl}</p>
+              </div>
+            </PresencePanel>
+
+            <div className="flex w-full flex-wrap items-center justify-center gap-2 pt-1">
+              <Button variant="secondary" onClick={() => void handleCopy()}>
+                {copied ? <Check className="h-3.5 w-3.5 text-muted-foreground" /> : <Copy className="h-3.5 w-3.5" />}
+                <span>{copied ? 'Link Copiado' : 'Copiar URL'}</span>
+              </Button>
+
+              <Button
+                variant="outline"
+                disabled={!serverConfig.enabled}
+                onClick={() => window.open(activeUrl, '_blank', 'noopener,noreferrer')}
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                <span>Abrir em Nova Aba</span>
+              </Button>
+
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  void confirmDialog({
+                    title: 'Renovar Token de Acesso',
+                    description:
+                      'Gerar um novo token desconectará imediatamente todos os celulares e tablets pareados. Deseja continuar?',
+                    confirmLabel: 'Renovar Token',
+                    destructive: true,
+                  }).then(confirmed => {
+                    if (confirmed) void handleRotateTokens();
+                  });
+                }}
+                title="Gerar novo token de segurança (desconecta dispositivos atuais)"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                <span>Renovar Token</span>
+              </Button>
+            </div>
+          </div>
+        )}
       </ModalBody>
     </Modal>
   );

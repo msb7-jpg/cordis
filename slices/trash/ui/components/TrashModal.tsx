@@ -113,7 +113,7 @@ export function TrashModal({ isOpen, onClose }: TrashModalProps) {
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="lg" testId="trash-modal">
+    <Modal isOpen={isOpen} onClose={onClose} size="lg" height="fixed-lg" testId="trash-modal">
       <ModalHeader
         icon={<Trash2 className="h-4 w-4" />}
         title="Lixeira"

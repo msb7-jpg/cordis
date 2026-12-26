@@ -33,7 +33,7 @@ export function ProjectionThemeModal({ isOpen, onClose, globalTheme }: Projectio
   const { draft, isSaving, updateDraft, resetDefaults, saveTheme } = themeDraft;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="xl" testId="projection-theme-modal">
+    <Modal isOpen={isOpen} onClose={onClose} size="xl" height="fixed-lg" testId="projection-theme-modal">
       <ModalHeader
         icon={<Palette className="h-4 w-4" />}
         title="Tema Global da Projeção"
