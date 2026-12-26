@@ -124,6 +124,11 @@
 - Audio volume is clamped to `[0, 1]`, seek time `>= 0`, and 3-band EQ (`120Hz`, `1kHz`, `6kHz`) to `[-12, 12]` dB (`media-playback-store.ts:288-322`).
 - Track end follows `repeatMode`: `'one'` loops current track; `'all'` wraps queue; `'off'` stops at end; `shuffle` picks random next index (`:466-497`).
 
+### BR-MEDIA-03: Recoverable Deletion via Trash (`Lixeira`)
+- Every single, batch, and folder deletion of media (`IMAGE`/`VIDEO`/`AUDIO`), PPTX/PDF decks (`DECK`), and automation flows (`FLOW`) MUST record a recoverable backup entry in `TrashRepository` (`data/trash.json` + `.trash/`) **before** deleting the original file or metadata.
+- If creating the Trash backup fails (e.g., path outside the allowed `dataDir`), the deletion MUST abort and return an HTTP error rather than deleting silently.
+- Restoring a `MEDIA` item copies the file back to its original path and triggers `mediaRepo.scanMediaDirectory(true)`; restoring a `DECK` or `FLOW` also restores its metadata in `pptx-decks.json` or `automation.json`. The UI restore mutation invalidates `['trash']`, `['media']`, `['pptx']`, and `['automation']`.
+
 ### BR-PPTX-01: Deck Extraction & Storage
 - `.pptx` slides are sorted numerically (`slide1.xml`, `slide2.xml`, ...) and stored with metadata in `data/pptx-decks.json` and binaries in `assets/media/files/` (`pptx-extractor.ts`, `pptx-repository.ts`).
 - Client PDF ingestion renders pages at scale `[1.0, 2.0]` to JPEG (`0.85`) (`pdf-renderer.ts:21-83`).

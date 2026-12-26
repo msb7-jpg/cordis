@@ -12,3 +12,4 @@
  */
 
 export { handleTrashRoutes } from './daemon/routes/trash-router';
+export { TrashRepository } from './daemon/trash-repository';

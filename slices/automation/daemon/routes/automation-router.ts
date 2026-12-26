@@ -152,6 +152,22 @@ async function handleSaveGraph(request: Request, context: ApiContext): Promise<R
     }
 
     const previousGraph = context.automationRepo.load();
+    if (context.trashRepo) {
+      const nextFlowIds = new Set((parsedGraph.flows ?? []).map(flow => flow.id));
+      for (const removedFlow of previousGraph.flows ?? []) {
+        if (nextFlowIds.has(removedFlow.id)) continue;
+        const removedNodes = previousGraph.nodes.filter(node => node.flowId === removedFlow.id);
+        const removedNodeIds = new Set(removedNodes.map(node => node.id));
+        const removedEdges = previousGraph.edges.filter(
+          edge => removedNodeIds.has(edge.source) || removedNodeIds.has(edge.target),
+        );
+        context.trashRepo.recordDeletedLogicalItem({
+          kind: 'FLOW',
+          name: removedFlow.name,
+          metadata: { flow: removedFlow, nodes: removedNodes, edges: removedEdges },
+        });
+      }
+    }
     context.automationRepo.save(parsedGraph);
     const prevObs = previousGraph.obsConnection;
     const nextObs = parsedGraph.obsConnection;

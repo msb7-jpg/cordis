@@ -3,10 +3,12 @@
  * @description Roteador REST para gerenciamento da Lixeira recuperável (`/api/trash/*`).
  */
 
-import { resolve } from 'node:path';
 import type { ApiContext } from '../../../../apps/daemon/src/api/context';
 import { jsonResponse } from '../../../../apps/daemon/src/api/context';
-import { TrashRepository } from '../trash-repository';
+import { AutomationGraphSchema } from '../../../automation/contracts/automation-contracts';
+import { PptxPresentationSchema } from '../../../pptx/contracts/pptx-contracts';
+import type { TrashItem } from '../../contracts/trash-contracts';
+import type { TrashRepository } from '../trash-repository';
 
 const HTTP_METHOD = {
   GET: 'GET',
@@ -21,15 +23,27 @@ const TRASH_ROUTES = {
   RESTORE_SUFFIX: '/restore',
 } as const;
 
-const repositoryCache = new Map<string, TrashRepository>();
+function restoreDeckMetadata(restored: TrashItem, context: ApiContext): void {
+  if (!context.pptxRepo || !restored.metadata.deck) return;
+  const parsed = PptxPresentationSchema.safeParse(restored.metadata.deck);
+  if (!parsed.success) return;
+  context.pptxRepo.savePresentation(parsed.data);
+}
 
-function resolveTrashRepository(context: ApiContext): TrashRepository {
-  const dataDir = resolve(context.mediaRepo.getMediaDirectory(), '..', '..');
-  const existing = repositoryCache.get(dataDir);
-  if (existing) return existing;
-  const created = new TrashRepository(dataDir);
-  repositoryCache.set(dataDir, created);
-  return created;
+function restoreFlowMetadata(restored: TrashItem, context: ApiContext): void {
+  if (!restored.metadata.flow || !Array.isArray(restored.metadata.nodes) || !Array.isArray(restored.metadata.edges)) {
+    return;
+  }
+  const current = context.automationRepo.load();
+  const candidate = {
+    ...current,
+    flows: [...(current.flows ?? []), restored.metadata.flow],
+    nodes: [...current.nodes, ...restored.metadata.nodes],
+    edges: [...current.edges, ...restored.metadata.edges],
+  };
+  const parsed = AutomationGraphSchema.safeParse(candidate);
+  if (!parsed.success) return;
+  context.automationRepo.save(parsed.data);
 }
 
 function handleRestoreTrashItem(trashRepo: TrashRepository, context: ApiContext, pathname: string): Response {
@@ -39,6 +53,8 @@ function handleRestoreTrashItem(trashRepo: TrashRepository, context: ApiContext,
     const restored = trashRepo.restore(itemId);
     if (!restored) return jsonResponse({ ok: false, error: 'Item não encontrado na lixeira.' }, 404);
     if (restored.kind === 'MEDIA') context.mediaRepo.scanMediaDirectory(true);
+    if (restored.kind === 'DECK') restoreDeckMetadata(restored, context);
+    if (restored.kind === 'FLOW') restoreFlowMetadata(restored, context);
     return jsonResponse({ ok: true, data: restored });
   } catch (error) {
     return jsonResponse(
@@ -71,7 +87,9 @@ export async function handleTrashRoutes(
   const { pathname } = targetUrl;
   if (pathname !== TRASH_ROUTES.ROOT && !pathname.startsWith(TRASH_ROUTES.ITEM_PREFIX)) return null;
 
-  const trashRepo = resolveTrashRepository(context);
+  const trashRepo = context.trashRepo;
+  if (!trashRepo) return jsonResponse({ ok: false, error: 'TrashRepository não inicializado.' }, 500);
+
   if (pathname === TRASH_ROUTES.ROOT && request.method === HTTP_METHOD.GET) {
     return jsonResponse({ ok: true, data: trashRepo.list() });
   }
