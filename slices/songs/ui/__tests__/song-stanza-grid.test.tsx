@@ -56,7 +56,7 @@ describe('SongStanzaGrid', () => {
     await renderInHappyDom(
       <SongStanzaGrid song={mockSong} activeSlideIndex={1} isLiveOnScreen={true} />,
       ({ container }) => {
-        expect(container.innerHTML).toContain('border-live/75');
+        expect(container.innerHTML).toContain('border-live/45');
         expect(container.querySelector('[data-testid="live-indicator"]')).toBeNull();
       },
     );

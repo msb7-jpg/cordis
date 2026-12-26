@@ -172,6 +172,7 @@ export function useMediaGridController(
   };
 
   return {
+    allMedia: mediaItems,
     folders: folderList,
     currentFolder,
     selectedType,

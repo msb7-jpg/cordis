@@ -2,6 +2,14 @@
 
 Backlog vivo de itens ainda em aberto ou fora de escopo. Itens concluídos e suas capturas antigas foram removidos (histórico completo no Git).
 
+- [ ] **Papel de parede dedicado (ao limpar projeção / tirar texto)** *(Pesquisa concluída em `holyrics-source/` — aguardando aprovação para planejar)*
+  - No Holyrics original existe a configuração separada **Papel de Parede (`DISPLAY_WALLPAPER` + `WALLPAPER_IMAGE64`)**, com a tela auxiliar `WallpaperView.WALLPAPER_THEME`. Ao remover apresentações/textos, o monitor secundário pode exibir o papel de parede dedicado em vez de tela preta.
+  - Decidir se vale planejar `theme.wallpaper` + ação "Usar slide como papel de parede" em um próximo round.
+
+---
+
+## Fora de escopo / Adiado
+
 - [ ] **Transições configuráveis entre slides** *(Spec escrita — implementação pendente)*
   - **Especificação:** Ver [`docs/plans/slide-transitions.md`](../plans/slide-transitions.md).
   - Decidir mapeamento de transições importadas do Holyrics e comportamento ao trocar entre tipos diferentes de item (`SONG` ↔ `BIBLE`).
@@ -12,11 +20,6 @@ Backlog vivo de itens ainda em aberto ou fora de escopo. Itens concluídos e sua
 
 - [ ] **Aplicar Chrome Modern Web Guidance** *(Fora deste round por enquanto)*
   - Avaliar guias nativos/Baseline aplicáveis sem quebrar `AGENTS.md`/`DESIGN.md`.
-
-
----
-
-## Fora de escopo / Adiado
 
 - [ ] **Vazamento de áudio e som dividido** *(Fora de escopo)*
   - Pensar se há como evitar vazamento de áudios externos (ex.: WhatsApp) no telão por regras simples.

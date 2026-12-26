@@ -55,6 +55,7 @@ export function MediaGridPanel({
 }: MediaGridPanelProps) {
   const controller = useMediaGridController(filterType, onSelectBackground);
   const {
+    allMedia,
     folders,
     currentFolder,
     effectiveSelectedType,
@@ -165,6 +166,8 @@ export function MediaGridPanel({
                 {!searchQuery.value && immediateChildFolders.length > 0 && (
                   <MediaGridFolderList
                     folders={immediateChildFolders}
+                    allMedia={allMedia}
+                    selectedType={effectiveSelectedType}
                     dropTargetFolder={dropTargetFolder.value}
                     onSelectFolder={folder => (currentFolder.value = folder)}
                     onDropTargetChange={folder => (dropTargetFolder.value = folder)}

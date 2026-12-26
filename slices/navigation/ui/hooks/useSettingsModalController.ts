@@ -53,14 +53,14 @@ async function persistTabContent(options: {
     if (options.isKeymap) {
       await options.saveKeymap(options.content);
       options.onSaved();
-      toast.success('keybindings.json salvo');
+      toast.success('Atalhos salvos');
       return;
     }
     await options.saveSettings(options.content);
     options.onSaved();
-    toast.success('settings.json salvo', { description: 'Configurações aplicadas ao console.' });
+    toast.success('Configurações salvas');
   } catch (error: unknown) {
-    toast.error(options.isKeymap ? 'Falha ao salvar keybindings.json' : 'Falha ao salvar settings.json', {
+    toast.error(options.isKeymap ? 'Falha ao salvar atalhos' : 'Falha ao salvar configurações', {
       description: error instanceof Error ? error.message : 'Tente novamente.',
     });
   }
@@ -125,7 +125,7 @@ export function useSettingsModalController(isOpen: boolean, onClose: () => void)
     void saveAction.run(async () => {
       await resetKeymap.mutateAsync();
       keymapDraft.value = null;
-      toast.success('keybindings.json restaurado');
+      toast.success('Atalhos restaurados');
     });
   };
 

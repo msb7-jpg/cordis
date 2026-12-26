@@ -186,6 +186,7 @@ export function usePptxFilesController() {
   };
 
   return {
+    allDecks: decks,
     folders,
     currentFolder: currentFolder.value,
     setCurrentFolder: (folder: string) => {

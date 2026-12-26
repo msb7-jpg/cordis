@@ -30,11 +30,11 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
     <SegmentedControl tone="recessed">
       <SegmentedControlItem active={!controller.isKeymapTab} onClick={() => controller.setActiveTab('settings')}>
         <Braces className="h-3.5 w-3.5" />
-        settings.json
+        Geral (JSON)
       </SegmentedControlItem>
       <SegmentedControlItem active={controller.isKeymapTab} onClick={() => controller.setActiveTab('keymap')}>
         <Keyboard className="h-3.5 w-3.5" />
-        keybindings.json
+        Atalhos (JSON)
       </SegmentedControlItem>
     </SegmentedControl>
   );
@@ -51,7 +51,6 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
       <ModalHeader
         icon={controller.isKeymapTab ? <Keyboard className="h-4 w-4" /> : <Braces className="h-4 w-4" />}
         title="Configurações"
-        description="JSONC com comentários //, auto-formatação, Error Lens e autocomplete (Ctrl+Space)"
         actions={tabSwitcher}
         bordered={false}
         tone="canvas"

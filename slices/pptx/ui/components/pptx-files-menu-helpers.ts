@@ -17,11 +17,13 @@ export type PptxPanelController = Omit<
  *
  * @param controller - Estado e ações do controlador PPTX.
  * @param onAddToLiturgy - Callback opcional para enviar uma apresentação ao roteiro.
+ * @param onPreviewDeck - Callback opcional para abrir a prévia em lightbox.
  * @returns Objeto de ações compatível com `MediaContextMenu`.
  */
 export function buildPptxMenuActions(
   controller: PptxPanelController,
   onAddToLiturgy?: (deck: PptxPresentation) => void,
+  onPreviewDeck?: (deck: PptxPresentation) => void,
 ) {
   const targetDeck = controller.contextMenu?.deck;
   const onClose = () => controller.setContextMenu(null);
@@ -47,6 +49,7 @@ export function buildPptxMenuActions(
     item: {
       onClose,
       onAddToLiturgy: targetDeck ? () => onAddToLiturgy?.(targetDeck) : undefined,
+      onPreviewItem: targetDeck && onPreviewDeck ? () => onPreviewDeck(targetDeck) : undefined,
       onRevealFile: targetDeck ? () => void controller.handleRevealFile(targetDeck.id) : undefined,
       onRenameItem: targetDeck ? () => void controller.handleRenameDeck(targetDeck) : undefined,
       onDeleteItem: targetDeck ? () => void controller.handleDeleteDeck(targetDeck.id) : undefined,

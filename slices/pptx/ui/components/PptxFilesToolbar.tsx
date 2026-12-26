@@ -21,7 +21,7 @@ interface PptxFilesToolbarProps {
  * Renderiza barra de busca, ações de pasta/importação e navegação breadcrumb de apresentações.
  */
 export function PptxFilesToolbar({ state, actions }: PptxFilesToolbarProps) {
-  const { searchQuery, currentFolder, immediateChildFoldersCount, isUploading, dropTargetFolder, fileInputRef } = state;
+  const { searchQuery, currentFolder, isUploading, dropTargetFolder, fileInputRef } = state;
   const {
     onSearchChange,
     onSelectFolder,
@@ -33,7 +33,7 @@ export function PptxFilesToolbar({ state, actions }: PptxFilesToolbarProps) {
     onRescan,
   } = actions;
 
-  const showBreadcrumbs = Boolean(currentFolder) || immediateChildFoldersCount > 0;
+  const showBreadcrumbs = Boolean(currentFolder);
 
   return (
     <>

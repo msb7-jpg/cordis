@@ -4,6 +4,7 @@
  */
 
 import type { PptxPresentation } from '../../contracts/pptx-contracts';
+import type { FolderPreviewEntry } from '@slices/media/ui/types/folder-preview-types';
 import { pptxService, encodeFileToBase64 } from '../services/pptx-service';
 import { renderPdfFileToPresentation } from '../utils/pdf-renderer';
 
@@ -86,4 +87,30 @@ export function parsePptxMoveIds(rawMove: string): string[] | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Coleta contagem e até 3 miniaturas de capas para uma pasta de apresentações (incluindo subpastas).
+ *
+ * @param decks - Catálogo completo de apresentações.
+ * @param folderPath - Caminho relativo da pasta.
+ * @returns Total de apresentações dentro da pasta e até 3 previews de slide.
+ */
+export function collectPptxFolderPreviews(
+  decks: PptxPresentation[],
+  folderPath: string,
+): { itemCount: number; previews: FolderPreviewEntry[] } {
+  const prefix = `${folderPath}/`;
+  const matched = decks.filter(deck => {
+    const deckFolder = deck.folder || '';
+    return deckFolder === folderPath || deckFolder.startsWith(prefix);
+  });
+
+  const previews: FolderPreviewEntry[] = matched.slice(0, 3).map(deck => ({
+    key: deck.id,
+    kind: 'slide',
+    src: deck.slides[0]?.imageUrl,
+  }));
+
+  return { itemCount: matched.length, previews };
 }

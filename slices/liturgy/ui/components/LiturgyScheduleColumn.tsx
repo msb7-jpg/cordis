@@ -11,6 +11,7 @@ import { LiturgyColumnTabsBar } from './LiturgyColumnTabsBar';
 import { LiturgyScheduleTabContent } from './LiturgyScheduleTabContent';
 import { LiturgyTabProvider, type LiturgyTabContextValue } from '../context/LiturgyTabContext';
 import { useLiturgyController } from '../hooks/useLiturgyController';
+import { useLiturgyDeleteShortcut } from '../hooks/useLiturgyDeleteShortcut';
 import { useLeftColumnTabs } from '../hooks/useLeftColumnTabs';
 import type { LiturgyProjectionOptions, LiturgySongOptions, LiturgyBibleOptions } from '../types/liturgy-column-types';
 
@@ -72,6 +73,13 @@ export function LiturgyScheduleColumn(props: LiturgyScheduleColumnProps) {
   };
 
   const activeTab = tabs.activeTab.value;
+
+  useLiturgyDeleteShortcut({
+    enabled: activeTab === 'ROTEIRO',
+    selectedItemId: projection.selectedLiturgyItemId,
+    items: controller.liturgy?.items ?? [],
+    onRemoveItem: controller.handleRemoveItem,
+  });
 
   return (
     <Surface

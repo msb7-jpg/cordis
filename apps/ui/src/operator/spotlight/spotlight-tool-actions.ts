@@ -118,7 +118,7 @@ function buildSystemToolEntries(system: SpotlightToolActions['system']): Array<S
   return [
     createToolEntry(
       'settings',
-      'Configurações (settings.json)',
+      'Configurações (JSON)',
       Braces,
       ['settings', 'configuracoes', 'config', 'json', 'preferencias', 'topbar', 'slots', 'editor'],
       system.onOpenSettings,
