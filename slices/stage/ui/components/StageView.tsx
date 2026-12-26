@@ -75,9 +75,9 @@ function StageCurrentSlideBody({ lines, transformCase }: { lines: string[]; tran
 
 /** Renderiza o Monitor de Retorno (`/stage`) para púlpito, banda e ministros. */
 export function StageView({ state, stageState }: StageViewProps) {
-  const { clockText, remainingSeconds } = useStageClock(stageState.timer);
+  const { clockText, elapsedSeconds } = useStageClock(state.projectedAt, state.mode);
   const { foreground, outputControl } = state;
-  const isOvertime = stageState.timer.isRunning && remainingSeconds < 0;
+  const isPresenting = state.mode !== 'EMPTY' && Boolean(state.projectedAt);
   const currentLines = foreground.content || [];
   const nextLines = foreground.nextSlideContent ?? foreground.slides?.[foreground.slideIndex + 1]?.content;
   const isLastSlide = foreground.totalSlides > 0 && foreground.slideIndex >= foreground.totalSlides - 1;
@@ -91,10 +91,8 @@ export function StageView({ state, stageState }: StageViewProps) {
         blackout={outputControl.blackout}
         clearText={outputControl.clearText}
         freeze={outputControl.freeze}
-        timerLabel={stageState.timer.label}
-        isRunning={stageState.timer.isRunning}
-        isOvertime={isOvertime}
-        remainingSeconds={remainingSeconds}
+        isPresenting={isPresenting}
+        elapsedSeconds={elapsedSeconds}
         clockText={clockText}
       />
 
