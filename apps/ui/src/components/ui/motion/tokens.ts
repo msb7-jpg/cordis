@@ -29,7 +29,7 @@ export const STUDIO_TRANSITION = {
   ambient: { duration: STUDIO_DURATION.ambient, ease: STUDIO_EASE },
   tactileSpring: { type: 'spring', stiffness: 460, damping: 36, mass: 0.75 },
   tabSpring: { type: 'spring', stiffness: 420, damping: 34, mass: 0.8 },
-  mediaModalSpring: { type: 'spring', stiffness: 300, damping: 30, mass: 0.5 },
+  mediaModalSpring: { type: 'spring', stiffness: 300, damping: 30, mass: 0.5, restDelta: 0.5, restSpeed: 5 },
 } as const satisfies Record<string, Transition>;
 
 export const OVERLAY_OFFSET_PX = {
