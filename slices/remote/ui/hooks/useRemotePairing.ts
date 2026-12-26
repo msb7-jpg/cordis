@@ -36,7 +36,6 @@ function buildFallbackPairingInfo(): RemotePairingInfo {
 export function useRemotePairing(isOpen: boolean) {
   const pairingInfo = useSignal<RemotePairingInfo | null>(null);
   const selectedRole = useSignal<RemoteRole>('preacher');
-  const copied = useSignal(false);
   const isUpdatingConfig = useSignal(false);
 
   useEffect(() => {
@@ -63,14 +62,6 @@ export function useRemotePairing(isOpen: boolean) {
     return encode(url).data;
   });
 
-  const handleCopy = async () => {
-    await navigator.clipboard.writeText(activeUrl.value);
-    copied.value = true;
-    setTimeout(() => {
-      copied.value = false;
-    }, 2000);
-  };
-
   const handleRotateTokens = async () => {
     const updated = await remoteService.rotateTokens();
     pairingInfo.value = updated;
@@ -92,11 +83,9 @@ export function useRemotePairing(isOpen: boolean) {
     setSelectedRole: (role: RemoteRole) => {
       selectedRole.value = role;
     },
-    copied: copied.value,
     isUpdatingConfig: isUpdatingConfig.value,
     activeUrl: activeUrl.value,
     qrMatrix: qrMatrix.value,
-    handleCopy,
     handleRotateTokens,
     handleUpdateConfig,
   };

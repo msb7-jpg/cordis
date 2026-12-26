@@ -4,7 +4,8 @@
  * controle de ligar/desligar servidor e inicialização automática.
  */
 
-import { QrCode, Smartphone, RefreshCw, ExternalLink, Copy, Check } from '@ui/components/ui/icons';
+import { QrCode, Smartphone, RefreshCw, ExternalLink } from '@ui/components/ui/icons';
+import { CopyButton } from '@ui/components/ui/copy-button';
 import { confirmDialog } from '@ui/core/dialog/dialog-store';
 import { Button } from '@ui/components/ui/button';
 import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
@@ -55,11 +56,9 @@ export function RemotePairingModal({ isOpen, onClose }: RemotePairingModalProps)
     pairingInfo,
     selectedRole,
     setSelectedRole,
-    copied,
     isUpdatingConfig,
     activeUrl,
     qrMatrix,
-    handleCopy,
     handleRotateTokens,
     handleUpdateConfig,
   } = useRemotePairing(isOpen);
@@ -111,10 +110,7 @@ export function RemotePairingModal({ isOpen, onClose }: RemotePairingModalProps)
               </PresencePanel>
 
               <div className="flex w-full flex-wrap items-center justify-center gap-2 pt-1">
-                <Button variant="secondary" onClick={() => void handleCopy()}>
-                  {copied ? <Check className="h-3.5 w-3.5 text-muted-foreground" /> : <Copy className="h-3.5 w-3.5" />}
-                  <span>{copied ? 'Link Copiado' : 'Copiar URL'}</span>
-                </Button>
+                <CopyButton value={activeUrl} label="Copiar URL" copiedLabel="Copiado" size="default" />
 
                 <Button
                   variant="outline"

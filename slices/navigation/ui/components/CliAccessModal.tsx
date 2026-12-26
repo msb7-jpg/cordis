@@ -3,7 +3,6 @@
  * @description Modal de ativação opt-in da Linha de Comando (CLI) com botão de energia e prompts para agentes de IA.
  */
 
-import { useSignal } from '@preact/signals-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, Lock, Power, RefreshCw, Terminal } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
@@ -15,7 +14,7 @@ import { Switch } from '@ui/components/ui/switch';
 import type { CliConfig } from '../../contracts/cli-contracts';
 import { cliAccessStatusQueryOptions, cliKeys } from '../queries/cli-queries';
 import { cliService } from '../services/cli-service';
-import { CLI_COMMAND_GROUPS, type CliCommandGroup } from './cli-command-catalog';
+import { CLI_COMMAND_GROUPS } from './cli-command-catalog';
 import { CliCommandRow } from './CliCommandRow';
 
 /**
@@ -95,7 +94,6 @@ function CliPowerControlCard({
  */
 export function CliAccessModal({ isOpen, onClose }: CliAccessModalProps) {
   const queryClient = useQueryClient();
-  const copiedGroupId = useSignal<string | null>(null);
   const query = useQuery(cliAccessStatusQueryOptions(isOpen));
 
   const toggleMutation = useMutation({
@@ -104,17 +102,6 @@ export function CliAccessModal({ isOpen, onClose }: CliAccessModalProps) {
       queryClient.setQueryData(cliKeys.status(), updatedStatus);
     },
   });
-
-  const handleCopyPrompt = (group: CliCommandGroup) => {
-    void navigator.clipboard.writeText(group.agentPrompt).then(() => {
-      copiedGroupId.value = group.id;
-      setTimeout(() => {
-        if (copiedGroupId.value === group.id) {
-          copiedGroupId.value = null;
-        }
-      }, 1500);
-    });
-  };
 
   const isCliEnabled = query.data?.config.enabled ?? false;
   const isAutoStart = query.data?.config.autoStart ?? false;
@@ -162,13 +149,7 @@ export function CliAccessModal({ isOpen, onClose }: CliAccessModalProps) {
 
             <Surface divided className="flex flex-col">
               {CLI_COMMAND_GROUPS.map(group => (
-                <CliCommandRow
-                  key={group.id}
-                  group={group}
-                  isCliEnabled={isCliEnabled}
-                  isCopied={copiedGroupId.value === group.id}
-                  onCopyPrompt={handleCopyPrompt}
-                />
+                <CliCommandRow key={group.id} group={group} isCliEnabled={isCliEnabled} />
               ))}
             </Surface>
           </div>

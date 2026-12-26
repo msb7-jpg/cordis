@@ -3,8 +3,8 @@
  * @description Modal de Diagnóstico, Informações Técnicas e Atualizações Desktop (Tauri Updater) do Cordis.
  */
 
-import { useSignal } from '@preact/signals-react';
-import { Activity, Check, Copy, Cpu, Download, Monitor, Presentation, RefreshCw, Wifi } from '@ui/components/ui/icons';
+import { Activity, Cpu, Download, Monitor, Presentation, RefreshCw, Wifi } from '@ui/components/ui/icons';
+import { CopyButton } from '@ui/components/ui/copy-button';
 import type { ScreenState } from '@cordis/core';
 import type { PptxRenderCapabilities } from '@slices/pptx/contracts/pptx-contracts';
 import { usePptxCapabilitiesQuery } from '@slices/pptx/ui/queries/pptx-queries';
@@ -108,23 +108,14 @@ function UpdaterSection({ updater }: { updater?: UpdaterControls }) {
  */
 export function DiagnosticsModal({ isOpen, isConnected, state, updater, onClose }: DiagnosticsModalProps) {
   const { data: pptxCapabilities, isPending: isCheckingPptx } = usePptxCapabilitiesQuery(isOpen);
-  const copied = useSignal(false);
   const engineLabel = resolveEngineLabel(pptxCapabilities, isCheckingPptx);
-
-  const handleCopyDiagnostics = async () => {
-    const summary = [
-      `Cordis Studio v${APP_VERSION}`,
-      `Conexão: ${isConnected ? 'Online' : 'Reconectando'}`,
-      `Modo: ${state.mode} (v${state.version})`,
-      `Slide: ${state.foreground.slideIndex + 1}/${Math.max(state.foreground.totalSlides, 1)}`,
-      `Renderizador PPTX: ${engineLabel}`,
-    ].join('\n');
-    await navigator.clipboard.writeText(summary);
-    copied.value = true;
-    setTimeout(() => {
-      copied.value = false;
-    }, 2000);
-  };
+  const diagnosticsSummary = [
+    `Cordis Studio v${APP_VERSION}`,
+    `Conexão: ${isConnected ? 'Online' : 'Reconectando'}`,
+    `Modo: ${state.mode} (v${state.version})`,
+    `Slide: ${state.foreground.slideIndex + 1}/${Math.max(state.foreground.totalSlides, 1)}`,
+    `Renderizador PPTX: ${engineLabel}`,
+  ].join('\n');
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="md" testId="diagnostics-modal">
@@ -187,10 +178,7 @@ export function DiagnosticsModal({ isOpen, isConnected, state, updater, onClose 
             className="mt-2 flex items-center justify-between"
           >
             <span>Cordis v{APP_VERSION}</span>
-            <Button variant="secondary" size="xs" onClick={() => void handleCopyDiagnostics()}>
-              {copied.value ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-              <span>{copied.value ? 'Copiado' : 'Copiar Diagnóstico'}</span>
-            </Button>
+            <CopyButton value={diagnosticsSummary} label="Copiar Diagnóstico" copiedLabel="Copiado" size="xs" />
           </Surface>
         </div>
       </ModalBody>
