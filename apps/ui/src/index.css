@@ -118,6 +118,12 @@
   }
 }
 
+@layer utilities {
+  .scrollbar-gutter-stable {
+    scrollbar-gutter: stable;
+  }
+}
+
 @layer components {
   /* Smooth native anti-aliasing for Lucide icons (Hex studio feel) */
   svg.lucide {
