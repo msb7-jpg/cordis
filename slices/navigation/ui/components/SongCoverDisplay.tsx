@@ -29,7 +29,7 @@ export function SongCoverDisplay({
   isReady = true,
 }: SongCoverDisplayProps) {
   return (
-    <div className="flex max-w-5xl flex-col items-center justify-center px-4" style={{ opacity: isReady ? 1 : 0 }}>
+    <div className="flex w-full flex-col items-center justify-center px-2" style={{ opacity: isReady ? 1 : 0 }}>
       <h1
         className="font-extrabold tracking-tight"
         style={{

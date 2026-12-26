@@ -8,6 +8,7 @@ import { ReactFlow, Controls, Background, BackgroundVariant } from '@xyflow/reac
 import '@xyflow/react/dist/style.css';
 import { Trash2, Copy, Sliders } from '@ui/components/ui/icons';
 import { ContextMenu, ContextMenuItem } from '@ui/components/ui/context-menu';
+import { SideDrawer } from '@ui/components/ui/side-drawer';
 import { Surface } from '@ui/components/ui/surface';
 import type { AutomationGraph } from '../../contracts/automation-contracts';
 import type { TestTriggerResponse } from '../services/automation-service';
@@ -118,15 +119,21 @@ export function AutomationCanvas({
           </ReactFlow>
         </Surface>
 
-        {selectedNodeData && (
-          <AutomationNodeInspector
-            node={selectedNodeData}
-            onUpdateNode={updateNodeData}
-            onDuplicateNode={handleDuplicateNode}
-            onDeleteNode={handleDeleteNode}
-            onClose={() => setSelectedNodeId(null)}
-          />
-        )}
+        <SideDrawer
+          isOpen={Boolean(selectedNodeData)}
+          onClose={() => setSelectedNodeId(null)}
+          testId="automation-inspector-drawer"
+        >
+          {selectedNodeData && (
+            <AutomationNodeInspector
+              node={selectedNodeData}
+              onUpdateNode={updateNodeData}
+              onDuplicateNode={handleDuplicateNode}
+              onDeleteNode={handleDeleteNode}
+              onClose={() => setSelectedNodeId(null)}
+            />
+          )}
+        </SideDrawer>
       </div>
 
       {contextMenu && (
