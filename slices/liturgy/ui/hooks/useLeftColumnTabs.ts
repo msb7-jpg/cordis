@@ -6,6 +6,7 @@
 import { useEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSignal } from '@preact/signals-react';
+import type { PresenceDirection } from '@ui/components/ui/motion/presence-primitives';
 import { mediaCatalogQueryOptions } from '@slices/media/ui/queries/media-queries';
 import type { PptxPresentation } from '@slices/pptx/contracts/pptx-contracts';
 import { pptxService, encodeFileToBase64 } from '@slices/pptx/ui/services/pptx-service';
@@ -17,6 +18,16 @@ import type { LiturgyItem } from '../../contracts/liturgy-schema';
  * Identificador das abas disponíveis na Coluna 1 do operador.
  */
 export type LeftColumnTab = 'ROTEIRO' | 'LETRAS' | 'IMAGENS' | 'VIDEOS' | 'AUDIO' | 'ARQUIVOS';
+
+const LEFT_COLUMN_TAB_ORDER: readonly LeftColumnTab[] = ['ROTEIRO', 'LETRAS', 'IMAGENS', 'VIDEOS', 'AUDIO', 'ARQUIVOS'];
+
+function resolveSlideDirection(fromTab: LeftColumnTab, toTab: LeftColumnTab): PresenceDirection {
+  const fromIndex = LEFT_COLUMN_TAB_ORDER.indexOf(fromTab);
+  const toIndex = LEFT_COLUMN_TAB_ORDER.indexOf(toTab);
+  if (toIndex > fromIndex) return 'left';
+  if (toIndex < fromIndex) return 'right';
+  return 'none';
+}
 
 async function ingestDocumentFile(file: File): Promise<PptxPresentation> {
   const base64Data = await encodeFileToBase64(file);
@@ -40,8 +51,15 @@ async function ingestDocumentFile(file: File): Promise<PptxPresentation> {
 export function useLeftColumnTabs(onAddCustomItem: (item: LiturgyItem) => void) {
   const queryClient = useQueryClient();
   const activeTab = useSignal<LeftColumnTab>('ROTEIRO');
+  const slideDirection = useSignal<PresenceDirection>('none');
   const isRoteiroDropHover = useSignal(false);
   const roteiroHoverTimerRef = useRef<number | null>(null);
+
+  const selectTab = (nextTab: LeftColumnTab) => {
+    if (nextTab === activeTab.value) return;
+    slideDirection.value = resolveSlideDirection(activeTab.value, nextTab);
+    activeTab.value = nextTab;
+  };
 
   useEffect(() => {
     void queryClient.prefetchQuery(mediaCatalogQueryOptions('IMAGE', 'MEDIA'));
@@ -61,7 +79,7 @@ export function useLeftColumnTabs(onAddCustomItem: (item: LiturgyItem) => void) 
     isRoteiroDropHover.value = true;
     if (activeTab.value !== 'ROTEIRO' && roteiroHoverTimerRef.current === null) {
       roteiroHoverTimerRef.current = window.setTimeout(() => {
-        activeTab.value = 'ROTEIRO';
+        selectTab('ROTEIRO');
         roteiroHoverTimerRef.current = null;
       }, 350);
     }
@@ -104,6 +122,8 @@ export function useLeftColumnTabs(onAddCustomItem: (item: LiturgyItem) => void) 
 
   return {
     activeTab,
+    slideDirection,
+    selectTab,
     isRoteiroDropHover,
     clearHoverTimer,
     handleRoteiroTabDragOver,

@@ -37,6 +37,7 @@ interface PptxContextMenuState {
 
 const EMPTY_DECKS: PptxPresentation[] = [];
 const EMPTY_FOLDERS: string[] = [];
+const persistedPptxView = { folder: '', search: '' };
 
 /**
  * Controla estado, catálogo, seleção múltipla e ações de arquivos PPTX/PDF.
@@ -49,8 +50,13 @@ export function usePptxFilesController() {
   const decks = catalogQuery.data?.decks ?? EMPTY_DECKS;
   const folders = catalogQuery.data?.folders ?? EMPTY_FOLDERS;
 
-  const currentFolder = useSignal<string>('');
-  const searchQuery = useSignal('');
+  const currentFolder = useSignal<string>(persistedPptxView.folder);
+  const searchQuery = useSignal(persistedPptxView.search);
+
+  useEffect(() => {
+    persistedPptxView.folder = currentFolder.value;
+    persistedPptxView.search = searchQuery.value;
+  }, [currentFolder.value, searchQuery.value]);
   const isUploading = useSignal(false);
   const rerenderingDeckId = useSignal<string | null>(null);
   const contextMenu = useSignal<PptxContextMenuState | null>(null);

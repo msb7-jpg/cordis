@@ -46,40 +46,52 @@ function renderTabBody(
     onSelectPptxDeck,
   } = projection;
   const activeTab = tabs.activeTab.value;
+  const direction = tabs.slideDirection.value;
   const mediaFilter = MEDIA_TAB_FILTER[activeTab];
 
   if (activeTab === 'ROTEIRO') {
     return (
-      <LiturgyRoteiroTab
-        items={controller.liturgy?.items || []}
-        isLoading={controller.isLoading}
-        draggedIndex={controller.draggedIndex}
-        dropTargetIndex={controller.dropTargetIndex}
-        selectedLiturgyItemId={selectedLiturgyItemId}
-        isItemLive={item => isLiturgyItemLive(state, item)}
-        onSelectItem={onSelectItem}
-        onProjectItem={onProjectItem}
-        onOpenContextMenu={controller.handleOpenContextMenu}
-        drag={{
-          onDragStart: controller.handleDragStart,
-          onDragOver: controller.handleDragOver,
-          onDragEnd: controller.handleDragEnd,
-          onDrop: controller.handleDrop,
-          onOsFilesDrop: tabs.handleOsFilesDropOnRoteiro,
-        }}
-      />
+      <PresencePanel
+        contentKey="ROTEIRO"
+        direction={direction}
+        distance={12}
+        speed="fast"
+        mode="enter-only"
+        className="flex flex-1 min-h-0 flex-col overflow-hidden"
+      >
+        <LiturgyRoteiroTab
+          items={controller.liturgy?.items || []}
+          isLoading={controller.isLoading}
+          draggedIndex={controller.draggedIndex}
+          dropTargetIndex={controller.dropTargetIndex}
+          selectedLiturgyItemId={selectedLiturgyItemId}
+          isItemLive={item => isLiturgyItemLive(state, item)}
+          onSelectItem={onSelectItem}
+          onProjectItem={onProjectItem}
+          onOpenContextMenu={controller.handleOpenContextMenu}
+          drag={{
+            onDragStart: controller.handleDragStart,
+            onDragOver: controller.handleDragOver,
+            onDragEnd: controller.handleDragEnd,
+            onDrop: controller.handleDrop,
+            onOsFilesDrop: tabs.handleOsFilesDropOnRoteiro,
+          }}
+        />
+      </PresencePanel>
     );
   }
 
   if (activeTab === 'LETRAS') {
-    return <LiturgyLettersTab liveSongId={state.mode === 'SONG' ? state.activeItemId : null} />;
+    return (
+      <LiturgyLettersTab liveSongId={state.mode === 'SONG' ? state.activeItemId : null} contentDirection={direction} />
+    );
   }
 
   if (mediaFilter) {
     return (
       <MediaGridPanel
-        key={mediaFilter}
         filterType={mediaFilter}
+        contentDirection={direction}
         activeBackground={state.background}
         onProjectMedia={onProjectMedia}
         onSelectBackground={background => onSelectBackground?.(background)}
@@ -90,6 +102,7 @@ function renderTabBody(
   if (activeTab === 'ARQUIVOS') {
     return (
       <PptxFilesPanel
+        contentDirection={direction}
         onSelectDeck={onSelectPptxDeck}
         onAddToLiturgy={deck => {
           controller.handleAddCustomItem({
@@ -99,7 +112,7 @@ function renderTabBody(
             fileSrc: deck.id,
             slidesCount: deck.slides.length,
           });
-          tabs.activeTab.value = 'ROTEIRO';
+          tabs.selectTab('ROTEIRO');
         }}
       />
     );
@@ -109,21 +122,9 @@ function renderTabBody(
 }
 
 /**
- * Renderiza o painel correspondente à aba ativa da coluna esquerda com transição suave.
+ * Renderiza o painel correspondente à aba ativa da coluna esquerda mantendo a barra de filtros estável.
  */
 export function LiturgyScheduleTabContent(props: LiturgyScheduleTabContentProps) {
   const { projection } = useLiturgyTabContext();
-  const activeTab = props.tabs.activeTab.value;
-
-  return (
-    <PresencePanel
-      contentKey={activeTab}
-      direction="up"
-      speed="fast"
-      mode="enter-only"
-      className="flex flex-1 min-h-0 flex-col overflow-hidden"
-    >
-      {renderTabBody(props, projection)}
-    </PresencePanel>
-  );
+  return <>{renderTabBody(props, projection)}</>;
 }
