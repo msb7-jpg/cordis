@@ -1,6 +1,6 @@
 /**
  * @module slices/stage/ui/components/StageHeader
- * @description Cabeçalho superior do Monitor de Retorno de Palco com título, badges de status, cronômetro e relógio.
+ * @description Cabeçalho superior do Monitor de Retorno de Palco com título, badges de status, tempo decorrido da apresentação e relógio local.
  */
 
 import { Clock, Timer } from '@ui/components/ui/icons';
@@ -17,24 +17,16 @@ interface StageHeaderProps {
   blackout: boolean;
   clearText: boolean;
   freeze?: boolean;
-  timerLabel: string;
-  isRunning: boolean;
-  isOvertime: boolean;
-  remainingSeconds: number;
+  isPresenting: boolean;
+  elapsedSeconds: number;
   clockText: string;
-}
-
-function resolveTimerSurface(isRunning: boolean, isOvertime: boolean) {
-  if (isOvertime) return { tone: 'destructive' as const, border: 'destructive' as const, motion: 'pulse' as const };
-  if (isRunning) return { tone: 'accent' as const, border: 'accent' as const, motion: 'none' as const };
-  return { tone: 'elevated-subtle' as const, border: 'subtle' as const, motion: 'none' as const };
 }
 
 /**
  * Renderiza a barra superior do Monitor de Palco (`/stage`).
  */
 export function StageHeader(props: StageHeaderProps) {
-  const timerSurface = resolveTimerSurface(props.isRunning, props.isOvertime);
+  const safeElapsed = Math.max(0, Math.floor(props.elapsedSeconds));
 
   return (
     <Surface
@@ -56,24 +48,26 @@ export function StageHeader(props: StageHeaderProps) {
       </div>
 
       <div className="flex shrink-0 items-center gap-6">
-        <Surface
-          tone={timerSurface.tone}
-          border={timerSurface.border}
-          radius="xl"
-          padding="bar-lg"
-          gap="md"
-          mono
-          motion={timerSurface.motion}
-          className="flex items-center"
-        >
-          <Timer className="h-5 w-5" />
-          <div className="flex flex-col">
-            <span className="text-2xs uppercase tracking-wider text-muted-foreground">{props.timerLabel}</span>
-            <span className="text-3xl font-bold tracking-tight tabular-nums">
-              {formatCountdownTime(props.remainingSeconds, true)}
-            </span>
-          </div>
-        </Surface>
+        {props.isPresenting && (
+          <Surface
+            tone="accent"
+            border="accent"
+            radius="xl"
+            padding="bar-lg"
+            gap="md"
+            mono
+            data-testid="stage-elapsed-clock"
+            className="flex items-center"
+          >
+            <Timer className="h-5 w-5" />
+            <div className="flex flex-col">
+              <span className="text-2xs uppercase tracking-wider text-muted-foreground">APRESENTAÇÃO</span>
+              <span className="text-3xl font-bold tracking-tight tabular-nums">
+                {formatCountdownTime(safeElapsed, true)}
+              </span>
+            </div>
+          </Surface>
+        )}
 
         <Surface
           tone="elevated-subtle"
