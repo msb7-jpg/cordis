@@ -40,45 +40,50 @@ test.describe('Media Trash Recovery E2E', () => {
         },
       });
       expect(uploadResponse.ok()).toBe(true);
-      const uploadPayload = (await uploadResponse.json()) as { data?: { id?: string } };
+      const uploadPayload = (await uploadResponse.json()) as { data?: { id?: string; name?: string } };
       const mediaId = uploadPayload.data?.id;
+      const mediaName = uploadPayload.data?.name || fixture.displayName;
       expect(mediaId).toBeTruthy();
 
-      await page.goto('/');
-      await page.getByRole('button', { name: fixture.tabLabel, exact: true }).click();
-      await expect(page.getByText(fixture.displayName)).toBeVisible({ timeout: 10000 });
+      try {
+        await page.goto('/');
+        await page.getByRole('button', { name: fixture.tabLabel, exact: true }).click();
+        await page.getByPlaceholder('Filtrar...').fill(mediaName);
+        await expect(page.getByText(mediaName, { exact: true })).toBeVisible({ timeout: 10000 });
 
-      const removeButton = page.getByRole('button', { name: `Remover ${fixture.displayName}` });
-      await removeButton.hover();
-      await removeButton.click({ force: true });
+        const removeButton = page.getByRole('button', { name: `Remover ${mediaName}` });
+        await removeButton.hover();
+        await removeButton.click({ force: true });
 
-      const confirmDialog = page.getByRole('dialog');
-      await expect(confirmDialog).toBeVisible();
-      await expect(confirmDialog.getByText('Excluir Mídia')).toBeVisible();
-      await confirmDialog.getByRole('button', { name: 'Excluir', exact: true }).click();
+        const confirmDialog = page.getByRole('dialog');
+        await expect(confirmDialog).toBeVisible();
+        await expect(confirmDialog.getByText('Excluir Mídia')).toBeVisible();
+        await confirmDialog.getByRole('button', { name: 'Excluir', exact: true }).click();
 
-      await expect(page.getByText(fixture.displayName)).toHaveCount(0, { timeout: 10000 });
+        await expect(page.getByText(mediaName, { exact: true })).toHaveCount(0, { timeout: 10000 });
 
-      await page.getByRole('button', { name: /Ferramentas/i }).click();
-      await page.getByRole('menuitem', { name: /Lixeira/i }).click();
-      const trashModal = page.getByTestId('trash-modal');
-      await expect(trashModal).toBeVisible();
-      await expect(trashModal.getByText(fixture.displayName)).toBeVisible({ timeout: 10000 });
+        await page.getByRole('button', { name: /Ferramentas/i }).click();
+        await page.getByRole('menuitem', { name: /Lixeira/i }).click();
+        const trashModal = page.getByTestId('trash-modal');
+        await expect(trashModal).toBeVisible();
+        await expect(trashModal.getByText(mediaName, { exact: true })).toBeVisible({ timeout: 10000 });
 
-      await trashModal.getByRole('button', { name: `Restaurar ${fixture.displayName}` }).click();
-      await expect(trashModal.getByText(fixture.displayName)).toHaveCount(0, { timeout: 10000 });
-      await page.keyboard.press('Escape');
+        await trashModal.getByRole('button', { name: `Restaurar ${mediaName}` }).click();
+        await expect(trashModal.getByText(mediaName, { exact: true })).toHaveCount(0, { timeout: 10000 });
+        await page.keyboard.press('Escape');
 
-      await expect(page.getByText(fixture.displayName)).toBeVisible({ timeout: 10000 });
-
-      // Cleanup: delete fixture and remove permanently from trash
-      await request.delete(`${DAEMON_BASE_URL}/api/media/${encodeURIComponent(mediaId!)}`);
-      const trashList = (await (await request.get(`${DAEMON_BASE_URL}/api/trash`)).json()) as {
-        data?: Array<{ id: string; name: string }>;
-      };
-      for (const entry of trashList.data ?? []) {
-        if (entry.name === fixture.displayName) {
-          await request.delete(`${DAEMON_BASE_URL}/api/trash/${encodeURIComponent(entry.id)}`);
+        await expect(page.getByText(mediaName, { exact: true })).toBeVisible({ timeout: 10000 });
+      } finally {
+        if (mediaId) {
+          await request.delete(`${DAEMON_BASE_URL}/api/media/${encodeURIComponent(mediaId)}`);
+        }
+        const trashList = (await (await request.get(`${DAEMON_BASE_URL}/api/trash`)).json()) as {
+          data?: Array<{ id: string; name: string }>;
+        };
+        for (const entry of trashList.data ?? []) {
+          if (entry.name === mediaName) {
+            await request.delete(`${DAEMON_BASE_URL}/api/trash/${encodeURIComponent(entry.id)}`);
+          }
         }
       }
     });
