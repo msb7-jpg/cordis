@@ -25,10 +25,16 @@ const MEDIA_TAB_FILTER: Partial<Record<LeftColumnTab, 'IMAGE' | 'VIDEO' | 'AUDIO
   AUDIO: 'AUDIO',
 };
 
-function isLiturgyItemLive(state: ScreenState, item: LiturgyItem): boolean {
-  if (state.activeItemId === item.id) return true;
-  if (item.type === 'SONG' && state.mode === 'SONG' && state.activeItemId === item.songId) return true;
-  return item.type === 'BIBLE' && state.mode === 'BIBLE' && state.activeItemId === `bible_${item.reference}`;
+function resolveLiveLiturgyItemId(state: ScreenState, items: LiturgyItem[]): string | null {
+  if (state.activeItemId) {
+    const exactMatch = items.find(item => item.id === state.activeItemId);
+    if (exactMatch) return exactMatch.id;
+  }
+  const fallbackMatch = items.find(item => {
+    if (item.type === 'SONG' && state.mode === 'SONG' && state.activeItemId === item.songId) return true;
+    return item.type === 'BIBLE' && state.mode === 'BIBLE' && state.activeItemId === `bible_${item.reference}`;
+  });
+  return fallbackMatch?.id ?? null;
 }
 
 function renderTabBody(
@@ -50,6 +56,8 @@ function renderTabBody(
   const mediaFilter = MEDIA_TAB_FILTER[activeTab];
 
   if (activeTab === 'ROTEIRO') {
+    const items = controller.liturgy?.items || [];
+    const liveLiturgyItemId = resolveLiveLiturgyItemId(state, items);
     return (
       <PresencePanel
         contentKey="ROTEIRO"
@@ -60,12 +68,12 @@ function renderTabBody(
         className="flex flex-1 min-h-0 flex-col overflow-hidden"
       >
         <LiturgyRoteiroTab
-          items={controller.liturgy?.items || []}
+          items={items}
           isLoading={controller.isLoading}
           draggedIndex={controller.draggedIndex}
           dropTargetIndex={controller.dropTargetIndex}
           selectedLiturgyItemId={selectedLiturgyItemId}
-          isItemLive={item => isLiturgyItemLive(state, item)}
+          isItemLive={item => item.id === liveLiturgyItemId}
           onSelectItem={onSelectItem}
           onProjectItem={onProjectItem}
           onOpenContextMenu={controller.handleOpenContextMenu}
