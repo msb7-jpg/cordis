@@ -45,11 +45,7 @@ export function ContextMenu({ left, top, onClose, testId, width = 'md', classNam
           event.preventDefault();
           event.stopPropagation();
         }}
-        className={cn(
-          'fixed z-50 origin-top-left rounded-lg border border-border/60 bg-canvas/82 backdrop-blur-lg py-1 text-xs shadow-2xl',
-          widthClass,
-          className,
-        )}
+        className={cn('glass-menu fixed z-50 origin-top-left rounded-lg border py-1 text-xs', widthClass, className)}
       >
         {children}
       </m.div>
@@ -102,6 +98,7 @@ export function ContextMenuSeparator({ className, ...props }: HTMLAttributes<HTM
 export function ContextMenuLabel({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
+      data-slot="context-menu-label"
       className={cn(
         'truncate px-3 py-1 text-2xs font-semibold uppercase tracking-wider text-subtle-foreground',
         className,

@@ -130,6 +130,44 @@
     shape-rendering: auto;
   }
 
+  /* T2 Liquid Glass menu surface (dimmed backdrop + specular top rim) */
+  .glass-menu {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(15, 15, 18, 0) 28%), rgba(12, 12, 16, 0.52);
+    border-color: rgba(255, 255, 255, 0.16);
+    -webkit-backdrop-filter: blur(20px) saturate(160%) brightness(0.72);
+    backdrop-filter: blur(20px) saturate(160%) brightness(0.72);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 24px 48px rgba(0, 0, 0, 0.55);
+  }
+
+  .glass-menu [role="menuitem"],
+  .glass-menu [data-slot="select-item"] {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  }
+
+  .glass-menu [role="menuitem"]:not(.text-destructive-soft) {
+    color: #f8f8fa;
+  }
+
+  .glass-menu [role="menuitem"]:not(.text-destructive-soft) svg.text-muted-foreground {
+    color: #d4d4d8;
+  }
+
+  .glass-menu [role="menuitem"]:not(.text-destructive-soft):hover {
+    background-color: rgba(255, 255, 255, 0.09);
+  }
+
+  .glass-menu [data-slot="select-item"]:focus,
+  .glass-menu [data-slot="select-item"][data-highlighted] {
+    background-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .glass-menu [data-slot="context-menu-label"] {
+    color: rgba(212, 212, 216, 0.78);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  }
+
   [cmdk-group-heading] {
     font-size: var(--text-caption);
     font-weight: 500;
