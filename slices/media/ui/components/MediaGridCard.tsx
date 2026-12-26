@@ -4,11 +4,11 @@
  */
 
 import { useSignal } from '@preact/signals-react';
-import { Film, Image, Music, Trash2, Eye } from '@ui/components/ui/icons';
-import { Button } from '@ui/components/ui/button';
+import { Film, Image, Music } from '@ui/components/ui/icons';
 import { Card } from '@ui/components/ui/card';
 import { Surface } from '@ui/components/ui/surface';
 import type { MediaItem } from '../../contracts/media-contracts';
+import { preloadMediaImage } from '../services/media-aspect-cache';
 import { getMediaThumbUrl } from '../services/media-urls';
 import { useVideoThumbnailFallback } from '../hooks/useVideoThumbnailFallback';
 import { useMediaGridContext } from '../context/MediaGridContext';
@@ -76,15 +76,7 @@ function MediaCardTypeIcon({ type }: { type: MediaItem['type'] }) {
  */
 export function MediaGridCard({ item }: MediaGridCardProps) {
   const { cardActions, selection, filteredMedia, activeBackground, currentAudioTrackId } = useMediaGridContext();
-  const {
-    onItemClick,
-    onApplyBackground,
-    onProjectMedia,
-    onDragMediaItem,
-    onPreviewItem,
-    onDeleteMedia,
-    onOpenCardContextMenu,
-  } = cardActions;
+  const { onItemClick, onApplyBackground, onProjectMedia, onDragMediaItem, onOpenCardContextMenu } = cardActions;
   const { selectedIds, isMarqueeActive, isSelected } = selection;
 
   const isCardSelected = isSelected(item.id);
@@ -115,11 +107,19 @@ export function MediaGridCard({ item }: MediaGridCardProps) {
       onContextMenu={event => {
         event.preventDefault();
         event.stopPropagation();
+        if (item.type === 'IMAGE') {
+          preloadMediaImage(item.id);
+        }
         onOpenCardContextMenu(item, event.clientX, event.clientY, isCardSelected && selectedIds.size > 1);
       }}
       className="group relative flex flex-col overflow-hidden"
     >
-      <Surface tone="canvas" overflow="hidden" className="relative flex h-20 w-full items-center justify-center">
+      <Surface
+        tone="canvas"
+        overflow="hidden"
+        data-media-thumb={item.id}
+        className="relative flex h-20 w-full items-center justify-center"
+      >
         <MediaThumb item={item} />
 
         <Surface
@@ -131,35 +131,6 @@ export function MediaGridCard({ item }: MediaGridCardProps) {
         >
           <MediaCardTypeIcon type={item.type} />
         </Surface>
-
-        <div className="absolute top-1 right-1 z-20 flex items-center gap-1 opacity-0 transition group-hover:opacity-100">
-          <Button
-            variant="secondary"
-            size="icon-xs"
-            onClick={event => {
-              event.stopPropagation();
-              onPreviewItem(item);
-            }}
-            aria-label={`Visualizar ${item.name}`}
-            title="Visualizar Prévia Ampliada"
-          >
-            <Eye className="h-2.5 w-2.5" />
-          </Button>
-          {!isCurrentlyActive && (
-            <Button
-              variant="destructive"
-              size="icon-xs"
-              onClick={event => {
-                event.stopPropagation();
-                onDeleteMedia(item.id);
-              }}
-              aria-label={`Remover ${item.name}`}
-              title="Remover mídia"
-            >
-              <Trash2 className="h-2.5 w-2.5" />
-            </Button>
-          )}
-        </div>
 
         <Surface
           tone="canvas-subtle"

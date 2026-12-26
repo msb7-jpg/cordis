@@ -92,10 +92,6 @@ export function MediaGridPanel({
     onApplyBackground: actions.handleApplyBackground,
     onProjectMedia,
     onDragMediaItem,
-    onPreviewItem: item => {
-      previewItem.value = item;
-    },
-    onDeleteMedia: itemId => void actions.handleDeleteMedia(itemId),
     onOpenCardContextMenu: (item, posX, posY, isBatch) => {
       contextMenu.value = isBatch ? { mode: 'batch', posX, posY } : { mode: 'item', posX, posY, item };
     },

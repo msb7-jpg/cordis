@@ -55,13 +55,12 @@ export function MediaGridToolbar({ state, actions }: MediaGridToolbarProps) {
     searchQuery,
     currentFolder,
     immediateChildFoldersCount,
-    selectedCount,
     isUploading,
     dropTargetFolder,
     fileInputRef,
   } = state;
   const showTypeTabs = filterType === 'ALL' || filterType === 'VISUAL';
-  const showBreadcrumbs = Boolean(currentFolder) || immediateChildFoldersCount > 0 || selectedCount > 0;
+  const showBreadcrumbs = Boolean(currentFolder) || immediateChildFoldersCount > 0;
   const uploadTitle =
     selectedType === 'VIDEO' ? `Importar vídeos (${RECOMMENDED_VIDEO_FORMAT_HINT})` : 'Importar arquivos do computador';
 
@@ -142,7 +141,6 @@ export function MediaGridToolbar({ state, actions }: MediaGridToolbarProps) {
         <MediaFolderBreadcrumbs
           currentFolder={currentFolder}
           onSelectFolder={actions.onSelectFolder}
-          selectedCount={selectedCount}
           dropTargetFolder={dropTargetFolder}
           onDropTargetChange={actions.onDropTargetChange}
           onFolderDropMove={actions.onFolderDropMove}

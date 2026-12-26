@@ -45,7 +45,6 @@ export interface MediaGridToolbarState {
   searchQuery: string;
   currentFolder: string;
   immediateChildFoldersCount: number;
-  selectedCount: number;
   isUploading: boolean;
   dropTargetFolder: string | null;
   fileInputRef: RefObject<HTMLInputElement | null>;

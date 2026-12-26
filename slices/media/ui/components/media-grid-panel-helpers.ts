@@ -94,7 +94,6 @@ export function createGridToolbarState(
     searchQuery: controller.searchQuery.value,
     currentFolder: controller.currentFolder.value,
     immediateChildFoldersCount: controller.immediateChildFolders.length,
-    selectedCount: controller.marquee.selectedIds.size,
     isUploading: controller.isUploading,
     dropTargetFolder: controller.dropTargetFolder.value,
     fileInputRef: controller.fileInputRef,

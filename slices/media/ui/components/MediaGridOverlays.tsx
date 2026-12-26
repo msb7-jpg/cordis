@@ -85,13 +85,11 @@ export function MediaGridOverlays(props: MediaGridOverlaysProps) {
         />
       )}
 
-      {activePreview && (
-        <MediaPreviewModal
-          item={activePreview}
-          onClose={actions.onClosePreview}
-          onApplyBackground={actions.onApplyBackground}
-        />
-      )}
+      <MediaPreviewModal
+        item={activePreview}
+        onClose={actions.onClosePreview}
+        onApplyBackground={actions.onApplyBackground}
+      />
     </>
   );
 }

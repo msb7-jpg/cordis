@@ -20,8 +20,6 @@ export interface MediaGridCardActionHandlers {
   onApplyBackground: (item: MediaItem) => void;
   onProjectMedia?: (item: MediaItem) => void;
   onDragMediaItem?: (event: React.DragEvent, item: MediaItem) => void;
-  onPreviewItem: (item: MediaItem) => void;
-  onDeleteMedia: (itemId: string) => void;
   onOpenCardContextMenu: (item: MediaItem, posX: number, posY: number, isBatch: boolean) => void;
 }
 

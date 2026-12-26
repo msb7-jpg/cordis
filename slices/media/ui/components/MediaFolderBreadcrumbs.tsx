@@ -4,7 +4,6 @@
  */
 
 import { ChevronRight, Folder } from '@ui/components/ui/icons';
-import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Surface } from '@ui/components/ui/surface';
 
@@ -12,19 +11,17 @@ import { Surface } from '@ui/components/ui/surface';
 interface MediaFolderBreadcrumbsProps {
   currentFolder: string;
   onSelectFolder: (folder: string) => void;
-  selectedCount: number;
   dropTargetFolder: string | null;
   onDropTargetChange: (folder: string | null) => void;
   onFolderDropMove: (event: React.DragEvent, targetFolder: string) => void;
 }
 
 /**
- * Renderiza trilha clicável de pastas e contador de itens selecionados.
+ * Renderiza trilha clicável de pastas.
  */
 export function MediaFolderBreadcrumbs({
   currentFolder,
   onSelectFolder,
-  selectedCount,
   dropTargetFolder,
   onDropTargetChange,
   onFolderDropMove,
@@ -85,11 +82,6 @@ export function MediaFolderBreadcrumbs({
           );
         })}
       </div>
-      {selectedCount > 0 && (
-        <Badge variant="accent" size="xs">
-          {selectedCount} sel.
-        </Badge>
-      )}
     </Surface>
   );
 }
