@@ -91,14 +91,19 @@ export function OperatorTopBar({ status, event, tools }: OperatorTopBarProps) {
   return (
     <Surface
       as="header"
-      tone="glass-canvas"
-      glass="xl"
+      tone="transparent"
       border="bottom"
       padding="px-md"
       gap="lg"
       data-tauri-drag-region
       className="relative z-30 grid h-12 grid-cols-[1fr_auto_1fr] items-center select-none"
     >
+      <Surface
+        tone="glass-canvas"
+        glass="xl"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10"
+      />
       <div data-tauri-drag-region className="flex min-w-0 items-center gap-3">
         <div
           data-tauri-drag-region
