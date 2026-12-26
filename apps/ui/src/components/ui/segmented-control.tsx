@@ -59,7 +59,7 @@ export const segmentedControlItemVariants = cva(
     variants: {
       orientation: {
         horizontal: 'flex-row gap-1.5 px-2.5 py-1 text-xs',
-        vertical: 'flex-col gap-0.5 py-1.5 text-caption',
+        vertical: 'min-w-0 flex-col gap-0.5 overflow-hidden px-0.5 py-1.5 text-caption',
       },
       active: {
         true: 'text-foreground',
@@ -97,7 +97,7 @@ export function SegmentedControlItem({
   const indicatorLayoutId = useContext(SegmentedControlContext);
   const contentClassName =
     orientation === 'vertical'
-      ? 'relative z-10 flex flex-col items-center justify-center gap-0.5'
+      ? 'relative z-10 flex w-full min-w-0 flex-col items-center justify-center gap-0.5'
       : 'relative z-10 flex flex-row items-center justify-center gap-1.5';
 
   return (

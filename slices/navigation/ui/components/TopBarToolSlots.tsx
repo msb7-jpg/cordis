@@ -1,14 +1,14 @@
 /**
  * @module slices/navigation/ui/components/TopBarToolSlots
- * @description Slots editáveis de atalhos rápidos na barra superior com reordenação por drag-and-drop.
+ * @description Slots editáveis de atalhos rápidos na barra superior com reordenação em tempo real (`ReorderList`).
  */
 
 import { useSignal } from '@preact/signals-react';
-import { Check, GripVertical, Plus } from '@ui/components/ui/icons';
+import { Check, Plus } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { ContextMenuLabel, ContextMenuSeparator } from '@ui/components/ui/context-menu';
+import { ReorderDragHandle, ReorderList, ReorderListItem } from '@ui/components/ui/motion/reorder-list';
 import { PopoverMenuPresence } from '@ui/components/ui/popover-menu';
-import { Surface } from '@ui/components/ui/surface';
 import { toast } from '@ui/components/ui/sonner';
 import { MAX_TOPBAR_SLOTS, type TopBarToolId } from '../../contracts/settings-contracts';
 import { useTopBarToolsMenu } from '../hooks/useTopBarMenus';
@@ -31,27 +31,20 @@ function toggleSlot(current: TopBarToolId[], toolId: TopBarToolId): TopBarToolId
   return [...current, toolId];
 }
 
-function reorderSlots(current: TopBarToolId[], fromIndex: number, toIndex: number): TopBarToolId[] {
-  if (fromIndex === toIndex || fromIndex < 0 || toIndex < 0 || fromIndex >= current.length) return current;
-  const copy = [...current];
-  const [moved] = copy.splice(fromIndex, 1);
-  if (!moved) return current;
-  copy.splice(Math.min(toIndex, copy.length), 0, moved);
-  return copy;
+function arraysEqual(first: readonly string[], second: readonly string[]): boolean {
+  return first.length === second.length && first.every((item, index) => item === second[index]);
 }
 
 /**
- * Renderiza os slots rápidos fixados na barra superior e o popover com seção Fixados (arrastável) e Disponíveis.
+ * Renderiza os slots rápidos fixados na barra superior e o popover com seção Fixados (reordenação em tempo real) e Disponíveis.
  */
 export function TopBarToolSlots({ status, tools }: TopBarToolSlotsProps) {
   const { data: settings } = useSettingsQuery();
   const updateSettings = useUpdateSettingsMutation();
   const { isOpen, menuRef, toggleMenu } = useTopBarToolsMenu();
-  const draggedSlotIndex = useSignal<number | null>(null);
-  const dropTargetIndex = useSignal<number | null>(null);
-  const activeSlots = settings.topbar.slots;
-  const pinnedEntries = activeSlots.map(id => TOPBAR_TOOL_MAP[id]);
-  const unpinnedEntries = TOPBAR_TOOL_CATALOG.filter(entry => !activeSlots.includes(entry.id));
+  const previewSlots = useSignal<TopBarToolId[] | null>(null);
+  const activeSlots = previewSlots.value ?? settings.topbar.slots;
+  const unpinnedEntries = TOPBAR_TOOL_CATALOG.filter(entry => !settings.topbar.slots.includes(entry.id));
 
   const persistSlots = (nextSlots: TopBarToolId[]) => {
     updateSettings.mutate(
@@ -67,24 +60,28 @@ export function TopBarToolSlots({ status, tools }: TopBarToolSlotsProps) {
   };
 
   const handleToggle = (toolId: TopBarToolId) => {
-    const nextSlots = toggleSlot(activeSlots, toolId);
+    const nextSlots = toggleSlot(settings.topbar.slots, toolId);
     if (!nextSlots) {
       toast.info(`Limite de ${MAX_TOPBAR_SLOTS} atalhos atingido`, {
         description: 'Remova um atalho fixo antes de adicionar outro.',
       });
       return;
     }
+    previewSlots.value = null;
     persistSlots(nextSlots);
   };
 
-  const resetDrag = () => {
-    draggedSlotIndex.value = null;
-    dropTargetIndex.value = null;
+  const commitReorder = () => {
+    const pending = previewSlots.value;
+    previewSlots.value = null;
+    if (pending && !arraysEqual(pending, settings.topbar.slots)) {
+      persistSlots(pending);
+    }
   };
 
   return (
     <div className="flex shrink-0 items-center gap-1" data-testid="topbar-tool-slots">
-      {activeSlots.map(slotId => {
+      {settings.topbar.slots.map(slotId => {
         const entry = TOPBAR_TOOL_MAP[slotId];
         const onSelect = entry.resolveAction(tools);
         if (!onSelect) return null;
@@ -118,65 +115,38 @@ export function TopBarToolSlots({ status, tools }: TopBarToolSlotsProps) {
 
         <PopoverMenuPresence isOpen={isOpen} align="left" width="lg">
           <ContextMenuLabel>
-            Fixados ({activeSlots.length}/{MAX_TOPBAR_SLOTS})
+            Fixados ({settings.topbar.slots.length}/{MAX_TOPBAR_SLOTS})
           </ContextMenuLabel>
           <div className="flex max-h-96 flex-col gap-0.5 overflow-y-auto px-1.5 py-1">
-            {pinnedEntries.map((entry, index) => {
-              const Icon = entry.icon;
-              const isDropTarget = dropTargetIndex.value === index && draggedSlotIndex.value !== index;
-              return (
-                <div
-                  key={entry.id}
-                  draggable
-                  data-testid={`pinned-slot-${entry.id}`}
-                  onDragStart={event => {
-                    draggedSlotIndex.value = index;
-                    event.dataTransfer.effectAllowed = 'move';
-                    event.dataTransfer.setData('text/plain', String(index));
-                  }}
-                  onDragOver={event => {
-                    if (draggedSlotIndex.value === null) return;
-                    event.preventDefault();
-                    event.dataTransfer.dropEffect = 'move';
-                    dropTargetIndex.value = index;
-                  }}
-                  onDragEnd={resetDrag}
-                  onDrop={event => {
-                    event.preventDefault();
-                    const fromIdx = draggedSlotIndex.value;
-                    resetDrag();
-                    if (fromIdx === null) return;
-                    const reordered = reorderSlots(activeSlots, fromIdx, index);
-                    if (reordered !== activeSlots) persistSlots(reordered);
-                  }}
-                  className="relative flex items-center"
-                >
-                  {isDropTarget && (
-                    <Surface
-                      tone="accent-solid"
-                      radius="full"
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -top-0.5 right-1 left-1 z-10 h-0.5"
-                    />
-                  )}
-                  <Button
-                    variant="subtle"
-                    size="sm"
-                    onClick={() => handleToggle(entry.id)}
-                    className="w-full min-w-0 justify-start overflow-hidden"
-                  >
-                    <GripVertical
-                      aria-hidden="true"
-                      className="h-3 w-3 shrink-0 cursor-grab text-faint-foreground"
-                      strokeWidth={1.5}
-                    />
-                    <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
-                    <span className="truncate">{entry.shortLabel}</span>
-                    <Check className="ml-auto h-3 w-3 shrink-0 text-live-foreground" />
-                  </Button>
-                </div>
-              );
-            })}
+            <ReorderList
+              values={activeSlots}
+              gap="xs"
+              onReorder={nextIds => {
+                previewSlots.value = nextIds;
+              }}
+            >
+              {activeSlots.map(slotId => {
+                const entry = TOPBAR_TOOL_MAP[slotId];
+                const Icon = entry.icon;
+                return (
+                  <ReorderListItem key={entry.id} value={entry.id} radius="md" onDragEnd={commitReorder}>
+                    <div data-testid={`pinned-slot-${entry.id}`} className="flex items-center gap-0.5">
+                      <ReorderDragHandle size="md" title="Arrastar para reordenar" />
+                      <Button
+                        variant="subtle"
+                        size="sm"
+                        onClick={() => handleToggle(entry.id)}
+                        className="min-w-0 flex-1 justify-start overflow-hidden"
+                      >
+                        <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                        <span className="truncate">{entry.shortLabel}</span>
+                        <Check className="ml-auto h-3 w-3 shrink-0 text-live-foreground" />
+                      </Button>
+                    </div>
+                  </ReorderListItem>
+                );
+              })}
+            </ReorderList>
 
             {unpinnedEntries.length > 0 && (
               <>

@@ -37,74 +37,71 @@ export function PptxFilesToolbar({ state, actions }: PptxFilesToolbarProps) {
 
   return (
     <>
-      <Surface
-        tone="canvas"
-        border="bottom"
-        padding="bar-sm"
-        gap="xs"
-        className="flex flex-wrap items-center justify-between shrink-0"
-      >
-        <SearchInput
-          size="sm"
-          containerClassName="flex-1 min-w-22"
-          placeholder="Filtrar..."
-          value={searchQuery}
-          onChange={event => onSearchChange(event.target.value)}
-        />
-
-        <div className="flex items-center gap-1 shrink-0">
-          <Button
-            variant="secondary"
-            size="icon-sm"
-            onClick={onCreateFolder}
-            title="Nova Pasta"
-            aria-label="Nova Pasta"
-          >
-            <FolderPlus className="h-3.5 w-3.5" strokeWidth={1.75} />
-          </Button>
-          <Button
-            variant="secondary"
-            size="icon-sm"
-            onClick={onOpenLocalFolder}
-            title="Abrir Pasta Local no Explorador do Computador"
-            aria-label="Abrir Pasta Local"
-          >
-            <FolderOpen className="h-3.5 w-3.5" strokeWidth={1.75} />
-          </Button>
-          <Button
-            variant="secondary"
-            size="icon-sm"
-            onClick={onRescan}
-            title="Atualizar / Reescanear Pasta"
-            aria-label="Atualizar Pasta"
-          >
-            <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.75} />
-          </Button>
-
-          <FileInput
-            ref={fileInputRef}
-            accept=".pptx,.pdf"
-            multiple
-            onChange={event => {
-              if (event.target.files?.length) {
-                onUploadFiles(event.target.files);
-                event.target.value = '';
-              }
-            }}
-          />
-          <Button
-            variant="secondary"
+      <div className="@container shrink-0">
+        <Surface tone="canvas" border="bottom" padding="bar-sm" gap="xs" className="flex items-center justify-between">
+          <SearchInput
             size="sm"
-            disabled={isUploading}
-            onClick={() => fileInputRef.current?.click()}
-            title="Importar arquivos .pptx ou .pdf"
-            className="shrink-0"
-          >
-            <Upload className="h-3 w-3" strokeWidth={1.75} />
-            <span>{isUploading ? 'Enviando...' : 'Importar'}</span>
-          </Button>
-        </div>
-      </Surface>
+            containerClassName="flex-1 min-w-14"
+            placeholder="Filtrar..."
+            value={searchQuery}
+            onChange={event => onSearchChange(event.target.value)}
+          />
+
+          <div className="flex items-center gap-1 shrink-0">
+            <Button
+              variant="secondary"
+              size="icon-sm"
+              onClick={onCreateFolder}
+              title="Nova Pasta"
+              aria-label="Nova Pasta"
+            >
+              <FolderPlus className="h-3.5 w-3.5" strokeWidth={1.75} />
+            </Button>
+            <Button
+              variant="secondary"
+              size="icon-sm"
+              onClick={onOpenLocalFolder}
+              title="Abrir Pasta Local no Explorador do Computador"
+              aria-label="Abrir Pasta Local"
+            >
+              <FolderOpen className="h-3.5 w-3.5" strokeWidth={1.75} />
+            </Button>
+            <Button
+              variant="secondary"
+              size="icon-sm"
+              onClick={onRescan}
+              title="Atualizar / Reescanear Pasta"
+              aria-label="Atualizar Pasta"
+            >
+              <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.75} />
+            </Button>
+
+            <FileInput
+              ref={fileInputRef}
+              accept=".pptx,.pdf"
+              multiple
+              onChange={event => {
+                if (event.target.files?.length) {
+                  onUploadFiles(event.target.files);
+                  event.target.value = '';
+                }
+              }}
+            />
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={isUploading}
+              onClick={() => fileInputRef.current?.click()}
+              aria-label={isUploading ? 'Enviando...' : 'Importar'}
+              title="Importar arquivos .pptx ou .pdf"
+              className="shrink-0"
+            >
+              <Upload className="h-3 w-3" strokeWidth={1.75} />
+              <span className="hidden @[340px]:inline">{isUploading ? 'Enviando...' : 'Importar'}</span>
+            </Button>
+          </div>
+        </Surface>
+      </div>
 
       {showBreadcrumbs && (
         <MediaFolderBreadcrumbs

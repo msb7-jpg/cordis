@@ -64,76 +64,73 @@ export function MediaGridToolbar({ state, actions }: MediaGridToolbarProps) {
 
   return (
     <>
-      <Surface
-        tone="canvas"
-        border="bottom"
-        padding="bar-sm"
-        gap="xs"
-        className="flex flex-wrap items-center justify-between shrink-0"
-      >
-        {showTypeTabs && <MediaTypeFilterTabs selectedType={selectedType} onSelectType={actions.onSelectType} />}
+      <div className="@container shrink-0">
+        <Surface tone="canvas" border="bottom" padding="bar-sm" gap="xs" className="flex items-center justify-between">
+          {showTypeTabs && <MediaTypeFilterTabs selectedType={selectedType} onSelectType={actions.onSelectType} />}
 
-        <SearchInput
-          size="sm"
-          containerClassName="flex-1 min-w-22"
-          placeholder="Filtrar..."
-          value={searchQuery}
-          onChange={event => actions.onSearchChange(event.target.value)}
-        />
-
-        <div className="flex items-center gap-1 shrink-0">
-          <Button
-            variant="secondary"
-            size="icon-sm"
-            onClick={actions.onCreateFolder}
-            title="Nova Pasta"
-            aria-label="Nova Pasta"
-          >
-            <FolderPlus className="h-3.5 w-3.5" />
-          </Button>
-          <Button
-            variant="secondary"
-            size="icon-sm"
-            onClick={actions.onOpenLocalFolder}
-            title="Abrir Pasta Local no Explorador do Computador"
-            aria-label="Abrir Pasta Local"
-          >
-            <FolderOpen className="h-3.5 w-3.5" />
-          </Button>
-          <Button
-            variant="secondary"
-            size="icon-sm"
-            onClick={actions.onRescan}
-            title="Atualizar / Reescanear Pasta"
-            aria-label="Atualizar Pasta"
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-          </Button>
-
-          <FileInput
-            ref={fileInputRef}
-            multiple
-            accept={resolveMediaAcceptTypes(selectedType)}
-            onChange={event => {
-              if (event.target.files?.length) {
-                actions.onUploadFiles(event.target.files);
-                event.target.value = '';
-              }
-            }}
-          />
-          <Button
-            variant="secondary"
+          <SearchInput
             size="sm"
-            disabled={isUploading}
-            onClick={() => fileInputRef.current?.click()}
-            title={uploadTitle}
-            className="shrink-0"
-          >
-            <Upload className="h-3 w-3" />
-            <span>{isUploading ? 'Enviando...' : 'Importar'}</span>
-          </Button>
-        </div>
-      </Surface>
+            containerClassName="flex-1 min-w-14"
+            placeholder="Filtrar..."
+            value={searchQuery}
+            onChange={event => actions.onSearchChange(event.target.value)}
+          />
+
+          <div className="flex items-center gap-1 shrink-0">
+            <Button
+              variant="secondary"
+              size="icon-sm"
+              onClick={actions.onCreateFolder}
+              title="Nova Pasta"
+              aria-label="Nova Pasta"
+            >
+              <FolderPlus className="h-3.5 w-3.5" />
+            </Button>
+            <Button
+              variant="secondary"
+              size="icon-sm"
+              onClick={actions.onOpenLocalFolder}
+              title="Abrir Pasta Local no Explorador do Computador"
+              aria-label="Abrir Pasta Local"
+            >
+              <FolderOpen className="h-3.5 w-3.5" />
+            </Button>
+            <Button
+              variant="secondary"
+              size="icon-sm"
+              onClick={actions.onRescan}
+              title="Atualizar / Reescanear Pasta"
+              aria-label="Atualizar Pasta"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+            </Button>
+
+            <FileInput
+              ref={fileInputRef}
+              multiple
+              accept={resolveMediaAcceptTypes(selectedType)}
+              onChange={event => {
+                if (event.target.files?.length) {
+                  actions.onUploadFiles(event.target.files);
+                  event.target.value = '';
+                }
+              }}
+            />
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={isUploading}
+              onClick={() => fileInputRef.current?.click()}
+              aria-label={isUploading ? 'Enviando...' : 'Importar'}
+              title={uploadTitle}
+              className="shrink-0"
+            >
+              <Upload className="h-3 w-3" />
+              <span className="hidden @[340px]:inline">{isUploading ? 'Enviando...' : 'Importar'}</span>
+            </Button>
+          </div>
+        </Surface>
+      </div>
 
       {showBreadcrumbs && (
         <MediaFolderBreadcrumbs

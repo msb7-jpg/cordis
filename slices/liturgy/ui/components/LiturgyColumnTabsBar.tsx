@@ -54,36 +54,40 @@ export function LiturgyColumnTabsBar({
   onRoteiroDrop,
 }: LiturgyColumnTabsBarProps) {
   return (
-    <SegmentedControl layout="grid" columns={6} className="mb-3">
-      <SegmentedControlItem
-        orientation="vertical"
-        active={activeTab === 'ROTEIRO'}
-        highlighted={isRoteiroDropHover}
-        onClick={() => onSelectTab('ROTEIRO')}
-        onDragOver={onRoteiroDragOver}
-        onDragLeave={onRoteiroDragLeave}
-        onDrop={onRoteiroDrop}
-        title="Ordem do Culto (arraste qualquer item ou arquivo para cá)"
-      >
-        <Calendar size={18} />
-        <span>Roteiro</span>
-      </SegmentedControlItem>
+    <div className="@container mb-3">
+      <SegmentedControl layout="grid" columns={6}>
+        <SegmentedControlItem
+          orientation="vertical"
+          active={activeTab === 'ROTEIRO'}
+          highlighted={isRoteiroDropHover}
+          onClick={() => onSelectTab('ROTEIRO')}
+          onDragOver={onRoteiroDragOver}
+          onDragLeave={onRoteiroDragLeave}
+          onDrop={onRoteiroDrop}
+          aria-label="Roteiro"
+          title="Ordem do Culto (arraste qualquer item ou arquivo para cá)"
+        >
+          <Calendar size={18} />
+          <span className="hidden max-w-full truncate @[340px]:inline">Roteiro</span>
+        </SegmentedControlItem>
 
-      {SECONDARY_TABS.map(tab => {
-        const Icon = tab.icon;
-        return (
-          <SegmentedControlItem
-            key={tab.id}
-            orientation="vertical"
-            active={activeTab === tab.id}
-            onClick={() => onSelectTab(tab.id)}
-            title={tab.title}
-          >
-            <Icon size={18} />
-            <span>{tab.label}</span>
-          </SegmentedControlItem>
-        );
-      })}
-    </SegmentedControl>
+        {SECONDARY_TABS.map(tab => {
+          const Icon = tab.icon;
+          return (
+            <SegmentedControlItem
+              key={tab.id}
+              orientation="vertical"
+              active={activeTab === tab.id}
+              onClick={() => onSelectTab(tab.id)}
+              aria-label={tab.label}
+              title={tab.title}
+            >
+              <Icon size={18} />
+              <span className="hidden max-w-full truncate @[340px]:inline">{tab.label}</span>
+            </SegmentedControlItem>
+          );
+        })}
+      </SegmentedControl>
+    </div>
   );
 }

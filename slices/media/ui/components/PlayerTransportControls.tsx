@@ -100,7 +100,7 @@ function VolumeSliderControl({
         value={isMuted ? 0 : volume}
         aria-label="Volume"
         onChange={event => onVolumeChange(parseFloat(event.target.value))}
-        className="min-w-8 flex-1 max-w-16"
+        className="hidden min-w-8 flex-1 max-w-16 xl:block"
       />
     </div>
   );

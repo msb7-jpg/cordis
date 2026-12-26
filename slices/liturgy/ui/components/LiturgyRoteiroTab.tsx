@@ -1,14 +1,15 @@
 /**
  * @module slices/liturgy/ui/components/LiturgyRoteiroTab
- * @description Conteúdo da aba Roteiro com lista reordenável de itens litúrgicos e área de drop.
+ * @description Conteúdo da aba Roteiro com reordenação em tempo real (`ReorderList`) e drop externo de itens/arquivos.
  */
 
+import { useSignal } from '@preact/signals-react';
 import { Calendar } from '@ui/components/ui/icons';
 import { Card } from '@ui/components/ui/card';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { Label } from '@ui/components/ui/label';
 import { isInternalCordisDrag } from '@slices/media/ui/components/media-grid-card-helpers';
-import { LayoutItem } from '@ui/components/ui/motion/layout-list';
+import { ReorderList, ReorderListItem } from '@ui/components/ui/motion/reorder-list';
 import { Skeleton } from '@ui/components/ui/skeleton';
 import { Surface } from '@ui/components/ui/surface';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
@@ -23,6 +24,7 @@ interface LiturgyRoteiroDragHandlers {
   onDragEnd?: () => void;
   onDrop: (event: React.DragEvent, dropIndex?: number) => void;
   onOsFilesDrop: (files: FileList) => Promise<void>;
+  onReorderItems?: (orderedIds: string[]) => void;
 }
 
 /**
@@ -41,8 +43,12 @@ interface LiturgyRoteiroTabProps {
   drag: LiturgyRoteiroDragHandlers;
 }
 
+function sameOrder(first: readonly LiturgyItem[], second: readonly LiturgyItem[]): boolean {
+  return first.length === second.length && first.every((entry, idx) => entry.id === second[idx]?.id);
+}
+
 /**
- * Lista interativa de itens do roteiro de culto com suporte a Drag & Drop.
+ * Lista interativa de itens do roteiro com reordenação fluida em tempo real e drop externo HTML5.
  */
 export function LiturgyRoteiroTab({
   items,
@@ -56,6 +62,17 @@ export function LiturgyRoteiroTab({
   onOpenContextMenu,
   drag,
 }: LiturgyRoteiroTabProps) {
+  const previewItems = useSignal<LiturgyItem[] | null>(null);
+  const displayItems = previewItems.value ?? items;
+
+  const commitReorder = () => {
+    const pending = previewItems.value;
+    previewItems.value = null;
+    if (pending && !sameOrder(pending, items)) {
+      drag.onReorderItems?.(pending.map(entry => entry.id));
+    }
+  };
+
   return (
     <div
       className="flex flex-1 min-h-0 flex-col overflow-y-auto"
@@ -104,33 +121,41 @@ export function LiturgyRoteiroTab({
           />
         ) : (
           <>
-            {items.map((item, index) => (
-              <LayoutItem key={item.id} isDragging={draggedIndex === index}>
-                <LiturgyItemCard
-                  item={item}
-                  index={index}
-                  isLive={isItemLive(item)}
-                  isSelected={selectedLiturgyItemId === item.id}
-                  isDragging={draggedIndex === index}
-                  isDropTarget={dropTargetIndex === index && draggedIndex !== index}
-                  onSelect={selected => onSelectItem?.(selected)}
-                  onProject={projected => onProjectItem?.(projected)}
-                  onContextMenu={onOpenContextMenu}
-                  drag={{
-                    onDragStart: drag.onDragStart,
-                    onDragOver: (event, hoverIdx) => {
-                      event.stopPropagation();
-                      drag.onDragOver(event, hoverIdx);
-                    },
-                    onDragEnd: drag.onDragEnd,
-                    onDrop: (event, dropIdx) => {
-                      event.stopPropagation();
-                      drag.onDrop(event, dropIdx);
-                    },
-                  }}
-                />
-              </LayoutItem>
-            ))}
+            <ReorderList
+              values={displayItems}
+              gap="sm"
+              onReorder={nextItems => {
+                previewItems.value = nextItems;
+              }}
+            >
+              {displayItems.map((item, index) => (
+                <ReorderListItem key={item.id} value={item} onDragEnd={commitReorder}>
+                  <LiturgyItemCard
+                    item={item}
+                    index={index}
+                    isLive={isItemLive(item)}
+                    isSelected={selectedLiturgyItemId === item.id}
+                    isDragging={draggedIndex === index}
+                    isDropTarget={dropTargetIndex === index && draggedIndex !== index}
+                    onSelect={selected => onSelectItem?.(selected)}
+                    onProject={projected => onProjectItem?.(projected)}
+                    onContextMenu={onOpenContextMenu}
+                    drag={{
+                      onDragStart: drag.onDragStart,
+                      onDragOver: (event, hoverIdx) => {
+                        event.stopPropagation();
+                        drag.onDragOver(event, hoverIdx);
+                      },
+                      onDragEnd: drag.onDragEnd,
+                      onDrop: (event, dropIdx) => {
+                        event.stopPropagation();
+                        drag.onDrop(event, dropIdx);
+                      },
+                    }}
+                  />
+                </ReorderListItem>
+              ))}
+            </ReorderList>
             {dropTargetIndex === items.length && (
               <Surface
                 tone="accent-solid"

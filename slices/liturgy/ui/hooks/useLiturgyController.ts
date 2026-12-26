@@ -209,6 +209,7 @@ export function useLiturgyController() {
       addItem({ item: { ...target, id: `${target.id}-copy-${Date.now()}`, title: `${target.title} (Cópia)` } }),
     handleMoveItemUp: (target: LiturgyItem) => handleMoveItemRelative(target, -1),
     handleMoveItemDown: (target: LiturgyItem) => handleMoveItemRelative(target, 1),
+    handleReorderItems: (orderedIds: string[]) => reorderLiturgy(orderedIds),
     handleAddCustomItem,
     handleRemoveItem: async (id: string) => {
       const confirmed = await confirmDialog({

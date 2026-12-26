@@ -6,6 +6,8 @@ describe('Cordis Headless CLI (apps/daemon/src/cli.ts)', () => {
   const cliPath = resolve(import.meta.dir, '../cli.ts');
   let mockDaemonServer: ReturnType<typeof Bun.serve>;
   let mockPort = 0;
+  let mockCliEnabled = true;
+  let mockOperatorCount = 1;
   const dispatchedTypes: string[] = [];
 
   beforeAll(() => {
@@ -13,6 +15,22 @@ describe('Cordis Headless CLI (apps/daemon/src/cli.ts)', () => {
       port: 0,
       async fetch(req) {
         const url = new URL(req.url);
+
+        if (url.pathname === '/api/cli/config') {
+          return Response.json({
+            ok: true,
+            data: {
+              config: { enabled: mockCliEnabled, autoStart: false },
+              clientCounts: {
+                total: mockOperatorCount,
+                operator: mockOperatorCount,
+                projector: 0,
+                stage: 0,
+                broadcast: 0,
+              },
+            },
+          });
+        }
 
         if (url.pathname === '/api/status') {
           return Response.json({
@@ -144,12 +162,31 @@ describe('Cordis Headless CLI (apps/daemon/src/cli.ts)', () => {
     });
   }
 
-  it('exibe ajuda detalhada com cordis --help', async () => {
+  it('exibe ajuda detalhada com cordis --help quando CLI está ativa e operador conectado', async () => {
+    mockCliEnabled = true;
+    mockOperatorCount = 1;
     const { stdout, code } = await runCli(['--help']);
     expect(code).toBe(0);
     expect(stdout).toContain('Cordis CLI');
     expect(stdout).toContain('COMANDOS DIRETOS');
     expect(stdout).toContain('SUBCOMANDOS POR FATIA');
+  });
+
+  it('bloqueia cordis --help quando CLI está desativada ou janela do operador fechada', async () => {
+    mockCliEnabled = false;
+    mockOperatorCount = 1;
+    const disabledRes = await runCli(['--help', '--json']);
+    expect(disabledRes.code).toBe(1);
+    expect(JSON.parse(disabledRes.stderr).code).toBe('CLI_DISABLED');
+
+    mockCliEnabled = true;
+    mockOperatorCount = 0;
+    const closedRes = await runCli(['--help', '--json']);
+    expect(closedRes.code).toBe(1);
+    expect(JSON.parse(closedRes.stderr).code).toBe('OPERATOR_UI_CLOSED');
+
+    mockCliEnabled = true;
+    mockOperatorCount = 1;
   });
 
   it('despacha comando "next" via POST /api/fsm/dispatch', async () => {

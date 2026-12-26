@@ -83,6 +83,7 @@ function renderTabBody(
             onDragEnd: controller.handleDragEnd,
             onDrop: controller.handleDrop,
             onOsFilesDrop: tabs.handleOsFilesDropOnRoteiro,
+            onReorderItems: controller.handleReorderItems,
           }}
         />
       </PresencePanel>
