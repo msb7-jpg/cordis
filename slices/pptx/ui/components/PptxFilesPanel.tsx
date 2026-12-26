@@ -144,26 +144,30 @@ export function PptxFilesPanel({ onSelectDeck, onAddToLiturgy, contentDirection 
                 />
               )}
 
-              {controller.filteredDecks.map(deck => (
-                <PptxDeckRow
-                  key={deck.id}
-                  deck={deck}
-                  isDeckSelected={controller.isSelected(deck.id)}
-                  isRerendering={controller.rerenderingDeckId === deck.id}
-                  selectedIds={controller.selectedIds}
-                  filteredDecks={controller.filteredDecks}
-                  isMarqueeActive={controller.isMarqueeActive}
-                  onItemClick={controller.handleItemClick}
-                  onSelectDeck={onSelectDeck}
-                  onDeleteDeck={deckId => void controller.handleDeleteDeck(deckId)}
-                  onRerenderDeck={deckId => void controller.handleRerenderDeck(deckId)}
-                  onOpenContextMenu={(posX, posY, isBatch) => {
-                    controller.setContextMenu(
-                      isBatch ? { mode: 'batch', posX, posY } : { mode: 'item', posX, posY, deck },
-                    );
-                  }}
-                />
-              ))}
+              {controller.filteredDecks.length > 0 && (
+                <div className="grid grid-cols-2 gap-2">
+                  {controller.filteredDecks.map(deck => (
+                    <PptxDeckRow
+                      key={deck.id}
+                      deck={deck}
+                      isDeckSelected={controller.isSelected(deck.id)}
+                      isRerendering={controller.rerenderingDeckId === deck.id}
+                      selectedIds={controller.selectedIds}
+                      filteredDecks={controller.filteredDecks}
+                      isMarqueeActive={controller.isMarqueeActive}
+                      onItemClick={controller.handleItemClick}
+                      onSelectDeck={onSelectDeck}
+                      onDeleteDeck={deckId => void controller.handleDeleteDeck(deckId)}
+                      onRerenderDeck={deckId => void controller.handleRerenderDeck(deckId)}
+                      onOpenContextMenu={(posX, posY, isBatch) => {
+                        controller.setContextMenu(
+                          isBatch ? { mode: 'batch', posX, posY } : { mode: 'item', posX, posY, deck },
+                        );
+                      }}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </PresencePanel>
