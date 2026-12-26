@@ -74,21 +74,23 @@ function renderImporterTabBody(
 
   if (activeTab === 'ONLINE') {
     return (
-      <SongOnlineSearchTab
-        query={controller.onlineQuery.value}
-        results={controller.onlineResults.value}
-        isSearching={controller.isSearchingOnline.value}
-        isFetchingLyrics={controller.isFetchingLyrics.value}
-        isSaving={controller.isSaving.value}
-        previewSong={controller.previewOnlineSong.value}
-        onChangeQuery={value => {
-          controller.onlineQuery.value = value;
-        }}
-        onSearch={event => void controller.handleSearchOnline(event)}
-        onSelectResult={musId => void controller.handleFetchOnlineSong(musId)}
-        onLoadIntoEditor={controller.handleLoadOnlineIntoEditor}
-        onSaveDirect={song => void controller.handleSaveOnlineDirect(song)}
-      />
+      <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+        <SongOnlineSearchTab
+          query={controller.onlineQuery.value}
+          results={controller.onlineResults.value}
+          isSearching={controller.isSearchingOnline.value}
+          isFetchingLyrics={controller.isFetchingLyrics.value}
+          isSaving={controller.isSaving.value}
+          previewSong={controller.previewOnlineSong.value}
+          onChangeQuery={value => {
+            controller.onlineQuery.value = value;
+          }}
+          onSearch={event => void controller.handleSearchOnline(event)}
+          onSelectResult={musId => void controller.handleFetchOnlineSong(musId)}
+          onLoadIntoEditor={controller.handleLoadOnlineIntoEditor}
+          onSaveDirect={song => void controller.handleSaveOnlineDirect(song)}
+        />
+      </div>
     );
   }
 
@@ -167,9 +169,17 @@ export function SongImporterModal({
         }
       />
 
-      <ModalBody padding="lg">
-        <PresencePanel contentKey={activeTab} direction="up" speed="micro" mode="enter-only">
-          <div className="text-xs">{renderImporterTabBody(activeTab, controller, songToEdit, defaultThemeBgId)}</div>
+      <ModalBody padding="lg" scrollable={false} className="flex flex-col">
+        <PresencePanel
+          contentKey={activeTab}
+          direction="up"
+          speed="fast"
+          mode="enter-only"
+          className="flex min-h-0 flex-1 flex-col"
+        >
+          <div className="flex min-h-0 flex-1 flex-col text-xs">
+            {renderImporterTabBody(activeTab, controller, songToEdit, defaultThemeBgId)}
+          </div>
         </PresencePanel>
       </ModalBody>
     </Modal>

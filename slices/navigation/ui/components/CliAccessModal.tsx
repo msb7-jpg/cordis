@@ -8,6 +8,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertCircle, Check, Copy, Lock, Power, RefreshCw, Terminal } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
+import { AnimatedHeight } from '@ui/components/ui/motion/animated-height';
 import { Skeleton } from '@ui/components/ui/skeleton';
 import { Surface } from '@ui/components/ui/surface';
 import { Switch } from '@ui/components/ui/switch';
@@ -149,7 +150,7 @@ export function CliAccessModal({ isOpen, onClose }: CliAccessModalProps) {
   const isAutoStart = query.data?.config.autoStart ?? false;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="lg" height="fixed-lg" testId="cli-access-modal">
+    <Modal isOpen={isOpen} onClose={onClose} size="lg" height="content" align="top" testId="cli-access-modal">
       <ModalHeader
         icon={<Terminal className="h-4 w-4" />}
         title="Linha de Comando (CLI)"
@@ -158,48 +159,50 @@ export function CliAccessModal({ isOpen, onClose }: CliAccessModalProps) {
       />
 
       <ModalBody padding="lg">
-        <div className="flex flex-col gap-4">
-          {query.isLoading && (
-            <div className="flex flex-col gap-3">
-              <Skeleton className="h-20 w-full" />
-            </div>
-          )}
+        <AnimatedHeight>
+          <div className="flex flex-col gap-4">
+            {query.isLoading && (
+              <div className="flex flex-col gap-3">
+                <Skeleton className="h-20 w-full" />
+              </div>
+            )}
 
-          {query.isError && (
-            <div className="flex items-center justify-between gap-3 text-xs text-destructive">
-              <span className="flex min-w-0 items-center gap-2">
-                <AlertCircle className="h-4 w-4 shrink-0" />
-                <span className="truncate">Falha ao carregar o status da CLI.</span>
-              </span>
-              <Button variant="secondary" size="sm" onClick={() => void query.refetch()}>
-                <RefreshCw className="h-3.5 w-3.5" />
-                <span>Tentar novamente</span>
-              </Button>
-            </div>
-          )}
+            {query.isError && (
+              <div className="flex items-center justify-between gap-3 text-xs text-destructive">
+                <span className="flex min-w-0 items-center gap-2">
+                  <AlertCircle className="h-4 w-4 shrink-0" />
+                  <span className="truncate">Falha ao carregar o status da CLI.</span>
+                </span>
+                <Button variant="secondary" size="sm" onClick={() => void query.refetch()}>
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  <span>Tentar novamente</span>
+                </Button>
+              </div>
+            )}
 
-          {query.data && (
-            <CliPowerControlCard
-              isCliEnabled={isCliEnabled}
-              isAutoStart={isAutoStart}
-              isPending={toggleMutation.isPending}
-              isError={toggleMutation.isError}
-              onUpdate={partial => toggleMutation.mutate(partial)}
-            />
-          )}
-
-          <Surface divided className="flex flex-col">
-            {CLI_COMMAND_GROUPS.map(group => (
-              <CliCommandRow
-                key={group.id}
-                group={group}
+            {query.data && (
+              <CliPowerControlCard
                 isCliEnabled={isCliEnabled}
-                isCopied={copiedGroupId.value === group.id}
-                onCopyPrompt={handleCopyPrompt}
+                isAutoStart={isAutoStart}
+                isPending={toggleMutation.isPending}
+                isError={toggleMutation.isError}
+                onUpdate={partial => toggleMutation.mutate(partial)}
               />
-            ))}
-          </Surface>
-        </div>
+            )}
+
+            <Surface divided className="flex flex-col">
+              {CLI_COMMAND_GROUPS.map(group => (
+                <CliCommandRow
+                  key={group.id}
+                  group={group}
+                  isCliEnabled={isCliEnabled}
+                  isCopied={copiedGroupId.value === group.id}
+                  onCopyPrompt={handleCopyPrompt}
+                />
+              ))}
+            </Surface>
+          </div>
+        </AnimatedHeight>
       </ModalBody>
     </Modal>
   );

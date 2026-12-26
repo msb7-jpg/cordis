@@ -42,9 +42,9 @@ export function SongEditorTab({ data, actions, isSaving }: SongEditorTabProps) {
   const { onChangeTitle, onChangeArtist, onChangeLyrics, onChangeSelectedBgId, onSave } = actions;
   const previewBgId = selectedMediaBg && selectedMediaBg.type !== 'AUDIO' ? selectedMediaBg.id : defaultThemeBgId;
   return (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-      <div className="flex flex-col gap-3">
-        <div className="grid grid-cols-2 gap-2">
+    <div className="grid h-full min-h-0 flex-1 grid-cols-1 gap-5 lg:grid-cols-2">
+      <div className="flex min-h-0 flex-col gap-3">
+        <div className="grid shrink-0 grid-cols-2 gap-2">
           <Field label="Título do Louvor">
             <Input
               value={title}
@@ -73,30 +73,29 @@ export function SongEditorTab({ data, actions, isSaving }: SongEditorTabProps) {
           />
         </Field>
 
-        <div className="flex flex-1 flex-col gap-1">
-          <div className="flex items-center justify-between">
+        <div className="flex min-h-0 flex-1 flex-col gap-1">
+          <div className="flex shrink-0 items-center justify-between">
             <Label size="xs" tone="muted">
               Letra da Música
             </Label>
             <span className="text-2xs text-subtle-foreground">Linha em branco (Enter duplo) = novo slide</span>
           </div>
           <Textarea
-            rows={12}
             value={rawLyrics}
             onChange={event => onChangeLyrics(event.target.value)}
             placeholder={`Te amo, ó Deus\nTua graça nunca falha\n\nMinha vida está em Tuas mãos`}
-            className="flex-1"
+            className="min-h-0 flex-1 resize-none"
           />
         </div>
 
-        <Button disabled={isSaving || !title.trim() || liveSlides.length === 0} onClick={onSave}>
+        <Button className="shrink-0" disabled={isSaving || !title.trim() || liveSlides.length === 0} onClick={onSave}>
           <Save className="h-3.5 w-3.5" />
           <span>{isSaving ? 'Salvando...' : isEditing ? 'Salvar Alterações' : 'Salvar Música no Acervo'}</span>
         </Button>
       </div>
 
-      <Surface tone="canvas-subtle" border="all" radius="xl" padding="sm" className="flex flex-col">
-        <div className="mb-2.5 flex items-center justify-between">
+      <Surface tone="canvas-subtle" border="all" radius="xl" padding="sm" className="flex h-full min-h-0 flex-col">
+        <div className="mb-2.5 flex shrink-0 items-center justify-between">
           <span className="font-semibold text-foreground-soft">Pré-visualização dos Slides ({liveSlides.length})</span>
           <span className="text-2xs text-subtle-foreground">Proporção 16:9</span>
         </div>
@@ -109,7 +108,7 @@ export function SongEditorTab({ data, actions, isSaving }: SongEditorTabProps) {
             className="flex-1"
           />
         ) : (
-          <div className="grid max-h-96 auto-rows-max grid-cols-2 content-start gap-3 overflow-y-auto pr-1.5">
+          <div className="grid min-h-0 flex-1 auto-rows-max grid-cols-2 content-start gap-3 overflow-y-auto pr-1.5">
             {liveSlides.map((lines, idx) => (
               <SlidePreviewCard
                 key={idx}
