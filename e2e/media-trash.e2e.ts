@@ -49,11 +49,13 @@ test.describe('Media Trash Recovery E2E', () => {
         await page.goto('/');
         await page.getByRole('button', { name: fixture.tabLabel, exact: true }).click();
         await page.getByPlaceholder('Filtrar...').fill(mediaName);
-        await expect(page.getByText(mediaName, { exact: true })).toBeVisible({ timeout: 10000 });
+        const mediaCard = page.locator(`[data-selectable-id="${mediaId}"]`);
+        await expect(mediaCard).toBeVisible({ timeout: 10000 });
 
-        const removeButton = page.getByRole('button', { name: `Remover ${mediaName}` });
-        await removeButton.hover();
-        await removeButton.click({ force: true });
+        await mediaCard.click({ button: 'right' });
+        const contextMenu = page.getByTestId('media-context-menu');
+        await expect(contextMenu).toBeVisible();
+        await contextMenu.getByRole('menuitem', { name: 'Excluir', exact: true }).click();
 
         const confirmDialog = page.getByRole('dialog');
         await expect(confirmDialog).toBeVisible();

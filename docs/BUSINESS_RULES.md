@@ -119,8 +119,10 @@
 - **Client Thumbnail Cache Upload (`POST /api/media/thumb/:id`):** Accepts only existing `VIDEO`/`IMAGE` items, MIME prefixes `image/jpeg`, `image/png`, or `image/webp`, and payloads in `(0, 512 KB]`, written atomically (`.tmp` + rename) to `.cordis-cache/thumbs/<safeId>.jpg`.
 - **`[AUDIT GAP]`:** `POST /api/media/rescan` may reassign IDs only if duplicate filenames collide across folders.
 
-### BR-MEDIA-02: Audio/Video Mutual Exclusion & Clamping
+### BR-MEDIA-02: Audio/Video Mutual Exclusion, Clamping & Preview Safety
 - Starting unmuted fullscreen video (`mode === 'MEDIA'` with video background, or `sendVideoCommand('play')`) **automatically pauses** background audio (`media-playback-store.ts:79-99, 382-384`; `useOperatorController.ts:260-262`).
+- **Preview safety (live service assumption):** Opening a video in `MediaPreviewModal` (`Lightbox`) MUST always start **`muted`** (`autoPlay muted loop`); opening an audio preview MUST NOT `autoPlay` (manual play only) so previews never leak sound over an ongoing live projection.
+- Card actions (preview, rename, delete, project, copy to background) on `MediaGridCard` live exclusively in the right-click context menu (`MediaContextMenu`) to keep thumbnails unobstructed.
 - Audio volume is clamped to `[0, 1]`, seek time `>= 0`, and 3-band EQ (`120Hz`, `1kHz`, `6kHz`) to `[-12, 12]` dB (`media-playback-store.ts:288-322`).
 - Track end follows `repeatMode`: `'one'` loops current track; `'all'` wraps queue; `'off'` stops at end; `shuffle` picks random next index (`:466-497`).
 

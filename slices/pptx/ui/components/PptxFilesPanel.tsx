@@ -129,7 +129,6 @@ export function PptxFilesPanel({ onSelectDeck, onAddToLiturgy }: PptxFilesPanelP
           searchQuery: controller.searchQuery,
           currentFolder: controller.currentFolder,
           immediateChildFoldersCount: controller.immediateChildFolders.length,
-          selectedCount: controller.selectedIds.size,
           isUploading: controller.isUploading,
           dropTargetFolder: controller.dropTargetFolder,
           fileInputRef,
