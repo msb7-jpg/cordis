@@ -120,7 +120,7 @@ export function LiveSlideStrip({
         <div
           ref={scrollContainerRef}
           onWheel={handleHorizontalWheel}
-          className="flex flex-1 min-w-0 items-center gap-2.5 overflow-x-auto px-3 py-3"
+          className="flex flex-1 min-w-0 items-center gap-3 overflow-x-auto px-3.5 py-4"
         >
           {slides.map((slide, slideIdx) => (
             <LiveSlideThumbCard
