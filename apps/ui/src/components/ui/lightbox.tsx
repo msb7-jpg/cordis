@@ -6,6 +6,7 @@ import { Button } from './button';
 import { STUDIO_EASE_IN, STUDIO_TRANSITION } from './motion/tokens';
 
 const ESCAPE_KEYS = new Set(['Escape']);
+const EXIT_EASE = [0.32, 0.72, 0, 1] as const;
 const DEFAULT_ASPECT_RATIO = 16 / 9;
 const ORIGIN_RADIUS_PX = 8;
 const TARGET_RADIUS_PX = 20;
@@ -156,9 +157,12 @@ export function Lightbox({
     : buildFallbackTransform(targetRadius);
   const targetTransform = buildTargetTransform(targetRadius);
   const exitTransition = {
-    ...STUDIO_TRANSITION.mediaModalSpring,
-    opacity: { duration: 0.14, delay: 0.12, ease: STUDIO_EASE_IN },
+    duration: 0.2,
+    ease: EXIT_EASE,
+    opacity: { duration: 0.08, delay: 0.13, ease: STUDIO_EASE_IN },
   };
+  const scrimExitTransition = { duration: 0.2, ease: EXIT_EASE };
+  const chromeExitTransition = { duration: 0.09, ease: STUDIO_EASE_IN };
 
   return (
     <AnimatePresence initial={false}>
@@ -171,7 +175,7 @@ export function Lightbox({
           data-testid={testId}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1, transition: STUDIO_TRANSITION.overlayIn }}
-          exit={{ opacity: 0, transition: STUDIO_TRANSITION.overlayOut }}
+          exit={{ opacity: 0, transition: scrimExitTransition }}
           onClick={onClose}
           className="fixed inset-0 z-50 bg-scrim/90 select-none"
         />
@@ -200,7 +204,7 @@ export function Lightbox({
           key="lightbox-chrome"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1, transition: STUDIO_TRANSITION.fast }}
-          exit={{ opacity: 0, transition: STUDIO_TRANSITION.overlayOut }}
+          exit={{ opacity: 0, transition: chromeExitTransition }}
           className="pointer-events-none fixed inset-0 z-50 select-none"
         >
           <Button
