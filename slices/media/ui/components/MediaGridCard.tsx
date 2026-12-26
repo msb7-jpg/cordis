@@ -21,6 +21,7 @@ interface MediaGridCardProps {
 
 function MediaThumb({ item }: { item: MediaItem }) {
   const hasError = useSignal(false);
+  const isLoaded = useSignal(false);
   const thumbUrl = getMediaThumbUrl(item.id);
   const fallbackThumbUrl = useVideoThumbnailFallback(item.id, item.type === 'VIDEO', hasError.value);
 
@@ -31,16 +32,30 @@ function MediaThumb({ item }: { item: MediaItem }) {
         alt={item.name}
         loading="lazy"
         decoding="async"
+        data-loaded={isLoaded.value ? 'true' : 'false'}
+        onLoad={() => {
+          isLoaded.value = true;
+        }}
         onError={() => {
           hasError.value = true;
         }}
-        className="h-full w-full object-cover"
+        className="h-full w-full object-cover opacity-0 transition-opacity duration-150 data-[loaded=true]:opacity-100"
       />
     );
   }
 
   if (item.type === 'VIDEO' && fallbackThumbUrl) {
-    return <img src={fallbackThumbUrl} alt={item.name} className="h-full w-full object-cover" />;
+    return (
+      <img
+        src={fallbackThumbUrl}
+        alt={item.name}
+        data-loaded={isLoaded.value ? 'true' : 'false'}
+        onLoad={() => {
+          isLoaded.value = true;
+        }}
+        className="h-full w-full object-cover opacity-0 transition-opacity duration-150 data-[loaded=true]:opacity-100"
+      />
+    );
   }
 
   if (item.type === 'VIDEO') {

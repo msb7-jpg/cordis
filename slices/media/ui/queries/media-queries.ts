@@ -21,7 +21,14 @@ export const mediaQueryKeys = {
     ['media', 'catalog', scope, category ?? 'ALL'] as const,
 };
 
-function mediaCatalogQueryOptions(activeCategory?: MediaType, scope: MediaScope = 'MEDIA') {
+/**
+ * Opções TanStack Query v5 reutilizáveis para leitura e prefetch do catálogo de mídias por categoria.
+ *
+ * @param activeCategory - Categoria isolada (`IMAGE`, `VIDEO`, `AUDIO`) ou undefined para todas.
+ * @param scope - Escopo lógico (`MEDIA` por padrão para abas de culto).
+ * @returns Objeto de opções compatível com `useQuery` e `queryClient.prefetchQuery`.
+ */
+export function mediaCatalogQueryOptions(activeCategory?: MediaType, scope: MediaScope = 'MEDIA') {
   return queryOptions<MediaCatalogSnapshot>({
     queryKey: mediaQueryKeys.catalog(activeCategory, scope),
     queryFn: async ({ signal }) => {

@@ -3,8 +3,10 @@
  * @description Hook de estado das abas da coluna esquerda e ingestão de arquivos arrastados do sistema operacional.
  */
 
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useSignal } from '@preact/signals-react';
+import { mediaCatalogQueryOptions } from '@slices/media/ui/queries/media-queries';
 import type { PptxPresentation } from '@slices/pptx/contracts/pptx-contracts';
 import { pptxService, encodeFileToBase64 } from '@slices/pptx/ui/services/pptx-service';
 import { renderPdfFileToPresentation } from '@slices/pptx/ui/utils/pdf-renderer';
@@ -36,9 +38,16 @@ async function ingestDocumentFile(file: File): Promise<PptxPresentation> {
  * @returns Estado reativo das abas e manipuladores de drag-and-drop de arquivos.
  */
 export function useLeftColumnTabs(onAddCustomItem: (item: LiturgyItem) => void) {
+  const queryClient = useQueryClient();
   const activeTab = useSignal<LeftColumnTab>('ROTEIRO');
   const isRoteiroDropHover = useSignal(false);
   const roteiroHoverTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    void queryClient.prefetchQuery(mediaCatalogQueryOptions('IMAGE', 'MEDIA'));
+    void queryClient.prefetchQuery(mediaCatalogQueryOptions('VIDEO', 'MEDIA'));
+    void queryClient.prefetchQuery(mediaCatalogQueryOptions('AUDIO', 'MEDIA'));
+  }, [queryClient]);
 
   const clearHoverTimer = () => {
     if (roteiroHoverTimerRef.current !== null) {

@@ -78,6 +78,7 @@ function renderTabBody(
   if (mediaFilter) {
     return (
       <MediaGridPanel
+        key={mediaFilter}
         filterType={mediaFilter}
         activeBackground={state.background}
         onProjectMedia={onProjectMedia}
@@ -118,7 +119,7 @@ export function LiturgyScheduleTabContent(props: LiturgyScheduleTabContentProps)
     <PresencePanel
       contentKey={activeTab}
       direction="up"
-      speed="micro"
+      speed="fast"
       mode="enter-only"
       className="flex flex-1 min-h-0 flex-col overflow-hidden"
     >

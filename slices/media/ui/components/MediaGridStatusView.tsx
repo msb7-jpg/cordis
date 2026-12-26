@@ -54,9 +54,8 @@ export function MediaGridStatusView({ mode, selectedType, onRetry, onImportClick
         className="grid grid-cols-2 gap-2"
       >
         {SKELETON_SLOTS.map(slot => (
-          <Card key={slot} variant="default" padding="xs" gap="xs" className="flex flex-col">
-            <Skeleton className="aspect-video w-full" />
-            <Skeleton className="h-2.5 w-3/4" />
+          <Card key={slot} variant="default" padding="none" className="overflow-hidden">
+            <Skeleton className="h-20 w-full" />
           </Card>
         ))}
       </div>
