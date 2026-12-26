@@ -5,4 +5,6 @@
 
 export { CliConfigRepository } from './daemon/cli-config-repository';
 export { DisplayRepository } from './daemon/display-repository';
+export { SettingsRepository } from './daemon/settings-repository';
 export { handleDisplayRoutes } from './daemon/routes/display-router';
+export { handleSettingsRoutes } from './daemon/routes/settings-router';

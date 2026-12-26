@@ -23,6 +23,7 @@ interface DaemonRuntimePaths {
   mediaDir: string;
   thumbCacheDir: string;
   displaySettingsPath: string;
+  settingsPath: string;
   cliConfigPath: string;
   remoteConfigPath: string;
   pptxDecksPath: string;
@@ -102,6 +103,7 @@ export function resolveRuntimePaths(env: NodeJS.ProcessEnv = process.env): Daemo
     mediaDir: join(dataDir, 'assets', 'media'),
     thumbCacheDir: join(dataDir, '.cordis-cache', 'thumbs'),
     displaySettingsPath: join(dataDir, 'broadcast-settings.json'),
+    settingsPath: join(dataDir, 'settings.json'),
     cliConfigPath: join(dataDir, 'data', 'cli-config.json'),
     remoteConfigPath: join(dataDir, 'data', 'remote-config.json'),
     pptxDecksPath: join(dataDir, 'data', 'pptx-decks.json'),

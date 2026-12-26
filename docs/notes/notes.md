@@ -10,6 +10,10 @@ Backlog vivo de itens ainda em aberto ou fora de escopo. Itens concluídos e sua
   - **Especificação:** Ver [`docs/plans/song-auto-split.md`](../plans/song-auto-split.md).
   - Compartilhar 3–5 letras reais com quebras problemáticas e confirmar onde exibir indicadores `1x`/`2x` e sintaxe de manter linhas juntas.
 
+- [ ] **Aplicar Chrome Modern Web Guidance** *(Fora deste round por enquanto)*
+  - Avaliar guias nativos/Baseline aplicáveis sem quebrar `AGENTS.md`/`DESIGN.md`.
+
+
 ---
 
 ## Fora de escopo / Adiado

@@ -18,7 +18,7 @@ import { KeymapRepository } from '@slices/keymap';
 import { LiturgyRepository } from '@slices/liturgy/daemon/liturgy-repository';
 import { MediaRepository } from '@slices/media';
 import { MediaPlayerStateRepository } from '@slices/media/daemon/media-player-state-repository';
-import { CliConfigRepository, DisplayRepository } from '@slices/navigation';
+import { CliConfigRepository, DisplayRepository, SettingsRepository } from '@slices/navigation';
 import { PptxRepository } from '@slices/pptx';
 import { RemoteAuthManager } from '@slices/remote';
 import type { Song } from '@slices/songs';
@@ -54,6 +54,7 @@ if (seedDefaultBackgrounds(paths.backgroundsSeedDir, paths.mediaDir, logger) > 0
   mediaRepo.scanMediaDirectory(true);
 }
 const displayRepo = new DisplayRepository(paths.displaySettingsPath);
+const settingsRepo = new SettingsRepository(paths.settingsPath);
 const cliConfigRepo = new CliConfigRepository(paths.cliConfigPath);
 const operatorSessionNonce = crypto.randomUUID();
 const stageEngine = new StageEngine();
@@ -93,6 +94,7 @@ const apiRouter = createApiRouter({
   mediaRepo,
   playerStateRepo,
   displayRepo,
+  settingsRepo,
   cliConfigRepo,
   operatorSessionNonce,
   getClientCounts: () => wsHandler.getClientCounts(),
