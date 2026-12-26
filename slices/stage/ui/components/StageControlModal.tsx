@@ -6,6 +6,7 @@
 import { useSignal } from '@preact/signals-react';
 import { Tv, Timer, Bell } from '@ui/components/ui/icons';
 import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
+import { AnimatedHeight } from '@ui/components/ui/motion/animated-height';
 import { PresencePanel } from '@ui/components/ui/motion/presence-primitives';
 import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
 import type { LiveStageState, StageModalTab } from '../../contracts/stage-contracts';
@@ -71,11 +72,13 @@ function StageControlModalBody({
         }
       />
       <ModalBody padding="lg">
-        <PresencePanel contentKey={activeTab.value} direction="up" speed="micro" mode="enter-only">
-          {activeTab.value === 'stage' && <StageTabPanel stageState={stageState} />}
-          {activeTab.value === 'timer' && <TimerTabPanel stageState={stageState} />}
-          {activeTab.value === 'alerts' && <AlertsTabPanel stageState={stageState} />}
-        </PresencePanel>
+        <AnimatedHeight>
+          <PresencePanel contentKey={activeTab.value} direction="up" speed="fast" mode="enter-only">
+            {activeTab.value === 'stage' && <StageTabPanel stageState={stageState} />}
+            {activeTab.value === 'timer' && <TimerTabPanel stageState={stageState} />}
+            {activeTab.value === 'alerts' && <AlertsTabPanel stageState={stageState} />}
+          </PresencePanel>
+        </AnimatedHeight>
       </ModalBody>
     </>
   );
@@ -86,7 +89,7 @@ function StageControlModalBody({
  */
 export function StageControlModal({ isOpen, initialTab = 'stage', stageState, onClose }: StageControlModalProps) {
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="lg" height="fixed-md" testId="stage-control-modal">
+    <Modal isOpen={isOpen} onClose={onClose} size="lg" height="content" align="top" testId="stage-control-modal">
       {isOpen && (
         <StageControlModalBody key={initialTab} initialTab={initialTab} stageState={stageState} onClose={onClose} />
       )}

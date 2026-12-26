@@ -8,6 +8,7 @@ import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
+import { AnimatedHeight } from '@ui/components/ui/motion/animated-height';
 import { Surface } from '@ui/components/ui/surface';
 import { confirmDialog } from '@ui/core/dialog/dialog-store';
 import type { TrashItem, TrashItemKind } from '../../contracts/trash-contracts';
@@ -113,7 +114,7 @@ export function TrashModal({ isOpen, onClose }: TrashModalProps) {
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="lg" height="fixed-md" testId="trash-modal">
+    <Modal isOpen={isOpen} onClose={onClose} size="lg" height="content" align="top" testId="trash-modal">
       <ModalHeader
         icon={<Trash2 className="h-4 w-4" />}
         title="Lixeira"
@@ -136,23 +137,29 @@ export function TrashModal({ isOpen, onClose }: TrashModalProps) {
       />
 
       <ModalBody padding="lg">
-        {trashQuery.isLoading ? (
-          <EmptyState title="Carregando itens da lixeira..." />
-        ) : items.length === 0 ? (
-          <EmptyState title="A lixeira está vazia." description="Mídias e arquivos excluídos aparecerão aqui." />
-        ) : (
-          <Surface divided className="flex flex-col">
-            {items.map(item => (
-              <TrashItemRow
-                key={item.id}
-                item={item}
-                isBusy={isBusy}
-                onRestore={entry => void restoreMutation.mutateAsync(entry.id)}
-                onDelete={entry => void handleDeletePermanently(entry)}
-              />
-            ))}
-          </Surface>
-        )}
+        <AnimatedHeight>
+          {trashQuery.isLoading ? (
+            <EmptyState size="sm" title="Carregando itens da lixeira..." />
+          ) : items.length === 0 ? (
+            <EmptyState
+              size="sm"
+              title="A lixeira está vazia."
+              description="Mídias e arquivos excluídos aparecerão aqui."
+            />
+          ) : (
+            <Surface divided className="flex flex-col">
+              {items.map(item => (
+                <TrashItemRow
+                  key={item.id}
+                  item={item}
+                  isBusy={isBusy}
+                  onRestore={entry => void restoreMutation.mutateAsync(entry.id)}
+                  onDelete={entry => void handleDeletePermanently(entry)}
+                />
+              ))}
+            </Surface>
+          )}
+        </AnimatedHeight>
       </ModalBody>
     </Modal>
   );

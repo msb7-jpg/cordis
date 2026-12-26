@@ -8,6 +8,7 @@ import { Button } from '@ui/components/ui/button';
 import { Checkbox } from '@ui/components/ui/checkbox';
 import { Label } from '@ui/components/ui/label';
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '@ui/components/ui/modal';
+import { PresencePanel } from '@ui/components/ui/motion/presence-primitives';
 import { useHolyricsImportController } from '../hooks/useHolyricsImportController';
 import { HolyricsResultStep } from './HolyricsResultStep';
 import { HolyricsReviewStep } from './HolyricsReviewStep';
@@ -121,7 +122,6 @@ export function HolyricsImportModal({ isOpen, onClose }: HolyricsImportModalProp
     onClose();
   };
 
-  if (!isOpen) return null;
   const activeStep = controller.step.value;
 
   return (
@@ -133,7 +133,15 @@ export function HolyricsImportModal({ isOpen, onClose }: HolyricsImportModalProp
       />
 
       <ModalBody className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <ModalActiveStepBody controller={controller} />
+        <PresencePanel
+          contentKey={activeStep}
+          direction="up"
+          speed="fast"
+          mode="enter-only"
+          className="flex min-h-0 flex-1 flex-col overflow-hidden"
+        >
+          <ModalActiveStepBody controller={controller} />
+        </PresencePanel>
       </ModalBody>
 
       <ModalFooter className="flex items-center justify-between">

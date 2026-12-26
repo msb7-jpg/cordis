@@ -9,7 +9,6 @@ import { Button } from '@ui/components/ui/button';
 import { Input } from '@ui/components/ui/input';
 import { Field } from '@ui/components/ui/label';
 import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
-import { Surface } from '@ui/components/ui/surface';
 import {
   calculateSecondsUntilTargetTime,
   normalizeTargetTime,
@@ -19,6 +18,7 @@ import {
 import { stageService } from '../services/stage-service';
 import { useLiveCountdown } from '../hooks/useLiveCountdown';
 import { executeTimerDispatch } from '../hooks/timer-actions';
+import { StageTabLayout } from './StageTabLayout';
 import { TimerModeInput } from './TimerModeInput';
 import { TimerReadoutCard } from './TimerReadoutCard';
 
@@ -68,114 +68,112 @@ export function TimerTabPanel({ stageState }: TimerTabPanelProps) {
   };
 
   return (
-    <Surface divided textSize="xs" className="flex flex-col">
-      <div className="pb-5">
-        <TimerReadoutCard timer={timer} liveRemainingSeconds={liveRemainingSeconds} isOvertime={isOvertime} />
-      </div>
-
-      <div className="flex flex-col gap-4 pt-5">
-        <SegmentedControl tone="recessed" className="w-fit">
-          <SegmentedControlItem
-            active={timerMode.value === 'DURATION'}
-            onClick={() => {
-              timerMode.value = 'DURATION';
-            }}
+    <StageTabLayout
+      secondaryActions={
+        <>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => void stageService.controlTimer({ action: 'pause' })}
+            aria-label="Pausar cronômetro"
+            title="Pausar"
           >
-            Contagem (Minutos)
-          </SegmentedControlItem>
-          <SegmentedControlItem
-            active={timerMode.value === 'TARGET_TIME'}
-            onClick={() => {
-              timerMode.value = 'TARGET_TIME';
-            }}
-          >
-            Até Horário (HH:mm)
-          </SegmentedControlItem>
-        </SegmentedControl>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label="Rótulo do Cronômetro">
-            <Input
-              value={timerLabel.value}
-              onChange={event => {
-                timerLabel.value = event.target.value;
-              }}
-              placeholder="Ex: Pregação, Início do Culto"
-            />
-          </Field>
-
-          <TimerModeInput
-            mode={timerMode.value}
-            minutes={timerMinutes.value}
-            targetTime={targetTime.value}
-            targetPreviewSeconds={targetPreviewSeconds}
-            onMinutesChange={value => {
-              timerMinutes.value = value;
-            }}
-            onTargetTimeChange={value => {
-              targetTime.value = value;
-            }}
-          />
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label="Texto acima (quando projetado)">
-            <Input
-              value={textBefore.value}
-              onChange={event => {
-                textBefore.value = event.target.value;
-              }}
-              placeholder="Ex: Início em"
-            />
-          </Field>
-          <Field label="Texto final (ao zerar)">
-            <Input
-              value={textAfter.value}
-              onChange={event => {
-                textAfter.value = event.target.value;
-              }}
-              placeholder="Ex: Bem-vindos ao Culto"
-            />
-          </Field>
-        </div>
-
-        <div className="flex items-center justify-between gap-4 pt-2">
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => void stageService.controlTimer({ action: 'pause' })}
-              aria-label="Pausar cronômetro"
-              title="Pausar"
-            >
-              <Pause className="h-3.5 w-3.5" />
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => void dispatchTimerAction('reset')}
-              aria-label="Reiniciar cronômetro"
-              title="Reiniciar"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-            </Button>
-            <Button
-              variant={timer.isRunning ? 'destructive' : 'ghost'}
-              size="sm"
-              onClick={() => void dispatchTimerAction('reset')}
-              aria-label="Limpar cronômetro"
-              title="Parar e limpar cronômetro"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              <span>Limpar</span>
-            </Button>
-          </div>
-          <Button size="lg" className="shrink-0" onClick={() => void dispatchTimerAction('start', true)}>
-            <Tv className="h-3.5 w-3.5" />
-            <span>Projetar</span>
+            <Pause className="h-3.5 w-3.5" />
           </Button>
-        </div>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => void dispatchTimerAction('reset')}
+            aria-label="Reiniciar cronômetro"
+            title="Reiniciar"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+          </Button>
+          <Button
+            variant={timer.isRunning ? 'destructive' : 'ghost'}
+            size="sm"
+            onClick={() => void dispatchTimerAction('reset')}
+            aria-label="Limpar cronômetro"
+            title="Parar e limpar cronômetro"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            <span>Limpar</span>
+          </Button>
+        </>
+      }
+      primaryAction={
+        <Button size="default" onClick={() => void dispatchTimerAction('start', true)}>
+          <Tv className="h-3.5 w-3.5" />
+          <span>Projetar</span>
+        </Button>
+      }
+    >
+      <TimerReadoutCard timer={timer} liveRemainingSeconds={liveRemainingSeconds} isOvertime={isOvertime} />
+
+      <SegmentedControl tone="recessed" className="w-fit">
+        <SegmentedControlItem
+          active={timerMode.value === 'DURATION'}
+          onClick={() => {
+            timerMode.value = 'DURATION';
+          }}
+        >
+          Contagem (Minutos)
+        </SegmentedControlItem>
+        <SegmentedControlItem
+          active={timerMode.value === 'TARGET_TIME'}
+          onClick={() => {
+            timerMode.value = 'TARGET_TIME';
+          }}
+        >
+          Até Horário (HH:mm)
+        </SegmentedControlItem>
+      </SegmentedControl>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Field label="Rótulo do Cronômetro">
+          <Input
+            value={timerLabel.value}
+            onChange={event => {
+              timerLabel.value = event.target.value;
+            }}
+            placeholder="Ex: Pregação, Início do Culto"
+          />
+        </Field>
+
+        <TimerModeInput
+          mode={timerMode.value}
+          minutes={timerMinutes.value}
+          targetTime={targetTime.value}
+          targetPreviewSeconds={targetPreviewSeconds}
+          onMinutesChange={value => {
+            timerMinutes.value = value;
+          }}
+          onTargetTimeChange={value => {
+            targetTime.value = value;
+          }}
+        />
       </div>
-    </Surface>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Field label="Texto acima (quando projetado)">
+          <Input
+            value={textBefore.value}
+            onChange={event => {
+              textBefore.value = event.target.value;
+            }}
+            placeholder="Ex: Início em"
+          />
+        </Field>
+        <Field label="Texto final (ao zerar)">
+          <Input
+            value={textAfter.value}
+            onChange={event => {
+              textAfter.value = event.target.value;
+            }}
+            placeholder="Ex: Bem-vindos ao Culto"
+          />
+        </Field>
+      </div>
+    </StageTabLayout>
   );
 }

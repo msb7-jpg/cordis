@@ -15,6 +15,7 @@ import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmen
 import { Surface } from '@ui/components/ui/surface';
 import type { AlertStyle, LiveStageState } from '../../contracts/stage-contracts';
 import { stageService } from '../services/stage-service';
+import { StageTabLayout } from './StageTabLayout';
 
 /**
  * Propriedades do painel de alertas Lower Third.
@@ -77,125 +78,119 @@ export function AlertsTabPanel({ stageState }: AlertsTabPanelProps) {
   };
 
   return (
-    <Surface divided textSize="xs" className="flex flex-col">
-      <div className="flex flex-col gap-3 pb-5">
-        <p className="text-caption text-muted-foreground">
-          Exibido para todos no telão
-          {stageState.alertQueue.length > 0 ? ` (+${stageState.alertQueue.length} na fila)` : ''}.
-        </p>
-
-        <CollapsibleRegion isOpen={Boolean(stageState.activeAlert)}>
-          {stageState.activeAlert && (
-            <Surface
-              tone="positive"
-              border="left"
-              padding="bar-sm"
-              gap="md"
-              className="flex items-center justify-between"
-            >
-              <div className="min-w-0">
-                <p className="font-mono text-2xs uppercase tracking-wider text-live-soft">
-                  {stageState.activeAlert.label}
-                </p>
-                <p className="truncate text-xs font-medium text-foreground">{stageState.activeAlert.message}</p>
-              </div>
-              <Button
-                size="sm"
-                variant="destructive"
-                onClick={() => void handleClearAlerts()}
-                title="Ocultar alerta imediatamente"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-                <span>Remover</span>
-              </Button>
-            </Surface>
-          )}
-        </CollapsibleRegion>
-      </div>
-
-      <div className="flex flex-col gap-3.5 pt-5">
-        <Field label="Categoria / Rótulo">
-          <Input
-            value={alertLabel.value}
-            onChange={event => {
-              alertLabel.value = event.target.value;
+    <StageTabLayout
+      secondaryActions={
+        <>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              alertLabel.value = 'BERÇÁRIO';
+              alertMessage.value = 'Solicitamos a presença dos pais de ';
             }}
-            placeholder="Ex: BERÇÁRIO, ESTACIONAMENTO..."
-          />
-        </Field>
-
-        <Field label="Mensagem de Alerta">
-          <Input
-            value={alertMessage.value}
-            onChange={event => {
-              alertMessage.value = event.target.value;
-            }}
-            placeholder="Ex: Pais do pequeno Davi, comparecer ao berçário"
-          />
-        </Field>
-
-        <div className="flex flex-wrap items-end justify-between gap-4 pt-2">
-          <div className="flex flex-col gap-1">
-            <Label size="xs" tone="muted">
-              Estilo
-            </Label>
-            <SegmentedControl tone="recessed">
-              {ALERT_STYLE_OPTIONS.map(styleOption => (
-                <SegmentedControlItem
-                  key={styleOption.id}
-                  active={alertStyle.value === styleOption.id}
-                  onClick={() => {
-                    alertStyle.value = styleOption.id;
-                  }}
-                >
-                  {styleOption.label}
-                </SegmentedControlItem>
-              ))}
-            </SegmentedControl>
-          </div>
-          <div className="w-28 shrink-0">
-            <Field label="Duração (seg)">
-              <Input
-                type="number"
-                value={String(alertDuration.value)}
-                onChange={event => {
-                  alertDuration.value = Number(event.target.value) || 15;
-                }}
-              />
-            </Field>
-          </div>
-        </div>
-
-        <Surface border="top" padding="t-md" gap="sm" className="mt-1 flex flex-wrap items-center justify-between">
-          <div className="flex flex-wrap gap-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                alertLabel.value = 'BERÇÁRIO';
-                alertMessage.value = 'Solicitamos a presença dos pais de ';
-              }}
-            >
-              + Berçário
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                alertLabel.value = 'ESTACIONAMENTO';
-                alertStyle.value = 'urgent';
-                alertMessage.value = 'Proprietário do veículo placa ';
-              }}
-            >
-              + Veículo
-            </Button>
-          </div>
-          <Button size="lg" className="shrink-0" onClick={() => void handleTriggerAlert()}>
-            <Tv className="h-3.5 w-3.5" />
-            <span>Projetar</span>
+          >
+            + Berçário
           </Button>
-        </Surface>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              alertLabel.value = 'ESTACIONAMENTO';
+              alertStyle.value = 'urgent';
+              alertMessage.value = 'Proprietário do veículo placa ';
+            }}
+          >
+            + Veículo
+          </Button>
+        </>
+      }
+      primaryAction={
+        <Button size="default" onClick={() => void handleTriggerAlert()}>
+          <Tv className="h-3.5 w-3.5" />
+          <span>Projetar</span>
+        </Button>
+      }
+    >
+      <CollapsibleRegion isOpen={Boolean(stageState.activeAlert)}>
+        {stageState.activeAlert && (
+          <Surface
+            tone="positive"
+            border="left"
+            padding="bar-sm"
+            gap="md"
+            className="flex items-center justify-between"
+          >
+            <div className="min-w-0">
+              <p className="font-mono text-2xs uppercase tracking-wider text-live-soft">
+                {stageState.activeAlert.label}
+                {stageState.alertQueue.length > 0 ? ` (+${stageState.alertQueue.length} na fila)` : ''}
+              </p>
+              <p className="truncate text-xs font-medium text-foreground">{stageState.activeAlert.message}</p>
+            </div>
+            <Button
+              size="sm"
+              variant="destructive"
+              onClick={() => void handleClearAlerts()}
+              title="Ocultar alerta imediatamente"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              <span>Remover</span>
+            </Button>
+          </Surface>
+        )}
+      </CollapsibleRegion>
+
+      <Field label="Categoria / Rótulo">
+        <Input
+          value={alertLabel.value}
+          onChange={event => {
+            alertLabel.value = event.target.value;
+          }}
+          placeholder="Ex: BERÇÁRIO, ESTACIONAMENTO..."
+        />
+      </Field>
+
+      <Field label="Mensagem de Alerta">
+        <Input
+          value={alertMessage.value}
+          onChange={event => {
+            alertMessage.value = event.target.value;
+          }}
+          placeholder="Ex: Pais do pequeno Davi, comparecer ao berçário"
+        />
+      </Field>
+
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-1.5">
+          <Label size="xs" tone="muted">
+            Estilo
+          </Label>
+          <SegmentedControl tone="recessed">
+            {ALERT_STYLE_OPTIONS.map(styleOption => (
+              <SegmentedControlItem
+                key={styleOption.id}
+                active={alertStyle.value === styleOption.id}
+                onClick={() => {
+                  alertStyle.value = styleOption.id;
+                }}
+              >
+                {styleOption.label}
+              </SegmentedControlItem>
+            ))}
+          </SegmentedControl>
+        </div>
+        <div className="w-28 shrink-0">
+          <Field label="Duração (seg)">
+            <Input
+              type="number"
+              value={String(alertDuration.value)}
+              onChange={event => {
+                alertDuration.value = Number(event.target.value) || 15;
+              }}
+            />
+          </Field>
+        </div>
       </div>
-    </Surface>
+    </StageTabLayout>
   );
 }

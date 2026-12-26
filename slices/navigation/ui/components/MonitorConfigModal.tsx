@@ -40,7 +40,7 @@ export function MonitorConfigModal({
     useMonitorConfigDraft(isOpen, config);
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="xl" height="fixed-lg" testId="monitor-config-modal">
+    <Modal isOpen={isOpen} onClose={onClose} size="xl" height="content" align="top" testId="monitor-config-modal">
       <ModalHeader
         icon={<Monitor className="h-4 w-4" strokeWidth={1.75} />}
         title="Configuração de Monitores & Projetor"
