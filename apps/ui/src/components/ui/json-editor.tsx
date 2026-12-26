@@ -50,7 +50,7 @@ function groupMarkersByLine(model: monaco.editor.ITextModel, markers: monaco.edi
     entries.push({
       lineNumber,
       isError: primary.severity >= monaco.MarkerSeverity.Error,
-      label: `●  ${clipped}${extraCount}`,
+      label: `${clipped}${extraCount}`,
       fullMessage: sorted.map(item => item.message).join('\n'),
     });
   }
