@@ -5,7 +5,7 @@
 
 import { useSignal } from '@preact/signals-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertCircle, Check, Copy, Lock, Power, RefreshCw, Terminal } from '@ui/components/ui/icons';
+import { AlertCircle, Lock, Power, RefreshCw, Terminal } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
 import { AnimatedHeight } from '@ui/components/ui/motion/animated-height';
@@ -16,6 +16,7 @@ import type { CliConfig } from '../../contracts/cli-contracts';
 import { cliAccessStatusQueryOptions, cliKeys } from '../queries/cli-queries';
 import { cliService } from '../services/cli-service';
 import { CLI_COMMAND_GROUPS, type CliCommandGroup } from './cli-command-catalog';
+import { CliCommandRow } from './CliCommandRow';
 
 /**
  * Propriedades do modal de Linha de Comando (CLI).
@@ -89,37 +90,6 @@ function CliPowerControlCard({
   );
 }
 
-function CliCommandRow({
-  group,
-  isCliEnabled,
-  isCopied,
-  onCopyPrompt,
-}: {
-  group: CliCommandGroup;
-  isCliEnabled: boolean;
-  isCopied: boolean;
-  onCopyPrompt: (group: CliCommandGroup) => void;
-}) {
-  return (
-    <div className={isCliEnabled ? 'flex flex-col gap-2 py-4 text-xs' : 'flex flex-col gap-2 py-4 text-xs opacity-70'}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="font-semibold text-foreground">{group.title}</span>
-          <span className="text-caption text-muted-foreground">{group.description}</span>
-        </div>
-        <Button variant="secondary" size="sm" className="shrink-0" onClick={() => onCopyPrompt(group)}>
-          {isCopied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-          <span>{isCopied ? 'Copiado' : 'Copiar prompt'}</span>
-        </Button>
-      </div>
-
-      <pre className="overflow-x-auto whitespace-pre-wrap font-mono text-caption text-foreground-secondary">
-        {group.commands}
-      </pre>
-    </div>
-  );
-}
-
 /**
  * Renderiza o controle opt-in e os prompts da Linha de Comando (CLI) do Cordis.
  */
@@ -142,7 +112,7 @@ export function CliAccessModal({ isOpen, onClose }: CliAccessModalProps) {
         if (copiedGroupId.value === group.id) {
           copiedGroupId.value = null;
         }
-      }, 2000);
+      }, 1500);
     });
   };
 
