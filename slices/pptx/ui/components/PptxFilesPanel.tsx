@@ -8,6 +8,7 @@ import { PresencePanel, type PresenceDirection } from '@ui/components/ui/motion/
 import { Surface } from '@ui/components/ui/surface';
 import type { PptxPresentation } from '../../contracts/pptx-contracts';
 import { MediaContextMenu } from '@slices/media/ui/components/MediaContextMenu';
+import { isInternalCordisDrag } from '@slices/media/ui/components/media-grid-card-helpers';
 import { usePptxFilesController } from '../hooks/usePptxFilesController';
 import { PptxFilesToolbar } from './PptxFilesToolbar';
 import { PptxFolderList } from './PptxFolderList';
@@ -59,6 +60,7 @@ export function PptxFilesPanel({ onSelectDeck, onAddToLiturgy, contentDirection 
       overflow="hidden"
       onDragOver={event => event.preventDefault()}
       onDrop={event => {
+        if (isInternalCordisDrag(event.dataTransfer)) return;
         if (event.dataTransfer.files && event.dataTransfer.files.length > 0) {
           event.preventDefault();
           void controller.handleUploadFiles(event.dataTransfer.files);

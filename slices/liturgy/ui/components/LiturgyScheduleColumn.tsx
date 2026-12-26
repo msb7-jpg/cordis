@@ -4,6 +4,7 @@
  */
 
 import { Surface } from '@ui/components/ui/surface';
+import { isInternalCordisDrag } from '@slices/media/ui/components/media-grid-card-helpers';
 import { LiturgyContextMenu } from './LiturgyContextMenu';
 import { LiturgyNoteModal } from './LiturgyNoteModal';
 import { QuickTextModal } from './QuickTextModal';
@@ -63,7 +64,7 @@ export function LiturgyScheduleColumn(props: LiturgyScheduleColumnProps) {
   const handleRoteiroTabDrop = (event: React.DragEvent) => {
     tabs.isRoteiroDropHover.value = false;
     tabs.clearHoverTimer();
-    if (event.dataTransfer.files && event.dataTransfer.files.length > 0) {
+    if (!isInternalCordisDrag(event.dataTransfer) && event.dataTransfer.files?.length > 0) {
       event.preventDefault();
       void tabs.handleOsFilesDropOnRoteiro(event.dataTransfer.files);
     } else {

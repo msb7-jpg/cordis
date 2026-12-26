@@ -7,6 +7,7 @@ import { Calendar } from '@ui/components/ui/icons';
 import { Card } from '@ui/components/ui/card';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { Label } from '@ui/components/ui/label';
+import { isInternalCordisDrag } from '@slices/media/ui/components/media-grid-card-helpers';
 import { LayoutItem } from '@ui/components/ui/motion/layout-list';
 import { Skeleton } from '@ui/components/ui/skeleton';
 import { Surface } from '@ui/components/ui/surface';
@@ -60,7 +61,7 @@ export function LiturgyRoteiroTab({
       className="flex flex-1 min-h-0 flex-col overflow-y-auto"
       onDragOver={event => drag.onDragOver(event)}
       onDrop={event => {
-        if (event.dataTransfer.files && event.dataTransfer.files.length > 0) {
+        if (!isInternalCordisDrag(event.dataTransfer) && event.dataTransfer.files?.length > 0) {
           event.preventDefault();
           void drag.onOsFilesDrop(event.dataTransfer.files);
           return;
