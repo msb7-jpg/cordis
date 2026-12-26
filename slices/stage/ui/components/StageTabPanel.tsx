@@ -6,6 +6,8 @@
 import { ExternalLink, EyeOff, Tv } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Input } from '@ui/components/ui/input';
+import { CollapsibleRegion } from '@ui/components/ui/motion/presence-primitives';
+import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
 import { Surface } from '@ui/components/ui/surface';
 import type { LiveStageState } from '../../contracts/stage-contracts';
 import { stageService } from '../services/stage-service';
@@ -66,41 +68,40 @@ export function StageTabPanel({ stageState }: StageTabPanelProps) {
           Recado exclusivo para o pastor — não aparece no telão do público.
         </p>
 
-        {activeMessage && (
-          <Surface
-            tone="positive"
-            border="left"
-            padding="bar-sm"
-            gap="md"
-            data-testid="active-pastor-message-banner"
-            className="flex items-center justify-between"
-          >
-            <p className="min-w-0 truncate text-xs font-medium text-live-foreground">{activeMessage.message}</p>
-            <Button
-              size="icon-sm"
-              variant="ghost"
-              disabled={isSending}
-              onClick={() => void clearMessage()}
-              aria-label="Ocultar recado do palco"
-              title="Ocultar recado do palco"
+        <CollapsibleRegion isOpen={Boolean(activeMessage)}>
+          {activeMessage && (
+            <Surface
+              tone="positive"
+              border="left"
+              padding="bar-sm"
+              gap="md"
+              data-testid="active-pastor-message-banner"
+              className="flex items-center justify-between"
             >
-              <EyeOff className="h-3.5 w-3.5" />
-            </Button>
-          </Surface>
-        )}
+              <p className="min-w-0 truncate text-xs font-medium text-live-foreground">{activeMessage.message}</p>
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                disabled={isSending}
+                onClick={() => void clearMessage()}
+                aria-label="Ocultar recado do palco"
+                title="Ocultar recado do palco"
+              >
+                <EyeOff className="h-3.5 w-3.5" />
+              </Button>
+            </Surface>
+          )}
+        </CollapsibleRegion>
 
         <div className="flex flex-wrap items-center gap-2">
           <span className="mr-1 text-caption text-muted-foreground">Prioridade:</span>
-          {PRIORITY_OPTIONS.map(item => (
-            <Button
-              key={item.id}
-              size="sm"
-              variant={level === item.id ? 'subtle' : 'secondary'}
-              onClick={() => setLevel(item.id)}
-            >
-              {item.label}
-            </Button>
-          ))}
+          <SegmentedControl tone="recessed">
+            {PRIORITY_OPTIONS.map(item => (
+              <SegmentedControlItem key={item.id} active={level === item.id} onClick={() => setLevel(item.id)}>
+                {item.label}
+              </SegmentedControlItem>
+            ))}
+          </SegmentedControl>
         </div>
 
         <div className="flex items-center gap-4 pt-2">

@@ -32,8 +32,8 @@ const DEFAULT_HOSTS = [{ label: 'Automático (LAN)', address: 'auto' }];
 function RemoteQrCodeBox({ qrMatrix, enabled }: { qrMatrix: boolean[][]; enabled: boolean }) {
   const qrSize = qrMatrix.length || 21;
   return (
-    <Surface tone="contrast" border="subtle" radius="2xl" padding="md" shadow="lg" dimmed={!enabled}>
-      <svg width="184" height="184" viewBox={`0 0 ${qrSize} ${qrSize}`} shapeRendering="crispEdges">
+    <Surface tone="contrast" border="subtle" radius="2xl" padding="sm" shadow="lg" dimmed={!enabled}>
+      <svg width="160" height="160" viewBox={`0 0 ${qrSize} ${qrSize}`} shapeRendering="crispEdges">
         {qrMatrix.map((row: boolean[], rowIdx: number) =>
           row.map((cell: boolean, colIdx: number) =>
             cell ? (
@@ -67,22 +67,22 @@ export function RemotePairingModal({ isOpen, onClose }: RemotePairingModalProps)
   const availableHosts = pairingInfo?.availableHosts ?? DEFAULT_HOSTS;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="md" height="fixed-md" testId="remote-pairing-modal">
+    <Modal isOpen={isOpen} onClose={onClose} size="md" height="fixed-lg" testId="remote-pairing-modal">
       <ModalHeader
         icon={<QrCode className="h-4 w-4" strokeWidth={1.75} />}
         title="Controle Remoto Mobile"
         onClose={onClose}
       />
 
-      <ModalBody padding="lg">
+      <ModalBody padding="md">
         {!pairingInfo ? (
-          <div className="flex h-full flex-col items-center justify-center gap-4">
+          <div className="flex h-full flex-col items-center justify-center gap-3">
             <Skeleton className="h-16 w-full" />
-            <Skeleton className="h-48 w-48" />
+            <Skeleton className="h-40 w-40" />
             <Skeleton className="h-4 w-64" />
           </div>
         ) : (
-          <div className="flex flex-col items-center gap-4">
+          <div className="flex h-full flex-col items-center justify-between gap-3">
             <RemoteServerControls
               serverConfig={serverConfig}
               availableHosts={availableHosts}
@@ -102,9 +102,9 @@ export function RemotePairingModal({ isOpen, onClose }: RemotePairingModalProps)
             </SegmentedControl>
 
             <PresencePanel contentKey={selectedRole} direction="up" speed="micro" mode="enter-only">
-              <div className="flex flex-col items-center gap-4">
+              <div className="flex flex-col items-center gap-2.5">
                 <RemoteQrCodeBox qrMatrix={qrMatrix} enabled={serverConfig.enabled} />
-                <p className="mt-1 break-all text-center font-mono text-xs text-foreground-soft">{activeUrl}</p>
+                <p className="break-all text-center font-mono text-xs text-foreground-soft">{activeUrl}</p>
               </div>
             </PresencePanel>
 
