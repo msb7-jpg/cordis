@@ -1,174 +1,102 @@
 /**
  * @module slices/navigation/daemon/display-repository
- * @description Repositório atômico para configurações de Broadcast, Projetor/Calibração (FEAT-010) e Tema Global (FEAT-013).
+ * @description Fachada reativa sobre `SettingsRepository` para Broadcast, Projetor/Calibração e Tema Global.
  */
 
-import { existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { createLogger } from '@cordis/core';
-import { BroadcastSettingsSchema, type BroadcastSettings } from '../contracts/broadcast-contracts';
 import {
-  DEFAULT_GLOBAL_THEME,
-  DEFAULT_PROJECTOR_CONFIG,
+  BroadcastSettingsSchema,
+  DEFAULT_BROADCAST_SETTINGS,
+  type BroadcastSettings,
+} from '../contracts/broadcast-contracts';
+import {
   GlobalThemeConfigSchema,
   ProjectorDisplayConfigSchema,
   type GlobalThemeConfig,
   type ProjectorDisplayConfig,
 } from '../contracts/projector-contracts';
+import { SettingsRepository } from './settings-repository';
+
+export { DEFAULT_BROADCAST_SETTINGS };
 
 const logger = createLogger('display-repo');
 
-export const DEFAULT_BROADCAST_SETTINGS: BroadcastSettings = {
-  lowerThirdStyle: 'classic',
-  textAlignment: 'center',
-  fontFamily: 'Inter',
-  fontSize: 48,
-  backgroundOpacity: 0.7,
-};
-
-/**
- * Snapshot combinado da configuração do projetor e do Tema Global.
- */
+/** Snapshot combinado da configuração do projetor e do Tema Global. */
 interface DisplayConfigSnapshot {
   projectorConfig: ProjectorDisplayConfig;
   globalTheme: GlobalThemeConfig;
 }
 
-/**
- * Callback notificado quando configurações de projeção ou tema global são persistidas.
- */
+/** Callback notificado quando configurações de projeção ou tema global são persistidas. */
 type DisplayConfigListener = (snapshot: DisplayConfigSnapshot) => void;
 
 /**
- * Repositório para configurações persistentes de exibição, calibração de projetor e tema global.
+ * Repositório de exibição, calibração de projetor e tema global apoiado exclusivamente em `settings.json`.
  */
 export class DisplayRepository {
-  private readonly broadcastSettingsPath: string;
-  private readonly projectorSettingsPath: string;
-  private readonly themeSettingsPath: string;
-
-  private broadcastSettings: BroadcastSettings;
-  private projectorConfig: ProjectorDisplayConfig;
-  private globalTheme: GlobalThemeConfig;
+  private readonly settingsRepo: SettingsRepository;
   private listeners = new Set<DisplayConfigListener>();
 
   /**
-   * Inicializa o repositório de configurações de exibição, derivando caminhos irmãos ao arquivo base.
+   * Inicializa a fachada usando o `SettingsRepository` compartilhado (ou criando um local no diretório informado).
    *
-   * @param customConfigPath - Caminho opcional para `broadcast-settings.json` (usado para derivar arquivos irmãos em testes).
+   * @param customConfigPath - Caminho opcional usado para derivar `settings.json` em testes isolados.
+   * @param sharedSettingsRepo - Instância unificada de `SettingsRepository`.
    */
-  constructor(customConfigPath?: string) {
-    this.broadcastSettingsPath = customConfigPath ?? join(process.cwd(), 'broadcast-settings.json');
-    const baseDir = dirname(this.broadcastSettingsPath);
-    this.projectorSettingsPath = join(baseDir, 'projector-settings.json');
-    this.themeSettingsPath = join(baseDir, 'theme-settings.json');
+  constructor(customConfigPath?: string, sharedSettingsRepo?: SettingsRepository) {
+    if (sharedSettingsRepo) {
+      this.settingsRepo = sharedSettingsRepo;
+    } else {
+      const baseDir = customConfigPath ? dirname(customConfigPath) : process.cwd();
+      this.settingsRepo = new SettingsRepository(join(baseDir, 'settings.json'));
+    }
 
-    this.broadcastSettings = this.loadBroadcastSettings();
-    this.projectorConfig = this.loadProjectorConfig();
-    this.globalTheme = this.loadGlobalTheme();
+    this.settingsRepo.subscribe(() => {
+      this.notifyListeners();
+    });
   }
 
   /**
-   * Escreve um objeto JSON atomicamente no disco (`.tmp` para rename).
+   * Retorna as configurações de broadcast atuais.
    *
-   * @param targetPath - Caminho final do arquivo JSON.
-   * @param data - Conteúdo validado a serializar.
-   */
-  private writeJsonAtomic(targetPath: string, data: unknown): void {
-    const parentDir = dirname(targetPath);
-    if (!existsSync(parentDir)) {
-      mkdirSync(parentDir, { recursive: true });
-    }
-    const tempPath = `${targetPath}.tmp`;
-    try {
-      writeFileSync(tempPath, JSON.stringify(data, null, 2), 'utf-8');
-      renameSync(tempPath, targetPath);
-    } catch (error) {
-      if (existsSync(tempPath)) {
-        unlinkSync(tempPath);
-      }
-      throw error;
-    }
-  }
-
-  /**
-   * Carrega as configurações de broadcast do disco ou retorna os padrões.
-   *
-   * @returns As configurações de broadcast carregadas ou padrão.
+   * @returns Configurações validadas de broadcast.
    */
   public loadBroadcastSettings(): BroadcastSettings {
-    if (!existsSync(this.broadcastSettingsPath)) {
-      return { ...DEFAULT_BROADCAST_SETTINGS };
-    }
-
-    try {
-      const rawContent = readFileSync(this.broadcastSettingsPath, 'utf-8');
-      return BroadcastSettingsSchema.parse(JSON.parse(rawContent));
-    } catch (error) {
-      logger.error(
-        { error, path: this.broadcastSettingsPath },
-        'Falha ao carregar broadcast-settings.json. Usando padrões.',
-      );
-      return { ...DEFAULT_BROADCAST_SETTINGS };
-    }
+    return this.settingsRepo.getSettings().broadcast;
   }
 
   /**
-   * Salva as configurações de broadcast de forma atômica no disco.
+   * Salva as configurações de broadcast dentro de `settings.json` (preservando comentários).
    *
-   * @param settings - O objeto de configurações a ser salvo.
+   * @param settings - Novo objeto de configurações de broadcast.
    */
   public saveBroadcastSettings(settings: BroadcastSettings): void {
     const validated = BroadcastSettingsSchema.parse(settings);
-    this.writeJsonAtomic(this.broadcastSettingsPath, validated);
-    this.broadcastSettings = validated;
-    this.notifyListeners();
-    logger.info({ path: this.broadcastSettingsPath }, 'broadcast-settings.json salvo com sucesso.');
+    this.settingsRepo.updateSettings({ broadcast: validated });
+    logger.info('Seção broadcast atualizada em settings.json');
   }
 
   /**
    * Retorna as configurações de broadcast atualmente em memória.
    *
-   * @returns As configurações de broadcast.
+   * @returns Configurações de broadcast.
    */
   public getBroadcastSettings(): BroadcastSettings {
-    return this.broadcastSettings;
+    return this.settingsRepo.getSettings().broadcast;
   }
 
   /**
-   * Carrega as configurações de saída e calibração física do projetor do disco.
-   *
-   * @returns Configuração validada do projetor ou padrão.
-   */
-  public loadProjectorConfig(): ProjectorDisplayConfig {
-    if (!existsSync(this.projectorSettingsPath)) {
-      return { ...DEFAULT_PROJECTOR_CONFIG };
-    }
-    try {
-      const rawContent = readFileSync(this.projectorSettingsPath, 'utf-8');
-      return ProjectorDisplayConfigSchema.parse(JSON.parse(rawContent));
-    } catch (error) {
-      logger.error(
-        { error, path: this.projectorSettingsPath },
-        'Falha ao carregar projector-settings.json. Usando padrões.',
-      );
-      return { ...DEFAULT_PROJECTOR_CONFIG };
-    }
-  }
-
-  /**
-   * Valida, persiste atomicamente e transmite alterações da configuração do projetor.
+   * Valida e persiste alterações do projetor em `settings.json`.
    *
    * @param input - Novo objeto de configuração do projetor.
    * @returns Configuração validada e salva.
    */
   public saveProjectorConfig(input: unknown): ProjectorDisplayConfig {
     const validated = ProjectorDisplayConfigSchema.parse(input);
-    this.writeJsonAtomic(this.projectorSettingsPath, validated);
-    this.projectorConfig = validated;
-    logger.info({ path: this.projectorSettingsPath }, 'projector-settings.json salvo com sucesso.');
-    this.notifyListeners();
-    return validated;
+    const saved = this.settingsRepo.updateSettings({ projector: validated });
+    logger.info('Seção projector atualizada em settings.json');
+    return saved.projector;
   }
 
   /**
@@ -177,40 +105,20 @@ export class DisplayRepository {
    * @returns Configuração atual do projetor.
    */
   public getProjectorConfig(): ProjectorDisplayConfig {
-    return this.projectorConfig;
+    return this.settingsRepo.getSettings().projector;
   }
 
   /**
-   * Carrega as configurações do Tema Global de projeção do disco.
-   *
-   * @returns Tema global validado ou padrão.
-   */
-  public loadGlobalTheme(): GlobalThemeConfig {
-    if (!existsSync(this.themeSettingsPath)) {
-      return { ...DEFAULT_GLOBAL_THEME };
-    }
-    try {
-      const rawContent = readFileSync(this.themeSettingsPath, 'utf-8');
-      return GlobalThemeConfigSchema.parse(JSON.parse(rawContent));
-    } catch (error) {
-      logger.error({ error, path: this.themeSettingsPath }, 'Falha ao carregar theme-settings.json. Usando padrões.');
-      return { ...DEFAULT_GLOBAL_THEME };
-    }
-  }
-
-  /**
-   * Valida, persiste atomicamente e transmite alterações do Tema Global de projeção.
+   * Valida e persiste alterações do Tema Global em `settings.json`.
    *
    * @param input - Novo objeto do Tema Global.
    * @returns Tema Global validado e salvo.
    */
   public saveGlobalTheme(input: unknown): GlobalThemeConfig {
     const validated = GlobalThemeConfigSchema.parse(input);
-    this.writeJsonAtomic(this.themeSettingsPath, validated);
-    this.globalTheme = validated;
-    logger.info({ path: this.themeSettingsPath }, 'theme-settings.json salvo com sucesso.');
-    this.notifyListeners();
-    return validated;
+    const saved = this.settingsRepo.updateSettings({ theme: validated });
+    logger.info('Seção theme atualizada em settings.json');
+    return saved.theme;
   }
 
   /**
@@ -219,7 +127,7 @@ export class DisplayRepository {
    * @returns Tema Global atual.
    */
   public getGlobalTheme(): GlobalThemeConfig {
-    return this.globalTheme;
+    return this.settingsRepo.getSettings().theme;
   }
 
   /**
@@ -236,9 +144,10 @@ export class DisplayRepository {
   }
 
   private notifyListeners(): void {
+    const current = this.settingsRepo.getSettings();
     const snapshot: DisplayConfigSnapshot = {
-      projectorConfig: this.projectorConfig,
-      globalTheme: this.globalTheme,
+      projectorConfig: current.projector,
+      globalTheme: current.theme,
     };
     for (const listener of this.listeners) {
       listener(snapshot);

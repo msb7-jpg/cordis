@@ -1,6 +1,6 @@
 /**
  * @module slices/navigation/ui/queries/settings-queries
- * @description Query options e hooks TanStack Query v5 para o arquivo global `settings.json`.
+ * @description Query options e hooks TanStack Query v5 para `settings.json` (JSONC) e schema.
  */
 
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -15,22 +15,9 @@ import { settingsService } from '../services/settings-service';
 const settingsKeys = {
   all: ['settings'] as const,
   global: () => [...settingsKeys.all, 'global'] as const,
+  raw: () => [...settingsKeys.all, 'raw'] as const,
   schema: () => [...settingsKeys.all, 'schema'] as const,
 };
-
-/**
- * Opções de consulta TanStack Query para leitura de `settings.json`.
- *
- * @returns Objeto de configuração `queryOptions`.
- */
-function settingsQueryOptions() {
-  return queryOptions<CordisSettings>({
-    queryKey: settingsKeys.global(),
-    queryFn: ({ signal }) => settingsService.getSettings(signal),
-    initialData: DEFAULT_CORDIS_SETTINGS,
-    staleTime: 30_000,
-  });
-}
 
 /**
  * Lê as configurações globais persistidas no daemon com fallback imediato para os padrões.
@@ -38,7 +25,31 @@ function settingsQueryOptions() {
  * @returns Query contendo `settings.json`.
  */
 export function useSettingsQuery() {
-  return useQuery(settingsQueryOptions());
+  return useQuery(
+    queryOptions<CordisSettings>({
+      queryKey: settingsKeys.global(),
+      queryFn: ({ signal }) => settingsService.getSettings(signal),
+      initialData: DEFAULT_CORDIS_SETTINGS,
+      staleTime: 30_000,
+    }),
+  );
+}
+
+/**
+ * Lê o texto JSONC bruto de `settings.json` para edição fiel com comentários no Monaco.
+ *
+ * @param enabled - Controla quando buscar o conteúdo (ex.: modal aberto).
+ * @returns Query contendo o texto bruto JSONC.
+ */
+export function useSettingsRawQuery(enabled: boolean) {
+  return useQuery(
+    queryOptions<string>({
+      queryKey: settingsKeys.raw(),
+      queryFn: ({ signal }) => settingsService.getRawSettings(signal),
+      enabled,
+      staleTime: 0,
+    }),
+  );
 }
 
 /**
@@ -59,7 +70,7 @@ export function useSettingsSchemaQuery(enabled: boolean) {
 }
 
 /**
- * Mutação para atualizar parcialmente `settings.json` mantendo o cache sincronizado.
+ * Mutação para atualizar parcialmente `settings.json` (preservando comentários).
  *
  * @returns Mutação TanStack Query.
  */
@@ -69,6 +80,24 @@ export function useUpdateSettingsMutation() {
     mutationFn: (patch: CordisSettingsPatch) => settingsService.updateSettings(patch),
     onSuccess: updated => {
       queryClient.setQueryData(settingsKeys.global(), updated);
+      void queryClient.invalidateQueries({ queryKey: settingsKeys.raw() });
+    },
+  });
+}
+
+/**
+ * Mutação para salvar o conteúdo JSONC bruto de `settings.json` a partir do editor Monaco.
+ *
+ * @returns Mutação TanStack Query.
+ */
+export function useSaveRawSettingsMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (content: string) => settingsService.saveRawSettings(content),
+    onSuccess: result => {
+      queryClient.setQueryData(settingsKeys.global(), result.settings);
+      queryClient.setQueryData(settingsKeys.raw(), result.content);
+      void queryClient.invalidateQueries({ queryKey: ['cli'] });
     },
   });
 }

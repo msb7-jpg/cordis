@@ -6,6 +6,7 @@
 import { useEffect, useRef } from 'react';
 import { useSignal } from '@preact/signals-react';
 import type { ScreenState } from '@cordis/core';
+import { useSettingsQuery } from '../queries/settings-queries';
 import {
   clampLiveStripZoomIndex,
   DEFAULT_LIVE_STRIP_ZOOM_INDEX,
@@ -19,25 +20,25 @@ const BOOLEAN_STORAGE_VALUES: Record<string, boolean> = {
   false: false,
 };
 
-function readStoredMinimized(): boolean {
-  if (typeof window === 'undefined') return false;
+function readStoredMinimized(fallbackMinimized: boolean): boolean {
+  if (typeof window === 'undefined') return fallbackMinimized;
   try {
     const raw = window.localStorage.getItem(MINIMIZED_STORAGE_KEY);
-    return raw ? Boolean(BOOLEAN_STORAGE_VALUES[raw]) : false;
+    return raw ? Boolean(BOOLEAN_STORAGE_VALUES[raw]) : fallbackMinimized;
   } catch {
-    return false;
+    return fallbackMinimized;
   }
 }
 
-function readStoredZoomIndex(): number {
-  if (typeof window === 'undefined') return DEFAULT_LIVE_STRIP_ZOOM_INDEX;
+function readStoredZoomIndex(fallbackZoomIndex: number): number {
+  if (typeof window === 'undefined') return clampLiveStripZoomIndex(fallbackZoomIndex);
   try {
     const raw = window.localStorage.getItem(ZOOM_STORAGE_KEY);
-    if (raw === null) return DEFAULT_LIVE_STRIP_ZOOM_INDEX;
+    if (raw === null) return clampLiveStripZoomIndex(fallbackZoomIndex);
     const parsed = Number.parseInt(raw, 10);
-    return Number.isNaN(parsed) ? DEFAULT_LIVE_STRIP_ZOOM_INDEX : clampLiveStripZoomIndex(parsed);
+    return Number.isNaN(parsed) ? clampLiveStripZoomIndex(fallbackZoomIndex) : clampLiveStripZoomIndex(parsed);
   } catch {
-    return DEFAULT_LIVE_STRIP_ZOOM_INDEX;
+    return clampLiveStripZoomIndex(fallbackZoomIndex);
   }
 }
 
@@ -57,8 +58,9 @@ function persistStorageValue(key: string, value: string): void {
  * @returns Estado reativo, ref do contêiner horizontal e manipuladores de UI.
  */
 export function useLiveSlideStrip(state: ScreenState) {
-  const isMinimized = useSignal<boolean>(readStoredMinimized());
-  const zoomIndex = useSignal<number>(readStoredZoomIndex());
+  const { data: settings } = useSettingsQuery();
+  const isMinimized = useSignal<boolean>(readStoredMinimized(settings.liveStrip.defaultMinimized));
+  const zoomIndex = useSignal<number>(readStoredZoomIndex(settings.liveStrip.defaultZoomIndex));
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
   const activeSlideIndex = state.foreground.slideIndex;

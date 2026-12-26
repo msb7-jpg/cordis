@@ -15,6 +15,7 @@ import type { CliCommandHandler, CliContext } from './cli/client';
 import { exitWithCliError, printHelp } from './cli/client';
 import { CONTENT_COMMANDS } from './cli/content-commands';
 import { PROJECTION_COMMANDS } from './cli/projection-commands';
+import { SETTINGS_COMMANDS } from './cli/settings-commands';
 import { SYSTEM_COMMANDS } from './cli/system-commands';
 
 const rawArgs = Bun.argv.slice(2);
@@ -60,6 +61,7 @@ const context: CliContext = {
 const COMMAND_REGISTRY: Record<string, CliCommandHandler> = {
   ...PROJECTION_COMMANDS,
   ...CONTENT_COMMANDS,
+  ...SETTINGS_COMMANDS,
   ...SYSTEM_COMMANDS,
   ...AUTOMATION_COMMANDS,
 };

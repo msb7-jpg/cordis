@@ -53,11 +53,14 @@ const playerStateRepo = new MediaPlayerStateRepository(paths.mediaPlayerStatePat
 if (seedDefaultBackgrounds(paths.backgroundsSeedDir, paths.mediaDir, logger) > 0) {
   mediaRepo.scanMediaDirectory(true);
 }
-const displayRepo = new DisplayRepository(paths.displaySettingsPath);
 const settingsRepo = new SettingsRepository(paths.settingsPath);
-const cliConfigRepo = new CliConfigRepository(paths.cliConfigPath);
+const displayRepo = new DisplayRepository(paths.displaySettingsPath, settingsRepo);
+const cliConfigRepo = new CliConfigRepository(paths.cliConfigPath, settingsRepo);
 const operatorSessionNonce = crypto.randomUUID();
-const stageEngine = new StageEngine();
+const stageEngine = new StageEngine(settingsRepo.getSettings().stage);
+settingsRepo.subscribe(updated => {
+  stageEngine.applyDefaults(updated.stage);
+});
 const remoteAuth = new RemoteAuthManager(PORT, uiPort, paths.remoteConfigPath);
 const pptxRepo = new PptxRepository(paths.pptxDecksPath, paths.pptxFilesDir);
 const trashRepo = new TrashRepository(paths.dataDir);

@@ -65,3 +65,14 @@ export const BroadcastSettingsSchema = z.object({
  * Configurações de aparência do overlay de broadcast do OBS.
  */
 export type BroadcastSettings = z.infer<typeof BroadcastSettingsSchema>;
+
+/**
+ * Valores padrão do overlay de broadcast do OBS.
+ */
+export const DEFAULT_BROADCAST_SETTINGS: BroadcastSettings = {
+  lowerThirdStyle: 'classic',
+  textAlignment: 'center',
+  fontFamily: 'Inter',
+  fontSize: 48,
+  backgroundOpacity: 0.7,
+};

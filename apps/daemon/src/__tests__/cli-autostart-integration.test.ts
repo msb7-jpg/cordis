@@ -10,7 +10,7 @@ import { BibleRepository } from '@slices/bible';
 import { KeymapRepository } from '@slices/keymap';
 import { LiturgyRepository } from '@slices/liturgy/daemon/liturgy-repository';
 import { MediaRepository } from '@slices/media';
-import { CliConfigRepository, DisplayRepository } from '@slices/navigation';
+import { CliConfigRepository, DisplayRepository, SettingsRepository } from '@slices/navigation';
 import { RemoteAuthManager } from '@slices/remote';
 import { SongRepository, VagalumeClient } from '@slices/songs';
 import { StageEngine } from '@slices/stage';
@@ -36,7 +36,7 @@ function bootDaemonWithConfigs(
 ): BootedDaemon {
   const tempDir = mkdtempSync(join(tmpdir(), 'cordis-autostart-'));
   tempDirs.push(tempDir);
-  writeFileSync(join(tempDir, 'cli-config.json'), JSON.stringify(cliConfig), 'utf-8');
+  writeFileSync(join(tempDir, 'settings.json'), JSON.stringify({ cli: cliConfig }), 'utf-8');
   writeFileSync(join(tempDir, 'remote-config.json'), JSON.stringify(remoteConfig), 'utf-8');
 
   const fsm = new FsmEngine();
@@ -47,8 +47,9 @@ function bootDaemonWithConfigs(
   const automationRepo = new AutomationRepository(join(tempDir, 'automation.json'));
   const keymapRepo = new KeymapRepository(join(tempDir, 'keymap.json'));
   const mediaRepo = new MediaRepository(join(tempDir, 'media.json'), join(tempDir, 'media'));
-  const displayRepo = new DisplayRepository(join(tempDir, 'display.json'));
-  const cliConfigRepo = new CliConfigRepository(join(tempDir, 'cli-config.json'));
+  const settingsRepo = new SettingsRepository(join(tempDir, 'settings.json'));
+  const displayRepo = new DisplayRepository(join(tempDir, 'display.json'), settingsRepo);
+  const cliConfigRepo = new CliConfigRepository(join(tempDir, 'cli-config.json'), settingsRepo);
   const remoteAuth = new RemoteAuthManager(0, 3000, join(tempDir, 'remote-config.json'));
   const stageEngine = new StageEngine();
   const wsHandler = createWebSocketHandler({

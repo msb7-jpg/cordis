@@ -9,7 +9,7 @@ Act like a rigorous senior engineer: build practical systems that work in produc
 
 ## Hard Bans
 - No new dependencies without explicit user approval. Always use `bun` (never `npm` or `npx`).
-- No YAML configuration anywhere — all persisted documents (`culto.json`, `automation.json`, `keybindings.json`, `media-playlists.json`, etc.) must be strict JSON validated with Zod v4.
+- No YAML configuration anywhere — all operational/data persisted documents (`culto.json`, `automation.json`, `media-playlists.json`, `data/*.json`) must be strict JSON validated with Zod v4. User-editable `settings.json` and `keybindings.json` support JSONC (`//` comments and trailing commas via `jsonc-parser`), still validated strictly with Zod v4.
 - No silent `catch {}` swallowing errors; log structured errors via `createLogger` (Pino) in daemon/core and surface failures explicitly.
 - No `as any`, `@ts-ignore`, `eslint-disable`, `export * from` barrels, short identifiers (`id-length < 3` except `_`, `id`, `on`, `cn`, `ky`), god files (`>120` lines for orchestrators, `>200` for UI modules, `>300` for daemon/core/contract modules), or weakened assertions to bypass `make check`.
 - No raw string comparisons/switches on untyped strings (`no-untyped-string-comparison`) — use typed unions, enums, or `as const` constants.

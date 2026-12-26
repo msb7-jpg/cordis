@@ -11,6 +11,7 @@
  * - Consumido pelo hook `useKeybindings` no frontend (`apps/ui`) e pelo repositório em disco no backend (`apps/daemon`).
  */
 
+import { parse, printParseErrorCode, type ParseError } from 'jsonc-parser';
 import { z } from 'zod';
 
 /**
@@ -160,6 +161,45 @@ export const DEFAULT_KEYBINDINGS: Keybinding[] = [
     description: 'Exibir tabela de atalhos e keybindings',
   },
 ];
+
+/**
+ * Faz parse JSONC (comentários `//` e vírgula final) e valida `keybindings.json`.
+ *
+ * @param rawText - Conteúdo bruto de `keybindings.json`.
+ * @returns Resultado tipado com configuração validada ou primeira mensagem de erro.
+ */
+export function parseKeymapJsonc(rawText: string): { ok: true; data: KeymapConfig } | { ok: false; error: string } {
+  const errors: ParseError[] = [];
+  const parsedValue: unknown = parse(rawText, errors, {
+    allowTrailingComma: true,
+    allowEmptyContent: false,
+    disallowComments: false,
+  });
+  const firstError = errors[0];
+  if (firstError) {
+    return { ok: false, error: `Erro de sintaxe JSONC: ${printParseErrorCode(firstError.error)}` };
+  }
+  const result = KeymapConfigSchema.safeParse(parsedValue);
+  if (!result.success) {
+    const issue = result.error.issues[0];
+    const pathLabel = issue?.path.length ? `${issue.path.join('.')}: ` : '';
+    return { ok: false, error: `${pathLabel}${issue?.message ?? 'Atalhos inválidos.'}` };
+  }
+  return { ok: true, data: result.data };
+}
+
+/**
+ * Gera o JSON Schema Draft 2020-12 de `keybindings.json` para autocomplete e validação no Monaco.
+ *
+ * @returns Objeto JSON Schema do arquivo de atalhos.
+ */
+export function buildKeymapJsonSchema(): Record<string, unknown> {
+  return {
+    title: 'Cordis Keybindings (keybindings.json)',
+    description: 'Atalhos declarativos de teclado do Cordis (JSONC com comentários // permitidos).',
+    ...(z.toJSONSchema(KeymapConfigSchema, { unrepresentable: 'any' }) as Record<string, unknown>),
+  };
+}
 
 /**
  * Configuração padrão inicial serializável em `keybindings.json`.
