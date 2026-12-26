@@ -60,7 +60,7 @@
   - `offsetX`, `offsetY` ∈ `[-400, 400]`
   - `scaleX`, `scaleY` ∈ `[0.5, 1.5]`
   - `width` ∈ `[640, 7680]`, `height` ∈ `[480, 4320]`
-  - `safeAreaMarginPercent` ∈ `[0, 30]`
+  - `safeAreaMarginPercent` ∈ `[0, 30]` (default `3`, matching Holyrics lateral fill; no fixed `max-w-6xl`/`max-w-5xl` clamps on live projector text)
   - `fontSizeScale` ∈ `[0.5, 2.0]`
   - `maxLinesPerSlide` ∈ `[1, 10]`
   - `videoCrossfadeDurationMs` ∈ `[50, 1000]`

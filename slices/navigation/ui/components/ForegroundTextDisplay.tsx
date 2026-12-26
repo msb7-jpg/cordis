@@ -74,7 +74,7 @@ function StandardTextContent({
   const refFontSize = Math.max(18, Math.round(scaledFontSize * 0.36));
 
   return (
-    <div className="flex w-full max-w-6xl flex-col items-center">
+    <div className="flex w-full flex-col items-center">
       <div
         className={`w-full text-balance ${isBible ? 'font-semibold tracking-normal' : 'font-bold tracking-tight'}`}
         style={{

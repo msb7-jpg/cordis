@@ -7,6 +7,7 @@ import { Calendar } from '@ui/components/ui/icons';
 import { Card } from '@ui/components/ui/card';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { Label } from '@ui/components/ui/label';
+import { LayoutItem } from '@ui/components/ui/motion/layout-list';
 import { Skeleton } from '@ui/components/ui/skeleton';
 import { Surface } from '@ui/components/ui/surface';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
@@ -103,30 +104,31 @@ export function LiturgyRoteiroTab({
         ) : (
           <>
             {items.map((item, index) => (
-              <LiturgyItemCard
-                key={item.id}
-                item={item}
-                index={index}
-                isLive={isItemLive(item)}
-                isSelected={selectedLiturgyItemId === item.id}
-                isDragging={draggedIndex === index}
-                isDropTarget={dropTargetIndex === index && draggedIndex !== index}
-                onSelect={selected => onSelectItem?.(selected)}
-                onProject={projected => onProjectItem?.(projected)}
-                onContextMenu={onOpenContextMenu}
-                drag={{
-                  onDragStart: drag.onDragStart,
-                  onDragOver: (event, hoverIdx) => {
-                    event.stopPropagation();
-                    drag.onDragOver(event, hoverIdx);
-                  },
-                  onDragEnd: drag.onDragEnd,
-                  onDrop: (event, dropIdx) => {
-                    event.stopPropagation();
-                    drag.onDrop(event, dropIdx);
-                  },
-                }}
-              />
+              <LayoutItem key={item.id} isDragging={draggedIndex === index}>
+                <LiturgyItemCard
+                  item={item}
+                  index={index}
+                  isLive={isItemLive(item)}
+                  isSelected={selectedLiturgyItemId === item.id}
+                  isDragging={draggedIndex === index}
+                  isDropTarget={dropTargetIndex === index && draggedIndex !== index}
+                  onSelect={selected => onSelectItem?.(selected)}
+                  onProject={projected => onProjectItem?.(projected)}
+                  onContextMenu={onOpenContextMenu}
+                  drag={{
+                    onDragStart: drag.onDragStart,
+                    onDragOver: (event, hoverIdx) => {
+                      event.stopPropagation();
+                      drag.onDragOver(event, hoverIdx);
+                    },
+                    onDragEnd: drag.onDragEnd,
+                    onDrop: (event, dropIdx) => {
+                      event.stopPropagation();
+                      drag.onDrop(event, dropIdx);
+                    },
+                  }}
+                />
+              </LayoutItem>
             ))}
             {dropTargetIndex === items.length && (
               <Surface

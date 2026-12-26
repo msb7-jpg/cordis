@@ -61,7 +61,7 @@ export const ProjectorDisplayConfigSchema = z.object({
   targetMonitorId: z.string().default('primary-display'),
   aspectRatio: AspectRatioSchema.default('16:9'),
   resolution: ProjectorResolutionSchema.default({ width: 1920, height: 1080 }),
-  safeAreaMarginPercent: z.number().min(0).max(30).default(6),
+  safeAreaMarginPercent: z.number().min(0).max(30).default(3),
   alignment: TextAlignmentSchema.default({ vertical: 'center', horizontal: 'center' }),
   fontFamily: z.string().default('Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'),
   fontSizeScale: z.number().min(0.5).max(2.0).default(1),
@@ -90,7 +90,7 @@ export const DEFAULT_PROJECTOR_CONFIG: ProjectorDisplayConfig = {
   targetMonitorId: 'primary-display',
   aspectRatio: '16:9',
   resolution: { width: 1920, height: 1080 },
-  safeAreaMarginPercent: 6,
+  safeAreaMarginPercent: 3,
   alignment: { vertical: 'center', horizontal: 'center' },
   fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
   fontSizeScale: 1,
@@ -136,7 +136,7 @@ export const GlobalThemeConfigSchema = z.object({
   textColor: z.string().default('#FFFFFF'),
   textShadow: z.string().default('0 2px 10px rgba(0, 0, 0, 0.85)'),
   alignment: TextAlignmentSchema.default({ vertical: 'center', horizontal: 'center' }),
-  safeAreaMarginPercent: z.number().min(0).max(30).default(6),
+  safeAreaMarginPercent: z.number().min(0).max(30).default(3),
 });
 
 /**
@@ -158,7 +158,7 @@ export const DEFAULT_GLOBAL_THEME: GlobalThemeConfig = {
   textColor: '#FFFFFF',
   textShadow: '0 2px 10px rgba(0, 0, 0, 0.85)',
   alignment: { vertical: 'center', horizontal: 'center' },
-  safeAreaMarginPercent: 6,
+  safeAreaMarginPercent: 3,
 };
 
 /**
