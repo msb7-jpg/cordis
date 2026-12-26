@@ -67,6 +67,7 @@ import {
   Minus as RawMinus,
   Monitor as RawMonitor,
   MonitorOff as RawMonitorOff,
+  MoreHorizontal as RawMoreHorizontal,
   Music as RawMusic,
   Palette as RawPalette,
   Pause as RawPause,
@@ -186,6 +187,7 @@ export const MessageSquareText = adaptIcon(RawMessageSquareText);
 export const Minus = adaptIcon(RawMinus);
 export const Monitor = adaptIcon(RawMonitor);
 export const MonitorOff = adaptIcon(RawMonitorOff);
+export const MoreHorizontal = adaptIcon(RawMoreHorizontal);
 export const Music = adaptIcon(RawMusic);
 export const Palette = adaptIcon(RawPalette);
 export const Pause = adaptIcon(RawPause);

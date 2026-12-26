@@ -31,7 +31,7 @@ export function PptxFolderList({
   onOpenFolderMenu,
 }: PptxFolderListProps) {
   return (
-    <div className="grid grid-cols-2 gap-1.5">
+    <div className="grid grid-cols-2 gap-2">
       {folders.map(folderPath => {
         const folderName = folderPath.split('/').pop() || folderPath;
         const { itemCount, previews } = collectPptxFolderPreviews(allDecks, folderPath);
