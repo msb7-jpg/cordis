@@ -10,7 +10,6 @@ import { Button } from '@ui/components/ui/button';
 import { Braces, RotateCcw, Save, WandSparkles } from '@ui/components/ui/icons';
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '@ui/components/ui/modal';
 import { Skeleton } from '@ui/components/ui/skeleton';
-import { Surface } from '@ui/components/ui/surface';
 import { toast } from '@ui/components/ui/sonner';
 import { CordisSettingsSchema, DEFAULT_CORDIS_SETTINGS, type CordisSettings } from '../../contracts/settings-contracts';
 import { useSettingsQuery, useSettingsSchemaQuery, useUpdateSettingsMutation } from '../queries/settings-queries';
@@ -55,14 +54,12 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
 
   const savedSnapshot = formatSettingsJson(settings);
   const draftOverride = useSignal<string | null>(null);
-  const diagnosticMessage = useSignal<string | null>(null);
   const currentText = useComputed(() => draftOverride.value ?? savedSnapshot);
   const validation = useComputed(() => validateSettingsDraft(currentText.value));
   const isDirty = useComputed(() => currentText.value !== savedSnapshot);
 
   const handleClose = () => {
     draftOverride.value = null;
-    diagnosticMessage.value = null;
     onClose();
   };
 
@@ -95,14 +92,14 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
     });
   };
 
-  const inlineError = validation.value.error ?? diagnosticMessage.value;
-
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} size="xl" height="fixed-lg" testId="settings-modal">
+    <Modal isOpen={isOpen} onClose={handleClose} tone="canvas" size="xl" height="fixed-lg" testId="settings-modal">
       <ModalHeader
         icon={<Braces className="h-4 w-4" />}
         title="Configurações (settings.json)"
-        description="Editor JSON com auto-formatação, Error Lens inline e autocomplete offline (Ctrl+Space)"
+        description="Auto-formatação, Error Lens inline e autocomplete offline (Ctrl+Space)"
+        bordered={false}
+        tone="canvas"
         onClose={handleClose}
       />
 
@@ -119,33 +116,13 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                 schemaUri={SETTINGS_SCHEMA_URI}
                 modelUri={SETTINGS_MODEL_URI}
                 onSave={handleSave}
-                onDiagnosticsChange={(_count, firstMessage) => {
-                  diagnosticMessage.value = firstMessage;
-                }}
               />
             </Suspense>
           )}
         </div>
-
-        <Surface
-          tone="canvas"
-          border="top"
-          padding="bar-md"
-          gap="sm"
-          textSize="caption"
-          className="flex min-h-8 shrink-0 items-center justify-between"
-        >
-          <span
-            className={inlineError ? 'truncate text-destructive-soft' : 'truncate text-muted-foreground'}
-            data-testid="settings-editor-status"
-          >
-            {inlineError ?? 'Esquema carregado • Ctrl+Space sugestões • Alt+Shift+F formatar • Ctrl+S salvar'}
-          </span>
-          <span className="shrink-0 font-mono text-2xs text-subtle-foreground">JSON • UTF-8 • 2 espaços</span>
-        </Surface>
       </ModalBody>
 
-      <ModalFooter className="justify-between">
+      <ModalFooter bordered={false} tone="canvas" className="justify-between">
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="sm" onClick={handleResetDefault}>
             <RotateCcw className="h-3.5 w-3.5" />

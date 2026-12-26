@@ -9,9 +9,13 @@ import { OVERLAY_OFFSET_PX, STUDIO_TRANSITION } from './motion/tokens';
 const ESCAPE_KEYS = new Set(['Escape']);
 
 export const modalDialogVariants = cva(
-  'flex w-full flex-col rounded-xl border border-border-strong bg-surface text-foreground shadow-2xl overflow-hidden',
+  'flex w-full flex-col rounded-xl border text-foreground shadow-2xl overflow-hidden',
   {
     variants: {
+      tone: {
+        default: 'border-border-strong bg-surface',
+        canvas: 'border-border-subtle bg-canvas',
+      },
       size: {
         sm: 'max-w-md',
         md: 'max-w-lg',
@@ -29,6 +33,7 @@ export const modalDialogVariants = cva(
       },
     },
     defaultVariants: {
+      tone: 'default',
       size: 'lg',
       height: 'auto',
     },
@@ -56,6 +61,7 @@ export function Modal({
   closeOnBackdropClick = true,
   closeOnEscape = true,
   align = 'center',
+  tone,
   size,
   height,
   testId,
@@ -106,7 +112,7 @@ export function Modal({
                 : { opacity: 0, scale: 0.98, transition: STUDIO_TRANSITION.overlayOut }
             }
             onClick={event => event.stopPropagation()}
-            className={cn(modalDialogVariants({ size, height }), 'will-change-transform', className)}
+            className={cn(modalDialogVariants({ tone, size, height }), 'will-change-transform', className)}
           >
             {children}
           </m.div>
@@ -125,6 +131,7 @@ export interface ModalHeaderProps {
   closeLabel?: string;
   closeTitle?: string;
   bordered?: boolean;
+  tone?: 'surface' | 'canvas';
   className?: string;
 }
 
@@ -140,13 +147,15 @@ export function ModalHeader({
   closeLabel = 'Dispensar',
   closeTitle = 'Fechar (Esc)',
   bordered = true,
+  tone = 'surface',
   className,
 }: ModalHeaderProps) {
   return (
     <div
       data-slot="modal-header"
       className={cn(
-        'flex items-center justify-between gap-4 bg-surface px-5 py-3.5 shrink-0',
+        'flex items-center justify-between gap-4 px-5 py-3.5 shrink-0',
+        tone === 'canvas' ? 'bg-canvas' : 'bg-surface',
         bordered && 'border-b border-border',
         className,
       )}
@@ -194,12 +203,19 @@ export function ModalBody({
   );
 }
 
-export function ModalFooter({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
+export function ModalFooter({
+  bordered = true,
+  tone = 'surface',
+  className,
+  ...props
+}: HTMLAttributes<HTMLDivElement> & { bordered?: boolean; tone?: 'surface' | 'canvas' }) {
   return (
     <div
       data-slot="modal-footer"
       className={cn(
-        'flex items-center justify-end gap-2 border-t border-border bg-surface px-5 py-3 shrink-0',
+        'flex items-center justify-end gap-2 px-5 py-3 shrink-0',
+        tone === 'canvas' ? 'bg-canvas' : 'bg-surface',
+        bordered && 'border-t border-border',
         className,
       )}
       {...props}
