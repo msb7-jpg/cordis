@@ -46,7 +46,7 @@ export function ContextMenu({ left, top, onClose, testId, width = 'md', classNam
           event.stopPropagation();
         }}
         className={cn(
-          'fixed z-50 origin-top-left rounded-lg border border-border/60 bg-canvas/75 backdrop-blur-md py-1 text-xs shadow-2xl',
+          'fixed z-50 origin-top-left rounded-lg border border-border/60 bg-canvas/82 backdrop-blur-lg py-1 text-xs shadow-2xl',
           widthClass,
           className,
         )}
