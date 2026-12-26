@@ -21,7 +21,7 @@ export function Switch({ checked, onCheckedChange, className, disabled, ...props
       onClick={() => onCheckedChange?.(!checked)}
       className={cn(
         'relative inline-flex h-5 w-10 shrink-0 cursor-pointer items-center rounded-full border transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-border-focus',
-        checked ? 'border-accent/60 bg-elevated' : 'border-border bg-canvas',
+        checked ? 'border-live/60 bg-live/25' : 'border-border bg-canvas',
         className,
       )}
       {...props}
@@ -32,7 +32,7 @@ export function Switch({ checked, onCheckedChange, className, disabled, ...props
         transition={STUDIO_TRANSITION.tactileSpring}
         className={cn(
           'inline-block h-3.5 w-3.5 rounded-full transition-colors',
-          checked ? 'bg-accent shadow-sm' : 'bg-muted-foreground',
+          checked ? 'bg-live-foreground shadow-sm' : 'bg-muted-foreground',
         )}
       />
     </button>
