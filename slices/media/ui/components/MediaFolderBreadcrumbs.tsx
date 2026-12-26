@@ -23,6 +23,7 @@ const MAX_VISIBLE_SEGMENTS = 3;
 /** Propriedades da barra de breadcrumbs de pastas de mídia e arquivos. */
 interface MediaFolderBreadcrumbsProps {
   currentFolder: string;
+  rootLabel?: string;
   onSelectFolder: (folder: string) => void;
   dropTargetFolder: string | null;
   onDropTargetChange: (folder: string | null) => void;
@@ -100,6 +101,7 @@ function CollapsedAncestorsMenu({
  */
 export function MediaFolderBreadcrumbs({
   currentFolder,
+  rootLabel = 'Mídias',
   onSelectFolder,
   dropTargetFolder,
   onDropTargetChange,
@@ -130,13 +132,13 @@ export function MediaFolderBreadcrumbs({
           <BreadcrumbItem>
             <BreadcrumbLink
               active={dropTargetFolder === ''}
-              title="Voltar para a raiz"
-              aria-label="Voltar para a raiz"
+              title={`Voltar para ${rootLabel}`}
+              aria-label={`Voltar para ${rootLabel}`}
               onClick={() => onSelectFolder('')}
               {...getDropProps('', onDropTargetChange, onFolderDropMove)}
             >
               <Folder className="h-3 w-3 shrink-0" strokeWidth={1.75} />
-              <span>Raiz</span>
+              <span>{rootLabel}</span>
             </BreadcrumbLink>
           </BreadcrumbItem>
 
