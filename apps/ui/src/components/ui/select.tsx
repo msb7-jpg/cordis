@@ -93,7 +93,7 @@ export function SelectContent({
           initial={{ opacity: 0, scale: 0.96, y: -OVERLAY_OFFSET_PX.tab }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={STUDIO_TRANSITION.micro}
-          className="max-h-72 overflow-hidden rounded-lg border border-border/60 bg-canvas/82 text-foreground shadow-2xl backdrop-blur-lg"
+          className="glass-menu max-h-72 overflow-hidden rounded-lg border text-foreground"
         >
           <SelectPrimitive.ScrollUpButton className="flex cursor-default items-center justify-center py-1 text-muted-foreground">
             <ChevronUp className="h-3.5 w-3.5" />
