@@ -30,6 +30,7 @@ export interface ActiveMediaContextMenu {
 
 const EMPTY_MEDIA_LIST: MediaItem[] = [];
 const EMPTY_FOLDERS: string[] = [];
+const savedMediaViewByFilter: Partial<Record<MediaGridFilterType, { search: string; folder: string }>> = {};
 
 function resolveEffectiveFilterType(filterType: MediaGridFilterType, localType: MediaGridFilterType) {
   return filterType === 'IMAGE' || filterType === 'VIDEO' || filterType === 'AUDIO' ? filterType : localType;
@@ -45,22 +46,48 @@ function useMediaContextMenuDismiss(contextMenu: { value: ActiveMediaContextMenu
   }, [contextMenu]);
 }
 
-function useResetMediaSelectionOnFilter(
+function useSyncPerFilterMediaState(
   filterType: MediaGridFilterType,
   selectedType: { value: MediaGridFilterType },
   currentFolder: { value: string },
+  searchQuery: { value: string },
+  scrollContainerRef: React.RefObject<HTMLDivElement | null>,
   effectiveSelectedType: MediaGridFilterType,
   clearSelection: () => void,
 ) {
+  const prevFilterRef = useRef<MediaGridFilterType>(filterType);
+
   useEffect(() => {
+    const previousFilter = prevFilterRef.current;
+    if (previousFilter === filterType) return;
+
+    savedMediaViewByFilter[previousFilter] = {
+      search: searchQuery.value,
+      folder: currentFolder.value,
+    };
+    const restored = savedMediaViewByFilter[filterType] ?? { search: '', folder: '' };
     selectedType.value = filterType;
-    currentFolder.value = '';
-  }, [filterType, selectedType, currentFolder]);
+    searchQuery.value = restored.search;
+    currentFolder.value = restored.folder;
+    prevFilterRef.current = filterType;
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = 0;
+    }
+  }, [filterType, selectedType, currentFolder, searchQuery, scrollContainerRef]);
 
   const folderValue = currentFolder.value;
+  const searchValue = searchQuery.value;
+  useEffect(() => {
+    savedMediaViewByFilter[filterType] = { search: searchValue, folder: folderValue };
+  }, [filterType, searchValue, folderValue]);
+
   useEffect(() => {
     clearSelection();
   }, [filterType, effectiveSelectedType, folderValue, clearSelection]);
+}
+
+function getInitialMediaView(filterType: MediaGridFilterType): { search: string; folder: string } {
+  return savedMediaViewByFilter[filterType] ?? { search: '', folder: '' };
 }
 
 /**
@@ -75,9 +102,10 @@ export function useMediaGridController(
   onSelectBackground: (background: BackgroundLayer) => void,
 ) {
   const queryClient = useQueryClient();
-  const currentFolder = useSignal<string>('');
+  const initialView = getInitialMediaView(filterType);
+  const currentFolder = useSignal<string>(initialView.folder);
   const selectedType = useSignal<MediaGridFilterType>(filterType);
-  const searchQuery = useSignal('');
+  const searchQuery = useSignal(initialView.search);
   const isUploading = useSignal(false);
   const previewItem = useSignal<MediaItem | null>(null);
   const contextMenu = useSignal<ActiveMediaContextMenu | null>(null);
@@ -115,10 +143,12 @@ export function useMediaGridController(
     },
   });
 
-  useResetMediaSelectionOnFilter(
+  useSyncPerFilterMediaState(
     filterType,
     selectedType,
     currentFolder,
+    searchQuery,
+    scrollContainerRef,
     effectiveSelectedType,
     marquee.clearSelection,
   );

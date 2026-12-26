@@ -8,6 +8,7 @@ export type PresenceDirection = 'none' | 'up' | 'down' | 'left' | 'right';
 export interface PresencePanelProps {
   contentKey: string | number;
   direction?: PresenceDirection;
+  distance?: number;
   speed?: 'micro' | 'fast' | 'base' | 'ambient';
   mode?: 'sync' | 'wait' | 'popLayout' | 'enter-only';
   initial?: boolean;
@@ -36,22 +37,21 @@ function resolveDirectionOffset(direction: PresenceDirection, distance: number):
 export function PresencePanel({
   contentKey,
   direction = 'none',
+  distance = OVERLAY_OFFSET_PX.tab,
   speed = 'fast',
   mode = 'wait',
   initial = false,
   className,
   children,
 }: PresencePanelProps) {
-  const offset = resolveDirectionOffset(direction, OVERLAY_OFFSET_PX.tab);
+  const offset = resolveDirectionOffset(direction, distance);
   const transition = STUDIO_TRANSITION[speed];
 
   if (mode === 'enter-only') {
     return (
       <m.div
         key={contentKey}
-        initial={
-          initial ? { opacity: 0, x: offset.x, y: offset.y } : { opacity: 0, x: offset.x * 0.5, y: offset.y * 0.5 }
-        }
+        initial={{ opacity: 0, x: offset.x, y: offset.y }}
         animate={{ opacity: 1, x: 0, y: 0 }}
         transition={transition}
         className={cn(className)}

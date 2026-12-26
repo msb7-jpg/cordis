@@ -68,7 +68,7 @@ export function LiturgyScheduleColumn(props: LiturgyScheduleColumnProps) {
     } else {
       controller.handleDrop(event);
     }
-    tabs.activeTab.value = 'ROTEIRO';
+    tabs.selectTab('ROTEIRO');
   };
 
   const activeTab = tabs.activeTab.value;
@@ -88,9 +88,7 @@ export function LiturgyScheduleColumn(props: LiturgyScheduleColumnProps) {
       <LiturgyColumnTabsBar
         activeTab={activeTab}
         isRoteiroDropHover={tabs.isRoteiroDropHover.value}
-        onSelectTab={nextTab => {
-          tabs.activeTab.value = nextTab;
-        }}
+        onSelectTab={tabs.selectTab}
         onRoteiroDragOver={tabs.handleRoteiroTabDragOver}
         onRoteiroDragLeave={tabs.handleRoteiroTabDragLeave}
         onRoteiroDrop={handleRoteiroTabDrop}
@@ -123,12 +121,8 @@ export function LiturgyScheduleColumn(props: LiturgyScheduleColumnProps) {
             onOpenQuickText: () => controller.setIsQuickTextOpen(true),
             onAddCountdown: controller.handleAddCountdown,
             onAddNote: controller.handleAddNote,
-            onAddMediaTab: () => {
-              tabs.activeTab.value = 'IMAGENS';
-            },
-            onAddFileTab: () => {
-              tabs.activeTab.value = 'ARQUIVOS';
-            },
+            onAddMediaTab: () => tabs.selectTab('IMAGENS'),
+            onAddFileTab: () => tabs.selectTab('ARQUIVOS'),
           }}
         />
       )}

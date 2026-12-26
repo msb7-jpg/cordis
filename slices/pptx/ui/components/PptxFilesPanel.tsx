@@ -5,6 +5,7 @@
 
 import { Folder } from '@ui/components/ui/icons';
 import { ListItem } from '@ui/components/ui/list-item';
+import { PresencePanel, type PresenceDirection } from '@ui/components/ui/motion/presence-primitives';
 import { Surface } from '@ui/components/ui/surface';
 import type { PptxPresentation } from '../../contracts/pptx-contracts';
 import { MediaContextMenu } from '@slices/media/ui/components/MediaContextMenu';
@@ -12,45 +13,13 @@ import { usePptxFilesController } from '../hooks/usePptxFilesController';
 import { PptxFilesToolbar } from './PptxFilesToolbar';
 import { PptxDeckRow } from './PptxDeckRow';
 import { PptxFilesStatusView } from './PptxFilesStatusView';
+import { buildPptxMenuActions, type PptxPanelController } from './pptx-files-menu-helpers';
 
 /** Propriedades do painel de arquivos PPTX e PDF. */
 interface PptxFilesPanelProps {
   onSelectDeck?: (deck: PptxPresentation) => void;
   onAddToLiturgy?: (deck: PptxPresentation) => void;
-}
-
-type PptxPanelController = Omit<ReturnType<typeof usePptxFilesController>, 'fileInputRef' | 'scrollContainerRef'>;
-
-function buildPptxMenuActions(controller: PptxPanelController, onAddToLiturgy?: (deck: PptxPresentation) => void) {
-  const targetDeck = controller.contextMenu?.deck;
-  const onClose = () => controller.setContextMenu(null);
-  const onOpenLocalFolder = (folderOverride?: string) => void controller.handleOpenLocalFolder(folderOverride);
-  const selectedList = Array.from(controller.selectedIds);
-  return {
-    onClose,
-    canvas: {
-      onCreateFolder: () => void controller.handleCreateFolder(),
-      onOpenLocalFolder,
-      onImportFiles: controller.openFilePicker,
-      onRescan: () => void controller.handleRescan(),
-    },
-    batch: {
-      onMoveBatch: (folder: string) => void controller.handleMoveDecks(selectedList, folder),
-      onDeleteBatch: () => void controller.handleDeleteBatch(selectedList).then(controller.clearSelection),
-    },
-    folder: {
-      onOpenLocalFolder,
-      onRenameFolder: (path: string) => void controller.handleRenameFolder(path),
-      onDeleteFolder: (path: string) => void controller.handleDeleteFolder(path),
-    },
-    item: {
-      onClose,
-      onAddToLiturgy: targetDeck ? () => onAddToLiturgy?.(targetDeck) : undefined,
-      onRevealFile: targetDeck ? () => void controller.handleRevealFile(targetDeck.id) : undefined,
-      onRenameItem: targetDeck ? () => void controller.handleRenameDeck(targetDeck) : undefined,
-      onDeleteItem: targetDeck ? () => void controller.handleDeleteDeck(targetDeck.id) : undefined,
-    },
-  };
+  contentDirection?: PresenceDirection;
 }
 
 function renderPptxContextMenu(controller: PptxPanelController, onAddToLiturgy?: (deck: PptxPresentation) => void) {
@@ -106,7 +75,7 @@ function renderPptxFolders(controller: PptxPanelController) {
 /**
  * Painel de arquivos (.pptx / .pdf) padronizado com persistência real em `assets/media/files/`.
  */
-export function PptxFilesPanel({ onSelectDeck, onAddToLiturgy }: PptxFilesPanelProps) {
+export function PptxFilesPanel({ onSelectDeck, onAddToLiturgy, contentDirection = 'none' }: PptxFilesPanelProps) {
   const { fileInputRef, scrollContainerRef, ...controller } = usePptxFilesController();
   const isEmpty = controller.immediateChildFolders.length === 0 && controller.filteredDecks.length === 0;
 
@@ -160,42 +129,59 @@ export function PptxFilesPanel({ onSelectDeck, onAddToLiturgy }: PptxFilesPanelP
         }}
         className="relative flex-1 min-h-0 overflow-y-auto p-2.5"
       >
-        {controller.isLoading ? (
-          <PptxFilesStatusView
-            mode="loading"
-            onRetry={controller.retryLoad}
-            onImportClick={controller.openFilePicker}
-          />
-        ) : controller.isError ? (
-          <PptxFilesStatusView mode="error" onRetry={controller.retryLoad} onImportClick={controller.openFilePicker} />
-        ) : isEmpty ? (
-          <PptxFilesStatusView mode="empty" onRetry={controller.retryLoad} onImportClick={controller.openFilePicker} />
-        ) : (
-          <div className="flex flex-col gap-1.5">
-            {renderPptxFolders(controller)}
+        <PresencePanel
+          contentKey="ARQUIVOS"
+          direction={contentDirection}
+          distance={12}
+          speed="fast"
+          mode="enter-only"
+          className="flex min-h-full flex-col"
+        >
+          {controller.isLoading ? (
+            <PptxFilesStatusView
+              mode="loading"
+              onRetry={controller.retryLoad}
+              onImportClick={controller.openFilePicker}
+            />
+          ) : controller.isError ? (
+            <PptxFilesStatusView
+              mode="error"
+              onRetry={controller.retryLoad}
+              onImportClick={controller.openFilePicker}
+            />
+          ) : isEmpty ? (
+            <PptxFilesStatusView
+              mode="empty"
+              onRetry={controller.retryLoad}
+              onImportClick={controller.openFilePicker}
+            />
+          ) : (
+            <div className="flex flex-col gap-1.5">
+              {renderPptxFolders(controller)}
 
-            {controller.filteredDecks.map(deck => (
-              <PptxDeckRow
-                key={deck.id}
-                deck={deck}
-                isDeckSelected={controller.isSelected(deck.id)}
-                isRerendering={controller.rerenderingDeckId === deck.id}
-                selectedIds={controller.selectedIds}
-                filteredDecks={controller.filteredDecks}
-                isMarqueeActive={controller.isMarqueeActive}
-                onItemClick={controller.handleItemClick}
-                onSelectDeck={onSelectDeck}
-                onDeleteDeck={deckId => void controller.handleDeleteDeck(deckId)}
-                onRerenderDeck={deckId => void controller.handleRerenderDeck(deckId)}
-                onOpenContextMenu={(posX, posY, isBatch) => {
-                  controller.setContextMenu(
-                    isBatch ? { mode: 'batch', posX, posY } : { mode: 'item', posX, posY, deck },
-                  );
-                }}
-              />
-            ))}
-          </div>
-        )}
+              {controller.filteredDecks.map(deck => (
+                <PptxDeckRow
+                  key={deck.id}
+                  deck={deck}
+                  isDeckSelected={controller.isSelected(deck.id)}
+                  isRerendering={controller.rerenderingDeckId === deck.id}
+                  selectedIds={controller.selectedIds}
+                  filteredDecks={controller.filteredDecks}
+                  isMarqueeActive={controller.isMarqueeActive}
+                  onItemClick={controller.handleItemClick}
+                  onSelectDeck={onSelectDeck}
+                  onDeleteDeck={deckId => void controller.handleDeleteDeck(deckId)}
+                  onRerenderDeck={deckId => void controller.handleRerenderDeck(deckId)}
+                  onOpenContextMenu={(posX, posY, isBatch) => {
+                    controller.setContextMenu(
+                      isBatch ? { mode: 'batch', posX, posY } : { mode: 'item', posX, posY, deck },
+                    );
+                  }}
+                />
+              ))}
+            </div>
+          )}
+        </PresencePanel>
 
         {controller.marqueeRect && (
           <Surface
