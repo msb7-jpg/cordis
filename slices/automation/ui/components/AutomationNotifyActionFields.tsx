@@ -5,7 +5,7 @@
 
 import { Input } from '@ui/components/ui/input';
 import { Field } from '@ui/components/ui/label';
-import { Select } from '@ui/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ui/components/ui/select';
 import { Textarea } from '@ui/components/ui/textarea';
 import type { ActionNotifyPayload, AutomationNode, ToastVariant } from '../../contracts/automation-contracts';
 import { NOTIFY_VARIANT_OPTIONS } from '../../contracts/automation-field-catalog';
@@ -42,16 +42,19 @@ export function AutomationNotifyActionFields({ node, onUpdateNode }: AutomationN
     <>
       <Field label="Tipo de Notificação" hint={selectedMeta?.description}>
         <Select
-          variant="recessed"
-          size="sm"
           value={notifyConfig.variant}
-          onChange={event => patchNotify({ variant: event.target.value as ToastVariant })}
+          onValueChange={nextVariant => patchNotify({ variant: nextVariant as ToastVariant })}
         >
-          {NOTIFY_VARIANT_OPTIONS.map(option => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
+          <SelectTrigger variant="recessed" size="sm" aria-label="Tipo de Notificação">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {NOTIFY_VARIANT_OPTIONS.map(option => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
         </Select>
       </Field>
 

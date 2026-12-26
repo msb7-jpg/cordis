@@ -15,6 +15,7 @@
     "lucide-react",
     "motion",
     "pino-pretty",
+    "radix-ui",
     "tailwind-merge"
   ],
   "ignoreBinaries": [

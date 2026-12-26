@@ -8,7 +8,7 @@ import type { ScreenState } from '@cordis/core';
 import { useSignal } from '@preact/signals-react';
 import { Button } from '@ui/components/ui/button';
 import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
-import { Select } from '@ui/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ui/components/ui/select';
 import { Surface } from '@ui/components/ui/surface';
 import { BookOpen, Download } from '@ui/components/ui/icons';
 import type { BibleLookupResponse } from '../../contracts/bible-contracts';
@@ -35,6 +35,8 @@ interface BibleStudioModalProps {
   onChangeDualVersion: (nextDualVersion: string | null) => void;
   onOpenBibleDownloads: () => void;
 }
+
+const NO_DUAL_VERSION = '__NONE__' as const;
 
 /**
  * Modal studio dedicado à Bíblia Sagrada (2 colunas: Leitura/Projeção + Navegador 3 cliques).
@@ -87,38 +89,47 @@ export function BibleStudioModal(props: BibleStudioModalProps) {
           bordered={false}
           actions={
             <>
-              <Select
-                size="sm"
-                aria-label="Versão principal da Bíblia"
-                value={ctrl.selectedVersion}
-                onChange={event => ctrl.handleChangeVersion(event.target.value)}
-                className="w-24"
-              >
-                {installedVersions.map(ver => (
-                  <option key={ver.id} value={ver.id}>
-                    {ver.abbrev}
-                  </option>
-                ))}
+              <Select value={ctrl.selectedVersion} onValueChange={ctrl.handleChangeVersion}>
+                <SelectTrigger size="sm" aria-label="Versão principal da Bíblia" className="w-24">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {installedVersions.map(ver => (
+                    <SelectItem key={ver.id} value={ver.id}>
+                      {ver.abbrev}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
               </Select>
               <Select
-                size="sm"
-                aria-label="Segunda versão da Bíblia"
-                value={ctrl.dualVersion ?? ''}
+                value={ctrl.dualVersion ?? NO_DUAL_VERSION}
                 disabled={dualCandidates.length === 0}
-                title={
-                  dualCandidates.length === 0
-                    ? 'Instale outra tradução no botão Versões para comparar'
-                    : 'Selecione a segunda tradução para comparar'
+                onValueChange={nextValue =>
+                  ctrl.handleChangeDualVersion(nextValue === NO_DUAL_VERSION ? null : nextValue)
                 }
-                onChange={event => ctrl.handleChangeDualVersion(event.target.value || null)}
-                className="w-40"
               >
-                <option value="">{dualCandidates.length === 0 ? 'Instale 2ª versão' : 'Sem 2ª versão'}</option>
-                {dualCandidates.map(ver => (
-                  <option key={ver.id} value={ver.id}>
-                    + {ver.abbrev}
-                  </option>
-                ))}
+                <SelectTrigger
+                  size="sm"
+                  aria-label="Segunda versão da Bíblia"
+                  title={
+                    dualCandidates.length === 0
+                      ? 'Instale outra tradução no botão Versões para comparar'
+                      : 'Selecione a segunda tradução para comparar'
+                  }
+                  className="w-40"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={NO_DUAL_VERSION}>
+                    {dualCandidates.length === 0 ? 'Instale 2ª versão' : 'Sem 2ª versão'}
+                  </SelectItem>
+                  {dualCandidates.map(ver => (
+                    <SelectItem key={ver.id} value={ver.id}>
+                      + {ver.abbrev}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
               </Select>
               <Button variant="ghost" size="sm" onClick={onOpenBibleDownloads} title="Gerenciar traduções instaladas">
                 <Download className="h-3.5 w-3.5" />

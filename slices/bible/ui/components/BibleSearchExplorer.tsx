@@ -10,7 +10,7 @@ import { Card } from '@ui/components/ui/card';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { SearchInput } from '@ui/components/ui/input';
 import { Label } from '@ui/components/ui/label';
-import { Select } from '@ui/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ui/components/ui/select';
 import { Skeleton } from '@ui/components/ui/skeleton';
 import { Surface } from '@ui/components/ui/surface';
 import type { BibleLookupResponse, BibleSearchResult } from '../../contracts/bible-contracts';
@@ -129,18 +129,17 @@ export function BibleSearchExplorer({
           value={explorer.searchQuery}
           onChange={event => explorer.setSearchQuery(event.target.value)}
         />
-        <Select
-          size={isMobile ? 'touch' : 'sm'}
-          aria-label="Versão bíblica"
-          value={explorer.selectedVersion}
-          onChange={event => explorer.setSelectedVersion(event.target.value)}
-          className="w-24 shrink-0"
-        >
-          {versions.map(ver => (
-            <option key={ver.id} value={ver.id}>
-              {ver.abbrev}
-            </option>
-          ))}
+        <Select value={explorer.selectedVersion} onValueChange={explorer.setSelectedVersion}>
+          <SelectTrigger size={isMobile ? 'touch' : 'sm'} aria-label="Versão bíblica" className="w-24 shrink-0">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {versions.map(ver => (
+              <SelectItem key={ver.id} value={ver.id}>
+                {ver.abbrev}
+              </SelectItem>
+            ))}
+          </SelectContent>
         </Select>
       </div>
 

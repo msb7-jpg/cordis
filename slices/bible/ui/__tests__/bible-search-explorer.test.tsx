@@ -5,11 +5,11 @@
 
 import { describe, expect, it } from 'bun:test';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
-import { BibleSearchExplorer } from '../components/BibleSearchExplorer';
+import { renderInHappyDom, withHappyDomGlobals } from '@ui/core/testing/happy-dom-harness';
 
 describe('BibleSearchExplorer', () => {
   it('renderiza corretamente nas variantes desktop e mobile com campo de busca interativo', async () => {
+    const { BibleSearchExplorer } = await withHappyDomGlobals(() => import('../components/BibleSearchExplorer'));
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     });

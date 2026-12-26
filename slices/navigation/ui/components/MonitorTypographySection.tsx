@@ -4,7 +4,7 @@
  */
 
 import { Field } from '@ui/components/ui/label';
-import { Select } from '@ui/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ui/components/ui/select';
 import { Slider } from '@ui/components/ui/slider';
 import { Surface } from '@ui/components/ui/surface';
 import type { ProjectorDisplayConfig } from '../../contracts/projector-contracts';
@@ -29,8 +29,8 @@ export function MonitorTypographySection({ draft, onUpdateDraft }: MonitorTypogr
       <Field label="Resolução e Proporção">
         <Select
           value={selectedResolutionKey}
-          onChange={event => {
-            const found = RESOLUTION_PRESETS.find(preset => `${preset.width}x${preset.height}` === event.target.value);
+          onValueChange={nextValue => {
+            const found = RESOLUTION_PRESETS.find(preset => `${preset.width}x${preset.height}` === nextValue);
             if (found) {
               onUpdateDraft(prev => ({
                 ...prev,
@@ -40,24 +40,34 @@ export function MonitorTypographySection({ draft, onUpdateDraft }: MonitorTypogr
             }
           }}
         >
-          {RESOLUTION_PRESETS.map(preset => (
-            <option key={preset.label} value={`${preset.width}x${preset.height}`}>
-              {preset.label}
-            </option>
-          ))}
+          <SelectTrigger aria-label="Resolução e Proporção">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {RESOLUTION_PRESETS.map(preset => (
+              <SelectItem key={preset.label} value={`${preset.width}x${preset.height}`}>
+                {preset.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
         </Select>
       </Field>
 
       <Field label="Fonte de Saída">
         <Select
           value={draft.fontFamily}
-          onChange={event => onUpdateDraft(prev => ({ ...prev, fontFamily: event.target.value }))}
+          onValueChange={nextFont => onUpdateDraft(prev => ({ ...prev, fontFamily: nextFont }))}
         >
-          {PROJECTION_FONT_FAMILIES.map(font => (
-            <option key={font.label} value={font.value}>
-              {font.label}
-            </option>
-          ))}
+          <SelectTrigger aria-label="Fonte de Saída">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {PROJECTION_FONT_FAMILIES.map(font => (
+              <SelectItem key={font.label} value={font.value}>
+                {font.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
         </Select>
       </Field>
 

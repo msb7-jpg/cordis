@@ -7,7 +7,7 @@ import { ChevronLeft, ChevronRight, Plus, Tv } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Label } from '@ui/components/ui/label';
-import { Select } from '@ui/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ui/components/ui/select';
 import { Surface } from '@ui/components/ui/surface';
 import type { BibleBookSummary, BibleLookupResponse } from '../../contracts/bible-contracts';
 import type { VerseRangeBounds } from '../hooks/verse-range-helpers';
@@ -45,39 +45,43 @@ function VerseRangeSelects({
         De
       </Label>
       <Select
-        size="xs"
-        aria-label="Versículo inicial"
         value={String(selectedRange?.start ?? 1)}
-        onChange={event => {
-          const startVal = Number.parseInt(event.target.value, 10);
+        onValueChange={nextValue => {
+          const startVal = Number.parseInt(nextValue, 10);
           onSetRange(startVal, Math.max(startVal, selectedRange?.end ?? startVal), total);
         }}
-        className="w-16"
       >
-        {verseNumbers.map(num => (
-          <option key={num} value={String(num)}>
-            v. {num}
-          </option>
-        ))}
+        <SelectTrigger size="xs" aria-label="Versículo inicial" className="w-16">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {verseNumbers.map(num => (
+            <SelectItem key={num} value={String(num)}>
+              v. {num}
+            </SelectItem>
+          ))}
+        </SelectContent>
       </Select>
       <Label size="caption" tone="muted">
         até
       </Label>
       <Select
-        size="xs"
-        aria-label="Versículo final"
         value={String(selectedRange?.end ?? total)}
-        onChange={event => {
-          const endVal = Number.parseInt(event.target.value, 10);
+        onValueChange={nextValue => {
+          const endVal = Number.parseInt(nextValue, 10);
           onSetRange(Math.min(selectedRange?.start ?? 1, endVal), endVal, total);
         }}
-        className="w-16"
       >
-        {verseNumbers.map(num => (
-          <option key={num} value={String(num)}>
-            v. {num}
-          </option>
-        ))}
+        <SelectTrigger size="xs" aria-label="Versículo final" className="w-16">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {verseNumbers.map(num => (
+            <SelectItem key={num} value={String(num)}>
+              v. {num}
+            </SelectItem>
+          ))}
+        </SelectContent>
       </Select>
       {selectedRange && (
         <Button size="xs" variant="ghost" onClick={onClearRange}>
