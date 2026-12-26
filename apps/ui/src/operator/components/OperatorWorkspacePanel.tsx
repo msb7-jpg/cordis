@@ -181,7 +181,8 @@ export function OperatorWorkspacePanel(props: OperatorWorkspacePanelProps) {
     <PresencePanel
       contentKey={key}
       direction="up"
-      speed="fast"
+      speed="micro"
+      mode="enter-only"
       className="flex h-full min-h-0 flex-1 flex-col overflow-hidden"
     >
       {content}

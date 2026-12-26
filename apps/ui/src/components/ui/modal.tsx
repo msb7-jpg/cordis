@@ -22,6 +22,7 @@ export const modalDialogVariants = cva(
       },
       height: {
         auto: 'max-h-[90vh]',
+        'fixed-md': 'h-[min(36rem,85vh)]',
         'fixed-lg': 'h-[80vh]',
         'fixed-xl': 'h-[90vh]',
       },

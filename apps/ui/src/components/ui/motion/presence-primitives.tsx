@@ -9,7 +9,7 @@ export interface PresencePanelProps {
   contentKey: string | number;
   direction?: PresenceDirection;
   speed?: 'micro' | 'fast' | 'base' | 'ambient';
-  mode?: 'sync' | 'wait' | 'popLayout';
+  mode?: 'sync' | 'wait' | 'popLayout' | 'enter-only';
   initial?: boolean;
   className?: string;
   children: ReactNode;
@@ -44,6 +44,22 @@ export function PresencePanel({
 }: PresencePanelProps) {
   const offset = resolveDirectionOffset(direction, OVERLAY_OFFSET_PX.subtle);
   const transition = STUDIO_TRANSITION[speed];
+
+  if (mode === 'enter-only') {
+    return (
+      <m.div
+        key={contentKey}
+        initial={
+          initial ? { opacity: 0, x: offset.x, y: offset.y } : { opacity: 0, x: offset.x * 0.5, y: offset.y * 0.5 }
+        }
+        animate={{ opacity: 1, x: 0, y: 0 }}
+        transition={transition}
+        className={cn(className)}
+      >
+        {children}
+      </m.div>
+    );
+  }
 
   return (
     <AnimatePresence mode={mode} initial={initial}>
