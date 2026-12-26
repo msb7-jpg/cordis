@@ -22,6 +22,7 @@ export const modalDialogVariants = cva(
       },
       height: {
         auto: 'max-h-[90vh]',
+        content: 'max-h-[85vh]',
         'fixed-md': 'h-[min(36rem,85vh)]',
         'fixed-lg': 'h-[80vh]',
         'fixed-xl': 'h-[90vh]',
@@ -79,13 +80,12 @@ export function Modal({
           key="modal-backdrop"
           data-slot="modal-backdrop"
           initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={STUDIO_TRANSITION.fast}
+          animate={{ opacity: 1, transition: STUDIO_TRANSITION.overlayIn }}
+          exit={{ opacity: 0, transition: STUDIO_TRANSITION.overlayOut }}
           onClick={closeOnBackdropClick ? onClose : undefined}
           className={cn(
-            'fixed inset-0 z-50 flex justify-center bg-backdrop p-4 backdrop-blur-xs select-none',
-            isTopAligned ? 'items-start pt-20' : 'items-center',
+            'fixed inset-0 z-50 flex justify-center bg-backdrop p-4 select-none',
+            isTopAligned ? 'items-start pt-16' : 'items-center',
           )}
         >
           <m.div
@@ -97,17 +97,16 @@ export function Modal({
             initial={
               isTopAligned
                 ? { opacity: 0, y: -OVERLAY_OFFSET_PX.panel, scale: 0.985 }
-                : { opacity: 0, scale: 0.965, y: OVERLAY_OFFSET_PX.subtle }
+                : { opacity: 0, scale: 0.97, y: OVERLAY_OFFSET_PX.tab }
             }
-            animate={{ opacity: 1, y: 0, scale: 1 }}
+            animate={{ opacity: 1, y: 0, scale: 1, transition: STUDIO_TRANSITION.overlayIn }}
             exit={
               isTopAligned
-                ? { opacity: 0, y: -OVERLAY_OFFSET_PX.subtle, scale: 0.985 }
-                : { opacity: 0, scale: 0.975, y: OVERLAY_OFFSET_PX.subtle }
+                ? { opacity: 0, y: -OVERLAY_OFFSET_PX.tab, scale: 0.985, transition: STUDIO_TRANSITION.overlayOut }
+                : { opacity: 0, scale: 0.98, transition: STUDIO_TRANSITION.overlayOut }
             }
-            transition={STUDIO_TRANSITION.base}
             onClick={event => event.stopPropagation()}
-            className={cn(modalDialogVariants({ size, height }), className)}
+            className={cn(modalDialogVariants({ size, height }), 'will-change-transform', className)}
           >
             {children}
           </m.div>
@@ -186,7 +185,7 @@ export function ModalBody({
       data-slot="modal-body"
       className={cn(
         'flex-1 min-h-0 min-w-0',
-        scrollable ? 'overflow-y-auto' : 'overflow-hidden',
+        scrollable ? 'overflow-y-auto scrollbar-gutter-stable' : 'overflow-hidden',
         paddingClass,
         className,
       )}

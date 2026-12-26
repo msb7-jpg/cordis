@@ -42,7 +42,7 @@ export function PresencePanel({
   className,
   children,
 }: PresencePanelProps) {
-  const offset = resolveDirectionOffset(direction, OVERLAY_OFFSET_PX.subtle);
+  const offset = resolveDirectionOffset(direction, OVERLAY_OFFSET_PX.tab);
   const transition = STUDIO_TRANSITION[speed];
 
   if (mode === 'enter-only') {
