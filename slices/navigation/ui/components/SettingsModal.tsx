@@ -6,7 +6,6 @@
 import { lazy, Suspense } from 'react';
 import { useComputed, useSignal } from '@preact/signals-react';
 import { useAsyncAction } from '@ui/core/hooks/useAsyncAction';
-import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Braces, RotateCcw, Save, WandSparkles } from '@ui/components/ui/icons';
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '@ui/components/ui/modal';
@@ -97,27 +96,13 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   };
 
   const inlineError = validation.value.error ?? diagnosticMessage.value;
-  const statusBadge = inlineError ? (
-    <Badge variant="destructive" size="sm">
-      Inválido
-    </Badge>
-  ) : isDirty.value ? (
-    <Badge variant="warning" size="sm">
-      Modificado
-    </Badge>
-  ) : (
-    <Badge variant="positive" size="sm">
-      Válido
-    </Badge>
-  );
 
   return (
     <Modal isOpen={isOpen} onClose={handleClose} size="xl" height="fixed-lg" testId="settings-modal">
       <ModalHeader
         icon={<Braces className="h-4 w-4" />}
         title="Configurações (settings.json)"
-        description="Editor JSON local com autocomplete (Ctrl+Space), hover e validação em tempo real"
-        actions={statusBadge}
+        description="Editor JSON com auto-formatação, Error Lens inline e autocomplete offline (Ctrl+Space)"
         onClose={handleClose}
       />
 
@@ -154,7 +139,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             className={inlineError ? 'truncate text-destructive-soft' : 'truncate text-muted-foreground'}
             data-testid="settings-editor-status"
           >
-            {inlineError ?? 'Esquema carregado • Ctrl+Space para sugestões • Ctrl+S para salvar'}
+            {inlineError ?? 'Esquema carregado • Ctrl+Space sugestões • Alt+Shift+F formatar • Ctrl+S salvar'}
           </span>
           <span className="shrink-0 font-mono text-2xs text-subtle-foreground">JSON • UTF-8 • 2 espaços</span>
         </Surface>

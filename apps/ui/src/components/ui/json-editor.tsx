@@ -10,9 +10,98 @@ interface MonacoGlobalEnvironment {
 
 const SLATE_THEME_ID = 'cordis-slate-dark';
 const JSON_WORKER_LABEL = 'json' as const;
+const MAX_ERROR_LENS_LENGTH = 68;
 
 let isMonacoEnvironmentReady = false;
 let isSlateThemeDefined = false;
+
+interface ErrorLensEntry {
+  lineNumber: number;
+  isError: boolean;
+  label: string;
+  fullMessage: string;
+}
+
+function groupMarkersByLine(model: monaco.editor.ITextModel, markers: monaco.editor.IMarkerData[]): ErrorLensEntry[] {
+  const byLine = new Map<number, monaco.editor.IMarkerData[]>();
+  for (const marker of markers) {
+    if (marker.severity < monaco.MarkerSeverity.Warning) continue;
+    const list = byLine.get(marker.startLineNumber);
+    if (list) {
+      list.push(marker);
+    } else {
+      byLine.set(marker.startLineNumber, [marker]);
+    }
+  }
+
+  const entries: ErrorLensEntry[] = [];
+  const lineCount = model.getLineCount();
+  for (const [lineNumber, lineMarkers] of byLine.entries()) {
+    if (lineNumber < 1 || lineNumber > lineCount) continue;
+    const sorted = [...lineMarkers].sort((left, right) => right.severity - left.severity);
+    const primary = sorted[0];
+    if (!primary) continue;
+    const compactMessage = primary.message.replace(/\s+/g, ' ').trim();
+    const clipped =
+      compactMessage.length > MAX_ERROR_LENS_LENGTH
+        ? `${compactMessage.slice(0, MAX_ERROR_LENS_LENGTH - 1)}…`
+        : compactMessage;
+    const extraCount = sorted.length > 1 ? ` (+${sorted.length - 1})` : '';
+    entries.push({
+      lineNumber,
+      isError: primary.severity >= monaco.MarkerSeverity.Error,
+      label: `●  ${clipped}${extraCount}`,
+      fullMessage: sorted.map(item => item.message).join('\n'),
+    });
+  }
+  return entries;
+}
+
+function buildLineHighlightDecorations(entries: ErrorLensEntry[]): monaco.editor.IModelDeltaDecoration[] {
+  return entries.map(entry => ({
+    range: new monaco.Range(entry.lineNumber, 1, entry.lineNumber, 1),
+    options: {
+      isWholeLine: true,
+      className: entry.isError ? 'cordis-error-lens-line-error' : 'cordis-error-lens-line-warning',
+      overviewRuler: {
+        color: entry.isError ? '#f87171' : '#fbbf24',
+        position: monaco.editor.OverviewRulerLane.Right,
+      },
+    },
+  }));
+}
+
+function createErrorLensWidget(
+  model: monaco.editor.ITextModel,
+  entry: ErrorLensEntry,
+  index: number,
+): monaco.editor.IContentWidget {
+  const domNode = document.createElement('div');
+  domNode.className = entry.isError ? 'cordis-error-lens-text-error' : 'cordis-error-lens-text-warning';
+  domNode.textContent = entry.label;
+  domNode.title = entry.fullMessage;
+
+  return {
+    getId: () => `cordis.errorLens.${entry.lineNumber}.${index}`,
+    getDomNode: () => domNode,
+    getPosition: () => ({
+      position: {
+        lineNumber: Math.min(entry.lineNumber, model.getLineCount()),
+        column: model.getLineMaxColumn(Math.min(entry.lineNumber, model.getLineCount())),
+      },
+      preference: [monaco.editor.ContentWidgetPositionPreference.EXACT],
+    }),
+  };
+}
+
+function isValidJsonSyntax(rawText: string): boolean {
+  try {
+    JSON.parse(rawText);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function ensureMonacoEnvironment(): void {
   if (isMonacoEnvironmentReady) return;
@@ -165,7 +254,19 @@ export function JsonEditor({
       scrollBeyondLastLine: false,
       folding: true,
       bracketPairColorization: { enabled: true },
+      matchBrackets: 'always',
+      autoIndent: 'full',
+      autoClosingBrackets: 'always',
+      autoClosingQuotes: 'always',
       formatOnPaste: true,
+      formatOnType: true,
+      renderWhitespace: 'selection',
+      guides: {
+        indentation: true,
+        highlightActiveIndentation: true,
+        bracketPairs: 'active',
+        bracketPairsHorizontal: 'active',
+      },
       quickSuggestions: { other: true, comments: false, strings: true },
       suggestOnTriggerCharacters: true,
       hover: { enabled: 'on', delay: 250 },
@@ -175,9 +276,47 @@ export function JsonEditor({
     });
 
     editorRef.current = editor;
+    const errorLensLines = editor.createDecorationsCollection();
+    let activeWidgets: monaco.editor.IContentWidget[] = [];
+
+    const clearLensWidgets = () => {
+      for (const widget of activeWidgets) {
+        editor.removeContentWidget(widget);
+      }
+      activeWidgets = [];
+    };
+
+    const syncMarkers = () => {
+      const markers = monaco.editor.getModelMarkers({ resource: parsedUri });
+      const relevant = markers.filter(marker => marker.severity >= monaco.MarkerSeverity.Warning);
+      const entries = groupMarkersByLine(model, relevant);
+      errorLensLines.set(buildLineHighlightDecorations(entries));
+      clearLensWidgets();
+      activeWidgets = entries.map((entry, index) => createErrorLensWidget(model, entry, index));
+      for (const widget of activeWidgets) {
+        editor.addContentWidget(widget);
+      }
+      onDiagnosticsRef.current?.(relevant.length, relevant[0]?.message ?? null);
+    };
+
+    const runFormatIfValid = () => {
+      if (!isValidJsonSyntax(model.getValue())) return;
+      void editor.getAction('editor.action.formatDocument')?.run();
+    };
+
+    const pasteSub = editor.onDidPaste(() => {
+      window.setTimeout(runFormatIfValid, 20);
+    });
 
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => {
-      onSaveRef.current?.();
+      const formatAction = isValidJsonSyntax(model.getValue())
+        ? editor.getAction('editor.action.formatDocument')
+        : null;
+      if (formatAction) {
+        void formatAction.run().finally(() => onSaveRef.current?.());
+      } else {
+        onSaveRef.current?.();
+      }
     });
 
     const contentSub = model.onDidChangeContent(() => {
@@ -187,14 +326,16 @@ export function JsonEditor({
 
     const markerSub = monaco.editor.onDidChangeMarkers(uris => {
       if (!uris.some(uri => uri.toString() === parsedUri.toString())) return;
-      const markers = monaco.editor.getModelMarkers({ resource: parsedUri });
-      const errors = markers.filter(marker => marker.severity >= monaco.MarkerSeverity.Warning);
-      onDiagnosticsRef.current?.(errors.length, errors[0]?.message ?? null);
+      syncMarkers();
     });
 
+    syncMarkers();
     editor.focus();
 
     return () => {
+      clearLensWidgets();
+      errorLensLines.clear();
+      pasteSub.dispose();
       markerSub.dispose();
       contentSub.dispose();
       editor.dispose();
