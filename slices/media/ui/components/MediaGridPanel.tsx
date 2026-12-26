@@ -164,7 +164,7 @@ export function MediaGridPanel({
                 } satisfies MediaGridContextValue
               }
             >
-              <div className="flex flex-col gap-2">
+              <div className="@container flex flex-col gap-2">
                 {!searchQuery.value && immediateChildFolders.length > 0 && (
                   <MediaGridFolderList
                     folders={immediateChildFolders}
