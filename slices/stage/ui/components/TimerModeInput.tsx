@@ -5,6 +5,7 @@
 
 import { Input } from '@ui/components/ui/input';
 import { Field } from '@ui/components/ui/label';
+import { PresencePanel } from '@ui/components/ui/motion/presence-primitives';
 import { formatCountdownTime, type StageTimerMode } from '../../contracts/stage-contracts';
 
 interface TimerModeInputProps {
@@ -27,33 +28,33 @@ export function TimerModeInput({
   onMinutesChange,
   onTargetTimeChange,
 }: TimerModeInputProps) {
-  if (mode === 'DURATION') {
-    return (
-      <Field label="Minutos (a partir de agora)">
-        <Input
-          type="number"
-          min={1}
-          max={600}
-          value={minutes}
-          onChange={event => onMinutesChange(event.target.value)}
-        />
-      </Field>
-    );
-  }
-
   return (
-    <Field
-      label="Horário Alvo (ex: 7:30, 19:30)"
-      hint={
-        targetPreviewSeconds !== null ? `Duração calculada: ${formatCountdownTime(targetPreviewSeconds)}` : undefined
-      }
-    >
-      <Input
-        type="text"
-        value={targetTime}
-        onChange={event => onTargetTimeChange(event.target.value)}
-        placeholder="Ex: 7:30 ou 19:30"
-      />
-    </Field>
+    <PresencePanel contentKey={mode} speed="micro" mode="enter-only">
+      {mode === 'DURATION' ? (
+        <Field label="Minutos (a partir de agora)" hint={'\u00A0'}>
+          <Input
+            type="number"
+            min={1}
+            max={600}
+            value={minutes}
+            onChange={event => onMinutesChange(event.target.value)}
+          />
+        </Field>
+      ) : (
+        <Field
+          label="Horário Alvo (ex: 7:30, 19:30)"
+          hint={
+            targetPreviewSeconds !== null ? `Duração calculada: ${formatCountdownTime(targetPreviewSeconds)}` : '\u00A0'
+          }
+        >
+          <Input
+            type="text"
+            value={targetTime}
+            onChange={event => onTargetTimeChange(event.target.value)}
+            placeholder="Ex: 7:30 ou 19:30"
+          />
+        </Field>
+      )}
+    </PresencePanel>
   );
 }

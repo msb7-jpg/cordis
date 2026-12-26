@@ -10,6 +10,8 @@ import { toast } from '@ui/components/ui/sonner';
 import { Button } from '@ui/components/ui/button';
 import { Input } from '@ui/components/ui/input';
 import { Field, Label } from '@ui/components/ui/label';
+import { CollapsibleRegion } from '@ui/components/ui/motion/presence-primitives';
+import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
 import { Surface } from '@ui/components/ui/surface';
 import type { AlertStyle, LiveStageState } from '../../contracts/stage-contracts';
 import { stageService } from '../services/stage-service';
@@ -82,31 +84,33 @@ export function AlertsTabPanel({ stageState }: AlertsTabPanelProps) {
           {stageState.alertQueue.length > 0 ? ` (+${stageState.alertQueue.length} na fila)` : ''}.
         </p>
 
-        {stageState.activeAlert && (
-          <Surface
-            tone="positive"
-            border="left"
-            padding="bar-sm"
-            gap="md"
-            className="flex items-center justify-between"
-          >
-            <div className="min-w-0">
-              <p className="font-mono text-2xs uppercase tracking-wider text-live-soft">
-                {stageState.activeAlert.label}
-              </p>
-              <p className="truncate text-xs font-medium text-foreground">{stageState.activeAlert.message}</p>
-            </div>
-            <Button
-              size="sm"
-              variant="destructive"
-              onClick={() => void handleClearAlerts()}
-              title="Ocultar alerta imediatamente"
+        <CollapsibleRegion isOpen={Boolean(stageState.activeAlert)}>
+          {stageState.activeAlert && (
+            <Surface
+              tone="positive"
+              border="left"
+              padding="bar-sm"
+              gap="md"
+              className="flex items-center justify-between"
             >
-              <Trash2 className="h-3.5 w-3.5" />
-              <span>Remover</span>
-            </Button>
-          </Surface>
-        )}
+              <div className="min-w-0">
+                <p className="font-mono text-2xs uppercase tracking-wider text-live-soft">
+                  {stageState.activeAlert.label}
+                </p>
+                <p className="truncate text-xs font-medium text-foreground">{stageState.activeAlert.message}</p>
+              </div>
+              <Button
+                size="sm"
+                variant="destructive"
+                onClick={() => void handleClearAlerts()}
+                title="Ocultar alerta imediatamente"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>Remover</span>
+              </Button>
+            </Surface>
+          )}
+        </CollapsibleRegion>
       </div>
 
       <div className="flex flex-col gap-3.5 pt-5">
@@ -135,20 +139,19 @@ export function AlertsTabPanel({ stageState }: AlertsTabPanelProps) {
             <Label size="xs" tone="muted">
               Estilo
             </Label>
-            <div className="flex flex-wrap gap-1.5">
+            <SegmentedControl tone="recessed">
               {ALERT_STYLE_OPTIONS.map(styleOption => (
-                <Button
+                <SegmentedControlItem
                   key={styleOption.id}
-                  size="sm"
-                  variant={alertStyle.value === styleOption.id ? 'subtle' : 'secondary'}
+                  active={alertStyle.value === styleOption.id}
                   onClick={() => {
                     alertStyle.value = styleOption.id;
                   }}
                 >
                   {styleOption.label}
-                </Button>
+                </SegmentedControlItem>
               ))}
-            </div>
+            </SegmentedControl>
           </div>
           <div className="w-28 shrink-0">
             <Field label="Duração (seg)">

@@ -7,6 +7,7 @@ import { FileArchive, Globe, Music, Upload } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { FileInput } from '@ui/components/ui/file-input';
 import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
+import { PresencePanel } from '@ui/components/ui/motion/presence-primitives';
 import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
 import { Surface } from '@ui/components/ui/surface';
 import type { Song } from '../../contracts/song-contracts';
@@ -144,7 +145,7 @@ export function SongImporterModal({
     : 'Acervo & Editor de Músicas';
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="2xl" testId="song-importer-modal">
+    <Modal isOpen={isOpen} onClose={onClose} size="2xl" height="fixed-xl" testId="song-importer-modal">
       <ModalHeader
         icon={<Music className="h-4 w-4" strokeWidth={1.75} />}
         title={modalTitle}
@@ -167,7 +168,9 @@ export function SongImporterModal({
       />
 
       <ModalBody padding="lg">
-        <div className="text-xs">{renderImporterTabBody(activeTab, controller, songToEdit, defaultThemeBgId)}</div>
+        <PresencePanel contentKey={activeTab} direction="up" speed="micro" mode="enter-only">
+          <div className="text-xs">{renderImporterTabBody(activeTab, controller, songToEdit, defaultThemeBgId)}</div>
+        </PresencePanel>
       </ModalBody>
     </Modal>
   );
