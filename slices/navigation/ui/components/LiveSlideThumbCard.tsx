@@ -79,8 +79,8 @@ export function LiveSlideThumbCard({
       style={{ width: `${cardWidthPx}px` }}
       className={
         isActive
-          ? 'group relative z-10 flex shrink-0 scale-[1.06] flex-col overflow-hidden text-left'
-          : 'group relative flex shrink-0 scale-100 flex-col overflow-hidden text-left'
+          ? 'group relative z-10 flex shrink-0 -translate-y-1.5 scale-[1.1] flex-col overflow-hidden text-left'
+          : 'group relative flex shrink-0 translate-y-0 scale-100 flex-col overflow-hidden text-left'
       }
     >
       <Surface
@@ -118,7 +118,7 @@ export function LiveSlideThumbCard({
                 color: config.textColor,
                 textShadow: config.textShadow,
               }}
-              className="relative z-10 flex max-h-full w-full flex-col items-center justify-center gap-0.5 overflow-hidden px-2 py-1 text-2xs font-semibold leading-tight"
+              className="relative z-10 flex max-h-full w-full flex-col items-center justify-center gap-0.5 overflow-hidden px-2 py-1 text-3xs font-semibold leading-tight"
             >
               {cleanLines.slice(0, 4).map((line, lineIdx) => (
                 <p key={`${line}-${lineIdx}`} className="w-full truncate">
@@ -126,7 +126,7 @@ export function LiveSlideThumbCard({
                 </p>
               ))}
               {cleanSecondary.length > 0 && (
-                <p className="w-full truncate text-2xs font-normal opacity-80">{cleanSecondary[0]}</p>
+                <p className="w-full truncate text-3xs font-normal opacity-80">{cleanSecondary[0]}</p>
               )}
             </div>
           </>
