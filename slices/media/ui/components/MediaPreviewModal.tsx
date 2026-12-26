@@ -1,13 +1,14 @@
 /**
  * @module slices/media/ui/components/MediaPreviewModal
- * @description Lightbox em tela cheia com animação FLIP spring GPU-composited (`ui-layouts/media-modal`) para imagens, vídeos (sempre mutados e montados após o spring) e áudio.
+ * @description Lightbox com animação FLIP spring GPU-composited (`ui-layouts/media-modal`) para imagens, vídeos (sempre mutados e montados após o spring) e áudio (sem autoplay).
  */
 
 import { useSignal } from '@preact/signals-react';
 import { Button } from '@ui/components/ui/button';
+import { Music } from '@ui/components/ui/icons';
 import { Lightbox } from '@ui/components/ui/lightbox';
-import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
 import { isSkippingAnimations } from '@ui/components/ui/motion/MotionProvider';
+import { Surface } from '@ui/components/ui/surface';
 import type { MediaItem } from '../../contracts/media-contracts';
 import { getCachedMediaAspectRatio, setCachedMediaAspectRatio } from '../services/media-aspect-cache';
 import { getMediaStreamUrl, getMediaThumbUrl } from '../services/media-urls';
@@ -19,7 +20,7 @@ interface MediaPreviewModalProps {
   onApplyBackground: (item: MediaItem) => void;
 }
 
-interface VisualPreviewContentProps {
+interface PreviewContentProps {
   item: MediaItem | null;
   isOpen: boolean;
   isFullReady: boolean;
@@ -28,16 +29,34 @@ interface VisualPreviewContentProps {
   onMediaReady: (mediaId: string, width: number, height: number) => void;
 }
 
-function VisualPreviewContent({
-  item,
-  isOpen,
-  isFullReady,
-  shouldMountVideo,
-  onClose,
-  onMediaReady,
-}: VisualPreviewContentProps) {
+function PreviewContent({ item, isOpen, isFullReady, shouldMountVideo, onClose, onMediaReady }: PreviewContentProps) {
   if (!item) return null;
   const streamUrl = getMediaStreamUrl(item.id);
+
+  if (item.type === 'AUDIO') {
+    return (
+      <Surface
+        tone="elevated"
+        border="subtle"
+        radius="2xl"
+        padding="lg"
+        gap="md"
+        className="flex h-full w-full flex-col justify-between"
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <Surface tone="accent" radius="md" padding="sm" className="flex shrink-0 items-center justify-center">
+            <Music className="h-5 w-5 text-accent" strokeWidth={1.75} />
+          </Surface>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold text-foreground-strong">{item.name}</p>
+            <p className="truncate text-caption text-muted-foreground">Prévia de áudio (sem reprodução automática)</p>
+          </div>
+        </div>
+        <audio src={streamUrl} controls preload="metadata" className="w-full" />
+      </Surface>
+    );
+  }
+
   const thumbUrl = getMediaThumbUrl(item.id);
   const readyClass = isFullReady ? 'opacity-100' : 'opacity-0';
 
@@ -80,35 +99,33 @@ function VisualPreviewContent({
 }
 
 function resolvePreviewAspectRatio(
-  visualItem: MediaItem | null,
+  item: MediaItem | null,
   detectedRatio: { id: string; ratio: number } | null,
 ): number | undefined {
-  if (!visualItem) return undefined;
-  if (detectedRatio?.id === visualItem.id) return detectedRatio.ratio;
-  return getCachedMediaAspectRatio(visualItem.id, visualItem.resolution);
+  if (!item || item.type === 'AUDIO') return undefined;
+  if (detectedRatio?.id === item.id) return detectedRatio.ratio;
+  return getCachedMediaAspectRatio(item.id, item.resolution);
 }
 
-function canMountVideoPreview(visualItem: MediaItem | null, videoMountedId: string | null): boolean {
-  if (visualItem?.type !== 'VIDEO') return false;
-  return isSkippingAnimations() || videoMountedId === visualItem.id;
+function canMountVideoPreview(item: MediaItem | null, videoMountedId: string | null): boolean {
+  if (item?.type !== 'VIDEO') return false;
+  return isSkippingAnimations() || videoMountedId === item.id;
 }
 
 /**
- * Lightbox em tela cheia para imagens e vídeos (sempre mutados inicialmente por segurança durante cultos ao vivo;
- * vídeo só monta após o término da transição spring para evitar queda de frames em 4K),
- * ou modal compacto para prévia manual de áudio (sem autoplay).
+ * Lightbox unificado com transição FLIP spring GPU-composited para imagens, vídeos (mutados inicialmente e
+ * montados após o spring para fluidez em 4K) e faixas de áudio (modo compacto sem autoplay).
  */
 export function MediaPreviewModal({ item, onClose, onApplyBackground }: MediaPreviewModalProps) {
   const loadedMediaId = useSignal<string | null>(null);
   const videoMountedId = useSignal<string | null>(null);
   const detectedRatio = useSignal<{ id: string; ratio: number } | null>(null);
 
-  const isAudioOpen = item?.type === 'AUDIO';
-  const visualItem = item && item.type !== 'AUDIO' ? item : null;
-  const isVisualOpen = Boolean(visualItem);
-  const isFullReady = visualItem !== null && loadedMediaId.value === visualItem.id;
-  const shouldMountVideo = canMountVideoPreview(visualItem, videoMountedId.value);
-  const aspectRatio = resolvePreviewAspectRatio(visualItem, detectedRatio.value);
+  const isOpen = item !== null;
+  const isAudio = item?.type === 'AUDIO';
+  const isFullReady = item !== null && loadedMediaId.value === item.id;
+  const shouldMountVideo = canMountVideoPreview(item, videoMountedId.value);
+  const aspectRatio = resolvePreviewAspectRatio(item, detectedRatio.value);
 
   const handleMediaReady = (mediaId: string, width: number, height: number) => {
     loadedMediaId.value = mediaId;
@@ -124,50 +141,43 @@ export function MediaPreviewModal({ item, onClose, onApplyBackground }: MediaPre
   };
 
   return (
-    <>
-      <Modal isOpen={isAudioOpen} onClose={handleClose} size="sm" height="auto" testId="media-preview-modal">
-        <ModalHeader title={isAudioOpen ? item.name : ''} onClose={handleClose} />
-        <ModalBody padding="md" scrollable={false}>
-          {isAudioOpen && <audio src={getMediaStreamUrl(item.id)} controls preload="metadata" className="w-full" />}
-        </ModalBody>
-      </Modal>
-
-      <Lightbox
-        isOpen={isVisualOpen}
-        onClose={handleClose}
-        originSelector={visualItem ? `[data-media-thumb="${visualItem.id}"]` : undefined}
-        aspectRatio={aspectRatio}
-        title={visualItem?.name}
-        testId="media-preview-modal"
-        onOpenComplete={() => {
-          if (visualItem?.type === 'VIDEO' && videoMountedId.value !== visualItem.id) {
-            videoMountedId.value = visualItem.id;
-          }
-        }}
-        action={
-          visualItem && (
-            <Button
-              variant="accent"
-              size="sm"
-              onClick={() => {
-                onApplyBackground(visualItem);
-                handleClose();
-              }}
-            >
-              Projetar no Telão
-            </Button>
-          )
+    <Lightbox
+      isOpen={isOpen}
+      onClose={handleClose}
+      size={isAudio ? 'compact' : 'full'}
+      originSelector={item ? `[data-media-thumb="${item.id}"]` : undefined}
+      aspectRatio={aspectRatio}
+      title={isAudio ? undefined : item?.name}
+      testId="media-preview-modal"
+      onOpenComplete={() => {
+        if (item?.type === 'VIDEO' && videoMountedId.value !== item.id) {
+          videoMountedId.value = item.id;
         }
-      >
-        <VisualPreviewContent
-          item={visualItem}
-          isOpen={isVisualOpen}
-          isFullReady={isFullReady}
-          shouldMountVideo={shouldMountVideo}
-          onClose={handleClose}
-          onMediaReady={handleMediaReady}
-        />
-      </Lightbox>
-    </>
+      }}
+      action={
+        item &&
+        !isAudio && (
+          <Button
+            variant="accent"
+            size="sm"
+            onClick={() => {
+              onApplyBackground(item);
+              handleClose();
+            }}
+          >
+            Projetar no Telão
+          </Button>
+        )
+      }
+    >
+      <PreviewContent
+        item={item}
+        isOpen={isOpen}
+        isFullReady={isFullReady}
+        shouldMountVideo={shouldMountVideo}
+        onClose={handleClose}
+        onMediaReady={handleMediaReady}
+      />
+    </Lightbox>
   );
 }
