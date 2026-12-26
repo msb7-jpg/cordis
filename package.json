@@ -65,6 +65,7 @@
     "fast-xml-parser": "^5.12.1",
     "fflate": "^0.8.3",
     "lucide-react": "^0.475.0",
+    "motion": "^15.0.3",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

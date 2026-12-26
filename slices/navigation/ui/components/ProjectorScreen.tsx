@@ -7,6 +7,7 @@ import type { ScreenState } from '@cordis/core';
 import type { LiveStageState, LowerThirdAlert } from '@slices/stage/contracts/stage-contracts';
 import { LowerThirdOverlay } from '@slices/stage/ui/components/LowerThirdOverlay';
 import { Badge } from '@ui/components/ui/badge';
+import { OverlayPresence, PresencePanel } from '@ui/components/ui/motion/presence-primitives';
 import { Surface } from '@ui/components/ui/surface';
 import { BackgroundVideoLoop } from './BackgroundVideoLoop';
 import { ForegroundTextDisplay } from './ForegroundTextDisplay';
@@ -52,12 +53,22 @@ function ProjectorForegroundLayer({
   stageState,
 }: Pick<ProjectorStageLayersProps, 'clearText' | 'mode' | 'foreground' | 'effectiveConfig' | 'stageState'>) {
   const isPptxImageSlide = mode === 'PPTX' && Boolean(foreground.imageUrl);
-  if (clearText && !isPptxImageSlide) return null;
-  if (mode === 'COUNTDOWN') {
-    return <CountdownOverlayDisplay timer={stageState?.timer} foreground={foreground} config={effectiveConfig} />;
-  }
-  if (mode === 'MEDIA') return null;
-  return <ForegroundTextDisplay foreground={foreground} mode={mode} config={effectiveConfig} isPreview={false} />;
+  const isHidden = (clearText && !isPptxImageSlide) || mode === 'MEDIA';
+  const layerKey = `${mode}:${foreground.slideIndex}:${foreground.reference ?? ''}:${foreground.imageUrl ?? ''}:${foreground.content.join('|')}`;
+  const body =
+    mode === 'COUNTDOWN' ? (
+      <CountdownOverlayDisplay timer={stageState?.timer} foreground={foreground} config={effectiveConfig} />
+    ) : (
+      <ForegroundTextDisplay foreground={foreground} mode={mode} config={effectiveConfig} isPreview={false} />
+    );
+
+  return (
+    <OverlayPresence isOpen={!isHidden} contentKey="projector-fg" anchor="none" className="absolute inset-0 z-30">
+      <PresencePanel contentKey={layerKey} speed="micro" mode="sync" className="h-full w-full">
+        {body}
+      </PresencePanel>
+    </OverlayPresence>
+  );
 }
 
 function ProjectorStageLayers(props: ProjectorStageLayersProps) {

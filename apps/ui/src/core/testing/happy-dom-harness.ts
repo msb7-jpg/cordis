@@ -4,8 +4,9 @@
  */
 
 import { Window } from 'happy-dom';
-import { act, type ReactElement } from 'react';
+import { act, createElement, type ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
+import { MotionProvider, setSkipAnimations } from '@ui/components/ui/motion/MotionProvider';
 
 const GLOBAL_KEYS = [
   'window',
@@ -19,6 +20,7 @@ const GLOBAL_KEYS = [
   'KeyboardEvent',
   'DocumentFragment',
   'ResizeObserver',
+  'getComputedStyle',
   'IS_REACT_ACT_ENVIRONMENT',
 ] as const;
 
@@ -89,6 +91,7 @@ function installDomGlobals(domWindow: Window): void {
   setGlobalValue('KeyboardEvent', domWindow.KeyboardEvent);
   setGlobalValue('DocumentFragment', domWindow.DocumentFragment);
   setGlobalValue('ResizeObserver', NoopResizeObserver);
+  setGlobalValue('getComputedStyle', domWindow.getComputedStyle.bind(domWindow));
   setGlobalValue('IS_REACT_ACT_ENVIRONMENT', true);
 }
 
@@ -103,6 +106,7 @@ export async function renderInHappyDom(
   assertion: (handle: MountedDomHandle) => void | Promise<void>,
 ): Promise<void> {
   const savedGlobals = captureGlobals();
+  const previousSkipAnimations = setSkipAnimations(true);
   const domWindow = new Window({ url: 'http://localhost:3000' });
   installDomGlobals(domWindow);
 
@@ -142,14 +146,18 @@ export async function renderInHappyDom(
 
   try {
     await act(async () => {
-      root.render(element);
+      root.render(createElement(MotionProvider, null, element));
     });
     await assertion(handle);
   } finally {
-    await act(async () => {
-      root.unmount();
-    });
-    await domWindow.happyDOM.close();
-    restoreGlobals(savedGlobals);
+    try {
+      await act(async () => {
+        root.unmount();
+      });
+    } finally {
+      await domWindow.happyDOM.close();
+      setSkipAnimations(previousSkipAnimations);
+      restoreGlobals(savedGlobals);
+    }
   }
 }

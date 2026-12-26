@@ -1,5 +1,7 @@
 import type { ButtonHTMLAttributes } from 'react';
+import { m } from 'motion/react';
 import { cn } from '@ui/lib/utils';
+import { STUDIO_TRANSITION } from './motion/tokens';
 
 export interface SwitchProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange'> {
   checked: boolean;
@@ -7,7 +9,7 @@ export interface SwitchProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
 }
 
 /**
- * Interruptor binário acessível (role="switch") no padrão Slate Pro Studio.
+ * Interruptor binário acessível (role="switch") no padrão Slate Pro Studio com transição spring.
  */
 export function Switch({ checked, onCheckedChange, className, disabled, ...props }: SwitchProps) {
   return (
@@ -24,10 +26,13 @@ export function Switch({ checked, onCheckedChange, className, disabled, ...props
       )}
       {...props}
     >
-      <span
+      <m.span
+        initial={false}
+        animate={{ x: checked ? 20 : 4 }}
+        transition={STUDIO_TRANSITION.tactileSpring}
         className={cn(
-          'inline-block h-3.5 w-3.5 rounded-full transition-transform',
-          checked ? 'translate-x-5 bg-accent shadow-sm' : 'translate-x-1 bg-muted-foreground',
+          'inline-block h-3.5 w-3.5 rounded-full transition-colors',
+          checked ? 'bg-accent shadow-sm' : 'bg-muted-foreground',
         )}
       />
     </button>

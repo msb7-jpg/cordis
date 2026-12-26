@@ -1,8 +1,10 @@
 import { useEffect, type HTMLAttributes, type ReactNode } from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
+import { AnimatePresence, m } from 'motion/react';
 import { X } from '@ui/components/ui/icons';
 import { cn } from '@ui/lib/utils';
 import { Button } from './button';
+import { OVERLAY_OFFSET_PX, STUDIO_TRANSITION } from './motion/tokens';
 
 const ESCAPE_KEYS = new Set(['Escape']);
 
@@ -67,28 +69,50 @@ export function Modal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, closeOnEscape, onClose]);
 
-  if (!isOpen) return null;
+  const isTopAligned = align === 'top';
 
   return (
-    <div
-      data-slot="modal-backdrop"
-      onClick={closeOnBackdropClick ? onClose : undefined}
-      className={cn(
-        'fixed inset-0 z-50 flex justify-center bg-backdrop p-4 backdrop-blur-xs select-none',
-        align === 'top' ? 'items-start pt-20' : 'items-center',
+    <AnimatePresence initial={false}>
+      {isOpen && (
+        <m.div
+          key="modal-backdrop"
+          data-slot="modal-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={STUDIO_TRANSITION.fast}
+          onClick={closeOnBackdropClick ? onClose : undefined}
+          className={cn(
+            'fixed inset-0 z-50 flex justify-center bg-backdrop p-4 backdrop-blur-xs select-none',
+            isTopAligned ? 'items-start pt-20' : 'items-center',
+          )}
+        >
+          <m.div
+            key="modal-dialog"
+            data-slot="modal-dialog"
+            role="dialog"
+            aria-modal="true"
+            data-testid={testId}
+            initial={
+              isTopAligned
+                ? { opacity: 0, y: -OVERLAY_OFFSET_PX.panel, scale: 0.985 }
+                : { opacity: 0, scale: 0.965, y: OVERLAY_OFFSET_PX.subtle }
+            }
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={
+              isTopAligned
+                ? { opacity: 0, y: -OVERLAY_OFFSET_PX.subtle, scale: 0.985 }
+                : { opacity: 0, scale: 0.975, y: OVERLAY_OFFSET_PX.subtle }
+            }
+            transition={STUDIO_TRANSITION.base}
+            onClick={event => event.stopPropagation()}
+            className={cn(modalDialogVariants({ size, height }), className)}
+          >
+            {children}
+          </m.div>
+        </m.div>
       )}
-    >
-      <div
-        data-slot="modal-dialog"
-        role="dialog"
-        aria-modal="true"
-        data-testid={testId}
-        onClick={event => event.stopPropagation()}
-        className={cn(modalDialogVariants({ size, height }), className)}
-      >
-        {children}
-      </div>
-    </div>
+    </AnimatePresence>
   );
 }
 

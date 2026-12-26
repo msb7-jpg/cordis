@@ -4,6 +4,7 @@
  */
 
 import type { ActionCommand, ScreenState } from '@cordis/core';
+import { CollapsibleRegion } from '@ui/components/ui/motion/presence-primitives';
 import { Surface } from '@ui/components/ui/surface';
 import {
   DEFAULT_PROJECTOR_CONFIG,
@@ -115,7 +116,7 @@ export function LiveSlideStrip({
         }}
       />
 
-      {!isMinimized && (
+      <CollapsibleRegion isOpen={!isMinimized}>
         <div
           ref={scrollContainerRef}
           onWheel={handleHorizontalWheel}
@@ -135,7 +136,7 @@ export function LiveSlideStrip({
             />
           ))}
         </div>
-      )}
+      </CollapsibleRegion>
     </Surface>
   );
 }

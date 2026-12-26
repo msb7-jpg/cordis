@@ -1,6 +1,10 @@
-import type { ButtonHTMLAttributes, HTMLAttributes } from 'react';
+import { createContext, useContext, useId, type ButtonHTMLAttributes, type HTMLAttributes } from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
+import { m } from 'motion/react';
 import { cn } from '@ui/lib/utils';
+import { STUDIO_TRANSITION } from './motion/tokens';
+
+const SegmentedControlContext = createContext<string | null>(null);
 
 export const segmentedControlVariants = cva('rounded-lg border border-border bg-surface p-1 gap-0.5 shrink-0', {
   variants: {
@@ -31,20 +35,26 @@ export interface SegmentedControlProps
     VariantProps<typeof segmentedControlVariants> {}
 
 /**
- * Container para controles segmentados e abas de navegação interna.
+ * Container para controles segmentados e abas de navegação interna com indicador deslizante compartilhado.
  */
-export function SegmentedControl({ className, layout, columns, tone, ...props }: SegmentedControlProps) {
+export function SegmentedControl({ className, layout, columns, tone, children, ...props }: SegmentedControlProps) {
+  const indicatorLayoutId = useId();
+
   return (
-    <div
-      data-slot="segmented-control"
-      className={cn(segmentedControlVariants({ layout, columns, tone }), className)}
-      {...props}
-    />
+    <SegmentedControlContext.Provider value={indicatorLayoutId}>
+      <div
+        data-slot="segmented-control"
+        className={cn(segmentedControlVariants({ layout, columns, tone }), className)}
+        {...props}
+      >
+        {children}
+      </div>
+    </SegmentedControlContext.Provider>
   );
 }
 
 export const segmentedControlItemVariants = cva(
-  'flex items-center justify-center rounded-md font-medium transition cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-border-focus',
+  'relative flex items-center justify-center rounded-md font-medium transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-border-focus',
   {
     variants: {
       orientation: {
@@ -52,7 +62,7 @@ export const segmentedControlItemVariants = cva(
         vertical: 'flex-col gap-0.5 py-1.5 text-caption',
       },
       active: {
-        true: 'bg-elevated text-foreground shadow-sm',
+        true: 'text-foreground',
         false: 'text-muted-foreground hover:text-foreground-secondary',
       },
       highlighted: {
@@ -73,8 +83,7 @@ export interface SegmentedControlItemProps
     VariantProps<typeof segmentedControlItemVariants> {}
 
 /**
- * Item de controle segmentado renderizado como `<button type="button">` para
- * preservar semântica e contratos de acessibilidade.
+ * Item de controle segmentado renderizado como `<button type="button">` com indicador ativo animado.
  */
 export function SegmentedControlItem({
   className,
@@ -82,14 +91,34 @@ export function SegmentedControlItem({
   active,
   highlighted,
   type = 'button',
+  children,
   ...props
 }: SegmentedControlItemProps) {
+  const indicatorLayoutId = useContext(SegmentedControlContext);
+  const contentClassName =
+    orientation === 'vertical'
+      ? 'relative z-10 flex flex-col items-center justify-center gap-0.5'
+      : 'relative z-10 flex flex-row items-center justify-center gap-1.5';
+
   return (
     <button
       data-slot="segmented-control-item"
       type={type}
       className={cn(segmentedControlItemVariants({ orientation, active, highlighted }), className)}
       {...props}
-    />
+    >
+      {active && !highlighted && indicatorLayoutId && (
+        <m.span
+          layoutId={`segmented-indicator-${indicatorLayoutId}`}
+          aria-hidden="true"
+          transition={STUDIO_TRANSITION.tabSpring}
+          className="pointer-events-none absolute inset-0 rounded-md bg-elevated shadow-sm"
+        />
+      )}
+      {active && !highlighted && !indicatorLayoutId && (
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-md bg-elevated shadow-sm" />
+      )}
+      <span className={contentClassName}>{children}</span>
+    </button>
   );
 }

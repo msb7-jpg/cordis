@@ -1,7 +1,9 @@
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from 'react';
+import { m } from 'motion/react';
 import { cn } from '@ui/lib/utils';
 import { Button } from './button';
 import { Kbd } from './kbd';
+import { STUDIO_TRANSITION } from './motion/tokens';
 import { Separator } from './separator';
 
 export interface ContextMenuProps {
@@ -31,9 +33,12 @@ export function ContextMenu({ left, top, onClose, testId, width = 'md', classNam
           onClose();
         }}
       />
-      <div
+      <m.div
         role="menu"
         data-testid={testId}
+        initial={{ opacity: 0, scale: 0.96 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={STUDIO_TRANSITION.micro}
         style={{ left, top }}
         onClick={event => event.stopPropagation()}
         onContextMenu={event => {
@@ -41,13 +46,13 @@ export function ContextMenu({ left, top, onClose, testId, width = 'md', classNam
           event.stopPropagation();
         }}
         className={cn(
-          'fixed z-50 rounded-lg border border-border bg-canvas/85 backdrop-blur-md py-1 text-xs shadow-2xl',
+          'fixed z-50 origin-top-left rounded-lg border border-border bg-canvas/85 backdrop-blur-md py-1 text-xs shadow-2xl',
           widthClass,
           className,
         )}
       >
         {children}
-      </div>
+      </m.div>
     </>
   );
 }

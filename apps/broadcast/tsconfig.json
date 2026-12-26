@@ -6,7 +6,8 @@
     "baseUrl": ".",
     "paths": {
       "@cordis/core": ["../../packages/core/src/index.ts"],
-      "@slices/*": ["../../slices/*"]
+      "@slices/*": ["../../slices/*"],
+      "@ui/*": ["../ui/src/*"]
     }
   }
 }

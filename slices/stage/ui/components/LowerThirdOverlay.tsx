@@ -5,6 +5,7 @@
  */
 
 import { Bell, AlertTriangle } from '@ui/components/ui/icons';
+import { RetainedOverlay } from '@ui/components/ui/motion/presence-primitives';
 import { Surface, type SurfaceProps } from '@ui/components/ui/surface';
 import type { LowerThirdAlert } from '../../contracts/stage-contracts';
 
@@ -47,42 +48,50 @@ const ALERT_STYLE_TOKENS: Record<LowerThirdAlert['style'], AlertStyleTokens> = {
  * Renderiza o banner sobreposto (Lower Third) para avisos emergenciais (berçário, estacionamento, recados).
  */
 export function LowerThirdOverlay({ alert }: LowerThirdOverlayProps) {
-  if (!alert) {
-    return null;
-  }
-
-  const tokens = ALERT_STYLE_TOKENS[alert.style];
-  const isUrgent = alert.style === 'urgent';
-  const showLabel = alert.style !== 'minimal' && Boolean(alert.label);
-  const positionClass = alert.position === 'top' ? 'top-6' : 'bottom-8';
+  const anchor = alert?.position === 'top' ? 'top' : 'bottom';
+  const positionClass = anchor === 'top' ? 'top-6' : 'bottom-8';
 
   return (
-    <div
-      className={`pointer-events-none absolute inset-x-0 ${positionClass} z-50 flex justify-center px-8 select-none`}
+    <RetainedOverlay
+      item={alert}
+      getKey={item => `${item.style}-${item.position}-${item.label ?? ''}-${item.message}`}
+      anchor={anchor}
+      className={`pointer-events-none absolute inset-x-0 ${positionClass} z-50 flex justify-center select-none`}
     >
-      <Surface
-        tone={tokens.tone}
-        border={tokens.border}
-        radius="xl"
-        padding="x-lg"
-        gap="lg"
-        shadow="2xl"
-        motion="transition"
-        className="flex max-w-4xl items-center"
-      >
-        <Surface tone={tokens.iconTone} radius="lg" className="flex h-9 w-9 shrink-0 items-center justify-center">
-          {isUrgent ? <AlertTriangle className="h-5 w-5" /> : <Bell className="h-5 w-5" />}
-        </Surface>
+      {activeAlert => {
+        const tokens = ALERT_STYLE_TOKENS[activeAlert.style];
+        const isUrgent = activeAlert.style === 'urgent';
+        const showLabel = activeAlert.style !== 'minimal' && Boolean(activeAlert.label);
 
-        <div className="flex flex-col">
-          {showLabel && (
-            <span className={`font-mono text-caption font-bold tracking-widest uppercase ${tokens.labelClass}`}>
-              {alert.label}
-            </span>
-          )}
-          <p className="text-lg font-semibold leading-snug tracking-tight text-foreground-strong">{alert.message}</p>
-        </div>
-      </Surface>
-    </div>
+        return (
+          <div className="flex w-full justify-center px-8">
+            <Surface
+              tone={tokens.tone}
+              border={tokens.border}
+              radius="xl"
+              padding="x-lg"
+              gap="lg"
+              shadow="2xl"
+              className="flex max-w-4xl items-center"
+            >
+              <Surface tone={tokens.iconTone} radius="lg" className="flex h-9 w-9 shrink-0 items-center justify-center">
+                {isUrgent ? <AlertTriangle className="h-5 w-5" /> : <Bell className="h-5 w-5" />}
+              </Surface>
+
+              <div className="flex flex-col">
+                {showLabel && (
+                  <span className={`font-mono text-caption font-bold tracking-widest uppercase ${tokens.labelClass}`}>
+                    {activeAlert.label}
+                  </span>
+                )}
+                <p className="text-lg font-semibold leading-snug tracking-tight text-foreground-strong">
+                  {activeAlert.message}
+                </p>
+              </div>
+            </Surface>
+          </div>
+        );
+      }}
+    </RetainedOverlay>
   );
 }

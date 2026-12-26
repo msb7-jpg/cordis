@@ -10,6 +10,7 @@ import { BibleWorkspacePanel } from '@slices/bible/ui/components/BibleWorkspaceP
 import { TextNoteWorkspacePanel } from '@slices/liturgy/ui/components/TextNoteWorkspacePanel';
 import { SongStanzaGrid } from '@slices/songs/ui/components/SongStanzaGrid';
 import { EmptyState } from '@ui/components/ui/empty-state';
+import { PresencePanel } from '@ui/components/ui/motion/presence-primitives';
 import { Surface } from '@ui/components/ui/surface';
 import type { WorkspaceItem } from '../hooks/operator-projection-helpers';
 import type {
@@ -18,6 +19,7 @@ import type {
   WorkspaceTextPptxOptions,
 } from '../types/operator-workspace-types';
 import { PptxWorkspacePanel } from './PptxWorkspacePanel';
+import { isWorkspaceItemLive, resolvePptxData, resolveTargetBible } from './operator-workspace-view-helpers';
 
 interface OperatorWorkspacePanelProps {
   state: ScreenState;
@@ -28,47 +30,6 @@ interface OperatorWorkspacePanelProps {
   songs: WorkspaceSongOptions;
   bible: WorkspaceBibleOptions;
   handlers: WorkspaceTextPptxOptions;
-}
-
-function matchesWorkspaceItemId(workspaceItem: WorkspaceItem, activeItemId: string | null): boolean {
-  if (workspaceItem.type === 'SONG') return activeItemId === workspaceItem.songId;
-  if (workspaceItem.type === 'BIBLE') {
-    return workspaceItem.lookup !== null && activeItemId === `bible_${workspaceItem.lookup.reference}`;
-  }
-  if (workspaceItem.type === 'TEXT') return activeItemId === workspaceItem.itemId;
-  return !workspaceItem.deckId || activeItemId === workspaceItem.deckId;
-}
-
-function isWorkspaceItemLive(workspaceItem: WorkspaceItem | null, state: ScreenState): boolean {
-  if (!workspaceItem) return state.mode !== 'EMPTY';
-  return state.mode === workspaceItem.type && matchesWorkspaceItemId(workspaceItem, state.activeItemId);
-}
-
-function resolvePptxData(workspaceItem: WorkspaceItem | null, state: ScreenState) {
-  if (workspaceItem?.type === 'PPTX') {
-    return {
-      slides: workspaceItem.slides,
-      deckTitle: workspaceItem.title || 'Apresentação',
-      pptxItem: workspaceItem,
-    };
-  }
-  if (!workspaceItem && state.mode === 'PPTX' && state.foreground.slides?.length) {
-    return {
-      slides: state.foreground.slides,
-      deckTitle: state.foreground.title || 'Apresentação',
-      pptxItem: null,
-    };
-  }
-  return null;
-}
-
-function resolveTargetBible(
-  workspaceItem: WorkspaceItem | null,
-  activeBible: BibleLookupResponse | null,
-): { shouldShowExplorer: boolean; lookup: BibleLookupResponse | null } {
-  if (workspaceItem?.type === 'BIBLE') return { shouldShowExplorer: true, lookup: workspaceItem.lookup };
-  if (!workspaceItem && activeBible) return { shouldShowExplorer: true, lookup: activeBible };
-  return { shouldShowExplorer: false, lookup: null };
 }
 
 function renderTextNoteWorkspace(
@@ -136,57 +97,94 @@ function renderSongWorkspace(props: OperatorWorkspacePanelProps) {
   );
 }
 
+function resolveSongWorkspaceKey(props: OperatorWorkspacePanelProps): string {
+  if (props.songs.isLoadingSongDetail) return 'song-loading';
+  return props.songs.currentSong?.id ?? 'song-empty';
+}
+
+function renderPptxWorkspace(
+  pptxData: NonNullable<ReturnType<typeof resolvePptxData>>,
+  props: OperatorWorkspacePanelProps,
+) {
+  const { state, workspaceItem, workspaceFocusedIndex, setWorkspaceFocusedIndex, dispatch, handlers } = props;
+  return (
+    <PptxWorkspacePanel
+      slides={pptxData.slides}
+      deckTitle={pptxData.deckTitle}
+      pptxItem={pptxData.pptxItem}
+      liveSlideIndex={state.foreground.slideIndex}
+      isLive={isWorkspaceItemLive(workspaceItem, state)}
+      workspaceFocusedIndex={workspaceFocusedIndex}
+      setWorkspaceFocusedIndex={setWorkspaceFocusedIndex}
+      dispatch={dispatch}
+      onDeckRerendered={handlers.onDeckRerendered}
+    />
+  );
+}
+
+function renderBibleWorkspace(lookup: BibleLookupResponse | null, props: OperatorWorkspacePanelProps) {
+  const { state, workspaceFocusedIndex, setWorkspaceFocusedIndex, bible } = props;
+  return (
+    <BibleWorkspacePanel
+      activeBible={lookup}
+      liveItemId={state.activeItemId}
+      liveSlideIndex={state.foreground.slideIndex}
+      isBibleLive={state.mode === 'BIBLE'}
+      focusedIndex={workspaceFocusedIndex}
+      dualVersion={bible.dualBibleVersion}
+      onChangeDualVersion={bible.onChangeDualVersion}
+      onProjectVerse={(targetLookup, verseIdx) => {
+        setWorkspaceFocusedIndex(verseIdx);
+        bible.onProjectBibleVerse(targetLookup, verseIdx);
+      }}
+      onSelectVerse={verseIdx => setWorkspaceFocusedIndex(verseIdx)}
+      onAddVerseToLiturgy={bible.onAddBibleToLiturgy}
+      onOpenBibleStudio={bible.onOpenBibleStudio}
+    />
+  );
+}
+
+function resolveWorkspaceView(props: OperatorWorkspacePanelProps): { key: string; content: React.ReactNode } {
+  const pptxData = resolvePptxData(props.workspaceItem, props.state);
+  if (pptxData) {
+    return {
+      key: `pptx:${pptxData.pptxItem?.deckId ?? pptxData.deckTitle}`,
+      content: renderPptxWorkspace(pptxData, props),
+    };
+  }
+  if (props.workspaceItem?.type === 'TEXT') {
+    return { key: `text:${props.workspaceItem.itemId}`, content: renderTextNoteWorkspace(props.workspaceItem, props) };
+  }
+  const bibleTarget = resolveTargetBible(props.workspaceItem, props.bible.activeBible);
+  if (bibleTarget.shouldShowExplorer) {
+    return {
+      key: `bible:${bibleTarget.lookup?.reference ?? 'explorer'}`,
+      content: renderBibleWorkspace(bibleTarget.lookup, props),
+    };
+  }
+  return {
+    key: `song:${resolveSongWorkspaceKey(props)}`,
+    content: (
+      <Surface as="section" tone="canvas" padding="md" overflow="y-auto" className="flex h-full flex-col">
+        {renderSongWorkspace(props)}
+      </Surface>
+    ),
+  };
+}
+
 /**
- * Renderiza o conteúdo ativo no Workspace central (PPTX, Texto, Bíblia ou Música).
+ * Renderiza o conteúdo ativo no Workspace central (PPTX, Texto, Bíblia ou Música) com transição suave.
  */
 export function OperatorWorkspacePanel(props: OperatorWorkspacePanelProps) {
-  const { state, workspaceItem, workspaceFocusedIndex, setWorkspaceFocusedIndex, bible, dispatch, handlers } = props;
-  const pptxData = resolvePptxData(workspaceItem, state);
-  if (pptxData) {
-    return (
-      <PptxWorkspacePanel
-        slides={pptxData.slides}
-        deckTitle={pptxData.deckTitle}
-        pptxItem={pptxData.pptxItem}
-        liveSlideIndex={state.foreground.slideIndex}
-        isLive={isWorkspaceItemLive(workspaceItem, state)}
-        workspaceFocusedIndex={workspaceFocusedIndex}
-        setWorkspaceFocusedIndex={setWorkspaceFocusedIndex}
-        dispatch={dispatch}
-        onDeckRerendered={handlers.onDeckRerendered}
-      />
-    );
-  }
-
-  if (workspaceItem?.type === 'TEXT') {
-    return renderTextNoteWorkspace(workspaceItem, props);
-  }
-
-  const bibleTarget = resolveTargetBible(workspaceItem, bible.activeBible);
-  if (bibleTarget.shouldShowExplorer) {
-    return (
-      <BibleWorkspacePanel
-        activeBible={bibleTarget.lookup}
-        liveItemId={state.activeItemId}
-        liveSlideIndex={state.foreground.slideIndex}
-        isBibleLive={state.mode === 'BIBLE'}
-        focusedIndex={workspaceFocusedIndex}
-        dualVersion={bible.dualBibleVersion}
-        onChangeDualVersion={bible.onChangeDualVersion}
-        onProjectVerse={(lookup, verseIdx) => {
-          setWorkspaceFocusedIndex(verseIdx);
-          bible.onProjectBibleVerse(lookup, verseIdx);
-        }}
-        onSelectVerse={verseIdx => setWorkspaceFocusedIndex(verseIdx)}
-        onAddVerseToLiturgy={bible.onAddBibleToLiturgy}
-        onOpenBibleStudio={bible.onOpenBibleStudio}
-      />
-    );
-  }
-
+  const { key, content } = resolveWorkspaceView(props);
   return (
-    <Surface as="section" tone="canvas" padding="md" overflow="y-auto" className="flex h-full flex-col">
-      {renderSongWorkspace(props)}
-    </Surface>
+    <PresencePanel
+      contentKey={key}
+      direction="up"
+      speed="fast"
+      className="flex h-full min-h-0 flex-1 flex-col overflow-hidden"
+    >
+      {content}
+    </PresencePanel>
   );
 }
