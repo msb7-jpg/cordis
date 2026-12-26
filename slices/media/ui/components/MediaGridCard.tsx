@@ -30,6 +30,7 @@ function MediaThumb({ item }: { item: MediaItem }) {
       <img
         src={thumbUrl}
         alt={item.name}
+        draggable={false}
         loading="lazy"
         decoding="async"
         data-loaded={isLoaded.value ? 'true' : 'false'}
@@ -49,6 +50,7 @@ function MediaThumb({ item }: { item: MediaItem }) {
       <img
         src={fallbackThumbUrl}
         alt={item.name}
+        draggable={false}
         data-loaded={isLoaded.value ? 'true' : 'false'}
         onLoad={() => {
           isLoaded.value = true;

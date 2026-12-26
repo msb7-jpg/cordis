@@ -39,6 +39,7 @@ function DeckCoverThumb({ deck, isRerendering }: { deck: PptxPresentation; isRer
       <img
         src={coverUrl}
         alt={deck.title}
+        draggable={false}
         loading="lazy"
         decoding="async"
         data-loaded={isLoaded.value ? 'true' : 'false'}

@@ -106,3 +106,19 @@ export function splitDisplayFileName(
   }
   return { stem: displayName, extension };
 }
+
+const INTERNAL_CORDIS_DRAG_TYPES = [
+  'application/cordis-move-ids',
+  'application/cordis-item',
+  'application/cordis-items',
+] as const;
+
+/**
+ * Indica se um evento de drag-and-drop originou de um card interno do Cordis (e não de arquivos do SO).
+ *
+ * @param dataTransfer - Objeto `DataTransfer` do evento de arrasto.
+ * @returns Verdadeiro quando o payload contém um tipo MIME interno do Cordis.
+ */
+export function isInternalCordisDrag(dataTransfer: DataTransfer): boolean {
+  return INTERNAL_CORDIS_DRAG_TYPES.some(mimeType => dataTransfer.types.includes(mimeType));
+}

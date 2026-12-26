@@ -21,6 +21,7 @@ import {
   type MediaGridCardActionHandlers,
   type MediaGridContextValue,
 } from '../context/MediaGridContext';
+import { isInternalCordisDrag } from './media-grid-card-helpers';
 import {
   resolveStatusMode,
   createGridOverlayActions,
@@ -108,6 +109,7 @@ export function MediaGridPanel({
       overflow="hidden"
       onDragOver={event => event.preventDefault()}
       onDrop={event => {
+        if (isInternalCordisDrag(event.dataTransfer)) return;
         if (!event.dataTransfer.files?.length) return;
         event.preventDefault();
         void actions.uploadFiles(event.dataTransfer.files);
