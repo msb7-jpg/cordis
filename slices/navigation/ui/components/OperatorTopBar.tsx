@@ -7,6 +7,7 @@ import { Download, Search, WifiOff } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Kbd } from '@ui/components/ui/kbd';
+import { Separator } from '@ui/components/ui/separator';
 import { Surface } from '@ui/components/ui/surface';
 import type {
   OperatorTopBarEventOptions,
@@ -17,6 +18,7 @@ import { TopBarElapsedClock } from './TopBarElapsedClock';
 import { TopBarEventMenu } from './TopBarEventMenu';
 import { TopBarMonitorButton } from './TopBarMonitorButton';
 import { TopBarStageStatusButtons } from './TopBarStageStatusButtons';
+import { TopBarToolSlots } from './TopBarToolSlots';
 import { TopBarToolsMenu } from './TopBarToolsMenu';
 import { WindowControls } from './WindowControls';
 
@@ -119,6 +121,11 @@ export function OperatorTopBar({ status, event, tools }: OperatorTopBarProps) {
         </span>
 
         <TopBarEventMenu event={event} />
+
+        <Separator orientation="vertical" spacing="none" className="hidden h-4 lg:block" />
+        <div className="hidden lg:flex">
+          <TopBarToolSlots status={status} tools={tools} />
+        </div>
 
         <TopBarConnectionBadge isConnected={isConnected} />
       </div>

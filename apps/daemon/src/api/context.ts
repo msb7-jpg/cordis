@@ -12,6 +12,7 @@ import type { KeymapRepository } from '@slices/keymap';
 import type { MediaRepository } from '@slices/media';
 import type { MediaPlayerStateRepository } from '@slices/media/daemon/media-player-state-repository';
 import type { DisplayRepository } from '@slices/navigation';
+import type { SettingsRepository } from '@slices/navigation/daemon/settings-repository';
 import type { CliConfigRepository } from '@slices/navigation/daemon/cli-config-repository';
 import type { WsClientCounts } from '@slices/navigation/contracts/cli-contracts';
 import type { StageEngine } from '@slices/stage';
@@ -35,6 +36,7 @@ export interface ApiContext {
   mediaRepo: MediaRepository;
   playerStateRepo?: MediaPlayerStateRepository;
   displayRepo: DisplayRepository;
+  settingsRepo?: SettingsRepository;
   cliConfigRepo?: CliConfigRepository;
   operatorSessionNonce?: string;
   getClientCounts?: () => WsClientCounts;

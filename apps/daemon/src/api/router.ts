@@ -9,7 +9,7 @@ import { handleHolyricsImportRoutes } from '@slices/holyrics-import';
 import { handleKeymapRoutes } from '@slices/keymap';
 import { handleLiturgyRoutes } from '@slices/liturgy/daemon/routes/liturgy-router';
 import { handleMediaRoutes } from '@slices/media';
-import { handleDisplayRoutes } from '@slices/navigation';
+import { handleDisplayRoutes, handleSettingsRoutes } from '@slices/navigation';
 import { handlePptxRoutes } from '@slices/pptx';
 import { handleRemoteRoutes } from '@slices/remote';
 import { handleSongsRoute } from '@slices/songs/daemon/routes/songs-router';
@@ -48,6 +48,7 @@ const SLICE_ROUTE_HANDLERS: readonly SliceRouteHandler[] = [
   handleCliRoutes,
   handleFsmRoutes,
   handleDisplayRoutes,
+  handleSettingsRoutes,
   handleStageRoutes,
   handleRemoteRoutes,
   handlePptxRoutes,
