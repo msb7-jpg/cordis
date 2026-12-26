@@ -192,6 +192,21 @@ const uiModulesConfig = {
             message:
               "Import icons from '@ui/components/ui/icons' so icon libraries remain swappable in one place.",
           },
+          {
+            name: 'framer-motion',
+            message:
+              "framer-motion is deprecated; use encapsulated motion primitives from '@ui/components/ui/' backed by 'motion/react'.",
+          },
+          {
+            name: 'motion',
+            message:
+              "Import motion primitives from '@ui/components/ui/motion/*' instead of importing 'motion' directly in domain modules.",
+          },
+          {
+            name: 'motion/react',
+            message:
+              "Import motion primitives from '@ui/components/ui/motion/*' instead of importing 'motion/react' directly in domain modules.",
+          },
         ],
         patterns: [
           {
@@ -237,6 +252,21 @@ const hooksAndStoresConfig = {
             name: '@material-symbols-svg/react',
             message:
               "Import icons from '@ui/components/ui/icons' so icon libraries remain swappable in one place.",
+          },
+          {
+            name: 'framer-motion',
+            message:
+              "framer-motion is deprecated; use encapsulated motion primitives from '@ui/components/ui/' backed by 'motion/react'.",
+          },
+          {
+            name: 'motion',
+            message:
+              "Import motion primitives from '@ui/components/ui/motion/*' instead of importing 'motion' directly in domain modules.",
+          },
+          {
+            name: 'motion/react',
+            message:
+              "Import motion primitives from '@ui/components/ui/motion/*' instead of importing 'motion/react' directly in domain modules.",
           },
         ],
         patterns: [

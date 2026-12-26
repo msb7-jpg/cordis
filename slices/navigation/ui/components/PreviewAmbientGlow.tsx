@@ -5,6 +5,7 @@
 
 import type { ScreenState } from '@cordis/core';
 import { extractMediaIdFromSrc, getMediaThumbUrl } from '@slices/media/ui/services/media-urls';
+import { PresencePanel } from '@ui/components/ui/motion/presence-primitives';
 import { Surface } from '@ui/components/ui/surface';
 import { resolveEffectiveProjectionBackground, type GlobalThemeConfig } from '../../contracts/projector-contracts';
 
@@ -39,25 +40,8 @@ export function PreviewAmbientGlow({ state, globalTheme = null }: PreviewAmbient
   const normalizedColor = effective.source?.trim().toLowerCase() ?? '';
   const isDarkColor = effective.type === 'color' && (DARK_FALLBACK_COLORS.has(normalizedColor) || !normalizedColor);
 
-  if (imageUrl) {
-    return (
-      <div
-        aria-hidden="true"
-        data-testid="preview-ambient-glow"
-        className="ambient-aura-mask pointer-events-none absolute -inset-4 overflow-hidden"
-      >
-        <img
-          src={imageUrl}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="h-full w-full scale-140 object-cover opacity-45 brightness-110 saturate-150 blur-3xl transition-all duration-700 ease-out"
-        />
-      </div>
-    );
-  }
-
   const fallbackTone = isDarkOrEmpty ? 'elevated' : effective.type === 'video' || isDarkColor ? 'positive' : 'accent';
+  const glowKey = imageUrl ? `img:${imageUrl}` : `tone:${fallbackTone}`;
 
   return (
     <div
@@ -65,7 +49,19 @@ export function PreviewAmbientGlow({ state, globalTheme = null }: PreviewAmbient
       data-testid="preview-ambient-glow"
       className="ambient-aura-mask pointer-events-none absolute -inset-4 overflow-hidden"
     >
-      <Surface tone={fallbackTone} dimmed="subtle" blur="2xl" motion="ambient" className="h-full w-full scale-110" />
+      <PresencePanel contentKey={glowKey} speed="ambient" mode="sync" className="absolute inset-0">
+        {imageUrl ? (
+          <img
+            src={imageUrl}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full scale-140 object-cover opacity-45 brightness-110 saturate-150 blur-3xl"
+          />
+        ) : (
+          <Surface tone={fallbackTone} dimmed="subtle" blur="2xl" className="h-full w-full scale-110" />
+        )}
+      </PresencePanel>
     </div>
   );
 }

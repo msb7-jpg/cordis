@@ -6,6 +6,7 @@
 import type { ScreenState } from '@cordis/core';
 import { PptxFilesPanel } from '@slices/pptx/ui/components/PptxFilesPanel';
 import { MediaGridPanel } from '@slices/media/ui/components/MediaGridPanel';
+import { PresencePanel } from '@ui/components/ui/motion/presence-primitives';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
 import { LiturgyRoteiroTab } from './LiturgyRoteiroTab';
 import { LiturgyLettersTab } from './LiturgyLettersTab';
@@ -30,12 +31,11 @@ function isLiturgyItemLive(state: ScreenState, item: LiturgyItem): boolean {
   return item.type === 'BIBLE' && state.mode === 'BIBLE' && state.activeItemId === `bible_${item.reference}`;
 }
 
-/**
- * Renderiza o painel correspondente à aba ativa da coluna esquerda.
- */
-export function LiturgyScheduleTabContent(props: LiturgyScheduleTabContentProps) {
+function renderTabBody(
+  props: LiturgyScheduleTabContentProps,
+  projection: ReturnType<typeof useLiturgyTabContext>['projection'],
+) {
   const { controller, tabs } = props;
-  const { projection } = useLiturgyTabContext();
   const {
     state,
     selectedLiturgyItemId,
@@ -72,41 +72,56 @@ export function LiturgyScheduleTabContent(props: LiturgyScheduleTabContentProps)
   }
 
   if (activeTab === 'LETRAS') {
-    return <LiturgyLettersTab liveSongId={projection.state.mode === 'SONG' ? projection.state.activeItemId : null} />;
+    return <LiturgyLettersTab liveSongId={state.mode === 'SONG' ? state.activeItemId : null} />;
   }
 
   if (mediaFilter) {
     return (
-      <div className="flex flex-1 min-h-0 flex-col overflow-hidden">
-        <MediaGridPanel
-          filterType={mediaFilter}
-          activeBackground={state.background}
-          onProjectMedia={onProjectMedia}
-          onSelectBackground={background => onSelectBackground?.(background)}
-        />
-      </div>
+      <MediaGridPanel
+        filterType={mediaFilter}
+        activeBackground={state.background}
+        onProjectMedia={onProjectMedia}
+        onSelectBackground={background => onSelectBackground?.(background)}
+      />
     );
   }
 
   if (activeTab === 'ARQUIVOS') {
     return (
-      <div className="flex flex-1 min-h-0 flex-col overflow-hidden">
-        <PptxFilesPanel
-          onSelectDeck={onSelectPptxDeck}
-          onAddToLiturgy={deck => {
-            controller.handleAddCustomItem({
-              id: `item-pptx-${Date.now()}`,
-              type: 'PPTX',
-              title: deck.title,
-              fileSrc: deck.id,
-              slidesCount: deck.slides.length,
-            });
-            tabs.activeTab.value = 'ROTEIRO';
-          }}
-        />
-      </div>
+      <PptxFilesPanel
+        onSelectDeck={onSelectPptxDeck}
+        onAddToLiturgy={deck => {
+          controller.handleAddCustomItem({
+            id: `item-pptx-${Date.now()}`,
+            type: 'PPTX',
+            title: deck.title,
+            fileSrc: deck.id,
+            slidesCount: deck.slides.length,
+          });
+          tabs.activeTab.value = 'ROTEIRO';
+        }}
+      />
     );
   }
 
   return null;
+}
+
+/**
+ * Renderiza o painel correspondente à aba ativa da coluna esquerda com transição suave.
+ */
+export function LiturgyScheduleTabContent(props: LiturgyScheduleTabContentProps) {
+  const { projection } = useLiturgyTabContext();
+  const activeTab = props.tabs.activeTab.value;
+
+  return (
+    <PresencePanel
+      contentKey={activeTab}
+      direction="up"
+      speed="micro"
+      className="flex flex-1 min-h-0 flex-col overflow-hidden"
+    >
+      {renderTabBody(props, projection)}
+    </PresencePanel>
+  );
 }

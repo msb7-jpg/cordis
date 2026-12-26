@@ -3,6 +3,7 @@
  * @description Camada global de tooltips em portal (Slate Pro Studio) sempre renderizados acima de modais e diálogos.
  */
 
+import { OverlayPresence } from '@ui/components/ui/motion/presence-primitives';
 import { TooltipBubble } from '@ui/components/ui/tooltip-bubble';
 import { useGlobalTooltip } from '../hooks/useGlobalTooltip';
 
@@ -22,6 +23,9 @@ interface TooltipLayerProps {
  */
 export function TooltipLayer(props: TooltipLayerProps) {
   const active = useGlobalTooltip(props.delayMs ?? 450);
-  if (!active) return null;
-  return <TooltipBubble text={active.text} anchorRect={active.anchorRect} />;
+  return (
+    <OverlayPresence isOpen={active !== null} contentKey={active?.text ?? 'tooltip'} anchor="none">
+      {active && <TooltipBubble text={active.text} anchorRect={active.anchorRect} />}
+    </OverlayPresence>
+  );
 }

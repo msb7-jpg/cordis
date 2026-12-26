@@ -5,6 +5,7 @@
 
 import { RotateCcw } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
+import { CollapsibleRegion } from '@ui/components/ui/motion/presence-primitives';
 import { Slider } from '@ui/components/ui/slider';
 import { Surface } from '@ui/components/ui/surface';
 import type { AudioTrack, EqualizerSettings } from '../../contracts/media-contracts';
@@ -37,7 +38,7 @@ export function PlayerEqualizerDrawer({
 }: PlayerEqualizerDrawerProps) {
   return (
     <>
-      {isEqExpanded && (
+      <CollapsibleRegion isOpen={isEqExpanded}>
         <Surface tone="canvas-subtle" border="top" padding="bar-sm">
           <div className="mb-1.5 flex items-center justify-between text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
             <span>Equalizador (3 Bandas)</span>
@@ -78,7 +79,7 @@ export function PlayerEqualizerDrawer({
             })}
           </div>
         </Surface>
-      )}
+      </CollapsibleRegion>
 
       {audioQueue.length > 1 && (
         <Surface border="top" overflow="y-auto" divided className="max-h-24">

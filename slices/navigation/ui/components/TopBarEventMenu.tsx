@@ -8,7 +8,7 @@ import { Button } from '@ui/components/ui/button';
 import { ContextMenuItem, ContextMenuSeparator } from '@ui/components/ui/context-menu';
 import { FileInput } from '@ui/components/ui/file-input';
 import { Input } from '@ui/components/ui/input';
-import { PopoverMenu } from '@ui/components/ui/popover-menu';
+import { PopoverMenuPresence } from '@ui/components/ui/popover-menu';
 import { useTopBarEventMenu } from '../hooks/useTopBarMenus';
 import type { OperatorTopBarEventOptions } from '../types/topbar-types';
 
@@ -86,45 +86,43 @@ export function TopBarEventMenu({ event }: TopBarEventMenuProps) {
         }}
       />
 
-      {isMenuOpen && (
-        <PopoverMenu align="left" width="md">
-          <ContextMenuItem
-            icon={<Pencil className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />}
-            onClick={startEditingTitle}
-          >
-            Renomear Culto
-          </ContextMenuItem>
-          <ContextMenuItem
-            icon={<Download className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />}
-            onClick={() => {
-              closeMenu();
-              event.onExportLiturgy?.();
-            }}
-          >
-            Exportar Roteiro (.json)
-          </ContextMenuItem>
-          <ContextMenuItem
-            icon={<Upload className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />}
-            onClick={() => {
-              closeMenu();
-              importInputRef.current?.click();
-            }}
-          >
-            Importar Roteiro (.json)
-          </ContextMenuItem>
-          <ContextMenuSeparator />
-          <ContextMenuItem
-            destructive
-            icon={<FilePlus2 className="h-3.5 w-3.5" strokeWidth={1.75} />}
-            onClick={() => {
-              closeMenu();
-              event.onNewLiturgy?.();
-            }}
-          >
-            Novo Culto (Limpar Roteiro)
-          </ContextMenuItem>
-        </PopoverMenu>
-      )}
+      <PopoverMenuPresence isOpen={isMenuOpen} align="left" width="md">
+        <ContextMenuItem
+          icon={<Pencil className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />}
+          onClick={startEditingTitle}
+        >
+          Renomear Culto
+        </ContextMenuItem>
+        <ContextMenuItem
+          icon={<Download className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />}
+          onClick={() => {
+            closeMenu();
+            event.onExportLiturgy?.();
+          }}
+        >
+          Exportar Roteiro (.json)
+        </ContextMenuItem>
+        <ContextMenuItem
+          icon={<Upload className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />}
+          onClick={() => {
+            closeMenu();
+            importInputRef.current?.click();
+          }}
+        >
+          Importar Roteiro (.json)
+        </ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem
+          destructive
+          icon={<FilePlus2 className="h-3.5 w-3.5" strokeWidth={1.75} />}
+          onClick={() => {
+            closeMenu();
+            event.onNewLiturgy?.();
+          }}
+        >
+          Novo Culto (Limpar Roteiro)
+        </ContextMenuItem>
+      </PopoverMenuPresence>
     </div>
   );
 }

@@ -24,7 +24,7 @@ import {
 import { Button } from '@ui/components/ui/button';
 import { ContextMenuItem, ContextMenuLabel, ContextMenuSeparator } from '@ui/components/ui/context-menu';
 import { LiveIndicator } from '@ui/components/ui/live-indicator';
-import { PopoverMenu } from '@ui/components/ui/popover-menu';
+import { PopoverMenuPresence } from '@ui/components/ui/popover-menu';
 import { useTopBarToolsMenu } from '../hooks/useTopBarMenus';
 import type { OperatorTopBarStatus, OperatorTopBarToolActions } from '../types/topbar-types';
 
@@ -186,15 +186,13 @@ export function TopBarToolsMenu({ status, actions }: TopBarToolsMenuProps) {
         <ChevronDown className="h-3 w-3 text-muted-foreground" />
       </Button>
 
-      {isOpen && (
-        <PopoverMenu align="right" width="lg">
-          <ContextMenuLabel>Operação & Apoio</ContextMenuLabel>
-          <ToolsMenuList entries={buildOperationEntries(actions.operation, status)} onSelectAction={triggerAndClose} />
-          <ContextMenuSeparator />
-          <ContextMenuLabel>Configurações & Sistema</ContextMenuLabel>
-          <ToolsMenuList entries={buildSystemEntries(actions.system)} onSelectAction={triggerAndClose} />
-        </PopoverMenu>
-      )}
+      <PopoverMenuPresence isOpen={isOpen} align="right" width="lg">
+        <ContextMenuLabel>Operação & Apoio</ContextMenuLabel>
+        <ToolsMenuList entries={buildOperationEntries(actions.operation, status)} onSelectAction={triggerAndClose} />
+        <ContextMenuSeparator />
+        <ContextMenuLabel>Configurações & Sistema</ContextMenuLabel>
+        <ToolsMenuList entries={buildSystemEntries(actions.system)} onSelectAction={triggerAndClose} />
+      </PopoverMenuPresence>
     </div>
   );
 }
