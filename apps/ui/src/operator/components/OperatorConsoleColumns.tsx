@@ -43,7 +43,7 @@ export function OperatorConsoleColumns({
       <ResizableSplitPane
         direction="horizontal"
         initialSizes={[27, 47, 26]}
-        minSizes={[18, 28, 18]}
+        minSizes={[24, 34, 22]}
         storageKey="cordis-split-operator-cols"
         className="h-full w-full"
       >

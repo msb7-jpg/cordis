@@ -3,8 +3,9 @@
  * @description Card individual de item polimórfico renderizado na coluna do roteiro litúrgico.
  */
 
-import { Music, BookOpen, Film, FileText, Clock, GripVertical, Presentation } from '@ui/components/ui/icons';
+import { Music, BookOpen, Film, FileText, Clock, Presentation } from '@ui/components/ui/icons';
 import { Card } from '@ui/components/ui/card';
+import { ReorderDragHandle } from '@ui/components/ui/motion/reorder-list';
 import { Surface } from '@ui/components/ui/surface';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
 
@@ -109,17 +110,14 @@ export function LiturgyItemCard({
         padding="sm"
         dimmed={isDragging}
         interactive
-        draggable
-        onDragStart={event => drag.onDragStart(event, index)}
         onDragOver={event => drag.onDragOver(event, index)}
-        onDragEnd={() => drag.onDragEnd?.()}
         onDrop={event => drag.onDrop(event, index)}
         onContextMenu={event => onContextMenu(event, item)}
         onClick={() => onSelect(item)}
         onDoubleClick={() => onProject?.(item)}
         className="relative flex flex-col"
       >
-        <div className="flex items-center justify-between gap-1">
+        <div className="flex items-center justify-between gap-1 pr-6">
           <span
             className={
               isLive
@@ -132,11 +130,6 @@ export function LiturgyItemCard({
             <Icon className="h-3 w-3" strokeWidth={1.75} />
             {meta.label}
           </span>
-          <GripVertical
-            aria-hidden="true"
-            className="h-3 w-3 shrink-0 cursor-grab text-faint-foreground opacity-70"
-            strokeWidth={1.5}
-          />
         </div>
 
         <p className="mt-1 truncate text-ui font-medium text-foreground">
@@ -148,6 +141,7 @@ export function LiturgyItemCard({
 
         <p className="truncate text-xs text-muted-foreground">{meta.subtitle}</p>
       </Card>
+      <ReorderDragHandle size="md" title="Arrastar para reordenar" className="absolute top-2 right-2 z-10" />
     </div>
   );
 }

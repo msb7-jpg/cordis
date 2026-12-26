@@ -131,7 +131,7 @@ export function PptxFilesPanel({ onSelectDeck, onAddToLiturgy, contentDirection 
               onImportClick={controller.openFilePicker}
             />
           ) : (
-            <div className="flex flex-col gap-2">
+            <div className="@container flex flex-col gap-2">
               {!controller.searchQuery && controller.immediateChildFolders.length > 0 && (
                 <PptxFolderList
                   folders={controller.immediateChildFolders}
@@ -147,7 +147,7 @@ export function PptxFilesPanel({ onSelectDeck, onAddToLiturgy, contentDirection 
               )}
 
               {controller.filteredDecks.length > 0 && (
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 gap-2 @[280px]:grid-cols-2">
                   {controller.filteredDecks.map(deck => (
                     <PptxDeckRow
                       key={deck.id}

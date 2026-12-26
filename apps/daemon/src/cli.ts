@@ -12,7 +12,7 @@
 import { parseArgs } from 'node:util';
 import { AUTOMATION_COMMANDS } from './cli/automation-commands';
 import type { CliCommandHandler, CliContext } from './cli/client';
-import { exitWithCliError, printHelp } from './cli/client';
+import { exitWithCliError, printHelp, verifyCliReady } from './cli/client';
 import { CONTENT_COMMANDS } from './cli/content-commands';
 import { PROJECTION_COMMANDS } from './cli/projection-commands';
 import { SETTINGS_COMMANDS } from './cli/settings-commands';
@@ -44,19 +44,21 @@ try {
 
 const { values, positionals } = parsedArgs;
 const firstPositional = positionals[0];
-if (values.help || !firstPositional) {
-  printHelp();
-  process.exit(0);
-}
 
 const context: CliContext = {
   baseUrl: typeof values.url === 'string' && values.url ? values.url : 'http://localhost:4040',
   isJson: Boolean(values.json),
   positionals,
-  primary: firstPositional.toLowerCase(),
+  primary: (firstPositional || '').toLowerCase(),
   secondary: (positionals[1] || '').toLowerCase(),
   tertiary: positionals[2] || '',
 };
+
+if (values.help || !firstPositional) {
+  await verifyCliReady(context);
+  printHelp();
+  process.exit(0);
+}
 
 const COMMAND_REGISTRY: Record<string, CliCommandHandler> = {
   ...PROJECTION_COMMANDS,

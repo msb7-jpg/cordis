@@ -55,62 +55,64 @@ export function OperatorView(props: OperatorViewProps) {
   useTypeToSearch(!hasAnyModalOpen, () => controller.setIsSpotlightOpen(true));
 
   return (
-    <Surface tone="canvas" overflow="hidden" className="flex h-screen w-screen flex-col select-none">
-      <OperatorTopBar
-        status={{
-          isConnected: connected,
-          monitorCount: modals.monitors.length,
-          isOutputLive: state.mode !== 'EMPTY' && !state.outputControl.blackout,
-          isBlackout: state.outputControl.blackout,
-          projectedAt: state.projectedAt,
-          projectionMode: state.mode,
-          hasActivePastorMessage: Boolean(stageState.pastorMessage),
-          hasRunningTimer: stageState.timer.isRunning,
-          hasActiveAlert: Boolean(stageState.activeAlert),
-          isBibleActive: controller.isBibleStudioOpen,
-          availableUpdateVersion: updater.availableVersion,
-        }}
-        event={{
-          eventTitle: modals.currentLiturgy?.title || 'Culto de Celebração',
-          onChangeEventTitle: modals.updateLiturgyTitle,
-          onExportLiturgy: modals.handleExportLiturgy,
-          onImportLiturgy: modals.handleImportLiturgy,
-          onNewLiturgy: modals.handleNewLiturgy,
-        }}
-        tools={{
-          onOpenSpotlight: () => controller.setIsSpotlightOpen(true),
-          onOpenUpdate: () => (modals.isDiagnosticsOpen.value = true),
-          ...toolActions,
-          operation: {
-            ...toolActions.operation,
-            onOpenBible: () => controller.setIsBibleStudioOpen(!controller.isBibleStudioOpen),
-          },
-        }}
-      />
+    <div className="h-screen w-screen overflow-auto">
+      <Surface tone="canvas" overflow="hidden" className="flex h-full min-h-140 w-full min-w-240 flex-col select-none">
+        <OperatorTopBar
+          status={{
+            isConnected: connected,
+            monitorCount: modals.monitors.length,
+            isOutputLive: state.mode !== 'EMPTY' && !state.outputControl.blackout,
+            isBlackout: state.outputControl.blackout,
+            projectedAt: state.projectedAt,
+            projectionMode: state.mode,
+            hasActivePastorMessage: Boolean(stageState.pastorMessage),
+            hasRunningTimer: stageState.timer.isRunning,
+            hasActiveAlert: Boolean(stageState.activeAlert),
+            isBibleActive: controller.isBibleStudioOpen,
+            availableUpdateVersion: updater.availableVersion,
+          }}
+          event={{
+            eventTitle: modals.currentLiturgy?.title || 'Culto de Celebração',
+            onChangeEventTitle: modals.updateLiturgyTitle,
+            onExportLiturgy: modals.handleExportLiturgy,
+            onImportLiturgy: modals.handleImportLiturgy,
+            onNewLiturgy: modals.handleNewLiturgy,
+          }}
+          tools={{
+            onOpenSpotlight: () => controller.setIsSpotlightOpen(true),
+            onOpenUpdate: () => (modals.isDiagnosticsOpen.value = true),
+            ...toolActions,
+            operation: {
+              ...toolActions.operation,
+              onOpenBible: () => controller.setIsBibleStudioOpen(!controller.isBibleStudioOpen),
+            },
+          }}
+        />
 
-      <OperatorConsoleColumns
-        state={state}
-        stageState={stageState}
-        projectorConfig={projectorConfig}
-        globalTheme={globalTheme}
-        dispatch={dispatch}
-        controller={controller}
-        modals={modals}
-      />
+        <OperatorConsoleColumns
+          state={state}
+          stageState={stageState}
+          projectorConfig={projectorConfig}
+          globalTheme={globalTheme}
+          dispatch={dispatch}
+          controller={controller}
+          modals={modals}
+        />
 
-      <LiveSlideStrip state={state} projectorConfig={projectorConfig} globalTheme={globalTheme} dispatch={dispatch} />
+        <LiveSlideStrip state={state} projectorConfig={projectorConfig} globalTheme={globalTheme} dispatch={dispatch} />
 
-      <OperatorModalsStack
-        state={state}
-        stageState={stageState}
-        projectorConfig={projectorConfig}
-        globalTheme={globalTheme}
-        connected={connected}
-        dispatch={dispatch}
-        controller={controller}
-        updater={updater}
-        modals={modals}
-      />
-    </Surface>
+        <OperatorModalsStack
+          state={state}
+          stageState={stageState}
+          projectorConfig={projectorConfig}
+          globalTheme={globalTheme}
+          connected={connected}
+          dispatch={dispatch}
+          controller={controller}
+          updater={updater}
+          modals={modals}
+        />
+      </Surface>
+    </div>
   );
 }

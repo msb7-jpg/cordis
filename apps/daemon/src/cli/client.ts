@@ -162,6 +162,34 @@ function parseSuccessJson<T>(context: CliContext, path: string, status: number, 
 }
 
 /**
+ * Verifica se o daemon está acessível, se a CLI está habilitada e se a janela do operador está aberta.
+ *
+ * @param context - Contexto de execução da CLI.
+ */
+export async function verifyCliReady(context: CliContext): Promise<void> {
+  const result = await requestApi<{
+    ok: boolean;
+    data: {
+      config: { enabled: boolean };
+      clientCounts: { operator: number };
+    };
+  }>(context, '/api/cli/config', {
+    signal: AbortSignal.timeout(1500),
+  });
+
+  if (!result.data.config.enabled) {
+    exitWithCliError(context, 'CLI_DISABLED', 'CLI desativada. Ative em Ferramentas → Linha de Comando (CLI).');
+  }
+  if (result.data.clientCounts.operator <= 0) {
+    exitWithCliError(
+      context,
+      'OPERATOR_UI_CLOSED',
+      'Abra a janela do operador do Cordis para executar comandos da CLI.',
+    );
+  }
+}
+
+/**
  * Utilitário de requisição HTTP para a API do Daemon.
  *
  * @param context - Contexto de execução do CLI com URL base e formato de saída.

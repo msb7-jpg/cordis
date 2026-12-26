@@ -66,7 +66,7 @@ function TopBarSearchCenter({ onOpenSpotlight }: { onOpenSpotlight: () => void }
           <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
           <span className="truncate text-muted-foreground">Buscar louvor, versículo ou mídia...</span>
         </span>
-        <Kbd variant="recessed" size="xs" className="ml-2">
+        <Kbd variant="recessed" size="xs" className="ml-2 hidden shrink-0 lg:inline-flex">
           Ctrl+K
         </Kbd>
       </Button>
@@ -96,9 +96,9 @@ export function OperatorTopBar({ status, event, tools }: OperatorTopBarProps) {
       tone="transparent"
       border="bottom"
       padding="px-md"
-      gap="lg"
+      gap="md"
       data-tauri-drag-region
-      className="relative z-30 grid h-12 grid-cols-[1fr_auto_1fr] items-center select-none"
+      className="relative z-30 grid h-12 grid-cols-[minmax(0,1fr)_minmax(180px,auto)_minmax(0,1fr)] items-center select-none"
     >
       <Surface
         tone="glass-canvas"
