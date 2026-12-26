@@ -77,6 +77,7 @@ import {
   Presentation as RawPresentation,
   QrCode as RawQrCode,
   Radio as RawRadio,
+  Redo2 as RawRedo2,
   RefreshCw as RawRefreshCw,
   Repeat as RawRepeat,
   RotateCcw as RawRotateCcw,
@@ -96,6 +97,7 @@ import {
   Timer as RawTimer,
   Trash2 as RawTrash2,
   Tv as RawTv,
+  Undo2 as RawUndo2,
   Upload as RawUpload,
   Video as RawVideo,
   Volume2 as RawVolume2,
@@ -193,6 +195,7 @@ export const Power = adaptIcon(RawPower);
 export const Presentation = adaptIcon(RawPresentation);
 export const QrCode = adaptIcon(RawQrCode);
 export const Radio = adaptIcon(RawRadio);
+export const Redo2 = adaptIcon(RawRedo2);
 export const RefreshCw = adaptIcon(RawRefreshCw);
 export const Repeat = adaptIcon(RawRepeat);
 export const RotateCcw = adaptIcon(RawRotateCcw);
@@ -212,6 +215,7 @@ export const Terminal = adaptIcon(RawTerminal);
 export const Timer = adaptIcon(RawTimer);
 export const Trash2 = adaptIcon(RawTrash2);
 export const Tv = adaptIcon(RawTv);
+export const Undo2 = adaptIcon(RawUndo2);
 export const Upload = adaptIcon(RawUpload);
 export const Video = adaptIcon(RawVideo);
 export const Volume2 = adaptIcon(RawVolume2);

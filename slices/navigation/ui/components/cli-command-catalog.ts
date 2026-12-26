@@ -44,6 +44,16 @@ export const CLI_COMMAND_GROUPS: readonly CliCommandGroup[] = [
       'Controle o telão do Cordis pela CLI usando `cordis next`, `cordis prev`, `cordis clear` e `cordis blackout`. Use `--json` para confirmar o estado retornado após cada comando.',
   },
   {
+    id: 'settings',
+    title: 'Configurações globais e tema (settings.json)',
+    description:
+      'Atualize tema, projetor, Bíblia, palco ou barra superior via JSONC preservando comentários. Schema: http://localhost:4040/api/settings/schema',
+    commands:
+      'cordis settings get --json\ncordis settings schema --json\ncordis settings set theme.textColor \'"#FDE047"\'\ncordis settings set bible.defaultVersion \'"NVI"\'',
+    agentPrompt:
+      'Para atualizar configurações globais ou o tema do Cordis, primeiro consulte o esquema em `http://localhost:4040/api/settings/schema` (ou `cordis settings schema --json`) e o estado atual com `cordis settings get --json`. Em seguida, aplique apenas os campos necessários com `cordis settings set <seção.chave> <valorJSON>` (ex.: `cordis settings set theme.textColor \'"#FDE047"\'`, `cordis settings set topbar.slots \'["bible","settings"]\'`, `cordis settings set editor.fontSize 14`). Isso valida com Zod v4, preserva comentários `//` no `settings.json` e recarrega a UI/telão ao vivo via WebSocket.',
+  },
+  {
     id: 'diagnostics',
     title: 'Status e diagnóstico',
     description: 'Consulte o estado atual do Cordis em modo somente leitura.',

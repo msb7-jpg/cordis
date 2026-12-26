@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { parse, type ParseError } from 'jsonc-parser';
 import * as monaco from 'monaco-editor';
 import EditorWorker from 'monaco-editor/editor/editor.worker?worker';
 import JsonWorker from 'monaco-editor/language/json/json.worker?worker';
@@ -8,18 +9,35 @@ interface MonacoGlobalEnvironment {
   getWorker: (moduleId: string, label: string) => Worker;
 }
 
+interface ErrorLensEntry {
+  lineNumber: number;
+  isError: boolean;
+  label: string;
+  fullMessage: string;
+}
+
+interface RegisteredSchema {
+  uri: string;
+  fileMatch: string[];
+  schema: Record<string, unknown>;
+}
+
 const SLATE_THEME_ID = 'cordis-slate-dark';
 const JSON_WORKER_LABEL = 'json' as const;
 const MAX_ERROR_LENS_LENGTH = 68;
 
 let isMonacoEnvironmentReady = false;
 let isSlateThemeDefined = false;
+const schemaRegistry = new Map<string, RegisteredSchema>();
 
-interface ErrorLensEntry {
-  lineNumber: number;
-  isError: boolean;
-  label: string;
-  fullMessage: string;
+function syncJsonSchemas(): void {
+  monaco.json.jsonDefaults.setDiagnosticsOptions({
+    validate: true,
+    allowComments: true,
+    trailingCommas: 'ignore',
+    enableSchemaRequest: false,
+    schemas: [...schemaRegistry.values()],
+  });
 }
 
 function groupMarkersByLine(model: monaco.editor.ITextModel, markers: monaco.editor.IMarkerData[]): ErrorLensEntry[] {
@@ -84,23 +102,20 @@ function createErrorLensWidget(
   return {
     getId: () => `cordis.errorLens.${entry.lineNumber}.${index}`,
     getDomNode: () => domNode,
-    getPosition: () => ({
-      position: {
-        lineNumber: Math.min(entry.lineNumber, model.getLineCount()),
-        column: model.getLineMaxColumn(Math.min(entry.lineNumber, model.getLineCount())),
-      },
-      preference: [monaco.editor.ContentWidgetPositionPreference.EXACT],
-    }),
+    getPosition: () => {
+      const clampedLine = Math.min(entry.lineNumber, model.getLineCount());
+      return {
+        position: { lineNumber: clampedLine, column: model.getLineMaxColumn(clampedLine) },
+        preference: [monaco.editor.ContentWidgetPositionPreference.EXACT],
+      };
+    },
   };
 }
 
-function isValidJsonSyntax(rawText: string): boolean {
-  try {
-    JSON.parse(rawText);
-    return true;
-  } catch {
-    return false;
-  }
+function isValidJsoncSyntax(rawText: string): boolean {
+  const errors: ParseError[] = [];
+  parse(rawText, errors, { allowTrailingComma: true, disallowComments: false, allowEmptyContent: false });
+  return errors.length === 0;
 }
 
 function ensureMonacoEnvironment(): void {
@@ -123,6 +138,8 @@ function ensureSlateTheme(): void {
     base: 'vs-dark',
     inherit: true,
     rules: [
+      { token: 'comment.line.json', foreground: '6b7280', fontStyle: 'italic' },
+      { token: 'comment.block.json', foreground: '6b7280', fontStyle: 'italic' },
       { token: 'string.key.json', foreground: 'e4e4e7' },
       { token: 'string.value.json', foreground: '6ee7b7' },
       { token: 'number.json', foreground: 'fcd34d' },
@@ -162,6 +179,12 @@ function ensureSlateTheme(): void {
   isSlateThemeDefined = true;
 }
 
+export interface JsonEditorHandle {
+  undo: () => void;
+  redo: () => void;
+  format: () => void;
+}
+
 export interface JsonEditorProps {
   value: string;
   onChange: (nextValue: string) => void;
@@ -169,14 +192,18 @@ export interface JsonEditorProps {
   schemaUri?: string;
   modelUri?: string;
   readOnly?: boolean;
+  fontSize?: number;
+  tabSize?: number;
+  autoFormatOnPaste?: boolean;
+  errorLens?: boolean;
   onSave?: () => void;
-  onDiagnosticsChange?: (errorCount: number, firstMessage: string | null) => void;
+  onActionsReady?: (handle: JsonEditorHandle | null) => void;
   className?: string;
 }
 
 /**
- * Editor JSON estilo VS Code encapsulado sobre Monaco com workers locais (100% offline),
- * validação por JSON Schema e tema escuro alinhado ao Slate Pro Studio.
+ * Editor JSONC estilo VS Code encapsulado sobre Monaco com workers locais (100% offline),
+ * validação por JSON Schema, comentários `//`, auto-formatação e Error Lens inline.
  */
 export function JsonEditor({
   value,
@@ -185,42 +212,43 @@ export function JsonEditor({
   schemaUri = 'cordis://schema.json',
   modelUri = 'cordis://document.json',
   readOnly = false,
+  fontSize = 13,
+  tabSize = 2,
+  autoFormatOnPaste = true,
+  errorLens = true,
   onSave,
-  onDiagnosticsChange,
+  onActionsReady,
   className,
 }: JsonEditorProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
   const onChangeRef = useRef(onChange);
   const onSaveRef = useRef(onSave);
-  const onDiagnosticsRef = useRef(onDiagnosticsChange);
+  const onActionsReadyRef = useRef(onActionsReady);
   const initialValueRef = useRef(value);
-  const initialReadOnlyRef = useRef(readOnly);
+  const initialOptionsRef = useRef({ readOnly, fontSize, tabSize, autoFormatOnPaste, errorLens });
+  const autoFormatRef = useRef(autoFormatOnPaste);
+  const errorLensEnabledRef = useRef(errorLens);
+  const syncMarkersRef = useRef<(() => void) | null>(null);
   const isApplyingExternalRef = useRef(false);
 
   useEffect(() => {
     onChangeRef.current = onChange;
     onSaveRef.current = onSave;
-    onDiagnosticsRef.current = onDiagnosticsChange;
+    onActionsReadyRef.current = onActionsReady;
     initialValueRef.current = value;
-    initialReadOnlyRef.current = readOnly;
+    initialOptionsRef.current = { readOnly, fontSize, tabSize, autoFormatOnPaste, errorLens };
+    autoFormatRef.current = autoFormatOnPaste;
+    errorLensEnabledRef.current = errorLens;
   });
 
   useEffect(() => {
-    monaco.json.jsonDefaults.setDiagnosticsOptions({
-      validate: true,
-      allowComments: false,
-      enableSchemaRequest: false,
-      schemas: schema
-        ? [
-            {
-              uri: schemaUri,
-              fileMatch: [modelUri],
-              schema,
-            },
-          ]
-        : [],
-    });
+    if (schema) {
+      schemaRegistry.set(schemaUri, { uri: schemaUri, fileMatch: [modelUri], schema });
+    } else {
+      schemaRegistry.delete(schemaUri);
+    }
+    syncJsonSchemas();
   }, [schema, schemaUri, modelUri]);
 
   useEffect(() => {
@@ -229,6 +257,7 @@ export function JsonEditor({
 
     ensureMonacoEnvironment();
     ensureSlateTheme();
+    syncJsonSchemas();
 
     const parsedUri = monaco.Uri.parse(modelUri);
     const existingModel = monaco.editor.getModel(parsedUri);
@@ -238,15 +267,18 @@ export function JsonEditor({
       existingModel.setValue(initialValue);
     }
 
+    const opts = initialOptionsRef.current;
+    model.updateOptions({ tabSize: opts.tabSize, insertSpaces: true });
+
     const editor = monaco.editor.create(container, {
       model,
       theme: SLATE_THEME_ID,
-      readOnly: initialReadOnlyRef.current,
+      readOnly: opts.readOnly,
       automaticLayout: true,
       fontFamily: '"Geist Mono Variable", ui-monospace, monospace',
-      fontSize: 13,
-      lineHeight: 21,
-      tabSize: 2,
+      fontSize: opts.fontSize,
+      lineHeight: Math.round(opts.fontSize * 1.62),
+      tabSize: opts.tabSize,
       insertSpaces: true,
       minimap: { enabled: false },
       lineNumbers: 'on',
@@ -287,6 +319,11 @@ export function JsonEditor({
     };
 
     const syncMarkers = () => {
+      if (!errorLensEnabledRef.current) {
+        errorLensLines.clear();
+        clearLensWidgets();
+        return;
+      }
       const markers = monaco.editor.getModelMarkers({ resource: parsedUri });
       const relevant = markers.filter(marker => marker.severity >= monaco.MarkerSeverity.Warning);
       const entries = groupMarkersByLine(model, relevant);
@@ -296,20 +333,19 @@ export function JsonEditor({
       for (const widget of activeWidgets) {
         editor.addContentWidget(widget);
       }
-      onDiagnosticsRef.current?.(relevant.length, relevant[0]?.message ?? null);
     };
-
-    const runFormatIfValid = () => {
-      if (!isValidJsonSyntax(model.getValue())) return;
-      void editor.getAction('editor.action.formatDocument')?.run();
-    };
+    syncMarkersRef.current = syncMarkers;
 
     const pasteSub = editor.onDidPaste(() => {
-      window.setTimeout(runFormatIfValid, 20);
+      if (!autoFormatRef.current) return;
+      window.setTimeout(() => {
+        if (!isValidJsoncSyntax(model.getValue())) return;
+        void editor.getAction('editor.action.formatDocument')?.run();
+      }, 20);
     });
 
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => {
-      const formatAction = isValidJsonSyntax(model.getValue())
+      const formatAction = isValidJsoncSyntax(model.getValue())
         ? editor.getAction('editor.action.formatDocument')
         : null;
       if (formatAction) {
@@ -330,9 +366,25 @@ export function JsonEditor({
     });
 
     syncMarkers();
+    onActionsReadyRef.current?.({
+      undo: () => {
+        editor.focus();
+        editor.trigger('cordis-toolbar', 'undo', null);
+      },
+      redo: () => {
+        editor.focus();
+        editor.trigger('cordis-toolbar', 'redo', null);
+      },
+      format: () => {
+        editor.focus();
+        void editor.getAction('editor.action.formatDocument')?.run();
+      },
+    });
     editor.focus();
 
     return () => {
+      onActionsReadyRef.current?.(null);
+      syncMarkersRef.current = null;
       clearLensWidgets();
       errorLensLines.clear();
       pasteSub.dispose();
@@ -347,8 +399,15 @@ export function JsonEditor({
   }, [modelUri]);
 
   useEffect(() => {
-    editorRef.current?.updateOptions({ readOnly });
-  }, [readOnly]);
+    editorRef.current?.updateOptions({
+      readOnly,
+      fontSize,
+      lineHeight: Math.round(fontSize * 1.62),
+      tabSize,
+    });
+    editorRef.current?.getModel()?.updateOptions({ tabSize, insertSpaces: true });
+    syncMarkersRef.current?.();
+  }, [readOnly, fontSize, tabSize, errorLens]);
 
   useEffect(() => {
     const editor = editorRef.current;

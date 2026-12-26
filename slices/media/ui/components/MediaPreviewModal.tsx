@@ -9,6 +9,7 @@ import { Music } from '@ui/components/ui/icons';
 import { Lightbox } from '@ui/components/ui/lightbox';
 import { isSkippingAnimations } from '@ui/components/ui/motion/MotionProvider';
 import { Surface } from '@ui/components/ui/surface';
+import { useSettingsQuery } from '@slices/navigation/ui/queries/settings-queries';
 import type { MediaItem } from '../../contracts/media-contracts';
 import { getCachedMediaAspectRatio, setCachedMediaAspectRatio } from '../services/media-aspect-cache';
 import { getMediaStreamUrl, getMediaThumbUrl } from '../services/media-urls';
@@ -25,11 +26,20 @@ interface PreviewContentProps {
   isOpen: boolean;
   isFullReady: boolean;
   shouldMountVideo: boolean;
+  previewStartMuted: boolean;
   onClose: () => void;
   onMediaReady: (mediaId: string, width: number, height: number) => void;
 }
 
-function PreviewContent({ item, isOpen, isFullReady, shouldMountVideo, onClose, onMediaReady }: PreviewContentProps) {
+function PreviewContent({
+  item,
+  isOpen,
+  isFullReady,
+  shouldMountVideo,
+  previewStartMuted,
+  onClose,
+  onMediaReady,
+}: PreviewContentProps) {
   if (!item) return null;
   const streamUrl = getMediaStreamUrl(item.id);
 
@@ -85,7 +95,7 @@ function PreviewContent({ item, isOpen, isFullReady, shouldMountVideo, onClose, 
           src={streamUrl}
           controls={isOpen}
           autoPlay
-          muted
+          muted={previewStartMuted}
           loop
           playsInline
           onLoadedData={event => {
@@ -117,6 +127,7 @@ function canMountVideoPreview(item: MediaItem | null, videoMountedId: string | n
  * montados após o spring para fluidez em 4K) e faixas de áudio (modo compacto sem autoplay).
  */
 export function MediaPreviewModal({ item, onClose, onApplyBackground }: MediaPreviewModalProps) {
+  const { data: settings } = useSettingsQuery();
   const loadedMediaId = useSignal<string | null>(null);
   const videoMountedId = useSignal<string | null>(null);
   const detectedRatio = useSignal<{ id: string; ratio: number } | null>(null);
@@ -175,6 +186,7 @@ export function MediaPreviewModal({ item, onClose, onApplyBackground }: MediaPre
         isOpen={isOpen}
         isFullReady={isFullReady}
         shouldMountVideo={shouldMountVideo}
+        previewStartMuted={settings.media.previewStartMuted}
         onClose={handleClose}
         onMediaReady={handleMediaReady}
       />

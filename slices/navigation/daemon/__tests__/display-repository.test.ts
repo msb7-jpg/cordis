@@ -38,7 +38,7 @@ describe('DisplayRepository', () => {
     };
 
     repo.saveBroadcastSettings(newSettings);
-    expect(existsSync(testConfigPath)).toBe(true);
+    expect(existsSync(join(tempDir, 'settings.json'))).toBe(true);
 
     const reloadedRepo = new DisplayRepository(testConfigPath);
     expect(reloadedRepo.getBroadcastSettings()).toEqual(newSettings);
@@ -56,7 +56,7 @@ describe('DisplayRepository', () => {
     if (!existsSync(tempDir)) {
       mkdirSync(tempDir, { recursive: true });
     }
-    writeFileSync(testConfigPath, '{"fontSize": 200, }');
+    writeFileSync(join(tempDir, 'settings.json'), '{"broadcast": {"fontSize": 200}}');
 
     const repo = new DisplayRepository(testConfigPath);
     expect(repo.loadBroadcastSettings()).toEqual(DEFAULT_BROADCAST_SETTINGS);

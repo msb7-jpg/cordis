@@ -15,6 +15,7 @@ import { useOperatorShortcuts } from '@slices/keymap/ui/hooks/useOperatorShortcu
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
 import type { Song } from '@slices/songs/contracts/song-contracts';
 import type { PptxPresentation } from '@slices/pptx/contracts/pptx-contracts';
+import { useSettingsQuery } from '@slices/navigation/ui/queries/settings-queries';
 import { mediaPlaybackStore } from '@slices/media/ui/store/media-playback-store';
 import {
   buildBiblePresentCommand,
@@ -45,6 +46,10 @@ function dispatchIfCommand(dispatch: (cmd: ActionCommand) => void, command: Acti
   if (command) dispatch(command);
 }
 
+function resolveActiveSongId(workspaceItem: WorkspaceItem | null, selectedSongId: string | null): string | null {
+  return workspaceItem?.type === 'SONG' ? workspaceItem.songId : selectedSongId;
+}
+
 /**
  * Hook orquestrador do console do operador com Workspace e Live desacoplados.
  *
@@ -53,11 +58,13 @@ function dispatchIfCommand(dispatch: (cmd: ActionCommand) => void, command: Acti
  */
 export function useOperatorController(options: UseOperatorControllerOptions) {
   const { dispatch } = options;
+  const { data: settings } = useSettingsQuery();
+  const defaultBibleVersion = settings.bible.defaultVersion;
   const query = useSignal('');
   const debouncedQuery = useDebounce(query.value, 120);
   const selectedSongId = useSignal<string | null>(null);
   const activeBible = useSignal<BibleLookupResponse | null>(null);
-  const dualBibleVersion = useSignal<string | null>(null);
+  const dualBibleVersion = useSignal<string | null>(settings.bible.defaultDualVersion);
   const isSpotlightOpen = useSignal(false);
   const isBibleStudioOpen = useSignal(false);
   const workspaceItem = useSignal<WorkspaceItem | null>(null);
@@ -65,9 +72,9 @@ export function useOperatorController(options: UseOperatorControllerOptions) {
 
   const { data: songs = [], isLoading: isLoadingSongs } = useSongSearchQuery(debouncedQuery);
   const { mutate: addLiturgyItem } = useAddLiturgyItemMutation();
-  const activeSongId = workspaceItem.value?.type === 'SONG' ? workspaceItem.value.songId : selectedSongId.value;
+  const activeSongId = resolveActiveSongId(workspaceItem.value, selectedSongId.value);
   const { data: currentSong, isLoading: isLoadingSongDetail } = useSongDetailQuery(activeSongId);
-  const { data: bibleLookupResult } = useBibleLookupQuery(debouncedQuery, 'ACF');
+  const { data: bibleLookupResult } = useBibleLookupQuery(debouncedQuery, defaultBibleVersion);
 
   useEffect(() => {
     const firstSong = songs[0];
@@ -94,7 +101,7 @@ export function useOperatorController(options: UseOperatorControllerOptions) {
     setWorkspace({ type: 'BIBLE', lookup }, null, lookup);
     workspaceFocusedIndex.value = focusVerseIndex;
   };
-  const handleAddBibleToLiturgy = (reference: string, version = 'ACF', dualVersion?: string) => {
+  const handleAddBibleToLiturgy = (reference: string, version = defaultBibleVersion, dualVersion?: string) => {
     addBibleLiturgyItemWithConfirm(buildBibleLiturgyItem(reference, version, dualVersion), addLiturgyItem);
   };
   const handleSelectTextNote = (item: Extract<LiturgyItem, { type: 'TEXT' }>) =>

@@ -33,13 +33,90 @@ export { calculateSecondsUntilTargetTime, formatCountdownTime };
  */
 type StageStateListener = (state: LiveStageState) => void;
 
+interface StageDefaults {
+  uppercaseMode?: boolean;
+  timer?: {
+    durationSeconds?: number;
+    textBefore?: string;
+    textAfter?: string;
+    zeroFill?: boolean;
+  };
+  alerts?: {
+    style?: LowerThirdAlert['style'];
+    position?: LowerThirdAlert['position'];
+    durationSeconds?: number;
+  };
+}
+
+function buildInitialStageState(defaults?: StageDefaults): LiveStageState {
+  const base = structuredClone(INITIAL_LIVE_STAGE_STATE);
+  if (!defaults) return base;
+  const timer = defaults.timer ? { ...base.timer, ...defaults.timer } : base.timer;
+  return {
+    ...base,
+    uppercaseMode: defaults.uppercaseMode ?? base.uppercaseMode,
+    timer: { ...timer, pausedRemainingSeconds: timer.durationSeconds },
+  };
+}
+
+function buildDefaultAlerts(defaults?: StageDefaults['alerts']) {
+  return {
+    style: defaults?.style ?? 'classic',
+    position: defaults?.position ?? 'bottom',
+    durationSeconds: defaults?.durationSeconds ?? 15,
+  };
+}
+
 /**
  * Coordenador de estado em tempo real de Palco, Alertas e Cronômetros.
  */
 export class StageEngine {
-  private state: LiveStageState = structuredClone(INITIAL_LIVE_STAGE_STATE);
+  private state: LiveStageState;
+  private defaultAlerts: ReturnType<typeof buildDefaultAlerts>;
   private listeners: Set<StageStateListener> = new Set();
   private alertTimerHandle: ReturnType<typeof setTimeout> | null = null;
+
+  /**
+   * Inicializa o motor de palco aplicando padrões opcionais vindos de `settings.json`.
+   *
+   * @param defaults - Padrões opcionais de caixa alta, cronômetro e alertas.
+   */
+  constructor(defaults?: StageDefaults) {
+    this.state = buildInitialStageState(defaults);
+    this.defaultAlerts = buildDefaultAlerts(defaults?.alerts);
+  }
+
+  /**
+   * Atualiza ao vivo os padrões de palco, cronômetro e alertas vindos de `settings.json`.
+   *
+   * @param defaults - Novos padrões de caixa alta, cronômetro e alertas.
+   */
+  applyDefaults(defaults?: StageDefaults): void {
+    this.defaultAlerts = buildDefaultAlerts(defaults?.alerts);
+    const nextTimer = defaults?.timer;
+    const isIdle = !this.state.timer.isRunning;
+    this.state = {
+      ...this.state,
+      uppercaseMode: defaults?.uppercaseMode ?? this.state.uppercaseMode,
+      timer: nextTimer
+        ? {
+            ...this.state.timer,
+            textBefore: nextTimer.textBefore ?? this.state.timer.textBefore,
+            textAfter: nextTimer.textAfter ?? this.state.timer.textAfter,
+            zeroFill: nextTimer.zeroFill ?? this.state.timer.zeroFill,
+            durationSeconds:
+              isIdle && nextTimer.durationSeconds !== undefined
+                ? nextTimer.durationSeconds
+                : this.state.timer.durationSeconds,
+            pausedRemainingSeconds:
+              isIdle && nextTimer.durationSeconds !== undefined
+                ? nextTimer.durationSeconds
+                : this.state.timer.pausedRemainingSeconds,
+          }
+        : this.state.timer,
+    };
+    this.notifyListeners();
+  }
 
   /**
    * Retorna o estado atual consolidado de palco e alertas.
@@ -59,14 +136,14 @@ export class StageEngine {
   enqueueAlert(input: CreateAlertInput): LowerThirdAlert {
     const parsed = CreateAlertInputSchema.parse(input);
     const now = Date.now();
-    const durationSeconds = parsed.durationSeconds ?? 15;
+    const durationSeconds = parsed.durationSeconds ?? this.defaultAlerts.durationSeconds;
 
     const alertItem: LowerThirdAlert = {
       id: `alert_${now}_${Math.random().toString(36).slice(2, 7)}`,
       label: parsed.label ?? 'AVISO IMPORTANTE',
       message: parsed.message,
-      style: parsed.style ?? 'classic',
-      position: parsed.position ?? 'bottom',
+      style: parsed.style ?? this.defaultAlerts.style,
+      position: parsed.position ?? this.defaultAlerts.position,
       durationSeconds,
       createdAt: now,
       expiresAt: now + durationSeconds * 1000,

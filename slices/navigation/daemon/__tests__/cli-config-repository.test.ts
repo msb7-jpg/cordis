@@ -25,7 +25,7 @@ describe('CliConfigRepository', () => {
   });
 
   it('retorna padrão seguro quando arquivo JSON está corrompido', () => {
-    writeFileSync(testConfigPath, '{invalid json', 'utf-8');
+    writeFileSync(join(tempDir, 'settings.json'), '{invalid json', 'utf-8');
     const repo = new CliConfigRepository(testConfigPath);
     expect(repo.getConfig()).toEqual({ enabled: false, autoStart: false });
   });
@@ -56,7 +56,7 @@ describe('CliConfigRepository', () => {
   });
 
   it('retorna padrão seguro quando JSON é válido mas não respeita o schema Zod', () => {
-    writeFileSync(testConfigPath, JSON.stringify({ enabled: 'sim', autoStart: 123 }), 'utf-8');
+    writeFileSync(join(tempDir, 'settings.json'), JSON.stringify({ cli: { enabled: 'sim', autoStart: 123 } }), 'utf-8');
     const repo = new CliConfigRepository(testConfigPath);
     expect(repo.getConfig()).toEqual({ enabled: false, autoStart: false });
   });

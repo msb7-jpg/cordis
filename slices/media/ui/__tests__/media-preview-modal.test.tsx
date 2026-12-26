@@ -4,9 +4,20 @@
  */
 
 import { describe, expect, it } from 'bun:test';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
 import type { MediaItem } from '../../contracts/media-contracts';
 import { MediaPreviewModal } from '../components/MediaPreviewModal';
+
+function renderPreview(item: MediaItem, onAssert: Parameters<typeof renderInHappyDom>[1]) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return renderInHappyDom(
+    <QueryClientProvider client={client}>
+      <MediaPreviewModal item={item} onClose={() => undefined} onApplyBackground={() => undefined} />
+    </QueryClientProvider>,
+    onAssert,
+  );
+}
 
 const BASE_ITEM: Omit<MediaItem, 'id' | 'name' | 'type' | 'mimeType'> = {
   path: '/tmp/sample',
@@ -26,14 +37,11 @@ describe('MediaPreviewModal preview safety', () => {
       mimeType: 'video/mp4',
     };
 
-    await renderInHappyDom(
-      <MediaPreviewModal item={videoItem} onClose={() => undefined} onApplyBackground={() => undefined} />,
-      ({ container }) => {
-        const video = container.querySelector('video');
-        expect(video).not.toBeNull();
-        expect(video?.muted).toBe(true);
-      },
-    );
+    await renderPreview(videoItem, ({ container }) => {
+      const video = container.querySelector('video');
+      expect(video).not.toBeNull();
+      expect(video?.muted).toBe(true);
+    });
   });
 
   it('renders AUDIO preview without autoplay', async () => {
@@ -45,14 +53,11 @@ describe('MediaPreviewModal preview safety', () => {
       mimeType: 'audio/mpeg',
     };
 
-    await renderInHappyDom(
-      <MediaPreviewModal item={audioItem} onClose={() => undefined} onApplyBackground={() => undefined} />,
-      ({ container }) => {
-        const audio = container.querySelector('audio');
-        expect(audio).not.toBeNull();
-        expect(audio?.autoplay).toBe(false);
-      },
-    );
+    await renderPreview(audioItem, ({ container }) => {
+      const audio = container.querySelector('audio');
+      expect(audio).not.toBeNull();
+      expect(audio?.autoplay).toBe(false);
+    });
   });
 
   it('renders IMAGE preview inside borderless lightbox', async () => {
@@ -64,12 +69,9 @@ describe('MediaPreviewModal preview safety', () => {
       mimeType: 'image/png',
     };
 
-    await renderInHappyDom(
-      <MediaPreviewModal item={imageItem} onClose={() => undefined} onApplyBackground={() => undefined} />,
-      ({ container }) => {
-        expect(container.querySelector('[data-slot="lightbox"]')).not.toBeNull();
-        expect(container.querySelector('img')).not.toBeNull();
-      },
-    );
+    await renderPreview(imageItem, ({ container }) => {
+      expect(container.querySelector('[data-slot="lightbox"]')).not.toBeNull();
+      expect(container.querySelector('img')).not.toBeNull();
+    });
   });
 });

@@ -5,17 +5,19 @@
 
 import { useEffect } from 'react';
 import { toast } from '@ui/components/ui/sonner';
+import { queryClient } from '../query/query-client';
 import { wsStore } from '../sync/ws-client';
 
 /**
- * Inscreve a interface do operador nos eventos `OPERATOR_TOAST` emitidos pelo daemon.
+ * Inscreve a interface do operador nos eventos `OPERATOR_TOAST` e invalida caches de configuração
+ * quando `settings.json` muda externamente (ex.: CLI ou outra janela).
  *
  * @param enabled - Ativa a escuta apenas na rota principal do console do operador.
  */
 export function useOperatorToastBridge(enabled: boolean): void {
   useEffect(() => {
     if (!enabled) return;
-    return wsStore.subscribeOperatorToast(payload => {
+    const unsubscribeToast = wsStore.subscribeOperatorToast(payload => {
       const options = payload.description ? { description: payload.description } : undefined;
       switch (payload.variant) {
         case 'success':
@@ -32,5 +34,13 @@ export function useOperatorToastBridge(enabled: boolean): void {
           break;
       }
     });
+    const unsubscribeSettings = wsStore.subscribeGlobalTheme(() => {
+      void queryClient.invalidateQueries({ queryKey: ['settings'] });
+      void queryClient.invalidateQueries({ queryKey: ['cli'] });
+    });
+    return () => {
+      unsubscribeToast();
+      unsubscribeSettings();
+    };
   }, [enabled]);
 }

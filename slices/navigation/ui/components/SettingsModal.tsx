@@ -1,147 +1,126 @@
 /**
  * @module slices/navigation/ui/components/SettingsModal
- * @description Modal estilo VS Code para editar `settings.json` com Monaco local, schema e validação Zod v4.
+ * @description Modal borderless estilo VS Code com abas JSONC para `settings.json` e `keybindings.json` sobre Monaco local.
  */
 
 import { lazy, Suspense } from 'react';
-import { useComputed, useSignal } from '@preact/signals-react';
-import { useAsyncAction } from '@ui/core/hooks/useAsyncAction';
 import { Button } from '@ui/components/ui/button';
-import { Braces, RotateCcw, Save, WandSparkles } from '@ui/components/ui/icons';
+import { Braces, Keyboard, Redo2, RotateCcw, Save, Undo2, WandSparkles } from '@ui/components/ui/icons';
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '@ui/components/ui/modal';
+import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
 import { Skeleton } from '@ui/components/ui/skeleton';
-import { toast } from '@ui/components/ui/sonner';
-import { CordisSettingsSchema, DEFAULT_CORDIS_SETTINGS, type CordisSettings } from '../../contracts/settings-contracts';
-import { useSettingsQuery, useSettingsSchemaQuery, useUpdateSettingsMutation } from '../queries/settings-queries';
+import { useSettingsModalController } from '../hooks/useSettingsModalController';
 
 const LazyJsonEditor = lazy(() => import('@ui/components/ui/json-editor'));
-const SETTINGS_SCHEMA_URI = 'cordis://settings.schema.json';
-const SETTINGS_MODEL_URI = 'cordis://settings.json';
 
-/** Propriedades do editor modal de configurações globais (`settings.json`). */
+/** Propriedades do editor modal de configurações globais e atalhos (JSONC). */
 interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-function formatSettingsJson(settings: CordisSettings): string {
-  return `${JSON.stringify(settings, null, 2)}\n`;
-}
-
-function validateSettingsDraft(rawText: string): { parsed: CordisSettings | null; error: string | null } {
-  try {
-    const jsonValue: unknown = JSON.parse(rawText);
-    const result = CordisSettingsSchema.safeParse(jsonValue);
-    if (!result.success) {
-      const issue = result.error.issues[0];
-      const pathLabel = issue?.path.length ? `${issue.path.join('.')}: ` : '';
-      return { parsed: null, error: `${pathLabel}${issue?.message ?? 'Configuração inválida.'}` };
-    }
-    return { parsed: result.data, error: null };
-  } catch (error: unknown) {
-    return { parsed: null, error: error instanceof Error ? error.message : 'JSON inválido.' };
-  }
-}
-
 /**
- * Renderiza o editor modal de `settings.json` carregando Monaco sob demanda.
+ * Renderiza o editor modal unificado (`settings.json` + `keybindings.json`) em formato JSONC.
  */
 export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
-  const { data: settings } = useSettingsQuery();
-  const { data: schema } = useSettingsSchemaQuery(isOpen);
-  const updateSettings = useUpdateSettingsMutation();
-  const saveAction = useAsyncAction();
+  const controller = useSettingsModalController(isOpen, onClose);
+  const { editorPrefs } = controller;
 
-  const savedSnapshot = formatSettingsJson(settings);
-  const draftOverride = useSignal<string | null>(null);
-  const currentText = useComputed(() => draftOverride.value ?? savedSnapshot);
-  const validation = useComputed(() => validateSettingsDraft(currentText.value));
-  const isDirty = useComputed(() => currentText.value !== savedSnapshot);
-
-  const handleClose = () => {
-    draftOverride.value = null;
-    onClose();
-  };
-
-  const handleFormat = () => {
-    try {
-      const parsed: unknown = JSON.parse(currentText.value);
-      draftOverride.value = `${JSON.stringify(parsed, null, 2)}\n`;
-    } catch {
-      toast.error('Não foi possível formatar', { description: 'Corrija os erros de sintaxe JSON primeiro.' });
-    }
-  };
-
-  const handleResetDefault = () => {
-    draftOverride.value = formatSettingsJson(DEFAULT_CORDIS_SETTINGS);
-  };
-
-  const handleSave = () => {
-    const parsed = validation.value.parsed;
-    if (!parsed || !isDirty.value) return;
-    void saveAction.run(async () => {
-      try {
-        await updateSettings.mutateAsync({ topbar: { slots: parsed.topbar.slots } });
-        draftOverride.value = null;
-        toast.success('settings.json salvo', { description: 'Configurações aplicadas ao console.' });
-      } catch (error: unknown) {
-        toast.error('Falha ao salvar settings.json', {
-          description: error instanceof Error ? error.message : 'Tente novamente.',
-        });
-      }
-    });
-  };
+  const tabSwitcher = (
+    <SegmentedControl tone="recessed">
+      <SegmentedControlItem active={!controller.isKeymapTab} onClick={() => controller.setActiveTab('settings')}>
+        <Braces className="h-3.5 w-3.5" />
+        settings.json
+      </SegmentedControlItem>
+      <SegmentedControlItem active={controller.isKeymapTab} onClick={() => controller.setActiveTab('keymap')}>
+        <Keyboard className="h-3.5 w-3.5" />
+        keybindings.json
+      </SegmentedControlItem>
+    </SegmentedControl>
+  );
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} tone="canvas" size="xl" height="fixed-lg" testId="settings-modal">
+    <Modal
+      isOpen={isOpen}
+      onClose={controller.handleClose}
+      tone="canvas"
+      size="xl"
+      height="fixed-lg"
+      testId="settings-modal"
+    >
       <ModalHeader
-        icon={<Braces className="h-4 w-4" />}
-        title="Configurações (settings.json)"
-        description="Auto-formatação, Error Lens inline e autocomplete offline (Ctrl+Space)"
+        icon={controller.isKeymapTab ? <Keyboard className="h-4 w-4" /> : <Braces className="h-4 w-4" />}
+        title="Configurações"
+        description="JSONC com comentários //, auto-formatação, Error Lens e autocomplete (Ctrl+Space)"
+        actions={tabSwitcher}
         bordered={false}
         tone="canvas"
-        onClose={handleClose}
+        onClose={controller.handleClose}
       />
 
       <ModalBody padding="none" scrollable={false} className="flex flex-col">
         <div className="min-h-0 flex-1">
-          {isOpen && (
+          {isOpen && controller.hasLoadedContent ? (
             <Suspense fallback={<Skeleton className="h-full w-full" />}>
               <LazyJsonEditor
-                value={currentText.value}
-                onChange={nextValue => {
-                  draftOverride.value = nextValue;
-                }}
-                schema={schema}
-                schemaUri={SETTINGS_SCHEMA_URI}
-                modelUri={SETTINGS_MODEL_URI}
-                onSave={handleSave}
+                key={controller.activeTab}
+                value={controller.currentText}
+                onChange={controller.setDraft}
+                schema={controller.activeSchema}
+                schemaUri={controller.activeConfig.schemaUri}
+                modelUri={controller.activeConfig.modelUri}
+                fontSize={editorPrefs.fontSize}
+                tabSize={editorPrefs.tabSize}
+                autoFormatOnPaste={editorPrefs.autoFormatOnPaste}
+                errorLens={editorPrefs.errorLens}
+                onActionsReady={controller.setEditorHandle}
+                onSave={controller.handleSave}
               />
             </Suspense>
+          ) : (
+            <Skeleton className="h-full w-full" />
           )}
         </div>
       </ModalBody>
 
       <ModalFooter bordered={false} tone="canvas" className="justify-between">
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" onClick={handleResetDefault}>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={controller.handleUndo}
+            title="Desfazer (Ctrl+Z)"
+            aria-label="Desfazer"
+          >
+            <Undo2 className="h-3.5 w-3.5" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={controller.handleRedo}
+            title="Refazer (Ctrl+Y)"
+            aria-label="Refazer"
+          >
+            <Redo2 className="h-3.5 w-3.5" />
+          </Button>
+          <Button variant="ghost" size="sm" onClick={controller.handleResetDefault}>
             <RotateCcw className="h-3.5 w-3.5" />
             Restaurar padrão
           </Button>
-          <Button variant="outline" size="sm" onClick={handleFormat}>
+          <Button variant="outline" size="sm" onClick={controller.handleFormat}>
             <WandSparkles className="h-3.5 w-3.5" />
             Formatar
           </Button>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="sm" onClick={handleClose}>
+          <Button variant="ghost" size="sm" onClick={controller.handleClose}>
             Fechar
           </Button>
           <Button
             variant="default"
             size="sm"
-            onClick={handleSave}
-            disabled={!isDirty.value || Boolean(validation.value.error) || saveAction.isPending}
+            onClick={controller.handleSave}
+            disabled={!controller.canSave}
             data-testid="settings-save-btn"
           >
             <Save className="h-3.5 w-3.5" />
