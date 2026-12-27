@@ -3,7 +3,8 @@
  * @description Modal de Diagnóstico, Informações Técnicas e Atualizações Desktop (Tauri Updater) do Cordis.
  */
 
-import { Activity, Cpu, Download, Monitor, Presentation, RefreshCw, Wifi } from '@ui/components/ui/icons';
+import { Activity, Cpu, Download, Monitor, Presentation, Wifi } from '@ui/components/ui/icons';
+import { RefreshButton } from '@ui/components/ui/refresh-button';
 import { CopyButton } from '@ui/components/ui/copy-button';
 import type { ScreenState } from '@cordis/core';
 import type { PptxRenderCapabilities } from '@slices/pptx/contracts/pptx-contracts';
@@ -83,10 +84,16 @@ function UpdaterSection({ updater }: { updater?: UpdaterControls }) {
       )}
 
       <div className="flex items-center gap-2 pt-1">
-        <Button size="xs" variant="secondary" disabled={isBusy} onClick={() => void updater.checkForUpdates()}>
-          <RefreshCw className="h-3 w-3" />
+        <RefreshButton
+          size="xs"
+          variant="secondary"
+          disabled={isBusy}
+          isLoading={updater.status === UPDATER_STATUS.CHECKING}
+          iconClassName="h-3 w-3"
+          onClick={() => void updater.checkForUpdates()}
+        >
           <span>{updater.status === UPDATER_STATUS.CHECKING ? 'Verificando...' : 'Verificar Atualizações'}</span>
-        </Button>
+        </RefreshButton>
 
         {(updater.status === UPDATER_STATUS.AVAILABLE || updater.status === UPDATER_STATUS.DOWNLOADING) && (
           <Button size="xs" variant="default" disabled={isBusy} onClick={() => void updater.installUpdate()}>

@@ -5,14 +5,15 @@
  */
 
 import { useSignal } from '@preact/signals-react';
-import { QrCode, Smartphone, RefreshCw, ExternalLink, Tv } from '@ui/components/ui/icons';
+import { QrCode, Smartphone, ExternalLink, Tv } from '@ui/components/ui/icons';
 import { BroadcastStyleModal } from '@slices/navigation/ui/components/BroadcastStyleModal';
 import { CopyButton } from '@ui/components/ui/copy-button';
 import { confirmDialog } from '@ui/core/dialog/dialog-store';
 import { Button } from '@ui/components/ui/button';
 import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
 import { AnimatedHeight } from '@ui/components/ui/motion/animated-height';
-import { PresencePanel } from '@ui/components/ui/motion/presence-primitives';
+import { BlurReveal, PresencePanel } from '@ui/components/ui/motion/presence-primitives';
+import { RefreshButton } from '@ui/components/ui/refresh-button';
 import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
 import { Skeleton } from '@ui/components/ui/skeleton';
 import { Surface } from '@ui/components/ui/surface';
@@ -34,19 +35,28 @@ const DEFAULT_SERVER_CONFIG: RemoteServerConfig = {
 
 const DEFAULT_HOSTS = [{ label: 'Automático (LAN)', address: 'auto' }];
 
-function RemoteQrCodeBox({ qrMatrix, enabled }: { qrMatrix: boolean[][]; enabled: boolean }) {
+function RemoteQrCodeBox({ qrMatrix, qrKey, enabled }: { qrMatrix: boolean[][]; qrKey: string; enabled: boolean }) {
   const qrSize = qrMatrix.length || 21;
   return (
     <Surface tone="contrast" border="subtle" radius="2xl" padding="sm" shadow="lg" dimmed={!enabled}>
-      <svg width="160" height="160" viewBox={`0 0 ${qrSize} ${qrSize}`} shapeRendering="crispEdges">
-        {qrMatrix.map((row: boolean[], rowIdx: number) =>
-          row.map((cell: boolean, colIdx: number) =>
-            cell ? (
-              <rect key={`${rowIdx}-${colIdx}`} x={colIdx} y={rowIdx} width={1} height={1} fill="var(--color-canvas)" />
-            ) : null,
-          ),
-        )}
-      </svg>
+      <BlurReveal contentKey={qrKey}>
+        <svg width="160" height="160" viewBox={`0 0 ${qrSize} ${qrSize}`} shapeRendering="crispEdges">
+          {qrMatrix.map((row: boolean[], rowIdx: number) =>
+            row.map((cell: boolean, colIdx: number) =>
+              cell ? (
+                <rect
+                  key={`${rowIdx}-${colIdx}`}
+                  x={colIdx}
+                  y={rowIdx}
+                  width={1}
+                  height={1}
+                  fill="var(--color-canvas)"
+                />
+              ) : null,
+            ),
+          )}
+        </svg>
+      </BlurReveal>
     </Surface>
   );
 }
@@ -123,7 +133,7 @@ export function RemotePairingModal({ isOpen, onClose }: RemotePairingModalProps)
               </SegmentedControl>
 
               <PresencePanel
-                contentKey={selectedRole}
+                contentKey={isScreensTab ? 'screens' : 'qr'}
                 direction="up"
                 speed="micro"
                 mode="enter-only"
@@ -139,7 +149,7 @@ export function RemotePairingModal({ isOpen, onClose }: RemotePairingModalProps)
                   />
                 ) : (
                   <div className="flex flex-col items-center gap-2.5">
-                    <RemoteQrCodeBox qrMatrix={qrMatrix} enabled={serverConfig.enabled} />
+                    <RemoteQrCodeBox qrMatrix={qrMatrix} qrKey={activeUrl} enabled={serverConfig.enabled} />
                     <p className="break-all text-center font-mono text-xs text-foreground-soft">{activeUrl}</p>
                   </div>
                 )}
@@ -158,7 +168,7 @@ export function RemotePairingModal({ isOpen, onClose }: RemotePairingModalProps)
                     <span>Abrir em Nova Aba</span>
                   </Button>
 
-                  <Button
+                  <RefreshButton
                     variant="ghost"
                     onClick={() => {
                       void confirmDialog({
@@ -173,9 +183,8 @@ export function RemotePairingModal({ isOpen, onClose }: RemotePairingModalProps)
                     }}
                     title="Gerar novo token de segurança (desconecta dispositivos atuais)"
                   >
-                    <RefreshCw className="h-3.5 w-3.5" />
                     <span>Renovar Token</span>
-                  </Button>
+                  </RefreshButton>
                 </div>
               )}
             </div>

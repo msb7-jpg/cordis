@@ -53,7 +53,7 @@ export function LayoutSlotRow({ layoutId, className, children }: LayoutSlotRowPr
     <m.div
       layout="position"
       layoutId={layoutId}
-      transition={STUDIO_TRANSITION.tabSpring}
+      transition={STUDIO_TRANSITION.tactileSpring}
       className={cn('relative', className)}
     >
       {children}
@@ -91,7 +91,7 @@ export function AnimatedToolbarSlot({ className, children }: AnimatedToolbarSlot
       initial={{ opacity: 0, scale: 0.72, x: -6 }}
       animate={{ opacity: 1, scale: 1, x: 0 }}
       exit={{ opacity: 0, scale: 0.72, x: -6 }}
-      transition={STUDIO_TRANSITION.tabSpring}
+      transition={STUDIO_TRANSITION.tactileSpring}
       className={cn('shrink-0', className)}
     >
       {children}

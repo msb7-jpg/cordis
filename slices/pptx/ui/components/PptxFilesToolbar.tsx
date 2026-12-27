@@ -3,7 +3,8 @@
  * @description Barra de ferramentas e breadcrumb de pastas para o painel de apresentações PPTX/PDF.
  */
 
-import { FolderPlus, FolderOpen, RefreshCw, Upload } from '@ui/components/ui/icons';
+import { FolderPlus, FolderOpen, Upload } from '@ui/components/ui/icons';
+import { RefreshButton } from '@ui/components/ui/refresh-button';
 import { Button } from '@ui/components/ui/button';
 import { StatefulButton } from '@ui/components/ui/stateful-button';
 import { FileInput } from '@ui/components/ui/file-input';
@@ -67,15 +68,14 @@ export function PptxFilesToolbar({ state, actions }: PptxFilesToolbarProps) {
             >
               <FolderOpen className="h-3.5 w-3.5" strokeWidth={1.75} />
             </Button>
-            <Button
+            <RefreshButton
               variant="secondary"
               size="icon-sm"
+              strokeWidth={1.75}
               onClick={onRescan}
               title="Atualizar / Reescanear Pasta"
               aria-label="Atualizar Pasta"
-            >
-              <RefreshCw className="h-3.5 w-3.5" strokeWidth={1.75} />
-            </Button>
+            />
 
             <FileInput
               ref={fileInputRef}

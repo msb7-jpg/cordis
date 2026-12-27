@@ -4,7 +4,8 @@
  */
 
 import { useComputed, useSignal } from '@preact/signals-react';
-import { RefreshCw, Trash2 } from '@ui/components/ui/icons';
+import { Trash2 } from '@ui/components/ui/icons';
+import { RefreshButton } from '@ui/components/ui/refresh-button';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { EmptyState } from '@ui/components/ui/empty-state';
@@ -97,9 +98,9 @@ export function AutomationHistoryPanel({ history, graph, onRefresh, onClear }: A
       <Surface border="bottom" padding="bar-lg" className="flex items-center justify-between">
         <span className="font-semibold text-foreground-soft">Últimas Execuções ({history.length})</span>
         <div className="flex items-center gap-2">
-          <Button variant="secondary" size="xs" onClick={onRefresh}>
-            <RefreshCw className="h-3 w-3" /> Atualizar
-          </Button>
+          <RefreshButton variant="secondary" size="xs" iconClassName="h-3 w-3" onClick={onRefresh}>
+            Atualizar
+          </RefreshButton>
           <Button variant="destructive" size="xs" onClick={onClear}>
             <Trash2 className="h-3 w-3" /> Limpar
           </Button>

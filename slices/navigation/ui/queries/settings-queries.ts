@@ -69,17 +69,44 @@ export function useSettingsSchemaQuery(enabled: boolean) {
   );
 }
 
+function mergeSettingsPatch(current: CordisSettings, patch: CordisSettingsPatch): CordisSettings {
+  return {
+    ...current,
+    topbar: patch.topbar ? { ...current.topbar, ...patch.topbar } : current.topbar,
+    liveStrip: patch.liveStrip ? { ...current.liveStrip, ...patch.liveStrip } : current.liveStrip,
+    editor: patch.editor ? { ...current.editor, ...patch.editor } : current.editor,
+    cli: patch.cli ? { ...current.cli, ...patch.cli } : current.cli,
+    bible: patch.bible ? { ...current.bible, ...patch.bible } : current.bible,
+  };
+}
+
 /**
- * Mutação para atualizar parcialmente `settings.json` (preservando comentários).
+ * Mutação para atualizar parcialmente `settings.json` (preservando comentários) com atualização otimista instantânea.
  *
  * @returns Mutação TanStack Query.
  */
 export function useUpdateSettingsMutation() {
   const queryClient = useQueryClient();
   return useMutation({
+    mutationKey: settingsKeys.global(),
     mutationFn: (patch: CordisSettingsPatch) => settingsService.updateSettings(patch),
+    onMutate: async patch => {
+      const previous = queryClient.getQueryData<CordisSettings>(settingsKeys.global());
+      if (previous) {
+        queryClient.setQueryData<CordisSettings>(settingsKeys.global(), mergeSettingsPatch(previous, patch));
+      }
+      await queryClient.cancelQueries({ queryKey: settingsKeys.global() });
+      return { previous };
+    },
+    onError: (_error, _patch, context) => {
+      if (context?.previous && queryClient.isMutating({ mutationKey: settingsKeys.global() }) === 1) {
+        queryClient.setQueryData(settingsKeys.global(), context.previous);
+      }
+    },
     onSuccess: updated => {
-      queryClient.setQueryData(settingsKeys.global(), updated);
+      if (queryClient.isMutating({ mutationKey: settingsKeys.global() }) === 1) {
+        queryClient.setQueryData(settingsKeys.global(), updated);
+      }
       void queryClient.invalidateQueries({ queryKey: settingsKeys.raw() });
     },
   });
