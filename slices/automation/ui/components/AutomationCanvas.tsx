@@ -66,6 +66,7 @@ export function AutomationCanvas({
     onNodesChange,
     onEdgesChange,
     onConnect,
+    handleNodeDragStop,
     updateNodeData,
     handleAddNode,
     handleDuplicateNode,
@@ -104,6 +105,7 @@ export function AutomationCanvas({
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
             onConnect={onConnect}
+            onNodeDragStop={handleNodeDragStop}
             onNodeClick={(_event, node) => setSelectedNodeId(node.id)}
             onPaneClick={() => {
               setSelectedNodeId(null);

@@ -30,6 +30,7 @@ import {
   toFlowNode,
 } from './automation-canvas-helpers';
 import { formatCompactError } from './automation-error-formatter';
+import { resolveFreeNodePosition, resolveNodesAfterDrag } from './node-collision';
 import { useAutomationExecutionPlayback } from './useAutomationExecutionPlayback';
 
 interface CanvasContextMenuState {
@@ -135,7 +136,11 @@ export function useAutomationCanvas(options: UseAutomationCanvasOptions) {
 
   const handleAddNode = (kind: AutomationNode['kind']) => {
     const newId = `node-${Date.now()}`;
-    nodes.value = [...nodes.value, toFlowNode(createNodeTemplate(kind, newId, activeFlowId))];
+    const tpl = createNodeTemplate(kind, newId, activeFlowId);
+    nodes.value = [
+      ...nodes.value,
+      toFlowNode({ ...tpl, position: resolveFreeNodePosition(tpl.position, nodes.value) }),
+    ];
     selectedNodeId.value = newId;
   };
 
@@ -144,14 +149,11 @@ export function useAutomationCanvas(options: UseAutomationCanvasOptions) {
     if (!target) return;
     const newId = `node-${Date.now()}`;
     const data = target.data as unknown as AutomationNode;
-    const cloned: AutomationNode = {
-      ...data,
-      id: newId,
-      flowId: activeFlowId,
-      label: `${data.label} (Cópia)`,
-      position: { x: target.position.x + 40, y: target.position.y + 40 },
-    };
-    nodes.value = [...nodes.value, toFlowNode(cloned)];
+    const pos = resolveFreeNodePosition({ x: target.position.x + 40, y: target.position.y + 40 }, nodes.value);
+    nodes.value = [
+      ...nodes.value,
+      toFlowNode({ ...data, id: newId, flowId: activeFlowId, label: `${data.label} (Cópia)`, position: pos }),
+    ];
     selectedNodeId.value = newId;
   };
 
@@ -212,6 +214,9 @@ export function useAutomationCanvas(options: UseAutomationCanvasOptions) {
     onNodesChange,
     onEdgesChange,
     onConnect,
+    handleNodeDragStop: (_event: unknown, dragged: Node) => {
+      nodes.value = resolveNodesAfterDrag(nodes.value, dragged);
+    },
     updateNodeData,
     handleAddNode,
     handleDuplicateNode,
