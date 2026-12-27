@@ -49,7 +49,7 @@ export function LiturgyLettersTab({ liveSongId = null, contentDirection = 'none'
         <SearchInput
           size="sm"
           containerClassName="flex-1 min-w-22"
-          placeholder="Filtrar louvor..."
+          placeholder="Filtrar..."
           value={songQuery}
           onChange={event => onChangeSongQuery?.(event.target.value)}
           trailing={isLoadingSongs ? <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" /> : undefined}

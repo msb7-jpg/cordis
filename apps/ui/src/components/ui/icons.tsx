@@ -34,6 +34,7 @@ import {
   CircleCheck as RawCircleCheck,
   Clock as RawClock,
   Columns2 as RawColumns2,
+  Compass as RawCompass,
   Copy as RawCopy,
   CornerDownLeft as RawCornerDownLeft,
   Cpu as RawCpu,
@@ -54,6 +55,7 @@ import {
   Globe as RawGlobe,
   GripVertical as RawGripVertical,
   Headphones as RawHeadphones,
+  HelpCircle as RawHelpCircle,
   History as RawHistory,
   Image as RawImage,
   ImageOff as RawImageOff,
@@ -95,6 +97,7 @@ import {
   SlidersHorizontal as RawSlidersHorizontal,
   Smartphone as RawSmartphone,
   Snowflake as RawSnowflake,
+  Sparkles as RawSparkles,
   Square as RawSquare,
   Terminal as RawTerminal,
   Timer as RawTimer,
@@ -155,6 +158,7 @@ export const ChevronUp = adaptIcon(RawChevronUp);
 export const CircleCheck = adaptIcon(RawCircleCheck);
 export const Clock = adaptIcon(RawClock);
 export const Columns2 = adaptIcon(RawColumns2);
+export const Compass = adaptIcon(RawCompass);
 export const Copy = adaptIcon(RawCopy);
 export const CornerDownLeft = adaptIcon(RawCornerDownLeft);
 export const Cpu = adaptIcon(RawCpu);
@@ -175,6 +179,7 @@ export const GitBranch = adaptIcon(RawGitBranch);
 export const Globe = adaptIcon(RawGlobe);
 export const GripVertical = adaptIcon(RawGripVertical);
 export const Headphones = adaptIcon(RawHeadphones);
+export const HelpCircle = adaptIcon(RawHelpCircle);
 export const History = adaptIcon(RawHistory);
 export const Image = adaptIcon(RawImage);
 export const ImageOff = adaptIcon(RawImageOff);
@@ -216,6 +221,7 @@ export const Sliders = adaptIcon(RawSliders);
 export const SlidersHorizontal = adaptIcon(RawSlidersHorizontal);
 export const Smartphone = adaptIcon(RawSmartphone);
 export const Snowflake = adaptIcon(RawSnowflake);
+export const Sparkles = adaptIcon(RawSparkles);
 export const Square = adaptIcon(RawSquare);
 export const Terminal = adaptIcon(RawTerminal);
 export const Timer = adaptIcon(RawTimer);

@@ -59,7 +59,7 @@ export function LiturgyColumnTabsBar({
   onRoteiroDrop,
 }: LiturgyColumnTabsBarProps) {
   return (
-    <div className="@container mb-3">
+    <div data-tour="workspace-tabs" className="@container mb-3">
       <SegmentedControl layout="grid" columns={6}>
         <SegmentedControlItem
           orientation="vertical"

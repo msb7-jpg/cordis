@@ -1,11 +1,11 @@
 /**
  * @module slices/navigation/ui/components/OutputControlsToolbar
- * @description Barra de controles imediatos de saída ao vivo (F1, F2, F4).
+ * @description Barra de controles imediatos de saída ao vivo (F1, F2, F3, F4).
  */
 
-import { EyeOff, FileText, Image as ImageIcon, Snowflake } from '@ui/components/ui/icons';
 import type { OutputControlMask } from '@cordis/core';
 import { Button } from '@ui/components/ui/button';
+import { EyeOff, FileText, Image as ImageIcon, Snowflake } from '@ui/components/ui/icons';
 import { Kbd } from '@ui/components/ui/kbd';
 
 /**
@@ -16,71 +16,65 @@ interface OutputControlsToolbarProps {
   onToggleOutputControl: (target: 'blackout' | 'clearText' | 'showWallpaper' | 'freeze') => void;
 }
 
+const OUTPUT_CONTROLS = [
+  {
+    id: 'blackout',
+    label: 'Blackout',
+    kbd: 'F1',
+    icon: EyeOff,
+    className: 'w-32',
+  },
+  {
+    id: 'clearText',
+    label: 'Ocultar Letra',
+    kbd: 'F2',
+    icon: FileText,
+    className: 'w-40',
+  },
+  {
+    id: 'showWallpaper',
+    label: 'Papel de Parede',
+    kbd: 'F3',
+    icon: ImageIcon,
+    className: 'w-40',
+  },
+  {
+    id: 'freeze',
+    label: 'Congelar',
+    kbd: 'F4',
+    icon: Snowflake,
+    className: 'w-32',
+  },
+] as const;
+
 /**
- * Componente com os três controles imediatos de saída ao vivo do operador.
+ * Componente com os quatro controles imediatos de saída ao vivo do operador.
  */
 export function OutputControlsToolbar({ outputControl, onToggleOutputControl }: OutputControlsToolbarProps) {
   return (
-    <div className="inline-flex flex-wrap items-center gap-1.5">
-      <Button
-        size="sm"
-        variant={outputControl.blackout ? 'subtle' : 'secondary'}
-        pressed={outputControl.blackout}
-        onClick={() => onToggleOutputControl('blackout')}
-        aria-pressed={outputControl.blackout}
-        className="w-32 justify-center whitespace-nowrap"
-      >
-        <EyeOff className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-        <span>Blackout</span>
-        <Kbd variant="recessed" size="xs" aria-hidden="true">
-          F1
-        </Kbd>
-      </Button>
+    <div data-tour="output-controls" className="inline-flex flex-wrap items-center gap-1.5">
+      {OUTPUT_CONTROLS.map(control => {
+        const Icon = control.icon;
+        const isActive = outputControl[control.id];
 
-      <Button
-        size="sm"
-        variant={outputControl.clearText ? 'subtle' : 'secondary'}
-        pressed={outputControl.clearText}
-        onClick={() => onToggleOutputControl('clearText')}
-        aria-pressed={outputControl.clearText}
-        className="w-40 justify-center whitespace-nowrap"
-      >
-        <FileText className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-        <span>Ocultar Letra</span>
-        <Kbd variant="recessed" size="xs" aria-hidden="true">
-          F2
-        </Kbd>
-      </Button>
-
-      <Button
-        size="sm"
-        variant={outputControl.showWallpaper ? 'subtle' : 'secondary'}
-        pressed={outputControl.showWallpaper}
-        onClick={() => onToggleOutputControl('showWallpaper')}
-        aria-pressed={outputControl.showWallpaper}
-        className="w-40 justify-center whitespace-nowrap"
-      >
-        <ImageIcon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-        <span>Papel de Parede</span>
-        <Kbd variant="recessed" size="xs" aria-hidden="true">
-          F3
-        </Kbd>
-      </Button>
-
-      <Button
-        size="sm"
-        variant={outputControl.freeze ? 'subtle' : 'secondary'}
-        pressed={outputControl.freeze}
-        onClick={() => onToggleOutputControl('freeze')}
-        aria-pressed={outputControl.freeze}
-        className="w-32 justify-center whitespace-nowrap"
-      >
-        <Snowflake className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-        <span>Congelar</span>
-        <Kbd variant="recessed" size="xs" aria-hidden="true">
-          F4
-        </Kbd>
-      </Button>
+        return (
+          <Button
+            key={control.id}
+            size="sm"
+            variant={isActive ? 'subtle' : 'ghost'}
+            pressed={isActive}
+            onClick={() => onToggleOutputControl(control.id)}
+            aria-pressed={isActive}
+            className={`${control.className} justify-center whitespace-nowrap`}
+          >
+            <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+            <span>{control.label}</span>
+            <Kbd variant="recessed" size="xs" aria-hidden="true">
+              {control.kbd}
+            </Kbd>
+          </Button>
+        );
+      })}
     </div>
   );
 }

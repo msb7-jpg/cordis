@@ -19,6 +19,16 @@
 - [x] **Cabeçalho de música limpo + poda de tooltips** (título/artista não interativo, apenas **Editar**; critérios de tooltip documentados em `docs/DESIGN.md`).
 - [x] **`StatefulButton`** adicionado e aplicado nas ações assíncronas (`AutomationCanvasToolbar`, `ProjectionThemeModal`, `BroadcastStyleModal`, etc.).
 
+
+![alt text](qr-code-anmation.png) qria melhorar essa transição entre as abas do operador, a gnt ta sofrendo do janky qd muda entre as duas telas do qrcode pq ele fica remontando o componente oq da uma leve travada pq o dom remonta o texto nos lugares mesmo estando nas mesmas posicoes, e qria uma animação talvez da imagem do qrcode estar ambaçada e ficar normal dps pra nao ficar essa transição estranha, mas algo q nao demore tanto tb pra nao tirar a rapidez do usuario
+
+queria alguns icones statefuls que nem temos os botoes, por exemplo os botoes de recarregar ao apertar poderiam começar a girar indicando que ele começou a recarregar, e o mesmo para outros locais da aplicação que podem se beneficiar 
+
+outside app goals
+- register app at microsoft winget pkgs, same for linux later
+- create a sign path to avoid fornecedor desconhecido errors
+
+
 ## Pendente de Validação em Hardware / SO Real
 
 - [ ] Validar **ícone de desinstalação NSIS** em build Windows real.

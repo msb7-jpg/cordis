@@ -9,6 +9,8 @@ import { Button } from '@ui/components/ui/button';
 import { Kbd, KbdGroup } from '@ui/components/ui/kbd';
 import { Separator } from '@ui/components/ui/separator';
 import { Surface } from '@ui/components/ui/surface';
+import { tourStore } from '@ui/core/tour/tour-store';
+import { cn } from '@ui/lib/utils';
 import type {
   OperatorTopBarEventOptions,
   OperatorTopBarStatus,
@@ -54,7 +56,7 @@ function TopBarUpdateButton({
 
 function TopBarSearchCenter({ onOpenSpotlight }: { onOpenSpotlight: () => void }) {
   return (
-    <div className="flex max-w-lg flex-1 items-center justify-center gap-2">
+    <div data-tour="search-center" className="flex max-w-lg flex-1 items-center justify-center gap-2">
       <Button variant="secondary" size="default" onClick={onOpenSpotlight} className="min-w-0 flex-1 justify-between">
         <span className="flex min-w-0 items-center gap-2 truncate">
           <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
@@ -88,6 +90,7 @@ function TopBarConnectionBadge({ isConnected }: { isConnected: boolean }) {
  */
 export function OperatorTopBar({ status, event, tools }: OperatorTopBarProps) {
   const isConnected = status.isConnected;
+  const elevateHeaderForTour = tourStore.isHeaderElevated.value;
 
   return (
     <Surface
@@ -97,7 +100,10 @@ export function OperatorTopBar({ status, event, tools }: OperatorTopBarProps) {
       padding="px-md"
       gap="md"
       data-tauri-drag-region
-      className="relative z-30 grid h-12 grid-cols-[minmax(0,1fr)_minmax(180px,auto)_minmax(0,1fr)] items-center select-none"
+      className={cn(
+        'relative grid h-12 grid-cols-[minmax(0,1fr)_minmax(180px,auto)_minmax(0,1fr)] items-center select-none',
+        elevateHeaderForTour ? 'z-50' : 'z-30',
+      )}
     >
       <Surface
         tone="glass-canvas"

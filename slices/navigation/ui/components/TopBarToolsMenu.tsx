@@ -11,6 +11,7 @@ import {
   Braces,
   ChevronDown,
   FileArchive,
+  HelpCircle,
   Keyboard,
   Palette,
   Presentation,
@@ -26,6 +27,7 @@ import { Button } from '@ui/components/ui/button';
 import { ContextMenuItem, ContextMenuLabel, ContextMenuSeparator } from '@ui/components/ui/context-menu';
 import { LiveIndicator } from '@ui/components/ui/live-indicator';
 import { PopoverMenuPresence } from '@ui/components/ui/popover-menu';
+import { tourStore } from '@ui/core/tour/tour-store';
 import { useTopBarToolsMenu } from '../hooks/useTopBarMenus';
 import type { OperatorTopBarStatus, OperatorTopBarToolActions } from '../types/topbar-types';
 
@@ -167,6 +169,9 @@ function buildSystemEntries(actions: OperatorTopBarToolActions['system']): Tools
       'Diagnóstico / Sobre',
       actions.onOpenDiagnostics,
     ),
+    createEntry('tour', <HelpCircle className={iconClass} strokeWidth={1.75} />, 'Guia da Interface', () =>
+      tourStore.start(),
+    ),
   ];
 }
 
@@ -182,7 +187,7 @@ export function TopBarToolsMenu({ status, actions }: TopBarToolsMenuProps) {
   };
 
   return (
-    <div className="relative" ref={menuRef}>
+    <div data-tour="tools-menu" className="relative" ref={menuRef}>
       <Button
         variant="ghost"
         onClick={toggleMenu}

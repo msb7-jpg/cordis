@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "topbar": {
+    "slots": [
+      "bible",
+      "automations",
+      "stage",
+      "timer"
+    ]
+  },
+  "cli": {
+    "enabled": true,
+    "autoStart": true
+  },
+  "projector": {
+    "targetMonitorId": "screen-1-1920x1080",
+    "aspectRatio": "16:9",
+    "resolution": {
+      "width": 1920,
+      "height": 1080
+    },
+    "safeAreaMarginPercent": 3,
+    "alignment": {
+      "vertical": "center",
+      "horizontal": "center"
+    },
+    "fontFamily": "Inter, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+    "fontSizeScale": 1,
+    "textColor": "#FFFFFF",
+    "textShadow": "0 2px 10px rgba(0, 0, 0, 0.85)",
+    "letterSpacing": "0.02em",
+    "maxLinesPerSlide": 4,
+    "videoCrossfadeDurationMs": 200,
+    "calibration": {
+      "offsetX": 0,
+      "offsetY": 0,
+      "scaleX": 1,
+      "scaleY": 1
+    }
+  },
+  "theme": {
+    "defaultBackground": {
+      "type": "image",
+      "source": "/api/media/stream/bg-worship-cordis-amber-horizon",
+      "muted": true,
+      "loop": false
+    },
+    "wallpaper": {
+      "type": "image",
+      "source": "/api/media/stream/media-imagens-imagen-neta-github-pfp",
+      "muted": true,
+      "loop": false
+    },
+    "fontFamily": "Inter, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+    "fontSizeScale": 1,
+    "fontWeight": "semibold",
+    "textColor": "#FFFFFF",
+    "textShadow": "0 2px 10px rgba(0, 0, 0, 0.85)",
+    "alignment": {
+      "vertical": "center",
+      "horizontal": "center"
+    },
+    "safeAreaMarginPercent": 3
+  },
+  "broadcast": {
+    "lowerThirdStyle": "classic",
+    "textAlignment": "center",
+    "fontFamily": "Inter",
+    "fontSize": 48,
+    "fontWeight": "bold",
+    "textColor": "#FACC15",
+    "backgroundOpacity": 0.7
+  }
+}
