@@ -27,7 +27,6 @@ export function OutputControlsToolbar({ outputControl, onToggleOutputControl }: 
         variant={outputControl.blackout ? 'subtle' : 'secondary'}
         pressed={outputControl.blackout}
         onClick={() => onToggleOutputControl('blackout')}
-        title="Escurecer completamente o telão (F1)"
         aria-pressed={outputControl.blackout}
         className="w-32 justify-center whitespace-nowrap"
       >
@@ -43,7 +42,6 @@ export function OutputControlsToolbar({ outputControl, onToggleOutputControl }: 
         variant={outputControl.clearText ? 'subtle' : 'secondary'}
         pressed={outputControl.clearText}
         onClick={() => onToggleOutputControl('clearText')}
-        title="Ocultar texto do telão mantendo o fundo (F2)"
         aria-pressed={outputControl.clearText}
         className="w-40 justify-center whitespace-nowrap"
       >
@@ -59,7 +57,6 @@ export function OutputControlsToolbar({ outputControl, onToggleOutputControl }: 
         variant={outputControl.showWallpaper ? 'subtle' : 'secondary'}
         pressed={outputControl.showWallpaper}
         onClick={() => onToggleOutputControl('showWallpaper')}
-        title="Exibir papel de parede dedicado no telão sem perder o slide atual (F3)"
         aria-pressed={outputControl.showWallpaper}
         className="w-40 justify-center whitespace-nowrap"
       >
@@ -75,7 +72,6 @@ export function OutputControlsToolbar({ outputControl, onToggleOutputControl }: 
         variant={outputControl.freeze ? 'subtle' : 'secondary'}
         pressed={outputControl.freeze}
         onClick={() => onToggleOutputControl('freeze')}
-        title="Congelar imagem atual do telão na saída (F4)"
         aria-pressed={outputControl.freeze}
         className="w-32 justify-center whitespace-nowrap"
       >

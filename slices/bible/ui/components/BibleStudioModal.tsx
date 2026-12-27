@@ -131,7 +131,7 @@ export function BibleStudioModal(props: BibleStudioModalProps) {
                   ))}
                 </SelectContent>
               </Select>
-              <Button variant="ghost" size="sm" onClick={onOpenBibleDownloads} title="Gerenciar traduções instaladas">
+              <Button variant="ghost" size="sm" onClick={onOpenBibleDownloads}>
                 <Download className="h-3.5 w-3.5" />
                 <span>Versões</span>
               </Button>

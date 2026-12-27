@@ -6,6 +6,7 @@
 import { Play, Save, Square } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
+import { StatefulButton } from '@ui/components/ui/stateful-button';
 import { Separator } from '@ui/components/ui/separator';
 import { Surface } from '@ui/components/ui/surface';
 import type { AutomationNode } from '../../contracts/automation-contracts';
@@ -93,26 +94,27 @@ export function AutomationCanvasToolbar(props: AutomationCanvasToolbarProps) {
 
         {hasTestTrigger &&
           (isPlaying && onStopTest ? (
-            <Button variant="destructive" size="sm" onClick={onStopTest} title="Parar animação da simulação">
+            <Button variant="destructive" size="sm" onClick={onStopTest}>
               <Square className="h-3.5 w-3.5" /> Parar
             </Button>
           ) : (
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={isTesting}
-              onClick={onRunTest}
-              title="Simular disparo passo a passo deste fluxo"
-            >
+            <Button variant="outline" size="sm" disabled={isTesting} onClick={onRunTest}>
               <Play className="h-3.5 w-3.5" /> {isTesting ? 'Disparando...' : 'Testar Fluxo'}
             </Button>
           ))}
 
         <Separator orientation="vertical" spacing="none" className="mx-1 h-4" />
 
-        <Button variant="default" size="sm" disabled={isSaving} onClick={onSave}>
-          <Save className="h-3.5 w-3.5" /> {isSaving ? 'Salvando...' : 'Salvar Regras'}
-        </Button>
+        <StatefulButton
+          variant="default"
+          size="sm"
+          status={isSaving ? 'pending' : 'idle'}
+          pendingLabel="Salvando..."
+          onClick={onSave}
+        >
+          <Save className="h-3.5 w-3.5" />
+          <span>Salvar Regras</span>
+        </StatefulButton>
       </div>
     </Surface>
   );

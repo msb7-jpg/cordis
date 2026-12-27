@@ -98,50 +98,32 @@ function renderTabBody(
 
   if (mediaFilter) {
     return (
-      <PresencePanel
-        contentKey={activeTab}
-        direction={direction}
-        distance={14}
-        speed="base"
-        mode="enter-only"
-        className="flex flex-1 min-h-0 flex-col overflow-hidden"
-      >
-        <MediaGridPanel
-          filterType={mediaFilter}
-          contentDirection={direction}
-          activeBackground={state.background}
-          onProjectMedia={onProjectMedia}
-          onSelectBackground={background => onSelectBackground?.(background)}
-        />
-      </PresencePanel>
+      <MediaGridPanel
+        filterType={mediaFilter}
+        contentDirection={direction}
+        activeBackground={state.background}
+        onProjectMedia={onProjectMedia}
+        onSelectBackground={background => onSelectBackground?.(background)}
+      />
     );
   }
 
   if (activeTab === 'ARQUIVOS') {
     return (
-      <PresencePanel
-        contentKey="ARQUIVOS"
-        direction={direction}
-        distance={14}
-        speed="base"
-        mode="enter-only"
-        className="flex flex-1 min-h-0 flex-col overflow-hidden"
-      >
-        <PptxFilesPanel
-          contentDirection={direction}
-          onSelectDeck={onSelectPptxDeck}
-          onAddToLiturgy={deck => {
-            controller.handleAddCustomItem({
-              id: `item-pptx-${Date.now()}`,
-              type: 'PPTX',
-              title: deck.title,
-              fileSrc: deck.id,
-              slidesCount: deck.slides.length,
-            });
-            tabs.selectTab('ROTEIRO');
-          }}
-        />
-      </PresencePanel>
+      <PptxFilesPanel
+        contentDirection={direction}
+        onSelectDeck={onSelectPptxDeck}
+        onAddToLiturgy={deck => {
+          controller.handleAddCustomItem({
+            id: `item-pptx-${Date.now()}`,
+            type: 'PPTX',
+            title: deck.title,
+            fileSrc: deck.id,
+            slidesCount: deck.slides.length,
+          });
+          tabs.selectTab('ROTEIRO');
+        }}
+      />
     );
   }
 

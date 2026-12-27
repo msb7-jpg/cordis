@@ -42,7 +42,7 @@ export function PlayerEqualizerDrawer({
         <Surface tone="canvas-subtle" border="top" padding="bar-sm">
           <div className="mb-1.5 flex items-center justify-between text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
             <span>Equalizador (3 Bandas)</span>
-            <Button variant="ghost" size="xs" onClick={onResetEqualizer} title="Restaurar equalizador (0 dB)">
+            <Button variant="ghost" size="xs" onClick={onResetEqualizer}>
               <RotateCcw className="h-2.5 w-2.5" />
               <span>Restaurar</span>
             </Button>

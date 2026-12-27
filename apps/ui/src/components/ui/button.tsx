@@ -3,7 +3,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@ui/lib/utils';
 
 export const buttonVariants = cva(
-  'inline-flex items-center justify-center rounded-md font-medium transition-[color,background-color,border-color,transform,box-shadow] duration-150 ease-out active:translate-y-px active:scale-[0.97] active:shadow-inner cursor-pointer select-none disabled:opacity-50 disabled:cursor-not-allowed disabled:active:translate-y-0 disabled:active:scale-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-border-focus',
+  'inline-flex items-center justify-center rounded-md font-medium transition-[color,background-color,border-color,box-shadow] duration-150 ease-out active:brightness-95 active:shadow-inner cursor-pointer select-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-border-focus',
   {
     variants: {
       variant: {
