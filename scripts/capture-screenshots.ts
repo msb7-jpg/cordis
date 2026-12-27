@@ -72,8 +72,19 @@ async function openToolsMenuAndClick(page: Page, itemPattern: RegExp): Promise<v
 }
 
 async function closeAnyModal(page: Page): Promise<void> {
-  await page.keyboard.press('Escape');
-  await page.waitForTimeout(200);
+  const modalDialog = page.locator('[data-slot="modal-dialog"]');
+  if (await modalDialog.isVisible()) {
+    const closeBtn = modalDialog
+      .locator('button[title*="Esc"], button[aria-label*="Fechar"], button[aria-label*="Dispensar"]')
+      .first();
+    if (await closeBtn.isVisible()) {
+      await closeBtn.click();
+    } else {
+      await page.keyboard.press('Escape');
+    }
+    await page.locator('[data-slot="modal-backdrop"]').waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {});
+    await page.waitForTimeout(300);
+  }
 }
 
 async function settlePage(page: Page, url: string, waitMs = 450): Promise<void> {
@@ -142,11 +153,32 @@ async function main(): Promise<void> {
 
     console.log('\nCapturando 6 screenshots oficiais do README...');
     await settlePage(page, UI_URL, 800);
-    await page.getByTitle('Editar letra, título e fundo desta música').waitFor({ state: 'visible', timeout: 10000 });
-    await page.locator('[data-testid="song-cover-card"]').dblclick();
+    const centerPanel = page.locator('section').nth(1);
+    const editBtn = centerPanel.getByRole('button', { name: 'Editar' });
+    await editBtn.waitFor({ state: 'visible', timeout: 10000 });
+    const stanzaCard = centerPanel.locator('[data-slot="card"]').first();
+    if (await stanzaCard.isVisible()) {
+      await stanzaCard.dblclick();
+    }
     await page.waitForTimeout(350);
 
     await runCapture('operator-console', resolve(README_DIR, 'operator-console.png'), async () => {}, page, results);
+
+    await runCapture(
+      'song-editor',
+      resolve(README_DIR, 'song-editor.png'),
+      async () => {
+        const centerWorkspace = page.locator('section').nth(1);
+        const editButton = centerWorkspace.getByRole('button', { name: 'Editar' });
+        await editButton.waitFor({ state: 'visible', timeout: 5000 });
+        await editButton.click();
+        await page.getByTestId('song-importer-modal').waitFor({ state: 'visible', timeout: 5000 });
+        await page.waitForTimeout(400);
+      },
+      page,
+      results,
+    );
+    await closeAnyModal(page);
 
     await runCapture(
       'bible-view',
@@ -155,18 +187,6 @@ async function main(): Promise<void> {
         await openToolsMenuAndClick(page, /Bíblia Sagrada/i);
         await page.getByTestId('bible-studio-modal').waitFor({ state: 'visible', timeout: 5000 });
         await page.waitForTimeout(350);
-      },
-      page,
-      results,
-    );
-    await closeAnyModal(page);
-
-    await runCapture(
-      'song-editor',
-      resolve(README_DIR, 'song-editor.png'),
-      async () => {
-        await page.getByTitle('Editar letra, título e fundo desta música').click();
-        await page.waitForTimeout(400);
       },
       page,
       results,
