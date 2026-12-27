@@ -4,7 +4,6 @@
  */
 
 import { Search, Loader2, Upload } from '@ui/components/ui/icons';
-import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { SearchInput } from '@ui/components/ui/input';
@@ -86,13 +85,6 @@ export function SongOnlineSearchTab({
                   variant="bordered"
                   size="sm"
                   onSelect={() => onSelectResult(item.id)}
-                  trailing={
-                    item.source ? (
-                      <Badge variant="secondary" size="xs">
-                        {item.source}
-                      </Badge>
-                    ) : undefined
-                  }
                 >
                   <div className="min-w-0 pr-2">
                     <p className="truncate font-semibold text-foreground">{item.title}</p>
