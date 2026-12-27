@@ -3,7 +3,7 @@
  * @description Barra de controles imediatos de saída ao vivo (F1, F2, F4).
  */
 
-import { EyeOff, FileText, Snowflake } from '@ui/components/ui/icons';
+import { EyeOff, FileText, Image as ImageIcon, Snowflake } from '@ui/components/ui/icons';
 import type { OutputControlMask } from '@cordis/core';
 import { Button } from '@ui/components/ui/button';
 import { Kbd } from '@ui/components/ui/kbd';
@@ -13,7 +13,7 @@ import { Kbd } from '@ui/components/ui/kbd';
  */
 interface OutputControlsToolbarProps {
   outputControl: OutputControlMask;
-  onToggleOutputControl: (target: 'blackout' | 'clearText' | 'freeze') => void;
+  onToggleOutputControl: (target: 'blackout' | 'clearText' | 'showWallpaper' | 'freeze') => void;
 }
 
 /**
@@ -51,6 +51,22 @@ export function OutputControlsToolbar({ outputControl, onToggleOutputControl }: 
         <span>Ocultar Letra</span>
         <Kbd variant="recessed" size="xs" aria-hidden="true">
           F2
+        </Kbd>
+      </Button>
+
+      <Button
+        size="sm"
+        variant={outputControl.showWallpaper ? 'subtle' : 'secondary'}
+        pressed={outputControl.showWallpaper}
+        onClick={() => onToggleOutputControl('showWallpaper')}
+        title="Exibir papel de parede dedicado no telão sem perder o slide atual (F3)"
+        aria-pressed={outputControl.showWallpaper}
+        className="w-40 justify-center whitespace-nowrap"
+      >
+        <ImageIcon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+        <span>Papel de Parede</span>
+        <Kbd variant="recessed" size="xs" aria-hidden="true">
+          F3
         </Kbd>
       </Button>
 

@@ -156,22 +156,36 @@ export function ProjectorScreen({
     );
   }
 
+  const wallpaperLayer = resolveEffectiveProjectionBackground(effectiveBackground, 'EMPTY', globalTheme);
+
   const calibratedStage = (
     <div
       style={{ transform: calibrationTransform, transformOrigin: 'center center' }}
       className="relative h-full w-full"
     >
-      <ProjectorStageLayers
-        clearBg={outputControl.clearBg}
-        clearText={outputControl.clearText}
-        mode={mode}
-        effectiveBackground={effectiveBackground}
-        foreground={foreground}
-        effectiveConfig={effectiveConfig}
-        stageState={stageState}
-        resolvedAlert={resolvedAlert}
-        isPreview={isPreview}
-      />
+      {outputControl.showWallpaper ? (
+        <>
+          <BackgroundVideoLoop
+            background={wallpaperLayer}
+            crossfadeDurationMs={effectiveConfig.videoCrossfadeDurationMs}
+            isPreview={isPreview}
+            isFullscreenMedia
+          />
+          <LowerThirdOverlay alert={resolvedAlert} />
+        </>
+      ) : (
+        <ProjectorStageLayers
+          clearBg={outputControl.clearBg}
+          clearText={outputControl.clearText}
+          mode={mode}
+          effectiveBackground={effectiveBackground}
+          foreground={foreground}
+          effectiveConfig={effectiveConfig}
+          stageState={stageState}
+          resolvedAlert={resolvedAlert}
+          isPreview={isPreview}
+        />
+      )}
     </div>
   );
 

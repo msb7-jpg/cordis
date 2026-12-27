@@ -4,6 +4,7 @@
  */
 
 import type { BackgroundLayer } from '@cordis/core';
+import { displayService } from '@slices/navigation/ui/services/display-service';
 import { toast } from '@ui/components/ui/sonner';
 import { confirmDialog, promptDialog } from '@ui/core/dialog/dialog-store';
 import type { BackgroundMediaScope, MediaItem, MediaType } from '../../contracts/media-contracts';
@@ -74,11 +75,7 @@ export function resolveActiveCategory(selectedType: MediaGridFilterType): MediaT
   return undefined;
 }
 
-function applyMediaBackground(
-  item: MediaItem,
-  filteredItems: MediaItem[],
-  onSelectBackground: (background: BackgroundLayer) => void,
-) {
+function applyMediaBackground(item: MediaItem, filteredItems: MediaItem[]) {
   if (item.type === 'AUDIO') {
     mediaPlaybackStore.loadAndPlayAudio(
       item,
@@ -87,13 +84,22 @@ function applyMediaBackground(
     return;
   }
   const isVideo = item.type === 'VIDEO';
-  onSelectBackground({
-    type: isVideo ? 'video' : 'image',
+  const nextWallpaper = {
+    type: isVideo ? ('video' as const) : ('image' as const),
     source: `/api/media/stream/${encodeURIComponent(item.id)}`,
     loop: isVideo,
     muted: true,
-  });
-  toast.success(`"${item.name}" definido como fundo de louvor.`);
+  };
+  void displayService
+    .getGlobalTheme()
+    .then(currentTheme => displayService.saveGlobalTheme({ ...currentTheme, wallpaper: nextWallpaper }))
+    .then(() => {
+      toast.success(`"${item.name}" definido como papel de parede.`);
+    })
+    .catch(error => {
+      const message = error instanceof Error ? error.message : 'Erro desconhecido';
+      toast.error(`Falha ao definir papel de parede: ${message}`);
+    });
 }
 
 async function confirmDeleteSingleMedia(): Promise<boolean> {
@@ -157,8 +163,7 @@ export function createMediaGridActions(deps: MediaGridActionDeps) {
   };
 
   return {
-    handleApplyBackground: (item: MediaItem) =>
-      applyMediaBackground(item, deps.filteredMedia.value, deps.onSelectBackground),
+    handleApplyBackground: (item: MediaItem) => applyMediaBackground(item, deps.filteredMedia.value),
     uploadFiles: async (files: FileList | File[]) => {
       deps.isUploading.value = true;
       try {
@@ -174,8 +179,8 @@ export function createMediaGridActions(deps: MediaGridActionDeps) {
       try {
         await mediaService.copyToScope(item.id, targetScope);
         deps.invalidateCatalog();
-        const destinationLabel = targetScope === 'BIBLE_BG' ? 'Fundo da Bíblia' : 'Fundo de Louvor';
-        toast.success(`"${item.name}" copiado para ${destinationLabel}.`);
+        const destinationLabel = targetScope === 'BIBLE_BG' ? 'Fundos da Bíblia' : 'Fundos de Louvor';
+        toast.success(`"${item.name}" salvo em ${destinationLabel}.`);
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Erro desconhecido';
         toast.error(`Falha ao copiar "${item.name}": ${message}`);

@@ -9,6 +9,7 @@ import type { ActionCommand } from '@cordis/core';
 const PROJECTOR_SHORTCUT_KEY = {
   F1: 'F1',
   F2: 'F2',
+  F3: 'F3',
 } as const;
 
 /**
@@ -27,6 +28,9 @@ export function useProjectorShortcuts(dispatch?: (command: ActionCommand) => voi
       } else if (event.key === PROJECTOR_SHORTCUT_KEY.F2 && dispatch) {
         event.preventDefault();
         dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'clearText' });
+      } else if (event.key === PROJECTOR_SHORTCUT_KEY.F3 && dispatch) {
+        event.preventDefault();
+        dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'showWallpaper' });
       }
     };
 

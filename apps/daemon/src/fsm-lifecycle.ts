@@ -38,6 +38,7 @@ function hasOutputControlChanged(nextState: ScreenState, previousState: ScreenSt
     nextState.outputControl.blackout !== previousState.outputControl.blackout ||
     nextState.outputControl.clearText !== previousState.outputControl.clearText ||
     nextState.outputControl.clearBg !== previousState.outputControl.clearBg ||
+    nextState.outputControl.showWallpaper !== previousState.outputControl.showWallpaper ||
     nextState.outputControl.freeze !== previousState.outputControl.freeze
   );
 }

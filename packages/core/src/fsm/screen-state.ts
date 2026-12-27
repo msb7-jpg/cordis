@@ -12,6 +12,7 @@ export interface OutputControlMask {
   blackout: boolean;
   clearText: boolean;
   clearBg: boolean;
+  showWallpaper: boolean;
   freeze: boolean;
 }
 
@@ -96,6 +97,7 @@ export const INITIAL_SCREEN_STATE: ScreenState = {
     blackout: false,
     clearText: false,
     clearBg: false,
+    showWallpaper: false,
     freeze: false,
   },
   background: {

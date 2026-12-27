@@ -132,6 +132,7 @@ export const GlobalThemeConfigSchema = z.object({
     loop: false,
   }),
   bibleBackground: ThemeBackgroundLayerSchema.optional(),
+  wallpaper: ThemeBackgroundLayerSchema.optional(),
   fontFamily: z.string().default(DEFAULT_PROJECTOR_CONFIG.fontFamily),
   textColor: z.string().default('#FFFFFF'),
   textShadow: z.string().default('0 2px 10px rgba(0, 0, 0, 0.85)'),
@@ -209,6 +210,15 @@ export function resolveEffectiveProjectionBackground(
 ): BackgroundLayer {
   if (mode === 'MEDIA' || !globalTheme) {
     return stateBackground;
+  }
+
+  if (mode === 'EMPTY' && globalTheme.wallpaper && globalTheme.wallpaper.type !== 'none') {
+    return {
+      type: globalTheme.wallpaper.type,
+      source: globalTheme.wallpaper.source,
+      loop: globalTheme.wallpaper.loop,
+      muted: globalTheme.wallpaper.muted,
+    };
   }
 
   if (mode === 'BIBLE' && globalTheme.bibleBackground && globalTheme.bibleBackground.type !== 'none') {
