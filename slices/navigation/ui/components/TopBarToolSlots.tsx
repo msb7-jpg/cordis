@@ -19,7 +19,7 @@ import { ScrollArea } from '@ui/components/ui/scroll-area';
 import { toast } from '@ui/components/ui/sonner';
 import { MAX_TOPBAR_SLOTS, type TopBarToolId } from '../../contracts/settings-contracts';
 import { useTopBarToolsMenu } from '../hooks/useTopBarMenus';
-import { useSettingsQuery, useUpdateSettingsMutation } from '../queries/settings-queries';
+import { useSettingsSelect, useUpdateSettingsMutation } from '../queries/settings-queries';
 import type { OperatorTopBarStatus, OperatorTopBarToolActions } from '../types/topbar-types';
 import { TOPBAR_TOOL_CATALOG, TOPBAR_TOOL_MAP } from './topbar-tool-catalog';
 
@@ -46,12 +46,12 @@ function arraysEqual(first: readonly string[], second: readonly string[]): boole
  * Renderiza os slots rápidos fixados na barra superior e o popover com seção Fixados (reordenação em tempo real) e Disponíveis.
  */
 export function TopBarToolSlots({ status, tools }: TopBarToolSlotsProps) {
-  const { data: settings } = useSettingsQuery();
+  const { data: slots } = useSettingsSelect(settings => settings.topbar.slots);
   const updateSettings = useUpdateSettingsMutation();
   const { isOpen, menuRef, toggleMenu } = useTopBarToolsMenu();
   const previewSlots = useSignal<TopBarToolId[] | null>(null);
-  const activeSlots = previewSlots.value ?? settings.topbar.slots;
-  const unpinnedEntries = TOPBAR_TOOL_CATALOG.filter(entry => !settings.topbar.slots.includes(entry.id));
+  const activeSlots = previewSlots.value ?? slots;
+  const unpinnedEntries = TOPBAR_TOOL_CATALOG.filter(entry => !slots.includes(entry.id));
 
   const persistSlots = (nextSlots: TopBarToolId[]) => {
     updateSettings.mutate(
@@ -67,7 +67,7 @@ export function TopBarToolSlots({ status, tools }: TopBarToolSlotsProps) {
   };
 
   const handleToggle = (toolId: TopBarToolId) => {
-    const nextSlots = toggleSlot(settings.topbar.slots, toolId);
+    const nextSlots = toggleSlot(slots, toolId);
     if (!nextSlots) {
       toast.info(`Limite de ${MAX_TOPBAR_SLOTS} atalhos atingido`, {
         description: 'Remova um atalho fixo antes de adicionar outro.',
@@ -81,7 +81,7 @@ export function TopBarToolSlots({ status, tools }: TopBarToolSlotsProps) {
   const commitReorder = () => {
     const pending = previewSlots.value;
     previewSlots.value = null;
-    if (pending && !arraysEqual(pending, settings.topbar.slots)) persistSlots(pending);
+    if (pending && !arraysEqual(pending, slots)) persistSlots(pending);
   };
 
   return (
@@ -100,7 +100,7 @@ export function TopBarToolSlots({ status, tools }: TopBarToolSlotsProps) {
 
         <PopoverMenuPresence isOpen={isOpen} align="left" width="lg">
           <ContextMenuLabel>
-            Fixados ({settings.topbar.slots.length}/{MAX_TOPBAR_SLOTS})
+            Fixados ({slots.length}/{MAX_TOPBAR_SLOTS})
           </ContextMenuLabel>
           <ScrollArea className="h-96">
             <MotionLayoutGroup id="topbar-slots-menu">
@@ -174,7 +174,7 @@ export function TopBarToolSlots({ status, tools }: TopBarToolSlotsProps) {
       </div>
 
       <AnimatedToolbarSlots>
-        {settings.topbar.slots.map(slotId => {
+        {slots.map(slotId => {
           const entry = TOPBAR_TOOL_MAP[slotId];
           const onSelect = entry.resolveAction(tools);
           if (!onSelect) return null;
