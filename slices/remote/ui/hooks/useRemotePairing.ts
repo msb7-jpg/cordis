@@ -27,16 +27,8 @@ function buildFallbackPairingInfo(): RemotePairingInfo {
   };
 }
 
-/** Aba selecionável no modal de Controle Remoto (inclui Telão Remoto para OBS). */
-export type RemotePairingTab = RemoteRole | 'projector';
-
-function resolveProjectorRemoteUrl(info: RemotePairingInfo): string {
-  try {
-    return `${new URL(info.operatorUrl).origin}/projector`;
-  } catch {
-    return `${window.location.origin}/projector`;
-  }
-}
+/** Aba selecionável no modal de Controle Remoto (`Telas` agrupa Telão, Legendas e Palco sem token). */
+export type RemotePairingTab = RemoteRole | 'screens';
 
 /**
  * Gerencia carregamento de pareamento, geração da matriz QR e mutações de configuração do servidor remoto.
@@ -63,8 +55,7 @@ export function useRemotePairing(isOpen: boolean) {
 
   const activeUrl = useComputed(() => {
     const info = pairingInfo.value;
-    if (!info) return '';
-    if (selectedRole.value === 'projector') return resolveProjectorRemoteUrl(info);
+    if (!info || selectedRole.value === 'screens') return '';
     return selectedRole.value === 'preacher' ? info.preacherUrl : info.operatorUrl;
   });
 
