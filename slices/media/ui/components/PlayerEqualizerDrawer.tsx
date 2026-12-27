@@ -58,21 +58,23 @@ export function PlayerEqualizerDrawer({
                   border="all"
                   radius="sm"
                   padding="xs"
-                  gap="xs"
+                  gap="sm"
                   className="flex flex-col items-center"
                 >
                   <span className="text-muted-foreground">{BAND_LABELS[band]}</span>
-                  <Slider
-                    size="sm"
-                    min={-12}
-                    max={12}
-                    step={0.5}
-                    value={[bandValue]}
-                    aria-label={BAND_LABELS[band]}
-                    onValueChange={([nextValue]) => {
-                      if (nextValue !== undefined) onUpdateEqualizer({ [band]: nextValue });
-                    }}
-                  />
+                  <div className="w-full py-1">
+                    <Slider
+                      size="sm"
+                      min={-12}
+                      max={12}
+                      step={0.5}
+                      value={[bandValue]}
+                      aria-label={BAND_LABELS[band]}
+                      onValueChange={([nextValue]) => {
+                        if (nextValue !== undefined) onUpdateEqualizer({ [band]: nextValue });
+                      }}
+                    />
+                  </div>
                   <span className="font-mono text-2xs tabular-nums text-muted-foreground">
                     {bandValue > 0 ? `+${bandValue}` : bandValue} dB
                   </span>

@@ -129,6 +129,15 @@
   *::-webkit-scrollbar-corner {
     background: transparent;
   }
+
+  /* Hide native scrollbars inside Radix ScrollArea viewports so only the shadcn pill thumb renders */
+  [data-slot="scroll-area-viewport"] {
+    scrollbar-width: none;
+  }
+
+  [data-slot="scroll-area-viewport"]::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @layer utilities {
@@ -157,15 +166,13 @@
     filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.1));
   }
 
-  /* T2 Liquid Glass menu surface (dimmed backdrop + specular top rim) */
+  /* Unified S1 Smoke Glass surface (Ferramentas, Exportar, ContextMenu, Popover, Tooltip, Sonner) */
   .glass-menu {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(15, 15, 18, 0) 28%), rgba(12, 12, 16, 0.52);
-    border-color: rgba(255, 255, 255, 0.16);
-    -webkit-backdrop-filter: blur(20px) saturate(160%) brightness(0.72);
-    backdrop-filter: blur(20px) saturate(160%) brightness(0.72);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.14),
-      0 24px 48px rgba(0, 0, 0, 0.55);
+    background: rgba(15, 15, 18, 0.58);
+    border-color: rgba(255, 255, 255, 0.1);
+    -webkit-backdrop-filter: blur(10px) saturate(150%);
+    backdrop-filter: blur(10px) saturate(150%);
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.45);
   }
 
   .glass-menu [role="menuitem"],

@@ -7,6 +7,7 @@ import { Loader2, Upload, History } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { SearchInput } from '@ui/components/ui/input';
 import { PresencePanel, type PresenceDirection } from '@ui/components/ui/motion/presence-primitives';
+import { ScrollArea } from '@ui/components/ui/scroll-area';
 import { Surface } from '@ui/components/ui/surface';
 import { SongSearchList } from '@slices/songs/ui/components/SongSearchList';
 import { useLiturgyTabContext } from '../context/LiturgyTabContext';
@@ -77,20 +78,22 @@ export function LiturgyLettersTab({ liveSongId = null, contentDirection = 'none'
         </div>
       </Surface>
 
-      <div className="flex flex-1 min-h-0 flex-col overflow-y-auto p-2.5 text-xs">
-        <PresencePanel contentKey="LETRAS" direction={contentDirection} distance={12} speed="fast" mode="enter-only">
-          <div className="flex flex-col gap-1.5">
-            <SongSearchList
-              songs={songList}
-              isLoading={isLoadingSongs}
-              selectedSongId={selectedSongId}
-              liveSongId={liveSongId}
-              onSelectSong={songId => onSelectSong?.(songId)}
-              onProjectSong={onProjectSong}
-            />
-          </div>
-        </PresencePanel>
-      </div>
+      <ScrollArea className="flex flex-1 min-h-0 flex-col">
+        <div className="p-2.5 text-xs">
+          <PresencePanel contentKey="LETRAS" direction={contentDirection} distance={12} speed="fast" mode="enter-only">
+            <div className="flex flex-col gap-1.5">
+              <SongSearchList
+                songs={songList}
+                isLoading={isLoadingSongs}
+                selectedSongId={selectedSongId}
+                liveSongId={liveSongId}
+                onSelectSong={songId => onSelectSong?.(songId)}
+                onProjectSong={onProjectSong}
+              />
+            </div>
+          </PresencePanel>
+        </div>
+      </ScrollArea>
     </Surface>
   );
 }

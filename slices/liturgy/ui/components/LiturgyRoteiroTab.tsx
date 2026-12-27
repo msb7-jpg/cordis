@@ -10,6 +10,7 @@ import { EmptyState } from '@ui/components/ui/empty-state';
 import { Label } from '@ui/components/ui/label';
 import { isInternalCordisDrag } from '@slices/media/ui/components/media-grid-card-helpers';
 import { ReorderList, ReorderListItem } from '@ui/components/ui/motion/reorder-list';
+import { ScrollArea } from '@ui/components/ui/scroll-area';
 import { Skeleton } from '@ui/components/ui/skeleton';
 import { Surface } from '@ui/components/ui/surface';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
@@ -74,8 +75,8 @@ export function LiturgyRoteiroTab({
   };
 
   return (
-    <div
-      className="flex flex-1 min-h-0 flex-col overflow-y-auto"
+    <ScrollArea
+      className="flex flex-1 min-h-0 flex-col"
       onDragOver={event => drag.onDragOver(event)}
       onDrop={event => {
         if (!isInternalCordisDrag(event.dataTransfer) && event.dataTransfer.files?.length > 0) {
@@ -86,13 +87,13 @@ export function LiturgyRoteiroTab({
         drag.onDrop(event);
       }}
     >
-      <div className="mb-2.5 flex items-center justify-between shrink-0">
+      <div className="mb-2.5 flex items-center justify-between shrink-0 pr-2">
         <Label size="caption" tone="muted" uppercase>
           Ordem do Culto ({items.length})
         </Label>
       </div>
 
-      <div className="flex flex-1 flex-col gap-1 text-xs">
+      <div className="flex flex-1 flex-col gap-1 pr-2 text-xs">
         {isLoading ? (
           <div
             data-testid="liturgy-roteiro-skeleton"
@@ -168,6 +169,6 @@ export function LiturgyRoteiroTab({
           </>
         )}
       </div>
-    </div>
+    </ScrollArea>
   );
 }

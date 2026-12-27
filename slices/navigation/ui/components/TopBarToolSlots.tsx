@@ -9,6 +9,7 @@ import { Button } from '@ui/components/ui/button';
 import { ContextMenuLabel, ContextMenuSeparator } from '@ui/components/ui/context-menu';
 import { ReorderDragHandle, ReorderList, ReorderListItem } from '@ui/components/ui/motion/reorder-list';
 import { PopoverMenuPresence } from '@ui/components/ui/popover-menu';
+import { ScrollArea } from '@ui/components/ui/scroll-area';
 import { toast } from '@ui/components/ui/sonner';
 import { MAX_TOPBAR_SLOTS, type TopBarToolId } from '../../contracts/settings-contracts';
 import { useTopBarToolsMenu } from '../hooks/useTopBarMenus';
@@ -117,59 +118,61 @@ export function TopBarToolSlots({ status, tools }: TopBarToolSlotsProps) {
           <ContextMenuLabel>
             Fixados ({settings.topbar.slots.length}/{MAX_TOPBAR_SLOTS})
           </ContextMenuLabel>
-          <div className="flex max-h-96 flex-col gap-0.5 overflow-y-auto px-1.5 py-1">
-            <ReorderList
-              values={activeSlots}
-              gap="xs"
-              onReorder={nextIds => {
-                previewSlots.value = nextIds;
-              }}
-            >
-              {activeSlots.map(slotId => {
-                const entry = TOPBAR_TOOL_MAP[slotId];
-                const Icon = entry.icon;
-                return (
-                  <ReorderListItem key={entry.id} value={entry.id} radius="md" onDragEnd={commitReorder}>
-                    <div data-testid={`pinned-slot-${entry.id}`} className="flex items-center gap-0.5">
+          <ScrollArea className="h-96">
+            <div className="flex flex-col gap-0.5 px-1.5 py-1">
+              <ReorderList
+                values={activeSlots}
+                gap="xs"
+                onReorder={nextIds => {
+                  previewSlots.value = nextIds;
+                }}
+              >
+                {activeSlots.map(slotId => {
+                  const entry = TOPBAR_TOOL_MAP[slotId];
+                  const Icon = entry.icon;
+                  return (
+                    <ReorderListItem key={entry.id} value={entry.id} radius="md" onDragEnd={commitReorder}>
+                      <div data-testid={`pinned-slot-${entry.id}`} className="flex items-center gap-0.5">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleToggle(entry.id)}
+                          className="min-w-0 flex-1 justify-start overflow-hidden"
+                        >
+                          <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                          <span className="truncate">{entry.shortLabel}</span>
+                          <Check className="ml-auto h-3 w-3 shrink-0 text-live-foreground" />
+                        </Button>
+                        <ReorderDragHandle size="md" title="Arrastar para reordenar" />
+                      </div>
+                    </ReorderListItem>
+                  );
+                })}
+              </ReorderList>
+
+              {unpinnedEntries.length > 0 && (
+                <>
+                  <ContextMenuSeparator />
+                  <ContextMenuLabel>Disponíveis</ContextMenuLabel>
+                  {unpinnedEntries.map(entry => {
+                    const Icon = entry.icon;
+                    return (
                       <Button
+                        key={entry.id}
                         variant="ghost"
                         size="sm"
                         onClick={() => handleToggle(entry.id)}
-                        className="min-w-0 flex-1 justify-start overflow-hidden"
+                        className="w-full min-w-0 justify-start overflow-hidden"
                       >
                         <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
                         <span className="truncate">{entry.shortLabel}</span>
-                        <Check className="ml-auto h-3 w-3 shrink-0 text-live-foreground" />
                       </Button>
-                      <ReorderDragHandle size="md" title="Arrastar para reordenar" />
-                    </div>
-                  </ReorderListItem>
-                );
-              })}
-            </ReorderList>
-
-            {unpinnedEntries.length > 0 && (
-              <>
-                <ContextMenuSeparator />
-                <ContextMenuLabel>Disponíveis</ContextMenuLabel>
-                {unpinnedEntries.map(entry => {
-                  const Icon = entry.icon;
-                  return (
-                    <Button
-                      key={entry.id}
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleToggle(entry.id)}
-                      className="w-full min-w-0 justify-start overflow-hidden"
-                    >
-                      <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
-                      <span className="truncate">{entry.shortLabel}</span>
-                    </Button>
-                  );
-                })}
-              </>
-            )}
-          </div>
+                    );
+                  })}
+                </>
+              )}
+            </div>
+          </ScrollArea>
         </PopoverMenuPresence>
       </div>
     </div>

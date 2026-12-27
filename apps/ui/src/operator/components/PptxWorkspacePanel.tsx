@@ -12,6 +12,7 @@ import { pptxService } from '@slices/pptx/ui/services/pptx-service';
 import { pptxQueryKeys } from '@slices/pptx/ui/queries/pptx-queries';
 import { SlidePreviewCard } from '@slices/navigation/ui/components/SlidePreviewCard';
 import { Button } from '@ui/components/ui/button';
+import { ScrollArea } from '@ui/components/ui/scroll-area';
 import { Surface } from '@ui/components/ui/surface';
 import { buildPptxPresentCommand, type WorkspaceItem } from '../hooks/operator-projection-helpers';
 import { PptxFallbackBanner } from './PptxFallbackBanner';
@@ -89,70 +90,72 @@ export function PptxWorkspacePanel({
   };
 
   return (
-    <Surface as="section" tone="canvas" padding="md" overflow="y-auto" className="flex h-full flex-col">
-      <div className="flex flex-1 flex-col gap-3">
-        <Surface border="bottom" padding="b-sm" gap="sm" className="flex items-center justify-between">
-          <div className="flex min-w-0 items-center gap-2">
-            <Presentation className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
-            <div className="min-w-0">
-              <h3 className="truncate text-xs font-semibold text-foreground">{deckTitle}</h3>
-              <p className="font-mono text-2xs tabular-nums text-muted-foreground">
-                Slide {workspaceFocusedIndex + 1} de {slides.length}
-              </p>
+    <Surface as="section" tone="canvas" overflow="hidden" className="flex h-full min-h-0 flex-col">
+      <ScrollArea className="min-h-0 flex-1">
+        <div className="flex flex-1 flex-col gap-3 p-4">
+          <Surface border="bottom" padding="b-sm" gap="sm" className="flex items-center justify-between">
+            <div className="flex min-w-0 items-center gap-2">
+              <Presentation className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+              <div className="min-w-0">
+                <h3 className="truncate text-xs font-semibold text-foreground">{deckTitle}</h3>
+                <p className="font-mono text-2xs tabular-nums text-muted-foreground">
+                  Slide {workspaceFocusedIndex + 1} de {slides.length}
+                </p>
+              </div>
             </div>
-          </div>
-          <div className="flex shrink-0 items-center gap-1.5">
-            <Button
-              variant="secondary"
-              size="icon-sm"
-              onClick={handlePrev}
-              title="Slide anterior"
-              aria-label="Slide anterior"
-            >
-              <ChevronLeft className="h-3.5 w-3.5" />
-            </Button>
-            <Button
-              variant="secondary"
-              size="icon-sm"
-              onClick={handleNext}
-              title="Próximo slide"
-              aria-label="Próximo slide"
-            >
-              <ChevronRight className="h-3.5 w-3.5" />
-            </Button>
-          </div>
-        </Surface>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <Button
+                variant="secondary"
+                size="icon-sm"
+                onClick={handlePrev}
+                title="Slide anterior"
+                aria-label="Slide anterior"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+              </Button>
+              <Button
+                variant="secondary"
+                size="icon-sm"
+                onClick={handleNext}
+                title="Próximo slide"
+                aria-label="Próximo slide"
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+              </Button>
+            </div>
+          </Surface>
 
-        {pptxItem && (
-          <PptxFallbackBanner
-            pptxItem={pptxItem}
-            isRerendering={isRerendering.value}
-            rerenderError={rerenderError.value}
-            onRerender={() => void handleRerender()}
-            onDismissError={() => (rerenderError.value = null)}
-          />
-        )}
+          {pptxItem && (
+            <PptxFallbackBanner
+              pptxItem={pptxItem}
+              isRerendering={isRerendering.value}
+              rerenderError={rerenderError.value}
+              onRerender={() => void handleRerender()}
+              onDismissError={() => (rerenderError.value = null)}
+            />
+          )}
 
-        <div className="grid auto-rows-max grid-cols-2 content-start gap-3">
-          {slides.map((slide, slideIdx) => {
-            const isSlideLive = isLive && liveSlideIndex === slideIdx;
-            const isFocused = !isSlideLive && workspaceFocusedIndex === slideIdx;
-            return (
-              <SlidePreviewCard
-                key={slideIdx}
-                slideNumber={slideIdx + 1}
-                lines={slide.content}
-                imageUrl={slide.imageUrl}
-                isLive={isSlideLive}
-                isFocused={isFocused}
-                isDimmed={isLive && !isSlideLive && !isFocused}
-                onClick={() => setWorkspaceFocusedIndex(slideIdx)}
-                onDoubleClick={() => handleProjectSlide(slideIdx)}
-              />
-            );
-          })}
+          <div className="grid auto-rows-max grid-cols-2 content-start gap-3">
+            {slides.map((slide, slideIdx) => {
+              const isSlideLive = isLive && liveSlideIndex === slideIdx;
+              const isFocused = !isSlideLive && workspaceFocusedIndex === slideIdx;
+              return (
+                <SlidePreviewCard
+                  key={slideIdx}
+                  slideNumber={slideIdx + 1}
+                  lines={slide.content}
+                  imageUrl={slide.imageUrl}
+                  isLive={isSlideLive}
+                  isFocused={isFocused}
+                  isDimmed={isLive && !isSlideLive && !isFocused}
+                  onClick={() => setWorkspaceFocusedIndex(slideIdx)}
+                  onDoubleClick={() => handleProjectSlide(slideIdx)}
+                />
+              );
+            })}
+          </div>
         </div>
-      </div>
+      </ScrollArea>
     </Surface>
   );
 }

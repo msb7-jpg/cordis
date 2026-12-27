@@ -5,6 +5,7 @@
 
 import { Button } from '@ui/components/ui/button';
 import { Label } from '@ui/components/ui/label';
+import { ScrollArea } from '@ui/components/ui/scroll-area';
 import { Surface } from '@ui/components/ui/surface';
 import { useBibleStudioContext } from '../context/BibleStudioContext';
 import { BibleBookGridSection } from './BibleBookGridSection';
@@ -49,21 +50,23 @@ export function BibleThreeClickNavigator() {
               Capítulos ({chapters.length})
             </Label>
           </div>
-          <div className="grid min-h-0 flex-1 grid-cols-5 content-start gap-1 overflow-y-auto pr-1">
-            {chapters.map(chapter => (
-              <Button
-                key={chapter}
-                size="sm"
-                variant={activeChapter === chapter ? 'default' : 'ghost'}
-                onClick={() => {
-                  if (activeBook) void actions.openChapter(activeBook.number, chapter);
-                }}
-                className="justify-start"
-              >
-                <span className="font-mono tabular-nums">{chapter}</span>
-              </Button>
-            ))}
-          </div>
+          <ScrollArea className="min-h-0 flex-1">
+            <div className="grid grid-cols-5 content-start gap-1 pr-2">
+              {chapters.map(chapter => (
+                <Button
+                  key={chapter}
+                  size="sm"
+                  variant={activeChapter === chapter ? 'default' : 'ghost'}
+                  onClick={() => {
+                    if (activeBook) void actions.openChapter(activeBook.number, chapter);
+                  }}
+                  className="justify-start"
+                >
+                  <span className="font-mono tabular-nums">{chapter}</span>
+                </Button>
+              ))}
+            </div>
+          </ScrollArea>
         </div>
 
         <Surface border="left" padding="pl-md" gap="sm" className="flex min-h-0 min-w-0 flex-col">
@@ -72,26 +75,28 @@ export function BibleThreeClickNavigator() {
               Versículos ({verses.length})
             </Label>
           </div>
-          <div className="grid min-h-0 flex-1 grid-cols-5 content-start gap-1 overflow-y-auto pr-1">
-            {verses.map((verseItem, index) => {
-              const isLive = liveVerseNumber === verseItem.verse;
-              const isInRange = range.isVerseInRange(verseItem.verse);
-              const variant = isLive ? 'positive' : isInRange ? 'subtle' : 'ghost';
-              return (
-                <Button
-                  key={verseItem.id}
-                  size="sm"
-                  variant={variant}
-                  title={`v. ${verseItem.verse} (Shift+Clique seleciona intervalo)`}
-                  onClick={event => actions.handleClickVerse(verseItem.verse, event.shiftKey)}
-                  onDoubleClick={() => actions.handleProjectVerse(index)}
-                  className="justify-start"
-                >
-                  <span className="font-mono tabular-nums">{verseItem.verse}</span>
-                </Button>
-              );
-            })}
-          </div>
+          <ScrollArea className="min-h-0 flex-1">
+            <div className="grid grid-cols-5 content-start gap-1 pr-2">
+              {verses.map((verseItem, index) => {
+                const isLive = liveVerseNumber === verseItem.verse;
+                const isInRange = range.isVerseInRange(verseItem.verse);
+                const variant = isLive ? 'positive' : isInRange ? 'subtle' : 'ghost';
+                return (
+                  <Button
+                    key={verseItem.id}
+                    size="sm"
+                    variant={variant}
+                    title={`v. ${verseItem.verse} (Shift+Clique seleciona intervalo)`}
+                    onClick={event => actions.handleClickVerse(verseItem.verse, event.shiftKey)}
+                    onDoubleClick={() => actions.handleProjectVerse(index)}
+                    className="justify-start"
+                  >
+                    <span className="font-mono tabular-nums">{verseItem.verse}</span>
+                  </Button>
+                );
+              })}
+            </div>
+          </ScrollArea>
         </Surface>
       </Surface>
     </Surface>

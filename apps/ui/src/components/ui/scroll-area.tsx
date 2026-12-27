@@ -3,19 +3,30 @@
  * @description Área de rolagem estilizada baseada no shadcn/ui (Radix ScrollArea).
  */
 
-import type { ComponentProps } from 'react';
+import type { ComponentProps, Ref } from 'react';
 import { ScrollArea as ScrollAreaPrimitive } from 'radix-ui';
 import { cn } from '@ui/lib/utils';
+
+/** Propriedades da primitiva `ScrollArea`. */
+export interface ScrollAreaProps extends ComponentProps<typeof ScrollAreaPrimitive.Root> {
+  viewportRef?: Ref<HTMLDivElement>;
+}
 
 /**
  * Container com barra de rolagem customizada e acessível (Radix ScrollArea).
  */
-function ScrollArea({ className, children, ...props }: ComponentProps<typeof ScrollAreaPrimitive.Root>) {
+function ScrollArea({ className, children, type = 'auto', viewportRef, ...props }: ScrollAreaProps) {
   return (
-    <ScrollAreaPrimitive.Root data-slot="scroll-area" className={cn('relative overflow-hidden', className)} {...props}>
+    <ScrollAreaPrimitive.Root
+      data-slot="scroll-area"
+      type={type}
+      className={cn('relative overflow-hidden', className)}
+      {...props}
+    >
       <ScrollAreaPrimitive.Viewport
+        ref={viewportRef}
         data-slot="scroll-area-viewport"
-        className="size-full rounded-[inherit] outline-none transition-[color,box-shadow] focus-visible:outline-1 focus-visible:ring-1 focus-visible:ring-border-focus [&>div]:block! [&>div]:min-w-0!"
+        className="size-full min-h-0 flex-1 rounded-[inherit] outline-none transition-[color,box-shadow] focus-visible:outline-1 focus-visible:ring-1 focus-visible:ring-border-focus [&>div]:block! [&>div]:min-w-0!"
       >
         {children}
       </ScrollAreaPrimitive.Viewport>
@@ -26,7 +37,7 @@ function ScrollArea({ className, children, ...props }: ComponentProps<typeof Scr
 }
 
 /**
- * Barra de rolagem vertical ou horizontal do `ScrollArea`.
+ * Barra de rolagem vertical ou horizontal do `ScrollArea` fiel ao padrão visual shadcn/ui.
  */
 function ScrollBar({
   className,
@@ -47,7 +58,7 @@ function ScrollBar({
     >
       <ScrollAreaPrimitive.ScrollAreaThumb
         data-slot="scroll-area-thumb"
-        className="relative flex-1 rounded-full bg-border-strong/70 transition-colors hover:bg-border-focus"
+        className="relative flex-1 rounded-full bg-faint-foreground/70 transition-colors hover:bg-subtle-foreground"
       />
     </ScrollAreaPrimitive.ScrollAreaScrollbar>
   );

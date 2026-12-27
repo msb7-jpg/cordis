@@ -117,7 +117,7 @@ export function UnifiedMediaPlayerPanel({ state, className = '' }: UnifiedMediaP
         {!view.isVideoMode && !snapshot.currentTrack ? (
           <UnifiedPlayerEmptyState />
         ) : (
-          <div className="flex min-w-0 flex-col gap-1">
+          <div className="flex min-w-0 flex-col gap-1.5 pt-1">
             <Slider
               key={sliderKey}
               min={0}
