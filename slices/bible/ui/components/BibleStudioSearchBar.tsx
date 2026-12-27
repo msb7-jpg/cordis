@@ -49,7 +49,7 @@ export function BibleStudioSearchBar({
         <SearchInput
           ref={inputRef}
           autoFocus={autoFocus}
-          size="xl"
+          size="default"
           containerClassName="min-w-0 flex-1"
           placeholder="Ex: Jó 3:1-10, Jo 3 16, Salmos 23 ou palavra-chave..."
           aria-label="Buscar livro, referência ou palavra na Bíblia"
