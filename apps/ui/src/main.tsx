@@ -4,8 +4,10 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from './core/query/query-client';
 import { wsStore } from './core/sync/ws-client';
 import { installNativeContextMenuGuard } from './core/platform/native-context-menu';
+import { installReloadGuard } from './core/platform/reload-guard';
 import { AppErrorBoundary } from './core/errors/AppErrorBoundary';
 import { installGlobalErrorHandlers } from './core/errors/global-error-handlers';
+import { mediaPlaybackStore } from '@slices/media/ui/store/media-playback-store';
 import { MotionProvider } from './components/ui/motion/MotionProvider';
 import { App } from './App';
 import '@fontsource-variable/geist';
@@ -20,6 +22,12 @@ installNativeContextMenuGuard();
 
 // Captura falhas assíncronas e erros globais fora do ciclo de render do React
 installGlobalErrorHandlers();
+
+// Protege o operador contra recarregamento acidental durante áudio ou projeção ao vivo
+installReloadGuard({
+  isActive: () => mediaPlaybackStore.getSnapshot().isAudioPlaying || wsStore.getSnapshot().mode !== 'EMPTY',
+  blockShortcuts: Boolean(import.meta.env.PROD),
+});
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
