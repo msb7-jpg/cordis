@@ -25,7 +25,7 @@ interface LiturgyRoteiroDragHandlers {
   onDragEnd?: () => void;
   onDrop: (event: React.DragEvent, dropIndex?: number) => void;
   onOsFilesDrop: (files: FileList) => Promise<void>;
-  onReorderItems?: (orderedIds: string[]) => void;
+  onReorderItems?: (orderedIds: string[], onError?: () => void) => void;
 }
 
 /**
@@ -48,6 +48,12 @@ function sameOrder(first: readonly LiturgyItem[], second: readonly LiturgyItem[]
   return first.length === second.length && first.every((entry, idx) => entry.id === second[idx]?.id);
 }
 
+function haveSameItemIds(first: readonly LiturgyItem[], second: readonly LiturgyItem[]): boolean {
+  if (first.length !== second.length) return false;
+  const ids = new Set(first.map(item => item.id));
+  return second.every(item => ids.has(item.id));
+}
+
 /**
  * Lista interativa de itens do roteiro com reordenação fluida em tempo real e drop externo HTML5.
  */
@@ -64,13 +70,25 @@ export function LiturgyRoteiroTab({
   drag,
 }: LiturgyRoteiroTabProps) {
   const previewItems = useSignal<LiturgyItem[] | null>(null);
+
+  if (previewItems.value && (sameOrder(previewItems.value, items) || !haveSameItemIds(previewItems.value, items))) {
+    previewItems.value = null;
+  }
+
   const displayItems = previewItems.value ?? items;
 
   const commitReorder = () => {
     const pending = previewItems.value;
-    previewItems.value = null;
-    if (pending && !sameOrder(pending, items)) {
-      drag.onReorderItems?.(pending.map(entry => entry.id));
+    if (!pending) return;
+    if (!sameOrder(pending, items)) {
+      drag.onReorderItems?.(
+        pending.map(entry => entry.id),
+        () => {
+          previewItems.value = null;
+        },
+      );
+    } else {
+      previewItems.value = null;
     }
   };
 

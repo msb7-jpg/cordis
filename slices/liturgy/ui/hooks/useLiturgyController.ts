@@ -14,7 +14,7 @@ import {
   useUpdateLiturgyTitleMutation,
 } from '../queries/liturgy-queries';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
-import { parseDroppedBatch, parseDroppedCordisItem } from '../utils/liturgy-drop-parser';
+import { parseDroppedBatch, parseDroppedCordisItem, parseSourceDragIndex } from '../utils/liturgy-drop-parser';
 import { confirmAddLiturgyBatch, confirmAddLiturgyItem } from '../utils/liturgy-duplicate-guard';
 
 type LiturgyTextItem = Extract<LiturgyItem, { type: 'TEXT' }>;
@@ -24,14 +24,6 @@ interface ContextMenuState {
   posX: number;
   posY: number;
   item?: LiturgyItem | null;
-}
-
-function parseSourceDragIndex(draggedValue: number | null, dataTransfer: DataTransfer): number | null {
-  if (draggedValue !== null) return draggedValue;
-  const raw = dataTransfer.getData('text/plain');
-  if (!raw) return null;
-  const parsed = Number.parseInt(raw, 10);
-  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
 }
 
 /**
@@ -209,7 +201,8 @@ export function useLiturgyController() {
       addItem({ item: { ...target, id: `${target.id}-copy-${Date.now()}`, title: `${target.title} (Cópia)` } }),
     handleMoveItemUp: (target: LiturgyItem) => handleMoveItemRelative(target, -1),
     handleMoveItemDown: (target: LiturgyItem) => handleMoveItemRelative(target, 1),
-    handleReorderItems: (orderedIds: string[]) => reorderLiturgy(orderedIds),
+    handleReorderItems: (orderedIds: string[], onError?: () => void) =>
+      reorderLiturgy(orderedIds, { onError: () => onError?.() }),
     handleAddCustomItem,
     handleRemoveItem: async (id: string) => {
       const confirmed = await confirmDialog({
