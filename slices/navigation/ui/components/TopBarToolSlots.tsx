@@ -17,6 +17,8 @@ import { ReorderDragHandle, ReorderList, ReorderListItem } from '@ui/components/
 import { PopoverMenuPresence } from '@ui/components/ui/popover-menu';
 import { ScrollArea } from '@ui/components/ui/scroll-area';
 import { toast } from '@ui/components/ui/sonner';
+import { tourStore } from '@ui/core/tour/tour-store';
+import { cn } from '@ui/lib/utils';
 import { MAX_TOPBAR_SLOTS, type TopBarToolId } from '../../contracts/settings-contracts';
 import { useTopBarToolsMenu } from '../hooks/useTopBarMenus';
 import { useSettingsSelect, useUpdateSettingsMutation } from '../queries/settings-queries';
@@ -42,6 +44,8 @@ function arraysEqual(first: readonly string[], second: readonly string[]): boole
   return first.length === second.length && first.every((item, index) => item === second[index]);
 }
 
+const FAVORITES_TOUR_STEP_ID = 'topbar-favorites' as const;
+
 /**
  * Renderiza os slots rápidos fixados na barra superior e o popover com seção Fixados (reordenação em tempo real) e Disponíveis.
  */
@@ -50,6 +54,11 @@ export function TopBarToolSlots({ status, tools }: TopBarToolSlotsProps) {
   const updateSettings = useUpdateSettingsMutation();
   const { isOpen, menuRef, toggleMenu } = useTopBarToolsMenu();
   const previewSlots = useSignal<TopBarToolId[] | null>(null);
+
+  if (previewSlots.value && arraysEqual(previewSlots.value, slots)) {
+    previewSlots.value = null;
+  }
+
   const activeSlots = previewSlots.value ?? slots;
   const unpinnedEntries = TOPBAR_TOOL_CATALOG.filter(entry => !slots.includes(entry.id));
 
@@ -58,6 +67,7 @@ export function TopBarToolSlots({ status, tools }: TopBarToolSlotsProps) {
       { topbar: { slots: nextSlots } },
       {
         onError: error => {
+          previewSlots.value = null;
           toast.error('Falha ao salvar atalhos', {
             description: error instanceof Error ? error.message : 'Tente novamente.',
           });
@@ -80,12 +90,22 @@ export function TopBarToolSlots({ status, tools }: TopBarToolSlotsProps) {
 
   const commitReorder = () => {
     const pending = previewSlots.value;
-    previewSlots.value = null;
-    if (pending && !arraysEqual(pending, slots)) persistSlots(pending);
+    if (!pending) return;
+    if (!arraysEqual(pending, slots)) {
+      persistSlots(pending);
+    } else {
+      previewSlots.value = null;
+    }
   };
 
+  const isFavoritesTourStep =
+    tourStore.isOpen.value && (tourStore.currentStep.value?.id as string | undefined) === FAVORITES_TOUR_STEP_ID;
+
   return (
-    <div className="flex shrink-0 items-center" data-testid="topbar-tool-slots">
+    <div
+      className={cn('flex shrink-0 items-center', isFavoritesTourStep && 'relative z-50')}
+      data-testid="topbar-tool-slots"
+    >
       <div className="relative" ref={menuRef}>
         <Button
           variant="ghost"

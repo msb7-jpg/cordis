@@ -4,6 +4,7 @@
  */
 
 import { computed, signal } from '@preact/signals-react';
+import { confirmDialog } from '@ui/core/dialog/dialog-store';
 import { OPERATOR_TOUR_STEPS, type TourStep } from './tour-steps';
 
 /**
@@ -11,14 +12,37 @@ import { OPERATOR_TOUR_STEPS, type TourStep } from './tour-steps';
  */
 type TourNavigationDirection = 'init' | 'next' | 'prev';
 
+type TourLifecycleEvent =
+  | { type: 'step:enter'; stepId: string; fromStepId: string | null }
+  | { type: 'step:leave'; stepId: string; toStepId: string | null }
+  | { type: 'tour:exit'; reason: 'skip' | 'complete' };
+
+type TourLifecycleListener = (event: TourLifecycleEvent) => void;
+
+const lifecycleListeners = new Set<TourLifecycleListener>();
+
+function emitLifecycle(event: TourLifecycleEvent): void {
+  for (const listener of lifecycleListeners) {
+    listener(event);
+  }
+}
+
+/**
+ * Inscreve um listener para transições de etapa e encerramento do tour sem acoplar slices.
+ *
+ * @param listener - Callback executado em eventos `step:enter`, `step:leave` e `tour:exit`.
+ * @returns Função para cancelar a inscrição.
+ */
+function subscribeLifecycle(listener: TourLifecycleListener): () => void {
+  lifecycleListeners.add(listener);
+  return () => {
+    lifecycleListeners.delete(listener);
+  };
+}
+
 const TOUR_STORAGE_KEY = 'cordis:tour:completed:v1';
 const COMPLETED_VALUE = 'true' as const;
 const KEY_ESCAPE = 'Escape' as const;
-const KEY_ARROW_RIGHT = 'ArrowRight' as const;
-const KEY_ARROW_LEFT = 'ArrowLeft' as const;
-const KEY_ENTER = 'Enter' as const;
-
-const INPUT_TAG_NAMES: ReadonlySet<string> = new Set(['input', 'textarea', 'select']);
 
 /**
  * Índice da etapa ativa no momento (-1 indica tour fechado/inativo).
@@ -90,9 +114,11 @@ function startTour(initialIndex = 0): void {
   const boundedIndex = Math.max(0, Math.min(initialIndex, OPERATOR_TOUR_STEPS.length - 1));
   navigationDirection.value = 'init';
   activeStepIndex.value = boundedIndex;
+  const targetStep = OPERATOR_TOUR_STEPS[boundedIndex];
+  if (targetStep) {
+    emitLifecycle({ type: 'step:enter', stepId: targetStep.id, fromStepId: null });
+  }
 }
-
-let isDismissingOverlays = false;
 
 function hasBlockingOverlay(): boolean {
   return Boolean(
@@ -100,19 +126,16 @@ function hasBlockingOverlay(): boolean {
   );
 }
 
-/**
- * Fecha menus suspensos e diálogos abertos do app usando o evento padrão `Escape`
- * sem acoplar o tour às stores de cada componente.
- */
 function dismissAppOverlays(): void {
   if (typeof window === 'undefined' || !hasBlockingOverlay()) return;
-  isDismissingOverlays = true;
-  try {
-    const escapeEvent = new KeyboardEvent('keydown', { key: KEY_ESCAPE, bubbles: true, cancelable: true });
-    window.dispatchEvent(escapeEvent);
+  const backdrops = document.querySelectorAll<HTMLElement>('[data-slot="modal-backdrop"]');
+  if (backdrops.length > 0) {
+    backdrops.forEach(backdrop => backdrop.click());
+    return;
+  }
+  if (document.querySelector('[role="menu"], [data-slot="popover"]')) {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: KEY_ESCAPE, bubbles: true, cancelable: true }));
     document.dispatchEvent(new KeyboardEvent('keydown', { key: KEY_ESCAPE, bubbles: true, cancelable: true }));
-  } finally {
-    isDismissingOverlays = false;
   }
 }
 
@@ -135,8 +158,14 @@ export function goToStep(targetIndex: number): void {
   if (!shouldKeepOverlaysOpen(fromStep, toStep)) {
     dismissAppOverlays();
   }
+  if (fromStep) {
+    emitLifecycle({ type: 'step:leave', stepId: fromStep.id, toStepId: toStep?.id ?? null });
+  }
   navigationDirection.value = boundedIndex > previousIndex ? 'next' : 'prev';
   activeStepIndex.value = boundedIndex;
+  if (toStep) {
+    emitLifecycle({ type: 'step:enter', stepId: toStep.id, fromStepId: fromStep?.id ?? null });
+  }
 }
 
 /**
@@ -145,7 +174,10 @@ export function goToStep(targetIndex: number): void {
 export function nextStep(): void {
   const nextIndex = activeStepIndex.value + 1;
   if (nextIndex >= OPERATOR_TOUR_STEPS.length) {
+    const lastStep = OPERATOR_TOUR_STEPS[activeStepIndex.value] ?? null;
     dismissAppOverlays();
+    if (lastStep) emitLifecycle({ type: 'step:leave', stepId: lastStep.id, toStepId: null });
+    emitLifecycle({ type: 'tour:exit', reason: 'complete' });
     persistTourCompleted();
     activeStepIndex.value = -1;
     navigationDirection.value = 'init';
@@ -167,10 +199,29 @@ export function prevStep(): void {
  * Encerra o tour e registra como concluído.
  */
 export function skipTour(): void {
+  const active = OPERATOR_TOUR_STEPS[activeStepIndex.value] ?? null;
   dismissAppOverlays();
+  if (active) emitLifecycle({ type: 'step:leave', stepId: active.id, toStepId: null });
+  emitLifecycle({ type: 'tour:exit', reason: 'skip' });
   persistTourCompleted();
   activeStepIndex.value = -1;
   navigationDirection.value = 'init';
+}
+
+/**
+ * Exibe aviso de segurança para não rodar o guia ao vivo antes de iniciar o tour.
+ */
+function confirmAndStartTour(): void {
+  void confirmDialog({
+    title: 'Iniciar guia da interface?',
+    description:
+      'Evite usar o guia durante uma apresentação ao vivo. Ele abre e fecha menus, altera o que aparece na prévia e pode interromper a operação.',
+    icon: 'alert',
+    confirmLabel: 'Iniciar guia',
+    cancelLabel: 'Cancelar',
+  }).then(confirmed => {
+    if (confirmed) startTour();
+  });
 }
 
 /**
@@ -183,52 +234,11 @@ export const tourStore = {
   currentStep,
   isHeaderElevated,
   isCompleted: isTourCompleted,
+  subscribeLifecycle,
   start: startTour,
+  confirmAndStart: confirmAndStartTour,
   goTo: goToStep,
   next: nextStep,
   prev: prevStep,
   skip: skipTour,
 };
-
-function canAdvanceOnEnter(activeElement: Element | null): boolean {
-  if (!activeElement || activeElement === document.body) return true;
-  return activeElement.closest('[data-testid="tour-dialog"]') !== null;
-}
-
-function handleTourKeydown(event: KeyboardEvent): void {
-  if (isDismissingOverlays || !isOpen.value) return;
-
-  const activeElement = document.activeElement;
-  const tagName = activeElement?.tagName.toLowerCase() ?? '';
-  const overlayOpen = hasBlockingOverlay();
-
-  if (event.key === (KEY_ESCAPE as string)) {
-    if (overlayOpen) return;
-    event.preventDefault();
-    skipTour();
-    return;
-  }
-
-  if (INPUT_TAG_NAMES.has(tagName) || overlayOpen) return;
-
-  if (event.key === (KEY_ARROW_RIGHT as string)) {
-    event.preventDefault();
-    nextStep();
-    return;
-  }
-
-  if (event.key === (KEY_ARROW_LEFT as string)) {
-    event.preventDefault();
-    prevStep();
-    return;
-  }
-
-  if (event.key === (KEY_ENTER as string) && canAdvanceOnEnter(activeElement)) {
-    event.preventDefault();
-    nextStep();
-  }
-}
-
-if (typeof window !== 'undefined') {
-  window.addEventListener('keydown', handleTourKeydown);
-}

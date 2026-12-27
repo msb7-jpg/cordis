@@ -114,6 +114,7 @@ export function OperatorConsoleColumns({
               modals.isThemeModalOpen.value = false;
             }}
             onOpenProjectorWindow={modals.openProjectorWindow}
+            onToggleFreeze={() => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'freeze' })}
           />
         </ResizablePanel>
       </ResizablePanelGroup>

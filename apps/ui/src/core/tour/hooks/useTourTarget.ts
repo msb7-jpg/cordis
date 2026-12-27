@@ -20,6 +20,7 @@ interface TourPositionResult {
 
 const DEFAULT_CARD_WIDTH = 420;
 const DEFAULT_CARD_HEIGHT = 210;
+const SEARCH_CENTER_STEP_ID = 'search-center' as const;
 
 /**
  * Observa alvo principal, alvo secundário (preview/menu aberto) e diálogos abertos
@@ -56,9 +57,10 @@ export function useTourTarget(step: TourStep | null): TourPositionResult {
       targetRectSignal.value = step.targetSelector ? measureElementRect(step.targetSelector, nextViewport) : null;
 
       const openMenuRect = step.elevatesHeader ? measureElementRect('[role="menu"]', nextViewport) : null;
-      const openDialogRect = step.allowInteraction
-        ? measureElementRect('[role="dialog"]:not([data-testid="tour-dialog"])', nextViewport)
-        : null;
+      const openDialogRect =
+        (step.id as string) === SEARCH_CENTER_STEP_ID
+          ? measureElementRect('[role="dialog"]:not([data-testid="tour-dialog"])', nextViewport)
+          : null;
       const explicitSecondaryRect = step.secondaryTargetSelector
         ? measureElementRect(step.secondaryTargetSelector, nextViewport)
         : null;
@@ -67,9 +69,20 @@ export function useTourTarget(step: TourStep | null): TourPositionResult {
       activeDialogRectSignal.value = openMenuRect ?? openDialogRect;
     };
 
+    let settleTimer: number | null = null;
+    const needsDomObserver = Boolean(
+      step && (step.targetSelector || step.elevatesHeader || (step.id as string) === SEARCH_CENTER_STEP_ID),
+    );
+    const scheduleSettleMeasure = () => {
+      requestAnimationFrame(updateAll);
+      if (settleTimer !== null) window.clearTimeout(settleTimer);
+      // Re-mede após o término das animações de entrada (scale/y) de popovers e modais
+      settleTimer = window.setTimeout(updateAll, 210);
+    };
+
     const mutationObserver =
-      typeof MutationObserver !== 'undefined' ? new MutationObserver(() => requestAnimationFrame(updateAll)) : null;
-    mutationObserver?.observe(document.body, { childList: true, subtree: true });
+      needsDomObserver && typeof MutationObserver !== 'undefined' ? new MutationObserver(scheduleSettleMeasure) : null;
+    if (mutationObserver) mutationObserver.observe(document.body, { childList: true, subtree: true });
 
     const resizeObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateAll) : null;
     const targetEl = step?.targetSelector ? document.querySelector(step.targetSelector) : null;
@@ -95,6 +108,7 @@ export function useTourTarget(step: TourStep | null): TourPositionResult {
     window.addEventListener('scroll', updateAll, true);
 
     return () => {
+      if (settleTimer !== null) window.clearTimeout(settleTimer);
       mutationObserver?.disconnect();
       resizeObserver?.disconnect();
       dialogObserver?.disconnect();

@@ -122,7 +122,12 @@ export function useTopBarToolsMenu(): TopBarToolsMenuState {
 
   useEffect(() => {
     const handleClickOutside = (mouseEvent: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(mouseEvent.target as Node)) {
+      const target = mouseEvent.target as Node;
+      // Permite clicar nos botões do tour (Avançar/Anterior/Progresso) sem fechar o menu Ferramentas
+      if (target instanceof Element && target.closest('[data-testid="tour-dialog"]')) {
+        return;
+      }
+      if (menuRef.current && !menuRef.current.contains(target)) {
         isOpen.value = false;
       }
     };

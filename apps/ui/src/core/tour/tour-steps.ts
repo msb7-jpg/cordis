@@ -1,6 +1,6 @@
 /**
  * @module ui/core/tour/tour-steps
- * @description Definição das etapas e trilhas modulares do tour interativo do console.
+ * @description Definição completa das etapas e capacidades do console do operador no tour guiado.
  */
 
 /**
@@ -25,7 +25,7 @@ export interface TourStep {
   shortcuts?: readonly string[];
   /** Permite clicar e interagir com o elemento destacado durante este passo. */
   allowInteraction?: boolean;
-  /** Dica curta e única exibida quando o operador pode testar o controle destacado. */
+  /** Dica curta exibida quando o operador pode testar o controle destacado. */
   interactionHint?: string;
   /** Eleva a barra superior acima da máscara para que menus suspensos fiquem visíveis. */
   elevatesHeader?: boolean;
@@ -33,17 +33,20 @@ export interface TourStep {
   isModuleCheckpoint?: boolean;
   continueModuleLabel?: string;
   finishModuleLabel?: string;
+  /** Link externo opcional exibido como ação secundária (ex.: repositório no GitHub). */
+  externalLink?: { label: string; url: string };
 }
 
 /**
- * Lista sequencial de passos modulares do console do operador.
+ * Lista sequencial de passos do console do operador cobrindo todas as áreas principais.
  */
 export const OPERATOR_TOUR_STEPS: readonly TourStep[] = [
   {
     id: 'welcome',
     title: 'Bem-vindo ao Cordis',
     category: 'Módulo 1 · Início',
-    description: 'Conheça o fluxo essencial para operar cultos com rapidez e segurança visual.',
+    description:
+      'Este guia apresenta cada área do console e o que ela faz.\n\n• Duplo clique em músicas, versículos ou mídias envia ao telão.\n• Borda verde em qualquer item significa que está No ar agora.',
     icon: 'compass',
     placement: 'center',
   },
@@ -51,7 +54,8 @@ export const OPERATOR_TOUR_STEPS: readonly TourStep[] = [
     id: 'search-center',
     title: 'Busca Rápida Global',
     category: 'Módulo 1 · Navegação',
-    description: 'Pesquise e projete músicas, Bíblias ou mídias instantaneamente.',
+    description:
+      'Um único lugar para encontrar e disparar tudo sem sair do teclado:\n• Músicas e trechos de letra\n• Versículos diretos (ex.: jo 3 16)\n• Ações rápidas (blackout, ocultar, congelar) e ferramentas do menu.',
     icon: 'search',
     targetSelector: '[data-tour="search-center"]',
     placement: 'bottom',
@@ -60,10 +64,24 @@ export const OPERATOR_TOUR_STEPS: readonly TourStep[] = [
     interactionHint: 'Clique na busca para testar',
   },
   {
+    id: 'topbar-favorites',
+    title: 'Barra de Favoritos',
+    category: 'Módulo 1 · Atalhos',
+    description:
+      'Fixe suas ferramentas mais usadas no topo pelo botão +. Você pode adicionar, remover e arrastar ícones para reordenar e acessar Bíblia, Palco, Cronômetros ou Alertas em um clique.',
+    icon: 'sliders',
+    targetSelector: '[data-testid="topbar-tool-slots"]',
+    placement: 'bottom',
+    allowInteraction: true,
+    elevatesHeader: true,
+    interactionHint: 'Você pode clicar em + para ver os atalhos disponíveis',
+  },
+  {
     id: 'workspace-tabs',
     title: 'Espaço de Trabalho',
     category: 'Módulo 1 · Organização',
-    description: 'Alterne entre Liturgia, letras, Bíblia e biblioteca de Mídia.',
+    description:
+      'Organiza o preparo e o acesso rápido durante o culto:\n• Roteiro: ordem do culto com arrastar e soltar\n• Letras: catálogo de músicas e estrofes\n• Imagens e Vídeos: fundos e mídias em tela cheia\n• Áudio: trilhas e fundos sonoros\n• Arquivos: apresentações PPTX e PDF.',
     icon: 'layers',
     targetSelector: '[data-tour="workspace-tabs"]',
     placement: 'right',
@@ -72,9 +90,10 @@ export const OPERATOR_TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'output-controls',
-    title: 'Controles de Saída',
+    title: 'Controles de Saída e Prévia',
     category: 'Módulo 1 · Segurança',
-    description: 'F1 Blackout, F2 Ocultar Letra, F3 Papel de Parede e F4 Congelar.',
+    description:
+      'Atalhos de corte imediato sobre o que o público vê no telão:\n• F1 Blackout: apaga o projetor totalmente\n• F2 Ocultar Letra: mantém só o fundo\n• F3 Papel de Parede: exibe o fundo padrão\n• F4 Congelar: trava o quadro atual enquanto você prepara o próximo.',
     icon: 'monitor-off',
     targetSelector: '[data-tour="output-controls"]',
     secondaryTargetSelector: '[data-testid="output-monitor-canvas"]',
@@ -84,10 +103,21 @@ export const OPERATOR_TOUR_STEPS: readonly TourStep[] = [
     interactionHint: 'Teste os botões e observe a prévia ao lado',
   },
   {
+    id: 'audio-player',
+    title: 'Player de Áudio e Mídia',
+    category: 'Módulo 1 · Som e Vídeo',
+    description:
+      'Controla músicas de fundo e vídeos de forma independente do slide em exibição. Inclui reprodução, barra de progresso, volume, modo de visualização (Vídeo/Áudio) e equalizador de 3 bandas (Graves, Médios e Agudos).',
+    icon: 'tv',
+    targetSelector: '[data-testid="unified-media-player"]',
+    placement: 'left',
+  },
+  {
     id: 'live-slide-strip',
     title: 'Monitor de Projeção',
     category: 'Módulo 1 · Ao Vivo',
-    description: 'Acompanhe em tempo real o slide no telão e a prévia do próximo verso.',
+    description:
+      'Espelha exatamente a apresentação que está No ar, separada do que você navega no console. Clique em qualquer slide para ir direto a ele, ajuste o zoom das miniaturas ou minimize a faixa. O exemplo abaixo usa o seu fundo padrão.',
     icon: 'tv',
     targetSelector: '[data-tour="live-slide-strip"]',
     placement: 'top',
@@ -97,7 +127,7 @@ export const OPERATOR_TOUR_STEPS: readonly TourStep[] = [
     id: 'module-1-checkpoint',
     title: 'Operação Básica Pronta!',
     category: 'Progresso',
-    description: 'Deseja ver as ferramentas avançadas (Alertas, Temas e Controle Remoto)?',
+    description: 'Deseja conhecer agora todos os recursos disponíveis no menu Ferramentas?',
     icon: 'check-circle',
     placement: 'center',
     isModuleCheckpoint: true,
@@ -106,21 +136,23 @@ export const OPERATOR_TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'tools-menu',
-    title: 'Menu de Ferramentas',
-    category: 'Módulo 2 · Apoio',
-    description: 'Acesse alertas na tela, cronômetros de púlpito, temas e diagnóstico técnico.',
+    title: 'Ferramentas · Operação & Apoio',
+    category: 'Módulo 2 · Recursos ao Vivo',
+    description:
+      '• Bíblia Sagrada (Ctrl+B): leitura e projeção de versículos\n• Tema da Projeção: tipografia, posição e fundo padrão\n• Palco & Recados e Cronômetros: retorno para pregador/equipe\n• Alertas na Tela: avisos rápidos sobre a projeção\n• Apresentações (PPTX/PDF), Traduções Offline e QR Code Remoto.',
     icon: 'sliders',
     targetSelector: '[data-tour="tools-menu"]',
     placement: 'left',
     allowInteraction: true,
     elevatesHeader: true,
-    interactionHint: 'Clique em Ferramentas para abrir o menu',
+    interactionHint: 'Clique em Ferramentas para ver a lista aberta',
   },
   {
-    id: 'theme-styles',
-    title: 'Temas da Projeção',
-    category: 'Módulo 2 · Estilo',
-    description: 'Configure tipografia, alinhamento e fundos dinâmicos pelo menu Ferramentas.',
+    id: 'tools-system',
+    title: 'Ferramentas · Configurações & Sistema',
+    category: 'Módulo 2 · Ajustes',
+    description:
+      '• Configurações (JSON) e Atalhos de Teclado personalizáveis\n• Automações & OBS Studio: fluxos e integração de transmissão\n• Linha de Comando (CLI) para automação avançada\n• Importar do Holyrics, Lixeira (restauração), Diagnóstico / Sobre e este Guia da Interface.',
     icon: 'palette',
     targetSelector: '[data-tour="tools-menu"]',
     placement: 'left',
@@ -128,14 +160,16 @@ export const OPERATOR_TOUR_STEPS: readonly TourStep[] = [
     elevatesHeader: true,
   },
   {
-    id: 'remote-automation',
-    title: 'Controle Remoto & Palco',
-    category: 'Módulo 2 · Conexão',
-    description: 'QR Code para o pregador avançar versículos no celular e automações de culto.',
-    icon: 'qrcode',
-    targetSelector: '[data-tour="tools-menu"]',
-    placement: 'left',
-    allowInteraction: true,
-    elevatesHeader: true,
+    id: 'goodbye',
+    title: 'Tudo pronto para operar!',
+    category: 'Conclusão',
+    description:
+      'Este guia mostrou o essencial do console, mas o Cordis tem muito mais para explorar com calma — como fluxos de automação com OBS Studio, linha de comando (CLI), temas avançados e controle remoto.\n\nConsulte a documentação completa e tutoriais detalhados no repositório oficial.',
+    icon: 'check-circle',
+    placement: 'center',
+    externalLink: {
+      label: 'Ver documentação no GitHub',
+      url: 'https://github.com/msb7-jpg/cordis',
+    },
   },
 ] as const;

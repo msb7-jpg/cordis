@@ -25,7 +25,7 @@ export interface CardDimensions {
 /**
  * Posição calculada, origem de transformação e lado da seta indicadora.
  */
-export interface PlacementResult {
+interface PlacementResult {
   position: TourCardPosition;
   transformOrigin: string;
   arrowSide: TourArrowSide;

@@ -111,6 +111,9 @@ export function OperatorTopBar({ status, event, tools }: OperatorTopBarProps) {
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10"
       />
+      {elevateHeaderForTour && (
+        <Surface tone="backdrop" aria-hidden="true" className="pointer-events-auto absolute inset-0 z-40" />
+      )}
       <div data-tauri-drag-region className="flex min-w-0 items-center gap-3">
         <div
           data-tauri-drag-region

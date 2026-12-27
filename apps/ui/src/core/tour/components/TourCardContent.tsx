@@ -96,6 +96,40 @@ function TourCardFooterActions({ step, isFirstStep, isLastStep, onNext, onPrev, 
   );
 }
 
+function renderDescriptionContent(description: string): ReactNode {
+  return (
+    <div className="flex flex-col gap-1.5 text-xs leading-relaxed">
+      {description.split('\n').map((rawLine, index) => {
+        const line = rawLine.trim();
+        if (!line) return <div key={`sp-${index}`} className="h-0.5" aria-hidden="true" />;
+        const isBullet = line.startsWith('• ');
+        const body = isBullet ? line.slice(2) : line;
+        const colonIdx = body.indexOf(':');
+        const hasPrefix = isBullet && colonIdx > 0 && colonIdx < 36;
+        return (
+          <p key={`ln-${index}`} className={isBullet ? 'flex gap-1.5 text-foreground-soft' : 'text-foreground-soft'}>
+            {isBullet && (
+              <span className="shrink-0 text-muted-foreground" aria-hidden="true">
+                •
+              </span>
+            )}
+            <span>
+              {hasPrefix ? (
+                <>
+                  <strong className="font-semibold text-foreground">{body.slice(0, colonIdx + 1)}</strong>
+                  <span className="text-muted-foreground">{body.slice(colonIdx + 1)}</span>
+                </>
+              ) : (
+                body
+              )}
+            </span>
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+
 /**
  * Renderiza o cartão do tour seguindo a hierarquia Slate Pro Studio.
  *
@@ -126,7 +160,7 @@ export function TourCardContent(props: TourCardContentProps) {
             <CardTitle>{step.title}</CardTitle>
           </div>
         </div>
-        {!step.isModuleCheckpoint && (
+        {!step.isModuleCheckpoint && !step.externalLink && (
           <Button variant="ghost" size="sm" onClick={onSkip} className="shrink-0 whitespace-nowrap">
             Pular
           </Button>
@@ -136,7 +170,17 @@ export function TourCardContent(props: TourCardContentProps) {
       <Separator tone="subtle" orientation="horizontal" />
 
       <Surface padding="md" gap="sm" className="flex flex-col">
-        <p className="text-xs leading-relaxed text-foreground-soft">{step.description}</p>
+        {renderDescriptionContent(step.description)}
+        {step.externalLink && (
+          <a
+            href={step.externalLink.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex w-fit items-center gap-1.5 pt-1 text-caption font-medium text-foreground underline underline-offset-4 hover:text-live-foreground"
+          >
+            {step.externalLink.label}
+          </a>
+        )}
         {step.interactionHint && (
           <p className="text-caption leading-snug text-live-foreground">{step.interactionHint}</p>
         )}
