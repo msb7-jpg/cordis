@@ -7,6 +7,12 @@ import { useSignal } from '@preact/signals-react';
 import { Check, Plus } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { ContextMenuLabel, ContextMenuSeparator } from '@ui/components/ui/context-menu';
+import {
+  AnimatedToolbarSlot,
+  AnimatedToolbarSlots,
+  LayoutSlotRow,
+  MotionLayoutGroup,
+} from '@ui/components/ui/motion/layout-list';
 import { ReorderDragHandle, ReorderList, ReorderListItem } from '@ui/components/ui/motion/reorder-list';
 import { PopoverMenuPresence } from '@ui/components/ui/popover-menu';
 import { ScrollArea } from '@ui/components/ui/scroll-area';
@@ -82,26 +88,6 @@ export function TopBarToolSlots({ status, tools }: TopBarToolSlotsProps) {
 
   return (
     <div className="flex shrink-0 items-center gap-1" data-testid="topbar-tool-slots">
-      {settings.topbar.slots.map(slotId => {
-        const entry = TOPBAR_TOOL_MAP[slotId];
-        const onSelect = entry.resolveAction(tools);
-        if (!onSelect) return null;
-        const Icon = entry.icon;
-        const isHighlighted = Boolean(entry.isActive?.(status));
-        return (
-          <Button
-            key={slotId}
-            variant={isHighlighted ? 'positive' : 'ghost'}
-            size="icon-sm"
-            onClick={onSelect}
-            title={entry.label}
-            aria-label={entry.shortLabel}
-          >
-            <Icon className="h-3.5 w-3.5" strokeWidth={1.75} />
-          </Button>
-        );
-      })}
-
       <div className="relative" ref={menuRef}>
         <Button
           variant="ghost"
@@ -119,62 +105,96 @@ export function TopBarToolSlots({ status, tools }: TopBarToolSlotsProps) {
             Fixados ({settings.topbar.slots.length}/{MAX_TOPBAR_SLOTS})
           </ContextMenuLabel>
           <ScrollArea className="h-96">
-            <div className="flex flex-col gap-0.5 px-1.5 py-1">
-              <ReorderList
-                values={activeSlots}
-                gap="xs"
-                onReorder={nextIds => {
-                  previewSlots.value = nextIds;
-                }}
-              >
-                {activeSlots.map(slotId => {
-                  const entry = TOPBAR_TOOL_MAP[slotId];
-                  const Icon = entry.icon;
-                  return (
-                    <ReorderListItem key={entry.id} value={entry.id} radius="md" onDragEnd={commitReorder}>
-                      <div data-testid={`pinned-slot-${entry.id}`} className="flex items-center gap-0.5">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleToggle(entry.id)}
-                          className="min-w-0 flex-1 justify-start overflow-hidden"
-                        >
-                          <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
-                          <span className="truncate">{entry.shortLabel}</span>
-                          <Check className="ml-auto h-3 w-3 shrink-0 text-live-foreground" />
-                        </Button>
-                        <ReorderDragHandle size="md" title="Arrastar para reordenar" />
-                      </div>
-                    </ReorderListItem>
-                  );
-                })}
-              </ReorderList>
-
-              {unpinnedEntries.length > 0 && (
-                <>
-                  <ContextMenuSeparator />
-                  <ContextMenuLabel>Disponíveis</ContextMenuLabel>
-                  {unpinnedEntries.map(entry => {
+            <MotionLayoutGroup id="topbar-slots-menu">
+              <div className="flex flex-col gap-0.5 px-1.5 py-1">
+                <ReorderList
+                  values={activeSlots}
+                  gap="xs"
+                  onReorder={nextIds => {
+                    previewSlots.value = nextIds;
+                  }}
+                >
+                  {activeSlots.map(slotId => {
+                    const entry = TOPBAR_TOOL_MAP[slotId];
                     const Icon = entry.icon;
                     return (
-                      <Button
+                      <ReorderListItem
                         key={entry.id}
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleToggle(entry.id)}
-                        className="w-full min-w-0 justify-start overflow-hidden"
+                        value={entry.id}
+                        layoutId={`topbar-slot-row-${entry.id}`}
+                        radius="md"
+                        onDragEnd={commitReorder}
                       >
-                        <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
-                        <span className="truncate">{entry.shortLabel}</span>
-                      </Button>
+                        <div data-testid={`pinned-slot-${entry.id}`} className="flex items-center gap-0.5">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleToggle(entry.id)}
+                            className="min-w-0 flex-1 justify-start overflow-hidden"
+                          >
+                            <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                            <span className="truncate">{entry.shortLabel}</span>
+                            <Check className="ml-auto h-3 w-3 shrink-0 text-live-foreground" />
+                          </Button>
+                          <ReorderDragHandle size="md" title="Arrastar para reordenar" />
+                        </div>
+                      </ReorderListItem>
                     );
                   })}
-                </>
-              )}
-            </div>
+                </ReorderList>
+
+                {unpinnedEntries.length > 0 && (
+                  <>
+                    <LayoutSlotRow>
+                      <ContextMenuSeparator />
+                      <ContextMenuLabel>Disponíveis</ContextMenuLabel>
+                    </LayoutSlotRow>
+                    {unpinnedEntries.map(entry => {
+                      const Icon = entry.icon;
+                      return (
+                        <LayoutSlotRow key={entry.id} layoutId={`topbar-slot-row-${entry.id}`}>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleToggle(entry.id)}
+                            className="w-full min-w-0 justify-start overflow-hidden"
+                          >
+                            <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                            <span className="truncate">{entry.shortLabel}</span>
+                          </Button>
+                        </LayoutSlotRow>
+                      );
+                    })}
+                  </>
+                )}
+              </div>
+            </MotionLayoutGroup>
           </ScrollArea>
         </PopoverMenuPresence>
       </div>
+
+      <AnimatedToolbarSlots>
+        {settings.topbar.slots.map(slotId => {
+          const entry = TOPBAR_TOOL_MAP[slotId];
+          const onSelect = entry.resolveAction(tools);
+          if (!onSelect) return null;
+          const Icon = entry.icon;
+          const isHighlighted = Boolean(entry.isActive?.(status));
+          return (
+            <AnimatedToolbarSlot key={slotId}>
+              <Button
+                variant={isHighlighted ? 'positive' : 'ghost'}
+                size="icon-sm"
+                onClick={onSelect}
+                title={entry.label}
+                aria-label={entry.shortLabel}
+              >
+                <Icon className="h-3.5 w-3.5" strokeWidth={1.75} />
+              </Button>
+            </AnimatedToolbarSlot>
+          );
+        })}
+      </AnimatedToolbarSlots>
     </div>
   );
 }

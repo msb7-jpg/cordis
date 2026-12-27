@@ -15,6 +15,7 @@ import {
 } from 'motion/react';
 import { GripVertical } from '@ui/components/ui/icons';
 import { cn } from '@ui/lib/utils';
+import { STUDIO_TRANSITION } from './tokens';
 
 const INACTIVE_SHADOW = '0px 0px 0px rgba(0,0,0,0)';
 const ACTIVE_SHADOW = '0px 10px 24px rgba(0,0,0,0.42)';
@@ -68,6 +69,7 @@ export function ReorderList<T>({ values, onReorder, gap = 'sm', className, child
 /** Propriedades de cada item reordenável em tempo real. */
 export interface ReorderListItemProps<T> {
   value: T;
+  layoutId?: string;
   radius?: 'md' | 'xl';
   onDragStart?: () => void;
   onDragEnd?: () => void;
@@ -80,6 +82,7 @@ export interface ReorderListItemProps<T> {
  */
 export function ReorderListItem<T>({
   value,
+  layoutId,
   radius = 'xl',
   onDragStart,
   onDragEnd,
@@ -96,7 +99,9 @@ export function ReorderListItem<T>({
   return (
     <Reorder.Item
       value={value}
+      layoutId={layoutId}
       style={{ y: yOffset, boxShadow }}
+      transition={STUDIO_TRANSITION.tabSpring}
       dragListener={false}
       dragControls={dragControls}
       onDragStart={() => {
