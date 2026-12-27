@@ -36,6 +36,22 @@ export function useSettingsQuery() {
 }
 
 /**
+ * Seleciona apenas um subconjunto de `settings.json` para evitar re-renders quando outras seções mudam.
+ *
+ * @param selector - Função seletora estável sobre `CordisSettings`.
+ * @returns Query com o valor selecionado.
+ */
+export function useSettingsSelect<TSelected>(selector: (settings: CordisSettings) => TSelected) {
+  return useQuery({
+    queryKey: settingsKeys.global(),
+    queryFn: ({ signal }) => settingsService.getSettings(signal),
+    initialData: DEFAULT_CORDIS_SETTINGS,
+    staleTime: 30_000,
+    select: selector,
+  });
+}
+
+/**
  * Lê o texto JSONC bruto de `settings.json` para edição fiel com comentários no Monaco.
  *
  * @param enabled - Controla quando buscar o conteúdo (ex.: modal aberto).
@@ -105,7 +121,10 @@ export function useUpdateSettingsMutation() {
     },
     onSuccess: updated => {
       if (queryClient.isMutating({ mutationKey: settingsKeys.global() }) === 1) {
-        queryClient.setQueryData(settingsKeys.global(), updated);
+        const current = queryClient.getQueryData<CordisSettings>(settingsKeys.global());
+        if (!current || JSON.stringify(current) !== JSON.stringify(updated)) {
+          queryClient.setQueryData(settingsKeys.global(), updated);
+        }
       }
       void queryClient.invalidateQueries({ queryKey: settingsKeys.raw() });
     },
