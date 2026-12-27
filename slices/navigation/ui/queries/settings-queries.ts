@@ -48,6 +48,7 @@ export function useSettingsSelect<TSelected>(selector: (settings: CordisSettings
     initialData: DEFAULT_CORDIS_SETTINGS,
     staleTime: 30_000,
     select: selector,
+    notifyOnChangeProps: ['data'],
   });
 }
 
@@ -111,7 +112,9 @@ export function useUpdateSettingsMutation() {
       if (previous) {
         queryClient.setQueryData<CordisSettings>(settingsKeys.global(), mergeSettingsPatch(previous, patch));
       }
-      await queryClient.cancelQueries({ queryKey: settingsKeys.global() });
+      if (queryClient.isFetching({ queryKey: settingsKeys.global() }) > 0) {
+        await queryClient.cancelQueries({ queryKey: settingsKeys.global() });
+      }
       return { previous };
     },
     onError: (_error, _patch, context) => {
