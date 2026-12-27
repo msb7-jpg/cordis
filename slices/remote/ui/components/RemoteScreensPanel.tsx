@@ -3,10 +3,12 @@
  * @description Lista de telas remotas sem token (Telão, Legendas ao Vivo e Retorno de Palco) para uso em rede local ou transmissão.
  */
 
-import { ExternalLink, FileText, Monitor, Presentation } from '@ui/components/ui/icons';
+import { useSignal } from '@preact/signals-react';
+import { ExternalLink, FileText, Monitor, Palette, Presentation } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { CopyButton } from '@ui/components/ui/copy-button';
 import { Surface } from '@ui/components/ui/surface';
+import { BroadcastStyleModal } from '@slices/navigation/ui/components/BroadcastStyleModal';
 import type { RemotePairingInfo } from '../../contracts/remote-contracts';
 
 /** Propriedades do painel de telas remotas sem token. */
@@ -16,7 +18,7 @@ export interface RemoteScreensPanelProps {
 }
 
 interface ScreenEntry {
-  key: string;
+  key: 'projector' | 'captions' | 'stage';
   title: string;
   description: string;
   url: string;
@@ -62,6 +64,7 @@ function buildScreens(info: RemotePairingInfo): ScreenEntry[] {
  */
 export function RemoteScreensPanel({ pairingInfo, serverEnabled }: RemoteScreensPanelProps) {
   const screens = buildScreens(pairingInfo);
+  const styleModalOpen = useSignal(false);
 
   return (
     <div className="flex w-full flex-col gap-2" data-testid="remote-screens-panel">
@@ -86,6 +89,19 @@ export function RemoteScreensPanel({ pairingInfo, serverEnabled }: RemoteScreens
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-1">
+                {screen.key === 'captions' && (
+                  <Button
+                    variant="outline"
+                    size="icon-xs"
+                    title="Personalizar estilo das Legendas ao Vivo"
+                    aria-label="Personalizar estilo das Legendas ao Vivo"
+                    onClick={() => {
+                      styleModalOpen.value = true;
+                    }}
+                  >
+                    <Palette className="h-3 w-3" />
+                  </Button>
+                )}
                 <CopyButton
                   value={screen.url}
                   label={`Copiar URL de ${screen.title}`}
@@ -112,6 +128,13 @@ export function RemoteScreensPanel({ pairingInfo, serverEnabled }: RemoteScreens
           </Surface>
         );
       })}
+
+      <BroadcastStyleModal
+        isOpen={styleModalOpen.value}
+        onClose={() => {
+          styleModalOpen.value = false;
+        }}
+      />
     </div>
   );
 }

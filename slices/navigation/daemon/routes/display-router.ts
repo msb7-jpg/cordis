@@ -46,8 +46,8 @@ const DISPLAY_API_ROUTES: Record<string, DisplayApiHandler> = {
   'POST /api/navigation/broadcast-settings': async (request, context) => {
     try {
       const body = await request.json();
-      context.displayRepo.saveBroadcastSettings(body);
-      return jsonResponse({ ok: true, message: 'Configurações de broadcast salvas.' });
+      const saved = context.displayRepo.saveBroadcastSettings(body);
+      return jsonResponse({ ok: true, data: saved });
     } catch {
       return jsonResponse({ ok: false, error: 'Payload inválido.' }, 400);
     }

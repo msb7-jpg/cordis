@@ -4,6 +4,7 @@
  */
 
 import { httpClient } from '@ui/core/network/http-client';
+import { BroadcastSettingsSchema, type BroadcastSettings } from '../../contracts/broadcast-contracts';
 import {
   GlobalThemeConfigSchema,
   ProjectorDisplayConfigSchema,
@@ -59,6 +60,31 @@ export const displayService = {
   async saveGlobalTheme(theme: GlobalThemeConfig): Promise<GlobalThemeConfig> {
     return httpClient.post('/api/navigation/theme-settings', theme, {
       schema: GlobalThemeConfigSchema,
+    });
+  },
+
+  /**
+   * Obtém as configurações independentes de estilo das Legendas ao Vivo (broadcast).
+   *
+   * @param signal - Sinal de cancelamento opcional.
+   * @returns Configurações validadas de broadcast.
+   */
+  async getBroadcastSettings(signal?: AbortSignal): Promise<BroadcastSettings> {
+    return httpClient.get('/api/navigation/broadcast-settings', {
+      signal,
+      schema: BroadcastSettingsSchema,
+    });
+  },
+
+  /**
+   * Salva as configurações de estilo das Legendas ao Vivo e sincroniza via WebSocket.
+   *
+   * @param settings - Configurações atualizadas de broadcast.
+   * @returns Configurações validadas e salvas.
+   */
+  async saveBroadcastSettings(settings: BroadcastSettings): Promise<BroadcastSettings> {
+    return httpClient.post('/api/navigation/broadcast-settings', settings, {
+      schema: BroadcastSettingsSchema,
     });
   },
 };
