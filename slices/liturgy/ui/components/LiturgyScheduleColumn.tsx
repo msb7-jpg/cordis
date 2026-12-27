@@ -119,6 +119,10 @@ export function LiturgyScheduleColumn(props: LiturgyScheduleColumnProps) {
           actions={{
             onClose: controller.handleCloseContextMenu,
             onProjectItem: item => (onProjectItem ? onProjectItem(item) : onSelectItem?.(item)),
+            onOpenInBible: item => {
+              onSelectItem?.(item);
+              onOpenBibleExplorer?.();
+            },
             onEditNote: controller.handleEditNote,
             onDuplicateItem: controller.handleDuplicateItem,
             onMoveItemUp: controller.handleMoveItemUp,

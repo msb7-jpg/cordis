@@ -112,3 +112,18 @@ export function parseDroppedCordisItem(rawPayload: string): LiturgyItem | null {
     return null;
   }
 }
+
+/**
+ * Extrai o índice numérico do item de origem a partir do sinal ou do payload de texto de `DataTransfer`.
+ *
+ * @param draggedValue - Valor de índice mantido em sinal na UI.
+ * @param dataTransfer - Objeto de transferência de dados do navegador.
+ * @returns Índice válido de origem ou null.
+ */
+export function parseSourceDragIndex(draggedValue: number | null, dataTransfer: DataTransfer): number | null {
+  if (draggedValue !== null) return draggedValue;
+  const raw = dataTransfer.getData('text/plain');
+  if (!raw) return null;
+  const parsed = Number.parseInt(raw, 10);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+}

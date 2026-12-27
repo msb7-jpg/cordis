@@ -53,6 +53,15 @@ export function buildTargetItemActions(props: LiturgyContextMenuProps, targetIte
           onClick: () => actions.onProjectItem?.(targetItem),
         }
       : null,
+    targetItem.type === 'BIBLE' && actions.onOpenInBible
+      ? {
+          key: 'open-in-bible',
+          label: 'Abrir na Bíblia',
+          icon: BookOpen,
+          iconClass: 'text-muted-foreground',
+          onClick: () => actions.onOpenInBible?.(targetItem),
+        }
+      : null,
     targetItem.type === 'TEXT' && actions.onEditNote
       ? {
           key: 'edit-note',

@@ -72,7 +72,10 @@ export function useReorderLiturgyMutation() {
 
   return useMutation({
     mutationFn: (itemIds: string[]) => liturgyService.reorderItems(itemIds),
-    onMutate: itemIds => {
+    onMutate: async itemIds => {
+      if (queryClient.isFetching({ queryKey: liturgyKeys.current() }) > 0) {
+        await queryClient.cancelQueries({ queryKey: liturgyKeys.current() });
+      }
       const previous = queryClient.getQueryData<LiturgyFile>(liturgyKeys.current());
       if (previous) {
         const byId = new Map(previous.items.map(item => [item.id, item]));
@@ -81,7 +84,6 @@ export function useReorderLiturgyMutation() {
           queryClient.setQueryData<LiturgyFile>(liturgyKeys.current(), { ...previous, items: reordered });
         }
       }
-      void queryClient.cancelQueries({ queryKey: liturgyKeys.current() });
       return { previous };
     },
     onError: (_error, _itemIds, context) => {
@@ -90,7 +92,10 @@ export function useReorderLiturgyMutation() {
       }
     },
     onSuccess: updatedLiturgy => {
-      queryClient.setQueryData(liturgyKeys.current(), updatedLiturgy);
+      const current = queryClient.getQueryData<LiturgyFile>(liturgyKeys.current());
+      if (!current || JSON.stringify(current) !== JSON.stringify(updatedLiturgy)) {
+        queryClient.setQueryData(liturgyKeys.current(), updatedLiturgy);
+      }
     },
   });
 }

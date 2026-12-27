@@ -22,6 +22,7 @@ export interface LiturgyMenuTarget {
 export interface LiturgyMenuActions {
   onClose: () => void;
   onProjectItem?: (item: LiturgyItem) => void;
+  onOpenInBible?: (item: Extract<LiturgyItem, { type: 'BIBLE' }>) => void;
   onEditNote?: (item: Extract<LiturgyItem, { type: 'TEXT' }>) => void;
   onDuplicateItem?: (item: LiturgyItem) => void;
   onMoveItemUp?: (item: LiturgyItem) => void;

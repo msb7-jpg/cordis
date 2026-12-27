@@ -117,31 +117,33 @@ export function LiturgyItemCard({
         onDoubleClick={() => onProject?.(item)}
         className="relative flex flex-col"
       >
-        <div className="flex items-center justify-between gap-1 pr-6">
-          <span
-            className={
-              isLive
-                ? 'flex items-center gap-1.5 font-mono text-caption font-medium uppercase text-foreground-soft'
-                : isSelected
-                  ? 'flex items-center gap-1.5 font-mono text-caption font-medium uppercase text-foreground-secondary'
-                  : 'flex items-center gap-1.5 font-mono text-caption font-medium uppercase text-subtle-foreground'
-            }
-          >
-            <Icon className="h-3 w-3" strokeWidth={1.75} />
-            {meta.label}
-          </span>
+        <div className="flex flex-col pr-6">
+          <div className="flex items-center justify-between gap-1">
+            <span
+              className={
+                isLive
+                  ? 'flex items-center gap-1.5 font-mono text-caption font-medium uppercase text-foreground-soft'
+                  : isSelected
+                    ? 'flex items-center gap-1.5 font-mono text-caption font-medium uppercase text-foreground-secondary'
+                    : 'flex items-center gap-1.5 font-mono text-caption font-medium uppercase text-subtle-foreground'
+              }
+            >
+              <Icon className="h-3 w-3" strokeWidth={1.75} />
+              {meta.label}
+            </span>
+          </div>
+
+          <p className="mt-1 truncate text-ui font-medium text-foreground">
+            <span className="mr-1 font-mono tabular-nums text-subtle-foreground">
+              {String(index + 1).padStart(2, '0')}.
+            </span>
+            {item.title}
+          </p>
+
+          <p className="truncate text-xs text-muted-foreground">{meta.subtitle}</p>
         </div>
-
-        <p className="mt-1 truncate text-ui font-medium text-foreground">
-          <span className="mr-1 font-mono tabular-nums text-subtle-foreground">
-            {String(index + 1).padStart(2, '0')}.
-          </span>
-          {item.title}
-        </p>
-
-        <p className="truncate text-xs text-muted-foreground">{meta.subtitle}</p>
       </Card>
-      <ReorderDragHandle size="md" title="Arrastar para reordenar" className="absolute top-2 right-2 z-10" />
+      <ReorderDragHandle hitArea="strip" size="md" title="Arrastar para reordenar" />
     </div>
   );
 }
