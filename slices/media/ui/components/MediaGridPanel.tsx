@@ -7,6 +7,7 @@ import { useSyncExternalStore } from 'react';
 import type { MediaItem, MediaType } from '../../contracts/media-contracts';
 import type { BackgroundLayer } from '@cordis/core';
 import { PresencePanel, type PresenceDirection } from '@ui/components/ui/motion/presence-primitives';
+import { ScrollArea } from '@ui/components/ui/scroll-area';
 import { Surface } from '@ui/components/ui/surface';
 import { mediaPlaybackStore } from '../store/media-playback-store';
 import { useMediaGridController } from '../hooks/useMediaGridController';
@@ -118,8 +119,8 @@ export function MediaGridPanel({
     >
       <MediaGridToolbar state={toolbarState} actions={toolbarActions} />
 
-      <div
-        ref={scrollContainerRef}
+      <ScrollArea
+        viewportRef={scrollContainerRef}
         data-testid="media-grid-scroll-canvas"
         onPointerDown={marquee.handlePointerDown}
         onContextMenu={event => {
@@ -131,72 +132,74 @@ export function MediaGridPanel({
             posY: event.clientY,
           };
         }}
-        className="relative flex-1 min-h-0 overflow-y-auto p-2.5"
+        className="relative flex-1 min-h-0"
       >
-        <PresencePanel
-          contentKey={effectiveSelectedType}
-          direction={contentDirection}
-          distance={12}
-          speed="fast"
-          mode="enter-only"
-          className="flex min-h-full flex-col"
-        >
-          {statusMode ? (
-            <MediaGridStatusView
-              mode={statusMode}
-              selectedType={effectiveSelectedType}
-              onRetry={retryLoad}
-              onImportClick={actions.openFilePicker}
+        <div className="p-2.5">
+          <PresencePanel
+            contentKey={effectiveSelectedType}
+            direction={contentDirection}
+            distance={12}
+            speed="fast"
+            mode="enter-only"
+            className="flex min-h-full flex-col"
+          >
+            {statusMode ? (
+              <MediaGridStatusView
+                mode={statusMode}
+                selectedType={effectiveSelectedType}
+                onRetry={retryLoad}
+                onImportClick={actions.openFilePicker}
+              />
+            ) : (
+              <MediaGridProvider
+                value={
+                  {
+                    selection: {
+                      selectedIds: marquee.selectedIds,
+                      isMarqueeActive: marquee.isMarqueeActive,
+                      isSelected: marquee.isSelected,
+                    },
+                    filteredMedia,
+                    cardActions,
+                    activeBackground,
+                    currentAudioTrackId,
+                  } satisfies MediaGridContextValue
+                }
+              >
+                <div className="@container flex flex-col gap-2">
+                  {!searchQuery.value && immediateChildFolders.length > 0 && (
+                    <MediaGridFolderList
+                      folders={immediateChildFolders}
+                      allMedia={allMedia}
+                      selectedType={effectiveSelectedType}
+                      dropTargetFolder={dropTargetFolder.value}
+                      onSelectFolder={folder => (currentFolder.value = folder)}
+                      onDropTargetChange={folder => (dropTargetFolder.value = folder)}
+                      onFolderDropMove={actions.handleFolderDropMove}
+                      onOpenFolderMenu={(folderPath, posX, posY) => {
+                        contextMenu.value = { mode: 'folder', posX, posY, folderPath };
+                      }}
+                    />
+                  )}
+
+                  <MediaVirtualizedRows totalSize={totalSize} virtualItems={virtualItems} mediaRows={mediaRows} />
+                </div>
+              </MediaGridProvider>
+            )}
+          </PresencePanel>
+
+          {marquee.marqueeRect && (
+            <Surface
+              tone="accent"
+              border="accent"
+              radius="sm"
+              data-testid="marquee-selection-box"
+              style={marquee.marqueeRect}
+              className="pointer-events-none absolute z-40"
             />
-          ) : (
-            <MediaGridProvider
-              value={
-                {
-                  selection: {
-                    selectedIds: marquee.selectedIds,
-                    isMarqueeActive: marquee.isMarqueeActive,
-                    isSelected: marquee.isSelected,
-                  },
-                  filteredMedia,
-                  cardActions,
-                  activeBackground,
-                  currentAudioTrackId,
-                } satisfies MediaGridContextValue
-              }
-            >
-              <div className="@container flex flex-col gap-2">
-                {!searchQuery.value && immediateChildFolders.length > 0 && (
-                  <MediaGridFolderList
-                    folders={immediateChildFolders}
-                    allMedia={allMedia}
-                    selectedType={effectiveSelectedType}
-                    dropTargetFolder={dropTargetFolder.value}
-                    onSelectFolder={folder => (currentFolder.value = folder)}
-                    onDropTargetChange={folder => (dropTargetFolder.value = folder)}
-                    onFolderDropMove={actions.handleFolderDropMove}
-                    onOpenFolderMenu={(folderPath, posX, posY) => {
-                      contextMenu.value = { mode: 'folder', posX, posY, folderPath };
-                    }}
-                  />
-                )}
-
-                <MediaVirtualizedRows totalSize={totalSize} virtualItems={virtualItems} mediaRows={mediaRows} />
-              </div>
-            </MediaGridProvider>
           )}
-        </PresencePanel>
-
-        {marquee.marqueeRect && (
-          <Surface
-            tone="accent"
-            border="accent"
-            radius="sm"
-            data-testid="marquee-selection-box"
-            style={marquee.marqueeRect}
-            className="pointer-events-none absolute z-40"
-          />
-        )}
-      </div>
+        </div>
+      </ScrollArea>
 
       <MediaGridOverlays
         state={{

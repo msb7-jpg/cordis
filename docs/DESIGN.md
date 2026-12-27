@@ -51,7 +51,11 @@ Defined in [`apps/ui/src/index.css`](../apps/ui/src/index.css) and enforced mech
   - **S1 Smoke Glass Surface (`.glass-liquid`) & Seamless Arrows:** Tooltips (`Tooltip`), toasts (`sonner`), and compact floating bars reuse `.glass-liquid` (`rgba(15,15,18,0.58)`, `blur(10px) saturate(150%)`, `border-white/10`, `0 16px 32px rgba(0,0,0,0.45)`). For Radix `TooltipPrimitive.Arrow`, use pure SVG fill via `.glass-liquid-arrow` — never combine `bg-*` + `rotate-45` + `border` on an SVG arrow (creates a mismatched double-box seam).
   - **Upstream Primitive Guardrails:**
     - `sonner`: style strictly through native CSS custom properties (`--normal-bg`, `--normal-text`, `--normal-border`, `--border-radius`) + `closeButton` and top-center stacking; never override `toast` layout with competing flex classes.
-    - `ScrollArea`: keep `[&>div]:block! [&>div]:min-w-0!` on `ScrollAreaPrimitive.Viewport` so Radix's internal `display: table` never clips truncated text or sliders.
+    - `ScrollArea` (mandatory for visible scrollable lists/panels instead of raw `overflow-y-auto`):
+      - Keep `[&>div]:block! [&>div]:min-w-0!` on `ScrollAreaPrimitive.Viewport` so Radix's internal `display: table` never clips truncated text or sliders.
+      - Always constrain `ScrollArea` height: either `flex-1 min-h-0` inside an `h-full min-h-0 flex-col` ancestor, OR an **explicit height** (`h-80`, `h-72`, etc.) — **never** rely on bare `max-h-*` on `ScrollArea.Root` (Radix `Viewport` ignores it and both hides the thumb and disables scrolling).
+      - Keep `ScrollBar` thin (`w-1.5` / `h-1.5`), pill-shaped (`rounded-full bg-faint-foreground/70`), and hide native scrollbars inside `[data-slot="scroll-area-viewport"]`.
+      - When a list uses `overflow-y-auto` inside a modal/drawer without a fixed height, place `max-h-* overflow-y-auto` on the inner container instead of `ScrollArea.Root`.
     - `Slider`: never override `flex` with responsive `*:block` (use `*:flex`, e.g. `xl:flex`).
     - `Resizable` (`react-resizable-panels` v4): percentage sizes **must** be strings (`"27%"`), never bare numbers (bare numbers are interpreted as pixels).
     - **Minimalist Scrollbars:** hide native arrow buttons globally (`*::-webkit-scrollbar-button { display: none }`).

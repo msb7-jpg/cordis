@@ -5,6 +5,7 @@
 
 import { Button } from '@ui/components/ui/button';
 import { Label } from '@ui/components/ui/label';
+import { ScrollArea } from '@ui/components/ui/scroll-area';
 import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
 import { Skeleton } from '@ui/components/ui/skeleton';
 import { Surface } from '@ui/components/ui/surface';
@@ -113,47 +114,49 @@ export function BibleBookGridSection({
         </SegmentedControl>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-0.5">
-        {isLoadingBooks ? (
-          <div className="grid grid-cols-6 gap-1">
-            {SKELETON_BOOK_SLOTS.map(slot => (
-              <Skeleton key={slot} className="h-6 w-full" />
-            ))}
-          </div>
-        ) : testamentFilter === 'ALL' ? (
-          <>
-            <div className="flex shrink-0 flex-col gap-2">
-              <Label size="2xs" tone="muted" uppercase>
-                Antigo Testamento
-              </Label>
-              <BookButtonsGrid
-                books={oldTestament}
-                activeBookNumber={activeBookNumber}
-                displayMode={displayMode}
-                onSelectBook={onSelectBook}
-              />
+      <ScrollArea className="min-h-0 flex-1">
+        <div className="flex flex-col gap-3 pr-2">
+          {isLoadingBooks ? (
+            <div className="grid grid-cols-6 gap-1">
+              {SKELETON_BOOK_SLOTS.map(slot => (
+                <Skeleton key={slot} className="h-6 w-full" />
+              ))}
             </div>
-            <Surface border="top" padding="t-md" gap="sm" className="flex shrink-0 flex-col">
-              <Label size="2xs" tone="muted" uppercase>
-                Novo Testamento
-              </Label>
-              <BookButtonsGrid
-                books={newTestament}
-                activeBookNumber={activeBookNumber}
-                displayMode={displayMode}
-                onSelectBook={onSelectBook}
-              />
-            </Surface>
-          </>
-        ) : (
-          <BookButtonsGrid
-            books={books}
-            activeBookNumber={activeBookNumber}
-            displayMode={displayMode}
-            onSelectBook={onSelectBook}
-          />
-        )}
-      </div>
+          ) : testamentFilter === 'ALL' ? (
+            <>
+              <div className="flex shrink-0 flex-col gap-2">
+                <Label size="2xs" tone="muted" uppercase>
+                  Antigo Testamento
+                </Label>
+                <BookButtonsGrid
+                  books={oldTestament}
+                  activeBookNumber={activeBookNumber}
+                  displayMode={displayMode}
+                  onSelectBook={onSelectBook}
+                />
+              </div>
+              <Surface border="top" padding="t-md" gap="sm" className="flex shrink-0 flex-col">
+                <Label size="2xs" tone="muted" uppercase>
+                  Novo Testamento
+                </Label>
+                <BookButtonsGrid
+                  books={newTestament}
+                  activeBookNumber={activeBookNumber}
+                  displayMode={displayMode}
+                  onSelectBook={onSelectBook}
+                />
+              </Surface>
+            </>
+          ) : (
+            <BookButtonsGrid
+              books={books}
+              activeBookNumber={activeBookNumber}
+              displayMode={displayMode}
+              onSelectBook={onSelectBook}
+            />
+          )}
+        </div>
+      </ScrollArea>
     </div>
   );
 }

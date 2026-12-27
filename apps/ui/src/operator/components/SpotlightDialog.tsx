@@ -7,6 +7,7 @@ import { Command } from 'cmdk';
 import { Search, Loader2 } from '@ui/components/ui/icons';
 import { Kbd } from '@ui/components/ui/kbd';
 import { Modal } from '@ui/components/ui/modal';
+import { ScrollArea } from '@ui/components/ui/scroll-area';
 import { Surface } from '@ui/components/ui/surface';
 import { useSpotlightController } from '../spotlight/useSpotlightController';
 import { SpotlightQuickActions } from '../spotlight/SpotlightQuickActions';
@@ -85,24 +86,26 @@ export function SpotlightDialog({
           <Kbd>ESC</Kbd>
         </Surface>
 
-        <Command.List className="max-h-80 min-h-0 flex-1 overflow-y-auto p-2 scroll-py-2">
-          <Command.Empty className="py-8 text-center text-xs text-subtle-foreground">
-            Nenhum resultado encontrado para &quot;{searchTerm}&quot;
-          </Command.Empty>
+        <ScrollArea className="h-80 min-h-0">
+          <Command.List className="p-2 scroll-py-2">
+            <Command.Empty className="py-8 text-center text-xs text-subtle-foreground">
+              Nenhum resultado encontrado para &quot;{searchTerm}&quot;
+            </Command.Empty>
 
-          {isQuickActionsVisible && <SpotlightQuickActions onExecuteOutputControl={handleExecuteOutputControl} />}
+            {isQuickActionsVisible && <SpotlightQuickActions onExecuteOutputControl={handleExecuteOutputControl} />}
 
-          <SpotlightToolActions entries={matchingTools} onExecute={handleExecuteAction} />
+            <SpotlightToolActions entries={matchingTools} onExecute={handleExecuteAction} />
 
-          <SpotlightBibleResults
-            bibleLookup={bibleLookup}
-            bibleResults={bibleResults}
-            onExecuteBibleLookup={handleExecuteBibleLookup}
-            onSelectBibleSearchItem={handleSelectBibleSearchItem}
-          />
+            <SpotlightBibleResults
+              bibleLookup={bibleLookup}
+              bibleResults={bibleResults}
+              onExecuteBibleLookup={handleExecuteBibleLookup}
+              onSelectBibleSearchItem={handleSelectBibleSearchItem}
+            />
 
-          <SpotlightSongResults songs={songResults} onSelectSong={handleSelectSongItem} />
-        </Command.List>
+            <SpotlightSongResults songs={songResults} onSelectSong={handleSelectSongItem} />
+          </Command.List>
+        </ScrollArea>
 
         <Surface
           as="footer"

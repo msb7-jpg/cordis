@@ -11,8 +11,8 @@ import { cn } from '@ui/lib/utils';
 export const sliderTrackVariants = cva('relative grow overflow-hidden rounded-full bg-border-strong', {
   variants: {
     size: {
-      sm: 'data-[orientation=horizontal]:h-1 data-[orientation=vertical]:w-1',
-      default: 'data-[orientation=horizontal]:h-1.5 data-[orientation=vertical]:w-1.5',
+      sm: 'data-[orientation=horizontal]:h-0.5 data-[orientation=vertical]:w-0.5',
+      default: 'data-[orientation=horizontal]:h-1 data-[orientation=vertical]:w-1',
     },
   },
   defaultVariants: {
@@ -21,12 +21,12 @@ export const sliderTrackVariants = cva('relative grow overflow-hidden rounded-fu
 });
 
 export const sliderThumbVariants = cva(
-  'block shrink-0 rounded-full border border-primary bg-foreground-strong shadow-sm ring-border-focus/50 transition-[color,box-shadow,transform] hover:ring-4 focus-visible:outline-hidden focus-visible:ring-4 active:scale-95 disabled:pointer-events-none disabled:opacity-50',
+  'block shrink-0 rounded-full border border-primary bg-foreground-strong shadow-sm ring-border-focus/50 transition-[color,box-shadow,transform] hover:ring-3 focus-visible:outline-hidden focus-visible:ring-3 active:scale-90 disabled:pointer-events-none disabled:opacity-50',
   {
     variants: {
       size: {
-        sm: 'size-3',
-        default: 'size-3.5',
+        sm: 'size-2',
+        default: 'size-2.5',
       },
     },
     defaultVariants: {

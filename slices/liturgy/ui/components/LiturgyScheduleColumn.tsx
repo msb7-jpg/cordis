@@ -89,7 +89,7 @@ export function LiturgyScheduleColumn(props: LiturgyScheduleColumnProps) {
       border="right"
       padding="md"
       overflow="hidden"
-      className="relative flex flex-col select-none"
+      className="relative flex h-full min-h-0 flex-col select-none"
       onContextMenu={event => {
         if (activeTab === 'ROTEIRO') controller.handleOpenContextMenu(event, null);
       }}

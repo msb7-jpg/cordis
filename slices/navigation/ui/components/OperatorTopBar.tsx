@@ -6,7 +6,7 @@
 import { Download, Search, WifiOff } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
-import { Kbd } from '@ui/components/ui/kbd';
+import { Kbd, KbdGroup } from '@ui/components/ui/kbd';
 import { Separator } from '@ui/components/ui/separator';
 import { Surface } from '@ui/components/ui/surface';
 import type {
@@ -66,9 +66,14 @@ function TopBarSearchCenter({ onOpenSpotlight }: { onOpenSpotlight: () => void }
           <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
           <span className="truncate text-muted-foreground">Buscar louvor, versículo ou mídia...</span>
         </span>
-        <Kbd variant="recessed" size="xs" className="ml-2 hidden shrink-0 lg:inline-flex">
-          Ctrl+K
-        </Kbd>
+        <KbdGroup className="ml-2 hidden shrink-0 lg:inline-flex">
+          <Kbd variant="recessed" size="xs">
+            Ctrl
+          </Kbd>
+          <Kbd variant="recessed" size="xs">
+            K
+          </Kbd>
+        </KbdGroup>
       </Button>
     </div>
   );

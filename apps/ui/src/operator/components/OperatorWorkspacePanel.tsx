@@ -11,6 +11,7 @@ import { TextNoteWorkspacePanel } from '@slices/liturgy/ui/components/TextNoteWo
 import { SongStanzaGrid } from '@slices/songs/ui/components/SongStanzaGrid';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { PresencePanel } from '@ui/components/ui/motion/presence-primitives';
+import { ScrollArea } from '@ui/components/ui/scroll-area';
 import { Surface } from '@ui/components/ui/surface';
 import type { WorkspaceItem } from '../hooks/operator-projection-helpers';
 import type {
@@ -165,8 +166,10 @@ function resolveWorkspaceView(props: OperatorWorkspacePanelProps): { key: string
   return {
     key: `song:${resolveSongWorkspaceKey(props)}`,
     content: (
-      <Surface as="section" tone="canvas" padding="md" overflow="y-auto" className="flex h-full flex-col">
-        {renderSongWorkspace(props)}
+      <Surface as="section" tone="canvas" overflow="hidden" className="flex h-full min-h-0 flex-col">
+        <ScrollArea className="flex-1 min-h-0">
+          <div className="flex flex-col p-4">{renderSongWorkspace(props)}</div>
+        </ScrollArea>
       </Surface>
     ),
   };
