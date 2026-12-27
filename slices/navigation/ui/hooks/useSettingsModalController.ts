@@ -18,7 +18,7 @@ import { parseSettingsJsonc } from '../../contracts/settings-contracts';
 import { buildCordisSettingsTemplate } from '../../contracts/settings-template';
 import {
   useSaveRawSettingsMutation,
-  useSettingsQuery,
+  useSettingsSelect,
   useSettingsRawQuery,
   useSettingsSchemaQuery,
 } from '../queries/settings-queries';
@@ -92,7 +92,7 @@ export function useSettingsModalController(isOpen: boolean, onClose: () => void)
   const editorHandle = useSignal<JsonEditorHandle | null>(null);
   const saveAction = useAsyncAction();
 
-  const { data: settings } = useSettingsQuery();
+  const { data: editorPrefs } = useSettingsSelect(settings => settings.editor);
   const { data: settingsRaw = '' } = useSettingsRawQuery(isOpen);
   const { data: settingsSchema } = useSettingsSchemaQuery(isOpen);
   const saveRawSettings = useSaveRawSettingsMutation();
@@ -152,7 +152,7 @@ export function useSettingsModalController(isOpen: boolean, onClose: () => void)
     },
     activeConfig: EDITOR_CONFIG[activeTab.value],
     activeSchema: pickActiveTabState(isKeymapTab, settingsSchema, keymapSchema),
-    editorPrefs: settings.editor,
+    editorPrefs,
     hasLoadedContent: activeRaw.length > 0,
     currentText,
     setDraft: (nextValue: string) => {
