@@ -13,6 +13,10 @@
     "active": true,
     "createUpdaterArtifacts": true,
     "targets": "all",
+    "publisher": "Cordis Team",
+    "copyright": "Copyright © 2026 Cordis Team",
+    "shortDescription": "Projeção litúrgica de alta performance",
+    "longDescription": "Cordis é uma plataforma local-first de projeção litúrgica para igrejas com suporte a letras, Bíblia, mídias, retorno de palco e legendas ao vivo.",
     "externalBin": ["binaries/cordis-daemon"],
     "resources": ["resources/**/*"],
     "icon": [
@@ -28,6 +32,7 @@
       },
       "nsis": {
         "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
         "installerHooks": "nsis/installer-hooks.nsh",
         "installMode": "both",
         "languages": ["PortugueseBR", "English"],
