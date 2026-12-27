@@ -15,7 +15,7 @@ import { useOperatorShortcuts } from '@slices/keymap/ui/hooks/useOperatorShortcu
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
 import type { Song } from '@slices/songs/contracts/song-contracts';
 import type { PptxPresentation } from '@slices/pptx/contracts/pptx-contracts';
-import { useSettingsQuery } from '@slices/navigation/ui/queries/settings-queries';
+import { useSettingsSelect } from '@slices/navigation/ui/queries/settings-queries';
 import { mediaPlaybackStore } from '@slices/media/ui/store/media-playback-store';
 import {
   buildBiblePresentCommand,
@@ -58,13 +58,13 @@ function resolveActiveSongId(workspaceItem: WorkspaceItem | null, selectedSongId
  */
 export function useOperatorController(options: UseOperatorControllerOptions) {
   const { dispatch } = options;
-  const { data: settings } = useSettingsQuery();
-  const defaultBibleVersion = settings.bible.defaultVersion;
+  const { data: bibleSettings } = useSettingsSelect(settings => settings.bible);
+  const defaultBibleVersion = bibleSettings.defaultVersion;
   const query = useSignal('');
   const debouncedQuery = useDebounce(query.value, 120);
   const selectedSongId = useSignal<string | null>(null);
   const activeBible = useSignal<BibleLookupResponse | null>(null);
-  const dualBibleVersion = useSignal<string | null>(settings.bible.defaultDualVersion);
+  const dualBibleVersion = useSignal<string | null>(bibleSettings.defaultDualVersion);
   const isSpotlightOpen = useSignal(false);
   const isBibleStudioOpen = useSignal(false);
   const workspaceItem = useSignal<WorkspaceItem | null>(null);

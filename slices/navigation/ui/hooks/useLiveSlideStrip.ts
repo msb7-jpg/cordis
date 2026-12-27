@@ -6,7 +6,7 @@
 import { useEffect, useRef } from 'react';
 import { useSignal } from '@preact/signals-react';
 import type { ScreenState } from '@cordis/core';
-import { useSettingsQuery } from '../queries/settings-queries';
+import { useSettingsSelect } from '../queries/settings-queries';
 import {
   clampLiveStripZoomIndex,
   DEFAULT_LIVE_STRIP_ZOOM_INDEX,
@@ -58,9 +58,9 @@ function persistStorageValue(key: string, value: string): void {
  * @returns Estado reativo, ref do contêiner horizontal e manipuladores de UI.
  */
 export function useLiveSlideStrip(state: ScreenState) {
-  const { data: settings } = useSettingsQuery();
-  const isMinimized = useSignal<boolean>(readStoredMinimized(settings.liveStrip.defaultMinimized));
-  const zoomIndex = useSignal<number>(readStoredZoomIndex(settings.liveStrip.defaultZoomIndex));
+  const { data: liveStripDefaults } = useSettingsSelect(settings => settings.liveStrip);
+  const isMinimized = useSignal<boolean>(readStoredMinimized(liveStripDefaults.defaultMinimized));
+  const zoomIndex = useSignal<number>(readStoredZoomIndex(liveStripDefaults.defaultZoomIndex));
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
   const activeSlideIndex = state.foreground.slideIndex;

@@ -3,22 +3,11 @@
  * @description Lista reordenável em tempo real encapsulada sobre `motion/react` (`Reorder`, `useDragControls` e sombra dinâmica).
  */
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import {
-  Reorder,
-  animate,
-  m,
-  useDragControls,
-  useMotionValue,
-  type DragControls,
-  type MotionValue,
-} from 'motion/react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
+import { Reorder, m, useDragControls, useMotionValue, type DragControls } from 'motion/react';
 import { GripVertical } from '@ui/components/ui/icons';
 import { cn } from '@ui/lib/utils';
 import { STUDIO_TRANSITION } from './tokens';
-
-const INACTIVE_SHADOW = '0px 0px 0px rgba(0,0,0,0)';
-const ACTIVE_SHADOW = '0px 10px 24px rgba(0,0,0,0.42)';
 
 interface ReorderItemContextValue {
   dragControls: DragControls;
@@ -27,23 +16,6 @@ interface ReorderItemContextValue {
 }
 
 const ReorderItemContext = createContext<ReorderItemContextValue | null>(null);
-
-function useRaisedShadow(value: MotionValue<number>): MotionValue<string> {
-  const boxShadow = useMotionValue(INACTIVE_SHADOW);
-
-  useEffect(() => {
-    let isActive = false;
-    const unsubscribe = value.on('change', latest => {
-      const nextActive = latest !== 0;
-      if (nextActive === isActive) return;
-      isActive = nextActive;
-      animate(boxShadow, nextActive ? ACTIVE_SHADOW : INACTIVE_SHADOW, { duration: 0.16 });
-    });
-    return () => unsubscribe();
-  }, [value, boxShadow]);
-
-  return boxShadow;
-}
 
 /** Propriedades do container de lista reordenável em tempo real. */
 export interface ReorderListProps<T> {
@@ -90,7 +62,6 @@ export function ReorderListItem<T>({
   children,
 }: ReorderListItemProps<T>) {
   const yOffset = useMotionValue(0);
-  const boxShadow = useRaisedShadow(yOffset);
   const dragControls = useDragControls();
   const [isDragging, setIsDragging] = useState(false);
   const [isPressed, setIsPressed] = useState(false);
@@ -100,7 +71,7 @@ export function ReorderListItem<T>({
     <Reorder.Item
       value={value}
       layoutId={layoutId}
-      style={{ y: yOffset, boxShadow }}
+      style={{ y: yOffset }}
       transition={STUDIO_TRANSITION.tactileSpring}
       dragListener={false}
       dragControls={dragControls}
@@ -117,7 +88,7 @@ export function ReorderListItem<T>({
       onPointerCancel={() => setIsPressed(false)}
       data-slot="reorder-item"
       data-dragging={isDragging ? 'true' : undefined}
-      className={cn('relative list-none', radiusClass, isDragging && 'z-20', className)}
+      className={cn('relative list-none will-change-transform', radiusClass, isDragging && 'z-20 shadow-xl', className)}
     >
       <ReorderItemContext.Provider
         value={{

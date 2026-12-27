@@ -27,8 +27,9 @@ export function PopoverMenu({ align = 'left', width = 'md', testId, className, c
       animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.97, y: -OVERLAY_OFFSET_PX.subtle }}
       transition={STUDIO_TRANSITION.micro}
+      style={{ contain: 'layout paint' }}
       className={cn(
-        'glass-menu absolute top-full z-50 mt-1.5 rounded-lg border py-1 text-xs',
+        'glass-menu absolute top-full z-50 mt-1.5 rounded-lg border py-1 text-xs will-change-transform',
         originClass,
         widthClass,
         alignClass,
