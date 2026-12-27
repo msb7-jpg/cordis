@@ -17,6 +17,7 @@
     "motion",
     "pino-pretty",
     "radix-ui",
+    "react-resizable-panels",
     "tailwind-merge"
   ],
   "ignoreBinaries": [

@@ -54,37 +54,10 @@ function applyBroadcastMessage(
   onStageState: (nextStage: LiveStageState) => void,
   onBroadcastSettings: (nextSettings: BroadcastSettings) => void,
 ): void {
-  switch (message.type) {
-    case 'SYNC_STATE':
-    case 'STATE_CHANGED':
-      if (message.state) {
-        onState(message.state);
-      }
-      if (message.stageState) {
-        onStageState(message.stageState);
-      }
-      if (message.broadcastSettings) {
-        onBroadcastSettings(message.broadcastSettings);
-      }
-      break;
-    case 'FSM_STATE_UPDATE':
-      if (message.payload) {
-        onState(message.payload);
-      }
-      break;
-    case 'STAGE_STATE_CHANGED':
-      if (message.stageState) {
-        onStageState(message.stageState);
-      }
-      break;
-    case 'DISPLAY_CONFIG_CHANGED':
-      if (message.broadcastSettings) {
-        onBroadcastSettings(message.broadcastSettings);
-      }
-      break;
-    default:
-      break;
-  }
+  const nextScreen = message.state ?? (message.type === 'FSM_STATE_UPDATE' ? message.payload : undefined);
+  if (nextScreen) onState(nextScreen);
+  if (message.stageState) onStageState(message.stageState);
+  if (message.broadcastSettings) onBroadcastSettings(message.broadcastSettings);
 }
 
 /**

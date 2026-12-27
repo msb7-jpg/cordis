@@ -13,7 +13,7 @@ import type { LiveStageState } from '../../contracts/stage-contracts';
 import { useAlertCountdown } from '../hooks/useAlertCountdown';
 
 /** Propriedades da barra de alerta ativo e fila expansível. */
-export interface ActiveAlertQueueStackProps {
+interface ActiveAlertQueueStackProps {
   activeAlert: NonNullable<LiveStageState['activeAlert']>;
   alertQueue: LiveStageState['alertQueue'];
   onClearAll: () => void;

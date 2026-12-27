@@ -28,7 +28,7 @@ function buildFallbackPairingInfo(): RemotePairingInfo {
 }
 
 /** Aba selecionável no modal de Controle Remoto (`Telas` agrupa Telão, Legendas e Palco sem token). */
-export type RemotePairingTab = RemoteRole | 'screens';
+type RemotePairingTab = RemoteRole | 'screens';
 
 /**
  * Gerencia carregamento de pareamento, geração da matriz QR e mutações de configuração do servidor remoto.

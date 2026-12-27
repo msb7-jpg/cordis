@@ -38,7 +38,7 @@ const TEXT_COLOR_SWATCHES = [
 ] as const;
 
 /** Propriedades do modal de estilo das Legendas ao Vivo. */
-export interface BroadcastStyleModalProps {
+interface BroadcastStyleModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
