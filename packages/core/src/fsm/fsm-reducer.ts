@@ -78,6 +78,7 @@ function applyPresentItem(
     ...state.outputControl,
     blackout: false,
     clearText: false,
+    showWallpaper: false,
   };
 
   if (action.mode === 'MEDIA') {
@@ -178,6 +179,7 @@ export function fsmReducer(state: ScreenState, action: ActionCommand): ScreenSta
           blackout: false,
           clearText: false,
           clearBg: false,
+          showWallpaper: false,
           freeze: false,
         },
       };

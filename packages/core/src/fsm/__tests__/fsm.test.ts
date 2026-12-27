@@ -138,6 +138,28 @@ describe('FSM Reducer', () => {
     expect(backToSong.mode).toBe('SONG');
     expect(backToSong.background).toEqual(INITIAL_SCREEN_STATE.worshipBackground);
   });
+
+  it('alterna showWallpaper e limpa automaticamente ao projetar novo item', () => {
+    const withWallpaper = fsmReducer(INITIAL_SCREEN_STATE, {
+      type: 'TOGGLE_OUTPUT_CONTROL',
+      target: 'showWallpaper',
+    });
+    expect(withWallpaper.outputControl.showWallpaper).toBe(true);
+
+    const presented = fsmReducer(withWallpaper, {
+      type: 'PRESENT_ITEM',
+      itemId: 'song-wp',
+      mode: 'SONG',
+      foreground: {
+        title: 'Música',
+        content: ['Glória'],
+        slides: [{ content: ['Glória'] }],
+        slideIndex: 0,
+        totalSlides: 1,
+      },
+    });
+    expect(presented.outputControl.showWallpaper).toBe(false);
+  });
 });
 
 describe('FsmEngine & ReturnStack', () => {

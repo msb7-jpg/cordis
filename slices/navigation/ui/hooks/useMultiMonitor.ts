@@ -38,11 +38,11 @@ async function openTauriProjectorWindow(targetMonitorId?: string): Promise<void>
     const projectorWin = await WebviewWindow.getByLabel('projector');
     if (!projectorWin) return;
 
+    await projectorWin.show();
     if (matchedNative) {
       await projectorWin.setPosition(new PhysicalPosition(matchedNative.position.x, matchedNative.position.y));
     }
     await projectorWin.setFullscreen(true);
-    await projectorWin.show();
     await projectorWin.setFocus();
   } catch (error) {
     console.error('[useMultiMonitor] Falha ao abrir janela do projetor Tauri:', error);

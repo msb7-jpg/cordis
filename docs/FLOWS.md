@@ -16,7 +16,8 @@
    - Clicking a stanza, verse, slide, or media item (or pressing **Projetar**) dispatches `PRESENT_ITEM` / `JUMP_TO_SLIDE` via WebSocket (`POST /api/fsm/dispatch` or WS message).
    - Daemon FSM transitions `ScreenState` (incrementing `version`) and broadcasts `STATE_CHANGED` to all connected displays.
 3. **Output Controls (`Controles de Saída`):**
-   - Toggling **Blackout** (`F1`), **Ocultar Letra** (`F2` / `clearText`), or **Congelar** (`F4` / `freeze`) dispatches `TOGGLE_OUTPUT_CONTROL`.
+   - Toggling **Blackout** (`F1`), **Ocultar Letra** (`F2` / `clearText`), **Papel de Parede** (`F3` / `showWallpaper`), or **Congelar** (`F4` / `freeze`) dispatches `TOGGLE_OUTPUT_CONTROL`.
+   - **Papel de Parede** (`F3`) displays `theme.wallpaper` above the active item without losing the selected slide or mutating the song/Bible background. Right-clicking media offers **Projetar em Tela Cheia**, **Definir como Papel de Parede** (`theme.wallpaper`), **Salvar em Fundos de Louvor**, and **Salvar em Fundos da Bíblia** — never mutating a hidden global `state.background`.
    - For `PPTX` image slides (`foreground.imageUrl`), **Ocultar Letra** preserves the slide artwork (Holyrics `F9` parity); for `text_fallback` PPTX decks, it hides text and restores the effective background instead of turning black. Solid black is exclusive to **Blackout**.
    - Active output control highlights exclusively with neutral/emerald studio indicators and immediately updates Projector, Stage, and Broadcast views.
 4. **Bottom Live Slide Strip (`LiveSlideStrip`):**

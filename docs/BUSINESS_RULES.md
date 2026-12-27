@@ -17,7 +17,7 @@
 - Every state-changing transition increments `version` by 1 and updates `timestamp = Date.now()` (`fsm-reducer.ts:44-45`).
 
 ### BR-FSM-03: `PRESENT_ITEM` Output Reset & Background Policy
-- Projecting any item via `PRESENT_ITEM` sets `projectedAt = timestamp`, `mode`, and `activeItemId`, and **automatically clears `outputControl.blackout = false` and `outputControl.clearText = false`** while preserving `clearBg` and `freeze` (`fsm-reducer.ts:130-174`).
+- Projecting any item via `PRESENT_ITEM` sets `projectedAt = timestamp`, `mode`, and `activeItemId`, and **automatically clears `outputControl.blackout = false`, `outputControl.clearText = false`, and `outputControl.showWallpaper = false`** while preserving `clearBg` and `freeze` (`fsm-reducer.ts:130-174`).
 - When `mode === 'MEDIA'`, foreground text/slides are cleared (`content: []`, `slides: []`, `totalSlides: 0`) and `background` uses `action.background ?? state.background` (`fsm-reducer.ts:131-153`).
 - For all other modes, `background` uses `action.background ?? state.worshipBackground` (`fsm-reducer.ts:155-173`).
 
@@ -30,8 +30,9 @@
 - Projector rendering (`slices/navigation/ui/components/ProjectorScreen.tsx:48-52, 72-129`) enforces strict precedence:
   1. **`freeze`**: Displays the last non-frozen `ScreenState` snapshot (`frozenStateRef`), ignoring live updates until unfrozen.
   2. **`blackout`**: Overrides every layer (including `LowerThirdOverlay`) with solid black.
-  3. **`clearBg` or `mode === 'PPTX'` (when active slide has an image, or `!clearText` on text fallback)**: Hides `BackgroundVideoLoop` and renders a black scrim behind the slide.
-  4. **`clearText`**: Hides `CountdownOverlayDisplay` and `ForegroundTextDisplay` — **except** when `mode === 'PPTX' && Boolean(foreground.imageUrl)` (Holyrics `F9` parity: full-frame slide images remain visible since there is no separate text overlay). For `text_fallback` PPTX decks (`!foreground.imageUrl`), `clearText` restores `effectiveBackground` instead of a solid black screen. Solid black is exclusive to **`blackout`**.
+  3. **`showWallpaper` (`F3`) or `mode === 'EMPTY'` with `theme.wallpaper`**: Renders the dedicated `theme.wallpaper` layer above any active song/Bible/PPTX without clearing the selected slide or mutating `state.background`. `blackout` (`F1`) still takes precedence above the wallpaper.
+  4. **`clearBg` or `mode === 'PPTX'` (when active slide has an image, or `!clearText` on text fallback)**: Hides `BackgroundVideoLoop` and renders a black scrim behind the slide.
+  5. **`clearText`**: Hides `CountdownOverlayDisplay` and `ForegroundTextDisplay` — **except** when `mode === 'PPTX' && Boolean(foreground.imageUrl)` (Holyrics `F9` parity: full-frame slide images remain visible since there is no separate text overlay). For `text_fallback` PPTX decks (`!foreground.imageUrl`), `clearText` restores `effectiveBackground` instead of a solid black screen. Solid black is exclusive to **`blackout`**.
   5. **`mode === 'MEDIA'`**: Suppresses `ForegroundTextDisplay`.
   6. **`LowerThirdOverlay`**: Visible on all modes whenever `!blackout`.
 - Broadcast overlay (`apps/broadcast/src/BroadcastView.tsx:17-26`) renders transparent/empty when `!isConnected || outputControl.blackout`, and hides slide text when `clearText || mode === 'EMPTY' || content.length === 0`.

@@ -47,7 +47,7 @@ function appendItemAction(
 function buildItemMenuActions(props: MediaContextItemSectionProps): ItemMenuAction[] {
   const isAudio = Boolean(props.target.isAudioItem);
   const primaryLabel =
-    props.target.primaryActionLabel || (isAudio ? 'Reproduzir Áudio' : 'Definir como Fundo de Louvor');
+    props.target.primaryActionLabel || (isAudio ? 'Reproduzir Áudio' : 'Definir como Papel de Parede');
   const actions: ItemMenuAction[] = [];
 
   appendItemAction(
@@ -65,7 +65,7 @@ function buildItemMenuActions(props: MediaContextItemSectionProps): ItemMenuActi
   appendItemAction(
     actions,
     props.actions.onCopyToWorshipBg,
-    { key: 'copy-worship-bg', label: 'Copiar para Fundo de Louvor', icon: Palette, iconClass: 'text-muted-foreground' },
+    { key: 'copy-worship-bg', label: 'Salvar em Fundos de Louvor', icon: Palette, iconClass: 'text-muted-foreground' },
     !isAudio,
   );
   appendItemAction(
@@ -73,7 +73,7 @@ function buildItemMenuActions(props: MediaContextItemSectionProps): ItemMenuActi
     props.actions.onCopyToBibleBg,
     {
       key: 'copy-bible-bg',
-      label: 'Copiar para Fundo da Bíblia',
+      label: 'Salvar em Fundos da Bíblia',
       icon: BookOpen,
       iconClass: 'text-muted-foreground',
     },

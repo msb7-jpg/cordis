@@ -24,5 +24,5 @@ export interface LiveSlideStripNavActions {
   onNext: () => void;
   onClearScreen: () => void;
   onToggleMinimized: () => void;
-  onToggleOutputControl: (target: 'blackout' | 'clearText' | 'freeze') => void;
+  onToggleOutputControl: (target: 'blackout' | 'clearText' | 'showWallpaper' | 'freeze') => void;
 }
