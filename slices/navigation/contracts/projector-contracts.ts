@@ -55,6 +55,11 @@ const ProjectorResolutionSchema = z.object({
 });
 
 /**
+ * Peso tipográfico suportado para o texto principal da projeção.
+ */
+const TextFontWeightSchema = z.enum(['normal', 'semibold', 'bold']);
+
+/**
  * Configuração visual da janela de projeção do telão HDMI e atributos físicos por saída.
  */
 export const ProjectorDisplayConfigSchema = z.object({
@@ -65,6 +70,7 @@ export const ProjectorDisplayConfigSchema = z.object({
   alignment: TextAlignmentSchema.default({ vertical: 'center', horizontal: 'center' }),
   fontFamily: z.string().default('Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'),
   fontSizeScale: z.number().min(0.5).max(2.0).default(1),
+  fontWeight: TextFontWeightSchema.default('semibold'),
   textColor: z.string().default('#FFFFFF'),
   textShadow: z.string().default('0 2px 10px rgba(0, 0, 0, 0.85)'),
   letterSpacing: z.string().default('0.02em'),
@@ -94,6 +100,7 @@ export const DEFAULT_PROJECTOR_CONFIG: ProjectorDisplayConfig = {
   alignment: { vertical: 'center', horizontal: 'center' },
   fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
   fontSizeScale: 1,
+  fontWeight: 'semibold',
   textColor: '#FFFFFF',
   textShadow: '0 2px 10px rgba(0, 0, 0, 0.85)',
   letterSpacing: '0.02em',
@@ -134,6 +141,8 @@ export const GlobalThemeConfigSchema = z.object({
   bibleBackground: ThemeBackgroundLayerSchema.optional(),
   wallpaper: ThemeBackgroundLayerSchema.optional(),
   fontFamily: z.string().default(DEFAULT_PROJECTOR_CONFIG.fontFamily),
+  fontSizeScale: z.number().min(0.7).max(1.6).default(1),
+  fontWeight: TextFontWeightSchema.default('semibold'),
   textColor: z.string().default('#FFFFFF'),
   textShadow: z.string().default('0 2px 10px rgba(0, 0, 0, 0.85)'),
   alignment: TextAlignmentSchema.default({ vertical: 'center', horizontal: 'center' }),
@@ -156,6 +165,8 @@ export const DEFAULT_GLOBAL_THEME: GlobalThemeConfig = {
     loop: false,
   },
   fontFamily: DEFAULT_PROJECTOR_CONFIG.fontFamily,
+  fontSizeScale: 1,
+  fontWeight: 'semibold',
   textColor: '#FFFFFF',
   textShadow: '0 2px 10px rgba(0, 0, 0, 0.85)',
   alignment: { vertical: 'center', horizontal: 'center' },
@@ -176,6 +187,8 @@ export function mergeProjectorWithTheme(
   if (!globalTheme) return projectorConfig;
 
   const isDefaultFont = projectorConfig.fontFamily === DEFAULT_PROJECTOR_CONFIG.fontFamily;
+  const isDefaultScale = projectorConfig.fontSizeScale === DEFAULT_PROJECTOR_CONFIG.fontSizeScale;
+  const isDefaultWeight = projectorConfig.fontWeight === DEFAULT_PROJECTOR_CONFIG.fontWeight;
   const isDefaultColor = projectorConfig.textColor === DEFAULT_PROJECTOR_CONFIG.textColor;
   const isDefaultShadow = projectorConfig.textShadow === DEFAULT_PROJECTOR_CONFIG.textShadow;
   const isDefaultSafeArea = projectorConfig.safeAreaMarginPercent === DEFAULT_PROJECTOR_CONFIG.safeAreaMarginPercent;
@@ -186,6 +199,8 @@ export function mergeProjectorWithTheme(
   return {
     ...projectorConfig,
     fontFamily: isDefaultFont ? globalTheme.fontFamily : projectorConfig.fontFamily,
+    fontSizeScale: isDefaultScale ? globalTheme.fontSizeScale : projectorConfig.fontSizeScale,
+    fontWeight: isDefaultWeight ? globalTheme.fontWeight : projectorConfig.fontWeight,
     textColor: isDefaultColor ? globalTheme.textColor : projectorConfig.textColor,
     textShadow: isDefaultShadow ? globalTheme.textShadow : projectorConfig.textShadow,
     safeAreaMarginPercent: isDefaultSafeArea

@@ -20,7 +20,6 @@ const VERTICAL_ALIGN_CLASSES: Record<TextAlignment['vertical'], string> = {
   center: 'justify-center',
   bottom: 'justify-end',
 };
-
 const HORIZONTAL_ALIGN_CLASSES: Record<TextAlignment['horizontal'], string> = {
   left: 'items-start text-left',
   center: 'items-center text-center',
@@ -73,10 +72,13 @@ function StandardTextContent({
   const refParts = isBible && reference ? parseBibleReferenceParts(reference) : null;
   const refFontSize = Math.max(18, Math.round(scaledFontSize * 0.36));
 
+  const weightClass =
+    config.fontWeight === 'normal' ? 'font-normal' : config.fontWeight === 'bold' ? 'font-bold' : 'font-semibold';
+
   return (
     <div className="flex w-full flex-col items-center">
       <div
-        className={`w-full text-balance ${isBible ? 'font-semibold tracking-normal' : 'font-bold tracking-tight'}`}
+        className={`w-full text-balance ${weightClass} ${isBible ? 'tracking-normal' : 'tracking-tight'}`}
         style={{
           fontSize: `${scaledFontSize}px`,
           lineHeight: isBible ? 1.38 : 1.3,

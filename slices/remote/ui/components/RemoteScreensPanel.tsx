@@ -86,7 +86,14 @@ export function RemoteScreensPanel({ pairingInfo, serverEnabled }: RemoteScreens
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-1">
-                <CopyButton value={screen.url} label="Copiar" copiedLabel="Copiado" size="xs" />
+                <CopyButton
+                  value={screen.url}
+                  label={`Copiar URL de ${screen.title}`}
+                  copiedLabel="Copiado"
+                  iconOnly
+                  size="icon-xs"
+                  variant="outline"
+                />
                 <Button
                   variant="outline"
                   size="icon-xs"

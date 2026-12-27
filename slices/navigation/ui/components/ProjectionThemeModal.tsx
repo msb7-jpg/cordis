@@ -6,16 +6,12 @@
 import { Palette } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { StatefulButton } from '@ui/components/ui/stateful-button';
-import { ColorInput } from '@ui/components/ui/color-input';
-import { Field } from '@ui/components/ui/label';
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '@ui/components/ui/modal';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ui/components/ui/select';
-import { Slider } from '@ui/components/ui/slider';
 import { Surface } from '@ui/components/ui/surface';
 import type { GlobalThemeConfig } from '../../contracts/projector-contracts';
-import { PROJECTION_FONT_FAMILIES } from '../hooks/projector-presets';
 import { useProjectionThemeDraft } from '../hooks/useProjectionThemeDraft';
 import { ThemeBackgroundPicker } from './ThemeBackgroundPicker';
+import { ThemeTypographyFields } from './ThemeTypographyFields';
 
 /**
  * Propriedades do modal de Tema Global da projeção.
@@ -79,78 +75,8 @@ export function ProjectionThemeModal({ isOpen, onClose, globalTheme }: Projectio
             />
           </Surface>
 
-          <Surface border="top" padding="t-md" gap="md" className="grid grid-cols-1 sm:grid-cols-2">
-            <Field label="Fonte Padrão">
-              <Select
-                value={draft.fontFamily}
-                onValueChange={nextFont => updateDraft(prev => ({ ...prev, fontFamily: nextFont }))}
-              >
-                <SelectTrigger aria-label="Fonte Padrão">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {PROJECTION_FONT_FAMILIES.map(font => (
-                    <SelectItem key={font.label} value={font.value}>
-                      {font.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
-
-            <Field label="Cor do Texto">
-              <div className="flex items-center gap-2">
-                <ColorInput
-                  value={draft.textColor}
-                  aria-label="Cor do Texto"
-                  onChange={event => updateDraft(prev => ({ ...prev, textColor: event.target.value }))}
-                />
-                <span className="font-mono text-caption text-foreground-soft">{draft.textColor}</span>
-              </div>
-            </Field>
-
-            <Field label="Alinhamento Vertical">
-              <Select
-                value={draft.alignment.vertical}
-                onValueChange={nextVertical =>
-                  updateDraft(prev => ({
-                    ...prev,
-                    alignment: {
-                      ...prev.alignment,
-                      vertical: nextVertical as 'top' | 'center' | 'bottom',
-                    },
-                  }))
-                }
-              >
-                <SelectTrigger aria-label="Alinhamento Vertical">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="top">Superior</SelectItem>
-                  <SelectItem value="center">Centralizado</SelectItem>
-                  <SelectItem value="bottom">Inferior</SelectItem>
-                </SelectContent>
-              </Select>
-            </Field>
-
-            <div className="flex flex-col gap-1">
-              <div className="flex justify-between text-caption text-muted-foreground">
-                <span>Margem Segura Padrão</span>
-                <span className="font-mono tabular-nums text-foreground-secondary">{draft.safeAreaMarginPercent}%</span>
-              </div>
-              <Slider
-                min={0}
-                max={20}
-                step={1}
-                aria-label="Margem Segura Padrão"
-                value={[draft.safeAreaMarginPercent]}
-                onValueChange={([nextValue]) => {
-                  if (nextValue !== undefined) {
-                    updateDraft(prev => ({ ...prev, safeAreaMarginPercent: nextValue }));
-                  }
-                }}
-              />
-            </div>
+          <Surface border="top" padding="t-md">
+            <ThemeTypographyFields draft={draft} onUpdateDraft={updateDraft} />
           </Surface>
         </div>
       </ModalBody>
