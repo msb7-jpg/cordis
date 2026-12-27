@@ -3,7 +3,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@ui/lib/utils';
 
 export const buttonVariants = cva(
-  'inline-flex items-center justify-center rounded-md font-medium transition cursor-pointer select-none disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-border-focus',
+  'inline-flex items-center justify-center rounded-md font-medium transition-[color,background-color,border-color,transform,box-shadow] duration-150 ease-out active:translate-y-px active:scale-[0.97] active:shadow-inner cursor-pointer select-none disabled:opacity-50 disabled:cursor-not-allowed disabled:active:translate-y-0 disabled:active:scale-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-border-focus',
   {
     variants: {
       variant: {
@@ -48,11 +48,16 @@ export const buttonVariants = cva(
         always: '',
         hover: 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100',
       },
+      pressed: {
+        true: 'translate-y-px shadow-inner ring-1 ring-border-focus',
+        false: '',
+      },
     },
     defaultVariants: {
       variant: 'default',
       size: 'default',
       reveal: 'always',
+      pressed: false,
     },
   },
 );
@@ -64,12 +69,12 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, Va
 /**
  * Botão atômico padronizado do Design System Slate Pro Studio.
  */
-export function Button({ className, variant, size, reveal, type = 'button', ...props }: ButtonProps) {
+export function Button({ className, variant, size, reveal, pressed, type = 'button', ...props }: ButtonProps) {
   return (
     <button
       data-slot="button"
       type={type}
-      className={cn(buttonVariants({ variant, size, reveal }), className)}
+      className={cn(buttonVariants({ variant, size, reveal, pressed }), className)}
       {...props}
     />
   );

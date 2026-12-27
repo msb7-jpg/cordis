@@ -27,6 +27,17 @@ function buildFallbackPairingInfo(): RemotePairingInfo {
   };
 }
 
+/** Aba selecionável no modal de Controle Remoto (inclui Telão Remoto para OBS). */
+export type RemotePairingTab = RemoteRole | 'projector';
+
+function resolveProjectorRemoteUrl(info: RemotePairingInfo): string {
+  try {
+    return `${new URL(info.operatorUrl).origin}/projector`;
+  } catch {
+    return `${window.location.origin}/projector`;
+  }
+}
+
 /**
  * Gerencia carregamento de pareamento, geração da matriz QR e mutações de configuração do servidor remoto.
  *
@@ -35,7 +46,7 @@ function buildFallbackPairingInfo(): RemotePairingInfo {
  */
 export function useRemotePairing(isOpen: boolean) {
   const pairingInfo = useSignal<RemotePairingInfo | null>(null);
-  const selectedRole = useSignal<RemoteRole>('preacher');
+  const selectedRole = useSignal<RemotePairingTab>('preacher');
   const isUpdatingConfig = useSignal(false);
 
   useEffect(() => {
@@ -53,6 +64,7 @@ export function useRemotePairing(isOpen: boolean) {
   const activeUrl = useComputed(() => {
     const info = pairingInfo.value;
     if (!info) return '';
+    if (selectedRole.value === 'projector') return resolveProjectorRemoteUrl(info);
     return selectedRole.value === 'preacher' ? info.preacherUrl : info.operatorUrl;
   });
 
@@ -80,7 +92,7 @@ export function useRemotePairing(isOpen: boolean) {
   return {
     pairingInfo: pairingInfo.value,
     selectedRole: selectedRole.value,
-    setSelectedRole: (role: RemoteRole) => {
+    setSelectedRole: (role: RemotePairingTab) => {
       selectedRole.value = role;
     },
     isUpdatingConfig: isUpdatingConfig.value,

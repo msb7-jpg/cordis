@@ -83,13 +83,12 @@ export function MonitorTypographySection({ draft, onUpdateDraft }: MonitorTypogr
           max={1.6}
           step={0.05}
           aria-label="Escala de Texto"
-          value={draft.fontSizeScale}
-          onChange={event =>
-            onUpdateDraft(prev => ({
-              ...prev,
-              fontSizeScale: Number(event.target.value),
-            }))
-          }
+          value={[draft.fontSizeScale]}
+          onValueChange={([nextValue]) => {
+            if (nextValue !== undefined) {
+              onUpdateDraft(prev => ({ ...prev, fontSizeScale: nextValue }));
+            }
+          }}
         />
       </div>
 
@@ -103,13 +102,12 @@ export function MonitorTypographySection({ draft, onUpdateDraft }: MonitorTypogr
           max={20}
           step={1}
           aria-label="Margem Segura"
-          value={draft.safeAreaMarginPercent}
-          onChange={event =>
-            onUpdateDraft(prev => ({
-              ...prev,
-              safeAreaMarginPercent: Number(event.target.value),
-            }))
-          }
+          value={[draft.safeAreaMarginPercent]}
+          onValueChange={([nextValue]) => {
+            if (nextValue !== undefined) {
+              onUpdateDraft(prev => ({ ...prev, safeAreaMarginPercent: nextValue }));
+            }
+          }}
         />
       </div>
     </Surface>

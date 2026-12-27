@@ -5,7 +5,7 @@ import { cn } from '@ui/lib/utils';
 const ACTIVATION_KEYS = new Set(['Enter', ' ']);
 
 export const cardVariants = cva(
-  'rounded-xl border transition-[transform,opacity,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] select-none',
+  'rounded-xl border transition-[transform,opacity,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] select-none',
   {
     variants: {
       variant: {

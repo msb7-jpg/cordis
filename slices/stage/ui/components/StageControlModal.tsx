@@ -6,7 +6,6 @@
 import { useSignal } from '@preact/signals-react';
 import { Tv, Timer, Bell } from '@ui/components/ui/icons';
 import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
-import { AnimatedHeight } from '@ui/components/ui/motion/animated-height';
 import { PresencePanel } from '@ui/components/ui/motion/presence-primitives';
 import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
 import type { LiveStageState, StageModalTab } from '../../contracts/stage-contracts';
@@ -72,13 +71,11 @@ function StageControlModalBody({
         }
       />
       <ModalBody padding="lg">
-        <AnimatedHeight>
-          <PresencePanel contentKey={activeTab.value} direction="up" speed="fast" mode="enter-only">
-            {activeTab.value === 'stage' && <StageTabPanel stageState={stageState} />}
-            {activeTab.value === 'timer' && <TimerTabPanel stageState={stageState} />}
-            {activeTab.value === 'alerts' && <AlertsTabPanel stageState={stageState} />}
-          </PresencePanel>
-        </AnimatedHeight>
+        <PresencePanel contentKey={activeTab.value} direction="up" speed="fast" mode="enter-only">
+          {activeTab.value === 'stage' && <StageTabPanel stageState={stageState} />}
+          {activeTab.value === 'timer' && <TimerTabPanel stageState={stageState} />}
+          {activeTab.value === 'alerts' && <AlertsTabPanel stageState={stageState} />}
+        </PresencePanel>
       </ModalBody>
     </>
   );

@@ -37,7 +37,7 @@ export function TopBarMonitorButton({
       data-testid="monitor-config-button"
       onClick={onOpenMonitorConfig}
       aria-label={monitorCountLabel}
-      title={`Configurar monitores (${monitorCountLabel}), resolução e calibração física do projetor`}
+      title="Configurações de Exibição"
       className="shrink-0"
     >
       <span className={dotClass} />

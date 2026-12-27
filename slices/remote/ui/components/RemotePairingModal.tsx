@@ -4,7 +4,7 @@
  * controle de ligar/desligar servidor e inicialização automática.
  */
 
-import { QrCode, Smartphone, RefreshCw, ExternalLink } from '@ui/components/ui/icons';
+import { QrCode, Smartphone, RefreshCw, ExternalLink, Tv } from '@ui/components/ui/icons';
 import { CopyButton } from '@ui/components/ui/copy-button';
 import { confirmDialog } from '@ui/core/dialog/dialog-store';
 import { Button } from '@ui/components/ui/button';
@@ -91,14 +91,21 @@ export function RemotePairingModal({ isOpen, onClose }: RemotePairingModalProps)
                 onUpdateConfig={handleUpdateConfig}
               />
 
-              <SegmentedControl layout="grid" columns={2} tone="recessed">
+              <SegmentedControl layout="grid" columns={3} tone="recessed">
                 <SegmentedControlItem active={selectedRole === 'preacher'} onClick={() => setSelectedRole('preacher')}>
                   <Smartphone className="h-3.5 w-3.5" />
-                  <span>Púlpito do Pastor</span>
+                  <span>Púlpito</span>
                 </SegmentedControlItem>
                 <SegmentedControlItem active={selectedRole === 'operator'} onClick={() => setSelectedRole('operator')}>
                   <QrCode className="h-3.5 w-3.5" />
-                  <span>Operador Volante</span>
+                  <span>Operador</span>
+                </SegmentedControlItem>
+                <SegmentedControlItem
+                  active={selectedRole === 'projector'}
+                  onClick={() => setSelectedRole('projector')}
+                >
+                  <Tv className="h-3.5 w-3.5" />
+                  <span>Telão (OBS)</span>
                 </SegmentedControlItem>
               </SegmentedControl>
 

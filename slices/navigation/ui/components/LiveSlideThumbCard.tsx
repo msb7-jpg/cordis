@@ -70,6 +70,7 @@ export function LiveSlideThumbCard({
     <Card
       variant={isActive ? 'positive' : 'default'}
       dimmed={isActive ? false : 'soft'}
+      shadow={isActive ? 'lg' : 'none'}
       padding="none"
       interactive
       data-live-slide-index={slideIndex}
@@ -79,8 +80,8 @@ export function LiveSlideThumbCard({
       style={{ width: `${cardWidthPx}px` }}
       className={
         isActive
-          ? 'group relative z-10 flex shrink-0 -translate-y-1.5 scale-[1.09] flex-col overflow-hidden text-left'
-          : 'group relative flex shrink-0 translate-y-0 scale-100 flex-col overflow-hidden text-left'
+          ? 'group relative z-10 flex shrink-0 -translate-y-2 scale-[1.09] flex-col overflow-hidden text-left'
+          : 'group relative flex shrink-0 translate-y-0 scale-100 flex-col overflow-hidden text-left hover:-translate-y-0.5 hover:scale-[1.02]'
       }
     >
       <Surface

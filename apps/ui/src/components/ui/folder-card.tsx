@@ -92,22 +92,27 @@ export function FolderCard({
             : 'border-border-strong bg-elevated group-hover:border-border-focus',
         )}
       >
-        {/* Fanned preview thumbnails */}
+        {/* Fanned preview thumbnails (clipped at bottom edge to prevent tilted corners from leaking) */}
         {stackCount > 0 && (
-          <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-visible">
-            {visible.map((entry, idx) => (
-              <span
-                key={entry.key}
-                className={cn(
-                  'absolute flex h-17 items-center justify-center overflow-hidden rounded-md border border-border-strong bg-surface shadow-md',
-                  'transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
-                  idx === stackCount - 1 ? 'z-20' : 'z-10',
-                  slotClasses[idx] ?? '',
-                )}
-              >
-                {entry.content}
-              </span>
-            ))}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 -top-6 bottom-0 overflow-hidden rounded-b-[11px]"
+          >
+            <span className="absolute inset-x-0 top-6 bottom-0">
+              {visible.map((entry, idx) => (
+                <span
+                  key={entry.key}
+                  className={cn(
+                    'absolute flex h-17 items-center justify-center overflow-hidden rounded-md border border-border-strong bg-surface shadow-md',
+                    'transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                    idx === stackCount - 1 ? 'z-20' : 'z-10',
+                    slotClasses[idx] ?? '',
+                  )}
+                >
+                  {entry.content}
+                </span>
+              ))}
+            </span>
           </span>
         )}
 

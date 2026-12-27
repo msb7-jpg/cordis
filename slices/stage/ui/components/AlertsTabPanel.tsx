@@ -4,7 +4,7 @@
  */
 
 import { useSignal } from '@preact/signals-react';
-import { Trash2, Tv } from '@ui/components/ui/icons';
+import { Tv } from '@ui/components/ui/icons';
 import { confirmDialog } from '@ui/core/dialog/dialog-store';
 import { useAsyncAction } from '@ui/core/hooks/useAsyncAction';
 import { toast } from '@ui/components/ui/sonner';
@@ -13,9 +13,9 @@ import { Input } from '@ui/components/ui/input';
 import { Field, Label } from '@ui/components/ui/label';
 import { CollapsibleRegion } from '@ui/components/ui/motion/presence-primitives';
 import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
-import { Surface } from '@ui/components/ui/surface';
 import type { AlertStyle, LiveStageState } from '../../contracts/stage-contracts';
 import { stageService } from '../services/stage-service';
+import { ActiveAlertQueueStack } from './ActiveAlertQueueStack';
 import { StageTabLayout } from './StageTabLayout';
 
 /**
@@ -121,30 +121,11 @@ export function AlertsTabPanel({ stageState }: AlertsTabPanelProps) {
     >
       <CollapsibleRegion isOpen={Boolean(stageState.activeAlert)}>
         {stageState.activeAlert && (
-          <Surface
-            tone="positive"
-            border="left"
-            padding="bar-sm"
-            gap="md"
-            className="flex items-center justify-between"
-          >
-            <div className="min-w-0">
-              <p className="font-mono text-2xs uppercase tracking-wider text-live-soft">
-                {stageState.activeAlert.label}
-                {stageState.alertQueue.length > 0 ? ` (+${stageState.alertQueue.length} na fila)` : ''}
-              </p>
-              <p className="truncate text-xs font-medium text-foreground">{stageState.activeAlert.message}</p>
-            </div>
-            <Button
-              size="sm"
-              variant="destructive"
-              onClick={() => void handleClearAlerts()}
-              title="Ocultar alerta imediatamente"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              <span>Remover</span>
-            </Button>
-          </Surface>
+          <ActiveAlertQueueStack
+            activeAlert={stageState.activeAlert}
+            alertQueue={stageState.alertQueue}
+            onClearAll={() => void handleClearAlerts()}
+          />
         )}
       </CollapsibleRegion>
 
