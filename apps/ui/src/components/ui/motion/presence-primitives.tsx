@@ -196,15 +196,15 @@ export interface BlurRevealProps {
 }
 
 /**
- * Reveal rápido de foco (`blur` → nítido) sem desmontar o contêiner pai nem deslocar o layout.
+ * Reveal suave de foco (`blur` → nítido) sem desmontar o contêiner pai nem deslocar o layout.
  */
 export function BlurReveal({ contentKey, className, children }: BlurRevealProps) {
   return (
     <m.div
       key={contentKey}
-      initial={{ opacity: 0.35, scale: 0.96, filter: 'blur(8px)' }}
+      initial={{ opacity: 0.3, scale: 0.96, filter: 'blur(8px)' }}
       animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-      transition={STUDIO_TRANSITION.base}
+      transition={STUDIO_TRANSITION.ambient}
       className={cn(className)}
     >
       {children}
