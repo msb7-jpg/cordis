@@ -13,7 +13,7 @@ import { Surface } from '@ui/components/ui/surface';
 import { cn } from '@ui/lib/utils';
 
 /** Propriedades do `AppErrorBoundary`. */
-export interface AppErrorBoundaryProps {
+interface AppErrorBoundaryProps {
   scope?: string;
   variant?: 'fullscreen' | 'inline';
   onReset?: () => void;

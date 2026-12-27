@@ -93,17 +93,20 @@ export function SelectContent({
           initial={{ opacity: 0, scale: 0.96, y: -OVERLAY_OFFSET_PX.tab }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={STUDIO_TRANSITION.micro}
-          className="glass-menu max-h-72 overflow-hidden rounded-lg border text-foreground"
+          className="glass-menu flex max-h-72 flex-col overflow-hidden rounded-lg border text-foreground"
         >
-          <SelectPrimitive.ScrollUpButton className="flex cursor-default items-center justify-center py-1 text-muted-foreground">
+          <SelectPrimitive.ScrollUpButton className="flex shrink-0 cursor-default items-center justify-center py-1 text-muted-foreground">
             <ChevronUp className="h-3.5 w-3.5" />
           </SelectPrimitive.ScrollUpButton>
           <SelectPrimitive.Viewport
-            className={cn('p-1', position === 'popper' && 'w-full min-w-[var(--radix-select-trigger-width)]')}
+            className={cn(
+              'min-h-0 flex-1 overflow-y-auto p-1',
+              position === 'popper' && 'w-full min-w-[var(--radix-select-trigger-width)]',
+            )}
           >
             {children}
           </SelectPrimitive.Viewport>
-          <SelectPrimitive.ScrollDownButton className="flex cursor-default items-center justify-center py-1 text-muted-foreground">
+          <SelectPrimitive.ScrollDownButton className="flex shrink-0 cursor-default items-center justify-center py-1 text-muted-foreground">
             <ChevronDown className="h-3.5 w-3.5" />
           </SelectPrimitive.ScrollDownButton>
         </m.div>

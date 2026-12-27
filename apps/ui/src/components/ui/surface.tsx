@@ -23,6 +23,7 @@ export const surfaceVariants = cva('', {
       contrast: 'bg-foreground-strong text-canvas',
       scrim: 'bg-scrim',
       'scrim-soft': 'bg-scrim/30',
+      backdrop: 'bg-backdrop',
       'accent-solid': 'bg-accent text-accent-foreground',
       'accent-muted': 'bg-accent-soft/60',
       'live-solid': 'bg-live-foreground',

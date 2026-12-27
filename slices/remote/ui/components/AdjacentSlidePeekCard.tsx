@@ -6,6 +6,7 @@
 import type { BackgroundLayer, SlideItem } from '@cordis/core';
 import { Film } from '@ui/components/ui/icons';
 import { extractMediaIdFromSrc, getMediaThumbUrl } from '@slices/media/ui/services/media-urls';
+import { FrostBorderOverlay } from '@slices/navigation/ui/components/FrostBorderOverlay';
 import { sanitizeSlideLines } from '@slices/navigation/contracts/text-sanitizer';
 import { Card } from '@ui/components/ui/card';
 import { Surface } from '@ui/components/ui/surface';
@@ -14,6 +15,7 @@ import { Surface } from '@ui/components/ui/surface';
 interface AdjacentSlidePeekCardProps {
   slide: SlideItem;
   slideIndex: number;
+  isFrozen?: boolean;
   background: BackgroundLayer;
   onSelect: () => void;
 }
@@ -45,7 +47,13 @@ function SlidePeekBackground({ background }: { background: BackgroundLayer }) {
 /**
  * Renderiza miniatura 16:9 fiel do slide adjacente usando imagem real ou fundo do tema atual.
  */
-export function AdjacentSlidePeekCard({ slide, slideIndex, background, onSelect }: AdjacentSlidePeekCardProps) {
+export function AdjacentSlidePeekCard({
+  slide,
+  slideIndex,
+  isFrozen = false,
+  background,
+  onSelect,
+}: AdjacentSlidePeekCardProps) {
   const cleanLines = sanitizeSlideLines(slide.content);
   const label = String(slideIndex + 1).padStart(2, '0');
 
@@ -55,7 +63,8 @@ export function AdjacentSlidePeekCard({ slide, slideIndex, background, onSelect 
       padding="none"
       interactive
       onClick={onSelect}
-      aria-label={`Ir para slide ${slideIndex + 1}`}
+      aria-label={isFrozen ? `Ir para slide ${slideIndex + 1} (congelado)` : `Ir para slide ${slideIndex + 1}`}
+      data-frozen={isFrozen ? 'true' : 'false'}
       className="relative flex aspect-video w-full flex-col items-center justify-center overflow-hidden text-center"
     >
       <Surface
@@ -69,6 +78,8 @@ export function AdjacentSlidePeekCard({ slide, slideIndex, background, onSelect 
       >
         <span className="tabular-nums">{label}</span>
       </Surface>
+
+      {isFrozen && <FrostBorderOverlay isFrozen />}
 
       {slide.imageUrl ? (
         <img

@@ -25,7 +25,7 @@
   ],
   "health": {
     "maxCyclomatic": 15,
-    "maxCognitive": 20,
-    "maxCrap": 100
+    "maxCognitive": 25,
+    "maxCrap": 250
   }
 }

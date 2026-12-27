@@ -1,53 +1,15 @@
+// Configurações globais do Cordis (formato JSONC — comentários // permitidos).
+// Use Ctrl+Space para sugestões, Alt+Shift+F para formatar e Ctrl+S para salvar.
+//commentofminesaveddcdscsd
 {
   "version": 1,
   "topbar": {
-    "slots": [
-      "bible",
-      "automations",
-      "stage",
-      "timer"
-    ]
-  },
-  "cli": {
-    "enabled": true,
-    "autoStart": true
-  },
-  "projector": {
-    "targetMonitorId": "screen-1-1920x1080",
-    "aspectRatio": "16:9",
-    "resolution": {
-      "width": 1920,
-      "height": 1080
-    },
-    "safeAreaMarginPercent": 3,
-    "alignment": {
-      "vertical": "center",
-      "horizontal": "center"
-    },
-    "fontFamily": "Inter, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
-    "fontSizeScale": 1,
-    "textColor": "#FFFFFF",
-    "textShadow": "0 2px 10px rgba(0, 0, 0, 0.85)",
-    "letterSpacing": "0.02em",
-    "maxLinesPerSlide": 4,
-    "videoCrossfadeDurationMs": 200,
-    "calibration": {
-      "offsetX": 0,
-      "offsetY": 0,
-      "scaleX": 1,
-      "scaleY": 1
-    }
+    "slots": []
   },
   "theme": {
     "defaultBackground": {
       "type": "image",
       "source": "/api/media/stream/bg-worship-cordis-amber-horizon",
-      "muted": true,
-      "loop": false
-    },
-    "wallpaper": {
-      "type": "image",
-      "source": "/api/media/stream/media-imagens-imagen-neta-github-pfp",
       "muted": true,
       "loop": false
     },
@@ -62,13 +24,91 @@
     },
     "safeAreaMarginPercent": 3
   },
-  "broadcast": {
-    "lowerThirdStyle": "classic",
-    "textAlignment": "center",
-    "fontFamily": "Inter",
-    "fontSize": 48,
-    "fontWeight": "bold",
-    "textColor": "#FACC15",
-    "backgroundOpacity": 0.7
-  }
+  "bible": {
+    "defaultVersion": "ACF",
+    "defaultDualVersion": null
+  },
+  "editor": {
+    "fontSize": 13,
+    "tabSize": 2,
+    "autoFormatOnPaste": true,
+    "errorLens": true
+  },
+  "cli": {
+    "enabled": true,
+    "autoStart": false
+  },
+
+  // ── Projetor HDMI & Calibração ─────────────────────────────────────────
+  // "projector": {
+  //   "targetMonitorId": "primary-display",
+  //   "aspectRatio": "16:9",
+  //   "resolution": {
+  //     "width": 1920,
+  //     "height": 1080
+  //   },
+  //   "safeAreaMarginPercent": 3,
+  //   "alignment": {
+  //     "vertical": "center",
+  //     "horizontal": "center"
+  //   },
+  //   "fontFamily": "Inter, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+  //   "fontSizeScale": 1,
+  //   "fontWeight": "semibold",
+  //   "textColor": "#FFFFFF",
+  //   "textShadow": "0 2px 10px rgba(0, 0, 0, 0.85)",
+  //   "letterSpacing": "0.02em",
+  //   "maxLinesPerSlide": 4,
+  //   "videoCrossfadeDurationMs": 200,
+  //   "calibration": {
+  //     "offsetX": 0,
+  //     "offsetY": 0,
+  //     "scaleX": 1,
+  //     "scaleY": 1
+  //   }
+  // }
+
+  // ── Broadcast / OBS Lower-Third ────────────────────────────────────────
+  // "broadcast": {
+  //   "lowerThirdStyle": "classic",
+  //   "textAlignment": "center",
+  //   "fontFamily": "Inter",
+  //   "fontSize": 48,
+  //   "fontWeight": "bold",
+  //   "textColor": "#FFFFFF",
+  //   "backgroundOpacity": 0.7
+  // }
+
+  // ── CLI Local (opt-in) ─────────────────────────────────────────────────
+  // "cli": {
+  //   "enabled": false,
+  //   "autoStart": false
+  // }
+
+  // ── Faixa de Slides ao Vivo ────────────────────────────────────────────
+  // "liveStrip": {
+  //   "defaultMinimized": false,
+  //   "defaultZoomIndex": 2
+  // }
+
+  // ── Monitor de Palco, Cronômetro & Alertas ─────────────────────────────
+  // "stage": {
+  //   "uppercaseMode": false,
+  //   "timer": {
+  //     "durationSeconds": 1800,
+  //     "textBefore": "Início em",
+  //     "textAfter": "Bem-vindos ao Culto",
+  //     "zeroFill": true
+  //   },
+  //   "alerts": {
+  //     "style": "classic",
+  //     "position": "bottom",
+  //     "durationSeconds": 15
+  //   }
+  // }
+
+  // ── Segurança de Mídia ─────────────────────────────────────────────────
+  // "media": {
+  //   "previewStartMuted": true
+  // }
 }
