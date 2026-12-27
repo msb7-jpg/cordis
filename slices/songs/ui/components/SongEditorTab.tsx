@@ -4,8 +4,8 @@
  */
 
 import { Music, Save } from '@ui/components/ui/icons';
-import { Button } from '@ui/components/ui/button';
 import { EmptyState } from '@ui/components/ui/empty-state';
+import { StatefulButton } from '@ui/components/ui/stateful-button';
 import { Input } from '@ui/components/ui/input';
 import { Field, Label } from '@ui/components/ui/label';
 import { Surface } from '@ui/components/ui/surface';
@@ -88,10 +88,16 @@ export function SongEditorTab({ data, actions, isSaving }: SongEditorTabProps) {
           />
         </div>
 
-        <Button className="shrink-0" disabled={isSaving || !title.trim() || liveSlides.length === 0} onClick={onSave}>
+        <StatefulButton
+          className="shrink-0"
+          status={isSaving ? 'pending' : 'idle'}
+          pendingLabel="Salvando..."
+          disabled={!title.trim() || liveSlides.length === 0}
+          onClick={onSave}
+        >
           <Save className="h-3.5 w-3.5" />
-          <span>{isSaving ? 'Salvando...' : isEditing ? 'Salvar Alterações' : 'Salvar Música no Acervo'}</span>
-        </Button>
+          <span>{isEditing ? 'Salvar Alterações' : 'Salvar Música no Acervo'}</span>
+        </StatefulButton>
       </div>
 
       <Surface tone="canvas-subtle" border="all" radius="xl" padding="sm" className="flex h-full min-h-0 flex-col">

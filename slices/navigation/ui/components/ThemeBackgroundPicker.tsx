@@ -6,6 +6,7 @@
 import type { RefObject } from 'react';
 import { Film, Check, FolderOpen, Upload, Trash2 } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
+import { StatefulButton } from '@ui/components/ui/stateful-button';
 import { Card } from '@ui/components/ui/card';
 import { ColorInput } from '@ui/components/ui/color-input';
 import { FileInput } from '@ui/components/ui/file-input';
@@ -81,16 +82,16 @@ export function ThemeBackgroundPicker({
           <Button size="icon-xs" variant="secondary" onClick={onOpenFolder} title="Abrir pasta de fundos no SO">
             <FolderOpen className="h-3 w-3" />
           </Button>
-          <Button
+          <StatefulButton
             size="xs"
             variant="secondary"
-            disabled={isUploading}
+            status={isUploading ? 'pending' : 'idle'}
+            pendingLabel="Enviando..."
             onClick={() => uploadInputRef.current?.click()}
-            title="Importar imagem ou vídeo de fundo para esta biblioteca"
           >
             <Upload className="h-3 w-3" />
-            <span>{isUploading ? 'Enviando...' : 'Importar Fundo'}</span>
-          </Button>
+            <span>Importar Fundo</span>
+          </StatefulButton>
           <FileInput
             ref={uploadInputRef}
             accept="image/*,video/*"
