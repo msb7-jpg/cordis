@@ -11,6 +11,7 @@ import { Modal, ModalBody, ModalFooter, ModalHeader } from '@ui/components/ui/mo
 import { ScrollArea } from '@ui/components/ui/scroll-area';
 import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ui/components/ui/select';
+import { Separator } from '@ui/components/ui/separator';
 import { Slider } from '@ui/components/ui/slider';
 import { StatefulButton } from '@ui/components/ui/stateful-button';
 import { PROJECTION_FONT_FAMILIES } from '../hooks/projector-presets';
@@ -59,8 +60,10 @@ export function BroadcastStyleModal({ isOpen, onClose }: BroadcastStyleModalProp
 
       <ModalBody>
         <ScrollArea className="max-h-96">
-          <div className="flex flex-col gap-3 pr-2">
+          <div className="flex flex-col gap-4 pr-2">
             <BroadcastStylePreview settings={draft} />
+
+            <Separator />
 
             <Field label="Fonte">
               <Select
