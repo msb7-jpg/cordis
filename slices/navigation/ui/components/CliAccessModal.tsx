@@ -4,7 +4,8 @@
  */
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertCircle, Lock, Power, RefreshCw, Terminal } from '@ui/components/ui/icons';
+import { AlertCircle, Lock, Power, Terminal } from '@ui/components/ui/icons';
+import { RefreshButton } from '@ui/components/ui/refresh-button';
 import { Button } from '@ui/components/ui/button';
 import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
 import { AnimatedHeight } from '@ui/components/ui/motion/animated-height';
@@ -130,10 +131,14 @@ export function CliAccessModal({ isOpen, onClose }: CliAccessModalProps) {
                   <AlertCircle className="h-4 w-4 shrink-0" />
                   <span className="truncate">Falha ao carregar o status da CLI.</span>
                 </span>
-                <Button variant="secondary" size="sm" onClick={() => void query.refetch()}>
-                  <RefreshCw className="h-3.5 w-3.5" />
+                <RefreshButton
+                  variant="secondary"
+                  size="sm"
+                  isLoading={query.isFetching}
+                  onClick={() => void query.refetch()}
+                >
                   <span>Tentar novamente</span>
-                </Button>
+                </RefreshButton>
               </div>
             )}
 

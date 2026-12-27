@@ -3,7 +3,8 @@
  * @description Barra de filtros, busca, ações de pasta/upload e breadcrumb da grade de mídias.
  */
 
-import { Film, Image as ImageIcon, Upload, FolderPlus, FolderOpen, RefreshCw } from '@ui/components/ui/icons';
+import { Film, Image as ImageIcon, Upload, FolderPlus, FolderOpen } from '@ui/components/ui/icons';
+import { RefreshButton } from '@ui/components/ui/refresh-button';
 import { Button } from '@ui/components/ui/button';
 import { StatefulButton } from '@ui/components/ui/stateful-button';
 import { FileInput } from '@ui/components/ui/file-input';
@@ -96,15 +97,13 @@ export function MediaGridToolbar({ state, actions }: MediaGridToolbarProps) {
             >
               <FolderOpen className="h-3.5 w-3.5" />
             </Button>
-            <Button
+            <RefreshButton
               variant="secondary"
               size="icon-sm"
               onClick={actions.onRescan}
               title="Atualizar / Reescanear Pasta"
               aria-label="Atualizar Pasta"
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-            </Button>
+            />
 
             <FileInput
               ref={fileInputRef}

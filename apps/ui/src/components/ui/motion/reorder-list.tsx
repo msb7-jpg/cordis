@@ -101,7 +101,7 @@ export function ReorderListItem<T>({
       value={value}
       layoutId={layoutId}
       style={{ y: yOffset, boxShadow }}
-      transition={STUDIO_TRANSITION.tabSpring}
+      transition={STUDIO_TRANSITION.tactileSpring}
       dragListener={false}
       dragControls={dragControls}
       onDragStart={() => {
