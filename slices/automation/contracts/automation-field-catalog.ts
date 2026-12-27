@@ -19,7 +19,16 @@ interface TypedFieldOption {
  * Metadados de um campo avaliável em nós condicionais.
  */
 interface ConditionFieldMeta {
-  id: 'mode' | 'outputControl' | 'slideIndex' | 'content' | 'tag';
+  id:
+    | 'mode'
+    | 'outputControl'
+    | 'backgroundName'
+    | 'backgroundSource'
+    | 'backgroundType'
+    | 'title'
+    | 'slideIndex'
+    | 'content'
+    | 'tag';
   label: string;
   description: string;
   inputKind: 'select' | 'number' | 'text';
@@ -50,7 +59,11 @@ export const TRIGGER_CATALOG: Readonly<Record<TriggerType, { label: string; desc
   },
   ON_OUTPUT_CONTROL: {
     label: 'Controle de Saída',
-    description: 'Dispara ao alternar Blackout, Ocultar Letra, Limpar Fundo ou Congelar.',
+    description: 'Dispara ao alternar Blackout, Ocultar Letra, Limpar Fundo, Papel de Parede ou Congelar.',
+  },
+  ON_BACKGROUND_CHANGE: {
+    label: 'Troca de Fundo',
+    description: 'Dispara sempre que a imagem, vídeo ou cor de fundo mudar no telão.',
   },
   ON_HTTP_WEBHOOK: {
     label: 'Webhook Externo',
@@ -91,7 +104,21 @@ export const OUTPUT_CONTROL_OPTIONS: readonly TypedFieldOption[] = [
     label: 'Limpar Fundo',
     description: 'Fundo oculto mantendo o texto.',
   },
+  {
+    value: 'showWallpaper' satisfies keyof OutputControlMask,
+    label: 'Papel de Parede',
+    description: 'Exibe a camada dedicada de papel de parede (F3).',
+  },
   { value: 'freeze' satisfies keyof OutputControlMask, label: 'Congelar', description: 'Frame visual congelado.' },
+];
+
+/**
+ * Tipos de camada de fundo suportados pelo telão.
+ */
+const BACKGROUND_TYPE_OPTIONS: readonly TypedFieldOption[] = [
+  { value: 'image', label: 'Imagem', description: 'Fundo estático (JPG/PNG/WebP).' },
+  { value: 'video', label: 'Vídeo', description: 'Fundo em loop (MP4/WebM).' },
+  { value: 'color', label: 'Cor Sólida', description: 'Cor hexadecimal (ex.: #0F172A).' },
 ];
 
 /**
@@ -111,12 +138,50 @@ export const CONDITION_FIELD_CATALOG: readonly ConditionFieldMeta[] = [
   {
     id: 'outputControl',
     label: 'Controle de Saída',
-    description: 'Verifica se Blackout, Ocultar Letra, Limpar Fundo ou Congelar está ativo.',
+    description: 'Verifica se Blackout, Ocultar Letra, Limpar Fundo, Papel de Parede ou Congelar está ativo.',
     inputKind: 'select',
     allowedOperators: ['equals', 'not_equals'],
     defaultOperator: 'equals',
     defaultValue: 'blackout',
     options: OUTPUT_CONTROL_OPTIONS,
+  },
+  {
+    id: 'backgroundName',
+    label: 'Nome do Fundo',
+    description: 'Nome legível do arquivo de fundo atual (com fallback para a URL/cor se não estiver no acervo).',
+    inputKind: 'text',
+    allowedOperators: ['contains', 'not_contains', 'starts_with', 'equals', 'not_equals', 'regex'],
+    defaultOperator: 'contains',
+    defaultValue: '',
+    suggestions: ['azul', 'dourado', 'vermelho', 'roxo', 'verde'],
+  },
+  {
+    id: 'backgroundSource',
+    label: 'Origem do Fundo (URL/Cor)',
+    description: 'Caminho bruto do fundo atual (ex.: /api/media/stream/<id> ou #0F172A).',
+    inputKind: 'text',
+    allowedOperators: ['contains', 'not_contains', 'starts_with', 'equals', 'not_equals', 'regex'],
+    defaultOperator: 'contains',
+    defaultValue: '',
+  },
+  {
+    id: 'backgroundType',
+    label: 'Tipo do Fundo',
+    description: 'Categoria da camada de fundo ativa no telão.',
+    inputKind: 'select',
+    allowedOperators: ['equals', 'not_equals'],
+    defaultOperator: 'equals',
+    defaultValue: 'image',
+    options: BACKGROUND_TYPE_OPTIONS,
+  },
+  {
+    id: 'title',
+    label: 'Título do Item',
+    description: 'Título isolado do item projetado (ex.: nome da música), sem misturar com a letra.',
+    inputKind: 'text',
+    allowedOperators: ['contains', 'not_contains', 'starts_with', 'equals', 'not_equals', 'regex'],
+    defaultOperator: 'contains',
+    defaultValue: '',
   },
   {
     id: 'slideIndex',

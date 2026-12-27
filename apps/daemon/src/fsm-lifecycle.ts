@@ -50,10 +50,17 @@ function hasSlideChanged(nextState: ScreenState, previousState: ScreenState): bo
   );
 }
 
+function hasBackgroundChanged(nextState: ScreenState, previousState: ScreenState): boolean {
+  return (
+    nextState.background.type !== previousState.background.type ||
+    nextState.background.source !== previousState.background.source
+  );
+}
+
 function dispatchDagTrigger(
   dagRunner: DagRunner,
   logger: Logger,
-  triggerType: 'ON_SLIDE_CHANGE' | 'ON_ITEM_SELECT' | 'ON_OUTPUT_CONTROL',
+  triggerType: 'ON_SLIDE_CHANGE' | 'ON_ITEM_SELECT' | 'ON_OUTPUT_CONTROL' | 'ON_BACKGROUND_CHANGE',
   nextState: ScreenState,
   previousState: ScreenState,
 ): void {
@@ -87,6 +94,10 @@ export function bindFsmLifecycle(deps: FsmLifecycleDeps): void {
 
     if (hasOutputControlChanged(nextState, previousState)) {
       dispatchDagTrigger(dagRunner, logger, 'ON_OUTPUT_CONTROL', nextState, previousState);
+    }
+
+    if (hasBackgroundChanged(nextState, previousState)) {
+      dispatchDagTrigger(dagRunner, logger, 'ON_BACKGROUND_CHANGE', nextState, previousState);
     }
   });
 }

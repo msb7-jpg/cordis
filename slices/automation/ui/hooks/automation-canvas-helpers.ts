@@ -17,9 +17,17 @@ const SOURCE_HANDLE = { TRUE: 'true', FALSE: 'false' } as const;
  * @returns Nó formatado para o ReactFlow.
  */
 export function toFlowNode(node: AutomationNode): Node {
+  const type =
+    node.kind === 'TRIGGER'
+      ? 'triggerNode'
+      : node.kind === 'CONDITION'
+        ? 'conditionNode'
+        : node.kind === 'SWITCH'
+          ? 'switchNode'
+          : 'actionNode';
   return {
     id: node.id,
-    type: node.kind === 'TRIGGER' ? 'triggerNode' : node.kind === 'CONDITION' ? 'conditionNode' : 'actionNode',
+    type,
     position: node.position,
     data: node as unknown as Record<string, unknown>,
   };
@@ -51,9 +59,9 @@ export function buildFlowEdges(graph: AutomationGraph, nodeIds: ReadonlySet<stri
       id: edge.id,
       source: edge.source,
       target: edge.target,
-      sourceHandle: edge.conditionOutcome !== 'always' ? edge.conditionOutcome : undefined,
+      sourceHandle: edge.switchCaseId ?? (edge.conditionOutcome !== 'always' ? edge.conditionOutcome : undefined),
       animated: false,
-      style: { stroke: resolveHandleStroke(edge.conditionOutcome), strokeWidth: 2 },
+      style: { stroke: resolveHandleStroke(edge.switchCaseId ?? edge.conditionOutcome), strokeWidth: 2 },
     }));
 }
 
@@ -84,6 +92,22 @@ export function createNodeTemplate(kind: AutomationNode['kind'], newId: string, 
       label: 'Verificar Modo',
       position: { x: 280, y: 150 },
       conditionConfig: { field: 'mode', operator: 'equals', value: 'SONG' },
+    };
+  }
+  if (kind === 'SWITCH') {
+    return {
+      id: newId,
+      flowId: activeFlowId,
+      kind: 'SWITCH',
+      label: 'Switch: Cor do Fundo',
+      position: { x: 280, y: 150 },
+      switchConfig: {
+        field: 'backgroundName',
+        cases: [
+          { id: `${newId}-blue`, operator: 'contains', value: 'azul' },
+          { id: `${newId}-gold`, operator: 'contains', value: 'dourado' },
+        ],
+      },
     };
   }
   if (kind === 'ACTION_OBS') {
@@ -157,16 +181,20 @@ export function mergeFlowIntoGraph(
     return { ...(raw as unknown as AutomationNode), flowId: activeFlowId, position: node.position };
   });
 
-  const currentFlowEdges = flowEdges.map(edge => ({
-    id: edge.id,
-    source: edge.source,
-    target: edge.target,
-    conditionOutcome: (edge.sourceHandle === SOURCE_HANDLE.TRUE
-      ? 'true'
-      : edge.sourceHandle === SOURCE_HANDLE.FALSE
-        ? 'false'
-        : 'always') as 'true' | 'false' | 'always',
-  }));
+  const currentFlowEdges = flowEdges.map(edge => {
+    const isConditionHandle = edge.sourceHandle === SOURCE_HANDLE.TRUE || edge.sourceHandle === SOURCE_HANDLE.FALSE;
+    return {
+      id: edge.id,
+      source: edge.source,
+      target: edge.target,
+      conditionOutcome: (edge.sourceHandle === SOURCE_HANDLE.TRUE
+        ? 'true'
+        : edge.sourceHandle === SOURCE_HANDLE.FALSE
+          ? 'false'
+          : 'always') as 'true' | 'false' | 'always',
+      switchCaseId: edge.sourceHandle && !isConditionHandle ? edge.sourceHandle : undefined,
+    };
+  });
 
   const otherNodes = initialGraph.nodes.filter(node => (node.flowId || 'default') !== activeFlowId);
   const otherNodeIds = new Set(otherNodes.map(node => node.id));

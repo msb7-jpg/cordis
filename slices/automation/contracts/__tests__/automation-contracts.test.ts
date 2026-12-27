@@ -106,7 +106,7 @@ describe('Automation Contracts & DAG Validation (slices/automation)', () => {
       'TEXT',
       'EMPTY',
     ]);
-    expect(Object.keys(TRIGGER_CATALOG).length).toBe(4);
+    expect(Object.keys(TRIGGER_CATALOG).length).toBe(5);
     expect(CONDITION_FIELD_CATALOG.some(field => field.id === 'mode')).toBe(true);
     expect(Object.keys(OBS_REQUEST_CATALOG).length).toBe(9);
     expect(Object.keys(FSM_COMMAND_CATALOG).length).toBe(5);
