@@ -75,6 +75,7 @@ export function createWebSocketHandler(params: WebSocketHandlerParams) {
             stageState: stageEngine?.getState(),
             projectorConfig: displayRepo?.getProjectorConfig(),
             globalTheme: displayRepo?.getGlobalTheme(),
+            broadcastSettings: displayRepo?.getBroadcastSettings(),
             operatorSessionNonce: canReceiveSessionNonce ? operatorSessionNonce : undefined,
           }),
         );
@@ -183,6 +184,7 @@ export function createWebSocketHandler(params: WebSocketHandlerParams) {
               type: 'DISPLAY_CONFIG_CHANGED',
               projectorConfig: snapshot.projectorConfig,
               globalTheme: snapshot.globalTheme,
+              broadcastSettings: snapshot.broadcastSettings,
             }),
           );
         });

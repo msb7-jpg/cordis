@@ -22,10 +22,11 @@ export { DEFAULT_BROADCAST_SETTINGS };
 
 const logger = createLogger('display-repo');
 
-/** Snapshot combinado da configuração do projetor e do Tema Global. */
+/** Snapshot combinado das configurações de projetor, Tema Global e Legendas ao Vivo. */
 interface DisplayConfigSnapshot {
   projectorConfig: ProjectorDisplayConfig;
   globalTheme: GlobalThemeConfig;
+  broadcastSettings: BroadcastSettings;
 }
 
 /** Callback notificado quando configurações de projeção ou tema global são persistidas. */
@@ -70,11 +71,13 @@ export class DisplayRepository {
    * Salva as configurações de broadcast dentro de `settings.json` (preservando comentários).
    *
    * @param settings - Novo objeto de configurações de broadcast.
+   * @returns Configurações validadas e salvas.
    */
-  public saveBroadcastSettings(settings: BroadcastSettings): void {
+  public saveBroadcastSettings(settings: unknown): BroadcastSettings {
     const validated = BroadcastSettingsSchema.parse(settings);
-    this.settingsRepo.updateSettings({ broadcast: validated });
+    const saved = this.settingsRepo.updateSettings({ broadcast: validated });
     logger.info('Seção broadcast atualizada em settings.json');
+    return saved.broadcast;
   }
 
   /**
@@ -148,6 +151,7 @@ export class DisplayRepository {
     const snapshot: DisplayConfigSnapshot = {
       projectorConfig: current.projector,
       globalTheme: current.theme,
+      broadcastSettings: current.broadcast,
     };
     for (const listener of this.listeners) {
       listener(snapshot);

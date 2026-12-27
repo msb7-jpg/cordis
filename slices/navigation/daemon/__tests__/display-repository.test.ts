@@ -34,6 +34,8 @@ describe('DisplayRepository', () => {
       textAlignment: 'left' as const,
       fontFamily: 'Roboto',
       fontSize: 60,
+      fontWeight: 'semibold' as const,
+      textColor: '#FACC15',
       backgroundOpacity: 1,
     };
 

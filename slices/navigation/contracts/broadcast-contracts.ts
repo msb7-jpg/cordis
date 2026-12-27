@@ -51,13 +51,15 @@ export const PreacherRemoteStateSchema = z.object({
 });
 
 /**
- * Configurações de aparência para o overlay de broadcast do OBS.
+ * Configurações de aparência para o overlay de broadcast / Legendas ao Vivo (OBS).
  */
 export const BroadcastSettingsSchema = z.object({
   lowerThirdStyle: z.enum(['classic', 'minimal', 'banner']).default('classic'),
   textAlignment: z.enum(['left', 'center', 'right']).default('center'),
   fontFamily: z.string().default('Inter'),
   fontSize: z.number().min(12).max(120).default(48),
+  fontWeight: z.enum(['normal', 'semibold', 'bold']).default('bold'),
+  textColor: z.string().default('#FFFFFF'),
   backgroundOpacity: z.number().min(0).max(1).default(0.7),
 });
 
@@ -74,5 +76,7 @@ export const DEFAULT_BROADCAST_SETTINGS: BroadcastSettings = {
   textAlignment: 'center',
   fontFamily: 'Inter',
   fontSize: 48,
+  fontWeight: 'bold',
+  textColor: '#FFFFFF',
   backgroundOpacity: 0.7,
 };

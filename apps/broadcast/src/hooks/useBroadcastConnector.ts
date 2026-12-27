@@ -5,6 +5,7 @@
 import type { ScreenState } from '@cordis/core';
 import { createLogger, INITIAL_SCREEN_STATE } from '@cordis/core';
 import { useSignal } from '@preact/signals-react';
+import { DEFAULT_BROADCAST_SETTINGS, type BroadcastSettings } from '@slices/navigation/contracts/broadcast-contracts';
 import { INITIAL_LIVE_STAGE_STATE, type LiveStageState } from '@slices/stage/contracts/stage-contracts';
 import { useEffect, useRef } from 'react';
 
@@ -13,12 +14,14 @@ const logger = createLogger('broadcast-ws');
 const HTTPS_PROTOCOL = 'https:' as const;
 const VITE_DEV_PORTS = new Set(['3000', '3001', '5173', '5174']);
 
-type BroadcastMessageType = 'SYNC_STATE' | 'STATE_CHANGED' | 'FSM_STATE_UPDATE' | 'STAGE_STATE_CHANGED';
+type BroadcastMessageType =
+  'SYNC_STATE' | 'STATE_CHANGED' | 'FSM_STATE_UPDATE' | 'STAGE_STATE_CHANGED' | 'DISPLAY_CONFIG_CHANGED';
 
 interface BroadcastWsMessage {
   type?: BroadcastMessageType;
   state?: ScreenState;
   stageState?: LiveStageState;
+  broadcastSettings?: BroadcastSettings;
   payload?: ScreenState;
 }
 
@@ -43,11 +46,13 @@ function resolveBroadcastWsUrl(): string {
  * @param message - Mensagem desserializada recebida pelo WebSocket.
  * @param onState - Atualiza o estado da FSM de projeção.
  * @param onStageState - Atualiza o estado de alertas e palco.
+ * @param onBroadcastSettings - Atualiza as configurações de estilo das legendas ao vivo.
  */
 function applyBroadcastMessage(
   message: BroadcastWsMessage,
   onState: (nextState: ScreenState) => void,
   onStageState: (nextStage: LiveStageState) => void,
+  onBroadcastSettings: (nextSettings: BroadcastSettings) => void,
 ): void {
   switch (message.type) {
     case 'SYNC_STATE':
@@ -58,6 +63,9 @@ function applyBroadcastMessage(
       if (message.stageState) {
         onStageState(message.stageState);
       }
+      if (message.broadcastSettings) {
+        onBroadcastSettings(message.broadcastSettings);
+      }
       break;
     case 'FSM_STATE_UPDATE':
       if (message.payload) {
@@ -67,6 +75,11 @@ function applyBroadcastMessage(
     case 'STAGE_STATE_CHANGED':
       if (message.stageState) {
         onStageState(message.stageState);
+      }
+      break;
+    case 'DISPLAY_CONFIG_CHANGED':
+      if (message.broadcastSettings) {
+        onBroadcastSettings(message.broadcastSettings);
       }
       break;
     default:
@@ -82,6 +95,7 @@ function applyBroadcastMessage(
 export function useBroadcastConnector() {
   const state = useSignal<ScreenState>(INITIAL_SCREEN_STATE);
   const stageState = useSignal<LiveStageState>(INITIAL_LIVE_STAGE_STATE);
+  const broadcastSettings = useSignal<BroadcastSettings>(DEFAULT_BROADCAST_SETTINGS);
   const isConnected = useSignal(false);
   const websocketRef = useRef<WebSocket | null>(null);
 
@@ -107,6 +121,9 @@ export function useBroadcastConnector() {
             },
             nextStage => {
               stageState.value = nextStage;
+            },
+            nextSettings => {
+              broadcastSettings.value = nextSettings;
             },
           );
         } catch (err) {
@@ -135,11 +152,12 @@ export function useBroadcastConnector() {
       }
       websocketRef.current?.close();
     };
-  }, [isConnected, stageState, state]);
+  }, [broadcastSettings, isConnected, stageState, state]);
 
   return {
     state: state.value,
     stageState: stageState.value,
+    broadcastSettings: broadcastSettings.value,
     isConnected: isConnected.value,
   };
 }
