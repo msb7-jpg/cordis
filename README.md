@@ -36,15 +36,16 @@
 
 Escolha a última versão para instalação padrão ou uma versão específica abaixo.
 
-### Última versão (`v0.5.0-beta.5`)
+### Última versão (`v0.5.0-beta.6`)
 
-- **Windows 10 / 11 (x64):** [Baixar instalador (`Cordis_0.5.0-beta.5_x64-setup.exe`)](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.5/Cordis_0.5.0-beta.5_x64-setup.exe)
-- **Linux Debian / Ubuntu (x64):** [Baixar pacote `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.5/Cordis_0.5.0-beta.5_amd64.deb)
-- **Linux Universal (x64):** [Baixar `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.5/Cordis_0.5.0-beta.5_amd64.AppImage)
+- **Windows 10 / 11 (x64):** [Baixar instalador (`Cordis_0.5.0-beta.6_x64-setup.exe`)](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.6/Cordis_0.5.0-beta.6_x64-setup.exe)
+- **Linux Debian / Ubuntu (x64):** [Baixar pacote `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.6/Cordis_0.5.0-beta.6_amd64.deb)
+- **Linux Universal (x64):** [Baixar `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.6/Cordis_0.5.0-beta.6_amd64.AppImage)
 
 <details>
 <summary>Versões específicas</summary>
 
+- **v0.5.0-beta.6:** [Página da release](https://github.com/msb7-jpg/cordis/releases/tag/v0.5.0-beta.6) · [Windows `.exe`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.6/Cordis_0.5.0-beta.6_x64-setup.exe) · [Linux `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.6/Cordis_0.5.0-beta.6_amd64.deb) · [Linux `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.6/Cordis_0.5.0-beta.6_amd64.AppImage)
 - **v0.5.0-beta.5:** [Página da release](https://github.com/msb7-jpg/cordis/releases/tag/v0.5.0-beta.5) · [Windows `.exe`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.5/Cordis_0.5.0-beta.5_x64-setup.exe) · [Linux `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.5/Cordis_0.5.0-beta.5_amd64.deb) · [Linux `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.5/Cordis_0.5.0-beta.5_amd64.AppImage)
 - **v0.5.0-beta.4:** [Página da release](https://github.com/msb7-jpg/cordis/releases/tag/v0.5.0-beta.4) · [Windows `.exe`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.4/Cordis_0.5.0-beta.4_x64-setup.exe) · [Linux `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.4/Cordis_0.5.0-beta.4_amd64.deb) · [Linux `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.4/Cordis_0.5.0-beta.4_amd64.AppImage)
 - **v0.5.0-beta.3:** [Página da release](https://github.com/msb7-jpg/cordis/releases/tag/v0.5.0-beta.3) · [Windows `.exe`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.3/Cordis_0.5.0-beta.3_x64-setup.exe) · [Linux `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.3/Cordis_0.5.0-beta.3_amd64.deb) · [Linux `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.3/Cordis_0.5.0-beta.3_amd64.AppImage)
@@ -127,63 +128,75 @@ O Cordis consulta `latest.json` em cada [GitHub Release](https://github.com/msb7
 
 ---
 
-## Em ação
+## Screenshots
 
-### Projeção ao vivo e faixa de slides
+- **Console do Operador:** Interface principal com roteiro do culto, espaço central de trabalho e monitor de saída ao vivo.
+  
+  ![Console do Operador](assets/screenshots/operator-console.png)
 
-![Projeção ao vivo e navegação entre slides](assets/screenshots/demos/live-projection.gif)
+- **Bíblia Sagrada:** Busca inteligente por termos ou referências, navegação rápida em 3 cliques e projeção de versículos.
+  
+  ![Bíblia Sagrada](assets/screenshots/bible-view.png)
 
-### Pastas, abas e prévia de apresentações (PPTX / PDF)
+- **Acervo & Editor de Músicas:** Edição ágil de estrofes, metadados e fundos dinâmicos vinculados por música.
+  
+  ![Editor de Músicas](assets/screenshots/song-editor.png)
 
-![Navegação entre abas, pastas e lightbox PPTX](assets/screenshots/demos/tabs-and-pptx.gif)
+- **Pastas de Imagens e Mídia:** Biblioteca organizada com visualização de miniaturas e suporte a fundos de tela cheia.
+  
+  ![Pastas de Imagens](assets/screenshots/areas/tab-imagens.png)
 
-### Configurações em JSONC (Monaco)
+- **Apresentações e Arquivos (PPTX / PDF):** Grade com navegação por pastas e importação direta de arquivos de apresentação.
+  
+  ![Grade de Arquivos PPTX/PDF](assets/screenshots/areas/tab-arquivos.png)
 
-![Editor de configurações e atalhos JSONC](assets/screenshots/demos/settings-jsonc.gif)
+- **Prévia de Slides (Lightbox 16:9):** Exibição em formato panorâmico com fidelidade visual ao telão para seleção imediata.
+  
+  ![Prévia de apresentações PPTX/PDF](assets/screenshots/pptx-preview-modal.png)
+
+- **Atalhos Fixos na Barra Superior:** Acesso rápido personalizável às ferramentas mais utilizadas durante a operação.
+  
+  ![Atalhos fixos reordenáveis](assets/screenshots/topbar-shortcuts.png)
+
+- **Configurações Globais (JSONC):** Editor integrado com validação de esquema, autocompletar e temas.
+  
+  ![Editor Monaco JSONC](assets/screenshots/settings-jsonc.png)
+
+- **Automações e OBS Studio:** Editor de fluxos baseados em grafo DAG acionados por eventos da projeção e atalhos.
+  
+  ![Automações e Integrações](assets/screenshots/automation-flows.png)
+
+- **Stage View (Monitor de Palco):** Tela de retorno de palco com relógio, contagem regressiva, alertas e prévia do próximo verso.
+  
+  ![Stage View](assets/screenshots/stage-view.png)
+
+- **Projetor HDMI:** Saída em tela cheia para o telão com transições suaves e tipografia otimizada para leitura.
+  
+  ![Saída do Projetor HDMI](assets/screenshots/projector-output.png)
+
+- **Controle Remoto Mobile (Pregador):** Visualização e navegação de versículos, cronômetro e recados diretamente no celular.
+  
+  ![Controle Remoto do Pregador](assets/screenshots/areas/route-remote-preacher.png)
+
+- **Controle Remoto Mobile (Operador):** Painel portátil para controle de slides, blackout e mídias sem fio.
+  
+  ![Controle Remoto do Operador](assets/screenshots/areas/route-remote-operator.png)
 
 ---
 
-## Screenshots
+## Demonstrações em Ação
 
-### Console do Operador
+- **Projeção ao vivo e faixa de slides:**
+  
+  ![Projeção ao vivo e navegação entre slides](assets/screenshots/demos/live-projection.gif)
 
-![Console do Operador](assets/screenshots/operator-console.png)
+- **Navegação entre abas, pastas e lightbox PPTX:**
+  
+  ![Navegação entre abas, pastas e lightbox PPTX](assets/screenshots/demos/tabs-and-pptx.gif)
 
-### Pastas de Mídia e Arquivos
-
-| Imagens | Arquivos (PPTX / PDF) |
-| --- | --- |
-| ![Pastas de Imagens](assets/screenshots/areas/tab-imagens.png) | ![Grade de Arquivos PPTX/PDF](assets/screenshots/areas/tab-arquivos.png) |
-
-### Prévia de Slides (Lightbox 16:9)
-
-![Prévia de apresentações PPTX/PDF](assets/screenshots/pptx-preview-modal.png)
-
-### Atalhos Fixos e Configurações (JSONC)
-
-| Atalhos Fixos na Barra Superior | Configurações (JSONC) |
-| --- | --- |
-| ![Atalhos fixos reordenáveis](assets/screenshots/topbar-shortcuts.png) | ![Editor Monaco JSONC](assets/screenshots/settings-jsonc.png) |
-
-### Bíblia
-
-![Bíblia Sagrada](assets/screenshots/bible-view.png)
-
-### Editor de Músicas
-
-![Editor de Músicas](assets/screenshots/song-editor.png)
-
-### Automações e OBS Studio
-
-![Automações e Integrações](assets/screenshots/automation-flows.png)
-
-### Stage View
-
-![Stage View](assets/screenshots/stage-view.png)
-
-### Projetor HDMI
-
-![Saída do Projetor HDMI](assets/screenshots/projector-output.png)
+- **Configurações em JSONC (Monaco):**
+  
+  ![Editor de configurações e atalhos JSONC](assets/screenshots/demos/settings-jsonc.gif)
 
 ---
 
