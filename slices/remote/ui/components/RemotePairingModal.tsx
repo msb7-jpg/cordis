@@ -70,6 +70,7 @@ export function RemotePairingModal({ isOpen, onClose }: RemotePairingModalProps)
     selectedRole,
     setSelectedRole,
     isUpdatingConfig,
+    isRotatingTokens,
     activeUrl,
     qrMatrix,
     handleRotateTokens,
@@ -170,6 +171,9 @@ export function RemotePairingModal({ isOpen, onClose }: RemotePairingModalProps)
 
                   <RefreshButton
                     variant="ghost"
+                    spinOnClick={false}
+                    isLoading={isRotatingTokens}
+                    disabled={isRotatingTokens}
                     onClick={() => {
                       void confirmDialog({
                         title: 'Renovar Token de Acesso',

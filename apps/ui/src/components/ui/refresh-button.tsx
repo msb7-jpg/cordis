@@ -15,17 +15,20 @@ import { STUDIO_EASE } from './motion/tokens';
 export interface RefreshButtonProps extends Omit<ButtonProps, 'children'> {
   iconVariant?: 'refresh' | 'reset';
   isLoading?: boolean;
+  spinOnClick?: boolean;
   iconClassName?: string;
   strokeWidth?: number;
   children?: ReactNode;
 }
 
 /**
- * Botão com ícone stateful (`RefreshCw`/`RotateCcw`) que executa uma rotação suave de 360° a cada clique.
+ * Botão com ícone stateful (`RefreshCw`/`RotateCcw`) que executa uma rotação suave de 360° a cada clique
+ * (ou apenas enquanto `isLoading` quando `spinOnClick={false}` para ações protegidas por confirmação).
  */
 export function RefreshButton({
   iconVariant = 'refresh',
   isLoading = false,
+  spinOnClick = true,
   iconClassName,
   strokeWidth,
   onClick,
@@ -37,7 +40,9 @@ export function RefreshButton({
   const Icon = iconVariant === 'reset' ? RotateCcw : RefreshCw;
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
-    spinCount.value += 1;
+    if (spinOnClick) {
+      spinCount.value += 1;
+    }
     onClick?.(event);
   };
 

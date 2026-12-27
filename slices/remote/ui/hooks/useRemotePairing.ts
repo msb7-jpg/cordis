@@ -40,6 +40,7 @@ export function useRemotePairing(isOpen: boolean) {
   const pairingInfo = useSignal<RemotePairingInfo | null>(null);
   const selectedRole = useSignal<RemotePairingTab>('preacher');
   const isUpdatingConfig = useSignal(false);
+  const isRotatingTokens = useSignal(false);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -66,8 +67,13 @@ export function useRemotePairing(isOpen: boolean) {
   });
 
   const handleRotateTokens = async () => {
-    const updated = await remoteService.rotateTokens();
-    pairingInfo.value = updated;
+    isRotatingTokens.value = true;
+    try {
+      const updated = await remoteService.rotateTokens();
+      pairingInfo.value = updated;
+    } finally {
+      isRotatingTokens.value = false;
+    }
   };
 
   const handleUpdateConfig = async (partial: Partial<RemoteServerConfig>) => {
@@ -87,6 +93,7 @@ export function useRemotePairing(isOpen: boolean) {
       selectedRole.value = role;
     },
     isUpdatingConfig: isUpdatingConfig.value,
+    isRotatingTokens: isRotatingTokens.value,
     activeUrl: activeUrl.value,
     qrMatrix: qrMatrix.value,
     handleRotateTokens,
