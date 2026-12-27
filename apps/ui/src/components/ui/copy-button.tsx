@@ -10,6 +10,7 @@ export interface CopyButtonProps extends Omit<ButtonProps, 'onClick' | 'children
   value: string;
   label?: string;
   copiedLabel?: string;
+  iconOnly?: boolean;
   resetMs?: number;
   variant?: ButtonProps['variant'];
 }
@@ -22,6 +23,7 @@ export function CopyButton({
   value,
   label = 'Copiar',
   copiedLabel = 'Copiado',
+  iconOnly = false,
   resetMs = DEFAULT_RESET_MS,
   variant = 'secondary',
   size = 'sm',
@@ -61,33 +63,56 @@ export function CopyButton({
       size={size}
       disabled={disabled || !value}
       onClick={() => void handleCopy()}
+      aria-label={props['aria-label'] ?? (copied ? copiedLabel : label)}
+      title={props.title ?? (iconOnly ? (copied ? copiedLabel : label) : undefined)}
       className={cn('shrink-0 whitespace-nowrap', className)}
       {...props}
     >
-      <span className="inline-grid items-center">
-        <span
-          aria-hidden={!copied}
-          className={
-            copied
-              ? 'col-start-1 row-start-1 flex items-center justify-center gap-1.5 opacity-100'
-              : 'pointer-events-none invisible col-start-1 row-start-1 flex items-center justify-center gap-1.5'
-          }
-        >
-          <Check className={iconClass} />
-          <span>{copiedLabel}</span>
+      {iconOnly ? (
+        <span className="inline-grid items-center justify-center">
+          <Check
+            aria-hidden={!copied}
+            className={cn(
+              iconClass,
+              'col-start-1 row-start-1 transition-[opacity,transform] duration-150 ease-out',
+              copied ? 'scale-100 opacity-100' : 'scale-75 opacity-0',
+            )}
+          />
+          <Copy
+            aria-hidden={copied}
+            className={cn(
+              iconClass,
+              'col-start-1 row-start-1 transition-[opacity,transform] duration-150 ease-out',
+              copied ? 'scale-75 opacity-0' : 'scale-100 opacity-100',
+            )}
+          />
         </span>
-        <span
-          aria-hidden={copied}
-          className={
-            copied
-              ? 'pointer-events-none invisible col-start-1 row-start-1 flex items-center justify-center gap-1.5'
-              : 'col-start-1 row-start-1 flex items-center justify-center gap-1.5 opacity-100'
-          }
-        >
-          <Copy className={iconClass} />
-          <span>{label}</span>
+      ) : (
+        <span className="inline-grid items-center">
+          <span
+            aria-hidden={!copied}
+            className={
+              copied
+                ? 'col-start-1 row-start-1 flex items-center justify-center gap-1.5 opacity-100'
+                : 'pointer-events-none invisible col-start-1 row-start-1 flex items-center justify-center gap-1.5'
+            }
+          >
+            <Check className={iconClass} />
+            <span>{copiedLabel}</span>
+          </span>
+          <span
+            aria-hidden={copied}
+            className={
+              copied
+                ? 'pointer-events-none invisible col-start-1 row-start-1 flex items-center justify-center gap-1.5'
+                : 'col-start-1 row-start-1 flex items-center justify-center gap-1.5 opacity-100'
+            }
+          >
+            <Copy className={iconClass} />
+            <span>{label}</span>
+          </span>
         </span>
-      </span>
+      )}
     </Button>
   );
 }
