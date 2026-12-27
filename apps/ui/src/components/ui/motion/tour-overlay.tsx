@@ -252,7 +252,7 @@ export function TourCardFrame({
   children,
 }: TourCardFrameProps) {
   const isInit = direction === 'init';
-  const genieSkew = direction === 'next' ? -3 : direction === 'prev' ? 3 : 0;
+  const genieSkew = isInit ? 0 : arrowSide === 'none' ? 0 : direction === 'next' ? -1.5 : 1.5;
 
   return (
     <m.div
@@ -279,9 +279,9 @@ export function TourCardFrame({
       <m.div
         key={stepKey}
         initial={{
-          opacity: isInit ? 1 : 0.78,
-          scaleX: isInit ? 0.96 : 0.86,
-          scaleY: isInit ? 0.96 : 0.78,
+          opacity: isInit ? 1 : 0.9,
+          scaleX: isInit ? 0.96 : 0.95,
+          scaleY: isInit ? 0.96 : 0.94,
           skewX: genieSkew,
         }}
         animate={{
@@ -320,7 +320,7 @@ export interface TourProgressDotsProps {
 export function TourProgressDots({ items, currentIndex, onSelect }: TourProgressDotsProps) {
   return (
     <div
-      className="flex shrink-0 items-center gap-0.5"
+      className="flex shrink-0 items-center gap-1.5"
       role="tablist"
       aria-label={`Etapa ${currentIndex + 1} de ${items.length}`}
     >
@@ -339,11 +339,11 @@ export function TourProgressDots({ items, currentIndex, onSelect }: TourProgress
           >
             <m.span
               animate={{
-                width: isCurrent ? 14 : 6,
+                scaleX: isCurrent ? 2.33 : 1,
                 opacity: isCurrent ? 1 : isPast ? 0.65 : 0.25,
               }}
               transition={STUDIO_TRANSITION.tabSpring}
-              className="block h-1.5 rounded-full bg-accent"
+              className="block h-1.5 w-1.5 origin-center rounded-full bg-accent will-change-transform"
             />
           </button>
         );

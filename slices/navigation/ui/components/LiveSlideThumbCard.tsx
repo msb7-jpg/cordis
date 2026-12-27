@@ -1,15 +1,16 @@
 /**
  * @module slices/navigation/ui/components/LiveSlideThumbCard
- * @description Miniatura 16:9 clicável representando um slide da apresentação ao vivo na faixa inferior.
+ * @description Miniatura 16:9 clicável representando um slide da apresentação ao vivo na faixa inferior com renderização 1:1 de `ForegroundTextDisplay`.
  */
 
 import { Film } from '@ui/components/ui/icons';
-import type { BackgroundLayer, SlideItem } from '@cordis/core';
+import type { BackgroundLayer, MasterMode, SlideItem } from '@cordis/core';
 import { extractMediaIdFromSrc, getMediaThumbUrl } from '@slices/media/ui/services/media-urls';
 import { Card } from '@ui/components/ui/card';
 import { Surface } from '@ui/components/ui/surface';
+import { ForegroundTextDisplay } from './ForegroundTextDisplay';
+import { FrostBorderOverlay } from './FrostBorderOverlay';
 import type { ProjectorDisplayConfig } from '../../contracts/projector-contracts';
-import { sanitizeSlideLines } from '../../contracts/text-sanitizer';
 
 /**
  * Propriedades do card de miniatura 16:9 na faixa inferior de slides ao vivo.
@@ -17,13 +18,19 @@ import { sanitizeSlideLines } from '../../contracts/text-sanitizer';
 interface LiveSlideThumbCardProps {
   slide: SlideItem;
   slideIndex: number;
+  mode: MasterMode;
+  title?: string;
   label: string;
   isActive: boolean;
+  isFrozen?: boolean;
   cardWidthPx: number;
   background: BackgroundLayer;
   config: ProjectorDisplayConfig;
   onSelect: (slideIndex: number) => void;
 }
+
+const LEGIBILITY_SCRIM =
+  'radial-gradient(ellipse at center, rgba(0,0,0,0.52) 0%, rgba(0,0,0,0.34) 65%, rgba(0,0,0,0.58) 100%)';
 
 function SlideCardBackground({ background }: { background: BackgroundLayer }) {
   if (background.type === 'image') {
@@ -36,7 +43,7 @@ function SlideCardBackground({ background }: { background: BackgroundLayer }) {
         loading="lazy"
         decoding="async"
         style={{ transform: 'translateZ(0)', backfaceVisibility: 'hidden' }}
-        className="absolute inset-0 h-full w-full object-cover opacity-80"
+        className="absolute inset-0 h-full w-full object-cover"
       />
     );
   }
@@ -51,30 +58,33 @@ function SlideCardBackground({ background }: { background: BackgroundLayer }) {
 }
 
 /**
- * Renderiza uma miniatura 16:9 fiel do slide ao vivo sem instanciar decodificadores `<video>`.
+ * Renderiza uma miniatura 16:9 fiel (1:1 com `ForegroundTextDisplay` em 1920×1080) sem instanciar `<video>`.
  */
 export function LiveSlideThumbCard({
   slide,
   slideIndex,
+  mode,
+  title = '',
   label,
   isActive,
+  isFrozen = false,
   cardWidthPx,
   background,
   config,
   onSelect,
 }: LiveSlideThumbCardProps) {
-  const cleanLines = sanitizeSlideLines(slide.content);
-  const cleanSecondary = slide.secondaryContent ? sanitizeSlideLines(slide.secondaryContent) : [];
+  const scale = Math.max(0.01, (cardWidthPx - 2) / 1920);
+  const showScrim = mode !== 'MEDIA' && mode !== 'EMPTY' && background.type !== 'color' && slide.content.length > 0;
 
   return (
     <Card
       variant={isActive ? 'positive' : 'default'}
-      dimmed={isActive ? false : 'soft'}
-      shadow={isActive ? 'lg' : 'none'}
+      dimmed={isActive || isFrozen ? false : 'soft'}
       padding="none"
       interactive
       data-live-slide-index={slideIndex}
-      title={`Projetar slide ${label}`}
+      data-frozen={isFrozen ? 'true' : 'false'}
+      title={isFrozen ? `Slide ${label} (congelado)` : `Projetar slide ${label}`}
       aria-current={isActive ? 'true' : undefined}
       onClick={() => onSelect(slideIndex)}
       style={{ width: `${cardWidthPx}px` }}
@@ -102,6 +112,8 @@ export function LiveSlideThumbCard({
           <span className="tabular-nums">{label}</span>
         </Surface>
 
+        {isFrozen && <FrostBorderOverlay isFrozen />}
+
         {slide.imageUrl ? (
           <img
             src={slide.imageUrl}
@@ -113,22 +125,38 @@ export function LiveSlideThumbCard({
         ) : (
           <>
             <SlideCardBackground background={background} />
-            <div
-              style={{
-                fontFamily: config.fontFamily,
-                color: config.textColor,
-                textShadow: config.textShadow,
-              }}
-              className="relative z-10 flex max-h-full w-full flex-col items-center justify-center gap-0.5 overflow-hidden px-2 py-1 text-3xs font-semibold leading-tight"
-            >
-              {cleanLines.slice(0, 4).map((line, lineIdx) => (
-                <p key={`${line}-${lineIdx}`} className="w-full truncate">
-                  {line}
-                </p>
-              ))}
-              {cleanSecondary.length > 0 && (
-                <p className="w-full truncate text-3xs font-normal opacity-80">{cleanSecondary[0]}</p>
-              )}
+            {showScrim && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-10"
+                style={{ background: LEGIBILITY_SCRIM }}
+              />
+            )}
+            <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+              <div
+                style={{
+                  width: '1920px',
+                  height: '1080px',
+                  transform: `translateZ(0) scale(${scale})`,
+                  transformOrigin: 'top left',
+                  backfaceVisibility: 'hidden',
+                }}
+              >
+                <ForegroundTextDisplay
+                  foreground={{
+                    title,
+                    content: slide.content,
+                    secondaryContent: slide.secondaryContent,
+                    reference: slide.reference,
+                    secondaryReference: slide.secondaryReference,
+                    slideIndex,
+                    totalSlides: 1,
+                  }}
+                  mode={mode}
+                  config={config}
+                  isPreview={false}
+                />
+              </div>
             </div>
           </>
         )}

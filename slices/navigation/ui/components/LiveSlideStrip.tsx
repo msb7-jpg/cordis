@@ -6,6 +6,7 @@
 import type { ActionCommand, ScreenState } from '@cordis/core';
 import { CollapsibleRegion } from '@ui/components/ui/motion/presence-primitives';
 import { Surface } from '@ui/components/ui/surface';
+import { tourStore } from '@ui/core/tour/tour-store';
 import {
   DEFAULT_PROJECTOR_CONFIG,
   mergeProjectorWithTheme,
@@ -18,10 +19,12 @@ import {
   resolveLiveSlideBadgeLabel,
   resolveStripLiveSlides,
 } from '../hooks/live-slide-strip-helpers';
+import { useFrozenSlideTracker } from '../hooks/useFrozenSlideTracker';
 import { useLiveSlideStrip } from '../hooks/useLiveSlideStrip';
 import { LiveSlideStripHeader } from './LiveSlideStripHeader';
 import { LiveSlideThumbCard } from './LiveSlideThumbCard';
 import { OutputControlsToolbar } from './OutputControlsToolbar';
+import { TourSampleLiveStrip } from './TourSampleLiveStrip';
 
 /**
  * Propriedades do dock inferior de slides ao vivo.
@@ -32,6 +35,8 @@ interface LiveSlideStripProps {
   globalTheme?: GlobalThemeConfig | null;
   dispatch: (command: ActionCommand) => void;
 }
+
+const LIVE_SLIDE_TOUR_STEP_ID = 'live-slide-strip' as const;
 
 /**
  * Renderiza a faixa inferior de slides ao vivo com recolhimento automático em modo `EMPTY`.
@@ -53,6 +58,21 @@ export function LiveSlideStrip({
     scrollContainerRef,
     handleHorizontalWheel,
   } = useLiveSlideStrip(state);
+  const { frozenSlideIndex } = useFrozenSlideTracker(state);
+
+  const isTourLiveStepActive =
+    tourStore.isOpen.value && (tourStore.currentStep.value?.id as string | undefined) === LIVE_SLIDE_TOUR_STEP_ID;
+
+  if (isTourLiveStepActive) {
+    return (
+      <TourSampleLiveStrip
+        state={state}
+        projectorConfig={projectorConfig}
+        globalTheme={globalTheme}
+        dispatch={dispatch}
+      />
+    );
+  }
 
   if (state.mode === 'EMPTY') {
     return (
@@ -129,8 +149,11 @@ export function LiveSlideStrip({
               key={`${state.activeItemId ?? 'live'}-${slideIdx}`}
               slide={slide}
               slideIndex={slideIdx}
+              mode={state.mode}
+              title={state.foreground.title}
               label={resolveLiveSlideBadgeLabel(slide, slideIdx, hasCoverFirst)}
               isActive={state.foreground.slideIndex === slideIdx}
+              isFrozen={frozenSlideIndex === slideIdx}
               cardWidthPx={cardWidthPx}
               background={effectiveBackground}
               config={effectiveConfig}
