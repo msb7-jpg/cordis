@@ -52,7 +52,14 @@ function TooltipContent({
         {...props}
       >
         {children}
-        <TooltipPrimitive.Arrow width={10} height={5} className="glass-liquid-arrow z-[9999]" />
+        <TooltipPrimitive.Arrow asChild width={12} height={6} className="z-[9999]">
+          <svg viewBox="0 0 12 6" className="glass-liquid-arrow">
+            {/* Bloco de preenchimento que invade 2px para cobrir a borda da caixa do tooltip */}
+            <polygon points="-0.5,-2 12.5,-2 12,0 6,6 0,0" />
+            {/* Contorno em V fiel à borda do tooltip */}
+            <path d="M0 0L6 6L12 0" />
+          </svg>
+        </TooltipPrimitive.Arrow>
       </TooltipPrimitive.Content>
     </TooltipPrimitive.Portal>
   );

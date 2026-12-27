@@ -162,8 +162,19 @@
   }
 
   .glass-liquid-arrow {
-    fill: rgba(15, 15, 18, 0.58);
-    filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.1));
+    overflow: visible;
+  }
+
+  .glass-liquid-arrow polygon {
+    fill: #0f0f12;
+  }
+
+  .glass-liquid-arrow path {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.1);
+    stroke-width: 1px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   /* Unified S1 Smoke Glass surface (Ferramentas, Exportar, ContextMenu, Popover, Tooltip, Sonner) */
