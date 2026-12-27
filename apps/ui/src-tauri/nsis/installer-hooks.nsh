@@ -1,3 +1,5 @@
+!define MUI_UNICON "icons\icon.ico"
+
 !macro CORDIS_STOP_DAEMON
   nsExec::ExecToLog 'taskkill.exe /F /T /IM "cordis-daemon.exe"'
   Pop $0

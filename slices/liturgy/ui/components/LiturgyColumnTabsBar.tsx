@@ -25,7 +25,12 @@ const SECONDARY_TABS: readonly {
   title: string;
   icon: typeof Music;
 }[] = [
-  { id: 'LETRAS', label: 'Letras', title: 'Letras de Músicas e Busca Bíblica', icon: Music },
+  {
+    id: 'LETRAS',
+    label: 'Letras',
+    title: 'Letras de Músicas e Busca Bíblica (clique para projetar ou arraste ao roteiro)',
+    icon: Music,
+  },
   {
     id: 'IMAGENS',
     label: 'Imagens',

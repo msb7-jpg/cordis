@@ -67,9 +67,11 @@ export function PlayerEqualizerDrawer({
                     min={-12}
                     max={12}
                     step={0.5}
-                    value={bandValue}
+                    value={[bandValue]}
                     aria-label={BAND_LABELS[band]}
-                    onChange={event => onUpdateEqualizer({ [band]: parseFloat(event.target.value) })}
+                    onValueChange={([nextValue]) => {
+                      if (nextValue !== undefined) onUpdateEqualizer({ [band]: nextValue });
+                    }}
                   />
                   <span className="font-mono text-2xs tabular-nums text-muted-foreground">
                     {bandValue > 0 ? `+${bandValue}` : bandValue} dB

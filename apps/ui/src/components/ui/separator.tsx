@@ -1,4 +1,10 @@
-import type { HTMLAttributes } from 'react';
+/**
+ * @module ui/components/ui/separator
+ * @description Linha divisória baseada no shadcn/ui (Radix Separator) com variantes semânticas Slate Pro Studio.
+ */
+
+import type { ComponentProps } from 'react';
+import { Separator as SeparatorPrimitive } from 'radix-ui';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@ui/lib/utils';
 
@@ -63,17 +69,13 @@ export const separatorVariants = cva('shrink-0 self-stretch', {
   },
 });
 
-export interface SeparatorProps extends HTMLAttributes<HTMLDivElement>, VariantProps<typeof separatorVariants> {
-  /**
-   * Quando `true` (padrão), oculta o separador de leitores de tela (`role="none"`).
-   * Quando `false`, expõe `role="separator"` e `aria-orientation`.
-   */
-  decorative?: boolean;
-}
+/** Propriedades da primitiva `Separator` (Radix + variantes Cordis). */
+export interface SeparatorProps
+  extends ComponentProps<typeof SeparatorPrimitive.Root>,
+    Omit<VariantProps<typeof separatorVariants>, 'orientation'> {}
 
 /**
- * Linha divisória (hairline) genérica no padrão Slate Pro Studio para separar seções
- * sem acoplar bordas (`border-t`/`border-b`) aos containers pais.
+ * Linha divisória (shadcn/ui Radix Separator) adaptada para os tokens do Slate Pro Studio.
  */
 export function Separator({
   orientation = 'horizontal',
@@ -86,10 +88,10 @@ export function Separator({
   ...props
 }: SeparatorProps) {
   return (
-    <div
+    <SeparatorPrimitive.Root
       data-slot="separator"
-      role={decorative ? 'none' : 'separator'}
-      aria-orientation={decorative ? undefined : orientation === 'vertical' ? 'vertical' : 'horizontal'}
+      decorative={decorative}
+      orientation={orientation}
       className={cn(separatorVariants({ orientation, tone, thickness, inset, spacing }), className)}
       {...props}
     />

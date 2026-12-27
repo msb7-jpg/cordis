@@ -144,6 +144,9 @@ export const surfaceVariants = cva('', {
     glass: {
       none: '',
       xl: 'backdrop-blur-xl',
+      liquid: 'glass-liquid',
+      menu: 'glass-menu',
+      smoke: 'glass-card-bar',
     },
     overflow: {
       visible: '',

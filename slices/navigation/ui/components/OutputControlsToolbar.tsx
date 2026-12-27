@@ -21,10 +21,11 @@ interface OutputControlsToolbarProps {
  */
 export function OutputControlsToolbar({ outputControl, onToggleOutputControl }: OutputControlsToolbarProps) {
   return (
-    <div className="inline-flex flex-wrap items-center gap-1">
+    <div className="inline-flex flex-wrap items-center gap-1.5">
       <Button
         size="sm"
-        variant={outputControl.blackout ? 'subtle' : 'ghost'}
+        variant={outputControl.blackout ? 'subtle' : 'secondary'}
+        pressed={outputControl.blackout}
         onClick={() => onToggleOutputControl('blackout')}
         title="Escurecer completamente o telão (F1)"
         aria-pressed={outputControl.blackout}
@@ -39,7 +40,8 @@ export function OutputControlsToolbar({ outputControl, onToggleOutputControl }: 
 
       <Button
         size="sm"
-        variant={outputControl.clearText ? 'subtle' : 'ghost'}
+        variant={outputControl.clearText ? 'subtle' : 'secondary'}
+        pressed={outputControl.clearText}
         onClick={() => onToggleOutputControl('clearText')}
         title="Ocultar texto do telão mantendo o fundo (F2)"
         aria-pressed={outputControl.clearText}
@@ -54,7 +56,8 @@ export function OutputControlsToolbar({ outputControl, onToggleOutputControl }: 
 
       <Button
         size="sm"
-        variant={outputControl.freeze ? 'subtle' : 'ghost'}
+        variant={outputControl.freeze ? 'subtle' : 'secondary'}
+        pressed={outputControl.freeze}
         onClick={() => onToggleOutputControl('freeze')}
         title="Congelar imagem atual do telão na saída (F4)"
         aria-pressed={outputControl.freeze}

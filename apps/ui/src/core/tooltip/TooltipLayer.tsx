@@ -1,10 +1,10 @@
 /**
  * @module ui/core/tooltip/TooltipLayer
- * @description Camada global de tooltips em portal (Slate Pro Studio) sempre renderizados acima de modais e diálogos.
+ * @description Camada global de tooltips em portal usando shadcn/ui Tooltip (Radix) com seta e detecção de colisão.
  */
 
-import { OverlayPresence } from '@ui/components/ui/motion/presence-primitives';
-import { TooltipBubble } from '@ui/components/ui/tooltip-bubble';
+import type { CSSProperties } from 'react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@ui/components/ui/tooltip';
 import { useGlobalTooltip } from '../hooks/useGlobalTooltip';
 
 /**
@@ -16,16 +16,37 @@ interface TooltipLayerProps {
 
 /**
  * Camada única montada na raiz da aplicação que converte atributos `title` nativos
- * em tooltips modernos em portal com delay de hover, garantindo z-index acima de modais.
+ * em tooltips shadcn/Radix com seta indicadora e cálculo automático de posição.
  *
  * @param props - Configuração de atraso antes de exibir o tooltip.
- * @returns Balão de tooltip em portal ou `null` quando inativo.
+ * @returns Tooltip posicionado em portal ou `null` quando inativo.
  */
 export function TooltipLayer(props: TooltipLayerProps) {
   const active = useGlobalTooltip(props.delayMs ?? 450);
+  if (!active) return null;
+
+  const { anchorRect, text } = active;
+  const anchorStyle = {
+    '--tooltip-anchor-top': `${anchorRect.top}px`,
+    '--tooltip-anchor-left': `${anchorRect.left}px`,
+    '--tooltip-anchor-width': `${anchorRect.width}px`,
+    '--tooltip-anchor-height': `${anchorRect.height}px`,
+  } as CSSProperties;
+
   return (
-    <OverlayPresence isOpen={active !== null} contentKey={active?.text ?? 'tooltip'} anchor="none">
-      {active && <TooltipBubble text={active.text} anchorRect={active.anchorRect} />}
-    </OverlayPresence>
+    <TooltipProvider delayDuration={0}>
+      <Tooltip open>
+        <TooltipTrigger asChild>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none fixed top-(--tooltip-anchor-top) left-(--tooltip-anchor-left) z-[9998] h-(--tooltip-anchor-height) w-(--tooltip-anchor-width)"
+            style={anchorStyle}
+          />
+        </TooltipTrigger>
+        <TooltipContent side="top" sideOffset={8} collisionPadding={8} className="pointer-events-none">
+          {text}
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   );
 }

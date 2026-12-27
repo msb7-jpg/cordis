@@ -97,10 +97,12 @@ function VolumeSliderControl({
         min={0}
         max={1}
         step={0.01}
-        value={isMuted ? 0 : volume}
+        value={[isMuted ? 0 : volume]}
         aria-label="Volume"
-        onChange={event => onVolumeChange(parseFloat(event.target.value))}
-        className="hidden min-w-8 flex-1 max-w-16 xl:block"
+        onValueChange={([nextVolume]) => {
+          if (nextVolume !== undefined) onVolumeChange(nextVolume);
+        }}
+        className="hidden min-w-10 flex-1 max-w-16 xl:flex"
       />
     </div>
   );

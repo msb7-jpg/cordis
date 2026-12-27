@@ -107,8 +107,10 @@ export function MonitorCalibrationSection({
               max={400}
               step={1}
               aria-label="Deslocamento Horizontal"
-              value={calibration.offsetX}
-              onChange={event => onUpdateCalibration({ offsetX: Number(event.target.value) })}
+              value={[calibration.offsetX]}
+              onValueChange={([nextValue]) => {
+                if (nextValue !== undefined) onUpdateCalibration({ offsetX: nextValue });
+              }}
             />
           </div>
 
@@ -122,8 +124,10 @@ export function MonitorCalibrationSection({
               max={400}
               step={1}
               aria-label="Deslocamento Vertical"
-              value={calibration.offsetY}
-              onChange={event => onUpdateCalibration({ offsetY: Number(event.target.value) })}
+              value={[calibration.offsetY]}
+              onValueChange={([nextValue]) => {
+                if (nextValue !== undefined) onUpdateCalibration({ offsetY: nextValue });
+              }}
             />
           </div>
 
@@ -140,8 +144,10 @@ export function MonitorCalibrationSection({
                 max={1.5}
                 step={0.01}
                 aria-label="Zoom Horizontal"
-                value={calibration.scaleX}
-                onChange={event => onUpdateCalibration({ scaleX: Number(event.target.value) })}
+                value={[calibration.scaleX]}
+                onValueChange={([nextValue]) => {
+                  if (nextValue !== undefined) onUpdateCalibration({ scaleX: nextValue });
+                }}
               />
             </div>
 
@@ -157,8 +163,10 @@ export function MonitorCalibrationSection({
                 max={1.5}
                 step={0.01}
                 aria-label="Zoom Vertical"
-                value={calibration.scaleY}
-                onChange={event => onUpdateCalibration({ scaleY: Number(event.target.value) })}
+                value={[calibration.scaleY]}
+                onValueChange={([nextValue]) => {
+                  if (nextValue !== undefined) onUpdateCalibration({ scaleY: nextValue });
+                }}
               />
             </div>
           </div>

@@ -142,13 +142,12 @@ export function ProjectionThemeModal({ isOpen, onClose, globalTheme }: Projectio
                 max={20}
                 step={1}
                 aria-label="Margem Segura Padrão"
-                value={draft.safeAreaMarginPercent}
-                onChange={event =>
-                  updateDraft(prev => ({
-                    ...prev,
-                    safeAreaMarginPercent: Number(event.target.value),
-                  }))
-                }
+                value={[draft.safeAreaMarginPercent]}
+                onValueChange={([nextValue]) => {
+                  if (nextValue !== undefined) {
+                    updateDraft(prev => ({ ...prev, safeAreaMarginPercent: nextValue }));
+                  }
+                }}
               />
             </div>
           </Surface>

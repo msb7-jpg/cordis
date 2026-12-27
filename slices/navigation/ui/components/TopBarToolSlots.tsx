@@ -131,9 +131,8 @@ export function TopBarToolSlots({ status, tools }: TopBarToolSlotsProps) {
                 return (
                   <ReorderListItem key={entry.id} value={entry.id} radius="md" onDragEnd={commitReorder}>
                     <div data-testid={`pinned-slot-${entry.id}`} className="flex items-center gap-0.5">
-                      <ReorderDragHandle size="md" title="Arrastar para reordenar" />
                       <Button
-                        variant="subtle"
+                        variant="ghost"
                         size="sm"
                         onClick={() => handleToggle(entry.id)}
                         className="min-w-0 flex-1 justify-start overflow-hidden"
@@ -142,6 +141,7 @@ export function TopBarToolSlots({ status, tools }: TopBarToolSlotsProps) {
                         <span className="truncate">{entry.shortLabel}</span>
                         <Check className="ml-auto h-3 w-3 shrink-0 text-live-foreground" />
                       </Button>
+                      <ReorderDragHandle size="md" title="Arrastar para reordenar" />
                     </div>
                   </ReorderListItem>
                 );

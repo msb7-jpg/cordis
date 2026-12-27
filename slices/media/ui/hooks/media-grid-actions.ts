@@ -4,6 +4,7 @@
  */
 
 import type { BackgroundLayer } from '@cordis/core';
+import { toast } from '@ui/components/ui/sonner';
 import { confirmDialog, promptDialog } from '@ui/core/dialog/dialog-store';
 import type { BackgroundMediaScope, MediaItem, MediaType } from '../../contracts/media-contracts';
 import { mediaPlaybackStore } from '../store/media-playback-store';
@@ -92,6 +93,7 @@ function applyMediaBackground(
     loop: isVideo,
     muted: true,
   });
+  toast.success(`"${item.name}" definido como fundo de louvor.`);
 }
 
 async function confirmDeleteSingleMedia(): Promise<boolean> {
@@ -169,8 +171,15 @@ export function createMediaGridActions(deps: MediaGridActionDeps) {
       }
     },
     handleCopyToScope: async (item: MediaItem, targetScope: BackgroundMediaScope) => {
-      await mediaService.copyToScope(item.id, targetScope);
-      deps.invalidateCatalog();
+      try {
+        await mediaService.copyToScope(item.id, targetScope);
+        deps.invalidateCatalog();
+        const destinationLabel = targetScope === 'BIBLE_BG' ? 'Fundo da Bíblia' : 'Fundo de Louvor';
+        toast.success(`"${item.name}" copiado para ${destinationLabel}.`);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'Erro desconhecido';
+        toast.error(`Falha ao copiar "${item.name}": ${message}`);
+      }
     },
     handleDeleteMedia: async (itemId: string) => {
       if (!(await confirmDeleteSingleMedia())) return;

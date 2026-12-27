@@ -123,11 +123,13 @@ export function UnifiedMediaPlayerPanel({ state, className = '' }: UnifiedMediaP
               min={0}
               max={Math.max(view.duration, 0.1)}
               step={0.1}
-              value={Math.min(view.currentTime, view.duration || 0)}
+              value={[Math.min(view.currentTime, view.duration || 0)]}
               disabled={isSeekDisabled}
               aria-label={view.isVideoMode ? 'Progresso do vídeo' : 'Progresso do áudio'}
               data-testid="unified-player-progress"
-              onChange={event => handlers.onSeek(parseFloat(event.target.value))}
+              onValueChange={([nextTime]) => {
+                if (nextTime !== undefined) handlers.onSeek(nextTime);
+              }}
             />
             <div className="flex min-w-0 justify-between font-mono text-2xs tabular-nums text-muted-foreground">
               <span>{formatPlaybackTime(view.currentTime)}</span>

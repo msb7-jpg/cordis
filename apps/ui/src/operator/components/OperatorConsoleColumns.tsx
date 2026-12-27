@@ -8,7 +8,7 @@ import { LiturgyScheduleColumn } from '@slices/liturgy/ui/components/LiturgySche
 import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigation/contracts/projector-contracts';
 import { OutputMonitorPanel } from '@slices/navigation/ui/components/OutputMonitorPanel';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
-import { ResizableSplitPane } from '@ui/components/ui/ResizableSplitPane';
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@ui/components/ui/resizable';
 import type { useOperatorController } from '../hooks/useOperatorController';
 import type { useOperatorModalsAndLiturgy } from '../hooks/useOperatorModalsAndLiturgy';
 import { OperatorWorkspacePanel } from './OperatorWorkspacePanel';
@@ -40,81 +40,83 @@ export function OperatorConsoleColumns({
 }: OperatorConsoleColumnsProps) {
   return (
     <main className="flex flex-1 min-h-0 overflow-hidden">
-      <ResizableSplitPane
-        direction="horizontal"
-        initialSizes={[27, 47, 26]}
-        minSizes={[24, 34, 22]}
-        storageKey="cordis-split-operator-cols"
-        className="h-full w-full"
-      >
-        <LiturgyScheduleColumn
-          projection={{
-            state,
-            selectedLiturgyItemId: modals.selectedLiturgyItemId,
-            onSelectItem: modals.handleSelectItemFromRoteiro,
-            onProjectItem: modals.handleProjectItemFromRoteiro,
-            onProjectMedia: controller.handleProjectMediaFullscreen,
-            onSelectBackground: background => dispatch({ type: 'SET_BACKGROUND', background }),
-            onSelectPptxDeck: controller.handleInspectPptxDeck,
-          }}
-          songs={{
-            selectedSong: controller.currentSong,
-            songs: controller.songs,
-            songQuery: controller.query,
-            onChangeSongQuery: controller.setQuery,
-            isLoadingSongs: controller.isLoadingSongs,
-            selectedSongId: controller.selectedSongId,
-            onSelectSong: controller.handleSelectSong,
-            onProjectSong: controller.handleProjectSongById,
-            onOpenSongImporter: () => modals.openSongImporter(null),
-            onOpenSongHistory: () => (modals.isSongHistoryOpen.value = true),
-          }}
-          bible={{
-            activeBible: controller.activeBible,
-            bibleLookupResult: controller.bibleLookupResult,
-            onSelectBible: controller.handleSelectBible,
-            onOpenBibleExplorer: () => controller.setIsBibleStudioOpen(true),
-          }}
-        />
-        <OperatorWorkspacePanel
-          state={state}
-          workspaceItem={controller.workspaceItem}
-          workspaceFocusedIndex={controller.workspaceFocusedIndex}
-          setWorkspaceFocusedIndex={controller.setWorkspaceFocusedIndex}
-          dispatch={dispatch}
-          songs={{
-            currentSong: controller.currentSong,
-            isLoadingSongDetail: controller.isLoadingSongDetail,
-            onProjectSongStanza: controller.handleProjectSongStanza,
-            onEditSong: modals.openSongImporter,
-          }}
-          bible={{
-            activeBible: controller.activeBible,
-            dualBibleVersion: controller.dualBibleVersion,
-            onChangeDualVersion: controller.handleChangeDualVersion,
-            onSelectBible: controller.handleSelectBible,
-            onProjectBibleVerse: controller.handleProjectBibleVerse,
-            onAddBibleToLiturgy: controller.handleAddBibleToLiturgy,
-            onOpenBibleStudio: () => controller.setIsBibleStudioOpen(true),
-          }}
-          handlers={{
-            onProjectTextSlide: controller.handleProjectTextSlide,
-            onEditNote: modals.openNoteEditor,
-            onDeckRerendered: controller.handleInspectPptxDeck,
-          }}
-        />
-        <OutputMonitorPanel
-          state={state}
-          stageState={stageState}
-          projectorConfig={projectorConfig}
-          globalTheme={globalTheme}
-          isThemeModalOpen={modals.isThemeModalOpen.value}
-          onCloseThemeModal={() => {
-            modals.isThemeModalOpen.value = false;
-          }}
-          onOpenProjectorWindow={modals.openProjectorWindow}
-        />
-      </ResizableSplitPane>
+      <ResizablePanelGroup orientation="horizontal" id="cordis-split-operator-cols" className="h-full w-full">
+        <ResizablePanel id="operator-col-liturgy" defaultSize="27%" minSize="24%" className="min-w-0 min-h-0">
+          <LiturgyScheduleColumn
+            projection={{
+              state,
+              selectedLiturgyItemId: modals.selectedLiturgyItemId,
+              onSelectItem: modals.handleSelectItemFromRoteiro,
+              onProjectItem: modals.handleProjectItemFromRoteiro,
+              onProjectMedia: controller.handleProjectMediaFullscreen,
+              onSelectBackground: background => dispatch({ type: 'SET_BACKGROUND', background }),
+              onSelectPptxDeck: controller.handleInspectPptxDeck,
+            }}
+            songs={{
+              selectedSong: controller.currentSong,
+              songs: controller.songs,
+              songQuery: controller.query,
+              onChangeSongQuery: controller.setQuery,
+              isLoadingSongs: controller.isLoadingSongs,
+              selectedSongId: controller.selectedSongId,
+              onSelectSong: controller.handleSelectSong,
+              onProjectSong: controller.handleProjectSongById,
+              onOpenSongImporter: () => modals.openSongImporter(null),
+              onOpenSongHistory: () => (modals.isSongHistoryOpen.value = true),
+            }}
+            bible={{
+              activeBible: controller.activeBible,
+              bibleLookupResult: controller.bibleLookupResult,
+              onSelectBible: controller.handleSelectBible,
+              onOpenBibleExplorer: () => controller.setIsBibleStudioOpen(true),
+            }}
+          />
+        </ResizablePanel>
+        <ResizableHandle />
+        <ResizablePanel id="operator-col-workspace" defaultSize="47%" minSize="34%" className="min-w-0 min-h-0">
+          <OperatorWorkspacePanel
+            state={state}
+            workspaceItem={controller.workspaceItem}
+            workspaceFocusedIndex={controller.workspaceFocusedIndex}
+            setWorkspaceFocusedIndex={controller.setWorkspaceFocusedIndex}
+            dispatch={dispatch}
+            songs={{
+              currentSong: controller.currentSong,
+              isLoadingSongDetail: controller.isLoadingSongDetail,
+              onProjectSongStanza: controller.handleProjectSongStanza,
+              onEditSong: modals.openSongImporter,
+            }}
+            bible={{
+              activeBible: controller.activeBible,
+              dualBibleVersion: controller.dualBibleVersion,
+              onChangeDualVersion: controller.handleChangeDualVersion,
+              onSelectBible: controller.handleSelectBible,
+              onProjectBibleVerse: controller.handleProjectBibleVerse,
+              onAddBibleToLiturgy: controller.handleAddBibleToLiturgy,
+              onOpenBibleStudio: () => controller.setIsBibleStudioOpen(true),
+            }}
+            handlers={{
+              onProjectTextSlide: controller.handleProjectTextSlide,
+              onEditNote: modals.openNoteEditor,
+              onDeckRerendered: controller.handleInspectPptxDeck,
+            }}
+          />
+        </ResizablePanel>
+        <ResizableHandle />
+        <ResizablePanel id="operator-col-output" defaultSize="26%" minSize="22%" className="min-w-0 min-h-0">
+          <OutputMonitorPanel
+            state={state}
+            stageState={stageState}
+            projectorConfig={projectorConfig}
+            globalTheme={globalTheme}
+            isThemeModalOpen={modals.isThemeModalOpen.value}
+            onCloseThemeModal={() => {
+              modals.isThemeModalOpen.value = false;
+            }}
+            onOpenProjectorWindow={modals.openProjectorWindow}
+          />
+        </ResizablePanel>
+      </ResizablePanelGroup>
     </main>
   );
 }
