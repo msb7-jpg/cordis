@@ -1,14 +1,14 @@
 /**
  * @module slices/songs/ui/components/SongOnlineSearchTab
- * @description Aba de busca online de letras (layout flat sem cards aninhados e ScrollArea ocupando toda a altura do modal).
+ * @description Aba de busca online de letras alinhada ao padrão de `SongSearchList` (ghost rows, sem divisores, ScrollArea full-height).
  */
 
 import { Search, Loader2, Upload } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
+import { Card } from '@ui/components/ui/card';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { SearchInput } from '@ui/components/ui/input';
 import { Label } from '@ui/components/ui/label';
-import { ListItem } from '@ui/components/ui/list-item';
 import { ScrollArea } from '@ui/components/ui/scroll-area';
 import { Separator } from '@ui/components/ui/separator';
 import { Surface } from '@ui/components/ui/surface';
@@ -33,7 +33,7 @@ interface SongOnlineSearchTabProps {
 }
 
 /**
- * Renderiza a busca online de letras com lista flat e pré-visualização full-height sem caixas aninhadas.
+ * Renderiza a busca online de letras com o mesmo ritmo visual de `SongSearchList` e sem caixas aninhadas.
  */
 export function SongOnlineSearchTab({
   query,
@@ -49,7 +49,7 @@ export function SongOnlineSearchTab({
   onSaveDirect,
 }: SongOnlineSearchTabProps) {
   return (
-    <div className="flex h-full min-h-0 flex-1 flex-col gap-3">
+    <div className="flex h-full min-h-0 flex-1 flex-col gap-4">
       <form onSubmit={onSearch} className="flex shrink-0 gap-2">
         <SearchInput
           containerClassName="flex-1"
@@ -65,11 +65,13 @@ export function SongOnlineSearchTab({
 
       <Separator />
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="flex min-h-0 flex-col gap-2">
-          <Label size="caption" tone="muted" uppercase className="shrink-0">
-            Resultados ({results.length})
-          </Label>
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-5 lg:grid-cols-2">
+        <div className="flex min-h-0 flex-col gap-2.5">
+          <div className="shrink-0 px-2">
+            <Label size="caption" tone="muted" uppercase>
+              Resultados ({results.length})
+            </Label>
+          </div>
           {results.length === 0 ? (
             <EmptyState
               size="lg"
@@ -78,22 +80,25 @@ export function SongOnlineSearchTab({
             />
           ) : (
             <ScrollArea className="h-full min-h-0 flex-1">
-              <div className="flex flex-col divide-y divide-border-subtle pr-2" role="list">
-                {results.map(item => (
-                  <ListItem
-                    key={item.id}
-                    role="listitem"
-                    variant="default"
-                    size="md"
-                    active={previewSong?.title === item.title && previewSong?.artist === item.band}
-                    onSelect={() => onSelectResult(item.id)}
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold text-foreground">{item.title}</p>
-                      <p className="truncate text-caption text-muted-foreground">{item.band}</p>
-                    </div>
-                  </ListItem>
-                ))}
+              <div className="flex flex-col gap-1.5 px-1 pb-2 pr-3" role="list">
+                {results.map(item => {
+                  const isSelected = previewSong?.title === item.title && previewSong?.artist === item.band;
+                  return (
+                    <Card
+                      key={item.id}
+                      role="listitem"
+                      variant={isSelected ? 'muted' : 'ghost'}
+                      padding="sm"
+                      gap="2xs"
+                      interactive
+                      onClick={() => onSelectResult(item.id)}
+                      className="flex flex-col"
+                    >
+                      <span className="truncate text-xs font-medium text-foreground">{item.title}</span>
+                      <span className="truncate text-caption text-muted-foreground">{item.band}</span>
+                    </Card>
+                  );
+                })}
               </div>
             </ScrollArea>
           )}
@@ -107,11 +112,13 @@ export function SongOnlineSearchTab({
           ) : previewSong ? (
             <div className="flex min-h-0 flex-1 flex-col gap-3">
               <Surface border="bottom" padding="b-sm" className="shrink-0">
-                <h3 className="text-sm font-semibold text-foreground-strong">{previewSong.title}</h3>
-                <p className="text-caption text-muted-foreground">{previewSong.artist}</p>
+                <div className="px-1">
+                  <h3 className="text-sm font-semibold text-foreground-strong">{previewSong.title}</h3>
+                  <p className="text-caption text-muted-foreground">{previewSong.artist}</p>
+                </div>
               </Surface>
               <ScrollArea className="h-full min-h-0 flex-1">
-                <div className="flex flex-col gap-4 pr-2 text-xs leading-relaxed text-foreground-secondary">
+                <div className="flex flex-col gap-4 px-1 pb-2 pr-3 text-xs leading-relaxed text-foreground-secondary">
                   {previewSong.sections.map(sec => (
                     <div key={sec.id} className="flex flex-col gap-0.5">
                       {sec.lines.map((line, lineIdx) => (
