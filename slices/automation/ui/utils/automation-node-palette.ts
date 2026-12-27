@@ -55,6 +55,13 @@ const NODE_PALETTE_GROUPS: readonly NodePaletteGroup[] = [
         Icon: GitBranch,
       },
       {
+        kind: 'SWITCH',
+        label: 'Switch (Múltiplas Regras)',
+        description: 'Direciona para cenas/ações diferentes (ex.: cores do fundo)',
+        keywords: ['switch', 'router', 'caso', 'cor', 'fundo', 'multi'],
+        Icon: GitBranch,
+      },
+      {
         kind: 'ACTION_DELAY',
         label: 'Aguardar',
         description: 'Pausa antes de executar o próximo nó',

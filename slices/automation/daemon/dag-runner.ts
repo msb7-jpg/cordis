@@ -14,7 +14,7 @@ import type {
   TriggerType,
 } from '../contracts/automation-contracts';
 import type { AutomationRepository } from './automation-repository';
-import { evaluateConditionNode } from './dag-condition-evaluator';
+import { evaluateConditionNode, evaluateSwitchNode } from './dag-condition-evaluator';
 import { buildNodeInputSnapshot, summarizeNodeResult, truncateTraceText } from './dag-trace-helpers';
 import type { ObsClient } from './obs-client';
 
@@ -55,6 +55,7 @@ export class DagRunner {
   private obsClient: ObsClient | null;
   private fsmDispatch: ((command: ActionCommand) => void) | null;
   private onNotify: NotifyOperatorHandler | null;
+  private resolveBackgroundName: ((source: string) => string) | undefined;
   private history: ExecutionHistoryEntry[] = [];
 
   /**
@@ -64,17 +65,20 @@ export class DagRunner {
    * @param obsClient - Cliente opcional do OBS Studio.
    * @param fsmDispatch - Despachante opcional de comandos da FSM interna.
    * @param onNotify - Emissor opcional de notificações toast ao operador via WebSocket.
+   * @param resolveBackgroundName - Resolvedor opcional de nome legível de arquivo de fundo.
    */
   constructor(
     repository: AutomationRepository,
     obsClient: ObsClient | null = null,
     fsmDispatch: ((command: ActionCommand) => void) | null = null,
     onNotify: NotifyOperatorHandler | null = null,
+    resolveBackgroundName?: (source: string) => string,
   ) {
     this.repository = repository;
     this.obsClient = obsClient;
     this.fsmDispatch = fsmDispatch;
     this.onNotify = onNotify;
+    this.resolveBackgroundName = resolveBackgroundName;
   }
 
   /**
@@ -183,11 +187,13 @@ export class DagRunner {
     const startedAtIso = new Date(startedAtMs).toISOString();
     const inputSnapshot = buildNodeInputSnapshot(currentNode, context.triggerType, context.state);
     let conditionResult: boolean | null = null;
+    let matchedCaseId: string | undefined;
     trace.executed += 1;
 
     try {
       const actionResult = await this.executeNodeAction(currentNode, context);
       conditionResult = actionResult.conditionResult;
+      matchedCaseId = actionResult.matchedCaseId;
       const finishedAtMs = Date.now();
       trace.steps.push({
         nodeId: currentNode.id,
@@ -197,7 +203,7 @@ export class DagRunner {
         status: 'success',
         conditionResult: conditionResult ?? undefined,
         durationMs: Math.max(0, finishedAtMs - startedAtMs),
-        summary: summarizeNodeResult(currentNode, conditionResult),
+        summary: summarizeNodeResult(currentNode, conditionResult, matchedCaseId),
         startedAt: startedAtIso,
         finishedAt: new Date(finishedAtMs).toISOString(),
         input: inputSnapshot,
@@ -225,9 +231,15 @@ export class DagRunner {
 
     const outgoingEdges = graph.edges.filter(edge => {
       if (edge.source !== nodeId) return false;
-      if (currentNode.kind !== 'CONDITION') return true;
-      if (conditionResult === null) return false;
-      return edge.conditionOutcome === 'always' || edge.conditionOutcome === String(conditionResult);
+      if (currentNode.kind === 'CONDITION') {
+        if (conditionResult === null) return false;
+        return edge.conditionOutcome === 'always' || edge.conditionOutcome === String(conditionResult);
+      }
+      if (currentNode.kind === 'SWITCH') {
+        if (!matchedCaseId) return false;
+        return edge.switchCaseId === matchedCaseId || (!edge.switchCaseId && edge.conditionOutcome === 'always');
+      }
+      return true;
     });
 
     if (outgoingEdges.length > 0) {
@@ -240,10 +252,23 @@ export class DagRunner {
   private async executeNodeAction(
     currentNode: AutomationNode,
     context: AutomationExecutionContext,
-  ): Promise<{ conditionResult: boolean | null; output: Record<string, unknown> }> {
+  ): Promise<{ conditionResult: boolean | null; matchedCaseId?: string; output: Record<string, unknown> }> {
+    const evalContext = this.resolveBackgroundName ? { resolveBackgroundName: this.resolveBackgroundName } : undefined;
     if (currentNode.kind === 'CONDITION') {
-      const verdict = evaluateConditionNode(currentNode, context.state);
+      const verdict = evaluateConditionNode(currentNode, context.state, evalContext);
       return { conditionResult: verdict, output: { result: verdict } };
+    }
+    if (currentNode.kind === 'SWITCH') {
+      const switchResult = evaluateSwitchNode(currentNode, context.state, evalContext);
+      return {
+        conditionResult: null,
+        matchedCaseId: switchResult.matchedCaseId,
+        output: {
+          matchedCaseId: switchResult.matchedCaseId,
+          actualValue: switchResult.actualValue,
+          expectedValue: switchResult.expectedValue,
+        },
+      };
     }
     if (currentNode.kind === 'ACTION_OBS') {
       const output = await this.executeObsAction(currentNode);
@@ -275,15 +300,13 @@ export class DagRunner {
     }
     const config = node.actionObsConfig;
     if (!config) return { skipped: true, reason: 'Configuração OBS ausente' };
-    const payload: Record<string, unknown> = {};
-    if (config.sceneName) payload.sceneName = config.sceneName;
-    if (config.sceneItemId !== undefined) payload.sceneItemId = config.sceneItemId;
-    if (config.sceneItemEnabled !== undefined) payload.sceneItemEnabled = config.sceneItemEnabled;
-    if (config.inputName) payload.inputName = config.inputName;
-    if (config.inputMuted !== undefined) payload.inputMuted = config.inputMuted;
-    logger.info({ operation: config.requestType, payload }, 'Despachando comando OBS v5');
-    const responseData = await this.obsClient.sendRequest(config.requestType, payload, 1000);
-    return { sent: true, requestType: config.requestType, response: responseData ?? null };
+    const { requestType, ...obsParams } = config;
+    const payload = Object.fromEntries(
+      Object.entries(obsParams).filter(([, value]) => value !== undefined && value !== ''),
+    );
+    logger.info({ operation: requestType, payload }, 'Despachando comando OBS v5');
+    const responseData = await this.obsClient.sendRequest(requestType, payload, 1000);
+    return { sent: true, requestType, response: responseData ?? null };
   }
 
   private async executeHttpAction(node: AutomationNode): Promise<Record<string, unknown>> {
@@ -317,12 +340,12 @@ export class DagRunner {
       this.fsmDispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: config.outputControlTarget });
     } else if (config.commandType === 'SET_BACKGROUND' && config.backgroundSource) {
       this.fsmDispatch({ type: 'SET_BACKGROUND', background: resolveBackgroundLayer(config.backgroundSource) });
-    } else if (config.commandType === 'NAV_NEXT') {
-      this.fsmDispatch({ type: 'NAV_NEXT' });
-    } else if (config.commandType === 'NAV_PREV') {
-      this.fsmDispatch({ type: 'NAV_PREV' });
-    } else if (config.commandType === 'CLEAR_SCREEN') {
-      this.fsmDispatch({ type: 'CLEAR_SCREEN' });
+    } else if (
+      config.commandType === 'NAV_NEXT' ||
+      config.commandType === 'NAV_PREV' ||
+      config.commandType === 'CLEAR_SCREEN'
+    ) {
+      this.fsmDispatch({ type: config.commandType });
     }
     return { dispatched: true, commandType: config.commandType, target: config.outputControlTarget ?? null };
   }

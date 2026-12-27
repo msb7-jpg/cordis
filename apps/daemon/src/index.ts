@@ -67,11 +67,21 @@ const trashRepo = new TrashRepository(paths.dataDir);
 const obsClient = new ObsClient(automationRepo.load().obsConnection);
 obsClient.connect();
 const wsHandler = createWebSocketHandler({ fsm, stageEngine, displayRepo, operatorSessionNonce, logger });
+const MEDIA_STREAM_PREFIX = '/api/media/stream/' as const;
+const resolveBackgroundName = (source: string): string => {
+  const trimmed = source.trim();
+  if (!trimmed.startsWith(MEDIA_STREAM_PREFIX)) return trimmed;
+  const mediaId = trimmed.slice(MEDIA_STREAM_PREFIX.length);
+  const found = mediaRepo.listMedia().find(item => item.id === mediaId);
+  return found?.name || mediaId || trimmed;
+};
+
 const dagRunner = new DagRunner(
   automationRepo,
   obsClient,
   command => fsm.dispatch(command),
   toastPayload => wsHandler.publishOperatorToast(toastPayload),
+  resolveBackgroundName,
 );
 
 songRepo.seedIfEmpty(defaultSongs as Song[]);

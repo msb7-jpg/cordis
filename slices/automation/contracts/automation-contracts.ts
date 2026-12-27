@@ -16,7 +16,13 @@ import { z } from 'zod';
 /**
  * Schema Zod para tipos de gatilhos suportados pelo motor de automação.
  */
-const TriggerTypeSchema = z.enum(['ON_SLIDE_CHANGE', 'ON_ITEM_SELECT', 'ON_OUTPUT_CONTROL', 'ON_HTTP_WEBHOOK']);
+const TriggerTypeSchema = z.enum([
+  'ON_SLIDE_CHANGE',
+  'ON_ITEM_SELECT',
+  'ON_OUTPUT_CONTROL',
+  'ON_BACKGROUND_CHANGE',
+  'ON_HTTP_WEBHOOK',
+]);
 
 /**
  * Tipo de gatilho suportado pelo motor de automação DAG.
@@ -105,7 +111,7 @@ const ActionHttpPayloadSchema = z.object({
  */
 const ActionFsmPayloadSchema = z.object({
   commandType: z.enum(['NAV_NEXT', 'NAV_PREV', 'CLEAR_SCREEN', 'TOGGLE_OUTPUT_CONTROL', 'SET_BACKGROUND']),
-  outputControlTarget: z.enum(['blackout', 'clearText', 'clearBg', 'freeze']).optional(),
+  outputControlTarget: z.enum(['blackout', 'clearText', 'clearBg', 'showWallpaper', 'freeze']).optional(),
   backgroundSource: z.string().optional(),
 });
 
@@ -141,11 +147,40 @@ const ActionNotifyPayloadSchema = z.object({
 export type ActionNotifyPayload = z.infer<typeof ActionNotifyPayloadSchema>;
 
 /**
+ * Schema Zod para uma regra individual dentro de um nó `SWITCH`.
+ */
+const SwitchCaseSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().optional(),
+  operator: ConditionOperatorSchema.default('contains'),
+  value: z.string(),
+});
+
+/**
+ * Regra individual dentro de um nó `SWITCH`.
+ */
+export type SwitchCase = z.infer<typeof SwitchCaseSchema>;
+
+/**
+ * Schema Zod para configuração de roteamento múltiplo em nó `SWITCH` (first-match-wins).
+ */
+const SwitchConfigSchema = z.object({
+  field: z.string().default('backgroundName'),
+  cases: z.array(SwitchCaseSchema).default([]),
+});
+
+/**
+ * Configuração de roteamento múltiplo em nó `SWITCH`.
+ */
+export type SwitchConfig = z.infer<typeof SwitchConfigSchema>;
+
+/**
  * Schema Zod para categoria e discriminador do nó no DAG.
  */
 const AutomationNodeKindSchema = z.enum([
   'TRIGGER',
   'CONDITION',
+  'SWITCH',
   'ACTION_OBS',
   'ACTION_HTTP',
   'ACTION_FSM',
@@ -180,6 +215,7 @@ const AutomationNodeSchema = z.object({
       value: z.string().default('SONG'),
     })
     .optional(),
+  switchConfig: SwitchConfigSchema.optional(),
   actionObsConfig: ActionObsPayloadSchema.optional(),
   actionHttpConfig: ActionHttpPayloadSchema.optional(),
   actionFsmConfig: ActionFsmPayloadSchema.optional(),
@@ -200,6 +236,7 @@ const AutomationEdgeSchema = z.object({
   source: z.string().min(1),
   target: z.string().min(1),
   conditionOutcome: z.enum(['true', 'false', 'always']).default('always'),
+  switchCaseId: z.string().optional(),
 });
 
 /**
@@ -368,71 +405,40 @@ export function validateGraphAcyclic(
 export const DEFAULT_AUTOMATION_GRAPH: AutomationGraph = {
   version: 1,
   enabled: true,
-  obsConnection: {
-    host: 'localhost',
-    port: 4455,
-    autoReconnect: true,
-  },
+  obsConnection: { host: 'localhost', port: 4455, autoReconnect: true },
   nodes: [
     {
       id: 'trigger-slide',
       kind: 'TRIGGER',
       label: 'Troca de Slide',
       position: { x: 50, y: 100 },
-      triggerConfig: {
-        type: 'ON_SLIDE_CHANGE',
-      },
+      triggerConfig: { type: 'ON_SLIDE_CHANGE' },
     },
     {
       id: 'filter-mode-song',
       kind: 'CONDITION',
       label: 'Modo é Louvor?',
       position: { x: 280, y: 100 },
-      conditionConfig: {
-        field: 'mode',
-        operator: 'equals',
-        value: 'SONG',
-      },
+      conditionConfig: { field: 'mode', operator: 'equals', value: 'SONG' },
     },
     {
       id: 'action-obs-worship',
       kind: 'ACTION_OBS',
       label: 'OBS: Cena Louvor',
       position: { x: 520, y: 60 },
-      actionObsConfig: {
-        requestType: 'SetCurrentProgramScene',
-        sceneName: 'Cena Louvor',
-      },
+      actionObsConfig: { requestType: 'SetCurrentProgramScene', sceneName: 'Cena Louvor' },
     },
     {
       id: 'action-obs-preacher',
       kind: 'ACTION_OBS',
       label: 'OBS: Cena Palco',
       position: { x: 520, y: 160 },
-      actionObsConfig: {
-        requestType: 'SetCurrentProgramScene',
-        sceneName: 'Cena Pastor',
-      },
+      actionObsConfig: { requestType: 'SetCurrentProgramScene', sceneName: 'Cena Pastor' },
     },
   ],
   edges: [
-    {
-      id: 'edge-1',
-      source: 'trigger-slide',
-      target: 'filter-mode-song',
-      conditionOutcome: 'always',
-    },
-    {
-      id: 'edge-2',
-      source: 'filter-mode-song',
-      target: 'action-obs-worship',
-      conditionOutcome: 'true',
-    },
-    {
-      id: 'edge-3',
-      source: 'filter-mode-song',
-      target: 'action-obs-preacher',
-      conditionOutcome: 'false',
-    },
+    { id: 'edge-1', source: 'trigger-slide', target: 'filter-mode-song', conditionOutcome: 'always' },
+    { id: 'edge-2', source: 'filter-mode-song', target: 'action-obs-worship', conditionOutcome: 'true' },
+    { id: 'edge-3', source: 'filter-mode-song', target: 'action-obs-preacher', conditionOutcome: 'false' },
   ],
 };

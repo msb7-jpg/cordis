@@ -13,6 +13,7 @@ import type { AutomationNode, TriggerType } from '../../contracts/automation-con
 import { TRIGGER_CATALOG } from '../../contracts/automation-field-catalog';
 import { AutomationActionFields } from './AutomationActionFields';
 import { AutomationConditionFields } from './AutomationConditionFields';
+import { AutomationSwitchFields } from './AutomationSwitchFields';
 
 interface AutomationNodeInspectorProps {
   node: AutomationNode;
@@ -120,6 +121,7 @@ export function AutomationNodeInspector({
 
       {node.kind === 'TRIGGER' && <TriggerNodeFields node={node} onUpdateNode={onUpdateNode} />}
       {node.kind === 'CONDITION' && <AutomationConditionFields node={node} onUpdateNode={onUpdateNode} />}
+      {node.kind === 'SWITCH' && <AutomationSwitchFields node={node} onUpdateNode={onUpdateNode} />}
       <AutomationActionFields node={node} onUpdateNode={onUpdateNode} />
 
       <Surface border="top" padding="t-md" gap="sm" className="mt-auto flex">
