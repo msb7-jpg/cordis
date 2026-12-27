@@ -1,15 +1,14 @@
 /**
  * @module ui/components/ui/refresh-button
- * @description Botão stateful de atualização/recarga cujo ícone gira suavemente ao clicar ou continuamente enquanto `isLoading`.
+ * @description Botão stateful de atualização/recarga com início suave, giro contínuo em `isLoading` e desaceleração até parada total.
  */
 
 import type { MouseEvent, ReactNode } from 'react';
-import { useSignal } from '@preact/signals-react';
 import { m } from 'motion/react';
 import { cn } from '@ui/lib/utils';
 import { Button, type ButtonProps } from './button';
 import { RefreshCw, RotateCcw } from './icons';
-import { STUDIO_EASE } from './motion/tokens';
+import { useSmoothSpin } from './motion/hooks/use-smooth-spin';
 
 /** Propriedades do `RefreshButton`. */
 export interface RefreshButtonProps extends Omit<ButtonProps, 'children'> {
@@ -22,8 +21,7 @@ export interface RefreshButtonProps extends Omit<ButtonProps, 'children'> {
 }
 
 /**
- * Botão com ícone stateful (`RefreshCw`/`RotateCcw`) que executa uma rotação suave de 360° a cada clique
- * (ou apenas enquanto `isLoading` quando `spinOnClick={false}` para ações protegidas por confirmação).
+ * Botão com ícone stateful (`RefreshCw`/`RotateCcw`) que acelera suavemente e desacelera até 360° completos.
  */
 export function RefreshButton({
   iconVariant = 'refresh',
@@ -35,13 +33,13 @@ export function RefreshButton({
   children,
   ...props
 }: RefreshButtonProps) {
-  const spinCount = useSignal<number>(0);
-  const direction = iconVariant === 'reset' ? -1 : 1;
+  const direction: 1 | -1 = iconVariant === 'reset' ? -1 : 1;
   const Icon = iconVariant === 'reset' ? RotateCcw : RefreshCw;
+  const { rotation, triggerSpin } = useSmoothSpin(isLoading, direction);
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     if (spinOnClick) {
-      spinCount.value += 1;
+      triggerSpin();
     }
     onClick?.(event);
   };
@@ -49,11 +47,10 @@ export function RefreshButton({
   return (
     <Button {...props} onClick={handleClick}>
       <m.span
-        animate={{ rotate: spinCount.value * 360 * direction }}
-        transition={{ duration: 0.55, ease: STUDIO_EASE }}
-        className="inline-flex shrink-0 items-center justify-center"
+        style={{ rotate: rotation }}
+        className="inline-flex shrink-0 items-center justify-center will-change-transform"
       >
-        <Icon className={cn('h-3.5 w-3.5', isLoading && 'animate-spin', iconClassName)} strokeWidth={strokeWidth} />
+        <Icon className={cn('h-3.5 w-3.5', iconClassName)} strokeWidth={strokeWidth} />
       </m.span>
       {children}
     </Button>

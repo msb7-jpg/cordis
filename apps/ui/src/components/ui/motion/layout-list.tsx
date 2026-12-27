@@ -69,11 +69,7 @@ export interface AnimatedToolbarSlotsProps {
  * Contêiner de presença para ícones dinâmicos na barra superior com expansão suave para a direita.
  */
 export function AnimatedToolbarSlots({ children }: AnimatedToolbarSlotsProps) {
-  return (
-    <AnimatePresence initial={false} mode="popLayout">
-      {children}
-    </AnimatePresence>
-  );
+  return <AnimatePresence initial={false}>{children}</AnimatePresence>;
 }
 
 export interface AnimatedToolbarSlotProps {
@@ -82,19 +78,18 @@ export interface AnimatedToolbarSlotProps {
 }
 
 /**
- * Item animado individual de barra de ferramentas com entrada/saída suave e reposicionamento spring.
+ * Item animado individual de barra de ferramentas com entrada/saída suave sem salto de gap nos irmãos.
  */
 export function AnimatedToolbarSlot({ className, children }: AnimatedToolbarSlotProps) {
   return (
     <m.div
-      layout="position"
-      initial={{ opacity: 0, scale: 0.72, x: -6 }}
-      animate={{ opacity: 1, scale: 1, x: 0 }}
-      exit={{ opacity: 0, scale: 0.72, x: -6 }}
-      transition={STUDIO_TRANSITION.tactileSpring}
-      className={cn('shrink-0 will-change-transform', className)}
+      initial={{ opacity: 0, width: 0, scale: 0.78 }}
+      animate={{ opacity: 1, width: 'auto', scale: 1 }}
+      exit={{ opacity: 0, width: 0, scale: 0.78 }}
+      transition={STUDIO_TRANSITION.fast}
+      className={cn('shrink-0 overflow-hidden will-change-transform', className)}
     >
-      {children}
+      <div className="pl-1">{children}</div>
     </m.div>
   );
 }
