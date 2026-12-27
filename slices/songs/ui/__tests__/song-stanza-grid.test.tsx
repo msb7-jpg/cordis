@@ -29,7 +29,7 @@ const mockSong: Song = {
 describe('SongStanzaGrid', () => {
   it('renderiza o cabeçalho em 2 linhas sem rótulo Título, sem travessão, sem 00 e sem contagem de estrofes', async () => {
     await renderInHappyDom(<SongStanzaGrid song={mockSong} />, ({ container }) => {
-      expect(container.querySelector('[data-testid="song-cover-card"]')).not.toBeNull();
+      expect(container.querySelector('[data-testid="song-cover-card"]')).toBeNull();
       expect(container.textContent).not.toContain('Título');
       expect(container.textContent).not.toContain('—');
       expect(container.textContent).toContain('Maranata');
@@ -62,7 +62,7 @@ describe('SongStanzaGrid', () => {
     );
   });
 
-  it('aciona callbacks reais ao clicar no botão Editar e ao clicar/duplo-clicar na capa e estrofes', async () => {
+  it('aciona callbacks reais ao clicar no botão Editar e ao clicar/duplo-clicar nas estrofes (título sem interação)', async () => {
     const onEditSong = mock(() => undefined);
     const onSelectStanza = mock((_slideIndex: number) => undefined);
     const onProjectStanza = mock((_slideIndex: number) => undefined);
@@ -75,18 +75,13 @@ describe('SongStanzaGrid', () => {
         onProjectStanza={onProjectStanza}
       />,
       ({ container, click, doubleClick }) => {
-        const editButton = container.querySelector('button[title="Editar letra, título e fundo desta música"]');
+        const editButton = Array.from(container.querySelectorAll('button')).find(btn =>
+          btn.textContent?.includes('Editar'),
+        );
         expect(editButton?.textContent).toContain('Editar');
         click(editButton!);
         expect(onEditSong).toHaveBeenCalledTimes(1);
         expect(onEditSong).toHaveBeenCalledWith(mockSong);
-
-        const coverCard = container.querySelector('[data-testid="song-cover-card"]');
-        click(coverCard!);
-        expect(onSelectStanza).toHaveBeenCalledWith(0);
-
-        doubleClick(coverCard!);
-        expect(onProjectStanza).toHaveBeenCalledWith(0);
 
         const stanzaCards = container.querySelectorAll('[role="button"]');
         const firstStanza = stanzaCards[0];

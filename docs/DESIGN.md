@@ -60,6 +60,9 @@ Defined in [`apps/ui/src/index.css`](../apps/ui/src/index.css) and enforced mech
     - `Resizable` (`react-resizable-panels` v4): percentage sizes **must** be strings (`"27%"`), never bare numbers (bare numbers are interpreted as pixels).
     - **Minimalist Scrollbars:** hide native arrow buttons globally (`*::-webkit-scrollbar-button { display: none }`).
     - **Optimistic Reordering:** update TanStack Query cache **synchronously** in `onMutate` (before clearing drag preview state, with rollback in `onError`) so consecutive swaps never flash backward.
+    - **Tooltip Hygiene:** Only add `title` tooltips when hiding essential info: (1) icon-only controls with no visible text, (2) keyboard shortcuts not rendered inline, or (3) non-obvious interactions (e.g., `Shift+Clique`). Never duplicate visible button labels or `<Kbd>` badges with redundant tooltips.
+    - **Tab Switch Single-Animation Owner:** Never wrap `<MediaGridPanel>` or `<PptxFilesPanel>` inside an outer `<PresencePanel>` — they own their internal content transitions, keeping toolbars and scroll containers mounted without remount jank.
+    - **Stable Press Feedback:** Avoid combining `active:translate-y-px` + `active:scale-[0.97]` on wide buttons (causes subpixel text jitter); use `active:brightness-95 active:shadow-inner`. For async primary actions, prefer `StatefulButton` (`idle` / `pending` / `success` / `error`).
 - **Compound Slot Convention:** Core primitives expose `data-slot` attributes (`surface`, `container`, `stack`, `button`, `card*`, `modal-*`, `segmented-control*`, `aspect-fit-stage`, `aspect-fit-frame`) for semantic composition and predictable styling boundaries.
 
 *(Note: `apps/broadcast` remains on Tailwind v3.4 as a standalone transparent OBS overlay and is outside `@shadcn/lint` scope.)*

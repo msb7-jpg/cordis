@@ -5,6 +5,7 @@
 
 import { Palette } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
+import { StatefulButton } from '@ui/components/ui/stateful-button';
 import { ColorInput } from '@ui/components/ui/color-input';
 import { Field } from '@ui/components/ui/label';
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '@ui/components/ui/modal';
@@ -162,9 +163,14 @@ export function ProjectionThemeModal({ isOpen, onClose, globalTheme }: Projectio
           <Button variant="secondary" size="sm" onClick={onClose}>
             Fechar
           </Button>
-          <Button size="sm" disabled={isSaving} onClick={() => void saveTheme()}>
-            {isSaving ? 'Salvando...' : 'Salvar Tema Global'}
-          </Button>
+          <StatefulButton
+            size="sm"
+            status={isSaving ? 'pending' : 'idle'}
+            pendingLabel="Salvando..."
+            onClick={() => void saveTheme()}
+          >
+            Salvar Tema Global
+          </StatefulButton>
         </div>
       </ModalFooter>
     </Modal>

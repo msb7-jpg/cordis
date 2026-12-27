@@ -36,29 +36,15 @@ export function SongStanzaGrid({
   return (
     <div className="flex flex-col gap-2">
       <div className="mb-1 flex items-center justify-between gap-2 text-ui">
-        <Button
-          variant="unstyled"
-          size="fill"
-          data-testid="song-cover-card"
-          onClick={() => onSelectStanza?.(0)}
-          onDoubleClick={() => onProjectStanza?.(0)}
-          title="Clique para focar ou duplo clique para projetar a capa"
-          className="flex min-w-0 flex-1 flex-col items-start text-left"
-        >
+        <div className="flex min-w-0 flex-1 flex-col items-start text-left">
           <span className="w-full truncate font-semibold leading-tight tracking-tight text-foreground">
             {song.title}
           </span>
           {song.artist && (
             <span className="w-full truncate text-caption font-normal text-muted-foreground">{song.artist}</span>
           )}
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => onEditSong?.(song)}
-          title="Editar letra, título e fundo desta música"
-          className="shrink-0"
-        >
+        </div>
+        <Button variant="ghost" size="sm" onClick={() => onEditSong?.(song)} className="shrink-0">
           <Pencil className="h-3 w-3" strokeWidth={1.75} />
           <span>Editar</span>
         </Button>

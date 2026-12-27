@@ -67,7 +67,7 @@ export function TextNoteWorkspacePanel({
                 <Tv className="h-3.5 w-3.5" strokeWidth={1.75} />
                 <span>Enviar ao Palco</span>
               </Button>
-              <Button variant="ghost" size="sm" onClick={onEditNote} title="Editar esta anotação">
+              <Button variant="ghost" size="sm" onClick={onEditNote}>
                 <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} />
                 <span>Editar</span>
               </Button>

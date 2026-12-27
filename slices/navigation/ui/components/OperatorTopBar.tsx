@@ -55,13 +55,7 @@ function TopBarUpdateButton({
 function TopBarSearchCenter({ onOpenSpotlight }: { onOpenSpotlight: () => void }) {
   return (
     <div className="flex max-w-lg flex-1 items-center justify-center gap-2">
-      <Button
-        variant="secondary"
-        size="default"
-        onClick={onOpenSpotlight}
-        title="Busca rápida de músicas, versículos e ações (Ctrl+K)"
-        className="min-w-0 flex-1 justify-between"
-      >
+      <Button variant="secondary" size="default" onClick={onOpenSpotlight} className="min-w-0 flex-1 justify-between">
         <span className="flex min-w-0 items-center gap-2 truncate">
           <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
           <span className="truncate text-muted-foreground">Buscar louvor, versículo ou mídia...</span>
@@ -115,7 +109,6 @@ export function OperatorTopBar({ status, event, tools }: OperatorTopBarProps) {
         <div
           data-tauri-drag-region
           className="flex shrink-0 items-center gap-2 text-xs font-semibold tracking-tight text-foreground"
-          title="Cordis — Console de Projeção"
         >
           <img src="/favicon.svg?v=2" alt="" className="pointer-events-none h-6 w-6 shrink-0 rounded-md" />
           <span className="pointer-events-none hidden font-medium text-foreground-soft sm:inline">Cordis</span>
