@@ -36,6 +36,7 @@ installReloadGuard({
     return confirmDialog({
       title: 'Recarregar console do operador?',
       description,
+      icon: 'refresh',
       confirmLabel: 'Recarregar mesmo assim',
       cancelLabel: 'Continuar ao vivo',
       destructive: isAudioPlaying,

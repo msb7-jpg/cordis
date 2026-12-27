@@ -13,10 +13,14 @@ interface PromptDialogOptions {
   cancelLabel?: string;
 }
 
+/** Ícone exibido no cabeçalho do diálogo de confirmação global. */
+export type ConfirmDialogIcon = 'alert' | 'refresh';
+
 /** Opções para exibir um diálogo de confirmação. */
 interface ConfirmDialogOptions {
   title: string;
   description: string;
+  icon?: ConfirmDialogIcon;
   confirmLabel?: string;
   cancelLabel?: string;
   destructive?: boolean;

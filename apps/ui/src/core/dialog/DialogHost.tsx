@@ -5,7 +5,7 @@
 
 import { useSyncExternalStore } from 'react';
 import { useSignal } from '@preact/signals-react';
-import { AlertTriangle, MessageSquareText } from '@ui/components/ui/icons';
+import { AlertTriangle, MessageSquareText, RefreshCw } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Input } from '@ui/components/ui/input';
 import { Label } from '@ui/components/ui/label';
@@ -61,13 +61,16 @@ function PromptDialogBody({ request }: { request: ActivePromptRequest }) {
 }
 
 function ConfirmDialogBody({ request }: { request: ActiveConfirmRequest }) {
+  const headerIcon =
+    request.icon === 'refresh' ? (
+      <RefreshCw className="h-4 w-4" strokeWidth={1.75} />
+    ) : (
+      <AlertTriangle className="h-4 w-4" strokeWidth={1.75} />
+    );
+
   return (
     <>
-      <ModalHeader
-        icon={<AlertTriangle className="h-4 w-4" strokeWidth={1.75} />}
-        title={request.title}
-        onClose={() => dialogStore.dismissCurrent()}
-      />
+      <ModalHeader icon={headerIcon} title={request.title} onClose={() => dialogStore.dismissCurrent()} />
       <ModalBody padding="md">
         <p className="text-xs leading-relaxed text-foreground-soft">{request.description}</p>
       </ModalBody>
