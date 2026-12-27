@@ -15,9 +15,11 @@ import { OperatorView } from './operator/OperatorView';
 import { ProjectorView } from './projector/ProjectorView';
 import { RemoteTokenGate } from './remote/RemoteTokenGate';
 import { DialogHost } from './core/dialog/DialogHost';
+import { AppErrorBoundary } from './core/errors/AppErrorBoundary';
 import { useOperatorToastBridge } from './core/hooks/useOperatorToastBridge';
 import { Toaster } from './components/ui/sonner';
 import { TooltipLayer } from './core/tooltip/TooltipLayer';
+import { TourHost } from './core/tour/TourHost';
 import { StageView } from '@slices/stage/ui/components/StageView';
 import { PreacherRemoteView } from '@slices/remote/ui/components/PreacherRemoteView';
 import { OperatorRemoteView } from '@slices/remote/ui/components/OperatorRemoteView';
@@ -65,67 +67,53 @@ export function App() {
     );
   }
 
+  const viewProps = { state, stageState, projectorConfig, globalTheme };
+
   if (path === APP_ROUTE.PROJECTOR) {
     return (
-      <ProjectorView
-        state={state}
-        stageState={stageState}
-        projectorConfig={projectorConfig}
-        globalTheme={globalTheme}
-        dispatch={dispatch}
-      />
+      <AppErrorBoundary scope="Telão de Projeção">
+        <ProjectorView {...viewProps} dispatch={dispatch} />
+      </AppErrorBoundary>
     );
   }
 
   if (path === APP_ROUTE.STAGE) {
-    return <StageView state={state} stageState={stageState} />;
+    return (
+      <AppErrorBoundary scope="Retorno de Palco">
+        <StageView state={state} stageState={stageState} />
+      </AppErrorBoundary>
+    );
   }
 
   if (path === APP_ROUTE.REMOTE_PREACHER) {
     return (
-      <RemoteTokenGate requiredRole="preacher">
-        {remoteDispatch => (
-          <PreacherRemoteView
-            state={state}
-            stageState={stageState}
-            projectorConfig={projectorConfig}
-            globalTheme={globalTheme}
-            dispatch={remoteDispatch}
-          />
-        )}
-      </RemoteTokenGate>
+      <AppErrorBoundary scope="Controle Remoto">
+        <RemoteTokenGate requiredRole="preacher">
+          {remoteDispatch => <PreacherRemoteView {...viewProps} dispatch={remoteDispatch} />}
+        </RemoteTokenGate>
+      </AppErrorBoundary>
     );
   }
 
   if (path === APP_ROUTE.REMOTE_OPERATOR) {
     return (
-      <RemoteTokenGate requiredRole="operator">
-        {remoteDispatch => (
-          <OperatorRemoteView
-            state={state}
-            stageState={stageState}
-            projectorConfig={projectorConfig}
-            globalTheme={globalTheme}
-            dispatch={remoteDispatch}
-          />
-        )}
-      </RemoteTokenGate>
+      <AppErrorBoundary scope="Controle Remoto">
+        <RemoteTokenGate requiredRole="operator">
+          {remoteDispatch => <OperatorRemoteView {...viewProps} dispatch={remoteDispatch} />}
+        </RemoteTokenGate>
+      </AppErrorBoundary>
     );
   }
 
   return (
     <>
-      <OperatorView
-        state={state}
-        stageState={stageState}
-        projectorConfig={projectorConfig}
-        globalTheme={globalTheme}
-        connected={connected}
-        dispatch={dispatch}
-      />
+      <AppErrorBoundary scope="Console do Operador">
+        <OperatorView {...viewProps} connected={connected} dispatch={dispatch} />
+      </AppErrorBoundary>
       <DialogHost />
       <Toaster />
       <TooltipLayer />
+      <TourHost />
     </>
   );
 }
