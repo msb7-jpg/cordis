@@ -8,6 +8,7 @@ import { extractMediaIdFromSrc, getMediaThumbUrl } from '@slices/media/ui/servic
 import { PresencePanel } from '@ui/components/ui/motion/presence-primitives';
 import { Surface } from '@ui/components/ui/surface';
 import { resolveEffectiveProjectionBackground, type GlobalThemeConfig } from '../../contracts/projector-contracts';
+import { useFrozenState } from '../hooks/useFrozenState';
 
 /**
  * Propriedades da aura difusa reativa ao fundo ativo da projeção.
@@ -34,9 +35,10 @@ function resolveGlowImageUrl(state: ScreenState, globalTheme?: GlobalThemeConfig
  * Renderiza uma aura radial saturada e desfocada que se dissolve nas bordas sem parecer uma cópia do fundo.
  */
 export function PreviewAmbientGlow({ state, globalTheme = null }: PreviewAmbientGlowProps) {
-  const isDarkOrEmpty = state.outputControl.blackout || state.mode === 'EMPTY';
-  const imageUrl = isDarkOrEmpty ? null : resolveGlowImageUrl(state, globalTheme);
-  const effective = resolveEffectiveProjectionBackground(state.background, state.mode, globalTheme);
+  const frozenState = useFrozenState(state);
+  const isDarkOrEmpty = state.outputControl.blackout || frozenState.mode === 'EMPTY';
+  const imageUrl = isDarkOrEmpty ? null : resolveGlowImageUrl(frozenState, globalTheme);
+  const effective = resolveEffectiveProjectionBackground(frozenState.background, frozenState.mode, globalTheme);
   const normalizedColor = effective.source?.trim().toLowerCase() ?? '';
   const isDarkColor = effective.type === 'color' && (DARK_FALLBACK_COLORS.has(normalizedColor) || !normalizedColor);
 

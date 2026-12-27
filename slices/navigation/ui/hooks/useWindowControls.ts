@@ -5,6 +5,10 @@
 
 import { useEffect } from 'react';
 import { useSignal } from '@preact/signals-react';
+import { mediaPlaybackStore } from '@slices/media/ui/store/media-playback-store';
+import { confirmDialog } from '@ui/core/dialog/dialog-store';
+import { allowNextUnload } from '@ui/core/platform/reload-guard';
+import { wsStore } from '@ui/core/sync/ws-client';
 import { isTauriRuntime } from './monitor-detection';
 
 /**
@@ -93,11 +97,36 @@ export function useWindowControls(): WindowControlsState {
 
   const close = () => {
     if (!isTauri) return;
-    void import('@tauri-apps/api/window')
-      .then(({ getCurrentWindow }) => getCurrentWindow().close())
-      .catch(error => {
-        console.error('[useWindowControls] Falha ao fechar janela:', error);
-      });
+    const executeClose = () => {
+      allowNextUnload();
+      void import('@tauri-apps/api/window')
+        .then(({ getCurrentWindow }) => getCurrentWindow().close())
+        .catch(error => {
+          console.error('[useWindowControls] Falha ao fechar janela:', error);
+        });
+    };
+
+    const isAudioPlaying = mediaPlaybackStore.getSnapshot().isAudioPlaying;
+    const isProjecting = wsStore.getSnapshot().mode !== 'EMPTY';
+    if (!isAudioPlaying && !isProjecting) {
+      executeClose();
+      return;
+    }
+
+    const description = isAudioPlaying
+      ? 'O áudio de fundo em reprodução será interrompido imediatamente. Deseja realmente fechar o aplicativo?'
+      : 'Há uma apresentação em andamento. Deseja realmente fechar a janela do operador?';
+
+    void confirmDialog({
+      title: 'Fechar o Cordis?',
+      description,
+      icon: 'alert',
+      confirmLabel: 'Fechar mesmo assim',
+      cancelLabel: 'Continuar ao vivo',
+      destructive: isAudioPlaying,
+    }).then(confirmed => {
+      if (confirmed) executeClose();
+    });
   };
 
   return {
