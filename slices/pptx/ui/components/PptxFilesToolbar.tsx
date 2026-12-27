@@ -5,6 +5,7 @@
 
 import { FolderPlus, FolderOpen, RefreshCw, Upload } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
+import { StatefulButton } from '@ui/components/ui/stateful-button';
 import { FileInput } from '@ui/components/ui/file-input';
 import { SearchInput } from '@ui/components/ui/input';
 import { Surface } from '@ui/components/ui/surface';
@@ -87,18 +88,19 @@ export function PptxFilesToolbar({ state, actions }: PptxFilesToolbarProps) {
                 }
               }}
             />
-            <Button
+            <StatefulButton
               variant="secondary"
               size="sm"
-              disabled={isUploading}
+              status={isUploading ? 'pending' : 'idle'}
+              pendingLabel={<span className="hidden @[340px]:inline">Enviando...</span>}
               onClick={() => fileInputRef.current?.click()}
               aria-label={isUploading ? 'Enviando...' : 'Importar'}
               title="Importar arquivos .pptx ou .pdf"
               className="shrink-0"
             >
               <Upload className="h-3 w-3" strokeWidth={1.75} />
-              <span className="hidden @[340px]:inline">{isUploading ? 'Enviando...' : 'Importar'}</span>
-            </Button>
+              <span className="hidden @[340px]:inline">Importar</span>
+            </StatefulButton>
           </div>
         </Surface>
       </div>

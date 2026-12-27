@@ -7,6 +7,7 @@ import { useSignal } from '@preact/signals-react';
 import { Pause, RotateCcw, Trash2, Tv } from '@ui/components/ui/icons';
 import { useAsyncAction } from '@ui/core/hooks/useAsyncAction';
 import { Button } from '@ui/components/ui/button';
+import { StatefulButton } from '@ui/components/ui/stateful-button';
 import { Input } from '@ui/components/ui/input';
 import { Field } from '@ui/components/ui/label';
 import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
@@ -106,10 +107,15 @@ export function TimerTabPanel({ stageState }: TimerTabPanelProps) {
         </>
       }
       primaryAction={
-        <Button size="default" disabled={timerAction.isPending} onClick={() => void dispatchTimerAction('start', true)}>
+        <StatefulButton
+          size="default"
+          status={timerAction.isPending ? 'pending' : 'idle'}
+          pendingLabel="Projetando..."
+          onClick={() => void dispatchTimerAction('start', true)}
+        >
           <Tv className="h-3.5 w-3.5" />
-          <span>{timerAction.isPending ? 'Projetando...' : 'Projetar'}</span>
-        </Button>
+          <span>Projetar</span>
+        </StatefulButton>
       }
     >
       <TimerReadoutCard timer={timer} liveRemainingSeconds={liveRemainingSeconds} isOvertime={isOvertime} />

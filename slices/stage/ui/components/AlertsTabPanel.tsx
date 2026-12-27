@@ -9,6 +9,7 @@ import { confirmDialog } from '@ui/core/dialog/dialog-store';
 import { useAsyncAction } from '@ui/core/hooks/useAsyncAction';
 import { toast } from '@ui/components/ui/sonner';
 import { Button } from '@ui/components/ui/button';
+import { StatefulButton } from '@ui/components/ui/stateful-button';
 import { Input } from '@ui/components/ui/input';
 import { Field, Label } from '@ui/components/ui/label';
 import { CollapsibleRegion } from '@ui/components/ui/motion/presence-primitives';
@@ -113,10 +114,15 @@ export function AlertsTabPanel({ stageState }: AlertsTabPanelProps) {
         </>
       }
       primaryAction={
-        <Button size="default" disabled={submitAction.isPending} onClick={() => void handleTriggerAlert()}>
+        <StatefulButton
+          size="default"
+          status={submitAction.isPending ? 'pending' : 'idle'}
+          pendingLabel="Projetando..."
+          onClick={() => void handleTriggerAlert()}
+        >
           <Tv className="h-3.5 w-3.5" />
-          <span>{submitAction.isPending ? 'Projetando...' : 'Projetar'}</span>
-        </Button>
+          <span>Projetar</span>
+        </StatefulButton>
       }
     >
       <CollapsibleRegion isOpen={Boolean(stageState.activeAlert)}>

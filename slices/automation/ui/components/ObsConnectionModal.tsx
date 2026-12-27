@@ -6,6 +6,7 @@
 import { useSignal } from '@preact/signals-react';
 import { AlertCircle, CheckCircle2, Plug, RefreshCw, Video } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
+import { StatefulButton } from '@ui/components/ui/stateful-button';
 import { Checkbox } from '@ui/components/ui/checkbox';
 import { Input } from '@ui/components/ui/input';
 import { Field, Label } from '@ui/components/ui/label';
@@ -176,10 +177,16 @@ function ObsConnectionFormBody({
           <Plug className="h-3.5 w-3.5" />
           <span>{isTesting.value ? 'Testando...' : 'Testar Conexão'}</span>
         </Button>
-        <Button variant="default" size="sm" disabled={isSaving.value} onClick={() => void handleSave()}>
+        <StatefulButton
+          variant="default"
+          size="sm"
+          status={isSaving.value ? 'pending' : 'idle'}
+          pendingLabel="Salvando..."
+          onClick={() => void handleSave()}
+        >
           <RefreshCw className="h-3.5 w-3.5" />
-          <span>{isSaving.value ? 'Salvando...' : 'Salvar e Reconectar'}</span>
-        </Button>
+          <span>Salvar e Reconectar</span>
+        </StatefulButton>
       </ModalFooter>
     </>
   );
