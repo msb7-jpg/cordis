@@ -16,7 +16,7 @@ const RELOAD_FUNCTION_KEYS: ReadonlySet<string> = new Set(['F5']);
 const RELOAD_LETTER_KEYS: ReadonlySet<string> = new Set(['r']);
 
 /** Opções de guarda contra recarregamento acidental da janela do operador. */
-export interface ReloadGuardOptions {
+interface ReloadGuardOptions {
   /** Retorna verdadeiro quando há áudio ou projeção ao vivo em andamento. */
   isActive: () => boolean;
   /** Bloqueia `Ctrl+R`/`Cmd+R`/`F5` e delega a confirmação ao diálogo customizado quando verdadeiro. */
@@ -42,6 +42,15 @@ function isReloadShortcut(event: KeyboardEvent): boolean {
   return hasPrimaryModifier && !event.shiftKey && !event.altKey && RELOAD_LETTER_KEYS.has(event.key.toLowerCase());
 }
 
+let bypassNextUnload = false;
+
+/**
+ * Libera o próximo evento `beforeunload` após uma confirmação customizada de saída/fechamento.
+ */
+export function allowNextUnload(): void {
+  bypassNextUnload = true;
+}
+
 /**
  * Instala confirmação customizada para `Ctrl+R`/`F5` (sem popup nativo) e fallback `beforeunload` ao fechar a janela.
  *
@@ -58,7 +67,7 @@ export function installReloadGuard(options: ReloadGuardOptions): () => void {
   let dialogInFlight = false;
 
   const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-    if (allowUnload || !isActive()) return;
+    if (allowUnload || bypassNextUnload || !isActive()) return;
     event.preventDefault();
     event.returnValue = '';
   };

@@ -14,6 +14,7 @@ import { PreviewAmbientGlow } from '@slices/navigation/ui/components/PreviewAmbi
 import { ProjectorScreen } from '@slices/navigation/ui/components/ProjectorScreen';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
 import { Surface } from '@ui/components/ui/surface';
+import { useFrozenSlideTracker } from '@slices/navigation/ui/hooks/useFrozenSlideTracker';
 import { useSlideStageCarousel } from '../hooks/useSlideStageCarousel';
 import { AdjacentSlidePeekCard } from './AdjacentSlidePeekCard';
 
@@ -42,6 +43,7 @@ export function SlideStageCarousel({
 }: SlideStageCarouselProps) {
   const slides = state.foreground.slides ?? [];
   const activeSlideIndex = state.foreground.slideIndex;
+  const { frozenSlideIndex } = useFrozenSlideTracker(state);
   const effectiveBackground = resolveEffectiveProjectionBackground(state.background, state.mode, globalTheme ?? null);
   const { carouselRef, handleScroll, scrollToSlide } = useSlideStageCarousel({
     slideCount: slides.length,
@@ -82,14 +84,21 @@ export function SlideStageCarousel({
     >
       {slides.map((slide, index) => {
         const isActive = index === activeSlideIndex;
+        const isFrozen = frozenSlideIndex === index;
+        const activeCardState = isFrozen
+          ? state
+          : { ...state, outputControl: { ...state.outputControl, freeze: false } };
         return (
           <div
             key={`${state.activeItemId ?? 'slide'}-${index}`}
             data-active={isActive ? 'true' : 'false'}
+            data-frozen={isFrozen ? 'true' : 'false'}
             className={
               isActive
                 ? 'relative w-[88%] shrink-0 snap-center transition-transform duration-200'
-                : 'w-[88%] shrink-0 snap-center scale-95 opacity-60 transition-transform duration-200'
+                : isFrozen
+                  ? 'w-[88%] shrink-0 snap-center scale-95 opacity-100 transition-transform duration-200'
+                  : 'w-[88%] shrink-0 snap-center scale-95 opacity-60 transition-transform duration-200'
             }
           >
             {isActive ? (
@@ -104,7 +113,7 @@ export function SlideStageCarousel({
                   className="relative z-10 aspect-video w-full"
                 >
                   <ProjectorScreen
-                    state={state}
+                    state={activeCardState}
                     stageState={stageState}
                     config={projectorConfig}
                     globalTheme={globalTheme}
@@ -116,6 +125,7 @@ export function SlideStageCarousel({
               <AdjacentSlidePeekCard
                 slide={slide}
                 slideIndex={index}
+                isFrozen={isFrozen}
                 background={effectiveBackground}
                 onSelect={() => scrollToSlide(index)}
               />

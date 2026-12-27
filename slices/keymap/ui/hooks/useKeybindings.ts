@@ -37,6 +37,10 @@ function shouldSkipBinding(action: KeyActionId, isInputFocused: boolean, isModal
   return false;
 }
 
+function hasOpenDialog(): boolean {
+  return typeof document !== 'undefined' && Boolean(document.querySelector('[role="dialog"]'));
+}
+
 /**
  * Escuta atalhos de teclado no window de forma declarativa e determinística.
  *
@@ -49,17 +53,19 @@ export function useKeybindings(options: UseKeybindingsOptions): void {
 
     const handleKeyDown = (event: KeyboardEvent) => {
       const isInputFocused = isEditableTarget(event.target);
+      const isDialogActive = isModalOpen || hasOpenDialog();
       const matched = bindings.find(
         binding =>
-          matchesKeyCombo(event, binding.combo) && !shouldSkipBinding(binding.action, isInputFocused, isModalOpen),
+          matchesKeyCombo(event, binding.combo) && !shouldSkipBinding(binding.action, isInputFocused, isDialogActive),
       );
       if (!matched) return;
 
       event.preventDefault();
+      event.stopPropagation();
       onAction(matched.action);
     };
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('keydown', handleKeyDown, true);
+    return () => window.removeEventListener('keydown', handleKeyDown, true);
   }, [bindings, enabled, isModalOpen, onAction]);
 }
