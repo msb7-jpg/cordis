@@ -69,16 +69,7 @@ function setGlobalValue(key: GlobalKey, value: unknown): void {
   });
 }
 
-function restoreGlobals(saved: Record<GlobalKey, SavedGlobal>): void {
-  for (const key of GLOBAL_KEYS) {
-    const entry = saved[key];
-    if (entry.existed) {
-      setGlobalValue(key, entry.value);
-    } else {
-      Reflect.deleteProperty(globalThis, key);
-    }
-  }
-}
+const fallbackWindow = new Window({ url: 'http://localhost:4040' });
 
 function installDomGlobals(domWindow: Window): void {
   setGlobalValue('window', domWindow);
@@ -95,6 +86,20 @@ function installDomGlobals(domWindow: Window): void {
   setGlobalValue('MutationObserver', domWindow.MutationObserver);
   setGlobalValue('getComputedStyle', domWindow.getComputedStyle.bind(domWindow));
   setGlobalValue('IS_REACT_ACT_ENVIRONMENT', true);
+}
+
+if (typeof globalThis.window === 'undefined') {
+  installDomGlobals(fallbackWindow);
+}
+
+function restoreGlobals(saved: Record<GlobalKey, SavedGlobal>): void {
+  for (const key of GLOBAL_KEYS) {
+    const entry = saved[key];
+    if (entry.existed) {
+      setGlobalValue(key, entry.value);
+    }
+  }
+  installDomGlobals(fallbackWindow);
 }
 
 /**
