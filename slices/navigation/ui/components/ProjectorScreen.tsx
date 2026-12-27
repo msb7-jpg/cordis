@@ -6,11 +6,12 @@
 import type { ScreenState } from '@cordis/core';
 import type { LiveStageState, LowerThirdAlert } from '@slices/stage/contracts/stage-contracts';
 import { LowerThirdOverlay } from '@slices/stage/ui/components/LowerThirdOverlay';
-import { Badge } from '@ui/components/ui/badge';
 import { OverlayPresence, PresencePanel } from '@ui/components/ui/motion/presence-primitives';
 import { Surface } from '@ui/components/ui/surface';
 import { BackgroundVideoLoop } from './BackgroundVideoLoop';
+import { BlackoutOverlay } from './BlackoutOverlay';
 import { ForegroundTextDisplay } from './ForegroundTextDisplay';
+import { FrostBorderOverlay } from './FrostBorderOverlay';
 import { CountdownOverlayDisplay } from './CountdownOverlayDisplay';
 import {
   DEFAULT_PROJECTOR_CONFIG,
@@ -19,6 +20,7 @@ import {
   type GlobalThemeConfig,
   type ProjectorDisplayConfig,
 } from '../../contracts/projector-contracts';
+import { useBlackoutOverlay } from '../hooks/useBlackoutOverlay';
 import { useProjectorPreview } from '../hooks/useProjectorPreview';
 
 /**
@@ -133,32 +135,15 @@ export function ProjectorScreen({
 }: ProjectorScreenProps) {
   const { effectiveState, previewWrapperRef, previewScale } = useProjectorPreview(state, isPreview);
   const { outputControl, background, foreground, mode } = effectiveState;
+  const { overlayRef, isFullyBlackedOut } = useBlackoutOverlay(state.outputControl.blackout);
   const resolvedAlert = activeAlert ?? stageState?.activeAlert ?? null;
   const effectiveConfig = mergeProjectorWithTheme(config, globalTheme);
   const effectiveBackground = resolveEffectiveProjectionBackground(background, mode, globalTheme);
   const { offsetX, offsetY, scaleX, scaleY } = effectiveConfig.calibration;
   const calibrationTransform = `translate(${offsetX}px, ${offsetY}px) scale(${scaleX}, ${scaleY})`;
-
-  if (outputControl.blackout) {
-    return (
-      <Surface
-        ref={previewWrapperRef}
-        tone="scrim"
-        overflow="hidden"
-        className="relative flex h-full w-full items-center justify-center select-none"
-      >
-        {isPreview && (
-          <Badge variant="destructive" size="xs">
-            BLACKOUT ATIVO
-          </Badge>
-        )}
-      </Surface>
-    );
-  }
-
   const wallpaperLayer = resolveEffectiveProjectionBackground(effectiveBackground, 'EMPTY', globalTheme);
 
-  const calibratedStage = (
+  const calibratedStage = !isFullyBlackedOut && (
     <div
       style={{ transform: calibrationTransform, transformOrigin: 'center center' }}
       className="relative h-full w-full"
@@ -193,6 +178,12 @@ export function ProjectorScreen({
     return (
       <Surface tone="scrim" overflow="hidden" className="relative h-full w-full select-none">
         {calibratedStage}
+        <BlackoutOverlay
+          overlayRef={overlayRef}
+          isBlackout={state.outputControl.blackout}
+          isFullyBlackedOut={isFullyBlackedOut}
+          isPreview={false}
+        />
       </Surface>
     );
   }
@@ -215,11 +206,13 @@ export function ProjectorScreen({
         {calibratedStage}
       </Surface>
 
-      {outputControl.freeze && (
-        <Badge variant="accent" size="xs" className="absolute top-2 right-2 z-40">
-          CONGELADO
-        </Badge>
-      )}
+      <FrostBorderOverlay isFrozen={state.outputControl.freeze} />
+      <BlackoutOverlay
+        overlayRef={overlayRef}
+        isBlackout={state.outputControl.blackout}
+        isFullyBlackedOut={isFullyBlackedOut}
+        isPreview
+      />
     </Surface>
   );
 }
