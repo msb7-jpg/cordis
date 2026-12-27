@@ -1,6 +1,6 @@
 /**
  * @module slices/bible/ui/components/BibleBookGridSection
- * @description Grade contínua dos 66 livros bíblicos com tom alternado por botão de categoria (estilo Holyrics, sem faixas vazias).
+ * @description Grade dos 66 livros bíblicos agrupados espacialmente por categoria literária (todos botões `ghost`, rótulos sutis).
  */
 
 import { Button } from '@ui/components/ui/button';
@@ -40,11 +40,6 @@ const DISPLAY_OPTIONS: readonly { id: BibleBookDisplayMode; label: string }[] = 
 
 const SKELETON_BOOK_SLOTS = Array.from({ length: 18 }, (_, index) => index);
 
-function resolveBookCategory(bookNumber: number) {
-  const index = BIBLE_BOOK_CATEGORIES.findIndex(cat => bookNumber >= cat.minBook && bookNumber <= cat.maxBook);
-  return { index: Math.max(0, index), label: BIBLE_BOOK_CATEGORIES[index]?.label ?? '' };
-}
-
 function BookButtonsGrid({
   books,
   activeBookNumber,
@@ -60,21 +55,55 @@ function BookButtonsGrid({
   const gridClass = isAbbrev ? 'grid grid-cols-6 gap-1' : 'grid grid-cols-2 gap-1';
   return (
     <div className={gridClass}>
-      {books.map(book => {
-        const category = resolveBookCategory(book.number);
-        const isAlt = category.index % 2 === 0;
-        const variant = activeBookNumber === book.number ? 'default' : isAlt ? 'subtle' : 'ghost';
+      {books.map(book => (
+        <Button
+          key={book.number}
+          size="sm"
+          variant={activeBookNumber === book.number ? 'default' : 'ghost'}
+          title={`${book.name} (${book.chaptersCount} cap.)`}
+          onClick={() => onSelectBook(book)}
+          className={isAbbrev ? 'min-w-0 justify-center' : 'min-w-0 justify-start'}
+        >
+          <span className="truncate">{isAbbrev ? book.abbrev : book.name}</span>
+        </Button>
+      ))}
+    </div>
+  );
+}
+
+function CategorizedBookGroups({
+  books,
+  testament,
+  activeBookNumber,
+  displayMode,
+  onSelectBook,
+}: {
+  books: BibleBookSummary[];
+  testament: 'AT' | 'NT';
+  activeBookNumber: number | null;
+  displayMode: BibleBookDisplayMode;
+  onSelectBook: (book: BibleBookSummary) => void;
+}) {
+  const categories = BIBLE_BOOK_CATEGORIES.filter(cat => cat.testament === testament);
+  return (
+    <div className="flex flex-col gap-3">
+      {categories.map(category => {
+        const groupBooks = books.filter(book => book.number >= category.minBook && book.number <= category.maxBook);
+        if (groupBooks.length === 0) return null;
         return (
-          <Button
-            key={book.number}
-            size="sm"
-            variant={variant}
-            title={`${book.name} · ${category.label} (${book.chaptersCount} cap.)`}
-            onClick={() => onSelectBook(book)}
-            className={isAbbrev ? 'min-w-0 justify-center' : 'min-w-0 justify-start'}
-          >
-            <span className="truncate">{isAbbrev ? book.abbrev : book.name}</span>
-          </Button>
+          <div key={category.label} className="flex flex-col gap-1">
+            <div className="opacity-55">
+              <Label size="2xs" tone="muted" uppercase>
+                {category.label}
+              </Label>
+            </div>
+            <BookButtonsGrid
+              books={groupBooks}
+              activeBookNumber={activeBookNumber}
+              displayMode={displayMode}
+              onSelectBook={onSelectBook}
+            />
+          </div>
         );
       })}
     </div>
@@ -82,7 +111,7 @@ function BookButtonsGrid({
 }
 
 /**
- * Renderiza filtros AT/NT, alternância Siglas/Nomes e grade contínua dos 66 livros com tom alternado por botão.
+ * Renderiza filtros AT/NT, alternância Siglas/Nomes e grade dos 66 livros agrupados espacialmente por categoria.
  */
 export function BibleBookGridSection({
   books,
@@ -94,8 +123,6 @@ export function BibleBookGridSection({
   onChangeDisplayMode,
   onSelectBook,
 }: BibleBookGridSectionProps) {
-  const oldTestament = books.filter(book => book.number <= 39);
-  const newTestament = books.filter(book => book.number >= 40);
   const showOld = testamentFilter === 'ALL' || testamentFilter === 'AT';
   const showNew = testamentFilter === 'ALL' || testamentFilter === 'NT';
 
@@ -128,7 +155,7 @@ export function BibleBookGridSection({
       </div>
 
       <ScrollArea className="min-h-0 flex-1">
-        <div className="flex flex-col gap-3 pr-2">
+        <div className="flex flex-col gap-4 pr-2">
           {isLoadingBooks ? (
             <div className="grid grid-cols-6 gap-1">
               {SKELETON_BOOK_SLOTS.map(slot => (
@@ -138,30 +165,23 @@ export function BibleBookGridSection({
           ) : (
             <>
               {showOld && (
-                <div className="flex flex-col gap-1.5">
-                  <Label size="2xs" tone="muted" uppercase>
-                    Antigo Testamento
-                  </Label>
-                  <BookButtonsGrid
-                    books={oldTestament}
-                    activeBookNumber={activeBookNumber}
-                    displayMode={displayMode}
-                    onSelectBook={onSelectBook}
-                  />
-                </div>
+                <CategorizedBookGroups
+                  books={books}
+                  testament="AT"
+                  activeBookNumber={activeBookNumber}
+                  displayMode={displayMode}
+                  onSelectBook={onSelectBook}
+                />
               )}
               {showNew && (
                 <Surface
                   border={showOld ? 'top' : 'none'}
                   padding={showOld ? 't-md' : 'none'}
-                  gap="xs"
                   className="flex shrink-0 flex-col"
                 >
-                  <Label size="2xs" tone="muted" uppercase>
-                    Novo Testamento
-                  </Label>
-                  <BookButtonsGrid
-                    books={newTestament}
+                  <CategorizedBookGroups
+                    books={books}
+                    testament="NT"
                     activeBookNumber={activeBookNumber}
                     displayMode={displayMode}
                     onSelectBook={onSelectBook}
