@@ -85,7 +85,7 @@ Defined in [`apps/ui/src/index.css`](../apps/ui/src/index.css) and enforced mech
   - Reserve consistent right-edge space (matching scrollbar width / `scrollbar-gutter: stable`) on stacked scrollable lists so right edges align with fixed controls above them.
   - Always auto-scroll the active item (e.g., selected Bible book, chapter, or verse) into view on open and selection change. Avoid sizing split panes so a section heading (e.g., `NOVO TESTAMENTO`) renders at the bottom clip boundary with zero rows visible beneath it.
 - **Comfortable Control Density, Height Harmony & Left Alignment:**
-  - Primary modal/panel search inputs use `SearchInput size="xl"` (`h-11 px-4 text-sm`) or `size="lg"` (`h-9`).
+  - Primary modal/panel search inputs use `SearchInput size="default"` (`h-8 px-3 text-xs`); compact toolbars/filters use `size="sm"` (`h-7`).
   - Toolbar action buttons use `Button size="default"` (`h-8 px-3 text-ui`), mobile/remote tab buttons use `Button size="touch"` (`h-11 px-4 text-sm`), and icon steppers use `size="icon-sm"` (`h-7 w-7`); avoid mixing `24px`, `28px`, and `32px` controls within the same horizontal bar.
   - Floating dialogs (`Modal`) sit above the canvas on `bg-surface` with `border-border-strong` and `p-5` body padding.
   - Avoid dense `xs` (`h-6`) buttons and `gap-0.5` grids for primary navigation matrices — prefer `size="sm"` (`h-7`) with at least `gap-1` (`4px`) and section gaps of `gap-2`–`gap-3`.
