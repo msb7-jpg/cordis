@@ -1,6 +1,6 @@
 /**
  * @module slices/songs/ui/components/SongOnlineSearchTab
- * @description Aba de busca online de letras sem API key (LRCLIB + Letras) com pré-visualização e importação direta.
+ * @description Aba de busca online de letras (layout flat sem cards aninhados e ScrollArea ocupando toda a altura do modal).
  */
 
 import { Search, Loader2, Upload } from '@ui/components/ui/icons';
@@ -9,6 +9,8 @@ import { EmptyState } from '@ui/components/ui/empty-state';
 import { SearchInput } from '@ui/components/ui/input';
 import { Label } from '@ui/components/ui/label';
 import { ListItem } from '@ui/components/ui/list-item';
+import { ScrollArea } from '@ui/components/ui/scroll-area';
+import { Separator } from '@ui/components/ui/separator';
 import { Surface } from '@ui/components/ui/surface';
 import type { Song } from '../../contracts/song-contracts';
 import type { OnlineSearchResult } from '../utils/song-importer-helpers';
@@ -31,7 +33,7 @@ interface SongOnlineSearchTabProps {
 }
 
 /**
- * Renderiza a busca online de letras com painel de resultados e pré-visualização completa.
+ * Renderiza a busca online de letras com lista flat e pré-visualização full-height sem caixas aninhadas.
  */
 export function SongOnlineSearchTab({
   query,
@@ -47,8 +49,8 @@ export function SongOnlineSearchTab({
   onSaveDirect,
 }: SongOnlineSearchTabProps) {
   return (
-    <div className="flex flex-col gap-4">
-      <form onSubmit={onSearch} className="flex gap-2">
+    <div className="flex h-full min-h-0 flex-1 flex-col gap-3">
+      <form onSubmit={onSearch} className="flex shrink-0 gap-2">
         <SearchInput
           containerClassName="flex-1"
           value={query}
@@ -61,68 +63,65 @@ export function SongOnlineSearchTab({
         </Button>
       </form>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Surface
-          tone="canvas-subtle"
-          border="all"
-          radius="xl"
-          padding="sm"
-          gap="xs"
-          overflow="y-auto"
-          className="flex max-h-90 flex-col"
-        >
-          <Label size="caption" tone="muted" uppercase className="mb-1">
+      <Separator />
+
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="flex min-h-0 flex-col gap-2">
+          <Label size="caption" tone="muted" uppercase className="shrink-0">
             Resultados ({results.length})
           </Label>
           {results.length === 0 ? (
-            <EmptyState title="Digite o nome da música acima para buscar online gratuitamente." />
+            <EmptyState
+              size="lg"
+              title="Digite o nome da música acima para buscar online gratuitamente."
+              className="flex-1"
+            />
           ) : (
-            <div className="flex flex-col gap-1.5" role="list">
-              {results.map(item => (
-                <ListItem
-                  key={item.id}
-                  role="listitem"
-                  variant="bordered"
-                  size="sm"
-                  onSelect={() => onSelectResult(item.id)}
-                >
-                  <div className="min-w-0 pr-2">
-                    <p className="truncate font-semibold text-foreground">{item.title}</p>
-                    <p className="truncate text-caption text-muted-foreground">{item.band}</p>
-                  </div>
-                </ListItem>
-              ))}
-            </div>
+            <ScrollArea className="h-full min-h-0 flex-1">
+              <div className="flex flex-col divide-y divide-border-subtle pr-2" role="list">
+                {results.map(item => (
+                  <ListItem
+                    key={item.id}
+                    role="listitem"
+                    variant="default"
+                    size="md"
+                    active={previewSong?.title === item.title && previewSong?.artist === item.band}
+                    onSelect={() => onSelectResult(item.id)}
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-foreground">{item.title}</p>
+                      <p className="truncate text-caption text-muted-foreground">{item.band}</p>
+                    </div>
+                  </ListItem>
+                ))}
+              </div>
+            </ScrollArea>
           )}
-        </Surface>
+        </div>
 
-        <Surface
-          tone="canvas-subtle"
-          border="all"
-          radius="xl"
-          padding="sm"
-          className="flex max-h-90 flex-col justify-between"
-        >
+        <Surface border="left" padding="pl-md" className="flex min-h-0 flex-col">
           {isFetchingLyrics ? (
-            <div className="flex flex-1 items-center justify-center py-12">
+            <div className="flex flex-1 items-center justify-center">
               <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
             </div>
           ) : previewSong ? (
-            <>
-              <Surface border="bottom" padding="b-sm" className="mb-2">
+            <div className="flex min-h-0 flex-1 flex-col gap-3">
+              <Surface border="bottom" padding="b-sm" className="shrink-0">
                 <h3 className="text-sm font-semibold text-foreground-strong">{previewSong.title}</h3>
                 <p className="text-caption text-muted-foreground">{previewSong.artist}</p>
               </Surface>
-              <div className="flex flex-1 flex-col gap-2.5 overflow-y-auto pr-1 text-foreground-secondary">
-                {previewSong.sections.map(sec => (
-                  <Surface key={sec.id} tone="base" radius="sm" padding="sm">
-                    {sec.lines.map((line, lineIdx) => (
-                      <p key={lineIdx}>{line}</p>
-                    ))}
-                  </Surface>
-                ))}
-              </div>
-              <Surface border="top" padding="t-sm" gap="sm" className="mt-3 flex">
+              <ScrollArea className="h-full min-h-0 flex-1">
+                <div className="flex flex-col gap-4 pr-2 text-xs leading-relaxed text-foreground-secondary">
+                  {previewSong.sections.map(sec => (
+                    <div key={sec.id} className="flex flex-col gap-0.5">
+                      {sec.lines.map((line, lineIdx) => (
+                        <p key={lineIdx}>{line}</p>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </ScrollArea>
+              <Surface border="top" padding="t-sm" gap="sm" className="flex shrink-0">
                 <Button variant="secondary" className="flex-1" onClick={() => onLoadIntoEditor(previewSong)}>
                   Editar / Associar Fundo
                 </Button>
@@ -131,7 +130,7 @@ export function SongOnlineSearchTab({
                   <span>Importar Direto</span>
                 </Button>
               </Surface>
-            </>
+            </div>
           ) : (
             <EmptyState
               size="lg"

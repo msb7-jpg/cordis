@@ -74,23 +74,21 @@ function renderImporterTabBody(
 
   if (activeTab === 'ONLINE') {
     return (
-      <div className="min-h-0 flex-1 overflow-y-auto pr-1">
-        <SongOnlineSearchTab
-          query={controller.onlineQuery.value}
-          results={controller.onlineResults.value}
-          isSearching={controller.isSearchingOnline.value}
-          isFetchingLyrics={controller.isFetchingLyrics.value}
-          isSaving={controller.isSaving.value}
-          previewSong={controller.previewOnlineSong.value}
-          onChangeQuery={value => {
-            controller.onlineQuery.value = value;
-          }}
-          onSearch={event => void controller.handleSearchOnline(event)}
-          onSelectResult={musId => void controller.handleFetchOnlineSong(musId)}
-          onLoadIntoEditor={controller.handleLoadOnlineIntoEditor}
-          onSaveDirect={song => void controller.handleSaveOnlineDirect(song)}
-        />
-      </div>
+      <SongOnlineSearchTab
+        query={controller.onlineQuery.value}
+        results={controller.onlineResults.value}
+        isSearching={controller.isSearchingOnline.value}
+        isFetchingLyrics={controller.isFetchingLyrics.value}
+        isSaving={controller.isSaving.value}
+        previewSong={controller.previewOnlineSong.value}
+        onChangeQuery={value => {
+          controller.onlineQuery.value = value;
+        }}
+        onSearch={event => void controller.handleSearchOnline(event)}
+        onSelectResult={musId => void controller.handleFetchOnlineSong(musId)}
+        onLoadIntoEditor={controller.handleLoadOnlineIntoEditor}
+        onSaveDirect={song => void controller.handleSaveOnlineDirect(song)}
+      />
     );
   }
 
