@@ -58,9 +58,9 @@ export function BroadcastStyleModal({ isOpen, onClose }: BroadcastStyleModalProp
         onClose={onClose}
       />
 
-      <ModalBody>
+      <ModalBody padding="none">
         <ScrollArea className="max-h-96">
-          <div className="flex flex-col gap-4 pr-2">
+          <div className="flex flex-col gap-4 px-5 py-4">
             <BroadcastStylePreview settings={draft} />
 
             <Separator />
