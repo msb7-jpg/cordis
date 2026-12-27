@@ -66,6 +66,7 @@ export function LiveSlideStrip({
         textSize="caption"
         textTone="muted"
         data-testid="live-slide-strip"
+        data-tour="live-slide-strip"
         data-mode="empty"
         className="grid h-11 shrink-0 grid-cols-[1fr_auto_1fr] items-center select-none"
       >
@@ -92,6 +93,7 @@ export function LiveSlideStrip({
       glass="xl"
       border="top"
       data-testid="live-slide-strip"
+      data-tour="live-slide-strip"
       data-mode={state.mode}
       className="flex shrink-0 flex-col select-none"
     >
