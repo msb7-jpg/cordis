@@ -10,7 +10,6 @@ import { EmptyState } from '@ui/components/ui/empty-state';
 import { SearchInput } from '@ui/components/ui/input';
 import { Label } from '@ui/components/ui/label';
 import { ScrollArea } from '@ui/components/ui/scroll-area';
-import { Separator } from '@ui/components/ui/separator';
 import { Surface } from '@ui/components/ui/surface';
 import type { Song } from '../../contracts/song-contracts';
 import type { OnlineSearchResult } from '../utils/song-importer-helpers';
@@ -62,8 +61,6 @@ export function SongOnlineSearchTab({
           <span>Buscar</span>
         </Button>
       </form>
-
-      <Separator />
 
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-5 lg:grid-cols-2">
         <div className="flex min-h-0 flex-col gap-2.5">
