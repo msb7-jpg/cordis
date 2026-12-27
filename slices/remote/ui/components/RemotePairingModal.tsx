@@ -4,7 +4,9 @@
  * controle de ligar/desligar servidor e inicialização automática.
  */
 
+import { useSignal } from '@preact/signals-react';
 import { QrCode, Smartphone, RefreshCw, ExternalLink, Tv } from '@ui/components/ui/icons';
+import { BroadcastStyleModal } from '@slices/navigation/ui/components/BroadcastStyleModal';
 import { CopyButton } from '@ui/components/ui/copy-button';
 import { confirmDialog } from '@ui/core/dialog/dialog-store';
 import { Button } from '@ui/components/ui/button';
@@ -67,6 +69,18 @@ export function RemotePairingModal({ isOpen, onClose }: RemotePairingModalProps)
   const serverConfig = pairingInfo?.config ?? DEFAULT_SERVER_CONFIG;
   const availableHosts = pairingInfo?.availableHosts ?? DEFAULT_HOSTS;
   const isScreensTab = selectedRole === 'screens';
+  const editingCaptionStyle = useSignal(false);
+
+  if (editingCaptionStyle.value) {
+    return (
+      <BroadcastStyleModal
+        isOpen={isOpen}
+        onClose={() => {
+          editingCaptionStyle.value = false;
+        }}
+      />
+    );
+  }
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="md" height="content" align="top" testId="remote-pairing-modal">
@@ -116,7 +130,13 @@ export function RemotePairingModal({ isOpen, onClose }: RemotePairingModalProps)
                 className="w-full"
               >
                 {isScreensTab ? (
-                  <RemoteScreensPanel pairingInfo={pairingInfo} serverEnabled={serverConfig.enabled} />
+                  <RemoteScreensPanel
+                    pairingInfo={pairingInfo}
+                    serverEnabled={serverConfig.enabled}
+                    onEditCaptionStyle={() => {
+                      editingCaptionStyle.value = true;
+                    }}
+                  />
                 ) : (
                   <div className="flex flex-col items-center gap-2.5">
                     <RemoteQrCodeBox qrMatrix={qrMatrix} enabled={serverConfig.enabled} />

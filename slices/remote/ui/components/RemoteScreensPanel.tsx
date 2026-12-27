@@ -3,18 +3,17 @@
  * @description Lista de telas remotas sem token (Telão, Legendas ao Vivo e Retorno de Palco) para uso em rede local ou transmissão.
  */
 
-import { useSignal } from '@preact/signals-react';
 import { ExternalLink, FileText, Monitor, Palette, Presentation } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { CopyButton } from '@ui/components/ui/copy-button';
 import { Surface } from '@ui/components/ui/surface';
-import { BroadcastStyleModal } from '@slices/navigation/ui/components/BroadcastStyleModal';
 import type { RemotePairingInfo } from '../../contracts/remote-contracts';
 
 /** Propriedades do painel de telas remotas sem token. */
 export interface RemoteScreensPanelProps {
   pairingInfo: RemotePairingInfo;
   serverEnabled: boolean;
+  onEditCaptionStyle?: () => void;
 }
 
 interface ScreenEntry {
@@ -62,9 +61,8 @@ function buildScreens(info: RemotePairingInfo): ScreenEntry[] {
 /**
  * Renderiza os links de acesso às telas remotas sem exigir token de pareamento.
  */
-export function RemoteScreensPanel({ pairingInfo, serverEnabled }: RemoteScreensPanelProps) {
+export function RemoteScreensPanel({ pairingInfo, serverEnabled, onEditCaptionStyle }: RemoteScreensPanelProps) {
   const screens = buildScreens(pairingInfo);
-  const styleModalOpen = useSignal(false);
 
   return (
     <div className="flex w-full flex-col gap-2" data-testid="remote-screens-panel">
@@ -89,15 +87,13 @@ export function RemoteScreensPanel({ pairingInfo, serverEnabled }: RemoteScreens
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-1">
-                {screen.key === 'captions' && (
+                {screen.key === 'captions' && onEditCaptionStyle && (
                   <Button
                     variant="outline"
                     size="icon-xs"
                     title="Personalizar estilo das Legendas ao Vivo"
                     aria-label="Personalizar estilo das Legendas ao Vivo"
-                    onClick={() => {
-                      styleModalOpen.value = true;
-                    }}
+                    onClick={onEditCaptionStyle}
                   >
                     <Palette className="h-3 w-3" />
                   </Button>
@@ -128,13 +124,6 @@ export function RemoteScreensPanel({ pairingInfo, serverEnabled }: RemoteScreens
           </Surface>
         );
       })}
-
-      <BroadcastStyleModal
-        isOpen={styleModalOpen.value}
-        onClose={() => {
-          styleModalOpen.value = false;
-        }}
-      />
     </div>
   );
 }
