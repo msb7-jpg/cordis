@@ -81,13 +81,11 @@ export function TopBarToolSlots({ status, tools }: TopBarToolSlotsProps) {
   const commitReorder = () => {
     const pending = previewSlots.value;
     previewSlots.value = null;
-    if (pending && !arraysEqual(pending, settings.topbar.slots)) {
-      persistSlots(pending);
-    }
+    if (pending && !arraysEqual(pending, settings.topbar.slots)) persistSlots(pending);
   };
 
   return (
-    <div className="flex shrink-0 items-center gap-1" data-testid="topbar-tool-slots">
+    <div className="flex shrink-0 items-center" data-testid="topbar-tool-slots">
       <div className="relative" ref={menuRef}>
         <Button
           variant="ghost"
@@ -106,10 +104,10 @@ export function TopBarToolSlots({ status, tools }: TopBarToolSlotsProps) {
           </ContextMenuLabel>
           <ScrollArea className="h-96">
             <MotionLayoutGroup id="topbar-slots-menu">
-              <div className="flex flex-col gap-0.5 px-1.5 py-1">
+              <div className="flex flex-col px-1.5 py-1">
                 <ReorderList
                   values={activeSlots}
-                  gap="xs"
+                  gap="none"
                   onReorder={nextIds => {
                     previewSlots.value = nextIds;
                   }}
@@ -125,7 +123,7 @@ export function TopBarToolSlots({ status, tools }: TopBarToolSlotsProps) {
                         radius="md"
                         onDragEnd={commitReorder}
                       >
-                        <div data-testid={`pinned-slot-${entry.id}`} className="flex items-center gap-0.5">
+                        <div data-testid={`pinned-slot-${entry.id}`} className="flex items-center gap-0.5 pb-0.5">
                           <Button
                             variant="ghost"
                             size="sm"
@@ -153,15 +151,17 @@ export function TopBarToolSlots({ status, tools }: TopBarToolSlotsProps) {
                       const Icon = entry.icon;
                       return (
                         <LayoutSlotRow key={entry.id} layoutId={`topbar-slot-row-${entry.id}`}>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleToggle(entry.id)}
-                            className="w-full min-w-0 justify-start overflow-hidden"
-                          >
-                            <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
-                            <span className="truncate">{entry.shortLabel}</span>
-                          </Button>
+                          <div className="pb-0.5">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleToggle(entry.id)}
+                              className="w-full min-w-0 justify-start overflow-hidden"
+                            >
+                              <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                              <span className="truncate">{entry.shortLabel}</span>
+                            </Button>
+                          </div>
                         </LayoutSlotRow>
                       );
                     })}
