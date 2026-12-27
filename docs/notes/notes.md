@@ -2,32 +2,23 @@
 
 ## Concluídos (Round 7)
 
-- [x] **Papel de parede dedicado (F3)** (`theme.wallpaper`, camada dedicada sem armadilha de fundo global, botão no menu de contexto de imagem **"Definir como Papel de Parede"** e atalho `F3`).
-- [x] **Telas remotas sem token (OBS / Rede Local)** (aba renomeada de `Telão (OBS)` para **Telas**, links de **Telão Remoto**, **Legendas ao Vivo** e **Retorno de Palco** sem token, botão copiar somente ícone, e modal independente **Estilo das Legendas ao Vivo** com preview flat e sync em tempo real).
-- [x] **Ícone na desinstalação Windows / NSIS** (`!define MUI_UNICON "icons\icon.ico"` em `apps/ui/src-tauri/nsis/installer-hooks.nsh` — pendente apenas validação final em build Windows).
-- [x] **Vazamento inferior no `FolderCard`** (`overflow` corrigido em `apps/ui/src/components/ui/folder-card.tsx`).
-- [x] **Tooltip shadcn/Radix com seta e colisão automática + Glassmorphism (S1 Smoke Glass)** (`apps/ui/src/components/ui/tooltip.tsx` + `.glass-liquid` / `.glass-liquid-arrow`).
-- [x] **Sonner / Toaster em `top-center` com botão fechar e vidro S1 Smoke Glass** (`apps/ui/src/components/ui/sonner.tsx` + toasts de sucesso nas ações de imagem).
-- [x] **Feedback tátil nos botões Blackout / Ocultar / Papel de Parede / Congelar** (variante `pressed` e ajuste do clique dos botões primários sem tremor).
-- [x] **Slider, Separator, Kbd (`KbdGroup`), Resizable (`react-resizable-panels`) e ScrollArea fino** importados/adaptados do shadcn e aplicados no player, equalizador, barra superior, painéis e listas roláveis.
-- [x] **Barra de itens fixados (Pinned)** unificada (sem cards coloridos distintos) com handle de arraste à direita.
-- [x] **Fila de alertas empilhada** com barra de progresso inferior (sem contador numérico) e expansão suave (`ActiveAlertQueueStack.tsx`).
-- [x] **Bug de swap consecutivo no Roteiro de Culto** corrigido via atualização otimista síncrona em `onMutate`.
-- [x] **Strip de slides** com respiro lateral/superior e transição mais fluida (`duration-500`).
-- [x] **Animação de troca entre abas (`Roteiro` / `Letras` / `Imagens` / `Vídeos` / `Áudio` / `Arquivos`)** corrigida (removidos wrappers `<PresencePanel>` redundantes que causavam remount).
-- [x] **Fullscreen automático em monitores secundários** (`show()` → `setPosition()` → `setFullscreen(true)` → `setFocus()` em `useMultiMonitor.ts` — pendente apenas validação física em 2º monitor no Tauri).
-- [x] **Cabeçalho de música limpo + poda de tooltips** (título/artista não interativo, apenas **Editar**; critérios de tooltip documentados em `docs/DESIGN.md`).
-- [x] **`StatefulButton`** adicionado e aplicado nas ações assíncronas (`AutomationCanvasToolbar`, `ProjectionThemeModal`, `BroadcastStyleModal`, etc.).
-
-
-![alt text](qr-code-anmation.png) qria melhorar essa transição entre as abas do operador, a gnt ta sofrendo do janky qd muda entre as duas telas do qrcode pq ele fica remontando o componente oq da uma leve travada pq o dom remonta o texto nos lugares mesmo estando nas mesmas posicoes, e qria uma animação talvez da imagem do qrcode estar ambaçada e ficar normal dps pra nao ficar essa transição estranha, mas algo q nao demore tanto tb pra nao tirar a rapidez do usuario
-
-queria alguns icones statefuls que nem temos os botoes, por exemplo os botoes de recarregar ao apertar poderiam começar a girar indicando que ele começou a recarregar, e o mesmo para outros locais da aplicação que podem se beneficiar 
-
 outside app goals
 - register app at microsoft winget pkgs, same for linux later
 - create a sign path to avoid fornecedor desconhecido errors
 
+- adicionar animacoes equivalentes nas versões mobile da aplicação do operador remoto
+
+- ao dar um resize no froozen card ele fica recalculando varias vezes os pseudopontos ao inves de so expandir usando os padroes iniciais
+
+- em algumas cores o gelo nao fica tao visivel, da pra adaptar de acordo c o fundo? ou so colocamos algum mais potente? precisamos dar essa inspecionada de acordo com o fundo fazendo testes
+
+- ao carregar as configs pela primeira vez nao to tendo certeza que ela ta carregando os comentarios salvos, alem disso o espaço nao esta funcionando, parece q tava ativando side effect do que tava atrás do slide, pra pular pro proximo qd space foi pressionado
+
+
+![alt text](glow-wrong-color.png) - qd frozen effect ta ativo, o glow da preveiw que aparece eh o do card que esta atualmente, e nao do congelado
+
+testar mais variacoes de intensidade e cores de gelo em diferentes cores e mostrar o print comparativo, por exemplo vermelho, azul, amarelo, verde, etc
+![alt text](ice-not-well-visible.png) como aqui que os cristais nao sao tao visiveis
 
 ## Pendente de Validação em Hardware / SO Real
 
@@ -64,3 +55,12 @@ outside app goals
   - Endpoints mapeados a partir da instalação local e testados ao vivo via WebRemote HTTP (`http://192.168.1.12:5000/`).
   - Integração direcionada para nós de ação no módulo de automação (troca de cena, blackout, CUEs) conectados ao sistema de toasts.
   - **Especificação completa:** Ver `docs/plans/lumikit-integration-and-global-toasts.md`.
+
+## Indicadores de Slide Congelado (Snowflake) — Mapeamento
+
+- [ ] **Roteiro items (`LiturgyItemCard`)** — mark the specific `SONG`, `BIBLE`, `MEDIA`, `PPTX`, or `TEXT` row that holds the frozen frame.
+- [ ] **Song Workspace stanzas (`SongWorkspaceView`)** — mark the frozen stanza row in the center lyrics list (especially helpful when scrolling/previewing another stanza).
+- [ ] **Bible Workspace verses (`BibleWorkspaceView`)** — mark the frozen verse row in the scripture reading view.
+- [ ] **Media Grid cards (`MediaGridCard`)** — mark a fullscreen `IMAGE` or `VIDEO` card when that media item is the frozen output.
+- [ ] **PPTX / Slide Decks (`PptxFilesPanel` / deck workspace)** — mark the frozen presentation card or individual slide thumbnail.
+- [ ] **Remote `Culto` & `Bíblia` tabs** — mirror the same frozen indicator on mobile lists when browsing away from `Saída`.
