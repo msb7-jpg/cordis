@@ -5,6 +5,7 @@ import { queryClient } from './core/query/query-client';
 import { wsStore } from './core/sync/ws-client';
 import { installNativeContextMenuGuard } from './core/platform/native-context-menu';
 import { installReloadGuard } from './core/platform/reload-guard';
+import { confirmDialog } from './core/dialog/dialog-store';
 import { AppErrorBoundary } from './core/errors/AppErrorBoundary';
 import { installGlobalErrorHandlers } from './core/errors/global-error-handlers';
 import { mediaPlaybackStore } from '@slices/media/ui/store/media-playback-store';
@@ -27,6 +28,19 @@ installGlobalErrorHandlers();
 installReloadGuard({
   isActive: () => mediaPlaybackStore.getSnapshot().isAudioPlaying || wsStore.getSnapshot().mode !== 'EMPTY',
   blockShortcuts: Boolean(import.meta.env.PROD),
+  onReloadRequest: () => {
+    const isAudioPlaying = mediaPlaybackStore.getSnapshot().isAudioPlaying;
+    const description = isAudioPlaying
+      ? 'O áudio de fundo em reprodução será interrompido imediatamente. A projeção no telão continua ativa até o console reconectar.'
+      : 'A projeção no telão continua ativa, mas modais abertos e rascunhos da tela do operador serão reiniciados.';
+    return confirmDialog({
+      title: 'Recarregar console do operador?',
+      description,
+      confirmLabel: 'Recarregar mesmo assim',
+      cancelLabel: 'Continuar ao vivo',
+      destructive: isAudioPlaying,
+    });
+  },
 });
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

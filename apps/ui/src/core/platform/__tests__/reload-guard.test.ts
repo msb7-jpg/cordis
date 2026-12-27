@@ -1,6 +1,6 @@
 /**
  * @module ui/core/platform/__tests__/reload-guard.test
- * @description Testes unitários para a guarda de `beforeunload` e bloqueio de `Ctrl+R`/`F5` durante culto ativo.
+ * @description Testes unitários para a guarda de `beforeunload` e confirmação customizada de `Ctrl+R`/`F5`.
  */
 
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
@@ -30,25 +30,50 @@ describe('installReloadGuard', () => {
     cleanup = installReloadGuard({ isActive: () => active, blockShortcuts: false });
 
     const idleEvent = new domWindow!.Event('beforeunload', { cancelable: true });
-    window.dispatchEvent(idleEvent);
+    domWindow!.dispatchEvent(idleEvent);
     expect(idleEvent.defaultPrevented).toBe(false);
 
     active = true;
     const activeEvent = new domWindow!.Event('beforeunload', { cancelable: true });
-    window.dispatchEvent(activeEvent);
+    domWindow!.dispatchEvent(activeEvent);
     expect(activeEvent.defaultPrevented).toBe(true);
   });
 
-  it('bloqueia Ctrl+R e F5 quando blockShortcuts está ativo, mas libera Ctrl+Shift+R', () => {
-    cleanup = installReloadGuard({ isActive: () => true, blockShortcuts: true });
+  it('abre confirmação customizada no Ctrl+R/F5 e libera unload somente após confirmar', async () => {
+    let reloadCount = 0;
+    let promptCount = 0;
+    let shouldConfirm = false;
+
+    cleanup = installReloadGuard({
+      isActive: () => true,
+      blockShortcuts: true,
+      onReloadRequest: async () => {
+        promptCount += 1;
+        return shouldConfirm;
+      },
+      performReload: () => {
+        reloadCount += 1;
+      },
+    });
 
     const ctrlR = new domWindow!.KeyboardEvent('keydown', { key: 'r', ctrlKey: true, cancelable: true });
-    window.dispatchEvent(ctrlR);
+    domWindow!.dispatchEvent(ctrlR);
+    await new Promise(resolve => setTimeout(resolve, 0));
     expect(ctrlR.defaultPrevented).toBe(true);
+    expect(promptCount).toBe(1);
+    expect(reloadCount).toBe(0);
 
+    shouldConfirm = true;
     const keyF5 = new domWindow!.KeyboardEvent('keydown', { key: 'F5', cancelable: true });
-    window.dispatchEvent(keyF5);
+    domWindow!.dispatchEvent(keyF5);
+    await new Promise(resolve => setTimeout(resolve, 0));
     expect(keyF5.defaultPrevented).toBe(true);
+    expect(promptCount).toBe(2);
+    expect(reloadCount).toBe(1);
+
+    const afterConfirmUnload = new domWindow!.Event('beforeunload', { cancelable: true });
+    domWindow!.dispatchEvent(afterConfirmUnload);
+    expect(afterConfirmUnload.defaultPrevented).toBe(false);
 
     const ctrlShiftR = new domWindow!.KeyboardEvent('keydown', {
       key: 'r',
@@ -56,7 +81,7 @@ describe('installReloadGuard', () => {
       shiftKey: true,
       cancelable: true,
     });
-    window.dispatchEvent(ctrlShiftR);
+    domWindow!.dispatchEvent(ctrlShiftR);
     expect(ctrlShiftR.defaultPrevented).toBe(false);
   });
 });
