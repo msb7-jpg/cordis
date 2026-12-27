@@ -10,7 +10,7 @@ import { Surface } from '@ui/components/ui/surface';
 import type { RemotePairingInfo } from '../../contracts/remote-contracts';
 
 /** Propriedades do painel de telas remotas sem token. */
-export interface RemoteScreensPanelProps {
+interface RemoteScreensPanelProps {
   pairingInfo: RemotePairingInfo;
   serverEnabled: boolean;
   onEditCaptionStyle?: () => void;

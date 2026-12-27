@@ -20,7 +20,7 @@ const WEIGHT_CLASS_MAP: Record<BroadcastSettings['fontWeight'], string> = {
 };
 
 /** Propriedades da pré-visualização das Legendas ao Vivo. */
-export interface BroadcastStylePreviewProps {
+interface BroadcastStylePreviewProps {
   settings: BroadcastSettings;
 }
 

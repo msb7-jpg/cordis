@@ -19,7 +19,7 @@ const FONT_WEIGHT_OPTIONS = [
 ] as const;
 
 /** Propriedades do painel de tipografia do Tema Global. */
-export interface ThemeTypographyFieldsProps {
+interface ThemeTypographyFieldsProps {
   draft: GlobalThemeConfig;
   onUpdateDraft: (updater: (prev: GlobalThemeConfig) => GlobalThemeConfig) => void;
 }

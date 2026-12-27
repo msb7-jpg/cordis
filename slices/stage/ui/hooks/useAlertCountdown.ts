@@ -8,7 +8,7 @@ import { useSignal } from '@preact/signals-react';
 import type { LowerThirdAlert } from '../../contracts/stage-contracts';
 
 /** Estado derivado do tempo restante do alerta ativo. */
-export interface AlertCountdownState {
+interface AlertCountdownState {
   remainingSeconds: number;
   progressPercent: number;
 }
