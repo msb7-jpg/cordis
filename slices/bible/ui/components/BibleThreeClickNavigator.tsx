@@ -60,9 +60,9 @@ export function BibleThreeClickNavigator() {
                   onClick={() => {
                     if (activeBook) void actions.openChapter(activeBook.number, chapter);
                   }}
-                  className="justify-start"
+                  className="justify-center"
                 >
-                  <span className="font-mono tabular-nums">{chapter}</span>
+                  <span className="font-mono tabular-nums">{String(chapter).padStart(2, '0')}</span>
                 </Button>
               ))}
             </div>
@@ -89,9 +89,9 @@ export function BibleThreeClickNavigator() {
                     title={`v. ${verseItem.verse} (Shift+Clique seleciona intervalo)`}
                     onClick={event => actions.handleClickVerse(verseItem.verse, event.shiftKey)}
                     onDoubleClick={() => actions.handleProjectVerse(index)}
-                    className="justify-start"
+                    className="justify-center"
                   >
-                    <span className="font-mono tabular-nums">{verseItem.verse}</span>
+                    <span className="font-mono tabular-nums">{String(verseItem.verse).padStart(2, '0')}</span>
                   </Button>
                 );
               })}
