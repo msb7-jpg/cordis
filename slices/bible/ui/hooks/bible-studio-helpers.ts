@@ -8,6 +8,29 @@ import type { BibleBookSummary, BibleLookupResponse } from '../../contracts/bibl
 import type { OpenChapterOptions } from './bible-studio-actions';
 
 /** Filtro de testamento da grade de livros do navegador 3 cliques. */
+/** Definição de categoria literária para agrupamento dos 66 livros bíblicos. */
+interface BookCategoryDef {
+  label: string;
+  testament: 'AT' | 'NT';
+  minBook: number;
+  maxBook: number;
+}
+
+/** Categorias literárias canônicas (AT e NT) reutilizáveis entre desktop e mobile. */
+export const BIBLE_BOOK_CATEGORIES: readonly BookCategoryDef[] = [
+  { label: 'Pentateuco', testament: 'AT', minBook: 1, maxBook: 5 },
+  { label: 'Históricos', testament: 'AT', minBook: 6, maxBook: 17 },
+  { label: 'Poéticos', testament: 'AT', minBook: 18, maxBook: 22 },
+  { label: 'Profetas Maiores', testament: 'AT', minBook: 23, maxBook: 27 },
+  { label: 'Profetas Menores', testament: 'AT', minBook: 28, maxBook: 39 },
+  { label: 'Evangelhos', testament: 'NT', minBook: 40, maxBook: 43 },
+  { label: 'Histórico', testament: 'NT', minBook: 44, maxBook: 44 },
+  { label: 'Cartas de Paulo', testament: 'NT', minBook: 45, maxBook: 57 },
+  { label: 'Cartas Gerais', testament: 'NT', minBook: 58, maxBook: 65 },
+  { label: 'Profético', testament: 'NT', minBook: 66, maxBook: 66 },
+];
+
+/** Filtro de testamento exibido no navegador bíblico. */
 export type BibleTestamentFilter = 'ALL' | 'AT' | 'NT';
 
 /** Modo de exibição dos 66 livros (siglas compactas 6×11 ou nomes completos). */
