@@ -12,19 +12,19 @@
   --text-caption: 0.6875rem;
   --text-ui: 0.8125rem;
 
-  /* Soft Studio Surfaces (Option C — Warm Studio Zinc 3-layer modal depth) */
-  --color-well: #141416;
+  /* Obsidian Smoke Studio Surfaces (anchored to #0f0f12 console) */
+  --color-well: #0d0d10;
   --color-canvas: #0f0f12;
-  --color-surface: #1e1e22;
-  --color-surface-high: #28282f;
-  --color-surface-float: rgba(30, 30, 34, 0.88);
-  --color-elevated: #28282f;
-  --color-hover: #35353e;
-  --color-border: rgba(255, 255, 255, 0.09);
-  --color-border-strong: rgba(255, 255, 255, 0.14);
+  --color-surface: #141418;
+  --color-surface-high: #1d1d22;
+  --color-surface-float: rgba(18, 18, 22, 0.86);
+  --color-elevated: #1d1d22;
+  --color-hover: #27272e;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-strong: rgba(255, 255, 255, 0.13);
   --color-border-focus: rgba(255, 255, 255, 0.24);
-  --color-border-subtle: rgba(255, 255, 255, 0.06);
-  --color-backdrop: rgba(8, 8, 10, 0.72);
+  --color-border-subtle: rgba(255, 255, 255, 0.05);
+  --color-backdrop: rgba(6, 6, 8, 0.72);
   --color-scrim: #000000;
 
   /* Foreground Hierarchy (WCAG AA+ on #0f0f12 / #16161a) */
@@ -36,10 +36,10 @@
   --color-subtle-foreground: #8a8a96;
   --color-faint-foreground: #52525b;
 
-  /* Inverted / Primary CTA (softened warm off-white to avoid glare on dark studio chrome) */
-  --color-primary: #e9e7e4;
-  --color-primary-hover: #f3f1ee;
-  --color-primary-foreground: #141416;
+  /* Inverted / Primary CTA (crisp high-contrast studio off-white) */
+  --color-primary: #f4f4f5;
+  --color-primary-hover: #ffffff;
+  --color-primary-foreground: #09090b;
 
   /* Semantic Status & Focus Accents (High-Contrast White) */
   --color-accent: #f4f4f5;
@@ -62,6 +62,8 @@
 
   --color-info: #a855f7;
   --color-info-foreground: #c084fc;
+
+  --color-frost: #7dd3fc;
 
   /* Smooth Automation Playback Animations (n8n / Power Automate inspired) */
   --animate-flow-dash: flow-dash 0.9s linear infinite;
@@ -254,18 +256,29 @@
 
 /* Outside @layer so it overrides unlayered @xyflow/react/dist/style.css */
 .react-flow__controls {
-  background-color: var(--color-surface);
+  background: var(--color-surface-float);
   border: 1px solid var(--color-border);
-  border-radius: 0.5rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
   overflow: hidden;
-  box-shadow: none;
 }
 
 .react-flow__controls-button {
-  background-color: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
-  color: var(--color-foreground);
-  fill: var(--color-foreground);
+  background: transparent;
+  border-bottom: 1px solid var(--color-border-subtle);
+  fill: var(--color-foreground-soft);
+  color: var(--color-foreground-soft);
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--color-hover);
+  fill: var(--color-foreground-strong);
+  color: var(--color-foreground-strong);
 }
 
 .react-flow__controls-button:last-child {
@@ -275,12 +288,6 @@
 .react-flow__controls-button svg {
   fill: currentColor;
   stroke: currentColor;
-}
-
-.react-flow__controls-button:hover {
-  background-color: var(--color-elevated);
-  color: var(--color-foreground-strong);
-  fill: var(--color-foreground-strong);
 }
 
 .react-flow__attribution {
@@ -374,43 +381,12 @@
   user-select: none;
 }
 
-/* 3-layer modal specular rim & soft studio elevation */
+/* Obsidian Smoke modal specular rim & studio elevation */
 .modal-specular-shell {
   box-shadow:
-    0 28px 80px -24px rgba(0, 0, 0, 0.88),
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.085);
-}
-
-/* Dark Slate Pro Studio theme for React Flow zoom controls */
-.react-flow__controls {
-  background: var(--color-surface-float);
-  border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
-  box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  overflow: hidden;
-}
-
-.react-flow__controls-button {
-  background: transparent;
-  border-bottom: 1px solid var(--color-border-subtle);
-  fill: var(--color-foreground-soft);
-  color: var(--color-foreground-soft);
-  transition:
-    background-color 140ms ease,
-    color 140ms ease;
-}
-
-.react-flow__controls-button:hover {
-  background: var(--color-hover);
-  fill: var(--color-foreground-strong);
-  color: var(--color-foreground-strong);
-}
-
-.react-flow__controls-button:last-child {
-  border-bottom: none;
+    0 24px 64px -16px rgba(0, 0, 0, 0.86),
+    0 0 0 1px rgba(255, 255, 255, 0.065),
+    inset 0 1px 0 rgba(255, 255, 255, 0.065);
 }
 
 /* Projection freeze frost vignette (operator preview only) */

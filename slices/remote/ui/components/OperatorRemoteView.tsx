@@ -10,8 +10,8 @@ import {
   ChevronLeft,
   ChevronRight,
   EyeOff,
-  FileText,
   ListMusic,
+  LyricsOff,
   MonitorOff,
   Snowflake,
 } from '@ui/components/ui/icons';
@@ -19,6 +19,7 @@ import type { ActionCommand, ScreenState } from '@cordis/core';
 import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigation/contracts/projector-contracts';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
 import { Button } from '@ui/components/ui/button';
+import { BlurReveal, CollapsibleRegion, PresencePanel } from '@ui/components/ui/motion/presence-primitives';
 import { Surface } from '@ui/components/ui/surface';
 import { OperatorRemoteControlTab } from './OperatorRemoteControlTab';
 import { OperatorRemoteSecondaryTabs } from './OperatorRemoteSecondaryTabs';
@@ -58,7 +59,7 @@ function OperatorOutputPills({
         aria-pressed={outputControl.clearText}
         onClick={() => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'clearText' })}
       >
-        <FileText className="h-5 w-5 shrink-0" strokeWidth={1.75} />
+        <LyricsOff className="h-5 w-5 shrink-0" strokeWidth={1.75} />
         <span>Ocultar letra</span>
       </Button>
       <Button
@@ -98,9 +99,11 @@ export function OperatorRemoteView({
         <span className="max-w-44 truncate text-sm font-medium text-foreground-soft">
           {state.foreground.title || 'Telão Ativo'}
         </span>
-        <span className="font-mono text-xs tabular-nums text-muted-foreground">
-          Slide {state.foreground.slideIndex + 1}/{Math.max(1, state.foreground.totalSlides)}
-        </span>
+        <BlurReveal contentKey={`${state.foreground.title}-${state.foreground.slideIndex}`}>
+          <span className="font-mono text-xs tabular-nums text-muted-foreground">
+            Slide {state.foreground.slideIndex + 1}/{Math.max(1, state.foreground.totalSlides)}
+          </span>
+        </BlurReveal>
       </Surface>
 
       <Surface as="nav" tone="canvas" border="bottom" padding="xs" gap="xs" className="grid shrink-0 grid-cols-4">
@@ -138,24 +141,36 @@ export function OperatorRemoteView({
         </Button>
       </Surface>
 
-      <main className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overflow-x-hidden p-4">
-        {activeTab.value === 'control' ? (
-          <OperatorRemoteControlTab
-            state={state}
-            stageState={stageState}
-            projectorConfig={projectorConfig}
-            globalTheme={globalTheme}
-            dispatch={dispatch}
-          />
-        ) : (
-          <OperatorRemoteSecondaryTabs activeTab={activeTab.value} state={state} dispatch={dispatch} />
-        )}
+      <main className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden p-4">
+        <PresencePanel
+          contentKey={activeTab.value}
+          direction="up"
+          speed="fast"
+          mode="enter-only"
+          className="flex min-h-0 flex-1 flex-col"
+        >
+          <div className="flex flex-col gap-4">
+            {activeTab.value === 'control' ? (
+              <OperatorRemoteControlTab
+                state={state}
+                stageState={stageState}
+                projectorConfig={projectorConfig}
+                globalTheme={globalTheme}
+                dispatch={dispatch}
+              />
+            ) : (
+              <OperatorRemoteSecondaryTabs activeTab={activeTab.value} state={state} dispatch={dispatch} />
+            )}
+          </div>
+        </PresencePanel>
       </main>
 
       <Surface as="footer" tone="canvas" border="top" padding="md" gap="sm" className="flex shrink-0 flex-col">
-        {activeTab.value === 'control' && (
-          <OperatorOutputPills outputControl={state.outputControl} dispatch={dispatch} />
-        )}
+        <CollapsibleRegion isOpen={activeTab.value === 'control'}>
+          <div className="pb-2">
+            <OperatorOutputPills outputControl={state.outputControl} dispatch={dispatch} />
+          </div>
+        </CollapsibleRegion>
         <div className="grid grid-cols-2 gap-2.5">
           <Button variant="secondary" size="xl" onClick={() => dispatch({ type: 'NAV_PREV' })}>
             <ChevronLeft className="h-4 w-4 shrink-0" />

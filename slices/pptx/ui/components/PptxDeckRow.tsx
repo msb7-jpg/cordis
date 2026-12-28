@@ -4,6 +4,8 @@
  */
 
 import { useSignal } from '@preact/signals-react';
+import { FrozenIndicatorIcon } from '@slices/navigation/ui/components/FrozenIndicatorIcon';
+import { isFrozenPptxDeck, useFrozenSnapshot } from '@slices/navigation/ui/store/frozen-snapshot-store';
 import { Card } from '@ui/components/ui/card';
 import { AlertTriangle, GalleryVerticalEnd, Loader2, Presentation } from '@ui/components/ui/icons';
 import { Surface } from '@ui/components/ui/surface';
@@ -72,6 +74,8 @@ export function PptxDeckRow({
   onOpenContextMenu,
 }: PptxDeckRowProps) {
   const isTextFallback = deck.renderEngine === 'text_fallback';
+  const frozenSnapshot = useFrozenSnapshot();
+  const isFrozenDeck = isFrozenPptxDeck(frozenSnapshot, deck.id);
   const { stem, extension } = splitDisplayFileName(deck.title, deck.filename, deck.format.toLowerCase());
   const slidesCount = deck.slides.length;
   const slidesTooltip = `${slidesCount} ${slidesCount === 1 ? 'slide' : 'slides'}`;
@@ -143,6 +147,17 @@ export function PptxDeckRow({
           <Presentation className="h-3 w-3 text-foreground" strokeWidth={1.75} />
           {isTextFallback && <AlertTriangle className="h-3 w-3 text-warning-foreground" strokeWidth={1.75} />}
         </Surface>
+
+        {isFrozenDeck && (
+          <Surface
+            tone="canvas-subtle"
+            radius="md"
+            padding="xs"
+            className="pointer-events-none absolute top-1 right-1 z-10 flex items-center justify-center"
+          >
+            <FrozenIndicatorIcon className="h-3 w-3" />
+          </Surface>
+        )}
 
         <Surface
           tone="glass-card"

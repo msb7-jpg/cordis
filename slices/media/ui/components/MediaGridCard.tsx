@@ -5,6 +5,8 @@
 
 import { useSignal } from '@preact/signals-react';
 import { Film, Image, Music } from '@ui/components/ui/icons';
+import { FrozenIndicatorIcon } from '@slices/navigation/ui/components/FrozenIndicatorIcon';
+import { isFrozenMediaItem, useFrozenSnapshot } from '@slices/navigation/ui/store/frozen-snapshot-store';
 import { Card } from '@ui/components/ui/card';
 import { Surface } from '@ui/components/ui/surface';
 import type { MediaItem } from '../../contracts/media-contracts';
@@ -83,6 +85,8 @@ export function MediaGridCard({ item }: MediaGridCardProps) {
 
   const isCardSelected = isSelected(item.id);
   const isCurrentlyActive = isMediaItemActive(item, currentAudioTrackId, activeBackground);
+  const frozenSnapshot = useFrozenSnapshot();
+  const isFrozenCard = isFrozenMediaItem(frozenSnapshot, item.id);
   const cardVariant = isCurrentlyActive ? 'positive' : isCardSelected ? 'selected' : 'default';
   const { stem, extension } = splitDisplayFileName(item.name, item.path);
 
@@ -134,6 +138,17 @@ export function MediaGridCard({ item }: MediaGridCardProps) {
         >
           <MediaCardTypeIcon type={item.type} />
         </Surface>
+
+        {isFrozenCard && (
+          <Surface
+            tone="canvas-subtle"
+            radius="md"
+            padding="xs"
+            className="pointer-events-none absolute top-1 right-1 z-10 flex items-center justify-center"
+          >
+            <FrozenIndicatorIcon className="h-3 w-3" />
+          </Surface>
+        )}
 
         <Surface
           tone="glass-card"

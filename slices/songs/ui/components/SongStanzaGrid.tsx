@@ -3,6 +3,8 @@
  * @description Grid central minimalista de estrofes da música selecionada na Coluna Central do Operador (FEAT-014).
  */
 
+import { FrozenIndicatorIcon } from '@slices/navigation/ui/components/FrozenIndicatorIcon';
+import { useFrozenSnapshot } from '@slices/navigation/ui/store/frozen-snapshot-store';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import { Pencil } from '@ui/components/ui/icons';
@@ -33,6 +35,8 @@ export function SongStanzaGrid({
   onProjectStanza,
   onEditSong,
 }: SongStanzaGridProps) {
+  const frozenSnapshot = useFrozenSnapshot();
+  const isSongFrozen = frozenSnapshot?.mode === 'SONG' && frozenSnapshot.activeItemId === song.id;
   return (
     <div className="flex flex-col gap-2">
       <div className="mb-1 flex items-center justify-between gap-2 text-ui">
@@ -53,6 +57,7 @@ export function SongStanzaGrid({
       {song.sections.map((section, index) => {
         const slideIndex = index + 1;
         const isCurrentLive = Boolean(isLiveOnScreen && activeSlideIndex === slideIndex);
+        const isFrozenRow = isSongFrozen && frozenSnapshot?.slideIndex === slideIndex;
         const isFocused = !isCurrentLive && focusedIndex === slideIndex;
 
         return (
@@ -60,10 +65,11 @@ export function SongStanzaGrid({
             key={section.id}
             variant={isCurrentLive ? 'positive' : isFocused ? 'muted' : 'ghost'}
             padding="md"
+            gap="sm"
             interactive
             onClick={() => onSelectStanza?.(slideIndex)}
             onDoubleClick={() => onProjectStanza?.(slideIndex)}
-            className="group relative flex"
+            className="group relative flex items-start justify-between"
           >
             <p
               className={
@@ -78,6 +84,7 @@ export function SongStanzaGrid({
             >
               {section.lines.join('\n')}
             </p>
+            {isFrozenRow && <FrozenIndicatorIcon className="mt-1" />}
           </Card>
         );
       })}

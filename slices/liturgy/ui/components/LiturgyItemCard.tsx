@@ -4,6 +4,8 @@
  */
 
 import { Music, BookOpen, Film, FileText, Clock, Presentation } from '@ui/components/ui/icons';
+import { FrozenIndicatorIcon } from '@slices/navigation/ui/components/FrozenIndicatorIcon';
+import { isFrozenLiturgyItem, useFrozenSnapshot } from '@slices/navigation/ui/store/frozen-snapshot-store';
 import { Card } from '@ui/components/ui/card';
 import { ReorderDragHandle } from '@ui/components/ui/motion/reorder-list';
 import { Surface } from '@ui/components/ui/surface';
@@ -93,6 +95,8 @@ export function LiturgyItemCard({
 }: LiturgyItemCardProps) {
   const meta = getItemMeta(item);
   const Icon = meta.icon;
+  const frozenSnapshot = useFrozenSnapshot();
+  const isFrozenItem = isFrozenLiturgyItem(frozenSnapshot, item);
 
   return (
     <div className="relative flex flex-col">
@@ -131,6 +135,7 @@ export function LiturgyItemCard({
               <Icon className="h-3 w-3" strokeWidth={1.75} />
               {meta.label}
             </span>
+            {isFrozenItem && <FrozenIndicatorIcon className="h-3 w-3" />}
           </div>
 
           <p className="mt-1 truncate text-ui font-medium text-foreground">
