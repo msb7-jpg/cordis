@@ -8,7 +8,7 @@ import {
   BookOpen,
   Braces,
   FileArchive,
-  Palette,
+  Paintbrush,
   QrCode,
   Terminal,
   Timer,
@@ -77,7 +77,7 @@ export const TOPBAR_TOOL_CATALOG: readonly TopBarToolCatalogEntry[] = [
     id: 'theme',
     label: 'Tema da Projeção',
     shortLabel: 'Tema',
-    icon: Palette,
+    icon: Paintbrush,
     resolveAction: tools => tools.operation.onOpenTheme,
   },
   {

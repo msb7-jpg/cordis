@@ -5,6 +5,8 @@
 
 import { ForegroundLayerSchema, type ActionCommand, type FsmEngine, type ScreenState } from '@cordis/core';
 import type { ActionNotifyPayload } from '@slices/automation/contracts/automation-contracts';
+import type { LiturgyFile } from '@slices/liturgy/contracts/liturgy-schema';
+import type { LiturgyRepository } from '@slices/liturgy/daemon/liturgy-repository';
 import type { DisplayRepository } from '@slices/navigation';
 import type { WsClientCounts } from '@slices/navigation/contracts/cli-contracts';
 import type { LiveStageState, StageEngine } from '@slices/stage';
@@ -24,6 +26,7 @@ interface WebSocketHandlerParams {
   fsm: FsmEngine;
   stageEngine?: StageEngine;
   displayRepo?: DisplayRepository;
+  liturgyRepo?: LiturgyRepository;
   operatorSessionNonce?: string;
   logger: Logger;
 }
@@ -42,7 +45,7 @@ interface IncomingWsMessage {
  * @returns Manipuladores de eventos de socket e função de vinculação à FSM.
  */
 export function createWebSocketHandler(params: WebSocketHandlerParams) {
-  const { fsm, stageEngine, displayRepo, operatorSessionNonce, logger } = params;
+  const { fsm, stageEngine, displayRepo, liturgyRepo, operatorSessionNonce, logger } = params;
   let boundServer: Server<WebSocketData> | null = null;
   const activeClients = new Map<string, WebSocketData['clientType']>();
 
@@ -185,6 +188,18 @@ export function createWebSocketHandler(params: WebSocketHandlerParams) {
               projectorConfig: snapshot.projectorConfig,
               globalTheme: snapshot.globalTheme,
               broadcastSettings: snapshot.broadcastSettings,
+            }),
+          );
+        });
+      }
+
+      if (liturgyRepo) {
+        liturgyRepo.subscribe((liturgy: LiturgyFile) => {
+          serverInstance.publish(
+            'screen-state',
+            JSON.stringify({
+              type: 'LITURGY_UPDATED',
+              liturgy,
             }),
           );
         });

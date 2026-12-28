@@ -5,6 +5,7 @@
 
 import { INITIAL_SCREEN_STATE, type ActionCommand, type ScreenState } from '@cordis/core';
 import type { ActionNotifyPayload } from '@slices/automation/contracts/automation-contracts';
+import type { LiturgyFile } from '@slices/liturgy/contracts/liturgy-schema';
 import {
   DEFAULT_GLOBAL_THEME,
   DEFAULT_PROJECTOR_CONFIG,
@@ -17,6 +18,7 @@ import {
   resolveWsUrl,
   type ConnectionListener,
   type GlobalThemeListener,
+  type LiturgyUpdatedListener,
   type MediaCommandListener,
   type MediaPlaybackCommand,
   type MediaPlaybackStatus,
@@ -69,6 +71,7 @@ export class CordisWebSocketStore {
   private readonly mediaCommandChannel = createChannel<MediaPlaybackCommand>();
   private readonly mediaStatusChannel = createChannel<MediaPlaybackStatus>();
   private readonly operatorToastChannel = createChannel<ActionNotifyPayload>();
+  private readonly liturgyUpdatedChannel = createChannel<LiturgyFile>();
 
   /**
    * Constrói a instância do WebSocket store com a URL do servidor local.
@@ -149,6 +152,8 @@ export class CordisWebSocketStore {
     this.mediaStatusChannel.subscribe(listener);
   public subscribeOperatorToast = (listener: OperatorToastListener): (() => void) =>
     this.operatorToastChannel.subscribe(listener);
+  public subscribeLiturgyUpdated = (listener: LiturgyUpdatedListener): (() => void) =>
+    this.liturgyUpdatedChannel.subscribe(listener);
 
   public sendMediaPlaybackCommand = (command: MediaPlaybackCommand): void => {
     if (this.socket && this.socket.readyState === WebSocket.OPEN) {
@@ -185,6 +190,8 @@ export class CordisWebSocketStore {
       this.mediaStatusChannel.emit(payload.status);
     } else if (payload.type === 'OPERATOR_TOAST' && payload.toast) {
       this.operatorToastChannel.emit(payload.toast);
+    } else if (payload.type === 'LITURGY_UPDATED' && payload.liturgy) {
+      this.liturgyUpdatedChannel.emit(payload.liturgy);
     }
   }
 

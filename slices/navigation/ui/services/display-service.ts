@@ -3,6 +3,7 @@
  * @description Serviço HTTP tipado (Ky + Zod v4) para configurações de projetor, calibração física e Tema Global.
  */
 
+import { z } from 'zod';
 import { httpClient } from '@ui/core/network/http-client';
 import { BroadcastSettingsSchema, type BroadcastSettings } from '../../contracts/broadcast-contracts';
 import {
@@ -11,6 +12,10 @@ import {
   type GlobalThemeConfig,
   type ProjectorDisplayConfig,
 } from '../../contracts/projector-contracts';
+
+const SystemFontsPayloadSchema = z.object({
+  fonts: z.array(z.string()),
+});
 
 export const displayService = {
   /**
@@ -86,5 +91,19 @@ export const displayService = {
     return httpClient.post('/api/navigation/broadcast-settings', settings, {
       schema: BroadcastSettingsSchema,
     });
+  },
+
+  /**
+   * Lista as famílias tipográficas instaladas no sistema operacional via daemon.
+   *
+   * @param signal - Sinal de cancelamento opcional.
+   * @returns Nomes de famílias tipográficas instaladas no SO.
+   */
+  async getSystemFonts(signal?: AbortSignal): Promise<string[]> {
+    const payload = await httpClient.get('/api/navigation/fonts', {
+      signal,
+      schema: SystemFontsPayloadSchema,
+    });
+    return payload.fonts;
   },
 };

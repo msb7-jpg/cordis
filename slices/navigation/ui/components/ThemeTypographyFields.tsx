@@ -11,6 +11,34 @@ import { Slider } from '@ui/components/ui/slider';
 import { Surface } from '@ui/components/ui/surface';
 import type { GlobalThemeConfig } from '../../contracts/projector-contracts';
 import { PROJECTION_FONT_FAMILIES } from '../hooks/projector-presets';
+import { useSystemFontsQuery } from '../queries/display-queries';
+
+interface FontSelectOption {
+  label: string;
+  value: string;
+}
+
+function buildFontOptions(currentValue: string, systemFonts: string[]): FontSelectOption[] {
+  const options: FontSelectOption[] = [...PROJECTION_FONT_FAMILIES];
+  const seenValues = new Set(options.map(item => item.value.toLowerCase()));
+  const seenNames = new Set(options.map(item => item.label.split(' ')[0]?.toLowerCase() ?? ''));
+
+  for (const family of systemFonts) {
+    const normalized = family.toLowerCase();
+    if (seenNames.has(normalized)) continue;
+    const cssValue = `"${family}", sans-serif`;
+    if (seenValues.has(cssValue.toLowerCase())) continue;
+    seenNames.add(normalized);
+    seenValues.add(cssValue.toLowerCase());
+    options.push({ label: family, value: cssValue });
+  }
+
+  if (currentValue && !seenValues.has(currentValue.toLowerCase())) {
+    options.unshift({ label: currentValue.replace(/["']/g, '').split(',')[0] || currentValue, value: currentValue });
+  }
+
+  return options;
+}
 
 const FONT_WEIGHT_OPTIONS = [
   { id: 'normal', label: 'Normal' },
@@ -28,6 +56,9 @@ interface ThemeTypographyFieldsProps {
  * Renderiza controles simples de estilo de texto para projeção (fonte, tamanho, bold, cor, alinhamento e margem).
  */
 export function ThemeTypographyFields({ draft, onUpdateDraft }: ThemeTypographyFieldsProps) {
+  const { data: systemFonts = [] } = useSystemFontsQuery();
+  const fontOptions = buildFontOptions(draft.fontFamily, systemFonts);
+
   return (
     <Surface tone="elevated" border="all" radius="xl" padding="sm" gap="sm" className="flex flex-col">
       <h3 className="text-xs font-semibold text-foreground-secondary">Estilo do Texto</h3>
@@ -41,8 +72,8 @@ export function ThemeTypographyFields({ draft, onUpdateDraft }: ThemeTypographyF
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {PROJECTION_FONT_FAMILIES.map(font => (
-              <SelectItem key={font.label} value={font.value}>
+            {fontOptions.map(font => (
+              <SelectItem key={font.value} value={font.value}>
                 {font.label}
               </SelectItem>
             ))}

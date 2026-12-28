@@ -66,7 +66,7 @@ const pptxRepo = new PptxRepository(paths.pptxDecksPath, paths.pptxFilesDir);
 const trashRepo = new TrashRepository(paths.dataDir);
 const obsClient = new ObsClient(automationRepo.load().obsConnection);
 obsClient.connect();
-const wsHandler = createWebSocketHandler({ fsm, stageEngine, displayRepo, operatorSessionNonce, logger });
+const wsHandler = createWebSocketHandler({ fsm, stageEngine, displayRepo, liturgyRepo, operatorSessionNonce, logger });
 const MEDIA_STREAM_PREFIX = '/api/media/stream/' as const;
 const resolveBackgroundName = (source: string): string => {
   const trimmed = source.trim();

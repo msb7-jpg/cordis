@@ -11,7 +11,7 @@ import {
   FileArchive,
   Keyboard,
   Monitor,
-  Palette,
+  Paintbrush,
   Presentation,
   QrCode,
   Terminal,
@@ -65,7 +65,7 @@ function buildOperationToolEntries(operation: SpotlightToolActions['operation'])
     createToolEntry(
       'theme',
       'Tema da Projeção',
-      Palette,
+      Paintbrush,
       ['tema', 'fundo', 'fonte', 'wallpaper', 'cor'],
       operation.onOpenTheme,
     ),

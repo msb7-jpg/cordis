@@ -14,6 +14,9 @@ const SUB_APP_PATHS: ReadonlySet<string> = new Set([
 
 const RELOAD_FUNCTION_KEYS: ReadonlySet<string> = new Set(['F5']);
 const RELOAD_LETTER_KEYS: ReadonlySet<string> = new Set(['r']);
+const BLOCKED_BROWSER_KEYS: ReadonlySet<string> = new Set(['F7']);
+const PRINT_KEY = 'p' as const;
+const FIND_KEY = 'f' as const;
 
 /** Opções de guarda contra recarregamento acidental da janela do operador. */
 interface ReloadGuardOptions {
@@ -28,18 +31,34 @@ interface ReloadGuardOptions {
 }
 
 /**
- * Indica se o atalho de teclado representa um recarregamento simples (`Ctrl+R`, `Cmd+R` ou `F5`).
- * Mantém `Ctrl+Shift+R` / `Cmd+Shift+R` liberados para recarregamento forçado intencional.
+ * Indica se o atalho de teclado representa um recarregamento (`Ctrl+R`, `Ctrl+Shift+R`, `Cmd+R`, `Cmd+Shift+R` ou `F5`).
  *
  * @param event - Evento de teclado interceptado na fase de captura.
- * @returns Verdadeiro quando o atalho deve ser interceptado.
+ * @returns Verdadeiro quando o atalho deve abrir o diálogo customizado de recarregamento.
  */
 function isReloadShortcut(event: KeyboardEvent): boolean {
-  if (RELOAD_FUNCTION_KEYS.has(event.key) && !event.shiftKey) {
+  if (RELOAD_FUNCTION_KEYS.has(event.key)) {
     return true;
   }
   const hasPrimaryModifier = event.ctrlKey || event.metaKey;
-  return hasPrimaryModifier && !event.shiftKey && !event.altKey && RELOAD_LETTER_KEYS.has(event.key.toLowerCase());
+  return hasPrimaryModifier && !event.altKey && RELOAD_LETTER_KEYS.has(event.key.toLowerCase());
+}
+
+function isInsideEditorOrInput(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false;
+  return Boolean(target.closest('.monaco-editor, input, textarea, [contenteditable="true"]'));
+}
+
+function isBlockedBrowserAccelerator(event: KeyboardEvent): boolean {
+  if (BLOCKED_BROWSER_KEYS.has(event.key)) {
+    return true;
+  }
+  const hasPrimaryModifier = event.ctrlKey || event.metaKey;
+  if (!hasPrimaryModifier || event.altKey) return false;
+  const lowered = event.key.toLowerCase();
+  if (lowered === PRINT_KEY) return true;
+  if (lowered === FIND_KEY && !event.shiftKey && !isInsideEditorOrInput(event.target)) return true;
+  return false;
 }
 
 let bypassNextUnload = false;
@@ -73,7 +92,12 @@ export function installReloadGuard(options: ReloadGuardOptions): () => void {
   };
 
   const handleKeyDown = (event: KeyboardEvent) => {
-    if (!blockShortcuts || !isActive() || !isReloadShortcut(event)) return;
+    if (!blockShortcuts) return;
+    if (isBlockedBrowserAccelerator(event)) {
+      event.preventDefault();
+      return;
+    }
+    if (!isActive() || !isReloadShortcut(event)) return;
     event.preventDefault();
     if (!onReloadRequest || dialogInFlight) return;
     dialogInFlight = true;
