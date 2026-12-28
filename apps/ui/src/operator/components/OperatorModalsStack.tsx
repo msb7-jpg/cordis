@@ -3,6 +3,7 @@
  * @description Pilha consolidada de modais secundários e diagnósticos do console do operador.
  */
 
+import { useSignal } from '@preact/signals-react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { ActionCommand, ScreenState } from '@cordis/core';
 import { BibleDownloadModal } from '@slices/bible/ui/components/BibleDownloadModal';
@@ -64,6 +65,7 @@ export function OperatorModalsStack({
   updater,
   modals,
 }: OperatorModalsStackProps) {
+  const settingsInitialTab = useSignal<'settings' | 'keymap'>('settings');
   const queryClient = useQueryClient();
   const spotlightTools = buildOperatorToolActions(controller, modals);
   const themeBg = globalTheme?.defaultBackground;
@@ -91,7 +93,14 @@ export function OperatorModalsStack({
         }}
       />
       <AutomationModal isOpen={modals.isAutomationOpen.value} onClose={() => (modals.isAutomationOpen.value = false)} />
-      <KeymapModal isOpen={modals.isKeymapOpen.value} onClose={() => (modals.isKeymapOpen.value = false)} />
+      <KeymapModal
+        isOpen={modals.isKeymapOpen.value}
+        onClose={() => (modals.isKeymapOpen.value = false)}
+        onEditKeybindings={() => {
+          settingsInitialTab.value = 'keymap';
+          modals.isSettingsOpen.value = true;
+        }}
+      />
       <StageControlModal
         isOpen={modals.isStageControlOpen.value}
         initialTab={modals.stageControlTab.value}
@@ -185,7 +194,15 @@ export function OperatorModalsStack({
         onClose={() => (modals.isHolyricsImportOpen.value = false)}
       />
       <CliAccessModal isOpen={modals.isCliModalOpen.value} onClose={() => (modals.isCliModalOpen.value = false)} />
-      <SettingsModal isOpen={modals.isSettingsOpen.value} onClose={() => (modals.isSettingsOpen.value = false)} />
+      <SettingsModal
+        key={settingsInitialTab.value}
+        isOpen={modals.isSettingsOpen.value}
+        initialTab={settingsInitialTab.value}
+        onClose={() => {
+          modals.isSettingsOpen.value = false;
+          settingsInitialTab.value = 'settings';
+        }}
+      />
     </>
   );
 }

@@ -17,13 +17,14 @@ const LazyJsonEditor = lazy(() => import('@ui/components/ui/json-editor'));
 interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
+  initialTab?: 'settings' | 'keymap';
 }
 
 /**
  * Renderiza o editor modal unificado (`settings.json` + `keybindings.json`) em formato JSONC.
  */
-export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
-  const controller = useSettingsModalController(isOpen, onClose);
+export function SettingsModal({ isOpen, onClose, initialTab = 'settings' }: SettingsModalProps) {
+  const controller = useSettingsModalController(isOpen, onClose, initialTab);
   const { editorPrefs } = controller;
 
   const tabSwitcher = (
