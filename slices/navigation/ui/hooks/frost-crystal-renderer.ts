@@ -123,7 +123,7 @@ export function generateFrostGeometry(width: number, height: number): FrostGeome
   if (width <= 0 || height <= 0) return { crystals: [], grains: [] };
   const crystals: FrostSegment[] = [];
   const grains: FrostGrain[] = [];
-  const maxReach = Math.min(width, height) * 0.085;
+  const maxReach = Math.min(width, height) * 0.095;
   const horizCount = Math.max(20, Math.floor(width / 38));
   const vertCount = Math.max(14, Math.floor(height / 36));
   const boost = (ratio: number, limit: number, factor: number) => (Math.min(ratio, 1 - ratio) < limit ? factor : 0.9);

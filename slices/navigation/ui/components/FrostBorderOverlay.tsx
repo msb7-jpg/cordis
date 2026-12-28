@@ -27,7 +27,6 @@ export function FrostBorderOverlay({ isFrozen }: FrostBorderOverlayProps) {
       className="pointer-events-none absolute inset-0 z-30 overflow-hidden"
     >
       <div className="cordis-frost-vignette absolute inset-0" />
-      <div className="cordis-frost-rim absolute inset-0" />
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
     </div>
   );

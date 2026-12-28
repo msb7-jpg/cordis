@@ -107,7 +107,9 @@ export function useGlobalTooltip(delayMs = DEFAULT_DELAY_MS): ActiveTooltipState
 
     const handleFocusIn = (event: FocusEvent) => {
       const host = findTitleHost(event.target);
-      if (host) scheduleShow(host);
+      if (!host) return;
+      const isKeyboardFocus = typeof host.matches === 'function' ? host.matches(':focus-visible') : false;
+      if (isKeyboardFocus) scheduleShow(host);
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
