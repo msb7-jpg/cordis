@@ -83,11 +83,17 @@ export function BibleStudioModal(props: BibleStudioModalProps) {
         <ModalHeader
           icon={<BookOpen className="h-4 w-4" />}
           title="Bíblia Sagrada"
-          description="Busca inteligente, navegação em 3 cliques e seleção X–Y para o roteiro"
           onClose={onClose}
           closeLabel="Fechar Bíblia"
           bordered={false}
-          actions={
+        />
+
+        <BibleStudioSearchBar
+          query={ctrl.searchQuery}
+          suggestedBooks={ctrl.suggestedBooks}
+          isAmbiguousBook={ctrl.isAmbiguousBook}
+          selectedBookNumber={ctrl.preferredBookNumber}
+          trailingControls={
             <>
               <Select value={ctrl.selectedVersion} onValueChange={ctrl.handleChangeVersion}>
                 <SelectTrigger size="sm" aria-label="Versão principal da Bíblia" className="w-24">
@@ -116,7 +122,7 @@ export function BibleStudioModal(props: BibleStudioModalProps) {
                       ? 'Instale outra tradução no botão Versões para comparar'
                       : 'Selecione a segunda tradução para comparar'
                   }
-                  className="w-40"
+                  className="w-36"
                 >
                   <SelectValue />
                 </SelectTrigger>
@@ -137,13 +143,6 @@ export function BibleStudioModal(props: BibleStudioModalProps) {
               </Button>
             </>
           }
-        />
-
-        <BibleStudioSearchBar
-          query={ctrl.searchQuery}
-          suggestedBooks={ctrl.suggestedBooks}
-          isAmbiguousBook={ctrl.isAmbiguousBook}
-          selectedBookNumber={ctrl.preferredBookNumber}
           inputRef={node => {
             searchInputSignal.value = node;
           }}

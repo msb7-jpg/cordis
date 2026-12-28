@@ -153,7 +153,7 @@ export function ModalHeader({
   onClose,
   closeLabel = 'Dispensar',
   closeTitle = 'Fechar (Esc)',
-  bordered = true,
+  bordered = false,
   tone = 'surface',
   className,
 }: ModalHeaderProps) {
@@ -161,17 +161,17 @@ export function ModalHeader({
     <div
       data-slot="modal-header"
       className={cn(
-        'flex items-center justify-between gap-4 px-5 py-3 shrink-0',
+        'flex min-h-10 items-center justify-between gap-3 px-4 py-2 shrink-0',
         tone === 'canvas' ? 'bg-canvas' : 'bg-surface',
         bordered && 'border-b border-border-subtle',
         className,
       )}
     >
-      <div className="flex items-center gap-2.5 min-w-0">
+      <div className="flex items-center gap-2 min-w-0">
         {icon && <span className="text-muted-foreground shrink-0">{icon}</span>}
         <div className="min-w-0">
-          <h2 className="text-base font-semibold tracking-tight text-foreground truncate">{title}</h2>
-          {description && <p className="text-xs text-muted-foreground truncate">{description}</p>}
+          <h2 className="text-ui font-semibold tracking-tight text-foreground truncate">{title}</h2>
+          {description && <p className="text-caption text-muted-foreground truncate">{description}</p>}
         </div>
       </div>
       {(actions || onClose) && (
@@ -179,8 +179,8 @@ export function ModalHeader({
           {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
           {actions && onClose && <span aria-hidden="true" className="mx-1 h-4 w-px bg-border" />}
           {onClose && (
-            <Button variant="ghost" size="icon" onClick={onClose} aria-label={closeLabel} title={closeTitle}>
-              <X className="h-4 w-4" />
+            <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label={closeLabel} title={closeTitle}>
+              <X className="h-3.5 w-3.5" />
             </Button>
           )}
         </div>
@@ -219,7 +219,7 @@ export function ModalBody({
 }
 
 export function ModalFooter({
-  bordered = true,
+  bordered = false,
   tone = 'surface',
   className,
   ...props
@@ -228,7 +228,7 @@ export function ModalFooter({
     <div
       data-slot="modal-footer"
       className={cn(
-        'flex items-center justify-end gap-2 px-5 py-3 shrink-0',
+        'flex min-h-10 items-center justify-end gap-2 px-4 py-2 shrink-0',
         tone === 'canvas' ? 'bg-canvas' : 'bg-surface',
         bordered && 'border-t border-border-subtle',
         className,

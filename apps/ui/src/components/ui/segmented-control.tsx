@@ -6,8 +6,12 @@ import { STUDIO_TRANSITION } from './motion/tokens';
 
 const SegmentedControlContext = createContext<string | null>(null);
 
-export const segmentedControlVariants = cva('rounded-lg border border-border bg-surface p-1 gap-0.5 shrink-0', {
+export const segmentedControlVariants = cva('rounded-lg border border-border bg-surface gap-0.5 shrink-0', {
   variants: {
+    size: {
+      default: 'p-1',
+      sm: 'h-7 p-0.5',
+    },
     layout: {
       inline: 'inline-flex items-center',
       full: 'flex items-center w-full',
@@ -25,6 +29,7 @@ export const segmentedControlVariants = cva('rounded-lg border border-border bg-
     },
   },
   defaultVariants: {
+    size: 'default',
     layout: 'inline',
     tone: 'default',
   },
@@ -37,14 +42,22 @@ export interface SegmentedControlProps
 /**
  * Container para controles segmentados e abas de navegação interna com indicador deslizante compartilhado.
  */
-export function SegmentedControl({ className, layout, columns, tone, children, ...props }: SegmentedControlProps) {
+export function SegmentedControl({
+  className,
+  size,
+  layout,
+  columns,
+  tone,
+  children,
+  ...props
+}: SegmentedControlProps) {
   const indicatorLayoutId = useId();
 
   return (
     <SegmentedControlContext.Provider value={indicatorLayoutId}>
       <div
         data-slot="segmented-control"
-        className={cn(segmentedControlVariants({ layout, columns, tone }), className)}
+        className={cn(segmentedControlVariants({ size, layout, columns, tone }), className)}
         {...props}
       >
         {children}
@@ -57,6 +70,10 @@ export const segmentedControlItemVariants = cva(
   'relative flex items-center justify-center rounded-md font-medium transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-border-focus',
   {
     variants: {
+      size: {
+        default: '',
+        sm: 'h-full py-0',
+      },
       orientation: {
         horizontal: 'flex-row gap-1.5 px-2.5 py-1 text-xs',
         vertical: 'min-w-0 flex-col gap-0.5 overflow-hidden px-0.5 py-1.5 text-caption',
@@ -71,6 +88,7 @@ export const segmentedControlItemVariants = cva(
       },
     },
     defaultVariants: {
+      size: 'default',
       orientation: 'horizontal',
       active: false,
       highlighted: false,
@@ -87,6 +105,7 @@ export interface SegmentedControlItemProps
  */
 export function SegmentedControlItem({
   className,
+  size,
   orientation,
   active,
   highlighted,
@@ -104,7 +123,7 @@ export function SegmentedControlItem({
     <button
       data-slot="segmented-control-item"
       type={type}
-      className={cn(segmentedControlItemVariants({ orientation, active, highlighted }), className)}
+      className={cn(segmentedControlItemVariants({ size, orientation, active, highlighted }), className)}
       {...props}
     >
       {active && !highlighted && indicatorLayoutId && (
