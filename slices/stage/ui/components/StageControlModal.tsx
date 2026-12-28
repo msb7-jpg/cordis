@@ -46,17 +46,18 @@ function StageControlModalBody({
   return (
     <>
       <ModalHeader
-        icon={<HeaderIcon className="h-4 w-4" strokeWidth={1.75} />}
+        icon={<HeaderIcon className="h-4 w-4" />}
         title={title}
         onClose={onClose}
         actions={
-          <SegmentedControl tone="recessed">
+          <SegmentedControl size="sm" tone="recessed">
             {STAGE_TABS.map(tabKey => {
               const meta = SECTION_META[tabKey];
               const TabIcon = meta.icon;
               return (
                 <SegmentedControlItem
                   key={tabKey}
+                  size="sm"
                   active={activeTab.value === tabKey}
                   onClick={() => {
                     activeTab.value = tabKey;

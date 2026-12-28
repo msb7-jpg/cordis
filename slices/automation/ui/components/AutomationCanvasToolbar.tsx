@@ -7,7 +7,6 @@ import { Play, Save, Square } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { StatefulButton } from '@ui/components/ui/stateful-button';
-import { Separator } from '@ui/components/ui/separator';
 import { Surface } from '@ui/components/ui/surface';
 import type { AutomationNode } from '../../contracts/automation-contracts';
 import { AutomationAddNodeMenu } from './AutomationAddNodeMenu';
@@ -35,8 +34,8 @@ function ToolbarStatusBadges({
   return (
     <div className="flex shrink-0 items-center gap-2">
       <Button
-        variant={obsConnected ? 'subtle' : 'outline'}
-        size="xs"
+        variant="ghost"
+        size="sm"
         onClick={onOpenObsConfig}
         title="Configurar e testar conexão com OBS Studio"
         data-testid="obs-status-btn"
@@ -49,7 +48,7 @@ function ToolbarStatusBadges({
               : 'h-1.5 w-1.5 rounded-full bg-faint-foreground'
           }
         />
-        <span>{obsConnected ? `OBS Conectado (${obsPort})` : `OBS Desconectado · Configurar`}</span>
+        <span>{obsConnected ? `OBS Conectado (${obsPort})` : 'OBS · Configurar'}</span>
       </Button>
       {isPlaying && (
         <Badge variant="accent" size="xs">
@@ -76,13 +75,11 @@ export function AutomationCanvasToolbar(props: AutomationCanvasToolbarProps) {
   } = props;
   return (
     <Surface
-      tone="surface-float"
-      glass="xl"
-      border="all"
+      glass="liquid"
+      border="subtle"
       radius="xl"
-      shadow="lg"
       padding="bar-sm"
-      gap="sm"
+      gap="md"
       className="flex flex-nowrap items-center justify-between shrink-0"
     >
       <ToolbarStatusBadges
@@ -101,12 +98,10 @@ export function AutomationCanvasToolbar(props: AutomationCanvasToolbarProps) {
               <Square className="h-3.5 w-3.5" /> Parar
             </Button>
           ) : (
-            <Button variant="outline" size="sm" disabled={isTesting} onClick={onRunTest}>
+            <Button variant="ghost" size="sm" disabled={isTesting} onClick={onRunTest}>
               <Play className="h-3.5 w-3.5" /> {isTesting ? 'Disparando...' : 'Testar Fluxo'}
             </Button>
           ))}
-
-        <Separator orientation="vertical" spacing="none" className="mx-1 h-4" />
 
         <StatefulButton
           variant="default"

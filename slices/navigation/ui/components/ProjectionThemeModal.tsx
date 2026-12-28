@@ -1,13 +1,15 @@
 /**
  * @module slices/navigation/ui/components/ProjectionThemeModal
- * @description Modal de configuração do Tema Global da projeção (fundo padrão, fundo bíblico e tipografia padrão - FEAT-013).
+ * @description Modal de configuração do Tema Global da projeção com abas limpas (`Fundos` / `Tipografia`).
  */
 
-import { Paintbrush } from '@ui/components/ui/icons';
+import { useSignal } from '@preact/signals-react';
+import { Image, Paintbrush, SlidersHorizontal } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { StatefulButton } from '@ui/components/ui/stateful-button';
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '@ui/components/ui/modal';
-import { Surface } from '@ui/components/ui/surface';
+import { PresencePanel } from '@ui/components/ui/motion/presence-primitives';
+import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
 import type { GlobalThemeConfig } from '../../contracts/projector-contracts';
 import { useProjectionThemeDraft } from '../hooks/useProjectionThemeDraft';
 import { ThemeBackgroundPicker } from './ThemeBackgroundPicker';
@@ -22,58 +24,91 @@ interface ProjectionThemeModalProps {
   globalTheme: GlobalThemeConfig;
 }
 
+type ThemeModalTab = 'BACKGROUNDS' | 'TYPOGRAPHY';
+
 /**
- * Modal do Tema Global para configurar fundos padrão, fundo bíblico e tipografia (FEAT-013).
+ * Modal do Tema Global dividido em `Fundos` e `Tipografia` sobre superfície Obsidian Smoke limpa.
  */
 export function ProjectionThemeModal({ isOpen, onClose, globalTheme }: ProjectionThemeModalProps) {
+  const activeTab = useSignal<ThemeModalTab>('BACKGROUNDS');
   const themeDraft = useProjectionThemeDraft(isOpen, globalTheme);
   const { draft, isSaving, updateDraft, resetDefaults, saveTheme } = themeDraft;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="xl" height="content" align="top" testId="projection-theme-modal">
-      <ModalHeader icon={<Paintbrush className="h-4 w-4" />} title="Tema da Projeção" onClose={onClose} />
+    <Modal isOpen={isOpen} onClose={onClose} size="xl" height="fixed-lg" align="top" testId="projection-theme-modal">
+      <ModalHeader
+        icon={<Paintbrush className="h-4 w-4" />}
+        title="Tema da Projeção"
+        onClose={onClose}
+        actions={
+          <SegmentedControl size="sm" tone="recessed">
+            <SegmentedControlItem
+              size="sm"
+              active={activeTab.value === 'BACKGROUNDS'}
+              onClick={() => {
+                activeTab.value = 'BACKGROUNDS';
+              }}
+            >
+              <Image className="h-3.5 w-3.5" />
+              <span>Fundos</span>
+            </SegmentedControlItem>
+            <SegmentedControlItem
+              size="sm"
+              active={activeTab.value === 'TYPOGRAPHY'}
+              onClick={() => {
+                activeTab.value = 'TYPOGRAPHY';
+              }}
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+              <span>Tipografia</span>
+            </SegmentedControlItem>
+          </SegmentedControl>
+        }
+      />
 
       <ModalBody padding="lg">
-        <div className="flex flex-col gap-5 text-xs">
-          <ThemeBackgroundPicker
-            label="Fundo Padrão Global (Músicas & Textos sem Fundo)"
-            value={draft.defaultBackground}
-            mediaItems={themeDraft.worshipBackgrounds}
-            allowNoneLabel="Padrão Escuro (#0F172A)"
-            uploadInputRef={themeDraft.worshipInputRef}
-            isUploading={themeDraft.isUploadingScope === 'WORSHIP_BG'}
-            onChange={defaultBackground => updateDraft(prev => ({ ...prev, defaultBackground }))}
-            onUploadFiles={files => void themeDraft.uploadBackgrounds(files, 'WORSHIP_BG')}
-            onDeleteItem={itemId => void themeDraft.deleteBackground(itemId, 'WORSHIP_BG')}
-            onOpenFolder={() => void themeDraft.openBackgroundFolder('WORSHIP_BG')}
-          />
+        <PresencePanel contentKey={activeTab.value} direction="up" speed="fast" mode="enter-only">
+          {activeTab.value === 'BACKGROUNDS' ? (
+            <div className="flex flex-col gap-6 text-xs">
+              <ThemeBackgroundPicker
+                label="Fundo Padrão (Músicas & Textos)"
+                value={draft.defaultBackground}
+                mediaItems={themeDraft.worshipBackgrounds}
+                allowNoneLabel="Padrão Escuro"
+                uploadInputRef={themeDraft.worshipInputRef}
+                isUploading={themeDraft.isUploadingScope === 'WORSHIP_BG'}
+                onChange={defaultBackground => updateDraft(prev => ({ ...prev, defaultBackground }))}
+                onUploadFiles={files => void themeDraft.uploadBackgrounds(files, 'WORSHIP_BG')}
+                onDeleteItem={itemId => void themeDraft.deleteBackground(itemId, 'WORSHIP_BG')}
+                onOpenFolder={() => void themeDraft.openBackgroundFolder('WORSHIP_BG')}
+              />
 
-          <Surface border="top" padding="t-md">
-            <ThemeBackgroundPicker
-              label="Fundo Específico para Leituras Bíblicas"
-              value={
-                draft.bibleBackground ?? {
-                  type: 'none',
-                  source: '',
-                  muted: true,
-                  loop: false,
+              <ThemeBackgroundPicker
+                label="Fundo para Leituras Bíblicas"
+                value={
+                  draft.bibleBackground ?? {
+                    type: 'none',
+                    source: '',
+                    muted: true,
+                    loop: false,
+                  }
                 }
-              }
-              mediaItems={themeDraft.bibleBackgrounds}
-              allowNoneLabel="Usar Fundo Global"
-              uploadInputRef={themeDraft.bibleInputRef}
-              isUploading={themeDraft.isUploadingScope === 'BIBLE_BG'}
-              onChange={bibleBackground => updateDraft(prev => ({ ...prev, bibleBackground }))}
-              onUploadFiles={files => void themeDraft.uploadBackgrounds(files, 'BIBLE_BG')}
-              onDeleteItem={itemId => void themeDraft.deleteBackground(itemId, 'BIBLE_BG')}
-              onOpenFolder={() => void themeDraft.openBackgroundFolder('BIBLE_BG')}
-            />
-          </Surface>
-
-          <Surface border="top" padding="t-md">
-            <ThemeTypographyFields draft={draft} onUpdateDraft={updateDraft} />
-          </Surface>
-        </div>
+                mediaItems={themeDraft.bibleBackgrounds}
+                allowNoneLabel="Usar Fundo Padrão"
+                uploadInputRef={themeDraft.bibleInputRef}
+                isUploading={themeDraft.isUploadingScope === 'BIBLE_BG'}
+                onChange={bibleBackground => updateDraft(prev => ({ ...prev, bibleBackground }))}
+                onUploadFiles={files => void themeDraft.uploadBackgrounds(files, 'BIBLE_BG')}
+                onDeleteItem={itemId => void themeDraft.deleteBackground(itemId, 'BIBLE_BG')}
+                onOpenFolder={() => void themeDraft.openBackgroundFolder('BIBLE_BG')}
+              />
+            </div>
+          ) : (
+            <div className="text-xs">
+              <ThemeTypographyFields draft={draft} onUpdateDraft={updateDraft} />
+            </div>
+          )}
+        </PresencePanel>
       </ModalBody>
 
       <ModalFooter className="justify-between">
@@ -81,7 +116,7 @@ export function ProjectionThemeModal({ isOpen, onClose, globalTheme }: Projectio
           Restaurar Padrões
         </Button>
         <div className="flex items-center gap-2">
-          <Button variant="secondary" size="sm" onClick={onClose}>
+          <Button variant="ghost" size="sm" onClick={onClose}>
             Fechar
           </Button>
           <StatefulButton

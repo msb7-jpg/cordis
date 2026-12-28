@@ -95,11 +95,7 @@ export function RemotePairingModal({ isOpen, onClose }: RemotePairingModalProps)
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="md" height="content" align="top" testId="remote-pairing-modal">
-      <ModalHeader
-        icon={<QrCode className="h-4 w-4" strokeWidth={1.75} />}
-        title="Controle Remoto Mobile"
-        onClose={onClose}
-      />
+      <ModalHeader icon={<QrCode className="h-4 w-4" />} title="Controle Remoto Mobile" onClose={onClose} />
 
       <ModalBody padding="md">
         <AnimatedHeight>
@@ -161,7 +157,8 @@ export function RemotePairingModal({ isOpen, onClose }: RemotePairingModalProps)
                   <CopyButton value={activeUrl} label="Copiar URL" copiedLabel="Copiado" size="default" />
 
                   <Button
-                    variant="outline"
+                    variant="ghost"
+                    size="sm"
                     disabled={!serverConfig.enabled}
                     onClick={() => window.open(activeUrl, '_blank', 'noopener,noreferrer')}
                   >

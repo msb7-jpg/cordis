@@ -38,7 +38,7 @@ describe('Automation UI (interatividade, labels & history trace)', () => {
         onSave={onSave}
       />,
       ({ container, click }) => {
-        expect(container.textContent).toContain('OBS Desconectado · Configurar');
+        expect(container.textContent).toContain('OBS · Configurar');
         const buttons = Array.from(container.querySelectorAll('button'));
         const testButton = buttons.find(button => button.textContent?.includes('Testar Fluxo'));
         const saveButton = buttons.find(button => button.textContent?.includes('Salvar Regras'));

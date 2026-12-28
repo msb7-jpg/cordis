@@ -93,11 +93,7 @@ function ObsConnectionFormBody({ initialConfig, onClose, onSaveConfig }: Omit<Ob
 
   return (
     <>
-      <ModalHeader
-        icon={<Video className="h-4 w-4" strokeWidth={1.75} />}
-        title="Conexão OBS Studio"
-        onClose={onClose}
-      />
+      <ModalHeader icon={<Video className="h-4 w-4" />} title="Conexão OBS Studio" onClose={onClose} />
 
       <ModalBody padding="md">
         <div className="flex flex-col gap-3">

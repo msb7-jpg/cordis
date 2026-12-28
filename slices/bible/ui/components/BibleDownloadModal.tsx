@@ -10,7 +10,6 @@ import { AlertCircle, CircleCheck, Download, Trash2, BookOpen } from '@ui/compon
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
-import { AnimatedHeight } from '@ui/components/ui/motion/animated-height';
 import { CollapsibleRegion } from '@ui/components/ui/motion/presence-primitives';
 import { Surface } from '@ui/components/ui/surface';
 import { confirmDialog } from '@ui/core/dialog/dialog-store';
@@ -146,38 +145,36 @@ export function BibleDownloadModal({ isOpen, onClose }: BibleDownloadModalProps)
       />
 
       <ModalBody padding="lg">
-        <AnimatedHeight>
-          <div className="flex flex-col gap-2">
-            <CollapsibleRegion isOpen={Boolean(actionError.value)}>
-              {actionError.value && (
-                <Surface
-                  tone="destructive"
-                  border="destructive"
-                  radius="lg"
-                  padding="bar-sm"
-                  gap="sm"
-                  textSize="caption"
-                  className="flex items-center"
-                >
-                  <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-                  <span>{actionError.value}</span>
-                </Surface>
-              )}
-            </CollapsibleRegion>
-            <Surface divided className="flex flex-col">
-              {items.map(item => (
-                <BibleDownloadRow
-                  key={item.id}
-                  item={item}
-                  isBusy={loadingId.value === item.id}
-                  canRemove={installedCount > 1}
-                  onInstall={entry => void handleInstall(entry)}
-                  onRemove={entry => void handleRemove(entry)}
-                />
-              ))}
-            </Surface>
+        <div className="flex flex-col gap-2">
+          <CollapsibleRegion isOpen={Boolean(actionError.value)}>
+            {actionError.value && (
+              <Surface
+                tone="destructive"
+                border="destructive"
+                radius="lg"
+                padding="bar-sm"
+                gap="sm"
+                textSize="caption"
+                className="flex items-center"
+              >
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                <span>{actionError.value}</span>
+              </Surface>
+            )}
+          </CollapsibleRegion>
+          <div className="flex flex-col gap-1">
+            {items.map(item => (
+              <BibleDownloadRow
+                key={item.id}
+                item={item}
+                isBusy={loadingId.value === item.id}
+                canRemove={installedCount > 1}
+                onInstall={entry => void handleInstall(entry)}
+                onRemove={entry => void handleRemove(entry)}
+              />
+            ))}
           </div>
-        </AnimatedHeight>
+        </div>
       </ModalBody>
     </Modal>
   );

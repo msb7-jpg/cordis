@@ -40,7 +40,7 @@ function CliPowerControlCard({
   onUpdate: (partial: Partial<CliConfig>) => void;
 }) {
   return (
-    <Surface tone="base" border="all" radius="xl" padding="md" gap="sm" textSize="xs" className="flex w-full flex-col">
+    <Surface tone="well" radius="xl" padding="md" gap="md" textSize="xs" className="flex w-full flex-col">
       <div className="flex items-center justify-between gap-4">
         <div className="flex min-w-0 flex-col">
           <span className="font-medium text-foreground-secondary">Acesso da CLI</span>
@@ -50,7 +50,7 @@ function CliPowerControlCard({
         </div>
         <Button
           size="icon-lg"
-          variant={isCliEnabled ? 'positive' : 'secondary'}
+          variant={isCliEnabled ? 'positive' : 'ghost'}
           disabled={isPending}
           onClick={() => onUpdate({ enabled: !isCliEnabled })}
           aria-label={isCliEnabled ? 'Desligar CLI' : 'Ligar CLI'}
@@ -60,7 +60,7 @@ function CliPowerControlCard({
         </Button>
       </div>
 
-      <Surface border="top" padding="t-sm" gap="lg" className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-4">
         <span className="text-foreground-soft">Iniciar junto com o aplicativo (Startup)</span>
         <Switch
           checked={isAutoStart}
@@ -68,18 +68,18 @@ function CliPowerControlCard({
           aria-label="Iniciar CLI junto com o aplicativo"
           onCheckedChange={nextValue => onUpdate({ autoStart: nextValue })}
         />
-      </Surface>
+      </div>
 
-      <Surface border="top" padding="t-sm" gap="xs" className="flex flex-col">
+      <div className="flex flex-col gap-1">
         <span className="text-caption leading-relaxed text-muted-foreground">
           Permite que scripts ou um agente de IA controlem a projeção, criem automações e integrações com o OBS ou
           montem o roteiro do culto a partir de uma descrição.
         </span>
-        <span className="flex items-center gap-1.5 pt-1 text-2xs text-muted-foreground">
+        <span className="flex items-center gap-1.5 pt-0.5 text-2xs text-subtle-foreground">
           <Lock className="h-3 w-3 shrink-0" />
           <span>Os comandos só funcionam enquanto a janela do Cordis estiver aberta.</span>
         </span>
-      </Surface>
+      </div>
 
       {isError && (
         <span className="text-caption text-destructive">
@@ -152,11 +152,11 @@ export function CliAccessModal({ isOpen, onClose }: CliAccessModalProps) {
               />
             )}
 
-            <Surface divided className="flex flex-col">
+            <div className="flex flex-col gap-3">
               {CLI_COMMAND_GROUPS.map(group => (
                 <CliCommandRow key={group.id} group={group} isCliEnabled={isCliEnabled} />
               ))}
-            </Surface>
+            </div>
           </div>
         </AnimatedHeight>
       </ModalBody>

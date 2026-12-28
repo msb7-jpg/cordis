@@ -56,7 +56,6 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         icon={controller.isKeymapTab ? <Keyboard className="h-4 w-4" /> : <Braces className="h-4 w-4" />}
         title="Configurações"
         actions={tabSwitcher}
-        tone="surface"
         onClose={controller.handleClose}
       />
 
@@ -85,8 +84,8 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         </div>
       </ModalBody>
 
-      <ModalFooter tone="surface" className="justify-between">
-        <div className="flex items-center gap-2">
+      <ModalFooter className="justify-between">
+        <div className="flex items-center gap-1.5">
           <Button
             variant="ghost"
             size="icon-sm"
@@ -109,7 +108,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             <RotateCcw className="h-3.5 w-3.5" />
             Restaurar padrão
           </Button>
-          <Button variant="outline" size="sm" onClick={controller.handleFormat}>
+          <Button variant="ghost" size="sm" onClick={controller.handleFormat}>
             <WandSparkles className="h-3.5 w-3.5" />
             Formatar
           </Button>

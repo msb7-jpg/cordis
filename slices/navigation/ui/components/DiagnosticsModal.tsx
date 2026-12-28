@@ -127,16 +127,16 @@ export function DiagnosticsModal({ isOpen, isConnected, state, updater, onClose 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="md" testId="diagnostics-modal">
       <ModalHeader
-        icon={<Activity className="h-4 w-4" strokeWidth={1.75} />}
+        icon={<Activity className="h-4 w-4" />}
         title="Diagnóstico & Sobre o Cordis"
         onClose={onClose}
         closeTitle="Fechar diagnóstico"
       />
 
       <ModalBody padding="lg">
-        <div className="flex flex-col gap-4 text-xs">
-          <Surface divided className="flex flex-col">
-            <div className="flex items-center justify-between gap-4 py-3">
+        <div className="flex flex-col gap-5 text-xs">
+          <div className="flex flex-col gap-2.5">
+            <div className="flex items-center justify-between gap-4 py-1">
               <span className="flex items-center gap-2 text-muted-foreground">
                 <Wifi className="h-3.5 w-3.5 shrink-0" />
                 Serviço Local
@@ -146,7 +146,7 @@ export function DiagnosticsModal({ isOpen, isConnected, state, updater, onClose 
               </span>
             </div>
 
-            <div className="flex items-center justify-between gap-4 py-3">
+            <div className="flex items-center justify-between gap-4 py-1">
               <span className="flex items-center gap-2 text-muted-foreground">
                 <Cpu className="h-3.5 w-3.5 shrink-0" />
                 Estado de Projeção
@@ -156,7 +156,7 @@ export function DiagnosticsModal({ isOpen, isConnected, state, updater, onClose 
               </span>
             </div>
 
-            <div className="flex items-center justify-between gap-4 py-3">
+            <div className="flex items-center justify-between gap-4 py-1">
               <span className="flex items-center gap-2 text-muted-foreground">
                 <Monitor className="h-3.5 w-3.5 shrink-0" />
                 Modo de Saída Atual
@@ -166,27 +166,21 @@ export function DiagnosticsModal({ isOpen, isConnected, state, updater, onClose 
               </span>
             </div>
 
-            <div className="flex items-center justify-between gap-4 py-3">
+            <div className="flex items-center justify-between gap-4 py-1">
               <span className="flex items-center gap-2 text-muted-foreground">
                 <Presentation className="h-3.5 w-3.5 shrink-0" />
                 Renderizador PPTX
               </span>
               <span className="text-right font-mono tabular-nums text-foreground-secondary">{engineLabel}</span>
             </div>
-          </Surface>
+          </div>
 
           <UpdaterSection updater={updater} />
 
-          <Surface
-            border="top"
-            padding="t-md"
-            textSize="caption"
-            textTone="muted"
-            className="mt-2 flex items-center justify-between"
-          >
+          <div className="flex items-center justify-between pt-2 text-caption text-subtle-foreground">
             <span>Cordis v{APP_VERSION}</span>
             <CopyButton value={diagnosticsSummary} label="Copiar Diagnóstico" copiedLabel="Copiado" size="xs" />
-          </Surface>
+          </div>
         </div>
       </ModalBody>
     </Modal>

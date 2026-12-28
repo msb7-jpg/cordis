@@ -148,16 +148,21 @@ export function SongImporterModal({
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="2xl" height="fixed-xl" testId="song-importer-modal">
       <ModalHeader
-        icon={<Music className="h-4 w-4" strokeWidth={1.75} />}
+        icon={<Music className="h-4 w-4" />}
         title={modalTitle}
         onClose={onClose}
         actions={
           songToEdit ? undefined : (
-            <SegmentedControl tone="recessed">
+            <SegmentedControl size="sm" tone="recessed">
               {IMPORTER_TABS.map(tab => {
                 const Icon = tab.icon;
                 return (
-                  <SegmentedControlItem key={tab.id} active={activeTab === tab.id} onClick={() => selectTab(tab.id)}>
+                  <SegmentedControlItem
+                    key={tab.id}
+                    size="sm"
+                    active={activeTab === tab.id}
+                    onClick={() => selectTab(tab.id)}
+                  >
                     {Icon && <Icon className="h-3.5 w-3.5" />}
                     <span>{tab.label}</span>
                   </SegmentedControlItem>
@@ -183,26 +188,20 @@ export function SongImporterModal({
       </ModalBody>
 
       {activeTab === 'EDITOR' && (
-        <ModalFooter className="justify-between">
-          <span className="text-caption text-muted-foreground">
-            {controller.liveSlides.value.length}{' '}
-            {controller.liveSlides.value.length === 1 ? 'slide gerado' : 'slides gerados'}
-          </span>
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" onClick={onClose}>
-              Fechar
-            </Button>
-            <StatefulButton
-              size="sm"
-              status={controller.isSaving.value ? 'pending' : 'idle'}
-              pendingLabel="Salvando..."
-              disabled={!controller.title.value.trim() || controller.liveSlides.value.length === 0}
-              onClick={() => void controller.handleSaveEditorSong()}
-            >
-              <Save className="h-3.5 w-3.5" />
-              <span>{songToEdit ? 'Salvar Alterações' : 'Salvar Música no Acervo'}</span>
-            </StatefulButton>
-          </div>
+        <ModalFooter bordered>
+          <Button variant="ghost" size="sm" onClick={onClose}>
+            Fechar
+          </Button>
+          <StatefulButton
+            size="sm"
+            status={controller.isSaving.value ? 'pending' : 'idle'}
+            pendingLabel="Salvando..."
+            disabled={!controller.title.value.trim() || controller.liveSlides.value.length === 0}
+            onClick={() => void controller.handleSaveEditorSong()}
+          >
+            <Save className="h-3.5 w-3.5" />
+            <span>{songToEdit ? 'Salvar Alterações' : 'Salvar Música no Acervo'}</span>
+          </StatefulButton>
         </ModalFooter>
       )}
     </Modal>

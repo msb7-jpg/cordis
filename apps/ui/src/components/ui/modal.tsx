@@ -14,12 +14,12 @@ function hasOpenNestedPopup(): boolean {
 }
 
 export const modalDialogVariants = cva(
-  'flex w-full flex-col rounded-2xl border text-foreground modal-specular-shell overflow-hidden',
+  'flex w-full flex-col rounded-xl border text-foreground modal-specular-shell overflow-hidden',
   {
     variants: {
       tone: {
-        default: 'border-border bg-surface',
-        canvas: 'border-border-subtle bg-canvas',
+        default: 'border-border bg-surface/94 backdrop-blur-xl',
+        canvas: 'border-border-subtle bg-canvas/94 backdrop-blur-xl',
       },
       size: {
         sm: 'max-w-md',
@@ -97,7 +97,7 @@ export function Modal({
           exit={{ opacity: 0, transition: STUDIO_TRANSITION.overlayOut }}
           onClick={closeOnBackdropClick ? onClose : undefined}
           className={cn(
-            'fixed inset-0 z-50 flex justify-center bg-backdrop backdrop-blur-md p-4 select-none',
+            'fixed inset-0 z-50 flex justify-center bg-backdrop backdrop-blur-sm p-4 select-none',
             isTopAligned ? 'items-start pt-16' : 'items-center',
           )}
         >
@@ -137,12 +137,12 @@ export interface ModalHeaderProps {
   closeLabel?: string;
   closeTitle?: string;
   bordered?: boolean;
-  tone?: 'surface' | 'canvas';
+  tone?: 'transparent' | 'surface' | 'canvas';
   className?: string;
 }
 
 /**
- * Cabeçalho canônico de modal com superfície `surface`, ícone limpo e botão fechar acessível.
+ * Cabeçalho canônico de modal com superfície limpa, ícone sutil e botão fechar acessível.
  */
 export function ModalHeader({
   icon,
@@ -151,16 +151,17 @@ export function ModalHeader({
   onClose,
   closeLabel = 'Dispensar',
   closeTitle = 'Fechar (Esc)',
-  bordered = true,
-  tone = 'surface',
+  bordered = false,
+  tone = 'transparent',
   className,
 }: ModalHeaderProps) {
+  const toneClass = tone === 'canvas' ? 'bg-canvas' : tone === 'surface' ? 'bg-surface' : 'bg-transparent';
   return (
     <div
       data-slot="modal-header"
       className={cn(
-        'flex min-h-10 items-center justify-between gap-3 px-4 py-2 shrink-0',
-        tone === 'canvas' ? 'bg-canvas' : 'bg-surface',
+        'flex min-h-11 items-center justify-between gap-3 px-5 py-2.5 shrink-0',
+        toneClass,
         bordered && 'border-b border-border-subtle',
         className,
       )}
@@ -172,7 +173,6 @@ export function ModalHeader({
       {(actions || onClose) && (
         <div className="flex items-center gap-2 shrink-0">
           {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
-          {actions && onClose && <span aria-hidden="true" className="mx-1 h-4 w-px bg-border" />}
           {onClose && (
             <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label={closeLabel} title={closeTitle}>
               <X className="h-3.5 w-3.5" />
@@ -214,17 +214,18 @@ export function ModalBody({
 }
 
 export function ModalFooter({
-  bordered = true,
-  tone = 'surface',
+  bordered = false,
+  tone = 'transparent',
   className,
   ...props
-}: HTMLAttributes<HTMLDivElement> & { bordered?: boolean; tone?: 'surface' | 'canvas' }) {
+}: HTMLAttributes<HTMLDivElement> & { bordered?: boolean; tone?: 'transparent' | 'surface' | 'canvas' }) {
+  const toneClass = tone === 'canvas' ? 'bg-canvas' : tone === 'surface' ? 'bg-surface' : 'bg-transparent';
   return (
     <div
       data-slot="modal-footer"
       className={cn(
-        'flex min-h-10 items-center justify-end gap-2 px-4 py-2 shrink-0',
-        tone === 'canvas' ? 'bg-canvas' : 'bg-surface',
+        'flex min-h-11 items-center justify-end gap-2 px-5 py-2.5 shrink-0',
+        toneClass,
         bordered && 'border-t border-border-subtle',
         className,
       )}

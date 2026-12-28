@@ -1,20 +1,17 @@
 /**
  * @module slices/automation/ui/components/AutomationModal
- * @description Modal de automações DAG com múltiplas regras/fluxos, editor interativo e histórico de execuções.
+ * @description Modal de automações DAG com drawer retrátil de fluxos, editor interativo e histórico de execuções.
  */
 
-import { Cpu, Plus, Trash2, History, Workflow } from '@ui/components/ui/icons';
-import { confirmDialog } from '@ui/core/dialog/dialog-store';
+import { useSignal } from '@preact/signals-react';
+import { Cpu, History, Layers, Workflow } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
-import { Checkbox } from '@ui/components/ui/checkbox';
 import { EmptyState } from '@ui/components/ui/empty-state';
-import { Label } from '@ui/components/ui/label';
-import { ListItem } from '@ui/components/ui/list-item';
 import { Modal, ModalHeader } from '@ui/components/ui/modal';
 import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
-import { Surface } from '@ui/components/ui/surface';
 import { AutomationCanvas } from './AutomationCanvas';
+import { AutomationFlowsDrawer } from './AutomationFlowsDrawer';
 import { AutomationHistoryPanel } from './AutomationHistoryPanel';
 import { ObsConnectionModal } from './ObsConnectionModal';
 import { useAutomationModal } from '../hooks/useAutomationModal';
@@ -28,9 +25,10 @@ interface AutomationModalProps {
 }
 
 /**
- * Diálogo modal padronizado no Design System Slate Pro Studio para automações DAG e histórico.
+ * Diálogo modal minimalista para automações DAG com painel retrátil de fluxos e histórico.
  */
 export function AutomationModal({ isOpen, onClose }: AutomationModalProps) {
+  const isFlowsDrawerOpen = useSignal(false);
   const {
     graph,
     obsConnected,
@@ -54,99 +52,83 @@ export function AutomationModal({ isOpen, onClose }: AutomationModalProps) {
     handleClearHistory,
   } = useAutomationModal(isOpen, onClose);
 
+  if (isObsConfigOpen) {
+    return (
+      <ObsConnectionModal
+        isOpen={isOpen}
+        initialConfig={graph.obsConnection}
+        status={obsStatus}
+        onClose={() => setIsObsConfigOpen(false)}
+        onSaveConfig={handleSaveObsConfig}
+      />
+    );
+  }
+
+  const activeFlow = flows.find(flow => flow.id === activeFlowId) ?? flows[0];
+
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="2xl" height="fixed-xl" testId="automation-modal">
       <ModalHeader
-        icon={<Cpu className="h-4 w-4" strokeWidth={1.75} />}
+        bordered
+        icon={<Cpu className="h-4 w-4" />}
         title="Automações"
         onClose={onClose}
         actions={
-          <SegmentedControl size="sm" tone="recessed">
-            <SegmentedControlItem size="sm" active={activeTab === 'EDITOR'} onClick={() => setActiveTab('EDITOR')}>
-              <Workflow className="h-3.5 w-3.5" />
-              <span>Editor</span>
-            </SegmentedControlItem>
-            <SegmentedControlItem
-              size="sm"
-              active={activeTab === 'HISTORY'}
-              onClick={() => {
-                setActiveTab('HISTORY');
-                loadHistory();
-              }}
-            >
-              <History className="h-3.5 w-3.5" />
-              <span>Histórico</span>
-              <Badge variant="secondary" size="xs">
-                {history.length}
-              </Badge>
-            </SegmentedControlItem>
-          </SegmentedControl>
+          <div className="flex items-center gap-2">
+            {activeTab === 'EDITOR' && (
+              <Button
+                variant={isFlowsDrawerOpen.value ? 'subtle' : 'ghost'}
+                size="sm"
+                onClick={() => {
+                  isFlowsDrawerOpen.value = !isFlowsDrawerOpen.value;
+                }}
+                data-testid="toggle-flows-drawer-btn"
+                title="Alternar painel de fluxos"
+              >
+                <Layers className="h-3.5 w-3.5" />
+                <span className="max-w-36 truncate">{activeFlow?.name ?? 'Fluxos'}</span>
+              </Button>
+            )}
+            <SegmentedControl size="sm" tone="recessed">
+              <SegmentedControlItem size="sm" active={activeTab === 'EDITOR'} onClick={() => setActiveTab('EDITOR')}>
+                <Workflow className="h-3.5 w-3.5" />
+                <span>Editor</span>
+              </SegmentedControlItem>
+              <SegmentedControlItem
+                size="sm"
+                active={activeTab === 'HISTORY'}
+                onClick={() => {
+                  setActiveTab('HISTORY');
+                  loadHistory();
+                }}
+              >
+                <History className="h-3.5 w-3.5" />
+                <span>Histórico</span>
+                <Badge variant="secondary" size="xs">
+                  {history.length}
+                </Badge>
+              </SegmentedControlItem>
+            </SegmentedControl>
+          </div>
         }
       />
 
-      <div className="flex flex-1 min-h-0 overflow-hidden">
+      <div className="relative flex flex-1 min-h-0 overflow-hidden">
         {activeTab === 'EDITOR' ? (
           <>
-            <Surface as="aside" tone="base" border="right" textSize="xs" className="flex w-56 shrink-0 flex-col">
-              <div className="flex h-full flex-col gap-2 px-3 pt-3 pb-3">
-                <div className="flex h-8 shrink-0 items-center justify-between">
-                  <Label size="2xs" tone="muted" uppercase>
-                    Fluxos ({flows.length})
-                  </Label>
-                  <Button variant="secondary" size="sm" onClick={() => void handleCreateFlow()} title="Novo Fluxo">
-                    <Plus className="h-3 w-3" />
-                    Novo
-                  </Button>
-                </div>
-
-                <div className="flex flex-1 flex-col gap-1 overflow-y-auto" role="list">
-                  {flows.map(flow => (
-                    <ListItem
-                      key={flow.id}
-                      role="listitem"
-                      size="md"
-                      active={flow.id === activeFlowId}
-                      onSelect={() => setActiveFlowId(flow.id)}
-                      selectTitle={flow.name}
-                      leading={
-                        <Checkbox
-                          size="sm"
-                          checked={flow.enabled}
-                          onChange={() => void handleToggleFlow(flow.id)}
-                          aria-label={flow.enabled ? `Pausar ${flow.name}` : `Ativar ${flow.name}`}
-                          title={flow.enabled ? 'Regra Ativa' : 'Regra Pausada'}
-                        />
-                      }
-                      trailing={
-                        flows.length > 1 ? (
-                          <Button
-                            variant="ghost"
-                            size="icon-xs"
-                            reveal="hover"
-                            onClick={() => {
-                              void confirmDialog({
-                                title: 'Excluir Fluxo',
-                                description: `Deseja excluir o fluxo "${flow.name}"?`,
-                                confirmLabel: 'Excluir',
-                                destructive: true,
-                              }).then(confirmed => {
-                                if (confirmed) void handleDeleteFlow(flow.id);
-                              });
-                            }}
-                            aria-label={`Excluir ${flow.name}`}
-                            title="Excluir Fluxo"
-                          >
-                            <Trash2 className="h-3 w-3" />
-                          </Button>
-                        ) : undefined
-                      }
-                    >
-                      <span className="truncate font-medium">{flow.name}</span>
-                    </ListItem>
-                  ))}
-                </div>
-              </div>
-            </Surface>
+            <AutomationFlowsDrawer
+              isOpen={isFlowsDrawerOpen.value}
+              flows={flows}
+              activeFlowId={activeFlowId}
+              history={history}
+              onClose={() => {
+                isFlowsDrawerOpen.value = false;
+              }}
+              onSelectFlow={setActiveFlowId}
+              onCreateFlow={() => void handleCreateFlow()}
+              onToggleFlow={flowId => void handleToggleFlow(flowId)}
+              onDeleteFlow={flowId => void handleDeleteFlow(flowId)}
+            />
 
             <div className="relative flex-1 min-w-0">
               {loading ? (
@@ -173,14 +155,6 @@ export function AutomationModal({ isOpen, onClose }: AutomationModalProps) {
           />
         )}
       </div>
-
-      <ObsConnectionModal
-        isOpen={isObsConfigOpen}
-        initialConfig={graph.obsConnection}
-        status={obsStatus}
-        onClose={() => setIsObsConfigOpen(false)}
-        onSaveConfig={handleSaveObsConfig}
-      />
     </Modal>
   );
 }

@@ -74,7 +74,7 @@ export function SpotlightDialog({
     <Modal isOpen={isOpen} onClose={onClose} align="top" size="spotlight" testId="spotlight-dialog">
       <Command shouldFilter={false} label="Spotlight Command Menu" className="flex min-h-0 flex-col overflow-hidden">
         <Surface tone="base-subtle" border="bottom" padding="bar-md" className="relative flex items-center">
-          <Search className="mr-3 h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+          <Search className="mr-3 h-4 w-4 shrink-0 text-muted-foreground" />
           <Command.Input
             autoFocus
             value={searchTerm}
