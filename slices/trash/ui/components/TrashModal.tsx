@@ -118,7 +118,6 @@ export function TrashModal({ isOpen, onClose }: TrashModalProps) {
       <ModalHeader
         icon={<Trash2 className="h-4 w-4" />}
         title="Lixeira"
-        description="Itens excluídos recentemente disponíveis para restauração"
         onClose={onClose}
         actions={
           items.length > 0 ? (

@@ -54,7 +54,6 @@ function LiturgyNoteFormContent({ noteToEdit, onClose, onSave }: Omit<LiturgyNot
       <ModalHeader
         icon={<FileText className="h-4 w-4" strokeWidth={1.75} />}
         title={noteToEdit ? 'Editar Anotação de Culto' : 'Nova Anotação de Culto'}
-        description="Adicione avisos, lembretes ou textos preparados para o roteiro"
         onClose={onClose}
       />
 

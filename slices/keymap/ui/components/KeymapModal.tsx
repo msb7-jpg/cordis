@@ -32,7 +32,6 @@ export function KeymapModal({ isOpen, onClose }: KeymapModalProps) {
       <ModalHeader
         icon={<Keyboard className="h-4 w-4" strokeWidth={1.75} />}
         title="Atalhos de Teclado"
-        description="Teclas rápidas para operação sem mouse e suporte a Stream Deck"
         onClose={onClose}
       />
 
