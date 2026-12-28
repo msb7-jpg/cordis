@@ -27,14 +27,18 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   const { editorPrefs } = controller;
 
   const tabSwitcher = (
-    <SegmentedControl tone="recessed">
-      <SegmentedControlItem active={!controller.isKeymapTab} onClick={() => controller.setActiveTab('settings')}>
+    <SegmentedControl size="sm" tone="recessed">
+      <SegmentedControlItem
+        size="sm"
+        active={!controller.isKeymapTab}
+        onClick={() => controller.setActiveTab('settings')}
+      >
         <Braces className="h-3.5 w-3.5" />
-        Geral (JSON)
+        settings.json
       </SegmentedControlItem>
-      <SegmentedControlItem active={controller.isKeymapTab} onClick={() => controller.setActiveTab('keymap')}>
+      <SegmentedControlItem size="sm" active={controller.isKeymapTab} onClick={() => controller.setActiveTab('keymap')}>
         <Keyboard className="h-3.5 w-3.5" />
-        Atalhos (JSON)
+        keybindings.json
       </SegmentedControlItem>
     </SegmentedControl>
   );
@@ -52,7 +56,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         icon={controller.isKeymapTab ? <Keyboard className="h-4 w-4" /> : <Braces className="h-4 w-4" />}
         title="Configurações"
         actions={tabSwitcher}
-        bordered
+        bordered={false}
         tone="surface"
         onClose={controller.handleClose}
       />
@@ -82,7 +86,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         </div>
       </ModalBody>
 
-      <ModalFooter bordered tone="surface" className="justify-between">
+      <ModalFooter bordered={false} tone="surface" className="justify-between">
         <div className="flex items-center gap-2">
           <Button
             variant="ghost"

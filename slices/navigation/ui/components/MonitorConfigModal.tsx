@@ -58,8 +58,7 @@ export function MonitorConfigModal({
     <Modal isOpen={isOpen} onClose={onClose} size="xl" height="content" align="top" testId="monitor-config-modal">
       <ModalHeader
         icon={<Monitor className="h-4 w-4" strokeWidth={1.75} />}
-        title="Configuração de Monitores & Projetor"
-        description="Saída HDMI, resolução e deslocamento físico do projetor"
+        title="Monitores & Projetor"
         onClose={onClose}
       />
 

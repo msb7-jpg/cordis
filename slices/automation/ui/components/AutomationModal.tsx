@@ -58,16 +58,16 @@ export function AutomationModal({ isOpen, onClose }: AutomationModalProps) {
     <Modal isOpen={isOpen} onClose={onClose} size="2xl" height="fixed-xl" testId="automation-modal">
       <ModalHeader
         icon={<Cpu className="h-4 w-4" strokeWidth={1.75} />}
-        title="Automações & Integrações"
-        description="Regras visuais integradas com OBS Studio, webhooks HTTP e projeção"
+        title="Automações"
         onClose={onClose}
         actions={
-          <SegmentedControl tone="recessed">
-            <SegmentedControlItem active={activeTab === 'EDITOR'} onClick={() => setActiveTab('EDITOR')}>
+          <SegmentedControl size="sm" tone="recessed">
+            <SegmentedControlItem size="sm" active={activeTab === 'EDITOR'} onClick={() => setActiveTab('EDITOR')}>
               <Workflow className="h-3.5 w-3.5" />
-              <span>Editor de Fluxos</span>
+              <span>Editor</span>
             </SegmentedControlItem>
             <SegmentedControlItem
+              size="sm"
               active={activeTab === 'HISTORY'}
               onClick={() => {
                 setActiveTab('HISTORY');
@@ -87,75 +87,64 @@ export function AutomationModal({ isOpen, onClose }: AutomationModalProps) {
       <div className="flex flex-1 min-h-0 overflow-hidden">
         {activeTab === 'EDITOR' ? (
           <>
-            <Surface
-              as="aside"
-              tone="base"
-              border="right"
-              padding="sm"
-              gap="sm"
-              textSize="xs"
-              className="flex w-56 shrink-0 flex-col"
-            >
-              <Surface border="bottom" padding="b-sm" className="flex items-center justify-between">
-                <Label size="2xs" tone="muted" uppercase>
-                  Regras / Fluxos ({flows.length})
-                </Label>
-                <Button
-                  variant="secondary"
-                  size="xs"
-                  onClick={() => void handleCreateFlow()}
-                  title="Novo Fluxo de Automação"
-                >
-                  <Plus className="h-3 w-3" />
-                  Novo
-                </Button>
-              </Surface>
+            <Surface as="aside" tone="base" border="right" textSize="xs" className="flex w-56 shrink-0 flex-col">
+              <div className="flex h-full flex-col gap-2 px-3 pt-3 pb-3">
+                <div className="flex h-8 shrink-0 items-center justify-between">
+                  <Label size="2xs" tone="muted" uppercase>
+                    Fluxos ({flows.length})
+                  </Label>
+                  <Button variant="secondary" size="sm" onClick={() => void handleCreateFlow()} title="Novo Fluxo">
+                    <Plus className="h-3 w-3" />
+                    Novo
+                  </Button>
+                </div>
 
-              <div className="flex flex-1 flex-col gap-1 overflow-y-auto" role="list">
-                {flows.map(flow => (
-                  <ListItem
-                    key={flow.id}
-                    role="listitem"
-                    size="md"
-                    active={flow.id === activeFlowId}
-                    onSelect={() => setActiveFlowId(flow.id)}
-                    selectTitle={flow.name}
-                    leading={
-                      <Checkbox
-                        size="sm"
-                        checked={flow.enabled}
-                        onChange={() => void handleToggleFlow(flow.id)}
-                        aria-label={flow.enabled ? `Pausar ${flow.name}` : `Ativar ${flow.name}`}
-                        title={flow.enabled ? 'Regra Ativa' : 'Regra Pausada'}
-                      />
-                    }
-                    trailing={
-                      flows.length > 1 ? (
-                        <Button
-                          variant="ghost"
-                          size="icon-xs"
-                          reveal="hover"
-                          onClick={() => {
-                            void confirmDialog({
-                              title: 'Excluir Fluxo',
-                              description: `Deseja excluir o fluxo "${flow.name}"?`,
-                              confirmLabel: 'Excluir',
-                              destructive: true,
-                            }).then(confirmed => {
-                              if (confirmed) void handleDeleteFlow(flow.id);
-                            });
-                          }}
-                          aria-label={`Excluir ${flow.name}`}
-                          title="Excluir Fluxo"
-                        >
-                          <Trash2 className="h-3 w-3" />
-                        </Button>
-                      ) : undefined
-                    }
-                  >
-                    <span className="truncate font-medium">{flow.name}</span>
-                  </ListItem>
-                ))}
+                <div className="flex flex-1 flex-col gap-1 overflow-y-auto" role="list">
+                  {flows.map(flow => (
+                    <ListItem
+                      key={flow.id}
+                      role="listitem"
+                      size="md"
+                      active={flow.id === activeFlowId}
+                      onSelect={() => setActiveFlowId(flow.id)}
+                      selectTitle={flow.name}
+                      leading={
+                        <Checkbox
+                          size="sm"
+                          checked={flow.enabled}
+                          onChange={() => void handleToggleFlow(flow.id)}
+                          aria-label={flow.enabled ? `Pausar ${flow.name}` : `Ativar ${flow.name}`}
+                          title={flow.enabled ? 'Regra Ativa' : 'Regra Pausada'}
+                        />
+                      }
+                      trailing={
+                        flows.length > 1 ? (
+                          <Button
+                            variant="ghost"
+                            size="icon-xs"
+                            reveal="hover"
+                            onClick={() => {
+                              void confirmDialog({
+                                title: 'Excluir Fluxo',
+                                description: `Deseja excluir o fluxo "${flow.name}"?`,
+                                confirmLabel: 'Excluir',
+                                destructive: true,
+                              }).then(confirmed => {
+                                if (confirmed) void handleDeleteFlow(flow.id);
+                              });
+                            }}
+                            aria-label={`Excluir ${flow.name}`}
+                            title="Excluir Fluxo"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
+                        ) : undefined
+                      }
+                    >
+                      <span className="truncate font-medium">{flow.name}</span>
+                    </ListItem>
+                  ))}
+                </div>
               </div>
             </Surface>
 

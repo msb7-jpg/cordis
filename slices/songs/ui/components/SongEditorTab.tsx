@@ -32,7 +32,7 @@ export function SongEditorTab({ data, actions }: SongEditorTabProps) {
   const previewBgId = selectedMediaBg && selectedMediaBg.type !== 'AUDIO' ? selectedMediaBg.id : defaultThemeBgId;
   return (
     <div className="grid h-full min-h-0 flex-1 grid-cols-1 lg:grid-cols-2">
-      <div className="flex min-h-0 flex-col gap-3 p-5">
+      <div className="flex min-h-0 flex-col gap-3 px-4 pt-3 pb-4">
         <div className="grid shrink-0 grid-cols-2 gap-2">
           <Field label="Título do Louvor">
             <Input
@@ -78,31 +78,33 @@ export function SongEditorTab({ data, actions }: SongEditorTabProps) {
         </div>
       </div>
 
-      <Surface tone="well" border="left" padding="lg" className="flex h-full min-h-0 flex-col">
-        <div className="mb-3 flex shrink-0 items-center justify-between">
-          <span className="font-semibold text-foreground-soft">Pré-visualização dos Slides ({liveSlides.length})</span>
-          <span className="text-2xs text-subtle-foreground">Proporção 16:9</span>
-        </div>
-
-        {liveSlides.length === 0 ? (
-          <EmptyState
-            size="lg"
-            icon={<Music className="h-7 w-7 opacity-40" />}
-            title="Digite ou cole a letra à esquerda para visualizar os slides ao vivo."
-            className="flex-1"
-          />
-        ) : (
-          <div className="grid min-h-0 flex-1 auto-rows-max grid-cols-2 content-start gap-3 overflow-y-auto pr-1.5">
-            {liveSlides.map((lines, idx) => (
-              <SlidePreviewCard
-                key={idx}
-                slideNumber={idx + 1}
-                lines={lines}
-                backgroundThumbUrl={previewBgId ? getMediaThumbUrl(previewBgId) : undefined}
-              />
-            ))}
+      <Surface tone="well" border="left" className="flex h-full min-h-0 flex-col">
+        <div className="flex h-full min-h-0 flex-col px-4 pt-3 pb-4">
+          <div className="mb-2.5 flex h-5 shrink-0 items-center justify-between">
+            <span className="text-xs font-medium text-muted-foreground">Slides ({liveSlides.length})</span>
+            <span className="text-2xs text-subtle-foreground">16:9</span>
           </div>
-        )}
+
+          {liveSlides.length === 0 ? (
+            <EmptyState
+              size="lg"
+              icon={<Music className="h-7 w-7 opacity-40" />}
+              title="Digite ou cole a letra à esquerda para visualizar os slides."
+              className="flex-1"
+            />
+          ) : (
+            <div className="grid min-h-0 flex-1 auto-rows-max grid-cols-2 content-start gap-3 overflow-y-auto pr-1.5">
+              {liveSlides.map((lines, idx) => (
+                <SlidePreviewCard
+                  key={idx}
+                  slideNumber={idx + 1}
+                  lines={lines}
+                  backgroundThumbUrl={previewBgId ? getMediaThumbUrl(previewBgId) : undefined}
+                />
+              ))}
+            </div>
+          )}
+        </div>
       </Surface>
     </div>
   );
