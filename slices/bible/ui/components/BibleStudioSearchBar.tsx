@@ -44,7 +44,7 @@ export function BibleStudioSearchBar({
   const showChips = hasSearch && suggestedBooks.length > 0;
 
   return (
-    <Surface tone="base" padding="bar-lg" gap="md" className="flex shrink-0 flex-col">
+    <Surface tone="base" border="bottom" padding="bar-lg" gap="sm" className="flex shrink-0 flex-col">
       <div className="flex items-center gap-2">
         <SearchInput
           ref={inputRef}

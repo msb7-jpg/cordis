@@ -43,7 +43,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
     <Modal
       isOpen={isOpen}
       onClose={controller.handleClose}
-      tone="canvas"
+      tone="default"
       size="xl"
       height="fixed-lg"
       testId="settings-modal"
@@ -52,12 +52,12 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         icon={controller.isKeymapTab ? <Keyboard className="h-4 w-4" /> : <Braces className="h-4 w-4" />}
         title="Configurações"
         actions={tabSwitcher}
-        bordered={false}
-        tone="canvas"
+        bordered
+        tone="surface"
         onClose={controller.handleClose}
       />
 
-      <ModalBody padding="none" scrollable={false} className="flex flex-col">
+      <ModalBody padding="none" scrollable={false} tone="well" className="flex flex-col">
         <div className="min-h-0 flex-1">
           {isOpen && controller.hasLoadedContent ? (
             <Suspense fallback={<Skeleton className="h-full w-full" />}>
@@ -82,7 +82,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         </div>
       </ModalBody>
 
-      <ModalFooter bordered={false} tone="canvas" className="justify-between">
+      <ModalFooter bordered tone="surface" className="justify-between">
         <div className="flex items-center gap-2">
           <Button
             variant="ghost"

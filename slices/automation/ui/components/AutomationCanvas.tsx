@@ -82,23 +82,26 @@ export function AutomationCanvas({
   });
 
   return (
-    <Surface tone="canvas" className="flex h-full w-full flex-col select-none">
-      <AutomationCanvasToolbar
-        obsConnected={obsConnected}
-        obsPort={obsPort}
-        hasTestTrigger={Boolean(onTestTrigger)}
-        isPlaying={isPlaying}
-        isSaving={isSaving}
-        isTesting={isTesting}
-        onOpenObsConfig={onOpenObsConfig}
-        onAddNode={handleAddNode}
-        onRunTest={() => void handleRunTest()}
-        onStopTest={stopPlayback}
-        onSave={() => void handleSave()}
-      />
-
+    <Surface tone="well" className="relative flex h-full w-full flex-col select-none">
       <div className="relative flex flex-1 min-h-0">
-        <Surface tone="canvas" className="relative h-full flex-1 min-w-0">
+        <Surface tone="well" className="relative h-full flex-1 min-w-0">
+          <div className="pointer-events-none absolute top-3 right-3 left-3 z-20 flex justify-center">
+            <div className="pointer-events-auto w-full max-w-2xl">
+              <AutomationCanvasToolbar
+                obsConnected={obsConnected}
+                obsPort={obsPort}
+                hasTestTrigger={Boolean(onTestTrigger)}
+                isPlaying={isPlaying}
+                isSaving={isSaving}
+                isTesting={isTesting}
+                onOpenObsConfig={onOpenObsConfig}
+                onAddNode={handleAddNode}
+                onRunTest={() => void handleRunTest()}
+                onStopTest={stopPlayback}
+                onSave={() => void handleSave()}
+              />
+            </div>
+          </div>
           <ReactFlow
             nodes={nodes}
             edges={edges}

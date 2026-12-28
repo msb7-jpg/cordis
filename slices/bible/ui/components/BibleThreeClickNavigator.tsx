@@ -25,7 +25,7 @@ export function BibleThreeClickNavigator() {
 
   return (
     <Surface
-      tone="base-subtle"
+      tone="base"
       border="left"
       padding="lg"
       gap="lg"

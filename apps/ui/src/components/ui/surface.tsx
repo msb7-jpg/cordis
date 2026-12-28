@@ -6,9 +6,12 @@ export const surfaceVariants = cva('', {
   variants: {
     tone: {
       transparent: 'bg-transparent',
+      well: 'bg-well text-foreground',
       canvas: 'bg-canvas text-foreground',
       base: 'bg-surface text-foreground',
       'base-subtle': 'bg-surface/80 text-foreground',
+      'surface-high': 'bg-surface-high text-foreground',
+      'surface-float': 'bg-surface-float text-foreground',
       'canvas-subtle': 'bg-canvas/80 text-foreground',
       'glass-canvas': 'bg-canvas/75 text-foreground',
       'glass-surface': 'bg-surface/70 text-foreground',

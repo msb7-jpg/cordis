@@ -3,9 +3,8 @@
  * @description Aba de edição visual lado a lado de músicas com pré-visualização 16:9 em tempo real.
  */
 
-import { Music, Save } from '@ui/components/ui/icons';
+import { Music } from '@ui/components/ui/icons';
 import { EmptyState } from '@ui/components/ui/empty-state';
-import { StatefulButton } from '@ui/components/ui/stateful-button';
 import { Input } from '@ui/components/ui/input';
 import { Field, Label } from '@ui/components/ui/label';
 import { Surface } from '@ui/components/ui/surface';
@@ -27,23 +26,13 @@ interface SongEditorTabProps {
 /**
  * Editor de letra e metadados com grade de pré-visualização de slides 16:9.
  */
-export function SongEditorTab({ data, actions, isSaving }: SongEditorTabProps) {
-  const {
-    title,
-    artist,
-    rawLyrics,
-    selectedBgId,
-    defaultThemeBgId,
-    mediaItems,
-    liveSlides,
-    selectedMediaBg,
-    isEditing,
-  } = data;
-  const { onChangeTitle, onChangeArtist, onChangeLyrics, onChangeSelectedBgId, onSave } = actions;
+export function SongEditorTab({ data, actions }: SongEditorTabProps) {
+  const { title, artist, rawLyrics, selectedBgId, defaultThemeBgId, mediaItems, liveSlides, selectedMediaBg } = data;
+  const { onChangeTitle, onChangeArtist, onChangeLyrics, onChangeSelectedBgId } = actions;
   const previewBgId = selectedMediaBg && selectedMediaBg.type !== 'AUDIO' ? selectedMediaBg.id : defaultThemeBgId;
   return (
-    <div className="grid h-full min-h-0 flex-1 grid-cols-1 gap-5 lg:grid-cols-2">
-      <div className="flex min-h-0 flex-col gap-3">
+    <div className="grid h-full min-h-0 flex-1 grid-cols-1 lg:grid-cols-2">
+      <div className="flex min-h-0 flex-col gap-3 p-5">
         <div className="grid shrink-0 grid-cols-2 gap-2">
           <Field label="Título do Louvor">
             <Input
@@ -87,21 +76,10 @@ export function SongEditorTab({ data, actions, isSaving }: SongEditorTabProps) {
             className="min-h-0 flex-1 resize-none"
           />
         </div>
-
-        <StatefulButton
-          className="shrink-0"
-          status={isSaving ? 'pending' : 'idle'}
-          pendingLabel="Salvando..."
-          disabled={!title.trim() || liveSlides.length === 0}
-          onClick={onSave}
-        >
-          <Save className="h-3.5 w-3.5" />
-          <span>{isEditing ? 'Salvar Alterações' : 'Salvar Música no Acervo'}</span>
-        </StatefulButton>
       </div>
 
-      <Surface tone="canvas-subtle" border="all" radius="xl" padding="sm" className="flex h-full min-h-0 flex-col">
-        <div className="mb-2.5 flex shrink-0 items-center justify-between">
+      <Surface tone="well" border="left" padding="lg" className="flex h-full min-h-0 flex-col">
+        <div className="mb-3 flex shrink-0 items-center justify-between">
           <span className="font-semibold text-foreground-soft">Pré-visualização dos Slides ({liveSlides.length})</span>
           <span className="text-2xs text-subtle-foreground">Proporção 16:9</span>
         </div>
