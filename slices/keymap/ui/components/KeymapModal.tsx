@@ -3,12 +3,13 @@
  * @description Modal minimalista estilo Spotlight para consulta dos atalhos de teclado agrupados por contexto.
  */
 
-import { Keyboard } from '@ui/components/ui/icons';
+import { Braces, Keyboard } from '@ui/components/ui/icons';
+import { Button } from '@ui/components/ui/button';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { SearchInput } from '@ui/components/ui/input';
 import { Kbd } from '@ui/components/ui/kbd';
 import { Label } from '@ui/components/ui/label';
-import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
+import { Modal, ModalBody, ModalFooter, ModalHeader } from '@ui/components/ui/modal';
 import { ScrollArea } from '@ui/components/ui/scroll-area';
 import { formatKeyComboDisplay, type Keybinding } from '../../contracts/keymap-contracts';
 import { useKeymapModal } from '../hooks/useKeymapModal';
@@ -19,6 +20,7 @@ import { useKeymapModal } from '../hooks/useKeymapModal';
 interface KeymapModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onEditKeybindings?: () => void;
 }
 
 const SCOPE_LABELS: Record<Keybinding['scope'], string> = {
@@ -32,7 +34,7 @@ const SCOPE_ORDER: readonly Keybinding['scope'][] = ['global', 'operator', 'proj
 /**
  * Diálogo modal minimalista para consulta dos atalhos de teclado agrupados por escopo.
  */
-export function KeymapModal({ isOpen, onClose }: KeymapModalProps) {
+export function KeymapModal({ isOpen, onClose, onEditKeybindings }: KeymapModalProps) {
   const { searchQuery, setSearchQuery, isApple, filteredBindings } = useKeymapModal(isOpen, onClose);
 
   const groupedSections = SCOPE_ORDER.map(scope => ({
@@ -45,7 +47,7 @@ export function KeymapModal({ isOpen, onClose }: KeymapModalProps) {
     <Modal isOpen={isOpen} onClose={onClose} size="lg" height="fixed-lg" testId="keymap-modal">
       <ModalHeader icon={<Keyboard className="h-4 w-4" />} title="Atalhos de Teclado" onClose={onClose} />
 
-      <div className="shrink-0 px-5 pb-3">
+      <div className="shrink-0 px-5 py-3">
         <SearchInput
           variant="default"
           size="default"
@@ -83,6 +85,22 @@ export function KeymapModal({ isOpen, onClose }: KeymapModalProps) {
           </div>
         </ScrollArea>
       </ModalBody>
+
+      {onEditKeybindings && (
+        <ModalFooter className="justify-start">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              onClose();
+              onEditKeybindings();
+            }}
+          >
+            <Braces className="h-3.5 w-3.5" />
+            <span>Editar atalhos (JSON)</span>
+          </Button>
+        </ModalFooter>
+      )}
     </Modal>
   );
 }

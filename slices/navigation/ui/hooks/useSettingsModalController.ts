@@ -83,10 +83,15 @@ function pickActiveTabState<TValue>(isKeymap: boolean, settingsValue: TValue, ke
  *
  * @param isOpen - Indica se o modal está aberto.
  * @param onClose - Callback para fechar o modal.
+ * @param initialTab - Aba inicial ao abrir (`settings` ou `keymap`).
  * @returns Estado reativo e ações prontas para o `SettingsModal`.
  */
-export function useSettingsModalController(isOpen: boolean, onClose: () => void) {
-  const activeTab = useSignal<SettingsEditorTab>('settings');
+export function useSettingsModalController(
+  isOpen: boolean,
+  onClose: () => void,
+  initialTab: SettingsEditorTab = 'settings',
+) {
+  const activeTab = useSignal<SettingsEditorTab>(initialTab);
   const settingsDraft = useSignal<string | null>(null);
   const keymapDraft = useSignal<string | null>(null);
   const editorHandle = useSignal<JsonEditorHandle | null>(null);
