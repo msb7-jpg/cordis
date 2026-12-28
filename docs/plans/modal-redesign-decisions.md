@@ -14,10 +14,9 @@ This document records the minimalist **"Obsidian Smoke"** modal design system ad
      - **Floating Glass Bars & Drawers:** `.glass-liquid` / `--color-surface-float: rgba(18, 18, 22, 0.86)`.
      - **Primary CTA:** Crisp `#f4f4f5` (`#09090b` text), strictly one decisive action per modal.
 
-2. **Borderless Chrome & Whitespace-Led Hierarchy**
-   - `ModalHeader` and `ModalFooter` default to `bordered = false` and `tone = 'transparent'`, melting cleanly into the dialog shell.
-   - Hairlines (`rgba(255,255,255,0.05–0.08)`) are reserved for genuine structural boundaries (e.g., split panes or full-bleed canvas edges), never between form sections or table rows.
-   - Idle controls use `ghost` / `subtle` variants instead of outlined boxes; auto-saved and read-only modals omit redundant `Fechar` footer buttons.
+2. **Uniform Chrome Hairlines & Whitespace-Led Interiors**
+   - `ModalHeader` and `ModalFooter` default to `bordered = true` and `tone = 'transparent'`, giving every modal consistent `border-border-subtle` top/bottom framing over the Obsidian Smoke shell without heavy solid gray bars.
+   - Inside modal bodies, prefer generous whitespace (`gap-6`) and borderless `ghost`/`subtle` controls over nested bordered cards or internal horizontal rules.
 
 ---
 

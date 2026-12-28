@@ -22,7 +22,7 @@ export function BibleStudioFooter() {
       : 'Projetar';
 
   return (
-    <ModalFooter bordered className="justify-between">
+    <ModalFooter className="justify-between">
       <div className="hidden items-center gap-3 text-2xs text-subtle-foreground sm:flex">
         <BibleShortcutHint shortcut="Shift+Clique" label="Intervalo X–Y" />
         <BibleShortcutHint shortcut="Duplo clique" label="Projetar" />

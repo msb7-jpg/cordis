@@ -151,7 +151,7 @@ export function ModalHeader({
   onClose,
   closeLabel = 'Dispensar',
   closeTitle = 'Fechar (Esc)',
-  bordered = false,
+  bordered = true,
   tone = 'transparent',
   className,
 }: ModalHeaderProps) {
@@ -214,7 +214,7 @@ export function ModalBody({
 }
 
 export function ModalFooter({
-  bordered = false,
+  bordered = true,
   tone = 'transparent',
   className,
   ...props

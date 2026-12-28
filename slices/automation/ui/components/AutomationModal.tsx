@@ -69,7 +69,6 @@ export function AutomationModal({ isOpen, onClose }: AutomationModalProps) {
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="2xl" height="fixed-xl" testId="automation-modal">
       <ModalHeader
-        bordered
         icon={<Cpu className="h-4 w-4" />}
         title="Automações"
         onClose={onClose}

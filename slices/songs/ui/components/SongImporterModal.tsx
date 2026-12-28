@@ -188,7 +188,7 @@ export function SongImporterModal({
       </ModalBody>
 
       {activeTab === 'EDITOR' && (
-        <ModalFooter bordered>
+        <ModalFooter>
           <Button variant="ghost" size="sm" onClick={onClose}>
             Fechar
           </Button>
