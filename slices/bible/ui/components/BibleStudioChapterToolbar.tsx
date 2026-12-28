@@ -51,7 +51,7 @@ function VerseRangeSelects({
           onSetRange(startVal, Math.max(startVal, selectedRange?.end ?? startVal), total);
         }}
       >
-        <SelectTrigger size="xs" aria-label="Versículo inicial" className="w-16">
+        <SelectTrigger size="sm" aria-label="Versículo inicial" className="w-18">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -72,7 +72,7 @@ function VerseRangeSelects({
           onSetRange(Math.min(selectedRange?.start ?? 1, endVal), endVal, total);
         }}
       >
-        <SelectTrigger size="xs" aria-label="Versículo final" className="w-16">
+        <SelectTrigger size="sm" aria-label="Versículo final" className="w-18">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

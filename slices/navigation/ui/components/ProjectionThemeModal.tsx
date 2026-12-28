@@ -31,12 +31,7 @@ export function ProjectionThemeModal({ isOpen, onClose, globalTheme }: Projectio
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="xl" height="content" align="top" testId="projection-theme-modal">
-      <ModalHeader
-        icon={<Paintbrush className="h-4 w-4" />}
-        title="Tema Global da Projeção"
-        description="Bibliotecas isoladas para fundos de louvor, leituras bíblicas e tipografia global"
-        onClose={onClose}
-      />
+      <ModalHeader icon={<Paintbrush className="h-4 w-4" />} title="Tema da Projeção" onClose={onClose} />
 
       <ModalBody padding="lg">
         <div className="flex flex-col gap-5 text-xs">
