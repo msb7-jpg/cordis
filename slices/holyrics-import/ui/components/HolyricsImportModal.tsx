@@ -126,11 +126,7 @@ export function HolyricsImportModal({ isOpen, onClose }: HolyricsImportModalProp
 
   return (
     <Modal isOpen={isOpen} onClose={handleClose} size="2xl" height="fixed-xl">
-      <ModalHeader
-        title="Importar do Holyrics"
-        description="Analise backups (.hbac, .zip) ou pastas locais para ver exatamente o que pode ou não ser importado."
-        onClose={handleClose}
-      />
+      <ModalHeader title="Importar do Holyrics" onClose={handleClose} />
 
       <ModalBody className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <PresencePanel

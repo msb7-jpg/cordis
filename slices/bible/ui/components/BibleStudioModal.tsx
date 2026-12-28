@@ -85,7 +85,6 @@ export function BibleStudioModal(props: BibleStudioModalProps) {
           title="Bíblia Sagrada"
           onClose={onClose}
           closeLabel="Fechar Bíblia"
-          bordered={false}
         />
 
         <BibleStudioSearchBar

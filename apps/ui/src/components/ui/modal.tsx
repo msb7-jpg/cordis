@@ -132,7 +132,6 @@ export function Modal({
 export interface ModalHeaderProps {
   icon?: ReactNode;
   title: ReactNode;
-  description?: ReactNode;
   actions?: ReactNode;
   onClose?: () => void;
   closeLabel?: string;
@@ -148,12 +147,11 @@ export interface ModalHeaderProps {
 export function ModalHeader({
   icon,
   title,
-  description,
   actions,
   onClose,
   closeLabel = 'Dispensar',
   closeTitle = 'Fechar (Esc)',
-  bordered = false,
+  bordered = true,
   tone = 'surface',
   className,
 }: ModalHeaderProps) {
@@ -169,10 +167,7 @@ export function ModalHeader({
     >
       <div className="flex items-center gap-2 min-w-0">
         {icon && <span className="text-muted-foreground shrink-0">{icon}</span>}
-        <div className="min-w-0">
-          <h2 className="text-ui font-semibold tracking-tight text-foreground truncate">{title}</h2>
-          {description && <p className="text-caption text-muted-foreground truncate">{description}</p>}
-        </div>
+        <h2 className="text-ui font-semibold tracking-tight text-foreground truncate">{title}</h2>
       </div>
       {(actions || onClose) && (
         <div className="flex items-center gap-2 shrink-0">
@@ -219,7 +214,7 @@ export function ModalBody({
 }
 
 export function ModalFooter({
-  bordered = false,
+  bordered = true,
   tone = 'surface',
   className,
   ...props

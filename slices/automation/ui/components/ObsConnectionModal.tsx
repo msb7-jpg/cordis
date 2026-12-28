@@ -29,16 +29,6 @@ interface ObsFeedbackState {
   text: string;
 }
 
-function formatObsStatusDescription(status: ObsStatusPayload): string {
-  const endpoint = `${status.host}:${status.port}`;
-  if (status.connected) {
-    const versionSuffix = status.version ? ` (v${status.version})` : '';
-    return `Conectado em ${endpoint}${versionSuffix}`;
-  }
-  const errorSuffix = status.lastError ? ` · ${status.lastError}` : '';
-  return `Desconectado (${endpoint})${errorSuffix}`;
-}
-
 function ObsFeedbackBanner({ feedback }: { feedback: ObsFeedbackState }) {
   const isError = feedback.type === 'error';
   return (
@@ -57,12 +47,7 @@ function ObsFeedbackBanner({ feedback }: { feedback: ObsFeedbackState }) {
   );
 }
 
-function ObsConnectionFormBody({
-  initialConfig,
-  status,
-  onClose,
-  onSaveConfig,
-}: Omit<ObsConnectionModalProps, 'isOpen'>) {
+function ObsConnectionFormBody({ initialConfig, onClose, onSaveConfig }: Omit<ObsConnectionModalProps, 'isOpen'>) {
   const host = useSignal(initialConfig.host);
   const port = useSignal(String(initialConfig.port));
   const password = useSignal(initialConfig.password ?? '');
@@ -111,7 +96,6 @@ function ObsConnectionFormBody({
       <ModalHeader
         icon={<Video className="h-4 w-4" strokeWidth={1.75} />}
         title="Conexão OBS Studio"
-        description={formatObsStatusDescription(status)}
         onClose={onClose}
       />
 

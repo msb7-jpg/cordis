@@ -51,12 +51,7 @@ export function BroadcastStyleModal({ isOpen, onClose }: BroadcastStyleModalProp
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="md" height="content" testId="broadcast-style-modal">
-      <ModalHeader
-        icon={<Palette className="h-4 w-4" />}
-        title="Estilo das Legendas ao Vivo"
-        description="Configuração independente do tema global do telão"
-        onClose={onClose}
-      />
+      <ModalHeader icon={<Palette className="h-4 w-4" />} title="Estilo das Legendas ao Vivo" onClose={onClose} />
 
       <ModalBody padding="none">
         <ScrollArea className="h-96">
