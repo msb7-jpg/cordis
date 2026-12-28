@@ -23,7 +23,7 @@ function PromptDialogBody({ request }: { request: ActivePromptRequest }) {
   return (
     <form onSubmit={handleSubmit}>
       <ModalHeader
-        icon={<MessageSquareText className="h-4 w-4" strokeWidth={1.75} />}
+        icon={<MessageSquareText className="h-4 w-4" />}
         title={request.title}
         onClose={() => dialogStore.dismissCurrent()}
       />
@@ -62,11 +62,7 @@ function PromptDialogBody({ request }: { request: ActivePromptRequest }) {
 
 function ConfirmDialogBody({ request }: { request: ActiveConfirmRequest }) {
   const headerIcon =
-    request.icon === 'refresh' ? (
-      <RefreshCw className="h-4 w-4" strokeWidth={1.75} />
-    ) : (
-      <AlertTriangle className="h-4 w-4" strokeWidth={1.75} />
-    );
+    request.icon === 'refresh' ? <RefreshCw className="h-4 w-4" /> : <AlertTriangle className="h-4 w-4" />;
 
   return (
     <>

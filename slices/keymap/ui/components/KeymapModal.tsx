@@ -1,16 +1,16 @@
 /**
  * @module slices/keymap/ui/components/KeymapModal
- * @description Modal para consulta e gerenciamento dos atalhos de teclado (keybindings.json) no padrão Slate Pro Studio.
+ * @description Modal minimalista estilo Spotlight para consulta dos atalhos de teclado agrupados por contexto.
  */
 
 import { Keyboard } from '@ui/components/ui/icons';
-import { Badge } from '@ui/components/ui/badge';
+import { EmptyState } from '@ui/components/ui/empty-state';
 import { SearchInput } from '@ui/components/ui/input';
 import { Kbd } from '@ui/components/ui/kbd';
+import { Label } from '@ui/components/ui/label';
 import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
-import { Surface } from '@ui/components/ui/surface';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@ui/components/ui/table';
-import { formatKeyComboDisplay } from '../../contracts/keymap-contracts';
+import { ScrollArea } from '@ui/components/ui/scroll-area';
+import { formatKeyComboDisplay, type Keybinding } from '../../contracts/keymap-contracts';
 import { useKeymapModal } from '../hooks/useKeymapModal';
 
 /**
@@ -21,64 +21,67 @@ interface KeymapModalProps {
   onClose: () => void;
 }
 
+const SCOPE_LABELS: Record<Keybinding['scope'], string> = {
+  global: 'Global',
+  operator: 'Console do Operador',
+  projector: 'Projetor',
+};
+
+const SCOPE_ORDER: readonly Keybinding['scope'][] = ['global', 'operator', 'projector'];
+
 /**
- * Diálogo modal para consulta e restauração dos atalhos de teclado.
+ * Diálogo modal minimalista para consulta dos atalhos de teclado agrupados por escopo.
  */
 export function KeymapModal({ isOpen, onClose }: KeymapModalProps) {
   const { searchQuery, setSearchQuery, isApple, filteredBindings } = useKeymapModal(isOpen, onClose);
 
-  return (
-    <Modal isOpen={isOpen} onClose={onClose} size="xl" height="fixed-lg" testId="keymap-modal">
-      <ModalHeader
-        icon={<Keyboard className="h-4 w-4" strokeWidth={1.75} />}
-        title="Atalhos de Teclado"
-        onClose={onClose}
-      />
+  const groupedSections = SCOPE_ORDER.map(scope => ({
+    scope,
+    title: SCOPE_LABELS[scope],
+    items: filteredBindings.filter(item => item.scope === scope),
+  })).filter(section => section.items.length > 0);
 
-      <Surface
-        tone="canvas"
-        border="bottom"
-        padding="bar-lg"
-        gap="md"
-        className="flex items-center justify-between shrink-0"
-      >
+  return (
+    <Modal isOpen={isOpen} onClose={onClose} size="lg" height="fixed-lg" testId="keymap-modal">
+      <ModalHeader icon={<Keyboard className="h-4 w-4" />} title="Atalhos de Teclado" onClose={onClose} />
+
+      <div className="shrink-0 px-5 pb-3">
         <SearchInput
           variant="default"
-          size="sm"
-          containerClassName="w-80"
-          placeholder="Filtrar por tecla ou descrição..."
+          size="default"
+          containerClassName="w-full"
+          placeholder="Filtrar por tecla ou ação..."
           value={searchQuery}
           onChange={event => setSearchQuery(event.target.value)}
         />
-      </Surface>
+      </div>
 
-      <ModalBody padding="lg">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Descrição</TableHead>
-              <TableHead>Escopo</TableHead>
-              <TableHead className="text-right">Atalho</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {filteredBindings.map(item => (
-              <TableRow key={item.id}>
-                <TableCell tone="soft">{item.description}</TableCell>
-                <TableCell>
-                  <Badge variant="secondary" size="xs">
-                    {item.scope}
-                  </Badge>
-                </TableCell>
-                <TableCell className="text-right">
-                  <Kbd variant="elevated" size="sm">
-                    {formatKeyComboDisplay(item.combo, isApple)}
-                  </Kbd>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+      <ModalBody padding="none" scrollable={false} className="flex flex-col">
+        <ScrollArea className="min-h-0 flex-1">
+          <div className="flex flex-col gap-5 px-5 pt-1 pb-5">
+            {groupedSections.length === 0 ? (
+              <EmptyState size="sm" title="Nenhum atalho encontrado." />
+            ) : (
+              groupedSections.map(section => (
+                <section key={section.scope} className="flex flex-col gap-1">
+                  <div className="pb-1">
+                    <Label size="2xs" tone="muted" uppercase>
+                      {section.title}
+                    </Label>
+                  </div>
+                  {section.items.map(item => (
+                    <div key={item.id} className="flex items-center justify-between gap-4 py-1.5 text-xs">
+                      <span className="min-w-0 truncate text-foreground-soft">{item.description}</span>
+                      <Kbd variant="elevated" size="sm" className="shrink-0">
+                        {formatKeyComboDisplay(item.combo, isApple)}
+                      </Kbd>
+                    </div>
+                  ))}
+                </section>
+              ))
+            )}
+          </div>
+        </ScrollArea>
       </ModalBody>
     </Modal>
   );

@@ -54,7 +54,7 @@ export function SongBackgroundCarousel({
             ? `Usa o fundo global do tema${defaultMediaItem ? `: ${defaultMediaItem.name}` : ''}`
             : 'Sem fundo próprio'
         }
-        className="flex w-28 shrink-0 flex-col overflow-hidden"
+        className="flex w-24 shrink-0 flex-col overflow-hidden"
       >
         <Surface
           tone="canvas"
@@ -70,10 +70,10 @@ export function SongBackgroundCarousel({
               className="h-full w-full object-cover opacity-85"
             />
           ) : (
-            <Ban className="h-4 w-4 text-subtle-foreground" strokeWidth={1.75} />
+            <Ban className="h-4 w-4 text-subtle-foreground" />
           )}
         </Surface>
-        <span className="truncate px-2 py-1 text-center text-2xs font-medium text-muted-foreground">
+        <span className="truncate px-1.5 py-1 text-center text-2xs font-medium text-muted-foreground">
           {defaultLabel}
         </span>
       </Card>
@@ -90,7 +90,7 @@ export function SongBackgroundCarousel({
             interactive
             onClick={() => onSelectBgId(media.id)}
             title={media.name}
-            className="flex w-28 shrink-0 flex-col overflow-hidden"
+            className="flex w-24 shrink-0 flex-col overflow-hidden"
           >
             <Surface
               tone="canvas"
@@ -111,11 +111,11 @@ export function SongBackgroundCarousel({
                   padding="2xs"
                   className="absolute right-1 bottom-1 inline-flex items-center justify-center"
                 >
-                  <Film className="h-2.5 w-2.5 text-foreground-strong" strokeWidth={2} />
+                  <Film className="h-2.5 w-2.5 text-foreground-strong" />
                 </Surface>
               )}
             </Surface>
-            <span className="truncate px-2 py-1 text-2xs font-medium text-foreground-soft">{media.name}</span>
+            <span className="truncate px-1.5 py-1 text-2xs font-medium text-foreground-soft">{media.name}</span>
           </Card>
         );
       })}

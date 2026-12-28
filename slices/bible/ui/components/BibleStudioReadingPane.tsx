@@ -31,7 +31,6 @@ export function BibleStudioReadingPane() {
     range,
     liveVerseNumber,
     activeBook,
-    targetReferenceLabel,
     feedbackMessage,
     suggestedVerses,
     isLoadingSuggest,
@@ -59,18 +58,15 @@ export function BibleStudioReadingPane() {
         lookup={lookup}
         activeBook={activeBook}
         selectedRange={selectedRange}
-        targetReferenceLabel={targetReferenceLabel}
         feedbackMessage={feedbackMessage}
         onStepChapter={actions.handleStepChapter}
         onStepVerse={actions.handleStepVerse}
         onSetRange={range.setRange}
         onClearRange={range.clearRange}
-        onProjectSelection={actions.handleProjectSelection}
-        onAddSelectionToLiturgy={actions.handleAddSelectionToLiturgy}
       />
 
       <ScrollArea className="min-h-0 flex-1">
-        <div ref={scrollContainerRef} className="flex flex-col gap-1 px-2.5 py-3">
+        <div ref={scrollContainerRef} className="flex flex-col gap-1 px-3 py-2.5">
           {isLoadingChapter && !lookup ? (
             LOADING_ROWS.map(slot => <Skeleton key={slot} className="h-12 w-full" />)
           ) : !lookup || lookup.verses.length === 0 ? (

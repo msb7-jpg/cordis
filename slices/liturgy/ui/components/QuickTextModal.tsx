@@ -77,11 +77,7 @@ export function QuickTextModal({ isOpen, onClose }: QuickTextModalProps) {
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="sm" testId="quick-text-modal">
-      <ModalHeader
-        icon={<MessageSquareText className="h-4 w-4" strokeWidth={1.75} />}
-        title="Aviso Rápido no Telão"
-        onClose={onClose}
-      />
+      <ModalHeader icon={<MessageSquareText className="h-4 w-4" />} title="Aviso Rápido no Telão" onClose={onClose} />
 
       <ModalBody padding="lg">
         <div className="flex flex-col gap-3 text-xs" onKeyDown={handleKeyDown}>
@@ -115,8 +111,9 @@ export function QuickTextModal({ isOpen, onClose }: QuickTextModalProps) {
 
           <div className="flex items-center gap-2">
             <span className="text-caption text-muted-foreground">Tipo:</span>
-            <SegmentedControl tone="recessed">
+            <SegmentedControl size="sm" tone="recessed">
               <SegmentedControlItem
+                size="sm"
                 active={category.value === 'ALERT'}
                 onClick={() => {
                   category.value = 'ALERT';
@@ -125,6 +122,7 @@ export function QuickTextModal({ isOpen, onClose }: QuickTextModalProps) {
                 Urgência
               </SegmentedControlItem>
               <SegmentedControlItem
+                size="sm"
                 active={category.value === 'ANNOUNCEMENT'}
                 onClick={() => {
                   category.value = 'ANNOUNCEMENT';
@@ -133,6 +131,7 @@ export function QuickTextModal({ isOpen, onClose }: QuickTextModalProps) {
                 Aviso Geral
               </SegmentedControlItem>
               <SegmentedControlItem
+                size="sm"
                 active={category.value === 'PASTORAL_NOTE'}
                 onClick={() => {
                   category.value = 'PASTORAL_NOTE';

@@ -3,7 +3,7 @@
  * @description Barra de capítulo, seletor de intervalo `De–Até`, `Projetar` e `+ Roteiro` do `BibleStudioModal`.
  */
 
-import { ChevronLeft, ChevronRight, Plus, Tv } from '@ui/components/ui/icons';
+import { ChevronLeft, ChevronRight } from '@ui/components/ui/icons';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Label } from '@ui/components/ui/label';
@@ -16,14 +16,11 @@ interface BibleStudioChapterToolbarProps {
   lookup: BibleLookupResponse | null;
   activeBook: BibleBookSummary | null;
   selectedRange: VerseRangeBounds | null;
-  targetReferenceLabel: string;
   feedbackMessage: string | null;
   onStepChapter: (delta: -1 | 1) => void;
   onStepVerse?: (delta: -1 | 1) => void;
   onSetRange: (start: number, end: number, maxVerse: number) => void;
   onClearRange: () => void;
-  onProjectSelection: () => void;
-  onAddSelectionToLiturgy: () => void;
 }
 
 function VerseRangeSelects({
@@ -124,25 +121,21 @@ function resolveToolbarNavState(props: BibleStudioChapterToolbarProps) {
 }
 
 /**
- * Renderiza navegação de capítulo/versículo, controles `De–Até` e ações `Projetar` / `+ Roteiro`.
+ * Renderiza navegação minimalista de capítulo/versículo e seletor de intervalo `De–Até`.
  */
 export function BibleStudioChapterToolbar(props: BibleStudioChapterToolbarProps) {
   const { lookup, selectedRange, feedbackMessage } = props;
   const verseNumbers = lookup ? lookup.verses.map(item => item.verse) : [];
   const nav = resolveToolbarNavState(props);
-  const projectLabel =
-    selectedRange && selectedRange.start < selectedRange.end
-      ? `Projetar ${selectedRange.start}–${selectedRange.end}`
-      : 'Projetar';
 
   return (
     <Surface tone="transparent" className="shrink-0">
-      <div className="flex flex-col gap-2 px-4 pt-3 pb-1.5">
+      <div className="flex flex-col gap-2 px-5 pt-3.5 pb-1.5">
         <div className="flex h-8 flex-wrap items-center justify-between gap-2.5">
-          <div className="flex min-w-0 items-center gap-2">
+          <div className="flex min-w-0 items-center gap-1.5">
             <Button
               size="icon-sm"
-              variant="secondary"
+              variant="ghost"
               disabled={!nav.canPrev}
               aria-label={nav.prevLabel}
               title={nav.prevTitle}
@@ -150,12 +143,12 @@ export function BibleStudioChapterToolbar(props: BibleStudioChapterToolbarProps)
             >
               <ChevronLeft className="h-3.5 w-3.5" />
             </Button>
-            <span className="truncate text-sm font-semibold text-foreground">
+            <span className="truncate text-sm font-semibold tracking-tight text-foreground">
               {lookup ? `${lookup.book} ${lookup.chapter}` : 'Bíblia'}
             </span>
             <Button
               size="icon-sm"
-              variant="secondary"
+              variant="ghost"
               disabled={!nav.canNext}
               aria-label={nav.nextLabel}
               title={nav.nextTitle}
@@ -171,17 +164,6 @@ export function BibleStudioChapterToolbar(props: BibleStudioChapterToolbarProps)
             onSetRange={props.onSetRange}
             onClearRange={props.onClearRange}
           />
-
-          <div className="flex shrink-0 items-center gap-2">
-            <Button size="sm" variant="default" disabled={!lookup} onClick={props.onProjectSelection}>
-              <Tv className="h-3.5 w-3.5" />
-              <span>{projectLabel}</span>
-            </Button>
-            <Button size="sm" variant="secondary" disabled={!lookup} onClick={props.onAddSelectionToLiturgy}>
-              <Plus className="h-3.5 w-3.5" />
-              <span>Roteiro · {props.targetReferenceLabel}</span>
-            </Button>
-          </div>
         </div>
 
         {feedbackMessage && (

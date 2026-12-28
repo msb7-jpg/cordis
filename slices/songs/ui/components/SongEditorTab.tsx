@@ -7,6 +7,7 @@ import { Music } from '@ui/components/ui/icons';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { Input } from '@ui/components/ui/input';
 import { Field, Label } from '@ui/components/ui/label';
+import { ScrollArea } from '@ui/components/ui/scroll-area';
 import { Surface } from '@ui/components/ui/surface';
 import { Textarea } from '@ui/components/ui/textarea';
 import { SlidePreviewCard } from '@slices/navigation/ui/components/SlidePreviewCard';
@@ -31,9 +32,9 @@ export function SongEditorTab({ data, actions }: SongEditorTabProps) {
   const { onChangeTitle, onChangeArtist, onChangeLyrics, onChangeSelectedBgId } = actions;
   const previewBgId = selectedMediaBg && selectedMediaBg.type !== 'AUDIO' ? selectedMediaBg.id : defaultThemeBgId;
   return (
-    <div className="grid h-full min-h-0 flex-1 grid-cols-1 lg:grid-cols-2">
-      <div className="flex min-h-0 flex-col gap-3 px-4 pt-3 pb-4">
-        <div className="grid shrink-0 grid-cols-2 gap-2">
+    <div className="grid h-full min-h-0 flex-1 grid-cols-1 lg:grid-cols-12">
+      <div className="flex min-h-0 flex-col gap-3 px-5 pt-2 pb-4 lg:col-span-5">
+        <div className="grid shrink-0 grid-cols-2 gap-2.5">
           <Field label="Título do Louvor">
             <Input
               value={title}
@@ -51,7 +52,7 @@ export function SongEditorTab({ data, actions }: SongEditorTabProps) {
         </div>
 
         <Field
-          label="Fundo Associado à Música (Opcional)"
+          label="Fundo Associado (Opcional)"
           hint={mediaItems.length === 0 ? 'Adicione fundos em Tema → Fundo Padrão Global (Louvor).' : undefined}
         >
           <SongBackgroundCarousel
@@ -62,12 +63,12 @@ export function SongEditorTab({ data, actions }: SongEditorTabProps) {
           />
         </Field>
 
-        <div className="flex min-h-0 flex-1 flex-col gap-1">
+        <div className="flex min-h-0 flex-1 flex-col gap-1.5">
           <div className="flex shrink-0 items-center justify-between">
             <Label size="xs" tone="muted">
               Letra da Música
             </Label>
-            <span className="text-2xs text-subtle-foreground">Linha em branco (Enter duplo) = novo slide</span>
+            <span className="text-2xs text-subtle-foreground">Linha em branco = novo slide</span>
           </div>
           <Textarea
             value={rawLyrics}
@@ -78,11 +79,11 @@ export function SongEditorTab({ data, actions }: SongEditorTabProps) {
         </div>
       </div>
 
-      <Surface tone="well" border="left" className="flex h-full min-h-0 flex-col">
-        <div className="flex h-full min-h-0 flex-col px-4 pt-3 pb-4">
-          <div className="mb-2.5 flex h-5 shrink-0 items-center justify-between">
+      <Surface tone="well" border="left" className="flex h-full min-h-0 flex-col lg:col-span-7">
+        <div className="flex h-full min-h-0 flex-col px-5 pt-2.5 pb-4">
+          <div className="mb-3 flex h-5 shrink-0 items-center justify-between">
             <span className="text-xs font-medium text-muted-foreground">Slides ({liveSlides.length})</span>
-            <span className="text-2xs text-subtle-foreground">16:9</span>
+            <span className="font-mono text-2xs text-subtle-foreground">16:9</span>
           </div>
 
           {liveSlides.length === 0 ? (
@@ -93,16 +94,18 @@ export function SongEditorTab({ data, actions }: SongEditorTabProps) {
               className="flex-1"
             />
           ) : (
-            <div className="grid min-h-0 flex-1 auto-rows-max grid-cols-2 content-start gap-3 overflow-y-auto pr-1.5">
-              {liveSlides.map((lines, idx) => (
-                <SlidePreviewCard
-                  key={idx}
-                  slideNumber={idx + 1}
-                  lines={lines}
-                  backgroundThumbUrl={previewBgId ? getMediaThumbUrl(previewBgId) : undefined}
-                />
-              ))}
-            </div>
+            <ScrollArea className="min-h-0 flex-1">
+              <div className="grid auto-rows-max grid-cols-2 content-start gap-3 pr-2">
+                {liveSlides.map((lines, idx) => (
+                  <SlidePreviewCard
+                    key={idx}
+                    slideNumber={idx + 1}
+                    lines={lines}
+                    backgroundThumbUrl={previewBgId ? getMediaThumbUrl(previewBgId) : undefined}
+                  />
+                ))}
+              </div>
+            </ScrollArea>
           )}
         </div>
       </Surface>

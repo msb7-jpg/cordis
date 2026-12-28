@@ -46,27 +46,27 @@ export function BibleStudioSearchBar({
   const showChips = hasSearch && suggestedBooks.length > 0;
 
   return (
-    <Surface tone="base" className="shrink-0">
-      <div className="flex flex-col gap-2 px-4 pt-1 pb-3">
-        <div className="flex items-center gap-2">
+    <Surface tone="transparent" border="bottom" className="shrink-0">
+      <div className="flex flex-col gap-2 px-5 py-3">
+        <div className="flex items-center gap-2.5">
           <SearchInput
             ref={inputRef}
             autoFocus={autoFocus}
             size="default"
             containerClassName="min-w-0 flex-1"
-            placeholder="Ex: Jó 3:1-10, Jo 3 16, Salmos 23 ou palavra-chave..."
+            placeholder="Bíblia Sagrada — ex: Jó 3:1-10, Jo 3 16, Salmos 23 ou palavra-chave..."
             aria-label="Buscar livro, referência ou palavra na Bíblia"
             value={query}
             onChange={event => onChangeQuery(event.target.value)}
             trailing={
               hasSearch ? (
                 <Button variant="ghost" size="icon-sm" aria-label="Limpar busca" onClick={onClearQuery}>
-                  <X className="h-4 w-4" />
+                  <X className="h-3.5 w-3.5" />
                 </Button>
               ) : undefined
             }
           />
-          {trailingControls && <div className="flex shrink-0 items-center gap-2">{trailingControls}</div>}
+          {trailingControls && <div className="flex shrink-0 items-center gap-1.5">{trailingControls}</div>}
         </div>
 
         {showChips && (

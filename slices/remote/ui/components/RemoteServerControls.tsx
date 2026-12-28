@@ -27,7 +27,7 @@ export function RemoteServerControls({
   onUpdateConfig,
 }: RemoteServerControlsProps) {
   return (
-    <Surface tone="base" border="all" radius="xl" padding="md" gap="sm" textSize="xs" className="flex w-full flex-col">
+    <Surface tone="well" radius="xl" padding="md" gap="md" textSize="xs" className="flex w-full flex-col">
       <div className="flex items-center justify-between">
         <div className="flex flex-col">
           <span className="font-medium text-foreground-secondary">Servidor Remoto</span>
@@ -37,7 +37,7 @@ export function RemoteServerControls({
         </div>
         <Button
           size="icon-lg"
-          variant={serverConfig.enabled ? 'positive' : 'secondary'}
+          variant={serverConfig.enabled ? 'positive' : 'ghost'}
           disabled={isUpdatingConfig}
           onClick={() => void onUpdateConfig({ enabled: !serverConfig.enabled })}
           aria-label={serverConfig.enabled ? 'Desligar Servidor Remoto' : 'Ligar Servidor Remoto'}
@@ -47,7 +47,7 @@ export function RemoteServerControls({
         </Button>
       </div>
 
-      <Surface border="top" padding="t-sm" className="flex items-center justify-between">
+      <div className="flex items-center justify-between">
         <span className="text-foreground-soft">Iniciar junto com o aplicativo (Startup)</span>
         <Switch
           checked={serverConfig.autoStart}
@@ -55,12 +55,12 @@ export function RemoteServerControls({
           aria-label="Iniciar junto com o aplicativo"
           onCheckedChange={nextValue => void onUpdateConfig({ autoStart: nextValue })}
         />
-      </Surface>
+      </div>
 
-      <Surface border="top" padding="t-sm" gap="sm" className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <span className="flex shrink-0 items-center gap-1.5 text-muted-foreground">
           <Wifi className="h-3.5 w-3.5" />
-          <span>Interface / IP:</span>
+          <span>Interface / IP</span>
         </span>
         <Select
           value={serverConfig.selectedHost}
@@ -78,7 +78,7 @@ export function RemoteServerControls({
             ))}
           </SelectContent>
         </Select>
-      </Surface>
+      </div>
     </Surface>
   );
 }

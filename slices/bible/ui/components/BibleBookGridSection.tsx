@@ -8,7 +8,6 @@ import { Label } from '@ui/components/ui/label';
 import { ScrollArea } from '@ui/components/ui/scroll-area';
 import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
 import { Skeleton } from '@ui/components/ui/skeleton';
-import { Surface } from '@ui/components/ui/surface';
 import type { BibleBookSummary } from '../../contracts/bible-contracts';
 import {
   BIBLE_BOOK_CATEGORIES,
@@ -59,7 +58,7 @@ function BookButtonsGrid({
         <Button
           key={book.number}
           size="sm"
-          variant={activeBookNumber === book.number ? 'default' : 'ghost'}
+          variant={activeBookNumber === book.number ? 'subtle' : 'ghost'}
           title={`${book.name} (${book.chaptersCount} cap.)`}
           onClick={() => onSelectBook(book)}
           className={isAbbrev ? 'min-w-0 justify-center' : 'min-w-0 justify-start'}
@@ -157,7 +156,7 @@ export function BibleBookGridSection({
       </div>
 
       <ScrollArea className="min-h-0 flex-1">
-        <div className="flex flex-col gap-4 pr-2">
+        <div className="flex flex-col gap-4 pb-2 pr-2">
           {isLoadingBooks ? (
             <div className="grid grid-cols-6 gap-1">
               {SKELETON_BOOK_SLOTS.map(slot => (
@@ -176,11 +175,7 @@ export function BibleBookGridSection({
                 />
               )}
               {showNew && (
-                <Surface
-                  border={showOld ? 'top' : 'none'}
-                  padding={showOld ? 't-md' : 'none'}
-                  className="flex shrink-0 flex-col"
-                >
+                <div className={showOld ? 'flex shrink-0 flex-col pt-2' : 'flex shrink-0 flex-col'}>
                   <CategorizedBookGroups
                     books={books}
                     testament="NT"
@@ -188,7 +183,7 @@ export function BibleBookGridSection({
                     displayMode={displayMode}
                     onSelectBook={onSelectBook}
                   />
-                </Surface>
+                </div>
               )}
             </>
           )}

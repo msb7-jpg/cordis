@@ -24,8 +24,8 @@ export function BibleThreeClickNavigator() {
     : [];
 
   return (
-    <Surface tone="base" border="left" overflow="hidden" className="flex h-full min-h-0 min-w-0 flex-col">
-      <div className="flex h-full min-h-0 min-w-0 flex-col gap-3 px-4 pt-3 pb-4">
+    <Surface tone="transparent" border="left" overflow="hidden" className="flex h-full min-h-0 min-w-0 flex-col">
+      <div className="flex h-full min-h-0 min-w-0 flex-col gap-4 px-5 pt-3.5 pb-4">
         <BibleBookGridSection
           books={navigator.filteredBooks}
           activeBookNumber={activeBook?.number ?? null}
@@ -37,7 +37,7 @@ export function BibleThreeClickNavigator() {
           onSelectBook={book => void actions.openChapter(book.number, 1)}
         />
 
-        <Surface border="top" padding="t-md" gap="md" className="grid min-h-0 basis-2/5 grid-cols-2">
+        <div className="grid min-h-0 basis-2/5 grid-cols-2 gap-4 pt-1">
           <div className="flex min-h-0 min-w-0 flex-col gap-2">
             <div className="flex shrink-0 items-center justify-between">
               <Label size="2xs" tone="muted" uppercase>
@@ -50,7 +50,7 @@ export function BibleThreeClickNavigator() {
                   <Button
                     key={chapter}
                     size="sm"
-                    variant={activeChapter === chapter ? 'default' : 'ghost'}
+                    variant={activeChapter === chapter ? 'subtle' : 'ghost'}
                     onClick={() => {
                       if (activeBook) void actions.openChapter(activeBook.number, chapter);
                     }}
@@ -63,7 +63,7 @@ export function BibleThreeClickNavigator() {
             </ScrollArea>
           </div>
 
-          <Surface border="left" padding="pl-md" gap="sm" className="flex min-h-0 min-w-0 flex-col">
+          <div className="flex min-h-0 min-w-0 flex-col gap-2">
             <div className="flex shrink-0 items-center justify-between">
               <Label size="2xs" tone="muted" uppercase>
                 Versículos ({verses.length})
@@ -91,8 +91,8 @@ export function BibleThreeClickNavigator() {
                 })}
               </div>
             </ScrollArea>
-          </Surface>
-        </Surface>
+          </div>
+        </div>
       </div>
     </Surface>
   );

@@ -55,15 +55,15 @@ export function ThemeBackgroundPicker({
   onOpenFolder,
 }: ThemeBackgroundPickerProps) {
   return (
-    <Surface tone="base-subtle" border="all" radius="lg" padding="md" gap="sm" className="flex flex-col">
+    <section className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Label size="caption" tone="default" uppercase>
+        <Label size="caption" tone="muted" uppercase>
           {label}
         </Label>
         <div className="flex flex-wrap items-center gap-1.5">
           <Button
             size="xs"
-            variant={value.type === 'none' ? 'accent' : 'secondary'}
+            variant={value.type === 'none' ? 'subtle' : 'ghost'}
             onClick={() => onChange({ type: 'none', source: '', muted: true, loop: false })}
           >
             {allowNoneLabel}
@@ -79,18 +79,18 @@ export function ThemeBackgroundPicker({
               onChange={event => onChange({ type: 'color', source: event.target.value, muted: true, loop: false })}
             />
           </div>
-          <Button size="icon-xs" variant="secondary" onClick={onOpenFolder} title="Abrir pasta de fundos no SO">
-            <FolderOpen className="h-3 w-3" />
+          <Button size="icon-xs" variant="ghost" onClick={onOpenFolder} title="Abrir pasta de fundos no SO">
+            <FolderOpen className="h-3.5 w-3.5" />
           </Button>
           <StatefulButton
             size="xs"
-            variant="secondary"
+            variant="ghost"
             status={isUploading ? 'pending' : 'idle'}
             pendingLabel="Enviando..."
             onClick={() => uploadInputRef.current?.click()}
           >
-            <Upload className="h-3 w-3" />
-            <span>Importar Fundo</span>
+            <Upload className="h-3.5 w-3.5" />
+            <span>Importar</span>
           </StatefulButton>
           <FileInput
             ref={uploadInputRef}
@@ -195,6 +195,6 @@ export function ThemeBackgroundPicker({
           })}
         </div>
       )}
-    </Surface>
+    </section>
   );
 }

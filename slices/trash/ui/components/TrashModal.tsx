@@ -9,7 +9,6 @@ import { Button } from '@ui/components/ui/button';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
 import { AnimatedHeight } from '@ui/components/ui/motion/animated-height';
-import { Surface } from '@ui/components/ui/surface';
 import { confirmDialog } from '@ui/core/dialog/dialog-store';
 import type { TrashItem, TrashItemKind } from '../../contracts/trash-contracts';
 import {
@@ -146,7 +145,7 @@ export function TrashModal({ isOpen, onClose }: TrashModalProps) {
               description="Mídias e arquivos excluídos aparecerão aqui."
             />
           ) : (
-            <Surface divided className="flex flex-col">
+            <div className="flex flex-col gap-1">
               {items.map(item => (
                 <TrashItemRow
                   key={item.id}
@@ -156,7 +155,7 @@ export function TrashModal({ isOpen, onClose }: TrashModalProps) {
                   onDelete={entry => void handleDeletePermanently(entry)}
                 />
               ))}
-            </Surface>
+            </div>
           )}
         </AnimatedHeight>
       </ModalBody>
