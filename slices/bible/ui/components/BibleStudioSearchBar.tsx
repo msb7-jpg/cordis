@@ -3,7 +3,7 @@
  * @description Barra superior de busca inteligente do `BibleStudioModal` com chips de desambiguação.
  */
 
-import type { Ref } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { X } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { SearchInput } from '@ui/components/ui/input';
@@ -19,6 +19,7 @@ interface BibleStudioSearchBarProps {
   suggestedBooks: BibleBookSummary[];
   isAmbiguousBook: boolean;
   selectedBookNumber?: number;
+  trailingControls?: ReactNode;
   inputRef?: Ref<HTMLInputElement>;
   autoFocus?: boolean;
   onChangeQuery: (value: string) => void;
@@ -34,6 +35,7 @@ export function BibleStudioSearchBar({
   suggestedBooks,
   isAmbiguousBook,
   selectedBookNumber,
+  trailingControls,
   inputRef,
   autoFocus,
   onChangeQuery,
@@ -44,48 +46,51 @@ export function BibleStudioSearchBar({
   const showChips = hasSearch && suggestedBooks.length > 0;
 
   return (
-    <Surface tone="base" border="bottom" padding="bar-lg" gap="sm" className="flex shrink-0 flex-col">
-      <div className="flex items-center gap-2">
-        <SearchInput
-          ref={inputRef}
-          autoFocus={autoFocus}
-          size="default"
-          containerClassName="min-w-0 flex-1"
-          placeholder="Ex: Jó 3:1-10, Jo 3 16, Salmos 23 ou palavra-chave..."
-          aria-label="Buscar livro, referência ou palavra na Bíblia"
-          value={query}
-          onChange={event => onChangeQuery(event.target.value)}
-          trailing={
-            hasSearch ? (
-              <Button variant="ghost" size="icon-sm" aria-label="Limpar busca" onClick={onClearQuery}>
-                <X className="h-4 w-4" />
-              </Button>
-            ) : undefined
-          }
-        />
-      </div>
-
-      {showChips && (
-        <div className="flex flex-wrap items-center gap-2">
-          <Label size="caption" tone={isAmbiguousBook ? 'default' : 'muted'}>
-            {isAmbiguousBook ? 'Qual livro?' : 'Livro:'}
-          </Label>
-          {suggestedBooks.map(book => {
-            const isSelected = selectedBookNumber === book.number && !isAmbiguousBook;
-            return (
-              <Button
-                key={book.number}
-                size="sm"
-                variant={isSelected ? 'subtle' : 'outline'}
-                onClick={() => onPickBook(book)}
-                title={`${book.name} (${book.chaptersCount} capítulos)`}
-              >
-                <span>{book.name}</span>
-              </Button>
-            );
-          })}
+    <Surface tone="base" className="shrink-0">
+      <div className="flex flex-col gap-2 px-4 pt-1 pb-3">
+        <div className="flex items-center gap-2">
+          <SearchInput
+            ref={inputRef}
+            autoFocus={autoFocus}
+            size="default"
+            containerClassName="min-w-0 flex-1"
+            placeholder="Ex: Jó 3:1-10, Jo 3 16, Salmos 23 ou palavra-chave..."
+            aria-label="Buscar livro, referência ou palavra na Bíblia"
+            value={query}
+            onChange={event => onChangeQuery(event.target.value)}
+            trailing={
+              hasSearch ? (
+                <Button variant="ghost" size="icon-sm" aria-label="Limpar busca" onClick={onClearQuery}>
+                  <X className="h-4 w-4" />
+                </Button>
+              ) : undefined
+            }
+          />
+          {trailingControls && <div className="flex shrink-0 items-center gap-2">{trailingControls}</div>}
         </div>
-      )}
+
+        {showChips && (
+          <div className="flex flex-wrap items-center gap-2">
+            <Label size="caption" tone={isAmbiguousBook ? 'default' : 'muted'}>
+              {isAmbiguousBook ? 'Qual livro?' : 'Livro:'}
+            </Label>
+            {suggestedBooks.map(book => {
+              const isSelected = selectedBookNumber === book.number && !isAmbiguousBook;
+              return (
+                <Button
+                  key={book.number}
+                  size="sm"
+                  variant={isSelected ? 'subtle' : 'outline'}
+                  onClick={() => onPickBook(book)}
+                  title={`${book.name} (${book.chaptersCount} capítulos)`}
+                >
+                  <span>{book.name}</span>
+                </Button>
+              );
+            })}
+          </div>
+        )}
+      </div>
     </Surface>
   );
 }

@@ -12,19 +12,19 @@
   --text-caption: 0.6875rem;
   --text-ui: 0.8125rem;
 
-  /* Soft Studio Surfaces (Hex-inspired charcoal with 3-layer modal depth) */
-  --color-well: #090a0d;
+  /* Soft Studio Surfaces (Option C — Warm Studio Zinc 3-layer modal depth) */
+  --color-well: #141416;
   --color-canvas: #0f0f12;
-  --color-surface: #15161a;
-  --color-surface-high: #1c1e24;
-  --color-surface-float: rgba(21, 22, 26, 0.88);
-  --color-elevated: #222227;
-  --color-hover: #32323a;
-  --color-border: rgba(255, 255, 255, 0.07);
-  --color-border-strong: rgba(255, 255, 255, 0.12);
+  --color-surface: #1e1e22;
+  --color-surface-high: #28282f;
+  --color-surface-float: rgba(30, 30, 34, 0.88);
+  --color-elevated: #28282f;
+  --color-hover: #35353e;
+  --color-border: rgba(255, 255, 255, 0.09);
+  --color-border-strong: rgba(255, 255, 255, 0.14);
   --color-border-focus: rgba(255, 255, 255, 0.24);
-  --color-border-subtle: rgba(255, 255, 255, 0.05);
-  --color-backdrop: rgba(4, 5, 8, 0.72);
+  --color-border-subtle: rgba(255, 255, 255, 0.06);
+  --color-backdrop: rgba(8, 8, 10, 0.72);
   --color-scrim: #000000;
 
   /* Foreground Hierarchy (WCAG AA+ on #0f0f12 / #16161a) */
@@ -36,10 +36,10 @@
   --color-subtle-foreground: #8a8a96;
   --color-faint-foreground: #52525b;
 
-  /* Inverted / Primary CTA (softened off-white to avoid glare on dark studio chrome) */
-  --color-primary: #e7eaf0;
-  --color-primary-hover: #f4f6fa;
-  --color-primary-foreground: #0b0d12;
+  /* Inverted / Primary CTA (softened warm off-white to avoid glare on dark studio chrome) */
+  --color-primary: #e9e7e4;
+  --color-primary-hover: #f3f1ee;
+  --color-primary-foreground: #141416;
 
   /* Semantic Status & Focus Accents (High-Contrast White) */
   --color-accent: #f4f4f5;

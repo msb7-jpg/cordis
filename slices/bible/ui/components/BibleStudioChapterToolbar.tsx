@@ -136,60 +136,62 @@ export function BibleStudioChapterToolbar(props: BibleStudioChapterToolbarProps)
       : 'Projetar';
 
   return (
-    <Surface tone="base-subtle" border="bottom" padding="bar-lg" gap="md" className="flex shrink-0 flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex min-w-0 items-center gap-2">
-          <Button
-            size="icon-sm"
-            variant="secondary"
-            disabled={!nav.canPrev}
-            aria-label={nav.prevLabel}
-            title={nav.prevTitle}
-            onClick={nav.stepBack}
-          >
-            <ChevronLeft className="h-3.5 w-3.5" />
-          </Button>
-          <span className="truncate text-sm font-semibold text-foreground">
-            {lookup ? `${lookup.book} ${lookup.chapter}` : 'Bíblia'}
-          </span>
-          <Button
-            size="icon-sm"
-            variant="secondary"
-            disabled={!nav.canNext}
-            aria-label={nav.nextLabel}
-            title={nav.nextTitle}
-            onClick={nav.stepForward}
-          >
-            <ChevronRight className="h-3.5 w-3.5" />
-          </Button>
+    <Surface tone="transparent" className="shrink-0">
+      <div className="flex flex-col gap-2 px-4 pt-3 pb-1.5">
+        <div className="flex h-8 flex-wrap items-center justify-between gap-2.5">
+          <div className="flex min-w-0 items-center gap-2">
+            <Button
+              size="icon-sm"
+              variant="secondary"
+              disabled={!nav.canPrev}
+              aria-label={nav.prevLabel}
+              title={nav.prevTitle}
+              onClick={nav.stepBack}
+            >
+              <ChevronLeft className="h-3.5 w-3.5" />
+            </Button>
+            <span className="truncate text-sm font-semibold text-foreground">
+              {lookup ? `${lookup.book} ${lookup.chapter}` : 'Bíblia'}
+            </span>
+            <Button
+              size="icon-sm"
+              variant="secondary"
+              disabled={!nav.canNext}
+              aria-label={nav.nextLabel}
+              title={nav.nextTitle}
+              onClick={nav.stepForward}
+            >
+              <ChevronRight className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+
+          <VerseRangeSelects
+            verseNumbers={verseNumbers}
+            selectedRange={selectedRange}
+            onSetRange={props.onSetRange}
+            onClearRange={props.onClearRange}
+          />
+
+          <div className="flex shrink-0 items-center gap-2">
+            <Button size="sm" variant="default" disabled={!lookup} onClick={props.onProjectSelection}>
+              <Tv className="h-3.5 w-3.5" />
+              <span>{projectLabel}</span>
+            </Button>
+            <Button size="sm" variant="secondary" disabled={!lookup} onClick={props.onAddSelectionToLiturgy}>
+              <Plus className="h-3.5 w-3.5" />
+              <span>Roteiro · {props.targetReferenceLabel}</span>
+            </Button>
+          </div>
         </div>
 
-        <VerseRangeSelects
-          verseNumbers={verseNumbers}
-          selectedRange={selectedRange}
-          onSetRange={props.onSetRange}
-          onClearRange={props.onClearRange}
-        />
-
-        <div className="flex shrink-0 items-center gap-2">
-          <Button size="sm" variant="default" disabled={!lookup} onClick={props.onProjectSelection}>
-            <Tv className="h-3.5 w-3.5" />
-            <span>{projectLabel}</span>
-          </Button>
-          <Button size="sm" variant="secondary" disabled={!lookup} onClick={props.onAddSelectionToLiturgy}>
-            <Plus className="h-3.5 w-3.5" />
-            <span>Roteiro · {props.targetReferenceLabel}</span>
-          </Button>
-        </div>
+        {feedbackMessage && (
+          <div className="flex items-center">
+            <Badge variant="positive" size="xs">
+              {feedbackMessage}
+            </Badge>
+          </div>
+        )}
       </div>
-
-      {feedbackMessage && (
-        <div className="flex items-center">
-          <Badge variant="positive" size="xs">
-            {feedbackMessage}
-          </Badge>
-        </div>
-      )}
     </Surface>
   );
 }

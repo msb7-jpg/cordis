@@ -128,11 +128,12 @@ export function BibleBookGridSection({
 
   return (
     <div className="flex min-h-0 basis-3/5 flex-col gap-3">
-      <div className="flex shrink-0 items-center justify-between gap-3">
-        <SegmentedControl tone="recessed" layout="inline">
+      <div className="flex h-8 shrink-0 items-center justify-between gap-3">
+        <SegmentedControl size="sm" tone="recessed" layout="inline">
           {TESTAMENT_OPTIONS.map(option => (
             <SegmentedControlItem
               key={option.id}
+              size="sm"
               active={testamentFilter === option.id}
               onClick={() => onChangeTestament(option.id)}
             >
@@ -141,10 +142,11 @@ export function BibleBookGridSection({
           ))}
         </SegmentedControl>
 
-        <SegmentedControl tone="recessed" layout="inline">
+        <SegmentedControl size="sm" tone="recessed" layout="inline">
           {DISPLAY_OPTIONS.map(option => (
             <SegmentedControlItem
               key={option.id}
+              size="sm"
               active={displayMode === option.id}
               onClick={() => onChangeDisplayMode(option.id)}
             >
