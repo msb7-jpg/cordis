@@ -3,12 +3,13 @@
  * @description Editor Visual de Músicas (estilo MusicView.java) com preview 16:9 em tempo real, fundo associado, busca online sem API key e importação .zip.
  */
 
-import { FileArchive, Globe, Music, Upload } from '@ui/components/ui/icons';
+import { FileArchive, Globe, Music, Save, Upload } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { FileInput } from '@ui/components/ui/file-input';
-import { Modal, ModalBody, ModalHeader } from '@ui/components/ui/modal';
+import { Modal, ModalBody, ModalFooter, ModalHeader } from '@ui/components/ui/modal';
 import { PresencePanel } from '@ui/components/ui/motion/presence-primitives';
 import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
+import { StatefulButton } from '@ui/components/ui/stateful-button';
 import { Surface } from '@ui/components/ui/surface';
 import type { Song } from '../../contracts/song-contracts';
 import { useSongImporterController, type SongImporterTab } from '../hooks/useSongImporterController';
@@ -167,7 +168,7 @@ export function SongImporterModal({
         }
       />
 
-      <ModalBody padding="lg" scrollable={false} className="flex flex-col">
+      <ModalBody padding="none" scrollable={false} className="flex flex-col">
         <PresencePanel
           contentKey={activeTab}
           direction="up"
@@ -180,6 +181,30 @@ export function SongImporterModal({
           </div>
         </PresencePanel>
       </ModalBody>
+
+      {activeTab === 'EDITOR' && (
+        <ModalFooter className="justify-between">
+          <span className="text-caption text-muted-foreground">
+            {controller.liveSlides.value.length}{' '}
+            {controller.liveSlides.value.length === 1 ? 'slide gerado' : 'slides gerados'}
+          </span>
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="sm" onClick={onClose}>
+              Fechar
+            </Button>
+            <StatefulButton
+              size="sm"
+              status={controller.isSaving.value ? 'pending' : 'idle'}
+              pendingLabel="Salvando..."
+              disabled={!controller.title.value.trim() || controller.liveSlides.value.length === 0}
+              onClick={() => void controller.handleSaveEditorSong()}
+            >
+              <Save className="h-3.5 w-3.5" />
+              <span>{songToEdit ? 'Salvar Alterações' : 'Salvar Música no Acervo'}</span>
+            </StatefulButton>
+          </div>
+        </ModalFooter>
+      )}
     </Modal>
   );
 }

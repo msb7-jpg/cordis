@@ -47,7 +47,8 @@ export function MonitorCalibrationSection({
 
       <div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-12">
         <Surface
-          tone="base-subtle"
+          tone="well"
+          border="subtle"
           radius="lg"
           padding="sm"
           gap="xs"

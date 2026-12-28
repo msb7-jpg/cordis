@@ -89,7 +89,7 @@ export function AutomationModal({ isOpen, onClose }: AutomationModalProps) {
           <>
             <Surface
               as="aside"
-              tone="canvas"
+              tone="base"
               border="right"
               padding="sm"
               gap="sm"

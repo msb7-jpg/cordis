@@ -12,16 +12,19 @@
   --text-caption: 0.6875rem;
   --text-ui: 0.8125rem;
 
-  /* Soft Studio Surfaces (Hex-inspired charcoal with translucent hairlines) */
+  /* Soft Studio Surfaces (Hex-inspired charcoal with 3-layer modal depth) */
+  --color-well: #090a0d;
   --color-canvas: #0f0f12;
-  --color-surface: #16161a;
+  --color-surface: #15161a;
+  --color-surface-high: #1c1e24;
+  --color-surface-float: rgba(21, 22, 26, 0.88);
   --color-elevated: #222227;
   --color-hover: #32323a;
   --color-border: rgba(255, 255, 255, 0.07);
   --color-border-strong: rgba(255, 255, 255, 0.12);
   --color-border-focus: rgba(255, 255, 255, 0.24);
   --color-border-subtle: rgba(255, 255, 255, 0.05);
-  --color-backdrop: rgba(0, 0, 0, 0.78);
+  --color-backdrop: rgba(4, 5, 8, 0.72);
   --color-scrim: #000000;
 
   /* Foreground Hierarchy (WCAG AA+ on #0f0f12 / #16161a) */
@@ -33,10 +36,10 @@
   --color-subtle-foreground: #8a8a96;
   --color-faint-foreground: #52525b;
 
-  /* Inverted / Primary CTA */
-  --color-primary: #f4f4f5;
-  --color-primary-hover: #e4e4e7;
-  --color-primary-foreground: #18181b;
+  /* Inverted / Primary CTA (softened off-white to avoid glare on dark studio chrome) */
+  --color-primary: #e7eaf0;
+  --color-primary-hover: #f4f6fa;
+  --color-primary-foreground: #0b0d12;
 
   /* Semantic Status & Focus Accents (High-Contrast White) */
   --color-accent: #f4f4f5;
@@ -371,7 +374,46 @@
   user-select: none;
 }
 
-/* Projection freeze frost vignette & icy rim (operator preview only) */
+/* 3-layer modal specular rim & soft studio elevation */
+.modal-specular-shell {
+  box-shadow:
+    0 28px 80px -24px rgba(0, 0, 0, 0.88),
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.085);
+}
+
+/* Dark Slate Pro Studio theme for React Flow zoom controls */
+.react-flow__controls {
+  background: var(--color-surface-float);
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  overflow: hidden;
+}
+
+.react-flow__controls-button {
+  background: transparent;
+  border-bottom: 1px solid var(--color-border-subtle);
+  fill: var(--color-foreground-soft);
+  color: var(--color-foreground-soft);
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--color-hover);
+  fill: var(--color-foreground-strong);
+  color: var(--color-foreground-strong);
+}
+
+.react-flow__controls-button:last-child {
+  border-bottom: none;
+}
+
+/* Projection freeze frost vignette (operator preview only) */
 .cordis-frost-vignette {
   backdrop-filter: blur(2px) saturate(110%);
   -webkit-backdrop-filter: blur(2px) saturate(110%);

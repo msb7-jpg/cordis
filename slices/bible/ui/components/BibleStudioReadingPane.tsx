@@ -54,7 +54,7 @@ export function BibleStudioReadingPane() {
   }
 
   return (
-    <Surface tone="canvas" overflow="hidden" className="flex h-full min-h-0 min-w-0 flex-col">
+    <Surface tone="well" overflow="hidden" className="flex h-full min-h-0 min-w-0 flex-col">
       <BibleStudioChapterToolbar
         lookup={lookup}
         activeBook={activeBook}

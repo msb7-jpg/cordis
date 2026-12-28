@@ -60,7 +60,7 @@ export function ThemeTypographyFields({ draft, onUpdateDraft }: ThemeTypographyF
   const fontOptions = buildFontOptions(draft.fontFamily, systemFonts);
 
   return (
-    <Surface tone="elevated" border="all" radius="xl" padding="sm" gap="sm" className="flex flex-col">
+    <Surface tone="surface-high" border="all" radius="xl" padding="sm" gap="sm" className="flex flex-col">
       <h3 className="text-xs font-semibold text-foreground-secondary">Estilo do Texto</h3>
 
       <Field label="Fonte Padrão">

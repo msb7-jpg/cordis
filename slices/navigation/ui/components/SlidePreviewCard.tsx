@@ -150,7 +150,15 @@ function CompactSlideCard(props: ResolvedSlideCardProps) {
             className="relative z-10 h-full w-full object-cover"
           />
         ) : (
-          <div className="relative z-10 line-clamp-4 px-2.5 py-2 text-caption font-medium leading-snug text-foreground">
+          <div
+            className={
+              props.lines.length > 6
+                ? 'relative z-10 px-3 py-2 text-3xs font-medium leading-tight text-foreground'
+                : props.lines.length > 4
+                  ? 'relative z-10 px-3 py-2 text-2xs font-medium leading-tight text-foreground'
+                  : 'relative z-10 px-3 py-2 text-caption font-medium leading-snug text-foreground'
+            }
+          >
             {props.lines.map((line, lineIdx) => (
               <p key={lineIdx}>{line}</p>
             ))}

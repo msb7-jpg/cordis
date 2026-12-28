@@ -76,9 +76,12 @@ export function AutomationCanvasToolbar(props: AutomationCanvasToolbarProps) {
   } = props;
   return (
     <Surface
-      tone="base"
-      border="bottom"
-      padding="bar-md"
+      tone="surface-float"
+      glass="xl"
+      border="all"
+      radius="xl"
+      shadow="lg"
+      padding="bar-sm"
       gap="sm"
       className="flex flex-nowrap items-center justify-between shrink-0"
     >

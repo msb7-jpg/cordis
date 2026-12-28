@@ -8,12 +8,17 @@ import { OVERLAY_OFFSET_PX, STUDIO_TRANSITION } from './motion/tokens';
 
 const ESCAPE_KEYS = new Set(['Escape']);
 
+function hasOpenNestedPopup(): boolean {
+  if (typeof document === 'undefined') return false;
+  return Boolean(document.querySelector('[data-radix-popper-content-wrapper], [role="menu"]'));
+}
+
 export const modalDialogVariants = cva(
-  'flex w-full flex-col rounded-xl border text-foreground shadow-2xl overflow-hidden',
+  'flex w-full flex-col rounded-2xl border text-foreground modal-specular-shell overflow-hidden',
   {
     variants: {
       tone: {
-        default: 'border-border-strong bg-surface',
+        default: 'border-border bg-surface',
         canvas: 'border-border-subtle bg-canvas',
       },
       size: {
@@ -71,7 +76,9 @@ export function Modal({
   useEffect(() => {
     if (!isOpen || !closeOnEscape) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (ESCAPE_KEYS.has(event.key)) onClose();
+      if (!ESCAPE_KEYS.has(event.key)) return;
+      if (hasOpenNestedPopup()) return;
+      onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
@@ -90,7 +97,7 @@ export function Modal({
           exit={{ opacity: 0, transition: STUDIO_TRANSITION.overlayOut }}
           onClick={closeOnBackdropClick ? onClose : undefined}
           className={cn(
-            'fixed inset-0 z-50 flex justify-center bg-backdrop p-4 select-none',
+            'fixed inset-0 z-50 flex justify-center bg-backdrop backdrop-blur-md p-4 select-none',
             isTopAligned ? 'items-start pt-16' : 'items-center',
           )}
         >
@@ -154,9 +161,9 @@ export function ModalHeader({
     <div
       data-slot="modal-header"
       className={cn(
-        'flex items-center justify-between gap-4 px-5 py-3.5 shrink-0',
+        'flex items-center justify-between gap-4 px-5 py-3 shrink-0',
         tone === 'canvas' ? 'bg-canvas' : 'bg-surface',
-        bordered && 'border-b border-border',
+        bordered && 'border-b border-border-subtle',
         className,
       )}
     >
@@ -186,14 +193,22 @@ export function ModalBody({
   className,
   padding = 'md',
   scrollable = true,
+  tone,
   ...props
-}: HTMLAttributes<HTMLDivElement> & { padding?: 'none' | 'sm' | 'md' | 'lg'; scrollable?: boolean }) {
+}: HTMLAttributes<HTMLDivElement> & {
+  padding?: 'none' | 'sm' | 'md' | 'lg';
+  scrollable?: boolean;
+  tone?: 'surface' | 'well' | 'canvas';
+}) {
   const paddingClass = padding === 'none' ? '' : padding === 'sm' ? 'p-3' : padding === 'lg' ? 'p-6' : 'p-5';
+  const toneClass =
+    tone === 'well' ? 'bg-well' : tone === 'canvas' ? 'bg-canvas' : tone === 'surface' ? 'bg-surface' : '';
   return (
     <div
       data-slot="modal-body"
       className={cn(
         'flex-1 min-h-0 min-w-0',
+        toneClass,
         scrollable ? 'overflow-y-auto scrollbar-gutter-stable' : 'overflow-hidden',
         paddingClass,
         className,
@@ -215,7 +230,7 @@ export function ModalFooter({
       className={cn(
         'flex items-center justify-end gap-2 px-5 py-3 shrink-0',
         tone === 'canvas' ? 'bg-canvas' : 'bg-surface',
-        bordered && 'border-t border-border',
+        bordered && 'border-t border-border-subtle',
         className,
       )}
       {...props}
