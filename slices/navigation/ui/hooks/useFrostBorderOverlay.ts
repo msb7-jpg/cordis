@@ -53,7 +53,9 @@ export function useFrostBorderOverlay(isFrozen: boolean): FrostOverlayRefs {
         const scaleX = rect.width / BASE_WIDTH;
         const scaleY = rect.height / BASE_HEIGHT;
         ctx.setTransform(dpr * scaleX, 0, 0, dpr * scaleY, 0, 0);
-        drawFrostFrame(ctx, BASE_WIDTH, BASE_HEIGHT, geometryRef.current, progressRef.current, performance.now());
+        if (progressRef.current > MIN_PROGRESS_EPSILON) {
+          drawFrostFrame(ctx, BASE_WIDTH, BASE_HEIGHT, geometryRef.current, progressRef.current, performance.now());
+        }
       }
     };
 
@@ -80,12 +82,18 @@ export function useFrostBorderOverlay(isFrozen: boolean): FrostOverlayRefs {
       return;
     }
 
+    const target = isFrozen ? 1 : 0;
+    if (!isFrozen && progressRef.current <= MIN_PROGRESS_EPSILON) {
+      progressRef.current = 0;
+      drawFrostFrame(ctx, BASE_WIDTH, BASE_HEIGHT, geometry, 0, 0);
+      return;
+    }
+
     let lastTime = performance.now();
     const tick = (now: number) => {
       const deltaSec = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
-      const target = isFrozen ? 1 : 0;
       const speed = isFrozen ? FREEZE_SPEED : THAW_SPEED;
 
       if (Math.abs(progressRef.current - target) > MIN_PROGRESS_EPSILON) {

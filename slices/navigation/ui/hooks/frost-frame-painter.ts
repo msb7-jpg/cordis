@@ -5,7 +5,12 @@
 
 import type { FrostGeometry } from './frost-crystal-renderer';
 
-const DEFAULT_FROST_INTENSITY = 0.62;
+const DEFAULT_FROST_INTENSITY = 0.85;
+const EDGE_DEPTH_RATIO = 0.085;
+const EDGE_ALPHA_BASE = 0.52;
+const BACKING_ALPHA_SCALE = 0.58;
+const BACKING_EXTRA_WIDTH = 1.35;
+const CORE_WIDTH_SCALE = 1.15;
 
 function edgeGrad(
   ctx: CanvasRenderingContext2D,
@@ -16,8 +21,8 @@ function edgeGrad(
   progress: number,
 ) {
   const grad = ctx.createLinearGradient(startX, startY, endX, endY);
-  grad.addColorStop(0, `rgba(224, 242, 254, ${0.44 * progress * DEFAULT_FROST_INTENSITY})`);
-  grad.addColorStop(0.4, `rgba(125, 211, 252, ${0.2 * progress * DEFAULT_FROST_INTENSITY})`);
+  grad.addColorStop(0, `rgba(224, 242, 254, ${EDGE_ALPHA_BASE * progress * DEFAULT_FROST_INTENSITY})`);
+  grad.addColorStop(0.4, `rgba(125, 211, 252, ${EDGE_ALPHA_BASE * 0.46 * progress * DEFAULT_FROST_INTENSITY})`);
   grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
   return grad;
 }
@@ -44,7 +49,7 @@ export function drawFrostFrame(
   ctx.clearRect(0, 0, width, height);
   if (progress <= 0.005) return;
 
-  const depth = Math.min(width, height) * 0.072 * progress * (0.55 + 0.45 * DEFAULT_FROST_INTENSITY);
+  const depth = Math.min(width, height) * EDGE_DEPTH_RATIO * progress * (0.55 + 0.45 * DEFAULT_FROST_INTENSITY);
   const alphaScale = 0.55 + 0.65 * DEFAULT_FROST_INTENSITY;
   ctx.save();
   for (const [startX, startY, endX, endY, rectX, rectY, rectWidth, rectHeight] of [
@@ -67,21 +72,21 @@ export function drawFrostFrame(
     const endX = seg.startX + (seg.endX - seg.startX) * localProgress;
     const endY = seg.startY + (seg.endY - seg.startY) * localProgress;
 
-    // Backing azul-escuro sutil para legibilidade em slides claros/brancos
+    // Backing azul-escuro para legibilidade limpa em fundos escuros, coloridos e claros
     ctx.beginPath();
     ctx.moveTo(seg.startX, seg.startY);
     ctx.lineTo(endX, endY);
-    ctx.lineWidth = seg.thickness + 0.9;
-    ctx.strokeStyle = `rgba(12, 54, 88, ${seg.alpha * 0.4 * localProgress * alphaScale})`;
+    ctx.lineWidth = seg.thickness + BACKING_EXTRA_WIDTH;
+    ctx.strokeStyle = `rgba(12, 54, 88, ${Math.min(0.92, seg.alpha * BACKING_ALPHA_SCALE * localProgress * alphaScale)})`;
     ctx.stroke();
 
     ctx.beginPath();
     ctx.moveTo(seg.startX, seg.startY);
     ctx.lineTo(endX, endY);
-    ctx.lineWidth = seg.thickness;
+    ctx.lineWidth = seg.thickness * CORE_WIDTH_SCALE;
     ctx.strokeStyle = seg.isHighlight
-      ? `rgba(248, 252, 255, ${seg.alpha * localProgress * alphaScale})`
-      : `rgba(186, 230, 253, ${seg.alpha * 0.9 * localProgress * alphaScale})`;
+      ? `rgba(248, 252, 255, ${Math.min(1, seg.alpha * localProgress * alphaScale)})`
+      : `rgba(186, 230, 253, ${Math.min(1, seg.alpha * 0.92 * localProgress * alphaScale)})`;
     ctx.stroke();
   }
   ctx.restore();

@@ -8,7 +8,6 @@ import {
   BookOpen,
   Braces,
   FileArchive,
-  Monitor,
   Palette,
   QrCode,
   Terminal,
@@ -80,13 +79,6 @@ export const TOPBAR_TOOL_CATALOG: readonly TopBarToolCatalogEntry[] = [
     shortLabel: 'Tema',
     icon: Palette,
     resolveAction: tools => tools.operation.onOpenTheme,
-  },
-  {
-    id: 'monitors',
-    label: 'Monitores',
-    shortLabel: 'Monitores',
-    icon: Monitor,
-    resolveAction: tools => tools.operation.onOpenMonitorConfig,
   },
   {
     id: 'holyrics-import',

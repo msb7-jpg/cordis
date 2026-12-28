@@ -5,6 +5,7 @@
 
 import type { ActionCommand, ScreenState } from '@cordis/core';
 import { CollapsibleRegion } from '@ui/components/ui/motion/presence-primitives';
+import { ScrollArea } from '@ui/components/ui/scroll-area';
 import { Surface } from '@ui/components/ui/surface';
 import { tourStore } from '@ui/core/tour/tour-store';
 import {
@@ -139,28 +140,31 @@ export function LiveSlideStrip({
       />
 
       <CollapsibleRegion isOpen={!isMinimized}>
-        <div
-          ref={scrollContainerRef}
+        <ScrollArea
+          orientation="horizontal"
+          viewportRef={scrollContainerRef}
           onWheel={handleHorizontalWheel}
-          className="flex flex-1 min-w-0 items-center gap-4 overflow-x-auto scroll-px-7 px-7 pt-6 pb-4"
+          className="min-w-0 flex-1"
         >
-          {slides.map((slide, slideIdx) => (
-            <LiveSlideThumbCard
-              key={`${state.activeItemId ?? 'live'}-${slideIdx}`}
-              slide={slide}
-              slideIndex={slideIdx}
-              mode={state.mode}
-              title={state.foreground.title}
-              label={resolveLiveSlideBadgeLabel(slide, slideIdx, hasCoverFirst)}
-              isActive={state.foreground.slideIndex === slideIdx}
-              isFrozen={frozenSlideIndex === slideIdx}
-              cardWidthPx={cardWidthPx}
-              background={effectiveBackground}
-              config={effectiveConfig}
-              onSelect={index => dispatch({ type: 'NAV_GOTO', slideIndex: index })}
-            />
-          ))}
-        </div>
+          <div className="flex min-w-max items-center gap-4 scroll-px-7 px-7 pt-6 pb-4">
+            {slides.map((slide, slideIdx) => (
+              <LiveSlideThumbCard
+                key={`${state.activeItemId ?? 'live'}-${slideIdx}`}
+                slide={slide}
+                slideIndex={slideIdx}
+                mode={state.mode}
+                title={state.foreground.title}
+                label={resolveLiveSlideBadgeLabel(slide, slideIdx, hasCoverFirst)}
+                isActive={state.foreground.slideIndex === slideIdx}
+                isFrozen={frozenSlideIndex === slideIdx}
+                cardWidthPx={cardWidthPx}
+                background={effectiveBackground}
+                config={effectiveConfig}
+                onSelect={index => dispatch({ type: 'NAV_GOTO', slideIndex: index })}
+              />
+            ))}
+          </div>
+        </ScrollArea>
       </CollapsibleRegion>
     </Surface>
   );

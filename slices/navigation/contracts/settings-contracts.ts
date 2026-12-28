@@ -25,7 +25,6 @@ const TopBarToolIdSchema = z.enum([
   'timer',
   'alerts',
   'theme',
-  'monitors',
   'holyrics-import',
   'trash',
   'remote',

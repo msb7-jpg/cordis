@@ -79,7 +79,7 @@ export function AdjacentSlidePeekCard({
         <span className="tabular-nums">{label}</span>
       </Surface>
 
-      {isFrozen && <FrostBorderOverlay isFrozen />}
+      <FrostBorderOverlay isFrozen={isFrozen} />
 
       {slide.imageUrl ? (
         <img

@@ -381,22 +381,8 @@
   transition: opacity 700ms ease-out;
 }
 
-.cordis-frost-rim {
-  box-shadow:
-    inset 0 0 22px rgba(125, 211, 252, 0.42),
-    inset 0 0 8px rgba(255, 255, 255, 0.55),
-    inset 0 0 2px rgba(12, 54, 88, 0.55);
-  border: 1.5px solid rgba(224, 242, 254, 0.85);
-  opacity: 0;
-  transition: opacity 700ms ease-out;
-}
-
 [data-frozen="true"] .cordis-frost-vignette {
   opacity: 0.78;
-}
-
-[data-frozen="true"] .cordis-frost-rim {
-  opacity: 0.88;
 }
 
 /* Projection borders-to-center blackout overlay */

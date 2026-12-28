@@ -10,12 +10,23 @@ import { cn } from '@ui/lib/utils';
 /** Propriedades da primitiva `ScrollArea`. */
 export interface ScrollAreaProps extends ComponentProps<typeof ScrollAreaPrimitive.Root> {
   viewportRef?: Ref<HTMLDivElement>;
+  orientation?: 'vertical' | 'horizontal' | 'both';
 }
 
 /**
  * Container com barra de rolagem customizada e acessível (Radix ScrollArea).
  */
-function ScrollArea({ className, children, type = 'auto', viewportRef, ...props }: ScrollAreaProps) {
+function ScrollArea({
+  className,
+  children,
+  type = 'auto',
+  viewportRef,
+  orientation = 'vertical',
+  ...props
+}: ScrollAreaProps) {
+  const showVertical = orientation === 'vertical' || orientation === 'both';
+  const showHorizontal = orientation === 'horizontal' || orientation === 'both';
+
   return (
     <ScrollAreaPrimitive.Root
       data-slot="scroll-area"
@@ -26,11 +37,15 @@ function ScrollArea({ className, children, type = 'auto', viewportRef, ...props 
       <ScrollAreaPrimitive.Viewport
         ref={viewportRef}
         data-slot="scroll-area-viewport"
-        className="size-full min-h-0 flex-1 rounded-[inherit] outline-none transition-[color,box-shadow] focus-visible:outline-1 focus-visible:ring-1 focus-visible:ring-border-focus [&>div]:block! [&>div]:min-w-0!"
+        className={cn(
+          'size-full min-h-0 flex-1 rounded-[inherit] outline-none transition-[color,box-shadow] focus-visible:outline-1 focus-visible:ring-1 focus-visible:ring-border-focus',
+          showHorizontal ? '[&>div]:flex!' : '[&>div]:block! [&>div]:min-w-0!',
+        )}
       >
         {children}
       </ScrollAreaPrimitive.Viewport>
-      <ScrollBar />
+      {showVertical && <ScrollBar orientation="vertical" />}
+      {showHorizontal && <ScrollBar orientation="horizontal" />}
       <ScrollAreaPrimitive.Corner />
     </ScrollAreaPrimitive.Root>
   );

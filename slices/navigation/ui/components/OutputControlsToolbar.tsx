@@ -5,7 +5,7 @@
 
 import type { OutputControlMask } from '@cordis/core';
 import { Button } from '@ui/components/ui/button';
-import { EyeOff, FileText, Image as ImageIcon, Snowflake } from '@ui/components/ui/icons';
+import { EyeOff, Image as ImageIcon, LyricsOff, Snowflake } from '@ui/components/ui/icons';
 import { Kbd } from '@ui/components/ui/kbd';
 
 /**
@@ -28,7 +28,7 @@ const OUTPUT_CONTROLS = [
     id: 'clearText',
     label: 'Ocultar Letra',
     kbd: 'F2',
-    icon: FileText,
+    icon: LyricsOff,
     className: 'w-40',
   },
   {

@@ -187,7 +187,30 @@ export const Keyboard = adaptIcon(RawKeyboard);
 export const Layers = adaptIcon(RawLayers);
 export const ListMusic = adaptIcon(RawListMusic);
 export const Loader2 = adaptIcon(RawLoader2);
+function RawLyricsOff({ size = 24, strokeWidth = UNIFORM_STROKE_WIDTH, ...props }: IconProps) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <circle cx="8" cy="18" r="4" />
+      <path d="M12 18v-3.2" />
+      <path d="M12 8.8V2l7 4" />
+      <line x1="2" x2="22" y1="2" y2="22" />
+    </svg>
+  );
+}
+
 export const Lock = adaptIcon(RawLock);
+export const LyricsOff = adaptIcon(RawLyricsOff);
 export const Maximize2 = adaptIcon(RawMaximize2);
 export const MessageSquare = adaptIcon(RawMessageSquare);
 export const MessageSquareText = adaptIcon(RawMessageSquareText);
