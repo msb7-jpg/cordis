@@ -12,6 +12,8 @@ import { Input } from '@ui/components/ui/input';
 import { Surface } from '@ui/components/ui/surface';
 import type { LiturgyFile, LiturgyItem } from '@slices/liturgy/contracts/liturgy-schema';
 import { useAddLiturgyItemMutation, useCurrentLiturgyQuery } from '@slices/liturgy/ui/queries/liturgy-queries';
+import { FrozenIndicatorIcon } from '@slices/navigation/ui/components/FrozenIndicatorIcon';
+import { isFrozenLiturgyItem, useFrozenSnapshot } from '@slices/navigation/ui/store/frozen-snapshot-store';
 import { stageService } from '@slices/stage/ui/services/stage-service';
 import { OperatorRemoteBibleTab } from './OperatorRemoteBibleTab';
 import { canProjectRemoteLiturgyItem, projectRemoteLiturgyItem } from './remote-liturgy-projector';
@@ -44,6 +46,7 @@ function RemoteLiturgyTabPanel({
   dispatch: (command: ActionCommand) => void;
 }) {
   const feedbackError = useSignal<string | null>(null);
+  const frozenSnapshot = useFrozenSnapshot();
   return (
     <div className="flex flex-col gap-2">
       <span className="text-xs font-semibold text-muted-foreground">
@@ -52,10 +55,14 @@ function RemoteLiturgyTabPanel({
       {feedbackError.value && <span className="text-xs text-destructive-foreground">{feedbackError.value}</span>}
       {liturgy?.items.map(item => {
         const supported = canProjectRemoteLiturgyItem(item);
+        const isFrozenItem = isFrozenLiturgyItem(frozenSnapshot, item);
         return (
           <Card key={item.id} variant="default" padding="sm" gap="sm" className="flex items-center justify-between">
             <div className="flex min-w-0 flex-col">
-              <span className="truncate text-sm font-semibold text-foreground-strong">{item.title}</span>
+              <span className="flex items-center gap-1.5 truncate text-sm font-semibold text-foreground-strong">
+                <span className="truncate">{item.title}</span>
+                {isFrozenItem && <FrozenIndicatorIcon className="h-3.5 w-3.5" />}
+              </span>
               <span className="text-caption text-muted-foreground">
                 {LITURGY_TYPE_LABELS[item.type]}
                 {!supported ? ' · projete pela cabine' : ''}

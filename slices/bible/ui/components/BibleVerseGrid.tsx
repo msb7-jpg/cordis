@@ -3,6 +3,8 @@
  * @description Grid enxuto de versículos de uma leitura do Roteiro com suporte a intervalo X–Y e Tela Dividida (Dual Version).
  */
 
+import { FrozenIndicatorIcon } from '@slices/navigation/ui/components/FrozenIndicatorIcon';
+import { useFrozenSnapshot } from '@slices/navigation/ui/store/frozen-snapshot-store';
 import { Card } from '@ui/components/ui/card';
 import { Surface } from '@ui/components/ui/surface';
 import type { BibleLookupResponse, BibleVerse } from '../../contracts/bible-contracts';
@@ -34,6 +36,7 @@ function BibleVerseRowCard({
   dualVersion,
   variant,
   isDimmed,
+  isFrozen,
   onClick,
   onDoubleClick,
   onDragStart,
@@ -43,6 +46,7 @@ function BibleVerseRowCard({
   dualVersion?: string;
   variant: 'positive' | 'selected' | 'active' | 'muted' | 'ghost' | 'default';
   isDimmed: boolean;
+  isFrozen: boolean;
   onClick: (isShiftKey: boolean) => void;
   onDoubleClick: () => void;
   onDragStart: (event: React.DragEvent<HTMLDivElement>) => void;
@@ -80,6 +84,7 @@ function BibleVerseRowCard({
             </Surface>
           )}
         </span>
+        {isFrozen && <FrozenIndicatorIcon className="mt-1" />}
       </span>
     </Card>
   );
@@ -93,6 +98,12 @@ export function BibleVerseGrid(props: BibleVerseGridProps) {
   const resetKey = `${activeBible.version}:${activeBible.book}:${activeBible.chapter}`;
   const range = useVerseRangeSelection(resetKey);
   const versionsQuery = useBibleVersionsQuery();
+  const frozenSnapshot = useFrozenSnapshot();
+  const isChapterFrozen =
+    frozenSnapshot?.mode === 'BIBLE' &&
+    (frozenSnapshot.title === activeBible.reference ||
+      frozenSnapshot.reference.startsWith(`${activeBible.reference} `) ||
+      frozenSnapshot.reference === activeBible.reference);
   const nextDualVersion = (versionsQuery.data ?? []).find(ver => ver.id !== activeBible.version)?.id ?? null;
   const secondaryByVerse = new Map((activeBible.secondaryVerses ?? []).map(secondary => [secondary.verse, secondary]));
   const maxVerse = activeBible.verses[activeBible.verses.length - 1]?.verse ?? activeBible.verses.length;
@@ -130,6 +141,7 @@ export function BibleVerseGrid(props: BibleVerseGridProps) {
             dualVersion={activeBible.dualVersion}
             variant={variant}
             isDimmed={Boolean(isLiveOnScreen && !isCurrentLive)}
+            isFrozen={isChapterFrozen && frozenSnapshot?.slideIndex === index}
             onClick={shift => {
               props.onSelectVerse?.(index);
               if (shift) range.extendTo(verseItem.verse, maxVerse);

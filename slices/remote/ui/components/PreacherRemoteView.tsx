@@ -10,6 +10,7 @@ import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
 import { Badge } from '@ui/components/ui/badge';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
+import { BlurReveal, CollapsibleRegion } from '@ui/components/ui/motion/presence-primitives';
 import { Surface } from '@ui/components/ui/surface';
 import { usePreacherTimer } from '../hooks/usePreacherTimer';
 import { SlideStageCarousel } from './SlideStageCarousel';
@@ -37,15 +38,19 @@ function PreacherNextSlideCard({ nextLines }: { nextLines?: string[] }) {
         <ArrowRight className="h-3.5 w-3.5" />
         <span>Próximo Slide</span>
       </div>
-      {nextLines && nextLines.length > 0 ? (
-        nextLines.map((line, index) => (
-          <p key={`next-${index}`} className="text-sm font-medium leading-snug text-foreground-soft">
-            {line}
-          </p>
-        ))
-      ) : (
-        <p className="text-xs italic text-subtle-foreground">Fim dos slides desta seção</p>
-      )}
+      <BlurReveal contentKey={nextLines?.join('|') ?? 'end'}>
+        <div className="flex flex-col gap-1">
+          {nextLines && nextLines.length > 0 ? (
+            nextLines.map((line, index) => (
+              <p key={`next-${index}`} className="text-sm font-medium leading-snug text-foreground-soft">
+                {line}
+              </p>
+            ))
+          ) : (
+            <p className="text-xs italic text-subtle-foreground">Fim dos slides desta seção</p>
+          )}
+        </div>
+      </BlurReveal>
     </Card>
   );
 }
@@ -146,22 +151,26 @@ export function PreacherRemoteView({
         {hasActiveTimer && <PreacherTimerPill labelSeconds={remainingSeconds} isOvertime={isOvertime} />}
       </Surface>
 
-      <PreacherOutputStatusBadges blackout={state.outputControl.blackout} clearText={state.outputControl.clearText} />
+      <CollapsibleRegion isOpen={state.outputControl.blackout || state.outputControl.clearText}>
+        <PreacherOutputStatusBadges blackout={state.outputControl.blackout} clearText={state.outputControl.clearText} />
+      </CollapsibleRegion>
 
-      {stageState.pastorMessage && (
-        <Surface
-          tone="warning"
-          border="warning"
-          padding="x-md"
-          gap="sm"
-          textSize="sm"
-          weight="semibold"
-          className="flex items-center"
-        >
-          <AlertCircle className="h-4 w-4 shrink-0" />
-          <span>{stageState.pastorMessage.message}</span>
-        </Surface>
-      )}
+      <CollapsibleRegion isOpen={Boolean(stageState.pastorMessage)}>
+        {stageState.pastorMessage && (
+          <Surface
+            tone="warning"
+            border="warning"
+            padding="x-md"
+            gap="sm"
+            textSize="sm"
+            weight="semibold"
+            className="flex items-center"
+          >
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <span>{stageState.pastorMessage.message}</span>
+          </Surface>
+        )}
+      </CollapsibleRegion>
 
       <main className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overflow-x-hidden p-4">
         <div className="flex flex-col gap-1.5">

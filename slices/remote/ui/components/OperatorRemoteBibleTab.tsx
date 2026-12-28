@@ -7,6 +7,8 @@ import { ChevronLeft, ChevronRight } from '@ui/components/ui/icons';
 import type { ActionCommand, ScreenState } from '@cordis/core';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
 import { BibleSearchExplorer } from '@slices/bible/ui/components/BibleSearchExplorer';
+import { FrozenIndicatorIcon } from '@slices/navigation/ui/components/FrozenIndicatorIcon';
+import { useFrozenSnapshot } from '@slices/navigation/ui/store/frozen-snapshot-store';
 import { Button } from '@ui/components/ui/button';
 import { Surface } from '@ui/components/ui/surface';
 
@@ -59,6 +61,9 @@ export function OperatorRemoteBibleTab({
   onSetFeedback,
   onAddBibleItem,
 }: OperatorRemoteBibleTabProps) {
+  const frozenSnapshot = useFrozenSnapshot();
+  const isBibleFrozen = frozenSnapshot?.mode === 'BIBLE';
+
   return (
     <div className="flex flex-col gap-3">
       {state?.mode === 'BIBLE' && (
@@ -71,8 +76,9 @@ export function OperatorRemoteBibleTab({
           className="flex items-center justify-between"
         >
           <div className="flex min-w-0 flex-col">
-            <span className="truncate text-xs font-semibold text-live-foreground">
-              {state.foreground.reference || state.foreground.title}
+            <span className="flex items-center gap-1.5 truncate text-xs font-semibold text-live-foreground">
+              <span className="truncate">{state.foreground.reference || state.foreground.title}</span>
+              {isBibleFrozen && <FrozenIndicatorIcon className="h-3 w-3" />}
             </span>
             <span className="truncate text-2xs text-muted-foreground">No ar — toque para trocar versículo</span>
           </div>
