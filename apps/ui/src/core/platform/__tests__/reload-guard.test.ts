@@ -82,6 +82,16 @@ describe('installReloadGuard', () => {
       cancelable: true,
     });
     domWindow!.dispatchEvent(ctrlShiftR);
-    expect(ctrlShiftR.defaultPrevented).toBe(false);
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(ctrlShiftR.defaultPrevented).toBe(true);
+    expect(promptCount).toBe(3);
+
+    const ctrlP = new domWindow!.KeyboardEvent('keydown', { key: 'p', ctrlKey: true, cancelable: true });
+    domWindow!.dispatchEvent(ctrlP);
+    expect(ctrlP.defaultPrevented).toBe(true);
+
+    const keyF7 = new domWindow!.KeyboardEvent('keydown', { key: 'F7', cancelable: true });
+    domWindow!.dispatchEvent(keyF7);
+    expect(keyF7.defaultPrevented).toBe(true);
   });
 });

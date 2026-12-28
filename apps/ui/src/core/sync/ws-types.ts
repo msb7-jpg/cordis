@@ -5,6 +5,7 @@
 
 import type { ScreenState } from '@cordis/core';
 import type { ActionNotifyPayload } from '@slices/automation/contracts/automation-contracts';
+import type { LiturgyFile } from '@slices/liturgy/contracts/liturgy-schema';
 import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigation/contracts/projector-contracts';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
 
@@ -74,6 +75,11 @@ export type MediaStatusListener = (status: MediaPlaybackStatus) => void;
 export type OperatorToastListener = (payload: ActionNotifyPayload) => void;
 
 /**
+ * Callback notificado quando o roteiro litúrgico (`culto.json`) é alterado no daemon.
+ */
+export type LiturgyUpdatedListener = (liturgy: LiturgyFile) => void;
+
+/**
  * Envelope de mensagem recebida do servidor WebSocket do daemon.
  */
 export type WsServerMessage =
@@ -105,6 +111,10 @@ export type WsServerMessage =
   | {
       type: 'OPERATOR_TOAST';
       toast?: ActionNotifyPayload;
+    }
+  | {
+      type: 'LITURGY_UPDATED';
+      liturgy?: LiturgyFile;
     };
 
 const HTTPS_PROTOCOL = 'https:' as const;

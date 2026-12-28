@@ -3,7 +3,7 @@
  * @description Modal de configuração do Tema Global da projeção (fundo padrão, fundo bíblico e tipografia padrão - FEAT-013).
  */
 
-import { Palette } from '@ui/components/ui/icons';
+import { Paintbrush } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { StatefulButton } from '@ui/components/ui/stateful-button';
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '@ui/components/ui/modal';
@@ -32,7 +32,7 @@ export function ProjectionThemeModal({ isOpen, onClose, globalTheme }: Projectio
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="xl" height="content" align="top" testId="projection-theme-modal">
       <ModalHeader
-        icon={<Palette className="h-4 w-4" />}
+        icon={<Paintbrush className="h-4 w-4" />}
         title="Tema Global da Projeção"
         description="Bibliotecas isoladas para fundos de louvor, leituras bíblicas e tipografia global"
         onClose={onClose}

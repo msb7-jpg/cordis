@@ -12,7 +12,7 @@ import {
   FileArchive,
   HelpCircle,
   Keyboard,
-  Palette,
+  Paintbrush,
   Presentation,
   QrCode,
   Terminal,
@@ -79,7 +79,7 @@ function buildOperationEntries(
       actions.onOpenBible,
       status.isBibleActive,
     ),
-    createEntry('theme', <Palette className={iconClass} />, 'Tema da Projeção', actions.onOpenTheme),
+    createEntry('theme', <Paintbrush className={iconClass} />, 'Tema da Projeção', actions.onOpenTheme),
     ...stageEntries,
     createEntry('pptx', <Presentation className={iconClass} />, 'Apresentações (PPTX / PDF)', actions.onOpenPptxModal),
     createEntry(

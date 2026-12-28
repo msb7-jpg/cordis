@@ -72,6 +72,7 @@ import {
   MonitorOff as RawMonitorOff,
   MoreHorizontal as RawMoreHorizontal,
   Music as RawMusic,
+  Paintbrush as RawPaintbrush,
   Palette as RawPalette,
   Pause as RawPause,
   Pencil as RawPencil,
@@ -219,6 +220,7 @@ export const Monitor = adaptIcon(RawMonitor);
 export const MonitorOff = adaptIcon(RawMonitorOff);
 export const MoreHorizontal = adaptIcon(RawMoreHorizontal);
 export const Music = adaptIcon(RawMusic);
+export const Paintbrush = adaptIcon(RawPaintbrush);
 export const Palette = adaptIcon(RawPalette);
 export const Pause = adaptIcon(RawPause);
 export const Pencil = adaptIcon(RawPencil);

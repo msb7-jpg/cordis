@@ -3,7 +3,7 @@
  * @description Modal de configuração de monitores de saída, resolução, tipografia e calibração física do projetor (FEAT-010).
  */
 
-import { Monitor, ExternalLink, Check } from '@ui/components/ui/icons';
+import { Monitor, ExternalLink, Check, RotateCcw } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import { Label } from '@ui/components/ui/label';
@@ -24,10 +24,17 @@ interface MonitorConfigModalProps {
   config: ProjectorDisplayConfig;
   monitors: MonitorDeviceInfo[];
   onOpenProjectorWindow: (targetMonitorId?: string) => void;
+  onOpenTheme?: () => void;
 }
 
+const SAVE_STATUS_LABELS: Record<'idle' | 'saving' | 'saved', string> = {
+  idle: 'Alterações aplicadas automaticamente',
+  saving: 'Aplicando...',
+  saved: 'Salvo automaticamente',
+};
+
 /**
- * Tela/modal para selecionar saída de vídeo, ajustar tipografia e calibrar deslocamento físico do projetor.
+ * Tela/modal para selecionar saída de vídeo, ajustar resolução e calibrar deslocamento físico do projetor.
  */
 export function MonitorConfigModal({
   isOpen,
@@ -35,16 +42,24 @@ export function MonitorConfigModal({
   config,
   monitors,
   onOpenProjectorWindow,
+  onOpenTheme,
 }: MonitorConfigModalProps) {
-  const { draft, isSaving, updateDraft, persistDraft, updateCalibration, nudgeCalibration, resetCalibration } =
-    useMonitorConfigDraft(isOpen, config);
+  const {
+    draft,
+    saveStatus,
+    updateDraftImmediate,
+    updateCalibration,
+    nudgeCalibration,
+    resetCalibration,
+    resetAllDefaults,
+  } = useMonitorConfigDraft(isOpen, config);
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="xl" height="content" align="top" testId="monitor-config-modal">
       <ModalHeader
         icon={<Monitor className="h-4 w-4" strokeWidth={1.75} />}
         title="Configuração de Monitores & Projetor"
-        description="Saída HDMI, resolução, escala tipográfica e deslocamento físico do projetor"
+        description="Saída HDMI, resolução e deslocamento físico do projetor"
         onClose={onClose}
       />
 
@@ -70,7 +85,7 @@ export function MonitorConfigModal({
                     variant={isActive ? 'selected' : 'default'}
                     padding="sm"
                     interactive
-                    onClick={() => updateDraft(prev => ({ ...prev, targetMonitorId: monitorItem.id }))}
+                    onClick={() => updateDraftImmediate(prev => ({ ...prev, targetMonitorId: monitorItem.id }))}
                     className="flex items-center justify-between text-left"
                   >
                     <div className="min-w-0 pr-2">
@@ -88,7 +103,18 @@ export function MonitorConfigModal({
           </section>
 
           <Surface border="top" padding="t-md">
-            <MonitorTypographySection draft={draft} onUpdateDraft={updateDraft} />
+            <MonitorTypographySection
+              draft={draft}
+              onUpdateDraft={updateDraftImmediate}
+              onOpenTheme={
+                onOpenTheme
+                  ? () => {
+                      onClose();
+                      onOpenTheme();
+                    }
+                  : undefined
+              }
+            />
           </Surface>
 
           <Surface border="top" padding="t-md">
@@ -103,15 +129,19 @@ export function MonitorConfigModal({
         </div>
       </ModalBody>
 
-      <ModalFooter className="justify-end">
-        <div className="flex items-center gap-2">
-          <Button variant="secondary" size="sm" onClick={onClose}>
-            Fechar
+      <ModalFooter className="justify-between">
+        <div className="flex items-center gap-3">
+          <Button variant="ghost" size="sm" onClick={resetAllDefaults}>
+            <RotateCcw className="h-3.5 w-3.5" />
+            <span>Restaurar padrões</span>
           </Button>
-          <Button size="sm" disabled={isSaving} onClick={() => void persistDraft(draft)}>
-            {isSaving ? 'Aplicando...' : 'Aplicar Configurações'}
-          </Button>
+          <span className="text-caption text-muted-foreground" data-testid="monitor-autosave-status">
+            {SAVE_STATUS_LABELS[saveStatus]}
+          </span>
         </div>
+        <Button variant="secondary" size="sm" onClick={onClose}>
+          Fechar
+        </Button>
       </ModalFooter>
     </Modal>
   );

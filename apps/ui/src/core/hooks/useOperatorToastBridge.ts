@@ -4,6 +4,7 @@
  */
 
 import { useEffect } from 'react';
+import { liturgyKeys } from '@slices/liturgy/ui/queries/liturgy-query-keys';
 import { toast } from '@ui/components/ui/sonner';
 import { queryClient } from '../query/query-client';
 import { wsStore } from '../sync/ws-client';
@@ -38,9 +39,13 @@ export function useOperatorToastBridge(enabled: boolean): void {
       void queryClient.invalidateQueries({ queryKey: ['settings'] });
       void queryClient.invalidateQueries({ queryKey: ['cli'] });
     });
+    const unsubscribeLiturgy = wsStore.subscribeLiturgyUpdated(liturgy => {
+      queryClient.setQueryData(liturgyKeys.current(), liturgy);
+    });
     return () => {
       unsubscribeToast();
       unsubscribeSettings();
+      unsubscribeLiturgy();
     };
   }, [enabled]);
 }

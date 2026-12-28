@@ -32,11 +32,14 @@ const DEFAULT_LITURGY: LiturgyFile = {
   hooksEnabled: true,
 };
 
+type LiturgyChangeListener = (liturgy: LiturgyFile) => void;
+
 /**
  * Repositório de acesso e manipulação atômica do roteiro de culto (`culto.json`).
  */
 export class LiturgyRepository {
   private filePath: string;
+  private listeners = new Set<LiturgyChangeListener>();
 
   /**
    * Inicializa o repositório com o caminho do arquivo `culto.json`.
@@ -91,6 +94,9 @@ export class LiturgyRepository {
       writeFileSync(tempPath, jsonContent, 'utf-8');
       renameSync(tempPath, this.filePath);
       logger.info({ id: validated.id, itemsCount: validated.items.length }, 'culto.json salvo com sucesso');
+      for (const listener of this.listeners) {
+        listener(validated);
+      }
       return validated;
     } catch (error: unknown) {
       logger.error({ err: error }, 'Falha na escrita atômica do culto.json');
@@ -186,5 +192,18 @@ export class LiturgyRepository {
       ...current,
       title: trimmedTitle,
     });
+  }
+
+  /**
+   * Inscreve um ouvinte notificado sempre que `culto.json` é persistido (UI, CLI ou API).
+   *
+   * @param listener - Callback disparado com a liturgia atualizada.
+   * @returns Função para cancelar a inscrição.
+   */
+  subscribe(listener: LiturgyChangeListener): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
   }
 }

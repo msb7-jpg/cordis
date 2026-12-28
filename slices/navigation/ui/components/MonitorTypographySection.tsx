@@ -1,31 +1,33 @@
 /**
  * @module slices/navigation/ui/components/MonitorTypographySection
- * @description Seção de resolução, família tipográfica, escala de texto e margem segura do projetor.
+ * @description Seção de resolução/proporção da saída e atalho direto para tipografia no Tema Global (Opção A).
  */
 
+import { Paintbrush } from '@ui/components/ui/icons';
+import { Button } from '@ui/components/ui/button';
 import { Field } from '@ui/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ui/components/ui/select';
-import { Slider } from '@ui/components/ui/slider';
 import { Surface } from '@ui/components/ui/surface';
 import type { ProjectorDisplayConfig } from '../../contracts/projector-contracts';
-import { PROJECTION_FONT_FAMILIES, RESOLUTION_PRESETS } from '../hooks/projector-presets';
+import { RESOLUTION_PRESETS } from '../hooks/projector-presets';
 
 /**
- * Propriedades da seção de resolução e tipografia do projetor.
+ * Propriedades da seção de resolução e link de tipografia do projetor.
  */
 interface MonitorTypographySectionProps {
   draft: ProjectorDisplayConfig;
   onUpdateDraft: (updater: (prev: ProjectorDisplayConfig) => ProjectorDisplayConfig) => void;
+  onOpenTheme?: () => void;
 }
 
 /**
- * Controles de resolução, fonte de saída, escala tipográfica e margem segura do telão.
+ * Controles de resolução da saída com redirecionamento claro para `ProjectionThemeModal` (fonte única de tipografia).
  */
-export function MonitorTypographySection({ draft, onUpdateDraft }: MonitorTypographySectionProps) {
+export function MonitorTypographySection({ draft, onUpdateDraft, onOpenTheme }: MonitorTypographySectionProps) {
   const selectedResolutionKey = `${draft.resolution.width}x${draft.resolution.height}`;
 
   return (
-    <Surface as="section" gap="lg" className="grid grid-cols-1 sm:grid-cols-2">
+    <Surface as="section" gap="md" className="grid grid-cols-1 items-end sm:grid-cols-2">
       <Field label="Resolução e Proporção">
         <Select
           value={selectedResolutionKey}
@@ -53,63 +55,18 @@ export function MonitorTypographySection({ draft, onUpdateDraft }: MonitorTypogr
         </Select>
       </Field>
 
-      <Field label="Fonte de Saída">
-        <Select
-          value={draft.fontFamily}
-          onValueChange={nextFont => onUpdateDraft(prev => ({ ...prev, fontFamily: nextFont }))}
-        >
-          <SelectTrigger aria-label="Fonte de Saída">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {PROJECTION_FONT_FAMILIES.map(font => (
-              <SelectItem key={font.label} value={font.value}>
-                {font.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </Field>
-
-      <div className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between text-caption text-muted-foreground">
-          <span>Escala de Texto</span>
-          <span className="font-mono tabular-nums text-foreground-secondary">
-            {Math.round(draft.fontSizeScale * 100)}%
-          </span>
-        </div>
-        <Slider
-          min={0.7}
-          max={1.6}
-          step={0.05}
-          aria-label="Escala de Texto"
-          value={[draft.fontSizeScale]}
-          onValueChange={([nextValue]) => {
-            if (nextValue !== undefined) {
-              onUpdateDraft(prev => ({ ...prev, fontSizeScale: nextValue }));
-            }
-          }}
-        />
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between text-caption text-muted-foreground">
-          <span>Margem Segura (Safe Area)</span>
-          <span className="font-mono tabular-nums text-foreground-secondary">{draft.safeAreaMarginPercent}%</span>
-        </div>
-        <Slider
-          min={0}
-          max={20}
-          step={1}
-          aria-label="Margem Segura"
-          value={[draft.safeAreaMarginPercent]}
-          onValueChange={([nextValue]) => {
-            if (nextValue !== undefined) {
-              onUpdateDraft(prev => ({ ...prev, safeAreaMarginPercent: nextValue }));
-            }
-          }}
-        />
-      </div>
+      {onOpenTheme && (
+        <Surface tone="base-subtle" radius="lg" padding="sm" gap="md" className="flex items-center justify-between">
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-foreground">Tipografia e Margem Segura</p>
+            <p className="truncate text-caption text-muted-foreground">Configuradas no Tema Global da projeção</p>
+          </div>
+          <Button variant="secondary" size="sm" onClick={onOpenTheme} className="shrink-0">
+            <Paintbrush className="h-3.5 w-3.5" />
+            <span>Abrir Tema</span>
+          </Button>
+        </Surface>
+      )}
     </Surface>
   );
 }

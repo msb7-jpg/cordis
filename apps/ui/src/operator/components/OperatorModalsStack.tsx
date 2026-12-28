@@ -86,6 +86,9 @@ export function OperatorModalsStack({
         config={projectorConfig}
         monitors={modals.monitors}
         onOpenProjectorWindow={modals.openProjectorWindow}
+        onOpenTheme={() => {
+          modals.isThemeModalOpen.value = true;
+        }}
       />
       <AutomationModal isOpen={modals.isAutomationOpen.value} onClose={() => (modals.isAutomationOpen.value = false)} />
       <KeymapModal isOpen={modals.isKeymapOpen.value} onClose={() => (modals.isKeymapOpen.value = false)} />

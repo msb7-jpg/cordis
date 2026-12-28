@@ -10,6 +10,7 @@
 
 import { jsonResponse } from '../../../../apps/daemon/src/api/context';
 import type { ApiContext } from '../../../../apps/daemon/src/api/context';
+import { listSystemFonts } from '../system-fonts';
 
 type DisplayApiHandler = (request: Request, context: ApiContext) => Promise<Response>;
 
@@ -37,6 +38,8 @@ const serveStaticHtml = (title: string): Response => {
     },
   );
 };
+
+const REFRESH_QUERY_TRUE = 'true' as const;
 
 const DISPLAY_API_ROUTES: Record<string, DisplayApiHandler> = {
   'GET /api/navigation/broadcast-settings': async (_request, context) => {
@@ -66,6 +69,11 @@ const DISPLAY_API_ROUTES: Record<string, DisplayApiHandler> = {
   },
   'GET /api/navigation/theme-settings': async (_request, context) => {
     return jsonResponse({ ok: true, data: context.displayRepo.getGlobalTheme() });
+  },
+  'GET /api/navigation/fonts': async request => {
+    const requestUrl = new URL(request.url);
+    const forceRefresh = requestUrl.searchParams.get('refresh') === REFRESH_QUERY_TRUE;
+    return jsonResponse({ ok: true, data: { fonts: listSystemFonts(forceRefresh) } });
   },
   'POST /api/navigation/theme-settings': async (request, context) => {
     try {
