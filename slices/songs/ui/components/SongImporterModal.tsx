@@ -3,16 +3,15 @@
  * @description Editor Visual de Músicas (estilo MusicView.java) com preview 16:9 em tempo real, fundo associado, busca online sem API key e importação .zip.
  */
 
-import { FileArchive, Globe, Music, Save, Upload } from '@ui/components/ui/icons';
+import { FileArchive, Globe, Music, Save } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
-import { FileInput } from '@ui/components/ui/file-input';
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '@ui/components/ui/modal';
 import { PresencePanel } from '@ui/components/ui/motion/presence-primitives';
 import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
 import { StatefulButton } from '@ui/components/ui/stateful-button';
-import { Surface } from '@ui/components/ui/surface';
 import type { Song } from '../../contracts/song-contracts';
 import { useSongImporterController, type SongImporterTab } from '../hooks/useSongImporterController';
+import { SongBackupImportTab } from './SongBackupImportTab';
 import { SongEditorTab } from './SongEditorTab';
 import { SongOnlineSearchTab } from './SongOnlineSearchTab';
 
@@ -94,34 +93,11 @@ function renderImporterTabBody(
   }
 
   return (
-    <Surface
-      tone="canvas-subtle"
-      border="dashed"
-      radius="xl"
-      padding="lg"
-      gap="md"
-      className="flex flex-col items-start"
-    >
-      <span className="text-sm font-semibold text-foreground-soft">Importar Backup Completo do Holyrics (.zip)</span>
-      <p className="text-muted-foreground">
-        Selecione um arquivo de backup (.zip) exportado do Holyrics para importar todas as músicas automaticamente para
-        o acervo.
-      </p>
-      <FileInput
-        ref={controller.zipInputRef}
-        accept=".zip"
-        onChange={controller.handleZipFileSelect}
-        disabled={controller.isSaving.value}
-      />
-      <Button
-        variant="secondary"
-        disabled={controller.isSaving.value}
-        onClick={() => controller.zipInputRef.current?.click()}
-      >
-        <Upload className="h-3.5 w-3.5" />
-        <span>{controller.isSaving.value ? 'Importando...' : 'Selecionar Backup (.zip)'}</span>
-      </Button>
-    </Surface>
+    <SongBackupImportTab
+      zipInputRef={controller.zipInputRef}
+      isSaving={controller.isSaving.value}
+      onSelectFile={controller.handleZipFileSelect}
+    />
   );
 }
 
