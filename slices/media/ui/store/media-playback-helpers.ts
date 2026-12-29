@@ -86,25 +86,23 @@ function deriveAudioViewModel(isVideoProjected: boolean, snapshot: MediaPlayback
 }
 
 /**
- * Deriva os campos prontos para exibição do player unificado conforme modo ativo (vídeo vs áudio).
+ * Deriva os campos prontos para exibição do player unificado conforme o modo ativo.
+ * Quando há vídeo em tela cheia projetado, o player controla exclusivamente o vídeo; caso contrário, controla áudio.
  *
  * @param state - Estado atual da projeção.
  * @param snapshot - Snapshot da store de reprodução.
- * @param manualView - Preferência manual do operador.
  * @returns Modelo consolidado sem ramificações para a UI.
  */
 export function deriveUnifiedPlayerViewModel(
   state: ScreenState,
   snapshot: MediaPlaybackSnapshot,
-  manualView: 'AUTO' | 'AUDIO' | 'VIDEO',
 ): UnifiedPlayerViewModel {
   const isVideoProjected = state.mode === 'MEDIA' && state.background.type === 'video';
-  const isVideoMode = isVideoProjected && !(manualView === 'AUDIO' && snapshot.currentTrack);
-  return isVideoMode ? deriveVideoViewModel(state, snapshot) : deriveAudioViewModel(isVideoProjected, snapshot);
+  return isVideoProjected ? deriveVideoViewModel(state, snapshot) : deriveAudioViewModel(false, snapshot);
 }
 
 /** Ação suportada para controle remoto de vídeo em tela cheia. */
-export type VideoControlAction = 'play' | 'pause' | 'seek' | 'setVolume' | 'setMuted' | 'setLoop';
+export type VideoControlAction = 'play' | 'pause' | 'seek' | 'setVolume' | 'setMuted' | 'setLoop' | 'requestStatus';
 
 /** Parâmetros opcionais para comandos remotos de vídeo. */
 export interface VideoCommandOptions {
@@ -153,17 +151,27 @@ export function clampEqualizerSettings(
 /**
  * Aplica atualização otimista ao status de vídeo em tela cheia conforme o comando enviado.
  *
- * @param current - Status atual do vídeo.
+ * @param current - Status atual do vídeo (ou `null` antes da primeira telemetria).
  * @param action - Ação executada.
  * @param options - Parâmetros opcionais do comando.
  * @returns Novo objeto de status atualizado.
  */
 export function applyOptimisticVideoStatus(
-  current: MediaPlaybackStatus,
+  current: MediaPlaybackStatus | null,
   action: VideoControlAction,
   options: VideoCommandOptions,
 ): MediaPlaybackStatus {
-  const nextStatus = { ...current };
+  const nextStatus: MediaPlaybackStatus = current
+    ? { ...current }
+    : {
+        source: options.source ?? '',
+        isPlaying: true,
+        currentTime: 0,
+        duration: 0,
+        volume: 1,
+        muted: false,
+        loop: false,
+      };
   if (action === 'play') nextStatus.isPlaying = true;
   if (action === 'pause') nextStatus.isPlaying = false;
   if (action === 'seek' && typeof options.time === 'number') nextStatus.currentTime = options.time;

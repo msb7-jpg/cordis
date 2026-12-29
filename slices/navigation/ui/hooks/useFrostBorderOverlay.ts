@@ -75,7 +75,9 @@ export function useFrostBorderOverlay(isFrozen: boolean): FrostOverlayRefs {
     }
     const geometry = geometryRef.current;
 
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const reducedMotion =
+      (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false) ||
+      document.documentElement.dataset.reduceMotion === ('true' as const);
     if (reducedMotion || typeof window.requestAnimationFrame !== 'function') {
       progressRef.current = isFrozen ? 1 : 0;
       drawFrostFrame(ctx, BASE_WIDTH, BASE_HEIGHT, geometry, progressRef.current, 0);

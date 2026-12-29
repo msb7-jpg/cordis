@@ -4,7 +4,7 @@ import { m } from 'motion/react';
 import { cn } from '@ui/lib/utils';
 import { STUDIO_TRANSITION } from './motion/tokens';
 
-const SegmentedControlContext = createContext<string | null>(null);
+const SegmentedControlContext = createContext<{ layoutId: string; isFull: boolean } | null>(null);
 
 export const segmentedControlVariants = cva('rounded-lg border border-border bg-surface gap-0.5 shrink-0', {
   variants: {
@@ -52,9 +52,10 @@ export function SegmentedControl({
   ...props
 }: SegmentedControlProps) {
   const indicatorLayoutId = useId();
+  const isFull = layout === 'full' || layout === 'grid';
 
   return (
-    <SegmentedControlContext.Provider value={indicatorLayoutId}>
+    <SegmentedControlContext.Provider value={{ layoutId: indicatorLayoutId, isFull }}>
       <div
         data-slot="segmented-control"
         className={cn(segmentedControlVariants({ size, layout, columns, tone }), className)}
@@ -113,7 +114,9 @@ export function SegmentedControlItem({
   children,
   ...props
 }: SegmentedControlItemProps) {
-  const indicatorLayoutId = useContext(SegmentedControlContext);
+  const context = useContext(SegmentedControlContext);
+  const indicatorLayoutId = context?.layoutId ?? null;
+  const fullWidthClass = context?.isFull ? 'flex-1 min-w-0' : undefined;
   const contentClassName =
     orientation === 'vertical'
       ? 'relative z-10 flex w-full min-w-0 flex-col items-center justify-center gap-0.5'
@@ -123,7 +126,11 @@ export function SegmentedControlItem({
     <button
       data-slot="segmented-control-item"
       type={type}
-      className={cn(segmentedControlItemVariants({ size, orientation, active, highlighted }), className)}
+      className={cn(
+        segmentedControlItemVariants({ size, orientation, active, highlighted }),
+        fullWidthClass,
+        className,
+      )}
       {...props}
     >
       {active && !highlighted && indicatorLayoutId && (

@@ -4,7 +4,8 @@
  */
 
 import { useSignal } from '@preact/signals-react';
-import { Image, Paintbrush, SlidersHorizontal } from '@ui/components/ui/icons';
+import { Aperture, Image, Layers, Paintbrush, SlidersHorizontal } from '@ui/components/ui/icons';
+import { ShaderStudioModal } from '@slices/shader-studio/ui/components/ShaderStudioModal';
 import { Button } from '@ui/components/ui/button';
 import { StatefulButton } from '@ui/components/ui/stateful-button';
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '@ui/components/ui/modal';
@@ -13,6 +14,7 @@ import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmen
 import type { GlobalThemeConfig } from '../../contracts/projector-contracts';
 import { useProjectionThemeDraft } from '../hooks/useProjectionThemeDraft';
 import { ThemeBackgroundPicker } from './ThemeBackgroundPicker';
+import { ThemeTransitionsSection } from './ThemeTransitionsSection';
 import { ThemeTypographyFields } from './ThemeTypographyFields';
 import { ThemeTypographyPreview } from './ThemeTypographyPreview';
 
@@ -25,15 +27,28 @@ interface ProjectionThemeModalProps {
   globalTheme: GlobalThemeConfig;
 }
 
-type ThemeModalTab = 'BACKGROUNDS' | 'TYPOGRAPHY';
+type ThemeModalTab = 'BACKGROUNDS' | 'TYPOGRAPHY' | 'TRANSITIONS';
 
 /**
  * Modal do Tema Global dividido em `Fundos` e `Tipografia` sobre superfície Obsidian Smoke limpa.
  */
 export function ProjectionThemeModal({ isOpen, onClose, globalTheme }: ProjectionThemeModalProps) {
   const activeTab = useSignal<ThemeModalTab>('BACKGROUNDS');
+  const isStudioOpen = useSignal(false);
   const themeDraft = useProjectionThemeDraft(isOpen, globalTheme);
   const { draft, isSaving, updateDraft, resetDefaults, saveTheme } = themeDraft;
+
+  if (isOpen && isStudioOpen.value) {
+    return (
+      <ShaderStudioModal
+        isOpen
+        globalTheme={draft}
+        onClose={() => {
+          isStudioOpen.value = false;
+        }}
+      />
+    );
+  }
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="xl" height="fixed-lg" align="top" testId="projection-theme-modal">
@@ -62,6 +77,16 @@ export function ProjectionThemeModal({ isOpen, onClose, globalTheme }: Projectio
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
               <span>Tipografia</span>
+            </SegmentedControlItem>
+            <SegmentedControlItem
+              size="sm"
+              active={activeTab.value === 'TRANSITIONS'}
+              onClick={() => {
+                activeTab.value = 'TRANSITIONS';
+              }}
+            >
+              <Layers className="h-3.5 w-3.5" />
+              <span>Transições</span>
             </SegmentedControlItem>
           </SegmentedControl>
         }
@@ -104,19 +129,33 @@ export function ProjectionThemeModal({ isOpen, onClose, globalTheme }: Projectio
                 onOpenFolder={() => void themeDraft.openBackgroundFolder('BIBLE_BG')}
               />
             </div>
-          ) : (
+          ) : activeTab.value === 'TYPOGRAPHY' ? (
             <div className="flex flex-col gap-5 text-xs">
               <ThemeTypographyFields draft={draft} onUpdateDraft={updateDraft} />
               <ThemeTypographyPreview draft={draft} />
             </div>
+          ) : (
+            <ThemeTransitionsSection draft={draft} onUpdateDraft={updateDraft} />
           )}
         </PresencePanel>
       </ModalBody>
 
       <ModalFooter className="justify-between">
-        <Button variant="ghost" size="sm" onClick={resetDefaults}>
-          Restaurar Padrões
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" size="sm" onClick={resetDefaults}>
+            Restaurar Padrões
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              isStudioOpen.value = true;
+            }}
+          >
+            <Aperture className="h-3.5 w-3.5" />
+            <span>Criar Fundo</span>
+          </Button>
+        </div>
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="sm" onClick={onClose}>
             Fechar

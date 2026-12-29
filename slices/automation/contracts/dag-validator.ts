@@ -60,5 +60,75 @@ export function validateGraphAcyclic(
     }
   }
 
+  return validateMultiTriggerConvergence(nodes, adjacency);
+}
+
+const MERGE_NODE_KIND = 'MERGE' as const;
+const TRIGGER_NODE_KIND = 'TRIGGER' as const;
+
+function collectReachableMergeNodes(
+  startId: string,
+  nodeById: Map<string, AutomationNode>,
+  adjacency: Map<string, string[]>,
+): Set<string> {
+  const visited = new Set<string>();
+  const merges = new Set<string>();
+  const stack = [startId];
+  while (stack.length > 0) {
+    const currentId = stack.pop();
+    if (!currentId || visited.has(currentId)) continue;
+    visited.add(currentId);
+    const currentNode = nodeById.get(currentId);
+    if (currentNode?.kind === MERGE_NODE_KIND) {
+      merges.add(currentId);
+    }
+    for (const nextId of adjacency.get(currentId) || []) {
+      if (!visited.has(nextId)) stack.push(nextId);
+    }
+  }
+  return merges;
+}
+
+/**
+ * Exige que múltiplos gatilhos no mesmo fluxo (`flowId`) convirjam explícitamente em um nó `MERGE` (`Unir / OR`).
+ *
+ * @param nodes - Lista completa de nós do grafo.
+ * @param adjacency - Mapa de adjacência direcionado.
+ * @returns Resultado de validação com erro descritivo quando houver divergência.
+ */
+function validateMultiTriggerConvergence(
+  nodes: AutomationNode[],
+  adjacency: Map<string, string[]>,
+): { isValid: boolean; error?: string } {
+  const nodeById = new Map(nodes.map(node => [node.id, node]));
+  const triggersByFlow = new Map<string, AutomationNode[]>();
+  for (const node of nodes) {
+    if (node.kind !== TRIGGER_NODE_KIND) continue;
+    const flowKey = node.flowId || 'default';
+    const list = triggersByFlow.get(flowKey) ?? [];
+    list.push(node);
+    triggersByFlow.set(flowKey, list);
+  }
+
+  for (const triggers of triggersByFlow.values()) {
+    if (triggers.length <= 1) continue;
+    let commonMerges: Set<string> | null = null;
+    for (const trigger of triggers) {
+      const reachable = collectReachableMergeNodes(trigger.id, nodeById, adjacency);
+      if (commonMerges === null) {
+        commonMerges = reachable;
+      } else {
+        const previous: string[] = Array.from(commonMerges);
+        commonMerges = new Set(previous.filter(mergeId => reachable.has(mergeId)));
+      }
+    }
+    if (!commonMerges || commonMerges.size === 0) {
+      return {
+        isValid: false,
+        error: 'Múltiplos gatilhos no mesmo fluxo exigem um nó "Unir (OR)" conectando os gatilhos.',
+      };
+    }
+  }
+
   return { isValid: true };
 }

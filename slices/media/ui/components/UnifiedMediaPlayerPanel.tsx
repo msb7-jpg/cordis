@@ -8,7 +8,6 @@ import { useSignal } from '@preact/signals-react';
 import { Sliders } from '@ui/components/ui/icons';
 import type { ScreenState } from '@cordis/core';
 import { Button } from '@ui/components/ui/button';
-import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
 import { Slider } from '@ui/components/ui/slider';
 import { Surface } from '@ui/components/ui/surface';
 import { mediaPlaybackStore } from '../store/media-playback-store';
@@ -28,41 +27,27 @@ function renderTrackTopRow(params: {
   title: string;
   subtitle: string;
   isVideoMode: boolean;
-  canSwitchMode: boolean;
   isEqExpanded: boolean;
-  onSelectView: (view: 'VIDEO' | 'AUDIO') => void;
   onToggleEq: () => void;
 }) {
-  const { title, subtitle, isVideoMode, canSwitchMode, isEqExpanded, onSelectView, onToggleEq } = params;
+  const { title, subtitle, isVideoMode, isEqExpanded, onToggleEq } = params;
   return (
     <div className="flex min-w-0 items-center justify-between gap-2">
       <div className="min-w-0 flex-1">
         <div className="truncate text-xs font-semibold text-foreground">{title}</div>
         <div className="truncate text-2xs text-muted-foreground">{subtitle}</div>
       </div>
-      <div className="flex shrink-0 items-center gap-1">
-        {canSwitchMode && (
-          <SegmentedControl>
-            <SegmentedControlItem active={isVideoMode} onClick={() => onSelectView('VIDEO')}>
-              Vídeo
-            </SegmentedControlItem>
-            <SegmentedControlItem active={!isVideoMode} onClick={() => onSelectView('AUDIO')}>
-              Áudio
-            </SegmentedControlItem>
-          </SegmentedControl>
-        )}
-        {!isVideoMode && (
-          <Button
-            size="icon-xs"
-            variant={isEqExpanded ? 'subtle' : 'ghost'}
-            onClick={onToggleEq}
-            aria-label="Equalizador de 3 Bandas"
-            title="Equalizador de 3 Bandas (Graves, Médios e Agudos)"
-          >
-            <Sliders className="h-3.5 w-3.5 shrink-0" />
-          </Button>
-        )}
-      </div>
+      {!isVideoMode && (
+        <Button
+          size="icon-xs"
+          variant={isEqExpanded ? 'subtle' : 'ghost'}
+          onClick={onToggleEq}
+          aria-label="Equalizador de 3 Bandas"
+          title="Equalizador de 3 Bandas (Graves, Médios e Agudos)"
+        >
+          <Sliders className="h-3.5 w-3.5 shrink-0" />
+        </Button>
+      )}
     </div>
   );
 }
@@ -74,14 +59,9 @@ export function UnifiedMediaPlayerPanel({ state, className = '' }: UnifiedMediaP
   const snapshot = useSyncExternalStore(mediaPlaybackStore.subscribe, mediaPlaybackStore.getSnapshot);
   const isEqExpanded = useSignal(false);
   const previousAudioVolume = useSignal(0.8);
-  const manualViewOverride = useSignal<{ key: string; view: 'AUDIO' | 'VIDEO' } | null>(null);
 
   const videoSource = state.background.source;
-  const { view, activeMediaKey, sliderKey, isSeekDisabled } = resolvePlayerView(
-    state,
-    snapshot,
-    manualViewOverride.value,
-  );
+  const { view, sliderKey, isSeekDisabled } = resolvePlayerView(state, snapshot);
   const handlers = createTransportHandlers(
     view,
     videoSource,
@@ -104,11 +84,7 @@ export function UnifiedMediaPlayerPanel({ state, className = '' }: UnifiedMediaP
           title: view.title,
           subtitle: view.subtitle,
           isVideoMode: view.isVideoMode,
-          canSwitchMode: Boolean(view.isVideoProjected && snapshot.currentTrack),
           isEqExpanded: isEqExpanded.value,
-          onSelectView: nextView => {
-            manualViewOverride.value = { key: activeMediaKey, view: nextView };
-          },
           onToggleEq: () => {
             isEqExpanded.value = !isEqExpanded.value;
           },

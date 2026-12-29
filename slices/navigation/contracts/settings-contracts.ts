@@ -103,6 +103,12 @@ const EditorSettingsSchema = z.object({
   errorLens: z.boolean().default(true),
 });
 
+/** Preferências de desempenho e animações para hardware modesto. */
+const PerformanceSettingsSchema = z.object({
+  reduceMotionUi: z.boolean().default(false),
+  disableProjectorTransitions: z.boolean().default(false),
+});
+
 /** Esquema raiz unificado do arquivo global `settings.json` (JSONC). */
 export const CordisSettingsSchema = z.object({
   version: z.literal(1).default(1),
@@ -120,6 +126,7 @@ export const CordisSettingsSchema = z.object({
   }),
   media: MediaSettingsSchema.default({ previewStartMuted: true }),
   editor: EditorSettingsSchema.default({ fontSize: 13, tabSize: 2, autoFormatOnPaste: true, errorLens: true }),
+  performance: PerformanceSettingsSchema.default({ reduceMotionUi: false, disableProjectorTransitions: false }),
 });
 
 /** Configuração global validada do Cordis. */
@@ -143,6 +150,7 @@ export const CordisSettingsPatchSchema = z.object({
     .optional(),
   media: MediaSettingsSchema.partial().optional(),
   editor: EditorSettingsSchema.partial().optional(),
+  performance: PerformanceSettingsSchema.partial().optional(),
 });
 
 /** Payload parcial de atualização de configurações globais. */
@@ -170,6 +178,7 @@ export const DEFAULT_CORDIS_SETTINGS: CordisSettings = {
   },
   media: { previewStartMuted: true },
   editor: { fontSize: 13, tabSize: 2, autoFormatOnPaste: true, errorLens: true },
+  performance: { reduceMotionUi: false, disableProjectorTransitions: false },
 };
 
 /** Resultado estruturado do parsing e validação Zod de um arquivo JSONC. */

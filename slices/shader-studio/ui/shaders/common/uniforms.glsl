@@ -1,0 +1,10 @@
+uniform vec2 u_resolution;
+uniform float u_time;
+uniform int u_mode;
+uniform vec3 u_colorPrimary;
+uniform vec3 u_colorSecondary;
+uniform vec3 u_colorBase;
+uniform float u_fog;
+uniform float u_intensity;
+uniform float u_scrim;
+uniform float u_dots;

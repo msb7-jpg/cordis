@@ -4,6 +4,8 @@
  */
 
 import { BookOpen } from '@ui/components/ui/icons';
+import { FrozenIndicatorIcon } from '@slices/navigation/ui/components/FrozenIndicatorIcon';
+import { useFrozenSnapshot } from '@slices/navigation/ui/store/frozen-snapshot-store';
 import { Card } from '@ui/components/ui/card';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { SlidingHighlight, SlidingHighlightScope } from '@ui/components/ui/motion/SlidingHighlight';
@@ -20,6 +22,23 @@ const LOADING_ROWS = [0, 1, 2, 3, 4, 5] as const;
 
 /**
  * Exibe resultados FTS5 quando há busca textual ou o capítulo completo com barra `De–Até`, `Projetar` e `+ Roteiro`.
+ *
+ * @returns Elemento JSX do painel de leitura.
+ */
+function isChapterFrozen(
+  lookup: { reference: string } | null | undefined,
+  frozenSnapshot: ReturnType<typeof useFrozenSnapshot>,
+): boolean {
+  if (!lookup || frozenSnapshot?.mode !== 'BIBLE') return false;
+  return (
+    frozenSnapshot.title === lookup.reference ||
+    frozenSnapshot.reference === lookup.reference ||
+    frozenSnapshot.reference.startsWith(`${lookup.reference} `)
+  );
+}
+
+/**
+ * Renderiza o painel direito do modal bíblico (resultados por palavra-chave ou lista contínua de versículos).
  *
  * @returns Elemento JSX do painel de leitura.
  */
@@ -40,6 +59,8 @@ export function BibleStudioReadingPane() {
 
   const chapterKey = lookup ? `${lookup.version}:${lookup.book}:${lookup.chapter}` : '';
   const scrollContainerRef = useScrollToSelectedVerse(liveVerseNumber ?? selectedRange?.start ?? null, chapterKey);
+  const frozenSnapshot = useFrozenSnapshot();
+  const isFrozenChapter = isChapterFrozen(lookup, frozenSnapshot);
   const secondaryByVerse = new Map((lookup?.secondaryVerses ?? []).map(secondary => [secondary.verse, secondary]));
   if (hasKeywordSearch) {
     return (
@@ -140,6 +161,9 @@ export function BibleStudioReadingPane() {
                           </Surface>
                         )}
                       </span>
+                      {isFrozenChapter && frozenSnapshot?.slideIndex === index && (
+                        <FrozenIndicatorIcon className="mt-1" />
+                      )}
                     </span>
                   </Card>
                 );

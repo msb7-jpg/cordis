@@ -22,11 +22,13 @@ export function toFlowNode(node: AutomationNode): Node {
   const type =
     node.kind === 'TRIGGER'
       ? 'triggerNode'
-      : node.kind === 'CONDITION'
-        ? 'conditionNode'
-        : node.kind === 'SWITCH'
-          ? 'switchNode'
-          : 'actionNode';
+      : node.kind === 'MERGE'
+        ? 'mergeNode'
+        : node.kind === 'CONDITION'
+          ? 'conditionNode'
+          : node.kind === 'SWITCH'
+            ? 'switchNode'
+            : 'actionNode';
   return {
     id: node.id,
     type,

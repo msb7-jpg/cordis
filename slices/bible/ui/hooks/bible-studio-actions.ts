@@ -80,8 +80,14 @@ function stepToVerseInChapter(
     0,
     currentLookup.verses.findIndex(item => item.verse === nextVerse),
   );
+  const hadDistinctLocalSelection =
+    deps.selectedRange !== null &&
+    deps.liveVerseNumber !== null &&
+    (deps.selectedRange.start !== deps.liveVerseNumber || deps.selectedRange.end !== deps.liveVerseNumber);
   deps.setOptimisticLiveVerse?.(nextVerse);
-  deps.selectSingleVerse(nextVerse);
+  if (!hadDistinctLocalSelection) {
+    deps.selectSingleVerse(nextVerse);
+  }
   if (deps.isSameChapterLive && deps.onNavigateLiveSlide) {
     dispatchLiveSlide(deps.onNavigateLiveSlide, nextIndex, isRepeat);
   } else {

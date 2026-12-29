@@ -1,5 +1,6 @@
 use serde::Serialize;
-use tauri::{AppHandle, Manager, PhysicalPosition};
+use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize};
+use crate::logging::write_desktop_log;
 
 /// Informacoes amigaveis de um monitor extraidas do EDID do sistema operacional.
 #[derive(Debug, Clone, Serialize)]
@@ -77,6 +78,12 @@ pub fn show_projector_on_secondary(app_handle: AppHandle, target_monitor_id: Opt
     let monitors = app_handle
         .available_monitors()
         .map_err(|err| format!("Falha ao listar monitores: {err}"))?;
+    write_desktop_log(
+        &app_handle,
+        "info",
+        "monitors",
+        &format!("Detectados {} monitor(es); target={target_monitor_id:?}", monitors.len()),
+    );
     if monitors.len() < 2 {
         return Ok(false);
     }
@@ -111,15 +118,31 @@ pub fn show_projector_on_secondary(app_handle: AppHandle, target_monitor_id: Opt
     };
 
     let pos = target_mon.position();
+    let size = target_mon.size();
+    write_desktop_log(
+        &app_handle,
+        "info",
+        "monitors",
+        &format!(
+            "Abrindo projetor no monitor {:?} em ({}, {}) {}x{}",
+            target_mon.name(),
+            pos.x,
+            pos.y,
+            size.width,
+            size.height
+        ),
+    );
+    let _ = projector_win.set_fullscreen(false);
     projector_win
         .set_position(PhysicalPosition::new(pos.x, pos.y))
         .map_err(|err| format!("Falha ao posicionar janela do projetor: {err}"))?;
-    projector_win
-        .set_fullscreen(true)
-        .map_err(|err| format!("Falha ao colocar projetor em tela cheia: {err}"))?;
+    let _ = projector_win.set_size(PhysicalSize::new(size.width, size.height));
     projector_win
         .show()
         .map_err(|err| format!("Falha ao exibir janela do projetor: {err}"))?;
+    projector_win
+        .set_fullscreen(true)
+        .map_err(|err| format!("Falha ao colocar projetor em tela cheia: {err}"))?;
 
     // Garante que o console do operador mantenha o foco (paridade com WallpaperView do Holyrics).
     if let Some(main_win) = app_handle.get_webview_window("main") {

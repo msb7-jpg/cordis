@@ -5,6 +5,7 @@
 
 import type { CliCommandHandler, CliContext } from './client';
 import { dispatchFsm, exitWithCliError, parseStrictNonNegativeInt, requestApi } from './client';
+import { handlePptxCommand, LITURGY_BUILDER_SUBCOMMANDS } from './liturgy-builder-commands';
 
 const SONG_SUBCOMMANDS: Record<string, CliCommandHandler> = {
   search: async context => {
@@ -193,5 +194,6 @@ function createSubcommandDispatcher(subcommands: Record<string, CliCommandHandle
 export const CONTENT_COMMANDS: Record<string, CliCommandHandler> = {
   song: createSubcommandDispatcher(SONG_SUBCOMMANDS),
   bible: createSubcommandDispatcher(BIBLE_SUBCOMMANDS),
-  liturgy: createSubcommandDispatcher(LITURGY_SUBCOMMANDS),
+  liturgy: createSubcommandDispatcher({ ...LITURGY_SUBCOMMANDS, ...LITURGY_BUILDER_SUBCOMMANDS }),
+  pptx: handlePptxCommand,
 };

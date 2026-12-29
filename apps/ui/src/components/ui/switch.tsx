@@ -20,19 +20,19 @@ export function Switch({ checked, onCheckedChange, className, disabled, ...props
       disabled={disabled}
       onClick={() => onCheckedChange?.(!checked)}
       className={cn(
-        'relative inline-flex h-5 w-10 shrink-0 cursor-pointer items-center rounded-full border transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-border-focus',
-        checked ? 'border-live/60 bg-live/25' : 'border-border bg-canvas',
+        'relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-border-focus',
+        checked ? 'border-live bg-live' : 'border-border bg-canvas',
         className,
       )}
       {...props}
     >
       <m.span
         initial={false}
-        animate={{ x: checked ? 20 : 4 }}
+        animate={{ x: checked ? 17 : 1 }}
         transition={STUDIO_TRANSITION.tactileSpring}
         className={cn(
-          'inline-block h-3.5 w-3.5 rounded-full transition-colors',
-          checked ? 'bg-live-foreground shadow-sm' : 'bg-muted-foreground',
+          'inline-block h-4 w-4 rounded-full shadow-md shadow-black/40 transition-colors',
+          checked ? 'bg-foreground-strong' : 'bg-foreground-soft/85',
         )}
       />
     </button>

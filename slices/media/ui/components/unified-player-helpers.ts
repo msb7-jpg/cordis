@@ -32,17 +32,11 @@ function buildActiveMediaKey(state: ScreenState, trackId: string | undefined): s
  *
  * @param state - Estado atual da projeção.
  * @param snapshot - Snapshot da store de reprodução.
- * @param override - Preferência manual vinculada à mídia ativa.
  * @returns View model, chave de mídia, chave do slider e flag de seek desabilitado.
  */
-export function resolvePlayerView(
-  state: ScreenState,
-  snapshot: ReturnType<typeof mediaPlaybackStore.getSnapshot>,
-  override: { key: string; view: 'AUDIO' | 'VIDEO' } | null,
-) {
+export function resolvePlayerView(state: ScreenState, snapshot: ReturnType<typeof mediaPlaybackStore.getSnapshot>) {
   const activeMediaKey = buildActiveMediaKey(state, snapshot.currentTrack?.id);
-  const effectiveManualView = override?.key === activeMediaKey ? override.view : 'AUTO';
-  const view = deriveUnifiedPlayerViewModel(state, snapshot, effectiveManualView);
+  const view = deriveUnifiedPlayerViewModel(state, snapshot);
   const sliderKey = `${view.isVideoMode ? 'video' : 'audio'}:${view.sourceUrl ?? 'none'}`;
   const isSeekDisabled = (!view.isVideoMode && !snapshot.currentTrack) || view.duration <= 0;
   return { view, activeMediaKey, sliderKey, isSeekDisabled };

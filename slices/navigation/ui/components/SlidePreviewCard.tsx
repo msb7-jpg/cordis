@@ -5,6 +5,7 @@
 
 import { Card } from '@ui/components/ui/card';
 import { Surface } from '@ui/components/ui/surface';
+import { FrozenIndicatorIcon } from './FrozenIndicatorIcon';
 
 /**
  * Propriedades do card padronizado de pré-visualização de slide 16:9.
@@ -22,6 +23,8 @@ interface SlidePreviewCardProps {
   isLive?: boolean;
   /** Indica se este slide está focado no workspace. */
   isFocused?: boolean;
+  /** Indica se este slide contém o quadro congelado no telão. */
+  isFrozen?: boolean;
   /** Suaviza visualmente o card quando outro slide está ao vivo. */
   isDimmed?: boolean;
   /** Variante visual: compact (grades 2 colunas) ou detailed (lista ampliada). */
@@ -32,8 +35,6 @@ interface SlidePreviewCardProps {
   onDoubleClick?: () => void;
   /** Callback de menu de contexto (botão direito). */
   onContextMenu?: (event: React.MouseEvent) => void;
-  /** Classes CSS adicionais. */
-  className?: string;
 }
 
 interface ResolvedSlideCardProps {
@@ -43,6 +44,7 @@ interface ResolvedSlideCardProps {
   backgroundThumbUrl?: string;
   cardVariant: 'positive' | 'active' | 'default';
   isDimmed: boolean;
+  isFrozen: boolean;
   isInteractive: boolean;
   className: string;
   onClick?: () => void;
@@ -79,6 +81,11 @@ function DetailedSlideCard(props: ResolvedSlideCardProps) {
       className={`group relative overflow-hidden ${props.className}`}
     >
       <SlideIndexPill slideNumber={props.slideNumber} />
+      {props.isFrozen && (
+        <div className="pointer-events-none absolute top-1.5 right-1.5 z-20">
+          <FrozenIndicatorIcon className="h-3 w-3" />
+        </div>
+      )}
 
       <Surface
         tone="canvas"
@@ -130,6 +137,11 @@ function CompactSlideCard(props: ResolvedSlideCardProps) {
       className={`group relative overflow-hidden ${props.className}`}
     >
       <SlideIndexPill slideNumber={props.slideNumber} />
+      {props.isFrozen && (
+        <div className="pointer-events-none absolute top-1.5 right-1.5 z-20">
+          <FrozenIndicatorIcon className="h-3 w-3" />
+        </div>
+      )}
 
       <Surface
         tone="canvas"
@@ -184,12 +196,12 @@ export function SlidePreviewCard({
   backgroundThumbUrl,
   isLive = false,
   isFocused = false,
+  isFrozen = false,
   isDimmed = false,
   variant = 'compact',
   onClick,
   onDoubleClick,
   onContextMenu,
-  className = '',
 }: SlidePreviewCardProps) {
   const resolved: ResolvedSlideCardProps = {
     slideNumber,
@@ -198,8 +210,9 @@ export function SlidePreviewCard({
     backgroundThumbUrl,
     cardVariant: isLive ? 'positive' : isFocused ? 'active' : 'default',
     isDimmed,
+    isFrozen,
     isInteractive: Boolean(onClick || onDoubleClick),
-    className,
+    className: '',
     onClick,
     onDoubleClick,
     onContextMenu,

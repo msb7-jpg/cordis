@@ -49,6 +49,7 @@ interface StandardTextContentProps {
   reference?: string;
   scaledFontSize: number;
   config: ProjectorDisplayConfig;
+  isPreview: boolean;
   isReady: boolean;
 }
 
@@ -67,11 +68,11 @@ function StandardTextContent({
   reference,
   scaledFontSize,
   config,
+  isPreview,
   isReady,
 }: StandardTextContentProps) {
-  const isBible = mode === 'BIBLE';
-  const refParts = isBible && reference ? parseBibleReferenceParts(reference) : null;
-  const refFontSize = Math.max(18, Math.round(scaledFontSize * 0.36));
+  const refParts = mode === 'BIBLE' && reference ? parseBibleReferenceParts(reference) : null;
+  const refFontSize = Math.max(isPreview ? 9 : 18, Math.round(scaledFontSize * 0.36));
 
   const weightClass =
     config.fontWeight === 'normal' ? 'font-normal' : config.fontWeight === 'bold' ? 'font-bold' : 'font-semibold';
@@ -79,13 +80,13 @@ function StandardTextContent({
   return (
     <div className="flex w-full flex-col items-center">
       <div
-        className={`w-full text-balance ${weightClass} ${isBible ? 'tracking-normal' : 'tracking-tight'}`}
+        className={`w-full text-balance ${weightClass} ${mode === 'BIBLE' ? 'tracking-normal' : 'tracking-tight'}`}
         style={{
           fontSize: `${scaledFontSize}px`,
-          lineHeight: isBible ? 1.38 : 1.3,
+          lineHeight: mode === 'BIBLE' ? 1.38 : 1.3,
           color: config.textColor,
           textAlign: config.alignment.horizontal,
-          textShadow: isBible ? CINEMATIC_TEXT_SHADOW : config.textShadow,
+          textShadow: mode === 'BIBLE' ? CINEMATIC_TEXT_SHADOW : config.textShadow,
           letterSpacing: config.letterSpacing,
           whiteSpace: 'pre-wrap',
           wordBreak: 'break-word',
@@ -101,7 +102,7 @@ function StandardTextContent({
 
       {refParts && (
         <div
-          className="mt-8 inline-flex items-baseline gap-3 uppercase tracking-widest"
+          className={`${isPreview ? 'mt-3' : 'mt-8'} inline-flex items-baseline gap-3 uppercase tracking-widest`}
           style={{
             fontSize: `${refFontSize}px`,
             color: config.textColor,
@@ -175,17 +176,14 @@ export function ForegroundTextDisplay({
     );
   }
 
-  if (layout.cleanLines.length === 0) {
-    return null;
-  }
+  if (layout.cleanLines.length === 0) return null;
 
   const scaledFontSize = Math.max(isPreview ? 8 : 16, Math.round(fontSize * (config.fontSizeScale ?? 1)));
-  const alignClasses = `${VERTICAL_ALIGN_CLASSES[config.alignment.vertical]} ${HORIZONTAL_ALIGN_CLASSES[config.alignment.horizontal]}`;
 
   return (
     <div
       ref={containerRef}
-      className={`relative z-30 flex h-full w-full flex-col ${alignClasses} select-none`}
+      className={`relative z-30 flex h-full w-full flex-col ${VERTICAL_ALIGN_CLASSES[config.alignment.vertical]} ${HORIZONTAL_ALIGN_CLASSES[config.alignment.horizontal]} select-none`}
       style={{
         padding: `${config.safeAreaMarginPercent}%`,
         fontFamily: config.fontFamily,
@@ -218,6 +216,7 @@ export function ForegroundTextDisplay({
           reference={foreground.reference}
           scaledFontSize={scaledFontSize}
           config={config}
+          isPreview={isPreview}
           isReady={isReady}
         />
       )}

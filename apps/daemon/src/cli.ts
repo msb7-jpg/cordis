@@ -14,9 +14,11 @@ import { AUTOMATION_COMMANDS } from './cli/automation-commands';
 import type { CliCommandHandler, CliContext } from './cli/client';
 import { exitWithCliError, printHelp, verifyCliReady } from './cli/client';
 import { CONTENT_COMMANDS } from './cli/content-commands';
+import { handleLogsCommand } from './cli/logs-command';
 import { PROJECTION_COMMANDS } from './cli/projection-commands';
 import { SETTINGS_COMMANDS } from './cli/settings-commands';
 import { SYSTEM_COMMANDS } from './cli/system-commands';
+import { readRuntimeBaseUrl } from './runtime-state';
 
 const rawArgs = Bun.argv.slice(2);
 const hasJsonFlag = rawArgs.includes('--json') || rawArgs.includes('-j');
@@ -28,7 +30,7 @@ try {
     options: {
       help: { type: 'boolean', short: 'h' },
       json: { type: 'boolean', short: 'j' },
-      url: { type: 'string', default: 'http://localhost:4040' },
+      url: { type: 'string' },
     },
     allowPositionals: true,
   });
@@ -46,7 +48,7 @@ const { values, positionals } = parsedArgs;
 const firstPositional = positionals[0];
 
 const context: CliContext = {
-  baseUrl: typeof values.url === 'string' && values.url ? values.url : 'http://localhost:4040',
+  baseUrl: typeof values.url === 'string' && values.url ? values.url : readRuntimeBaseUrl(),
   isJson: Boolean(values.json),
   positionals,
   primary: (firstPositional || '').toLowerCase(),
@@ -66,6 +68,7 @@ const COMMAND_REGISTRY: Record<string, CliCommandHandler> = {
   ...SETTINGS_COMMANDS,
   ...SYSTEM_COMMANDS,
   ...AUTOMATION_COMMANDS,
+  logs: handleLogsCommand,
 };
 
 const handler = COMMAND_REGISTRY[context.primary];

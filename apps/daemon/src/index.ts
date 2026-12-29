@@ -30,6 +30,7 @@ import { createApiRouter } from './api/router';
 import { DbClient } from './db/db-client';
 import { bindFsmLifecycle } from './fsm-lifecycle';
 import { resolveRuntimePaths } from './runtime-paths';
+import { bindRuntimeState } from './runtime-state';
 import { seedDefaultBackgrounds } from './seed-backgrounds';
 import type { WebSocketData } from './ws/ws-handler';
 import { createWebSocketHandler } from './ws/ws-handler';
@@ -127,13 +128,10 @@ logger.info({ port: PORT }, 'Inicializando Daemon Cordis...');
 const server = Bun.serve<WebSocketData>({
   hostname: '0.0.0.0',
   port: PORT,
-  fetch(request, serverInstance) {
-    return apiRouter.handle(request, serverInstance);
-  },
+  fetch: (request, serverInstance) => apiRouter.handle(request, serverInstance),
   websocket: wsHandler.websocket,
 });
-
 wsHandler.bindFsm(server);
 bindFsmLifecycle({ fsm, songRepo, songHistoryRepo, dagRunner, logger });
-
-logger.info({ port: server.port, url: `http://localhost:${server.port}` }, 'Daemon Cordis ativo e pronto');
+bindRuntimeState(paths.dataDir, server.port ?? PORT);
+logger.info({ port: server.port ?? PORT, url: `http://localhost:${server.port ?? PORT}` }, 'Daemon Cordis ativo');

@@ -75,12 +75,16 @@ function UpdaterSection({ updater }: { updater?: UpdaterControls }) {
           </Badge>
         )}
         {updater.status === UPDATER_STATUS.AVAILABLE && (
-          <span className="text-caption font-medium text-live-foreground">Atualização disponível</span>
+          <span className="text-caption font-medium text-live-foreground">
+            {updater.availableVersion
+              ? `Atualização disponível (v${updater.availableVersion})`
+              : 'Atualização disponível'}
+          </span>
         )}
       </div>
 
       {updater.status === UPDATER_STATUS.ERROR && updater.errorMessage && (
-        <span className="text-caption text-destructive-foreground">{updater.errorMessage}</span>
+        <span className="text-caption break-words text-destructive-foreground">{updater.errorMessage}</span>
       )}
 
       <div className="flex items-center gap-2 pt-1">
@@ -123,6 +127,14 @@ export function DiagnosticsModal({ isOpen, isConnected, state, updater, onClose 
     `Slide: ${state.foreground.slideIndex + 1}/${Math.max(state.foreground.totalSlides, 1)}`,
     `Renderizador PPTX: ${engineLabel}`,
   ].join('\n');
+
+  const invokeDesktopTool = async (command: 'open_logs_folder' | 'open_devtools') => {
+    const internals = (window as unknown as { __TAURI_INTERNALS__?: { invoke?: (cmd: string) => Promise<unknown> } })
+      .__TAURI_INTERNALS__;
+    if (internals?.invoke) {
+      await internals.invoke(command).catch(() => {});
+    }
+  };
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="md" testId="diagnostics-modal">
@@ -177,9 +189,21 @@ export function DiagnosticsModal({ isOpen, isConnected, state, updater, onClose 
 
           <UpdaterSection updater={updater} />
 
-          <div className="flex items-center justify-between pt-2 text-caption text-subtle-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-caption text-subtle-foreground">
             <span>Cordis v{APP_VERSION}</span>
-            <CopyButton value={diagnosticsSummary} label="Copiar Diagnóstico" copiedLabel="Copiado" size="xs" />
+            <div className="flex items-center gap-1.5">
+              {updater?.isDesktopApp && (
+                <>
+                  <Button size="xs" variant="ghost" onClick={() => void invokeDesktopTool('open_logs_folder')}>
+                    Abrir pasta de logs
+                  </Button>
+                  <Button size="xs" variant="ghost" onClick={() => void invokeDesktopTool('open_devtools')}>
+                    Inspecionar
+                  </Button>
+                </>
+              )}
+              <CopyButton value={diagnosticsSummary} label="Copiar Diagnóstico" copiedLabel="Copiado" size="xs" />
+            </div>
           </div>
         </div>
       </ModalBody>

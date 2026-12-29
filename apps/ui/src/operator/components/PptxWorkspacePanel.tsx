@@ -11,6 +11,7 @@ import type { PptxPresentation } from '@slices/pptx/contracts/pptx-contracts';
 import { pptxService } from '@slices/pptx/ui/services/pptx-service';
 import { pptxQueryKeys } from '@slices/pptx/ui/queries/pptx-queries';
 import { SlidePreviewCard } from '@slices/navigation/ui/components/SlidePreviewCard';
+import { isFrozenPptxDeck, useFrozenSnapshot } from '@slices/navigation/ui/store/frozen-snapshot-store';
 import { Button } from '@ui/components/ui/button';
 import { ScrollArea } from '@ui/components/ui/scroll-area';
 import { Surface } from '@ui/components/ui/surface';
@@ -58,6 +59,8 @@ export function PptxWorkspacePanel({
   const isRerendering = useSignal(false);
   const rerenderError = useSignal<string | null>(null);
   const slideMenu = useSignal<SlideMenuState | null>(null);
+  const frozenSnapshot = useFrozenSnapshot();
+  const isFrozenDeck = Boolean(pptxItem?.deckId && isFrozenPptxDeck(frozenSnapshot, pptxItem.deckId));
 
   const handlePrev = () => {
     if (isLive) dispatch({ type: 'NAV_PREV' });
@@ -156,6 +159,7 @@ export function PptxWorkspacePanel({
                   imageUrl={slide.imageUrl}
                   isLive={isSlideLive}
                   isFocused={isFocused}
+                  isFrozen={isFrozenDeck && frozenSnapshot?.slideIndex === slideIdx}
                   isDimmed={isLive && !isSlideLive && !isFocused}
                   onClick={() => setWorkspaceFocusedIndex(slideIdx)}
                   onDoubleClick={() => handleProjectSlide(slideIdx)}

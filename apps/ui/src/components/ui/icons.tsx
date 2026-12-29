@@ -52,6 +52,7 @@ import {
   FolderPlus as RawFolderPlus,
   GalleryVerticalEnd as RawGalleryVerticalEnd,
   GitBranch as RawGitBranch,
+  GitMerge as RawGitMerge,
   Globe as RawGlobe,
   GripVertical as RawGripVertical,
   Headphones as RawHeadphones,
@@ -99,7 +100,8 @@ import {
   SlidersHorizontal as RawSlidersHorizontal,
   Smartphone as RawSmartphone,
   Snowflake as RawSnowflake,
-  Sparkles as RawSparkles,
+  Aperture as RawAperture,
+  Flame as RawFlame,
   Square as RawSquare,
   Terminal as RawTerminal,
   Timer as RawTimer,
@@ -178,6 +180,7 @@ export const FolderOpen = adaptIcon(RawFolderOpen);
 export const FolderPlus = adaptIcon(RawFolderPlus);
 export const GalleryVerticalEnd = adaptIcon(RawGalleryVerticalEnd);
 export const GitBranch = adaptIcon(RawGitBranch);
+export const GitMerge = adaptIcon(RawGitMerge);
 export const Globe = adaptIcon(RawGlobe);
 export const GripVertical = adaptIcon(RawGripVertical);
 export const Headphones = adaptIcon(RawHeadphones);
@@ -248,7 +251,8 @@ export const Sliders = adaptIcon(RawSliders);
 export const SlidersHorizontal = adaptIcon(RawSlidersHorizontal);
 export const Smartphone = adaptIcon(RawSmartphone);
 export const Snowflake = adaptIcon(RawSnowflake);
-export const Sparkles = adaptIcon(RawSparkles);
+export const Aperture = adaptIcon(RawAperture);
+export const Flame = adaptIcon(RawFlame);
 export const Square = adaptIcon(RawSquare);
 export const Terminal = adaptIcon(RawTerminal);
 export const Timer = adaptIcon(RawTimer);

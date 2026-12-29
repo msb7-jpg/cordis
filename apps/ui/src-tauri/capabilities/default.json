@@ -4,7 +4,28 @@
   "description": "Permissoes padrao para controle multi-monitor e janelas do Cordis",
   "windows": ["main", "projector", "stage"],
   "remote": {
-    "urls": ["http://127.0.0.1:4040/*", "http://localhost:4040/*"]
+    "urls": [
+      "http://127.0.0.1:4040/*", "http://localhost:4040/*",
+      "http://127.0.0.1:4041/*", "http://localhost:4041/*",
+      "http://127.0.0.1:4042/*", "http://localhost:4042/*",
+      "http://127.0.0.1:4043/*", "http://localhost:4043/*",
+      "http://127.0.0.1:4044/*", "http://localhost:4044/*",
+      "http://127.0.0.1:4045/*", "http://localhost:4045/*",
+      "http://127.0.0.1:4046/*", "http://localhost:4046/*",
+      "http://127.0.0.1:4047/*", "http://localhost:4047/*",
+      "http://127.0.0.1:4048/*", "http://localhost:4048/*",
+      "http://127.0.0.1:4049/*", "http://localhost:4049/*",
+      "http://127.0.0.1:4050/*", "http://localhost:4050/*",
+      "http://127.0.0.1:4051/*", "http://localhost:4051/*",
+      "http://127.0.0.1:4052/*", "http://localhost:4052/*",
+      "http://127.0.0.1:4053/*", "http://localhost:4053/*",
+      "http://127.0.0.1:4054/*", "http://localhost:4054/*",
+      "http://127.0.0.1:4055/*", "http://localhost:4055/*",
+      "http://127.0.0.1:4056/*", "http://localhost:4056/*",
+      "http://127.0.0.1:4057/*", "http://localhost:4057/*",
+      "http://127.0.0.1:4058/*", "http://localhost:4058/*",
+      "http://127.0.0.1:4059/*", "http://localhost:4059/*"
+    ]
   },
   "permissions": [
     "core:default",

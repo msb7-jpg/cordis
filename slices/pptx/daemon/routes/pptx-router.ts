@@ -6,14 +6,15 @@
 import { existsSync } from 'node:fs';
 import { CORS_HEADERS, jsonResponse } from '../../../../apps/daemon/src/api/context';
 import type { ApiContext } from '../../../../apps/daemon/src/api/context';
-import { openFolderInOs, revealFileInOs } from '../../../../apps/daemon/src/utils/os-explorer';
 import { extractPdfFromBuffer, extractPptxFromBuffer } from '../pptx-extractor';
 import { detectPptxRenderCapabilities } from '../pptx-engine-detector';
-import { renderPptxToSlideImages } from '../pptx-renderer';
+import { renderPdfToSlideImages, renderPptxToSlideImages } from '../pptx-renderer';
+import { scanDiskForUntrackedDecks } from '../pptx-disk-scanner';
 import { buildSlideImageUrl, prepareDeckRenderDir, resolveRenderedSlideFile } from '../pptx-render-storage';
 import type { PptxRepository } from '../pptx-repository';
 import { PptxPresentationSchema, type PptxPresentation, type PptxSlide } from '../../contracts/pptx-contracts';
 import { backupPptxExactDelete, backupSingleDeckDelete } from './pptx-trash-backup';
+import { handleOpenFolder, handleRevealFile, handleServeRawDeck } from './pptx-raw-route';
 
 type HttpMethod = 'GET' | 'POST' | 'DELETE';
 
@@ -60,7 +61,10 @@ async function renderDeckSlidesInPlace(
     return presentation;
   }
   const renderDir = prepareDeckRenderDir(pptxRepo.getFilesDirectory(), presentation.id);
-  const outcome = await renderPptxToSlideImages(presentation.filePath, renderDir);
+  const outcome =
+    presentation.format === 'PDF'
+      ? await renderPdfToSlideImages(presentation.filePath, renderDir)
+      : await renderPptxToSlideImages(presentation.filePath, renderDir);
   const renderedAt = Date.now();
   const nextSlides =
     outcome.slideCount > 0
@@ -130,9 +134,6 @@ async function handleRerender(request: Request, _targetUrl: URL, pptxRepo: PptxR
     const deck = pptxRepo.getById(body.id);
     if (!deck) {
       return jsonResponse({ ok: false, error: 'Apresentação não encontrada' }, 404);
-    }
-    if (deck.format !== 'PPTX') {
-      return jsonResponse({ ok: true, data: deck });
     }
     if (!deck.filePath || !existsSync(deck.filePath)) {
       return jsonResponse({ ok: false, error: 'Arquivo original da apresentação não encontrado em disco' }, 404);
@@ -249,32 +250,12 @@ async function handleDeleteBatch(request: Request, _targetUrl: URL, pptxRepo: Pp
   }
 }
 
-async function handleOpenFolder(request: Request, _targetUrl: URL, pptxRepo: PptxRepository): Promise<Response> {
-  try {
-    const body = (await request.json().catch(() => ({}))) as { folder?: string };
-    const targetDir = pptxRepo.getFilesDirectory(body.folder);
-    openFolderInOs(targetDir);
-    return jsonResponse({ ok: true, data: { path: targetDir } });
-  } catch (error: unknown) {
-    return jsonResponse({ ok: false, error: errorMessage(error, 'Falha ao abrir pasta local') }, 500);
+async function handleRescan(_request: Request, _targetUrl: URL, pptxRepo: PptxRepository): Promise<Response> {
+  const newDecks = scanDiskForUntrackedDecks(pptxRepo);
+  for (const deck of newDecks) {
+    await renderDeckSlidesInPlace(pptxRepo, deck);
   }
-}
-
-async function handleRevealFile(request: Request, _targetUrl: URL, pptxRepo: PptxRepository): Promise<Response> {
-  try {
-    const body = (await request.json()) as { id?: string };
-    const deck = body.id ? pptxRepo.getById(body.id) : null;
-    if (!deck) return jsonResponse({ ok: false, error: 'Apresentação não encontrada' }, 404);
-    if (deck.filePath) {
-      revealFileInOs(deck.filePath);
-      return jsonResponse({ ok: true, data: { path: deck.filePath } });
-    }
-    const fallbackDir = pptxRepo.getFilesDirectory(deck.folder);
-    openFolderInOs(fallbackDir);
-    return jsonResponse({ ok: true, data: { path: fallbackDir } });
-  } catch (error: unknown) {
-    return jsonResponse({ ok: false, error: errorMessage(error, 'Falha ao revelar arquivo') }, 500);
-  }
+  return jsonResponse({ ok: true, data: { decks: pptxRepo.listAll(), folders: pptxRepo.listFolders() } });
 }
 
 const EXACT_ROUTES: Record<string, PptxRouteHandler> = {
@@ -288,8 +269,7 @@ const EXACT_ROUTES: Record<string, PptxRouteHandler> = {
   'DELETE /api/pptx/folders': handleDeleteFolder,
   'POST /api/pptx/move': handleMove,
   'POST /api/pptx/delete-batch': handleDeleteBatch,
-  'POST /api/pptx/rescan': (_req, _url, repo) =>
-    jsonResponse({ ok: true, data: { decks: repo.listAll(), folders: repo.listFolders() } }),
+  'POST /api/pptx/rescan': handleRescan,
   'POST /api/pptx/open-folder': handleOpenFolder,
   'POST /api/pptx/reveal-file': handleRevealFile,
 };
@@ -317,6 +297,8 @@ export async function handlePptxRoutes(
   if (method === 'GET') {
     const slideResponse = handleServeSlideImage(pathname, pptxRepo);
     if (slideResponse) return slideResponse;
+    const rawResponse = handleServeRawDeck(pathname, pptxRepo);
+    if (rawResponse) return rawResponse;
   }
 
   const routeKey = `${request.method} ${pathname}`;

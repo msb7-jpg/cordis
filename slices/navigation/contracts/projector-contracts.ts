@@ -60,6 +60,22 @@ const ProjectorResolutionSchema = z.object({
 const TextFontWeightSchema = z.enum(['normal', 'semibold', 'bold']);
 
 /**
+ * Presets de transição para Letras, Bíblia, Texto e Contagem.
+ */
+const TextSlideTransitionSchema = z.enum(['none', 'fade', 'slide', 'zoom', 'blur']);
+
+/** Tipo de transição para texto ao vivo. */
+export type TextSlideTransition = z.infer<typeof TextSlideTransitionSchema>;
+
+/**
+ * Presets de transição para apresentações PPTX/PDF e imagens em tela cheia.
+ */
+const MediaSlideTransitionSchema = z.enum(['none', 'fade', 'slide', 'zoom', 'curtain', 'iris', 'cube']);
+
+/** Tipo de transição para lâminas PPTX/PDF e imagens. */
+export type MediaSlideTransition = z.infer<typeof MediaSlideTransitionSchema>;
+
+/**
  * Configuração visual da janela de projeção do telão HDMI e atributos físicos por saída.
  */
 export const ProjectorDisplayConfigSchema = z.object({
@@ -77,6 +93,10 @@ export const ProjectorDisplayConfigSchema = z.object({
   letterSpacing: z.string().default('0.02em'),
   maxLinesPerSlide: z.number().int().min(1).max(10).default(4),
   videoCrossfadeDurationMs: z.number().int().min(50).max(1000).default(200),
+  textTransition: TextSlideTransitionSchema.default('fade'),
+  textTransitionMs: z.number().int().min(80).max(1000).default(220),
+  mediaTransition: MediaSlideTransitionSchema.default('fade'),
+  mediaTransitionMs: z.number().int().min(80).max(1000).default(320),
   calibration: ProjectorCalibrationSchema.default({
     offsetX: 0,
     offsetY: 0,
@@ -108,6 +128,10 @@ export const DEFAULT_PROJECTOR_CONFIG: ProjectorDisplayConfig = {
   letterSpacing: '0.02em',
   maxLinesPerSlide: 4,
   videoCrossfadeDurationMs: 200,
+  textTransition: 'fade',
+  textTransitionMs: 220,
+  mediaTransition: 'fade',
+  mediaTransitionMs: 320,
   calibration: {
     offsetX: 0,
     offsetY: 0,
@@ -149,6 +173,10 @@ export const GlobalThemeConfigSchema = z.object({
   textShadow: z.string().default('0 2px 10px rgba(0, 0, 0, 0.85)'),
   alignment: TextAlignmentSchema.default({ vertical: 'center', horizontal: 'center' }),
   safeAreaMarginPercent: z.number().min(0).max(30).default(3),
+  textTransition: TextSlideTransitionSchema.default('fade'),
+  textTransitionMs: z.number().int().min(80).max(1000).default(220),
+  mediaTransition: MediaSlideTransitionSchema.default('fade'),
+  mediaTransitionMs: z.number().int().min(80).max(1000).default(320),
 });
 
 /**
@@ -173,6 +201,10 @@ export const DEFAULT_GLOBAL_THEME: GlobalThemeConfig = {
   textShadow: '0 2px 10px rgba(0, 0, 0, 0.85)',
   alignment: { vertical: 'center', horizontal: 'center' },
   safeAreaMarginPercent: 3,
+  textTransition: 'fade',
+  textTransitionMs: 220,
+  mediaTransition: 'fade',
+  mediaTransitionMs: 320,
 };
 
 /**
@@ -194,6 +226,10 @@ export function mergeProjectorWithTheme(
   const isDefaultColor = projectorConfig.textColor === DEFAULT_PROJECTOR_CONFIG.textColor;
   const isDefaultShadow = projectorConfig.textShadow === DEFAULT_PROJECTOR_CONFIG.textShadow;
   const isDefaultSafeArea = projectorConfig.safeAreaMarginPercent === DEFAULT_PROJECTOR_CONFIG.safeAreaMarginPercent;
+  const isDefaultTextTx = projectorConfig.textTransition === DEFAULT_PROJECTOR_CONFIG.textTransition;
+  const isDefaultTextTxMs = projectorConfig.textTransitionMs === DEFAULT_PROJECTOR_CONFIG.textTransitionMs;
+  const isDefaultMediaTx = projectorConfig.mediaTransition === DEFAULT_PROJECTOR_CONFIG.mediaTransition;
+  const isDefaultMediaTxMs = projectorConfig.mediaTransitionMs === DEFAULT_PROJECTOR_CONFIG.mediaTransitionMs;
   const isDefaultAlignment =
     projectorConfig.alignment.vertical === DEFAULT_PROJECTOR_CONFIG.alignment.vertical &&
     projectorConfig.alignment.horizontal === DEFAULT_PROJECTOR_CONFIG.alignment.horizontal;
@@ -208,6 +244,10 @@ export function mergeProjectorWithTheme(
     safeAreaMarginPercent: isDefaultSafeArea
       ? globalTheme.safeAreaMarginPercent
       : projectorConfig.safeAreaMarginPercent,
+    textTransition: isDefaultTextTx ? globalTheme.textTransition : projectorConfig.textTransition,
+    textTransitionMs: isDefaultTextTxMs ? globalTheme.textTransitionMs : projectorConfig.textTransitionMs,
+    mediaTransition: isDefaultMediaTx ? globalTheme.mediaTransition : projectorConfig.mediaTransition,
+    mediaTransitionMs: isDefaultMediaTxMs ? globalTheme.mediaTransitionMs : projectorConfig.mediaTransitionMs,
     alignment: isDefaultAlignment ? globalTheme.alignment : projectorConfig.alignment,
   };
 }

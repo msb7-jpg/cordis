@@ -20,6 +20,10 @@ export function handleStatusRoute(context: ApiContext, serverInstance: Server<un
   const clientCounts = resolveClientCounts(context);
   return jsonResponse({
     ok: true,
+    port: serverInstance.port,
+    fallbackFromPort: process.env.CORDIS_FALLBACK_FROM_PORT
+      ? Number.parseInt(process.env.CORDIS_FALLBACK_FROM_PORT, 10)
+      : undefined,
     state: context.fsm.getState(),
     clients: serverInstance.subscriberCount('screen-state'),
     clientCounts,
