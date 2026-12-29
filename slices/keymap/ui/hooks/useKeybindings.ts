@@ -20,22 +20,37 @@ const EDITABLE_TAG_NAMES: ReadonlySet<string> = new Set(['INPUT', 'TEXTAREA']);
  */
 interface UseKeybindingsOptions {
   bindings?: Keybinding[];
+  scopes?: ReadonlyArray<Keybinding['scope']>;
   enabled?: boolean;
   isModalOpen?: boolean;
   onAction: (actionId: KeyActionId) => void;
 }
 
+const MODAL_BLOCKED_ACTIONS: ReadonlySet<KeyActionId> = new Set([
+  'NAV_NEXT',
+  'NAV_PREV',
+  'NAV_CLEAR',
+  'OPEN_SPOTLIGHT',
+  'OPEN_BIBLE',
+  'OPEN_AUTOMATION',
+  'OPEN_KEYMAP',
+]);
+
 function isEditableTarget(target: EventTarget | null): boolean {
   const element = target as HTMLElement | null;
   if (!element) return false;
-  return EDITABLE_TAG_NAMES.has(element.tagName) || Boolean(element.isContentEditable);
+  return (
+    EDITABLE_TAG_NAMES.has(element.tagName) ||
+    Boolean(element.isContentEditable) ||
+    Boolean(element.closest?.('.monaco-editor'))
+  );
 }
 
 const OVERLAY_SELECTOR = '[role="dialog"], [role="alertdialog"], [role="menu"], [data-radix-popper-content-wrapper]';
 
 function shouldSkipBinding(action: KeyActionId, isInputFocused: boolean, isOverlayOpen: boolean): boolean {
   if (isInputFocused && action !== 'NAV_CLEAR') return true;
-  if (isOverlayOpen && (action === 'NAV_NEXT' || action === 'NAV_PREV' || action === 'NAV_CLEAR')) return true;
+  if (isOverlayOpen && MODAL_BLOCKED_ACTIONS.has(action)) return true;
   return false;
 }
 
@@ -49,7 +64,7 @@ function hasOpenOverlay(): boolean {
  * @param options - Opções de configuração e callback de ação.
  */
 export function useKeybindings(options: UseKeybindingsOptions): void {
-  const { bindings = DEFAULT_KEYBINDINGS, enabled = true, isModalOpen = false, onAction } = options;
+  const { bindings = DEFAULT_KEYBINDINGS, scopes, enabled = true, isModalOpen = false, onAction } = options;
   useEffect(() => {
     if (!enabled) return;
 
@@ -58,7 +73,9 @@ export function useKeybindings(options: UseKeybindingsOptions): void {
       const isOverlayActive = isModalOpen || hasOpenOverlay();
       const matched = bindings.find(
         binding =>
-          matchesKeyCombo(event, binding.combo) && !shouldSkipBinding(binding.action, isInputFocused, isOverlayActive),
+          (!scopes || scopes.includes(binding.scope)) &&
+          matchesKeyCombo(event, binding.combo) &&
+          !shouldSkipBinding(binding.action, isInputFocused, isOverlayActive),
       );
       if (!matched) return;
 
@@ -69,5 +86,5 @@ export function useKeybindings(options: UseKeybindingsOptions): void {
 
     window.addEventListener('keydown', handleKeyDown, true);
     return () => window.removeEventListener('keydown', handleKeyDown, true);
-  }, [bindings, enabled, isModalOpen, onAction]);
+  }, [bindings, scopes, enabled, isModalOpen, onAction]);
 }

@@ -1,8 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { parse, type ParseError } from 'jsonc-parser';
 import * as monaco from 'monaco-editor/editor/editor.api';
+import 'monaco-editor/editor/common/services/treeViewsDndService';
 import 'monaco-editor/editor/contrib/bracketMatching/browser/bracketMatching';
 import 'monaco-editor/editor/contrib/clipboard/browser/clipboard';
+import 'monaco-editor/editor/contrib/codelens/browser/codeLensCache';
 import 'monaco-editor/editor/contrib/comment/browser/comment';
 import 'monaco-editor/editor/contrib/contextmenu/browser/contextmenu';
 import 'monaco-editor/editor/contrib/find/browser/findController';

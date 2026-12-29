@@ -6,6 +6,7 @@
 import { toast } from '@ui/components/ui/sonner';
 
 const DEDUPE_WINDOW_MS = 5000;
+const MAX_ERROR_DESCRIPTION_LENGTH = 160;
 const IGNORED_ERROR_PATTERNS: readonly string[] = [
   'ResizeObserver loop completed with undelivered notifications',
   'ResizeObserver loop limit exceeded',
@@ -19,6 +20,22 @@ function extractErrorMessage(reason: unknown): string {
     return reason;
   }
   return 'Erro assíncrono inesperado.';
+}
+
+/**
+ * Normaliza e limita a mensagem exibida no toast para evitar stack traces extensos na UI.
+ *
+ * @param message - Mensagem bruta capturada pelo listener global.
+ * @returns Descrição concisa com no máximo {@link MAX_ERROR_DESCRIPTION_LENGTH} caracteres.
+ */
+export function formatToastErrorDescription(message: string): string {
+  const firstLine = (message.split(/\r?\n/, 1)[0] ?? '').trim();
+  const withoutStack = firstLine.replace(/\s+at\s+\S+.*$/, '').trim();
+  const normalized = (withoutStack || firstLine).replace(/\s+/g, ' ');
+  if (normalized.length <= MAX_ERROR_DESCRIPTION_LENGTH) {
+    return normalized;
+  }
+  return `${normalized.slice(0, MAX_ERROR_DESCRIPTION_LENGTH - 1).trimEnd()}…`;
 }
 
 function shouldIgnoreMessage(message: string): boolean {
@@ -43,7 +60,7 @@ export function installGlobalErrorHandlers(): () => void {
     recentMessages.set(message, now);
 
     toast.error('Ocorreu um erro inesperado', {
-      description: message,
+      description: formatToastErrorDescription(message),
     });
   };
 
