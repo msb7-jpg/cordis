@@ -230,7 +230,6 @@ function scanDirectoryIntoCatalog(
       scope,
       sizeBytes: stats.size,
       mimeType: resolveMimeType(fileExt),
-      resolution: category === 'AUDIO' ? undefined : '1920x1080',
       tags: [category.toLowerCase(), scope.toLowerCase(), fileExt.replace('.', '')],
     });
   }

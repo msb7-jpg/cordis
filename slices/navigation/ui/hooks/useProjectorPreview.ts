@@ -17,13 +17,18 @@ interface ProjectorPreviewState {
 }
 
 /**
- * Gerencia congelamento de saída (freeze) e fator de escala proporcional para o preview 16:9.
+ * Gerencia congelamento de saída (freeze) e fator de escala proporcional para o preview.
  *
  * @param state - Estado atual da tela de projeção.
  * @param isPreview - Indica se o componente está renderizando em modo miniatura.
+ * @param referenceWidth - Largura virtual configurada para o palco (ex.: `1920`).
  * @returns Estado efetivo (respeitando freeze), referência do wrapper e escala calculada.
  */
-export function useProjectorPreview(state: ScreenState, isPreview: boolean): ProjectorPreviewState {
+export function useProjectorPreview(
+  state: ScreenState,
+  isPreview: boolean,
+  referenceWidth = 1920,
+): ProjectorPreviewState {
   const frozenState = useSignal<ScreenState>(state);
   const previewWrapperRef = useRef<HTMLDivElement | null>(null);
   const previewScale = useSignal(0.2);
@@ -39,10 +44,11 @@ export function useProjectorPreview(state: ScreenState, isPreview: boolean): Pro
     const wrapper = previewWrapperRef.current;
     if (!wrapper) return;
 
+    const safeReferenceWidth = referenceWidth > 0 ? referenceWidth : 1920;
     const updateScale = () => {
       const width = wrapper.clientWidth;
       if (width > 0) {
-        previewScale.value = width / 1920;
+        previewScale.value = width / safeReferenceWidth;
       }
     };
 
@@ -50,7 +56,7 @@ export function useProjectorPreview(state: ScreenState, isPreview: boolean): Pro
     const observer = new ResizeObserver(updateScale);
     observer.observe(wrapper);
     return () => observer.disconnect();
-  }, [isPreview, previewScale]);
+  }, [isPreview, previewScale, referenceWidth]);
 
   return {
     effectiveState: state.outputControl.freeze ? frozenState.value : state,

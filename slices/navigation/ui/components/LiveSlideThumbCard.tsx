@@ -58,7 +58,7 @@ function SlideCardBackground({ background }: { background: BackgroundLayer }) {
 }
 
 /**
- * Renderiza uma miniatura 16:9 fiel (1:1 com `ForegroundTextDisplay` em 1920×1080) sem instanciar `<video>`.
+ * Renderiza uma miniatura fiel (1:1 com `ForegroundTextDisplay` na resolução configurada) sem instanciar `<video>`.
  */
 export function LiveSlideThumbCard({
   slide,
@@ -73,7 +73,9 @@ export function LiveSlideThumbCard({
   config,
   onSelect,
 }: LiveSlideThumbCardProps) {
-  const scale = Math.max(0.01, (cardWidthPx - 2) / 1920);
+  const stageWidth = config.resolution.width;
+  const stageHeight = config.resolution.height;
+  const scale = Math.max(0.01, (cardWidthPx - 2) / stageWidth);
   const showScrim = mode !== 'MEDIA' && mode !== 'EMPTY' && background.type !== 'color' && slide.content.length > 0;
 
   return (
@@ -135,8 +137,8 @@ export function LiveSlideThumbCard({
             <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
               <div
                 style={{
-                  width: '1920px',
-                  height: '1080px',
+                  width: `${stageWidth}px`,
+                  height: `${stageHeight}px`,
                   transform: `translateZ(0) scale(${scale})`,
                   transformOrigin: 'top left',
                   backfaceVisibility: 'hidden',

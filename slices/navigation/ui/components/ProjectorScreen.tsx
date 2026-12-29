@@ -92,6 +92,7 @@ function ProjectorStageLayers(props: ProjectorStageLayersProps) {
           crossfadeDurationMs={props.effectiveConfig.videoCrossfadeDurationMs}
           isPreview={props.isPreview}
           isFullscreenMedia={props.mode === 'MEDIA'}
+          useBlurFill={props.mode === 'MEDIA' || props.mode === 'EMPTY'}
         />
       ) : (
         <Surface tone="scrim" className="absolute inset-0" />
@@ -133,7 +134,9 @@ export function ProjectorScreen({
   globalTheme = null,
   isPreview = false,
 }: ProjectorScreenProps) {
-  const { effectiveState, previewWrapperRef, previewScale } = useProjectorPreview(state, isPreview);
+  const stageWidth = config.resolution.width;
+  const stageHeight = config.resolution.height;
+  const { effectiveState, previewWrapperRef, previewScale } = useProjectorPreview(state, isPreview, stageWidth);
   const { outputControl, background, foreground, mode } = effectiveState;
   const { overlayRef, isFullyBlackedOut } = useBlackoutOverlay(state.outputControl.blackout);
   const resolvedAlert = activeAlert ?? stageState?.activeAlert ?? null;
@@ -194,8 +197,8 @@ export function ProjectorScreen({
         tone="scrim"
         overflow="hidden"
         style={{
-          width: '1920px',
-          height: '1080px',
+          width: `${stageWidth}px`,
+          height: `${stageHeight}px`,
           transform: `translateZ(0) scale(${previewScale})`,
           transformOrigin: 'top left',
           backfaceVisibility: 'hidden',

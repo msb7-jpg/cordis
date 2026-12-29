@@ -52,7 +52,11 @@ export function resolveAmbientGlowState(
     ? resolveEffectiveProjectionBackground(baseEffective, 'EMPTY', globalTheme)
     : baseEffective;
 
-  const isEmptyWithoutWallpaper = !isShowingWallpaper && frozenState.mode === 'EMPTY';
+  const isEmptyWithoutWallpaper =
+    !isShowingWallpaper &&
+    frozenState.mode === 'EMPTY' &&
+    !(effective.type === 'image' && effective.source) &&
+    !(effective.type === 'video' && effective.source);
   const isHiddenByClearBg =
     !isShowingWallpaper && frozenState.outputControl.clearBg && !frozenState.foreground.imageUrl;
   const isDarkOrHidden = isBlackout || isEmptyWithoutWallpaper || isHiddenByClearBg;
