@@ -2,11 +2,11 @@
 
 ## Concluídos (Round 7)
 
-outside app goals
+(manual)
 - register app at microsoft winget pkgs, same for linux later
 - create a sign path to avoid fornecedor desconhecido errors
 
-antes de lançar a 1.0
+---> antes de lançar a 1.0
 
 - faz sentido ter dois gatilhos em um flow? de automacao
 
@@ -14,7 +14,7 @@ antes de lançar a 1.0
 
 - what should happen if we freeze a video in middle?
 
-- testar extensivamente todas as partes
+- (manual) testar extensivamente todas as partes
 
 - testar usar IA para montar todo o roteiro de culto uma vez importadas as artes da igreja
 
@@ -27,19 +27,21 @@ antes de lançar a 1.0
 ![alt text](update-errors.png) - e a versão lá esta ele mostra embaixo 0.1.0 hardcoded?
 erro ao atualizar sem diagnostico doq houve ou indicativo de como procurar, me lembrou sobre se temos como ver por exemplo logs do servidor pela nossa cli e melhorar esses proprios pra garantir q coisas relevantes sao loggadas (ver esse client side loggin e server side)
 
-- adicionar as medias ao holyrics original pra testar o import de medias, fundos e tal
+- (manual) adicionar as medias ao holyrics original pra testar o import de medias, fundos e tal
 
 ![alt text](folders-not-reorganized-upon-deletion.png) basicamente dxa um lugar azio dps de deletar um folder ou arquivo ao inves de reorganizar
 
 - maybe show the select retcangle like we have on regular windows, for images and files in general and selectable things with the mouse
 
-- percebi nesse caso que vc adicionou o pdf direto no explorador ao inves de ser pela interface, ele nao consegue processar o conteudo corretamente, e so mostra o texto e tal sem a fidelidade original
+- percebi nesse caso que vc adiciona o pdf direto no explorador ao inves de ser pela interface, ele nao consegue processar o conteudo corretamente, e so mostra o texto e tal sem a fidelidade original
 
 - make more detailes messages upon deliting an item in roteiro de culto, for example saying whay is the item so the user can be more sure
 
 - perform an profile in linux AppImage on slow hardware to see biggest applications bottleneck, maybe an option to disable animations (for that we need to make sure all aplications are decoupled components or things that can be easily deactivated and wont affect application logic)
 
 bug when clicking to go to next verse if u have a selectred but not active item and go pass the viewport so that it scrolls down, this selected moves to the next verse instead of staying the same
+
+- janela no linux nao ta com bordas arredondadas (no app image, sera q o msm pode ta acontecendo com outros?)
 
 
 ## Pendente de Validação em Hardware / SO Real
@@ -73,7 +75,7 @@ bug when clicking to go to next verse if u have a selectred but not active item 
 
 ## Fora de escopo / Adiado
 
-- [ ] **Transições configuráveis entre slides** *(Spec escrita — implementação pendente)*
+- [ ] **Transições configuráveis entre slides e studio de fundos animagos com webgl + gsl** *(Spec escrita — implementação pendente)*
   - **Especificação:** Ver [`docs/plans/slide-transitions.md`](../plans/slide-transitions.md).
   - Decidir mapeamento de transições importadas do Holyrics e comportamento ao trocar entre tipos diferentes de item (`SONG` ↔ `BIBLE`).
 
@@ -84,21 +86,8 @@ bug when clicking to go to next verse if u have a selectred but not active item 
 - [ ] **Aplicar Chrome Modern Web Guidance** *(Fora deste round por enquanto)*
   - Avaliar guias nativos/Baseline aplicáveis sem quebrar `AGENTS.md`/`DESIGN.md`.
 
-- [ ] **Vazamento de áudio e som dividido** *(Fora de escopo)*
-  - Pensar se há como evitar vazamento de áudios externos (ex.: WhatsApp) no telão por regras simples.
-  - Investigar como permitir som dividido para o operador ouvir algo no fone/PC sem configurações complexas de áudio no sistema operacional, garantindo compatibilidade entre Windows e Linux.
-
-- [ ] **Preview de áudio (retorno no fone)** *(Fora de escopo por enquanto)*
-  - O Holyrics usa apenas um player integrado, sem cue separado no fone.
-  - Decidir: manter seleção por clique + botão Play apenas, ou adicionar saída separada para fone (`setSinkId`).
-
 - [ ] **Padrão obrigatório para hooks (`use*Options` / `use*Return`)** *(Fora de escopo)*
   - Definir todas as funções dentro do hook (não no objeto de retorno), padronizar interfaces `use<Nome>Options` e `use<Nome>Return` com tipagem completa e TSDoc em todas as propriedades (planejar refatorações dedicadas para hooks que passarem do limite de linhas).
-
-- [ ] **Integração com Lumikit SHOW (DMX / Iluminação)** *(Fora de escopo por enquanto)*
-  - Endpoints mapeados a partir da instalação local e testados ao vivo via WebRemote HTTP (`http://192.168.1.12:5000/`).
-  - Integração direcionada para nós de ação no módulo de automação (troca de cena, blackout, CUEs) conectados ao sistema de toasts.
-  - **Especificação completa:** Ver `docs/plans/lumikit-integration-and-global-toasts.md`.
 
 ## Indicadores de Slide Congelado (Snowflake) — Mapeamento
 
