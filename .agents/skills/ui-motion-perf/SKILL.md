@@ -97,6 +97,7 @@ kill $PREVIEW_PID 2>/dev/null || true
 | Sombra animada pesa durante glides de `ReorderList` | `yOffset.on('change', ...)` disparando `animate(boxShadow)` em CPU mesmo fora de arraste. | Aplique `shadow-xl` via classe CSS apenas quando `isDragging` for `true`. |
 | Ícone de recarga gira antes de confirmar no modal ou para bruscamente | `spinCount` incrementado no `onClick` ou uso de CSS `animate-spin` que volta a `0°` ao desligar. | Use `RefreshButton` + `useSmoothSpin`: `spinOnClick={false}` + `isLoading` em ações protegidas por confirmação; desaceleração suave até o próximo múltiplo de `360°`. |
 | Card/menu com vidro pesado ao animar filhos | Falta de isolamento de camada compositora no painel com `.glass-menu`. | Use `will-change-transform` e `contain: layout paint` no `PopoverMenu` e `will-change-transform` nas linhas animadas. |
+| Card "pisca", clareia ou parece ir "para frente e para trás" ao alternar `default ↔ positive` (mesmo em 60 FPS) | Com `background-color` no `transition-[...]`, o Tailwind v4 interpola em `oklab` entre fundo opaco escuro (`bg-surface`, `α=1`, `L=0.19`) e tint translúcido claro (`bg-live/[0.04]`, `α=0.04`, `L=0.70`), causando pico intermediário de transparência/luminosidade no meio da curva. | Mantenha `background-color` **fora** do `transition-[...]` de `cardVariants` (`transition-[transform,translate,scale,opacity,border-color,box-shadow]`) — ou garanta mesma opacidade nos dois estados — e nunca injete `<LiveIndicator>` antes do título (move o texto lateralmente). |
 
 ---
 
