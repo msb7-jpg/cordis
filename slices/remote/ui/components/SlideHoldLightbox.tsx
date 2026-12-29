@@ -1,16 +1,14 @@
 /**
  * @module slices/remote/ui/components/SlideHoldLightbox
  * @description Lightbox em tela cheia acionado ao pressionar e segurar um slide no controle remoto móvel,
- * reutilizando a animação FLIP spring GPU-composited de `@ui/components/ui/lightbox`.
+ * reutilizando sempre o `ProjectorScreen` real para paridade tipográfica 1:1 sem deslocamento de texto.
  */
 
 import type { BackgroundLayer, ScreenState } from '@cordis/core';
 import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigation/contracts/projector-contracts';
-import { sanitizeSlideLines } from '@slices/navigation/contracts/text-sanitizer';
 import { ProjectorScreen } from '@slices/navigation/ui/components/ProjectorScreen';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
 import { Lightbox } from '@ui/components/ui/lightbox';
-import { Surface } from '@ui/components/ui/surface';
 import type { HeldSlideTarget } from '../hooks/useSlideHoldPreview';
 
 /** Propriedades do lightbox de pré-visualização ao segurar um slide. */
@@ -24,8 +22,38 @@ export interface SlideHoldLightboxProps {
   onClose: () => void;
 }
 
+function buildLightboxPreviewState(
+  target: HeldSlideTarget,
+  state: ScreenState,
+  background: BackgroundLayer,
+): ScreenState {
+  if (target.isActive) return state;
+  const safeBackground: BackgroundLayer =
+    background.type === 'video' ? { ...background, type: 'color', source: '#0F172A' } : background;
+  return {
+    ...state,
+    background: safeBackground,
+    outputControl: {
+      ...state.outputControl,
+      blackout: false,
+      clearText: false,
+      showWallpaper: false,
+      freeze: false,
+    },
+    foreground: {
+      ...state.foreground,
+      content: target.slide.content,
+      secondaryContent: target.slide.secondaryContent,
+      reference: target.slide.reference,
+      secondaryReference: target.slide.secondaryReference,
+      imageUrl: target.slide.imageUrl,
+      slideIndex: target.index,
+    },
+  };
+}
+
 /**
- * Renderiza o slide segurado maximizado com a mesma transição FLIP spring do modal de imagens do operador.
+ * Renderiza o slide segurado maximizado reutilizando `ProjectorScreen` tanto para slides ativos quanto adjacentes.
  *
  * @param props - Slide alvo, estado de projeção atual e callback de fechamento.
  * @returns Lightbox animado enquanto o usuário segura o slide.
@@ -40,8 +68,8 @@ export function SlideHoldLightbox({
   onClose,
 }: SlideHoldLightboxProps) {
   const slide = target?.slide ?? null;
-  const cleanLines = slide ? sanitizeSlideLines(slide.content) : [];
   const label = target ? `Slide ${target.index + 1}` : undefined;
+  const previewState = target ? buildLightboxPreviewState(target, state, background) : null;
 
   return (
     <Lightbox
@@ -54,41 +82,21 @@ export function SlideHoldLightbox({
       closeLabel="Fechar prévia do slide"
       testId="remote-slide-hold-lightbox"
     >
-      {target && target.isActive ? (
-        <ProjectorScreen
-          state={state}
-          stageState={stageState}
-          config={projectorConfig}
-          globalTheme={globalTheme}
-          isPreview={true}
-        />
-      ) : slide?.imageUrl ? (
+      {slide?.imageUrl ? (
         <img
           src={slide.imageUrl}
           alt={`Prévia ampliada do slide ${target ? target.index + 1 : ''}`}
           className="h-full w-full bg-scrim object-contain"
         />
-      ) : (
-        <Surface
-          tone="canvas"
-          padding="md"
-          className="relative flex h-full w-full flex-col items-center justify-center"
-        >
-          {background.type === 'image' && (
-            <img src={background.source} alt="" className="absolute inset-0 h-full w-full object-cover opacity-50" />
-          )}
-          <div className="relative z-10 flex max-w-full flex-col items-center justify-center text-center">
-            <p className="whitespace-pre-line text-xl font-semibold leading-relaxed text-foreground-strong drop-shadow-md">
-              {cleanLines.join('\n')}
-            </p>
-            {slide?.reference && (
-              <span className="mt-3 font-mono text-xs uppercase tracking-wider text-foreground-soft drop-shadow">
-                {slide.reference}
-              </span>
-            )}
-          </div>
-        </Surface>
-      )}
+      ) : previewState ? (
+        <ProjectorScreen
+          state={previewState}
+          stageState={target?.isActive ? stageState : null}
+          config={projectorConfig}
+          globalTheme={globalTheme}
+          isPreview={true}
+        />
+      ) : null}
     </Lightbox>
   );
 }
