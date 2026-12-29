@@ -54,7 +54,9 @@ export function OperatorRemoteControlTab({
         globalTheme={globalTheme}
         dispatch={dispatch}
       />
-      <p className="text-center text-caption text-subtle-foreground">Arraste para inspecionar · Toque para projetar</p>
+      <p className="text-center text-caption text-subtle-foreground">
+        Arraste para inspecionar · Toque para projetar · Segure para ampliar
+      </p>
     </div>
   );
 }

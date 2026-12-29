@@ -293,7 +293,7 @@ export function formatKeyComboDisplay(combo: string, isApplePlatform = false): s
     .replace(/Meta/gi, isApplePlatform ? '⌘' : 'Win')
     .replace(/Shift/gi, isApplePlatform ? '⇧' : 'Shift')
     .replace(/Alt/gi, isApplePlatform ? '⌥' : 'Alt')
-    .replace(/Space/gi, 'Espaço')
+    .replace(/\bSpace\b/gi, 'Espaço')
     .replace(/ArrowRight/gi, '→')
     .replace(/ArrowLeft/gi, '←');
 }
