@@ -1,4 +1,5 @@
 mod daemon;
+mod monitors;
 
 use std::sync::Mutex;
 use tauri::{Manager, RunEvent, WindowEvent};
@@ -81,7 +82,9 @@ pub fn run() {
             prepare_app_update,
             retry_boot,
             close_app,
-            write_text_file
+            write_text_file,
+            monitors::list_monitor_names,
+            monitors::show_projector_on_secondary
         ])
         .manage(daemon::DaemonProcess(Mutex::new(None)))
         .setup(|app| {

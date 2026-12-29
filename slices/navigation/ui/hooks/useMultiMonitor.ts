@@ -3,7 +3,7 @@
  * @description Gerenciador preciso de detecção de múltiplos monitores e janelas de saída HDMI/DisplayPort (RF-01, FEAT-010).
  */
 
-import { useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useRef } from 'react';
 import { useSignal } from '@preact/signals-react';
 import {
   buildPrimaryMonitorFallback,
@@ -135,4 +135,30 @@ export function useMultiMonitor() {
     openProjectorWindow,
     openStageWindow,
   };
+}
+
+/**
+ * Abre automaticamente a janela do projetor em tela cheia no 2º monitor no boot do Tauri,
+ * exibindo o papel de parede configurado sem roubar foco do operador (paridade com `WallpaperView`).
+ *
+ * @param enabled - Indica se `autoPresentOnSecondary` está habilitado.
+ * @param targetMonitorId - Monitor preferencial salvo nas configurações.
+ */
+export function useAutoPresentSecondary(enabled: boolean, targetMonitorId?: string): void {
+  const attemptedRef = useRef(false);
+
+  useEffect(() => {
+    if (!enabled || attemptedRef.current || !isTauriRuntime()) return;
+    attemptedRef.current = true;
+    void (async () => {
+      try {
+        const { invoke } = await import('@tauri-apps/api/core');
+        await invoke<boolean>('show_projector_on_secondary', {
+          targetMonitorId: targetMonitorId ?? null,
+        });
+      } catch (error) {
+        console.error('[useAutoPresentSecondary] Falha ao abrir projetor no 2º monitor:', error);
+      }
+    })();
+  }, [enabled, targetMonitorId]);
 }

@@ -83,16 +83,48 @@ export function resolveTauriMonitorId(name: string | null, idx: number): string 
   return name || `display-${idx}`;
 }
 
+interface NativeMonitorEdidInfo {
+  connector: string;
+  friendlyName: string;
+}
+
+async function fetchTauriMonitorEdidNames(): Promise<NativeMonitorEdidInfo[]> {
+  try {
+    const { invoke } = await import('@tauri-apps/api/core');
+    const result = await invoke<NativeMonitorEdidInfo[]>('list_monitor_names');
+    return Array.isArray(result) ? result : [];
+  } catch (error) {
+    console.warn('[monitor-detection] Fallback sem nomes EDID nativos:', error);
+    return [];
+  }
+}
+
+function resolveFriendlyMonitorLabel(
+  nativeName: string | null,
+  idx: number,
+  edidNames: NativeMonitorEdidInfo[],
+): string {
+  const normalizedName = (nativeName ?? '').toLowerCase();
+  const matched = edidNames.find(
+    entry =>
+      entry.friendlyName.trim().length > 0 &&
+      (normalizedName.includes(entry.connector.toLowerCase()) ||
+        entry.connector.toLowerCase().includes(normalizedName)),
+  );
+  const displayName = matched?.friendlyName.trim() || nativeName;
+  return formatNativeMonitorLabel(displayName, idx);
+}
+
 async function detectTauriMonitors(): Promise<MonitorDeviceInfo[]> {
   try {
     const { availableMonitors } = await import('@tauri-apps/api/window');
-    const nativeList = await availableMonitors();
+    const [nativeList, edidNames] = await Promise.all([availableMonitors(), fetchTauriMonitorEdidNames()]);
     if (nativeList.length === 0) {
       return buildPrimaryMonitorFallback();
     }
     return nativeList.map((monitorItem, idx) => ({
       id: resolveTauriMonitorId(monitorItem.name, idx),
-      label: formatNativeMonitorLabel(monitorItem.name, idx),
+      label: resolveFriendlyMonitorLabel(monitorItem.name, idx, edidNames),
       width: monitorItem.size.width,
       height: monitorItem.size.height,
       isPrimary: idx === 0,

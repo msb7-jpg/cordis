@@ -144,8 +144,9 @@
 - Dot-prefixed directories (such as `.renders`) are excluded from `PptxRepository.listFolders()`, and deck/folder deletions clean up corresponding render directories.
 
 ### BR-KEY-01: Keybinding Focus & Modal Guards
-- Global shortcuts (`useKeybindings.ts:38-70`) are suppressed when focus is inside `INPUT`, `TEXTAREA`, or `contentEditable`, **except** `NAV_CLEAR` (`Escape`).
-- When `isModalOpen === true`, `NAV_NEXT` and `NAV_PREV` are suppressed.
+- Global shortcuts (`useKeybindings.ts`) are suppressed when focus is inside `INPUT`, `TEXTAREA`, or `contentEditable`, **except** `NAV_CLEAR` (`Escape`).
+- When any overlay is open (`isModalOpen === true`, `[role="dialog"]`, `[role="alertdialog"]`, `[role="menu"]`, or `[data-radix-popper-content-wrapper]`), `NAV_NEXT`, `NAV_PREV`, and `NAV_CLEAR` (`Escape`) are suppressed in capture phase so the topmost overlay handles and dismisses itself first without stopping the live projection (Holyrics `ESC` hierarchy parity).
+- When no overlay is open, pressing `Escape` in either the operator console or the projector window (`useProjectorShortcuts.ts`) dispatches `CLEAR_SCREEN`, keeping the projector window open displaying the configured wallpaper.
 - `useOperatorShortcuts.ts` dynamically loads saved bindings from `keymapService.getKeymap()` and refreshes on `cordis:keymap-updated`.
 
 ---
