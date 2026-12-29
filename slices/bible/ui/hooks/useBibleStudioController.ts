@@ -35,6 +35,24 @@ interface UseBibleStudioControllerOptions {
   onChangeDualVersion: (nextDualVersion: string | null) => void;
 }
 
+function resolveBibleLiveState(
+  state: UseBibleStudioControllerOptions['state'],
+  lookup: BibleLookupResponse | null,
+  optimistic: { chapterKey: string; verse: number } | null,
+) {
+  const serverLiveVerse = resolveLiveVerseNumber(state, lookup);
+  const currentChapterKey = lookup ? `${lookup.version}:${lookup.book}:${lookup.chapter}` : '';
+  const isSameChapterLive = Boolean(
+    lookup &&
+      state.mode === 'BIBLE' &&
+      state.activeItemId === `bible_${lookup.reference}` &&
+      state.foreground.totalSlides === lookup.verses.length,
+  );
+  const liveVerseNumber =
+    optimistic && optimistic.chapterKey === currentChapterKey ? optimistic.verse : serverLiveVerse;
+  return { serverLiveVerse, currentChapterKey, isSameChapterLive, liveVerseNumber };
+}
+
 /**
  * Orquestra estado e ações do `BibleStudioModal` mantendo a camada visual declarativa.
  *
@@ -72,20 +90,11 @@ export function useBibleStudioController(options: UseBibleStudioControllerOption
   });
 
   const meta = resolveLookupMeta(currentLookup.value, allBooks, range);
-  const serverLiveVerse = resolveLiveVerseNumber(options.state, currentLookup.value);
-  const isSameChapterLive = Boolean(
-    currentLookup.value &&
-      options.state.mode === 'BIBLE' &&
-      options.state.activeItemId === `bible_${currentLookup.value.reference}` &&
-      options.state.foreground.totalSlides === currentLookup.value.verses.length,
+  const { serverLiveVerse, currentChapterKey, isSameChapterLive, liveVerseNumber } = resolveBibleLiveState(
+    options.state,
+    currentLookup.value,
+    optimisticLive.value,
   );
-  const currentChapterKey = currentLookup.value
-    ? `${currentLookup.value.version}:${currentLookup.value.book}:${currentLookup.value.chapter}`
-    : '';
-  const liveVerseNumber =
-    optimisticLive.value && optimisticLive.value.chapterKey === currentChapterKey
-      ? optimisticLive.value.verse
-      : serverLiveVerse;
   const setOptimisticLiveVerse = (verse: number | null) => {
     optimisticLive.value = verse !== null && currentChapterKey ? { chapterKey: currentChapterKey, verse } : null;
   };

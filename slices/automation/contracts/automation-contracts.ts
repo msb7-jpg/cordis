@@ -15,25 +15,13 @@ import { z } from 'zod';
 import {
   ActionLumikitPayloadSchema,
   LumikitConnectionConfigSchema,
-  type ActionLumikitPayload,
-  type LumikitActionType,
-  type LumikitColor,
   type LumikitConnectionConfig,
   type LumikitScene,
 } from './lumikit-contracts';
 
 import { validateGraphAcyclic } from './dag-validator';
 
-export {
-  ActionLumikitPayloadSchema,
-  LumikitConnectionConfigSchema,
-  validateGraphAcyclic,
-  type ActionLumikitPayload,
-  type LumikitActionType,
-  type LumikitColor,
-  type LumikitConnectionConfig,
-  type LumikitScene,
-};
+export { validateGraphAcyclic, type LumikitConnectionConfig, type LumikitScene };
 
 /**
  * Schema Zod para tipos de gatilhos suportados pelo motor de automação.

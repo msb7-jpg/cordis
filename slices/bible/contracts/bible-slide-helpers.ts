@@ -15,12 +15,7 @@ import type { BibleLookupResponse } from './bible-contracts';
  * @param version - Sigla da versão bíblica (ex: `ACF`).
  * @returns Referência formatada (ex: `João 3:2 · ACF`).
  */
-export function formatSingleVerseReference(
-  book: string,
-  chapter: number,
-  verseNumber: number,
-  version: string,
-): string {
+function formatSingleVerseReference(book: string, chapter: number, verseNumber: number, version: string): string {
   return `${book} ${chapter}:${verseNumber} · ${version}`;
 }
 

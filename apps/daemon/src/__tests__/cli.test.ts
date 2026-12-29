@@ -11,36 +11,101 @@ describe('Cordis Headless CLI (apps/daemon/src/cli.ts)', () => {
   const dispatchedTypes: string[] = [];
 
   beforeAll(() => {
+    const jsonRoutes: Readonly<Record<string, () => unknown>> = {
+      '/api/cli/config': () => ({
+        ok: true,
+        data: {
+          config: { enabled: mockCliEnabled, autoStart: false },
+          clientCounts: {
+            total: mockOperatorCount,
+            operator: mockOperatorCount,
+            projector: 0,
+            stage: 0,
+            broadcast: 0,
+          },
+        },
+      }),
+      '/api/status': () => ({
+        ok: true,
+        state: { mode: 'SONG', outputControl: { blackout: false, clearText: false, freeze: false } },
+        clients: 1,
+        songsCount: 42,
+      }),
+      '/api/keymap': () => ({
+        ok: true,
+        data: {
+          version: 1,
+          bindings: [{ id: 'nav-next', action: 'NAV_NEXT', combo: 'Space', description: 'Next slide' }],
+        },
+      }),
+      '/api/media': () => ({
+        ok: true,
+        data: [{ id: 'bg-loop-test', name: 'Loop de Teste', type: 'VIDEO' }],
+      }),
+      '/api/media/audio/playlists': () => ({
+        ok: true,
+        data: [{ id: 'playlist-preludio', name: 'Prelúdio', tracks: [{ title: 'Piano Suave' }] }],
+      }),
+      '/api/automation': () => ({
+        ok: true,
+        data: {
+          graph: {
+            enabled: true,
+            flows: [{ id: 'flow-obs', name: 'Cena OBS Louvor', enabled: true }],
+            nodes: [
+              {
+                id: 'node-trigger',
+                flowId: 'flow-obs',
+                kind: 'TRIGGER',
+                label: 'Troca de Slide',
+                triggerConfig: { type: 'ON_SLIDE_CHANGE' },
+              },
+            ],
+            edges: [],
+          },
+          obsStatus: { connected: true, host: 'localhost', port: 4455 },
+        },
+      }),
+      '/api/automation/history': () => ({
+        ok: true,
+        data: [
+          {
+            id: 'run-1',
+            timestamp: 1700000000000,
+            triggerType: 'ON_SLIDE_CHANGE',
+            flowId: 'flow-obs',
+            nodesExecuted: 1,
+            status: 'success',
+            details: 'OK',
+            steps: [
+              {
+                nodeId: 'node-trigger',
+                kind: 'TRIGGER',
+                label: 'Troca de Slide',
+                status: 'success',
+                durationMs: 2,
+                summary: 'Disparado',
+              },
+            ],
+          },
+        ],
+      }),
+      '/api/remote/info': () => ({
+        ok: true,
+        data: {
+          lanIp: '192.168.1.10',
+          port: 4040,
+          preacherUrl: 'http://192.168.1.10:3000/remote/preacher?token=prc_test',
+          operatorUrl: 'http://192.168.1.10:3000/remote/operator?token=opr_test',
+          stageUrl: 'http://192.168.1.10:3000/stage',
+        },
+      }),
+    };
+
     mockDaemonServer = Bun.serve({
       port: 0,
       async fetch(req) {
         const url = new URL(req.url);
-
-        if (url.pathname === '/api/cli/config') {
-          return Response.json({
-            ok: true,
-            data: {
-              config: { enabled: mockCliEnabled, autoStart: false },
-              clientCounts: {
-                total: mockOperatorCount,
-                operator: mockOperatorCount,
-                projector: 0,
-                stage: 0,
-                broadcast: 0,
-              },
-            },
-          });
-        }
-
-        if (url.pathname === '/api/status') {
-          return Response.json({
-            ok: true,
-            state: { mode: 'SONG', outputControl: { blackout: false, clearText: false, freeze: false } },
-            clients: 1,
-            songsCount: 42,
-          });
-        }
-
         if (url.pathname === '/api/fsm/dispatch' && req.method === 'POST') {
           const body = (await req.json()) as { command: { type: string } };
           dispatchedTypes.push(body.command.type);
@@ -50,81 +115,6 @@ describe('Cordis Headless CLI (apps/daemon/src/cli.ts)', () => {
             clientCounts: { total: 1, operator: 1, projector: 0, stage: 0, broadcast: 0 },
           });
         }
-
-        if (url.pathname === '/api/keymap') {
-          return Response.json({
-            ok: true,
-            data: {
-              version: 1,
-              bindings: [{ id: 'nav-next', action: 'NAV_NEXT', combo: 'Space', description: 'Next slide' }],
-            },
-          });
-        }
-
-        if (url.pathname === '/api/media') {
-          return Response.json({
-            ok: true,
-            data: [{ id: 'bg-loop-test', name: 'Loop de Teste', type: 'VIDEO' }],
-          });
-        }
-
-        if (url.pathname === '/api/media/audio/playlists') {
-          return Response.json({
-            ok: true,
-            data: [{ id: 'playlist-preludio', name: 'Prelúdio', tracks: [{ title: 'Piano Suave' }] }],
-          });
-        }
-
-        if (url.pathname === '/api/automation' && req.method === 'GET') {
-          return Response.json({
-            ok: true,
-            data: {
-              graph: {
-                enabled: true,
-                flows: [{ id: 'flow-obs', name: 'Cena OBS Louvor', enabled: true }],
-                nodes: [
-                  {
-                    id: 'node-trigger',
-                    flowId: 'flow-obs',
-                    kind: 'TRIGGER',
-                    label: 'Troca de Slide',
-                    triggerConfig: { type: 'ON_SLIDE_CHANGE' },
-                  },
-                ],
-                edges: [],
-              },
-              obsStatus: { connected: true, host: 'localhost', port: 4455 },
-            },
-          });
-        }
-
-        if (url.pathname === '/api/automation/history' && req.method === 'GET') {
-          return Response.json({
-            ok: true,
-            data: [
-              {
-                id: 'run-1',
-                timestamp: 1700000000000,
-                triggerType: 'ON_SLIDE_CHANGE',
-                flowId: 'flow-obs',
-                nodesExecuted: 1,
-                status: 'success',
-                details: 'OK',
-                steps: [
-                  {
-                    nodeId: 'node-trigger',
-                    kind: 'TRIGGER',
-                    label: 'Troca de Slide',
-                    status: 'success',
-                    durationMs: 2,
-                    summary: 'Disparado',
-                  },
-                ],
-              },
-            ],
-          });
-        }
-
         if (url.pathname === '/api/automation/test-trigger' && req.method === 'POST') {
           const body = (await req.json()) as { triggerType: string; flowId?: string };
           return Response.json({
@@ -133,21 +123,8 @@ describe('Cordis Headless CLI (apps/daemon/src/cli.ts)', () => {
             steps: [],
           });
         }
-
-        if (url.pathname === '/api/remote/info' && req.method === 'GET') {
-          return Response.json({
-            ok: true,
-            data: {
-              lanIp: '192.168.1.10',
-              port: 4040,
-              preacherUrl: 'http://192.168.1.10:3000/remote/preacher?token=prc_test',
-              operatorUrl: 'http://192.168.1.10:3000/remote/operator?token=opr_test',
-              stageUrl: 'http://192.168.1.10:3000/stage',
-            },
-          });
-        }
-
-        return new Response('Not Found', { status: 404 });
+        const handler = jsonRoutes[url.pathname];
+        return handler ? Response.json(handler()) : new Response('Not Found', { status: 404 });
       },
     });
     mockPort = mockDaemonServer.port ?? 0;

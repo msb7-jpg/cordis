@@ -95,6 +95,38 @@ function BibleVerseRowCard({
   );
 }
 
+function resolveVerseRowVariant(isCurrentLive: boolean, isInRange: boolean, isFocused: boolean): 'ghost' | 'muted' {
+  if (isCurrentLive) return 'ghost';
+  return isInRange || isFocused ? 'muted' : 'ghost';
+}
+
+function isFrozenBibleChapter(frozenSnapshot: ReturnType<typeof useFrozenSnapshot>, reference: string): boolean {
+  if (frozenSnapshot?.mode !== 'BIBLE') return false;
+  return (
+    frozenSnapshot.title === reference ||
+    frozenSnapshot.reference === reference ||
+    frozenSnapshot.reference.startsWith(`${reference} `)
+  );
+}
+
+function resolveVerseGridMeta(
+  activeBible: BibleVerseGridProps['activeBible'],
+  dualVersion: BibleVerseGridProps['dualVersion'],
+  selectedRange: ReturnType<typeof useVerseRangeSelection>['selectedRange'],
+) {
+  const secondaryByVerse = new Map((activeBible.secondaryVerses ?? []).map(secondary => [secondary.verse, secondary]));
+  const maxVerse = activeBible.verses[activeBible.verses.length - 1]?.verse ?? activeBible.verses.length;
+  const targetRef = selectedRange
+    ? formatVerseSelectionReference(activeBible.book, activeBible.chapter, selectedRange, maxVerse)
+    : activeBible.reference;
+  const effectiveDualVersion = (dualVersion !== undefined ? dualVersion : activeBible.dualVersion) || undefined;
+  const versionBadge =
+    activeBible.dualVersion && secondaryByVerse.size > 0
+      ? `${activeBible.version} + ${activeBible.dualVersion}`
+      : activeBible.version;
+  return { secondaryByVerse, maxVerse, targetRef, effectiveDualVersion, versionBadge };
+}
+
 /**
  * Exibe a passagem bíblica ativa no Workspace com destaque ao vivo, seleção de sub-intervalo `X–Y` e atalho para o `BibleStudioModal`.
  */
@@ -107,20 +139,13 @@ export function BibleVerseGrid(props: BibleVerseGridProps) {
   const scrollContainerRef = useScrollToSelectedVerse(liveVerseNumber, resetKey);
   const versionsQuery = useBibleVersionsQuery();
   const frozenSnapshot = useFrozenSnapshot();
-  const isChapterFrozen =
-    frozenSnapshot?.mode === 'BIBLE' &&
-    (frozenSnapshot.title === activeBible.reference ||
-      frozenSnapshot.reference.startsWith(`${activeBible.reference} `) ||
-      frozenSnapshot.reference === activeBible.reference);
+  const isChapterFrozen = isFrozenBibleChapter(frozenSnapshot, activeBible.reference);
   const nextDualVersion = (versionsQuery.data ?? []).find(ver => ver.id !== activeBible.version)?.id ?? null;
-  const secondaryByVerse = new Map((activeBible.secondaryVerses ?? []).map(secondary => [secondary.verse, secondary]));
-  const maxVerse = activeBible.verses[activeBible.verses.length - 1]?.verse ?? activeBible.verses.length;
-  const targetRef = range.selectedRange
-    ? formatVerseSelectionReference(activeBible.book, activeBible.chapter, range.selectedRange, maxVerse)
-    : activeBible.reference;
-  const effectiveDualVersion = (dualVersion !== undefined ? dualVersion : activeBible.dualVersion) || undefined;
-  const hasSecondaryVerses = secondaryByVerse.size > 0;
-  const versionBadge = `${activeBible.version}${activeBible.dualVersion && hasSecondaryVerses ? ` + ${activeBible.dualVersion}` : ''}`;
+  const { secondaryByVerse, maxVerse, targetRef, effectiveDualVersion, versionBadge } = resolveVerseGridMeta(
+    activeBible,
+    dualVersion,
+    range.selectedRange,
+  );
 
   return (
     <div ref={scrollContainerRef} className="flex flex-col gap-1">
@@ -141,7 +166,7 @@ export function BibleVerseGrid(props: BibleVerseGridProps) {
         {activeBible.verses.map((verseItem, index) => {
           const isCurrentLive = Boolean(isLiveOnScreen && activeSlideIndex === index);
           const isInRange = range.isVerseInRange(verseItem.verse);
-          const variant = isCurrentLive ? 'ghost' : isInRange || focusedIndex === index ? 'muted' : 'ghost';
+          const variant = resolveVerseRowVariant(isCurrentLive, isInRange, focusedIndex === index);
           return (
             <BibleVerseRowCard
               key={verseItem.id}

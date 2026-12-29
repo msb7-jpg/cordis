@@ -13,7 +13,6 @@
     "class-variance-authority",
     "clsx",
     "lucide-react",
-    "monaco-editor",
     "motion",
     "pino-pretty",
     "radix-ui",
@@ -21,7 +20,8 @@
     "tailwind-merge"
   ],
   "ignoreBinaries": [
-    "dbus-send"
+    "dbus-send",
+    "fc-list"
   ],
   "health": {
     "maxCyclomatic": 15,

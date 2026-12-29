@@ -25,45 +25,63 @@ interface AutomationModalProps {
   onClose: () => void;
 }
 
+function resolveIndicatorStatus(connected: boolean, configured: boolean): 'online' | 'offline' | 'unconfigured' {
+  if (connected) return 'online';
+  return configured ? 'offline' : 'unconfigured';
+}
+
+function AutomationModalHeaderActions(props: {
+  activeTab: 'EDITOR' | 'HISTORY';
+  isDrawerOpen: boolean;
+  activeFlowName: string;
+  historyCount: number;
+  onToggleDrawer: () => void;
+  onSelectEditor: () => void;
+  onSelectHistory: () => void;
+}) {
+  return (
+    <div className="flex items-center gap-2">
+      {props.activeTab === 'EDITOR' && (
+        <Button
+          variant={props.isDrawerOpen ? 'subtle' : 'ghost'}
+          size="sm"
+          onClick={props.onToggleDrawer}
+          data-testid="toggle-flows-drawer-btn"
+          title="Alternar painel de fluxos"
+        >
+          <Layers className="h-3.5 w-3.5" />
+          <span className="max-w-36 truncate">{props.activeFlowName}</span>
+        </Button>
+      )}
+      <SegmentedControl size="sm" tone="recessed">
+        <SegmentedControlItem size="sm" active={props.activeTab === 'EDITOR'} onClick={props.onSelectEditor}>
+          <Workflow className="h-3.5 w-3.5" />
+          <span>Editor</span>
+        </SegmentedControlItem>
+        <SegmentedControlItem size="sm" active={props.activeTab === 'HISTORY'} onClick={props.onSelectHistory}>
+          <History className="h-3.5 w-3.5" />
+          <span>Histórico</span>
+          <Badge variant="secondary" size="xs">
+            {props.historyCount}
+          </Badge>
+        </SegmentedControlItem>
+      </SegmentedControl>
+    </div>
+  );
+}
+
 /**
  * Diálogo modal minimalista para automações DAG com painel retrátil de fluxos e histórico.
  */
 export function AutomationModal({ isOpen, onClose }: AutomationModalProps) {
   const isFlowsDrawerOpen = useSignal(false);
-  const {
-    graph,
-    obsConnected,
-    obsStatus,
-    lumikitStatus,
-    isObsConfigOpen,
-    isLumikitConfigOpen,
-    setIsObsConfigOpen,
-    setIsLumikitConfigOpen,
-    loading,
-    activeTab,
-    setActiveTab,
-    activeFlowId,
-    setActiveFlowId,
-    flows,
-    history,
-    loadHistory,
-    handleSaveGraph,
-    handleSaveObsConfig,
-    handleSaveLumikitConfig,
-    handleCreateFlow,
-    handleToggleFlow,
-    handleDeleteFlow,
-    handleTestTrigger,
-    handleClearHistory,
-  } = useAutomationModal(isOpen, onClose);
-
-  const defaultHost: string = 'localhost';
+  const modal = useAutomationModal(isOpen, onClose);
+  const { graph, obsConnected, obsStatus, lumikitStatus, activeTab, activeFlowId, flows, history } = modal;
   const activeFlow = flows.find(flow => flow.id === activeFlowId) ?? flows[0];
+  const defaultHost: string = 'localhost';
   const obsConfigured =
     graph.obsConnection.autoReconnect || graph.obsConnection.host !== defaultHost || graph.obsConnection.port !== 4455;
   const lumikitConfigured = graph.lumikitConnection.host !== defaultHost || graph.lumikitConnection.port !== 5000;
-  const obsIndicatorStatus = obsConnected ? 'online' : obsConfigured ? 'offline' : 'unconfigured';
-  const lumikitIndicatorStatus = lumikitStatus.connected ? 'online' : lumikitConfigured ? 'offline' : 'unconfigured';
 
   return (
     <>
@@ -73,42 +91,18 @@ export function AutomationModal({ isOpen, onClose }: AutomationModalProps) {
           title="Automações"
           onClose={onClose}
           actions={
-            <div className="flex items-center gap-2">
-              {activeTab === 'EDITOR' && (
-                <Button
-                  variant={isFlowsDrawerOpen.value ? 'subtle' : 'ghost'}
-                  size="sm"
-                  onClick={() => {
-                    isFlowsDrawerOpen.value = !isFlowsDrawerOpen.value;
-                  }}
-                  data-testid="toggle-flows-drawer-btn"
-                  title="Alternar painel de fluxos"
-                >
-                  <Layers className="h-3.5 w-3.5" />
-                  <span className="max-w-36 truncate">{activeFlow?.name ?? 'Fluxos'}</span>
-                </Button>
-              )}
-              <SegmentedControl size="sm" tone="recessed">
-                <SegmentedControlItem size="sm" active={activeTab === 'EDITOR'} onClick={() => setActiveTab('EDITOR')}>
-                  <Workflow className="h-3.5 w-3.5" />
-                  <span>Editor</span>
-                </SegmentedControlItem>
-                <SegmentedControlItem
-                  size="sm"
-                  active={activeTab === 'HISTORY'}
-                  onClick={() => {
-                    setActiveTab('HISTORY');
-                    loadHistory();
-                  }}
-                >
-                  <History className="h-3.5 w-3.5" />
-                  <span>Histórico</span>
-                  <Badge variant="secondary" size="xs">
-                    {history.length}
-                  </Badge>
-                </SegmentedControlItem>
-              </SegmentedControl>
-            </div>
+            <AutomationModalHeaderActions
+              activeTab={activeTab}
+              isDrawerOpen={isFlowsDrawerOpen.value}
+              activeFlowName={activeFlow?.name ?? 'Fluxos'}
+              historyCount={history.length}
+              onToggleDrawer={() => (isFlowsDrawerOpen.value = !isFlowsDrawerOpen.value)}
+              onSelectEditor={() => modal.setActiveTab('EDITOR')}
+              onSelectHistory={() => {
+                modal.setActiveTab('HISTORY');
+                modal.loadHistory();
+              }}
+            />
           }
         />
 
@@ -123,31 +117,31 @@ export function AutomationModal({ isOpen, onClose }: AutomationModalProps) {
                 onClose={() => {
                   isFlowsDrawerOpen.value = false;
                 }}
-                onSelectFlow={setActiveFlowId}
-                onCreateFlow={() => void handleCreateFlow()}
-                onToggleFlow={flowId => void handleToggleFlow(flowId)}
-                onDeleteFlow={flowId => void handleDeleteFlow(flowId)}
+                onSelectFlow={modal.setActiveFlowId}
+                onCreateFlow={() => void modal.handleCreateFlow()}
+                onToggleFlow={flowId => void modal.handleToggleFlow(flowId)}
+                onDeleteFlow={flowId => void modal.handleDeleteFlow(flowId)}
               />
 
               <div className="relative flex-1 min-w-0">
-                {loading ? (
+                {modal.loading ? (
                   <EmptyState title="Carregando regras de automação..." className="h-full" />
                 ) : (
                   <AutomationCanvas
                     initialGraph={graph}
                     activeFlowId={activeFlowId}
                     obsConnected={obsConnected}
-                    obsStatus={obsIndicatorStatus}
+                    obsStatus={resolveIndicatorStatus(obsConnected, obsConfigured)}
                     obsPort={obsStatus.port}
                     lumikit={{
                       connected: lumikitStatus.connected,
-                      status: lumikitIndicatorStatus,
+                      status: resolveIndicatorStatus(lumikitStatus.connected, lumikitConfigured),
                       port: lumikitStatus.port,
-                      onOpenConfig: () => setIsLumikitConfigOpen(true),
+                      onOpenConfig: () => modal.setIsLumikitConfigOpen(true),
                     }}
-                    onOpenObsConfig={() => setIsObsConfigOpen(true)}
-                    onSaveGraph={handleSaveGraph}
-                    onTestTrigger={handleTestTrigger}
+                    onOpenObsConfig={() => modal.setIsObsConfigOpen(true)}
+                    onSaveGraph={modal.handleSaveGraph}
+                    onTestTrigger={modal.handleTestTrigger}
                   />
                 )}
               </div>
@@ -156,25 +150,25 @@ export function AutomationModal({ isOpen, onClose }: AutomationModalProps) {
             <AutomationHistoryPanel
               history={history}
               graph={graph}
-              onRefresh={loadHistory}
-              onClear={() => void handleClearHistory()}
+              onRefresh={modal.loadHistory}
+              onClear={() => void modal.handleClearHistory()}
             />
           )}
         </div>
       </Modal>
       <ObsConnectionModal
-        isOpen={isOpen && isObsConfigOpen}
+        isOpen={isOpen && modal.isObsConfigOpen}
         initialConfig={graph.obsConnection}
         status={obsStatus}
-        onClose={() => setIsObsConfigOpen(false)}
-        onSaveConfig={handleSaveObsConfig}
+        onClose={() => modal.setIsObsConfigOpen(false)}
+        onSaveConfig={modal.handleSaveObsConfig}
       />
       <LumikitConnectionModal
-        isOpen={isOpen && isLumikitConfigOpen}
+        isOpen={isOpen && modal.isLumikitConfigOpen}
         initialConfig={graph.lumikitConnection}
         status={lumikitStatus}
-        onClose={() => setIsLumikitConfigOpen(false)}
-        onSaveConfig={handleSaveLumikitConfig}
+        onClose={() => modal.setIsLumikitConfigOpen(false)}
+        onSaveConfig={modal.handleSaveLumikitConfig}
       />
     </>
   );
