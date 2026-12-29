@@ -36,15 +36,16 @@
 
 Escolha a última versão para instalação padrão ou uma versão específica abaixo.
 
-### Última versão (`v0.5.0-beta.6`)
+### Última versão (`v0.5.0-beta.7`)
 
-- **Windows 10 / 11 (x64):** [Baixar instalador (`Cordis_0.5.0-beta.6_x64-setup.exe`)](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.6/Cordis_0.5.0-beta.6_x64-setup.exe)
-- **Linux Debian / Ubuntu (x64):** [Baixar pacote `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.6/Cordis_0.5.0-beta.6_amd64.deb)
-- **Linux Universal (x64):** [Baixar `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.6/Cordis_0.5.0-beta.6_amd64.AppImage)
+- **Windows 10 / 11 (x64):** [Baixar instalador (`Cordis_0.5.0-beta.7_x64-setup.exe`)](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.7/Cordis_0.5.0-beta.7_x64-setup.exe)
+- **Linux Debian / Ubuntu (x64):** [Baixar pacote `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.7/Cordis_0.5.0-beta.7_amd64.deb)
+- **Linux Universal (x64):** [Baixar `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.7/Cordis_0.5.0-beta.7_amd64.AppImage)
 
 <details>
 <summary>Versões específicas</summary>
 
+- **v0.5.0-beta.7:** [Página da release](https://github.com/msb7-jpg/cordis/releases/tag/v0.5.0-beta.7) · [Windows `.exe`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.7/Cordis_0.5.0-beta.7_x64-setup.exe) · [Linux `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.7/Cordis_0.5.0-beta.7_amd64.deb) · [Linux `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.7/Cordis_0.5.0-beta.7_amd64.AppImage)
 - **v0.5.0-beta.6:** [Página da release](https://github.com/msb7-jpg/cordis/releases/tag/v0.5.0-beta.6) · [Windows `.exe`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.6/Cordis_0.5.0-beta.6_x64-setup.exe) · [Linux `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.6/Cordis_0.5.0-beta.6_amd64.deb) · [Linux `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.6/Cordis_0.5.0-beta.6_amd64.AppImage)
 - **v0.5.0-beta.5:** [Página da release](https://github.com/msb7-jpg/cordis/releases/tag/v0.5.0-beta.5) · [Windows `.exe`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.5/Cordis_0.5.0-beta.5_x64-setup.exe) · [Linux `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.5/Cordis_0.5.0-beta.5_amd64.deb) · [Linux `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.5/Cordis_0.5.0-beta.5_amd64.AppImage)
 - **v0.5.0-beta.4:** [Página da release](https://github.com/msb7-jpg/cordis/releases/tag/v0.5.0-beta.4) · [Windows `.exe`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.4/Cordis_0.5.0-beta.4_x64-setup.exe) · [Linux `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.4/Cordis_0.5.0-beta.4_amd64.deb) · [Linux `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.4/Cordis_0.5.0-beta.4_amd64.AppImage)
@@ -162,9 +163,29 @@ O Cordis consulta `latest.json` em cada [GitHub Release](https://github.com/msb7
   
   ![Editor Monaco JSONC](assets/screenshots/settings-jsonc.png)
 
-- **Automações e OBS Studio:** Editor de fluxos baseados em grafo DAG acionados por eventos da projeção e atalhos.
+- **Automações (OBS Studio & Lumikit SHOW):** Editor de fluxos baseados em grafo DAG com Undo/Redo, acionados por eventos da projeção e atalhos, com integração nativa ao **OBS Studio** e iluminação DMX **Lumikit SHOW** (cenas, ícones RLE e blackout).
   
   ![Automações e Integrações](assets/screenshots/automation-flows.png)
+
+- **Histórico de Automações (Trace por nó):** Inspeção passo a passo das execuções com entrada e saída de cada nó no fluxo.
+  
+  ![Histórico de Automações](assets/screenshots/areas/modal-automation-history.png)
+
+- **Configuração de Monitores & Calibração:** Seleção de saída HDMI, alinhamento, área segura e calibração de escala/deslocamento.
+  
+  ![Configuração de Monitores](assets/screenshots/areas/modal-monitor-config.png)
+
+- **Tema de Projeção & Fundos:** Personalização de tipografia, fundos padrão e papel de parede (`F3`) com preenchimento suave sem cortes.
+  
+  ![Tema de Projeção](assets/screenshots/areas/modal-projection-theme.png)
+
+- **Atalhos de Teclado (`keybindings.jsonc`):** Remapeamento visual e edição direta dos atalhos globais de operação.
+  
+  ![Atalhos de Teclado](assets/screenshots/areas/modal-keymap.png)
+
+- **Controle de Palco:** Envio de alertas, cronômetros e recados ao monitor do púlpito/palco.
+  
+  ![Controle de Palco](assets/screenshots/areas/modal-stage-control.png)
 
 - **Stage View (Monitor de Palco):** Tela de retorno de palco com relógio, contagem regressiva, alertas e prévia do próximo verso.
   
