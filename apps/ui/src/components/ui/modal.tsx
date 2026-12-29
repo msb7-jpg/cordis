@@ -18,8 +18,8 @@ export const modalDialogVariants = cva(
   {
     variants: {
       tone: {
-        default: 'border-border bg-surface/94 backdrop-blur-xl',
-        canvas: 'border-border-subtle bg-canvas/94 backdrop-blur-xl',
+        default: 'border-border bg-surface',
+        canvas: 'border-border-subtle bg-canvas',
       },
       size: {
         sm: 'max-w-md',
@@ -97,7 +97,7 @@ export function Modal({
           exit={{ opacity: 0, transition: STUDIO_TRANSITION.overlayOut }}
           onClick={closeOnBackdropClick ? onClose : undefined}
           className={cn(
-            'fixed inset-0 z-50 flex justify-center bg-backdrop backdrop-blur-sm p-4 select-none',
+            'fixed inset-0 z-50 flex justify-center bg-backdrop p-4 select-none',
             isTopAligned ? 'items-start pt-16' : 'items-center',
           )}
         >
