@@ -1,13 +1,12 @@
 /**
  * @module slices/remote/ui/components/AdjacentSlidePeekCard
- * @description Card 16:9 de prévia lateral (peek) exibindo imagem/arte real do slide sem instanciar `<video>`.
+ * @description Card 16:9 de prévia lateral (peek) reutilizando `ProjectorScreen` real com fallback seguro para vídeo.
  */
 
-import type { BackgroundLayer, SlideItem } from '@cordis/core';
-import { Film } from '@ui/components/ui/icons';
-import { extractMediaIdFromSrc, getMediaThumbUrl } from '@slices/media/ui/services/media-urls';
+import type { BackgroundLayer, ScreenState, SlideItem } from '@cordis/core';
+import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigation/contracts/projector-contracts';
 import { FrostBorderOverlay } from '@slices/navigation/ui/components/FrostBorderOverlay';
-import { sanitizeSlideLines } from '@slices/navigation/contracts/text-sanitizer';
+import { ProjectorScreen } from '@slices/navigation/ui/components/ProjectorScreen';
 import { Card } from '@ui/components/ui/card';
 import { Surface } from '@ui/components/ui/surface';
 
@@ -15,47 +14,59 @@ import { Surface } from '@ui/components/ui/surface';
 interface AdjacentSlidePeekCardProps {
   slide: SlideItem;
   slideIndex: number;
-  isFrozen?: boolean;
+  state: ScreenState;
+  projectorConfig: ProjectorDisplayConfig;
+  globalTheme?: GlobalThemeConfig;
   background: BackgroundLayer;
+  isFrozen?: boolean;
   onSelect: () => void;
 }
 
-function SlidePeekBackground({ background }: { background: BackgroundLayer }) {
-  if (background.type === 'image') {
-    const mediaId = extractMediaIdFromSrc(background.source);
-    const imgSrc = mediaId ? getMediaThumbUrl(mediaId) : background.source;
-    return (
-      <img
-        src={imgSrc}
-        alt=""
-        loading="lazy"
-        decoding="async"
-        className="absolute inset-0 h-full w-full object-cover"
-      />
-    );
-  }
-  if (background.type === 'video') {
-    return (
-      <Surface tone="canvas" className="absolute inset-0 flex items-center justify-center">
-        <Film className="h-6 w-6 text-hover" strokeWidth={1.5} />
-      </Surface>
-    );
-  }
-  return <Surface tone="canvas" className="absolute inset-0" />;
+function buildPeekScreenState(
+  state: ScreenState,
+  slide: SlideItem,
+  slideIndex: number,
+  background: BackgroundLayer,
+): ScreenState {
+  const safeBackground: BackgroundLayer =
+    background.type === 'video' ? { ...background, type: 'color', source: '#0F172A' } : background;
+  return {
+    ...state,
+    background: safeBackground,
+    outputControl: {
+      ...state.outputControl,
+      blackout: false,
+      clearText: false,
+      showWallpaper: false,
+      freeze: false,
+    },
+    foreground: {
+      ...state.foreground,
+      content: slide.content,
+      secondaryContent: slide.secondaryContent,
+      reference: slide.reference,
+      secondaryReference: slide.secondaryReference,
+      imageUrl: slide.imageUrl,
+      slideIndex,
+    },
+  };
 }
 
 /**
- * Renderiza miniatura 16:9 fiel do slide adjacente usando imagem real ou fundo do tema atual.
+ * Renderiza miniatura 16:9 fiel do slide adjacente usando o mesmo `ProjectorScreen` do slide ativo e do Desktop.
  */
 export function AdjacentSlidePeekCard({
   slide,
   slideIndex,
-  isFrozen = false,
+  state,
+  projectorConfig,
+  globalTheme,
   background,
+  isFrozen = false,
   onSelect,
 }: AdjacentSlidePeekCardProps) {
-  const cleanLines = sanitizeSlideLines(slide.content);
   const label = String(slideIndex + 1).padStart(2, '0');
+  const peekState = buildPeekScreenState(state, slide, slideIndex, background);
 
   return (
     <Card
@@ -65,7 +76,7 @@ export function AdjacentSlidePeekCard({
       onClick={onSelect}
       aria-label={isFrozen ? `Ir para slide ${slideIndex + 1} (congelado)` : `Ir para slide ${slideIndex + 1}`}
       data-frozen={isFrozen ? 'true' : 'false'}
-      className="relative flex aspect-video w-full flex-col items-center justify-center overflow-hidden text-center"
+      className="relative aspect-video w-full overflow-hidden"
     >
       <Surface
         tone="canvas-subtle"
@@ -88,23 +99,13 @@ export function AdjacentSlidePeekCard({
           className="h-full w-full bg-scrim object-contain"
         />
       ) : (
-        <>
-          <SlidePeekBackground background={background} />
-          <Surface
-            tone="scrim-soft"
-            padding="md"
-            className="relative z-10 flex h-full w-full flex-col items-center justify-center text-center"
-          >
-            <p className="line-clamp-4 whitespace-pre-line text-xs font-semibold leading-snug text-foreground-strong drop-shadow-md">
-              {cleanLines.join('\n')}
-            </p>
-            {slide.reference && (
-              <span className="mt-1.5 font-mono text-2xs uppercase tracking-wider text-foreground-soft drop-shadow">
-                {slide.reference}
-              </span>
-            )}
-          </Surface>
-        </>
+        <ProjectorScreen
+          state={peekState}
+          stageState={null}
+          config={projectorConfig}
+          globalTheme={globalTheme}
+          isPreview={true}
+        />
       )}
     </Card>
   );
