@@ -63,11 +63,18 @@ export function useSlideHoldPreview(): UseSlideHoldPreviewResult {
     const handleRelease = () => {
       closeHoldPreview();
     };
+    const preventScrollWhileHeld = (event: TouchEvent) => {
+      event.preventDefault();
+    };
     window.addEventListener('pointerup', handleRelease);
-    window.addEventListener('pointercancel', handleRelease);
+    window.addEventListener('touchend', handleRelease);
+    window.addEventListener('touchcancel', handleRelease);
+    window.addEventListener('touchmove', preventScrollWhileHeld, { passive: false });
     return () => {
       window.removeEventListener('pointerup', handleRelease);
-      window.removeEventListener('pointercancel', handleRelease);
+      window.removeEventListener('touchend', handleRelease);
+      window.removeEventListener('touchcancel', handleRelease);
+      window.removeEventListener('touchmove', preventScrollWhileHeld);
     };
   });
 
@@ -99,7 +106,11 @@ export function useSlideHoldPreview(): UseSlideHoldPreviewResult {
       closeHoldPreview();
     },
     onPointerCancel: () => {
-      closeHoldPreview();
+      // Only cancel a pending hold timer; once open, keep the preview visible until finger lifts (pointerup/touchend).
+      if (heldSlide.value === null) {
+        clearTimer();
+        startPosRef.current = null;
+      }
     },
     onContextMenu: (event: React.MouseEvent<HTMLElement>) => {
       event.preventDefault();
