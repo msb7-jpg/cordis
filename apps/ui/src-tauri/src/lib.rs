@@ -72,7 +72,7 @@ fn write_text_file(path: String, content: String) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn open_devtools(app_handle: AppHandle) -> Result<(), String> {
+fn open_devtools(app_handle: tauri::AppHandle) -> Result<(), String> {
     #[cfg(any(debug_assertions, feature = "devtools"))]
     {
         if let Some(main_win) = app_handle.get_webview_window("main") {
