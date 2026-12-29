@@ -49,6 +49,7 @@ export function useBibleStudioController(options: UseBibleStudioControllerOption
   const testamentFilter = useSignal<BibleTestamentFilter>('ALL');
   const bookDisplayMode = useSignal<BibleBookDisplayMode>('ABBREV');
   const currentLookup = useSignal<BibleLookupResponse | null>(null);
+  const optimisticLive = useSignal<{ chapterKey: string; verse: number } | null>(null);
   const isLoadingChapter = useSignal(false);
   const feedbackMessage = useSignal<string | null>(null);
 
@@ -70,7 +71,17 @@ export function useBibleStudioController(options: UseBibleStudioControllerOption
   });
 
   const meta = resolveLookupMeta(currentLookup.value, allBooks, range);
-  const liveVerseNumber = resolveLiveVerseNumber(options.state, currentLookup.value);
+  const serverLiveVerse = resolveLiveVerseNumber(options.state, currentLookup.value);
+  const currentChapterKey = currentLookup.value
+    ? `${currentLookup.value.version}:${currentLookup.value.book}:${currentLookup.value.chapter}`
+    : '';
+  const liveVerseNumber =
+    optimisticLive.value && optimisticLive.value.chapterKey === currentChapterKey
+      ? optimisticLive.value.verse
+      : serverLiveVerse;
+  const setOptimisticLiveVerse = (verse: number | null) => {
+    optimisticLive.value = verse !== null && currentChapterKey ? { chapterKey: currentChapterKey, verse } : null;
+  };
   const handleAddReferenceToLiturgy = (reference: string) => {
     options.onAddToLiturgy(reference, selectedVersion.value, dualVersion.value || undefined);
     feedbackMessage.value = `Adicionado ao Roteiro: ${reference}`;
@@ -91,6 +102,7 @@ export function useBibleStudioController(options: UseBibleStudioControllerOption
     setDualVersion: nextDual => (dualVersion.value = nextDual),
     selectSingleVerse: range.selectSingle,
     extendVerseRange: range.extendTo,
+    setOptimisticLiveVerse,
     openChapter,
     onSelectWorkspaceLookup: options.onSelectWorkspaceLookup,
     onProjectLookup: options.onProjectLookup,
@@ -108,6 +120,9 @@ export function useBibleStudioController(options: UseBibleStudioControllerOption
     selectedVersion,
     dualVersion,
     feedbackMessage,
+    optimisticLive,
+    serverLiveVerse,
+    currentChapterKey,
     suggestBookNumber: suggestData?.selectedBookNumber,
     suggestChapter: suggestData?.parsedChapter,
     suggestVerseStart: suggestData?.parsedVerseStart,

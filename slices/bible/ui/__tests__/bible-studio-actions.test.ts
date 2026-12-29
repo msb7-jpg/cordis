@@ -58,6 +58,7 @@ const SAMPLE_LOOKUP: BibleLookupResponse = {
 
 function createActions(overrides?: { selectedStart?: number; selectedEnd?: number; liveVerseNumber?: number | null }) {
   const selectSingleVerse = mock(() => undefined);
+  const setOptimisticLiveVerse = mock(() => undefined);
   const openChapter = mock(async () => undefined);
   const onSelectWorkspaceLookup = mock(() => undefined);
   const onProjectLookup = mock(() => undefined);
@@ -81,6 +82,7 @@ function createActions(overrides?: { selectedStart?: number; selectedEnd?: numbe
     setDualVersion: () => undefined,
     selectSingleVerse,
     extendVerseRange: () => undefined,
+    setOptimisticLiveVerse,
     openChapter,
     onSelectWorkspaceLookup,
     onProjectLookup,
@@ -88,18 +90,20 @@ function createActions(overrides?: { selectedStart?: number; selectedEnd?: numbe
     onAddReferenceToLiturgy: () => undefined,
   });
 
-  return { actions, selectSingleVerse, openChapter, onSelectWorkspaceLookup, onProjectLookup };
+  return { actions, selectSingleVerse, setOptimisticLiveVerse, openChapter, onSelectWorkspaceLookup, onProjectLookup };
 }
 
 describe('buildBibleStudioActions.handleStepVerse', () => {
   it('avança a partir do versículo ao vivo e projeta imediatamente o próximo versículo', () => {
-    const { actions, selectSingleVerse, onSelectWorkspaceLookup, onProjectLookup } = createActions({
-      liveVerseNumber: 2,
-      selectedStart: 1,
-    });
+    const { actions, selectSingleVerse, setOptimisticLiveVerse, onSelectWorkspaceLookup, onProjectLookup } =
+      createActions({
+        liveVerseNumber: 2,
+        selectedStart: 1,
+      });
 
     actions.handleStepVerse(1);
 
+    expect(setOptimisticLiveVerse).toHaveBeenCalledWith(3);
     expect(selectSingleVerse).toHaveBeenCalledWith(3);
     expect(onSelectWorkspaceLookup).toHaveBeenCalledWith(SAMPLE_LOOKUP, 2);
     expect(onProjectLookup).toHaveBeenCalledWith(SAMPLE_LOOKUP, 2);
