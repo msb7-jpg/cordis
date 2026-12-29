@@ -1,10 +1,10 @@
 /**
  * @module apps/ui/src/components/ui/motion/SlidingHighlight
- * @description Indicador deslizante reutilizável (`layoutId`) que anima a transição de destaque entre linhas/cards irmãos.
+ * @description Destaque reutilizável com fade in/out suave via GPU (`opacity`) para linhas e cards ativos.
  */
 
-import { useId, type ReactNode } from 'react';
-import { LayoutGroup, m } from 'motion/react';
+import type { ReactNode } from 'react';
+import { AnimatePresence, m } from 'motion/react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@ui/lib/utils';
 import { STUDIO_TRANSITION } from './tokens';
@@ -28,7 +28,7 @@ const slidingHighlightVariants = cva('pointer-events-none absolute inset-0 z-0 b
 });
 
 /**
- * Propriedades do escopo que isola transições `layoutId` entre listas irmãs.
+ * Propriedades do escopo de destaque entre listas irmãs.
  */
 export interface SlidingHighlightScopeProps {
   scopeId?: string;
@@ -36,39 +36,45 @@ export interface SlidingHighlightScopeProps {
 }
 
 /**
- * Propriedades do destaque deslizante renderizado dentro de um card/linha `relative`.
+ * Propriedades do destaque renderizado dentro de um card/linha `relative`.
  */
 export interface SlidingHighlightProps extends VariantProps<typeof slidingHighlightVariants> {
-  layoutId: string;
+  /** Mantido opcionalmente para compatibilidade sem acionar travessia `layoutId`. */
+  layoutId?: string;
+  /** Controla visibilidade com fade in/out suave (`opacity`). */
+  active?: boolean;
   className?: string;
 }
 
-const RADIUS_PX: Record<'md' | 'xl', number> = {
-  md: 6,
-  xl: 12,
-};
-
 /**
- * Agrupa irmãos com `SlidingHighlight` para evitar colisões de `layoutId` entre múltiplos painéis na mesma tela.
+ * Agrupa irmãos que utilizam `SlidingHighlight`.
  */
-export function SlidingHighlightScope({ scopeId, children }: SlidingHighlightScopeProps) {
-  const generatedId = useId();
-  return <LayoutGroup id={scopeId ?? generatedId}>{children}</LayoutGroup>;
+export function SlidingHighlightScope({ children }: SlidingHighlightScopeProps) {
+  return <>{children}</>;
 }
 
 /**
- * Renderiza uma moldura absoluta que desliza suavemente (transform/scale via GPU) até o item ativo.
+ * Renderiza uma moldura absoluta que entra e sai com fade suave (`opacity`) sem atravessar a tela.
  */
-export function SlidingHighlight({ layoutId, tone = 'positive', radius = 'xl', className }: SlidingHighlightProps) {
-  const resolvedRadius = radius ?? 'xl';
+export function SlidingHighlight({
+  active = true,
+  tone = 'positive',
+  radius = 'xl',
+  className,
+}: SlidingHighlightProps) {
   return (
-    <m.span
-      layoutId={layoutId}
-      aria-hidden="true"
-      data-slot="sliding-highlight"
-      transition={STUDIO_TRANSITION.tabSpring}
-      style={{ borderRadius: RADIUS_PX[resolvedRadius] }}
-      className={cn(slidingHighlightVariants({ tone, radius: resolvedRadius }), className)}
-    />
+    <AnimatePresence initial={false}>
+      {active && (
+        <m.span
+          key="highlight"
+          aria-hidden="true"
+          data-slot="sliding-highlight"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1, transition: STUDIO_TRANSITION.fast }}
+          exit={{ opacity: 0, transition: STUDIO_TRANSITION.micro }}
+          className={cn(slidingHighlightVariants({ tone, radius: radius ?? 'xl' }), className)}
+        />
+      )}
+    </AnimatePresence>
   );
 }
