@@ -338,7 +338,6 @@ export class MediaRepository {
       scope,
       sizeBytes: contentBuffer.byteLength,
       mimeType: resolveMimeType(fileExt),
-      resolution: mediaType === 'AUDIO' ? undefined : '1920x1080',
       tags: [mediaType.toLowerCase(), scope.toLowerCase(), fileExt.replace('.', '')],
     };
     this.upsertMediaItem(createdItem);

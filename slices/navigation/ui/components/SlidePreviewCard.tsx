@@ -30,6 +30,8 @@ interface SlidePreviewCardProps {
   onClick?: () => void;
   /** Callback de duplo clique. */
   onDoubleClick?: () => void;
+  /** Callback de menu de contexto (botão direito). */
+  onContextMenu?: (event: React.MouseEvent) => void;
   /** Classes CSS adicionais. */
   className?: string;
 }
@@ -45,6 +47,7 @@ interface ResolvedSlideCardProps {
   className: string;
   onClick?: () => void;
   onDoubleClick?: () => void;
+  onContextMenu?: (event: React.MouseEvent) => void;
 }
 
 function SlideIndexPill({ slideNumber }: { slideNumber: number }) {
@@ -72,6 +75,7 @@ function DetailedSlideCard(props: ResolvedSlideCardProps) {
       interactive={props.isInteractive}
       onClick={props.onClick}
       onDoubleClick={props.onDoubleClick}
+      onContextMenu={props.onContextMenu}
       className={`group relative overflow-hidden ${props.className}`}
     >
       <SlideIndexPill slideNumber={props.slideNumber} />
@@ -122,6 +126,7 @@ function CompactSlideCard(props: ResolvedSlideCardProps) {
       interactive={props.isInteractive}
       onClick={props.onClick}
       onDoubleClick={props.onDoubleClick}
+      onContextMenu={props.onContextMenu}
       className={`group relative overflow-hidden ${props.className}`}
     >
       <SlideIndexPill slideNumber={props.slideNumber} />
@@ -183,6 +188,7 @@ export function SlidePreviewCard({
   variant = 'compact',
   onClick,
   onDoubleClick,
+  onContextMenu,
   className = '',
 }: SlidePreviewCardProps) {
   const resolved: ResolvedSlideCardProps = {
@@ -196,6 +202,7 @@ export function SlidePreviewCard({
     className,
     onClick,
     onDoubleClick,
+    onContextMenu,
   };
 
   return variant === 'detailed' ? <DetailedSlideCard {...resolved} /> : <CompactSlideCard {...resolved} />;

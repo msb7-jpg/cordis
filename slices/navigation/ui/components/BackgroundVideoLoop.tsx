@@ -5,6 +5,7 @@
 
 import type { BackgroundLayer } from '@cordis/core';
 import { Surface } from '@ui/components/ui/surface';
+import { BlurredFillImage } from './BlurredFillImage';
 import { useBackgroundVideo } from '../hooks/useBackgroundVideo';
 
 /**
@@ -15,6 +16,7 @@ interface BackgroundVideoLoopProps {
   crossfadeDurationMs?: number;
   isPreview?: boolean;
   isFullscreenMedia?: boolean;
+  useBlurFill?: boolean;
 }
 
 interface DoubleBufferedVideoProps {
@@ -111,6 +113,7 @@ export function BackgroundVideoLoop({
   crossfadeDurationMs = 200,
   isPreview = false,
   isFullscreenMedia = false,
+  useBlurFill = isFullscreenMedia,
 }: BackgroundVideoLoopProps) {
   const { activeBuffer, containerRef, previewVideoRef, fullscreenVideoRef, videoRefA, videoRefB } = useBackgroundVideo({
     background,
@@ -129,6 +132,13 @@ export function BackgroundVideoLoop({
   }
 
   if (background.type === 'image') {
+    if (useBlurFill) {
+      return (
+        <div className="absolute inset-0">
+          <BlurredFillImage src={background.source} />
+        </div>
+      );
+    }
     return (
       <img
         src={background.source}

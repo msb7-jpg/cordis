@@ -114,6 +114,18 @@ describe('resolveAmbientGlowState', () => {
 
     expect(glow.imageUrl).toBe('https://cdn.example.com/song-red-bg.jpg');
   });
+
+  it('exibe o glow do wallpaper global em modo EMPTY mesmo sem pressionar F3', () => {
+    const state = makeState({
+      mode: 'EMPTY',
+      background: { type: 'color', source: '#000000', loop: true, muted: true },
+    });
+
+    const glow = resolveAmbientGlowState(state, state, THEME_WITH_WALLPAPER);
+
+    expect(glow.imageUrl).toBe('https://cdn.example.com/wallpaper-sunset.jpg');
+    expect(glow.glowKey).toBe('img:https://cdn.example.com/wallpaper-sunset.jpg');
+  });
 });
 
 describe('PreviewAmbientGlow', () => {

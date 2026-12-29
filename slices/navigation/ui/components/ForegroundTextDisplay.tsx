@@ -10,6 +10,7 @@ import { sanitizeSlideLines } from '../../contracts/text-sanitizer';
 import { useAutoFitContainer } from '../hooks/useAutoFitContainer';
 import type { ProjectorDisplayConfig, TextAlignment } from '../../contracts/projector-contracts';
 import { DEFAULT_PROJECTOR_CONFIG } from '../../contracts/projector-contracts';
+import { BlurredFillImage } from './BlurredFillImage';
 import { DualBibleColumns } from './DualBibleColumns';
 import { SongCoverDisplay } from './SongCoverDisplay';
 
@@ -169,7 +170,7 @@ export function ForegroundTextDisplay({
   if (foreground.imageUrl) {
     return (
       <Surface tone="scrim" className="relative z-30 flex h-full w-full items-center justify-center select-none">
-        <img src={foreground.imageUrl} alt={foreground.title || 'Slide'} className="h-full w-full object-contain" />
+        <BlurredFillImage src={foreground.imageUrl} alt={foreground.title || 'Slide'} />
       </Surface>
     );
   }

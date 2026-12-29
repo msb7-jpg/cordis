@@ -29,7 +29,7 @@ export function PreviewAmbientGlow({ state, globalTheme = null }: PreviewAmbient
     <div
       aria-hidden="true"
       data-testid="preview-ambient-glow"
-      className="ambient-aura-mask pointer-events-none absolute -inset-4 overflow-hidden"
+      className="ambient-aura-mask pointer-events-none absolute -inset-1 overflow-hidden"
     >
       <PresencePanel contentKey={glowKey} speed="ambient" mode="sync" className="absolute inset-0">
         {imageUrl ? (
@@ -38,10 +38,10 @@ export function PreviewAmbientGlow({ state, globalTheme = null }: PreviewAmbient
             alt=""
             loading="lazy"
             decoding="async"
-            className="h-full w-full scale-140 object-cover opacity-45 brightness-110 saturate-150 blur-3xl"
+            className="h-full w-full scale-105 object-cover opacity-35 brightness-110 saturate-150 blur-2xl"
           />
         ) : (
-          <Surface tone={fallbackTone} dimmed="subtle" blur="2xl" className="h-full w-full scale-110" />
+          <Surface tone={fallbackTone} dimmed="subtle" blur="2xl" className="h-full w-full" />
         )}
       </PresencePanel>
     </div>
