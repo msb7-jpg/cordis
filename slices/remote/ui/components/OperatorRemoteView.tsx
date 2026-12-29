@@ -10,6 +10,7 @@ import {
   ChevronLeft,
   ChevronRight,
   EyeOff,
+  Image as ImageIcon,
   ListMusic,
   LyricsOff,
   MonitorOff,
@@ -43,7 +44,7 @@ function OperatorOutputPills({
   dispatch: (command: ActionCommand) => void;
 }) {
   return (
-    <div className="grid grid-cols-3 gap-2">
+    <div className="grid grid-cols-4 gap-2">
       <Button
         size="tile"
         variant={outputControl.blackout ? 'subtle' : 'secondary'}
@@ -60,7 +61,17 @@ function OperatorOutputPills({
         onClick={() => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'clearText' })}
       >
         <LyricsOff className="h-5 w-5 shrink-0" strokeWidth={1.75} />
-        <span>Ocultar letra</span>
+        <span>Ocultar</span>
+      </Button>
+      <Button
+        size="tile"
+        variant={outputControl.showWallpaper ? 'subtle' : 'secondary'}
+        aria-pressed={outputControl.showWallpaper}
+        aria-label="Papel de parede"
+        onClick={() => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'showWallpaper' })}
+      >
+        <ImageIcon className="h-5 w-5 shrink-0" strokeWidth={1.75} />
+        <span>Fundo</span>
       </Button>
       <Button
         size="tile"
