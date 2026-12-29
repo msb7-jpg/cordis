@@ -43,33 +43,22 @@ bug when clicking to go to next verse if u have a selectred but not active item 
 
 - janela no linux nao ta com bordas arredondadas (no app image, sera q o msm pode ta acontecendo com outros?)
 
+- start planning the animated backgrounds studio, where basically we will embbed webgl gsl code into our app and have this window where we have multiple options of backgrounds with full control over the animations, and can export directly into a .webm inside our backgrounds folder, see a few options at
 
-## Pendente de Validação em Hardware / SO Real
+/home/miguelsb/workspace/cordis/chromatic_flame_projection_studio.html
+docs/notes/integrating_modular_glsl_shaders_in_react_vite.md
+cordis_motor_webgl_de_fundos_volum_tricos.html
+https://www.keplerbrowser.com/tools/shader-background-generator
 
-- [ ] Validar **ícone de desinstalação NSIS** em build Windows real.
-- [ ] Validar **fullscreen automático no 2º monitor** no runtime Tauri com monitor secundário conectado:
-  - **Auto present (como no Holyrics):** O app não está ativando a apresentação automaticamente no segundo monitor ao iniciar, como faz o Holyrics.
-  - **Nomes amigáveis dos monitores:** Na modal de "Configuração de Monitores & Projetor", os nomes reais/amigáveis dos monitores (EDID/modelo como Dell, LG, Epson) não estão aparecendo, exibindo apenas identificadores genéricos (`Monitor 1 (\\.\DISPLAY1)` e `Saída 2 (\\.\DISPLAY2)`).
-- [ ] **Sincronização em tempo real entre CLI e UI (Roteiro / Ordem do Culto):**
-  - Quando a CLI executa comandos de mutação (`liturgy add-note`, `remove`, `quick-text` com `addToLiturgy`), o daemon e a projeção ao vivo atualizam via WebSocket FSM, mas a lista da "ORDEM DO CULTO" na UI fica desatualizada devido ao cache (`staleTime: 5 min`) do TanStack Query.
-  - Implementar evento WebSocket (ex.: `LITURGY_UPDATED`) para invalidar a query e recarregar a lista na UI automaticamente quando a CLI alterar o roteiro, e/ou disponibilizar opção/botão de refresh explícito na interface.
-- [ ] **Comportamento do ESC para parar apresentação (Paridade com Holyrics):**
-  - Não está sendo possível reproduzir o mesmo comportamento do Holyrics ao pressionar `ESC` para interromper/parar a apresentação ativa quando o app/janela está em foco.
-  - Necessária investigação aprofundada para mapear exatamente como o Holyrics original trata o `ESC` (se limpa a saída, fecha overlays, desseleciona o item atual ou se comporta diferente dependendo de qual elemento/janela detém o foco), garantindo que essa parte fique estritamente pareada com o Holyrics.
-- [ ] **Redundância e conflito de configuração de fonte (Exibição vs. Tema):**
-  - Em "Configuração de Monitores & Projetor" (Exibição) existe a opção de configurar a "Fonte de Saída" (ex.: Inter), enquanto nas configurações de "Tema" também é possível configurar a tipografia/fonte.
-  - Não fica claro qual configuração prevalece (ou se uma sobrescreve a outra) e ter o mesmo controle em dois lugares gera atrito e confusão; é preciso unificar ou definir uma hierarquia clara de precedência (ex.: tema define o padrão e exibição atua apenas como override global, ou remover a seleção de fonte da tela de monitores).
-- [ ] **Notificações em excesso na Calibração do Projetor:**
-  - Clicar nos botões direcionais de ajuste fino (setas / centralizar `0,0`) ou arrastar os sliders de deslocamento/zoom na modal de Monitores dispara uma notificação ("Configuração de monitor aplicada.") a cada clique, gerando empilhamento de toasts poluindo a tela.
-  - Ajustar para não disparar toast a cada micro-ajuste, ou aplicar debounce/notificar apenas ao clicar em "Aplicar Configurações".
-- [ ] **Design dos Sliders de Calibração (barras verticais / marcadores vintage):**
-  - Avaliar substituir ou estilizar o slider liso atual por um modelo com marcadores/barras verticais ao longo do trilho (estilo réguas de volume ou equalizadores clássicos), facilitando a percepção de escala e pontos de referência para o usuário saber onde clicar.
-- [ ] **Vazamento de diálogos e atalhos nativos do Microsoft Edge (WebView2/Tauri):**
-  - O atalho `Ctrl + Shift + R` (e potencialmente outros aceleradores nativos) está abrindo o diálogo nativo do Microsoft Edge.
-  - Realizar varredura completa nos atalhos do WebView2/runtime para bloquear atalhos e diálogos nativos do navegador (`Ctrl+Shift+R`, `Ctrl+P`, `F7`, menus de contexto nativos, etc.), garantindo que nenhuma interface nativa de browser vaze no aplicativo empacotado.
-- [ ] **Substituição da barra de rolagem nativa no carrossel inferior de slides:**
-  - O carrossel inferior de slides ao vivo (`LiveSlideStrip`) está usando barra horizontal nativa (`overflow-x-auto` em `div` comum).
-  - Substituir pela primitiva customizada `ScrollArea` com `orientation="horizontal"` de [`apps/ui/src/components/ui/scroll-area.tsx`](../../apps/ui/src/components/ui/scroll-area.tsx), mantendo o padrão visual e de acessibilidade do design system.
+vamos notar q nosso codigo webgl gsls deve ser limpo, nomes claros, padrao de sem raw expressions nested, tudo sao variaveis e a gnt ve a interacao entre as variaveis, funcoes com boas descricoes e nomes, no godfiles ou god functions entende? reutilizar oq for conveniente, e um modulo especifico pra isso no nosso app tb
+plugin do vite ta autorizado
+
+- mesma coisa para as transicoes de slide, pensei talez em opcoes como transicoes pra pptx e outros, e transicoes pra musicas que obviamente devem ser separadas do resto, veja 
+frozen_slide_projection_card_1.tsx and pls not that not all transitions may make sense for this church projection app, so only the suitable ones
+
+- auto present on seconday ainda nao ta funcionando, precisamos btw de alguma forma de inspecionar e debuggar uma versão final ja dos artifacts do cordis pra encontrar os problemas relacionados
+
+- **Auto present (como no Holyrics):** O app não está ativando a apresentação automaticamente no segundo monitor ao iniciar, como faz o Holyrics.
 
 ---
 
