@@ -19,6 +19,7 @@ export interface LiturgyProjectionOptions {
   onProjectMedia?: (item: MediaItem) => void;
   onSelectBackground?: (background: BackgroundLayer) => void;
   onSelectPptxDeck?: (deck: PptxPresentation) => void;
+  onProjectPptxDeck?: (deck: PptxPresentation) => void;
 }
 
 /** Opções e handlers para a aba de músicas e letras. */

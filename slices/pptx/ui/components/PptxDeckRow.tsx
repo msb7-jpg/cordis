@@ -22,8 +22,7 @@ interface PptxDeckRowProps {
   isMarqueeActive: boolean;
   onItemClick: (id: string, event: React.MouseEvent) => { handledAsMultiSelect: boolean };
   onSelectDeck?: (deck: PptxPresentation) => void;
-  onDeleteDeck: (deckId: string) => void;
-  onRerenderDeck?: (deckId: string) => void;
+  onProjectDeck?: (deck: PptxPresentation) => void;
   onOpenContextMenu: (posX: number, posY: number, isBatch: boolean) => void;
 }
 
@@ -71,6 +70,7 @@ export function PptxDeckRow({
   isMarqueeActive,
   onItemClick,
   onSelectDeck,
+  onProjectDeck,
   onOpenContextMenu,
 }: PptxDeckRowProps) {
   const isTextFallback = deck.renderEngine === 'text_fallback';
@@ -130,6 +130,10 @@ export function PptxDeckRow({
         const { handledAsMultiSelect } = onItemClick(deck.id, event);
         if (handledAsMultiSelect) return;
         onSelectDeck?.(deck);
+      }}
+      onDoubleClick={() => {
+        if (isMarqueeActive) return;
+        onProjectDeck?.(deck);
       }}
       className="group relative flex flex-col overflow-hidden"
     >

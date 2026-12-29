@@ -37,6 +37,7 @@ function renderTabBody(
     onProjectMedia,
     onSelectBackground,
     onSelectPptxDeck,
+    onProjectPptxDeck,
   } = projection;
   const activeTab = tabs.activeTab.value;
   const direction = tabs.slideDirection.value;
@@ -100,6 +101,7 @@ function renderTabBody(
       <PptxFilesPanel
         contentDirection={direction}
         onSelectDeck={onSelectPptxDeck}
+        onProjectDeck={onProjectPptxDeck}
         onAddToLiturgy={deck => {
           controller.handleAddCustomItem({
             id: `item-pptx-${Date.now()}`,

@@ -21,6 +21,7 @@ import { buildPptxMenuActions, type PptxPanelController } from './pptx-files-men
 /** Propriedades do painel de arquivos PPTX e PDF. */
 interface PptxFilesPanelProps {
   onSelectDeck?: (deck: PptxPresentation) => void;
+  onProjectDeck?: (deck: PptxPresentation) => void;
   onAddToLiturgy?: (deck: PptxPresentation) => void;
   contentDirection?: PresenceDirection;
 }
@@ -49,7 +50,12 @@ function renderPptxContextMenu(
 /**
  * Painel de arquivos (.pptx / .pdf) padronizado com persistência real em `assets/media/files/`.
  */
-export function PptxFilesPanel({ onSelectDeck, onAddToLiturgy, contentDirection = 'none' }: PptxFilesPanelProps) {
+export function PptxFilesPanel({
+  onSelectDeck,
+  onProjectDeck,
+  onAddToLiturgy,
+  contentDirection = 'none',
+}: PptxFilesPanelProps) {
   const { fileInputRef, scrollContainerRef, ...controller } = usePptxFilesController();
   const previewDeck = useSignal<PptxPresentation | null>(null);
   const isEmpty = controller.immediateChildFolders.length === 0 && controller.filteredDecks.length === 0;
@@ -161,8 +167,7 @@ export function PptxFilesPanel({ onSelectDeck, onAddToLiturgy, contentDirection 
                         isMarqueeActive={controller.isMarqueeActive}
                         onItemClick={controller.handleItemClick}
                         onSelectDeck={onSelectDeck}
-                        onDeleteDeck={deckId => void controller.handleDeleteDeck(deckId)}
-                        onRerenderDeck={deckId => void controller.handleRerenderDeck(deckId)}
+                        onProjectDeck={onProjectDeck}
                         onOpenContextMenu={(posX, posY, isBatch) => {
                           controller.setContextMenu(
                             isBatch ? { mode: 'batch', posX, posY } : { mode: 'item', posX, posY, deck },
