@@ -10,6 +10,7 @@ import { SlidingHighlight, SlidingHighlightScope } from '@ui/components/ui/motio
 import { Surface } from '@ui/components/ui/surface';
 import type { BibleLookupResponse, BibleVerse } from '../../contracts/bible-contracts';
 import { useBibleVersionsQuery } from '../queries/bible-queries';
+import { useScrollToSelectedVerse } from '../hooks/useScrollToSelectedVerse';
 import { useVerseRangeSelection } from '../hooks/useVerseRangeSelection';
 import {
   formatVerseSelectionReference,
@@ -67,6 +68,7 @@ function BibleVerseRowCard({
       gap="sm"
       interactive
       draggable
+      data-verse-number={verseItem.verse}
       onDragStart={onDragStart}
       onClick={event => onClick(event.shiftKey)}
       onDoubleClick={onDoubleClick}
@@ -100,6 +102,9 @@ export function BibleVerseGrid(props: BibleVerseGridProps) {
   const { activeBible, activeSlideIndex, isLiveOnScreen, focusedIndex, dualVersion, onAddToLiturgy } = props;
   const resetKey = `${activeBible.version}:${activeBible.book}:${activeBible.chapter}`;
   const range = useVerseRangeSelection(resetKey);
+  const liveVerseNumber =
+    isLiveOnScreen && activeSlideIndex !== undefined ? (activeBible.verses[activeSlideIndex]?.verse ?? null) : null;
+  const scrollContainerRef = useScrollToSelectedVerse(liveVerseNumber, resetKey);
   const versionsQuery = useBibleVersionsQuery();
   const frozenSnapshot = useFrozenSnapshot();
   const isChapterFrozen =
@@ -118,7 +123,7 @@ export function BibleVerseGrid(props: BibleVerseGridProps) {
   const versionBadge = `${activeBible.version}${activeBible.dualVersion && hasSecondaryVerses ? ` + ${activeBible.dualVersion}` : ''}`;
 
   return (
-    <div className="flex flex-col gap-1">
+    <div ref={scrollContainerRef} className="flex flex-col gap-1">
       <BibleVerseGridHeader
         reference={activeBible.reference}
         versionBadge={versionBadge}

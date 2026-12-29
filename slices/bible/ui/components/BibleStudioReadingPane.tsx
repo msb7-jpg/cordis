@@ -39,7 +39,7 @@ export function BibleStudioReadingPane() {
   const selectedRange = range.selectedRange;
 
   const chapterKey = lookup ? `${lookup.version}:${lookup.book}:${lookup.chapter}` : '';
-  const scrollContainerRef = useScrollToSelectedVerse(selectedRange?.start ?? null, chapterKey);
+  const scrollContainerRef = useScrollToSelectedVerse(liveVerseNumber ?? selectedRange?.start ?? null, chapterKey);
   const secondaryByVerse = new Map((lookup?.secondaryVerses ?? []).map(secondary => [secondary.verse, secondary]));
   if (hasKeywordSearch) {
     return (
