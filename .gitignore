@@ -53,6 +53,8 @@ Holyrics/
 data/
 apps/daemon/assets/
 apps/daemon/data/
+apps/daemon/.cordis-cache/
+apps/daemon/.trash/
 apps/daemon/automation.json
 apps/daemon/culto.json
 apps/daemon/keybindings.json
