@@ -74,6 +74,15 @@
       "scaleY": 1
     }
   },
+  "broadcast": {
+    "lowerThirdStyle": "classic",
+    "textAlignment": "center",
+    "fontFamily": "system-ui, -apple-system, sans-serif",
+    "fontSize": 48,
+    "fontWeight": "bold",
+    "textColor": "#FACC15",
+    "backgroundOpacity": 0.6
+  },
 
   // ── Projetor HDMI & Calibração ─────────────────────────────────────────
   // "projector": {
