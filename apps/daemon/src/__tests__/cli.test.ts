@@ -134,6 +134,19 @@ describe('Cordis Headless CLI (apps/daemon/src/cli.ts)', () => {
           });
         }
 
+        if (url.pathname === '/api/remote/info' && req.method === 'GET') {
+          return Response.json({
+            ok: true,
+            data: {
+              lanIp: '192.168.1.10',
+              port: 4040,
+              preacherUrl: 'http://192.168.1.10:3000/remote/preacher?token=prc_test',
+              operatorUrl: 'http://192.168.1.10:3000/remote/operator?token=opr_test',
+              stageUrl: 'http://192.168.1.10:3000/stage',
+            },
+          });
+        }
+
         return new Response('Not Found', { status: 404 });
       },
     });
@@ -281,6 +294,26 @@ describe('Cordis Headless CLI (apps/daemon/src/cli.ts)', () => {
     const json = JSON.parse(stdout);
     expect(json.ok).toBe(true);
     expect(json.message).toContain('flow-obs');
+  });
+
+  it('exibe URLs de acesso remoto com cordis remote info (texto e --json)', async () => {
+    const textResult = await runCli(['remote', 'info']);
+    expect(textResult.code).toBe(0);
+    expect(textResult.stdout).toContain('http://192.168.1.10:3000/remote/preacher?token=prc_test');
+    expect(textResult.stdout).toContain('http://192.168.1.10:3000/remote/operator?token=opr_test');
+    expect(textResult.stdout).toContain('http://192.168.1.10:3000/stage');
+    expect(textResult.stdout).not.toContain('undefined');
+
+    const jsonResult = await runCli(['remote', 'info', '--json']);
+    expect(jsonResult.code).toBe(0);
+    const json = JSON.parse(jsonResult.stdout) as {
+      ok: boolean;
+      data: { preacherUrl: string; operatorUrl: string; stageUrl: string };
+    };
+    expect(json.ok).toBe(true);
+    expect(json.data.preacherUrl).toBe('http://192.168.1.10:3000/remote/preacher?token=prc_test');
+    expect(json.data.operatorUrl).toBe('http://192.168.1.10:3000/remote/operator?token=opr_test');
+    expect(json.data.stageUrl).toBe('http://192.168.1.10:3000/stage');
   });
 
   it('falha com INVALID_RESPONSE quando servidor responde HTTP 200 em texto plano', async () => {

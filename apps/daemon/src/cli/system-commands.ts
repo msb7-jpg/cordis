@@ -192,19 +192,23 @@ const STAGE_SUBCOMMANDS: Record<string, CliCommandHandler> = {
 
 async function handleRemoteInfo(context: CliContext): Promise<boolean> {
   const result = await requestApi<{
-    lanIp: string;
-    port: number;
-    preacherUrl: string;
-    operatorUrl: string;
-    stageUrl: string;
+    ok: boolean;
+    data: {
+      lanIp: string;
+      port: number;
+      preacherUrl: string;
+      operatorUrl: string;
+      stageUrl: string;
+    };
   }>(context, '/api/remote/info');
   if (context.isJson) {
     console.log(JSON.stringify(result, null, 2));
   } else {
+    const info = result.data;
     console.log('\n\x1b[1m--- ACESSO REMOTO LAN (QR / TOKENS) ---\x1b[0m');
-    console.log(`Pregador (Passador):  \x1b[36m${result.preacherUrl}\x1b[0m`);
-    console.log(`Operador Mobile:      \x1b[33m${result.operatorUrl}\x1b[0m`);
-    console.log(`Stage View (Palco):   \x1b[32m${result.stageUrl}\x1b[0m\n`);
+    console.log(`Pregador (Passador):  \x1b[36m${info.preacherUrl}\x1b[0m`);
+    console.log(`Operador Mobile:      \x1b[33m${info.operatorUrl}\x1b[0m`);
+    console.log(`Stage View (Palco):   \x1b[32m${info.stageUrl}\x1b[0m\n`);
   }
   return true;
 }
