@@ -58,6 +58,8 @@ export function useSlideStageCarousel(options: UseSlideStageCarouselOptions): Us
   const settleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isProgrammaticRef = useRef(false);
   const lastDispatchedRef = useRef(activeSlideIndex);
+  const pendingTargetRef = useRef<number | null>(null);
+  const programmaticTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const centerSlideElement = useCallback((slideIndex: number, behavior: ScrollBehavior) => {
     const container = carouselRef.current;
@@ -68,14 +70,23 @@ export function useSlideStageCarousel(options: UseSlideStageCarouselOptions): Us
     const targetLeft = Math.max(0, target.offsetLeft - (container.clientWidth - target.offsetWidth) / 2);
     isProgrammaticRef.current = true;
     container.scrollTo({ left: targetLeft, behavior });
-    window.setTimeout(() => {
+    if (programmaticTimerRef.current !== null) {
+      clearTimeout(programmaticTimerRef.current);
+    }
+    programmaticTimerRef.current = setTimeout(() => {
       isProgrammaticRef.current = false;
-    }, 260);
+      programmaticTimerRef.current = null;
+    }, 450);
   }, []);
 
   useEffect(() => {
     lastDispatchedRef.current = activeSlideIndex;
     if (slideCount <= 1) return;
+    if (pendingTargetRef.current === activeSlideIndex) {
+      pendingTargetRef.current = null;
+      return;
+    }
+    pendingTargetRef.current = null;
     centerSlideElement(activeSlideIndex, 'smooth');
   }, [activeSlideIndex, slideCount, centerSlideElement]);
 
@@ -83,6 +94,9 @@ export function useSlideStageCarousel(options: UseSlideStageCarouselOptions): Us
     return () => {
       if (settleTimerRef.current !== null) {
         clearTimeout(settleTimerRef.current);
+      }
+      if (programmaticTimerRef.current !== null) {
+        clearTimeout(programmaticTimerRef.current);
       }
     };
   }, []);
@@ -114,6 +128,7 @@ export function useSlideStageCarousel(options: UseSlideStageCarouselOptions): Us
     (slideIndex: number) => {
       const clamped = Math.max(0, Math.min(slideIndex, slideCount - 1));
       lastDispatchedRef.current = clamped;
+      pendingTargetRef.current = clamped;
       centerSlideElement(clamped, 'smooth');
       if (clamped !== activeSlideIndex) {
         dispatch({ type: 'NAV_GOTO', slideIndex: clamped });

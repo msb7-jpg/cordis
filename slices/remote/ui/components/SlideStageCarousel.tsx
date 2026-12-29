@@ -118,10 +118,10 @@ export function SlideStageCarousel({
               {...getHoldHandlers({ slide, index, isActive, originSelector })}
               className={
                 isActive
-                  ? 'relative w-[88%] shrink-0 snap-center transition-transform duration-200'
+                  ? 'relative w-[88%] shrink-0 snap-center transition duration-200 ease-out'
                   : isFrozen
-                    ? 'w-[88%] shrink-0 snap-center scale-95 opacity-100 transition-transform duration-200'
-                    : 'w-[88%] shrink-0 snap-center scale-95 opacity-60 transition-transform duration-200'
+                    ? 'w-[88%] shrink-0 snap-center scale-95 opacity-100 transition duration-200 ease-out'
+                    : 'w-[88%] shrink-0 snap-center scale-95 opacity-60 transition duration-200 ease-out'
               }
             >
               {isActive ? (
@@ -148,6 +148,9 @@ export function SlideStageCarousel({
                 <AdjacentSlidePeekCard
                   slide={slide}
                   slideIndex={index}
+                  state={state}
+                  projectorConfig={projectorConfig}
+                  globalTheme={globalTheme}
                   isFrozen={isFrozen}
                   background={effectiveBackground}
                   onSelect={() => {
