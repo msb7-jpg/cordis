@@ -5,6 +5,7 @@
 
 import type { ActionCommand, SlideItem } from '@cordis/core';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
+import { buildBiblePresentationSlides } from '@slices/bible/contracts/bible-slide-helpers';
 import type { TextNoteCategory } from '@slices/liturgy/contracts/note-slide-helpers';
 import type { PptxPresentation, PptxRenderEngine } from '@slices/pptx/contracts/pptx-contracts';
 import type { Song } from '@slices/songs/contracts/song-contracts';
@@ -50,30 +51,7 @@ export interface MediaProjectInput {
   mediaType?: string;
 }
 
-function formatSingleVerseReference(book: string, chapter: number, verseNumber: number, version: string): string {
-  return `${book} ${chapter}:${verseNumber} · ${version}`;
-}
-
-/**
- * Monta o vetor indexado `SlideItem[]` a partir de uma consulta bíblica (suportando Dual Version - RF-14).
- *
- * @param lookup - Resposta da consulta bíblica.
- * @returns Lista de slides prontos para o `ForegroundLayer`.
- */
-function buildBibleSlides(lookup: BibleLookupResponse): SlideItem[] {
-  return lookup.verses.map((verseItem, verseIndex) => {
-    const secondaryVerse = lookup.secondaryVerses?.[verseIndex];
-    return {
-      content: [verseItem.text],
-      secondaryContent: secondaryVerse ? [secondaryVerse.text] : undefined,
-      reference: formatSingleVerseReference(lookup.book, lookup.chapter, verseItem.verse, lookup.version),
-      secondaryReference:
-        secondaryVerse && lookup.dualVersion
-          ? formatSingleVerseReference(lookup.book, lookup.chapter, secondaryVerse.verse, lookup.dualVersion)
-          : undefined,
-    };
-  });
-}
+const buildBibleSlides = buildBiblePresentationSlides;
 
 /**
  * Normaliza slides de uma apresentação PPTX para `SlideItem[]`.
