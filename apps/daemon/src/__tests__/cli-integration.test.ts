@@ -297,6 +297,24 @@ describe('CLI ↔ Daemon Real Integration', () => {
       const bgRes = await runCli(baseUrl, ['media', 'bg', mediaItem!.id, '--json']);
       expect(bgRes.code).toBe(0);
       expect(fsm.getState().background?.source).toBe(`/api/media/stream/${encodeURIComponent(mediaItem!.id)}`);
+
+      const remoteText = await runCli(baseUrl, ['remote', 'info']);
+      expect(remoteText.code).toBe(0);
+      expect(remoteText.stdout).toContain('/remote/preacher?token=');
+      expect(remoteText.stdout).toContain('/remote/operator?token=');
+      expect(remoteText.stdout).toContain('/stage');
+      expect(remoteText.stdout).not.toContain('undefined');
+
+      const remoteJson = await runCli(baseUrl, ['remote', 'info', '--json']);
+      expect(remoteJson.code).toBe(0);
+      const parsedRemote = JSON.parse(remoteJson.stdout) as {
+        ok: boolean;
+        data: { preacherUrl: string; operatorUrl: string; stageUrl: string };
+      };
+      expect(parsedRemote.ok).toBe(true);
+      expect(remoteText.stdout).toContain(parsedRemote.data.preacherUrl);
+      expect(remoteText.stdout).toContain(parsedRemote.data.operatorUrl);
+      expect(remoteText.stdout).toContain(parsedRemote.data.stageUrl);
     } finally {
       operator.socket.close();
       await waitForClientCount(baseUrl, 'operator', 0);
