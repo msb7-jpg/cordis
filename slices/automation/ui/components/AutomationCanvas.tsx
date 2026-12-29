@@ -15,6 +15,7 @@ import type { AutomationGraph } from '../../contracts/automation-contracts';
 import type { TestTriggerResponse } from '../services/automation-service';
 import { TriggerNode } from './TriggerNode';
 import { ConditionNode } from './ConditionNode';
+import { MergeNode } from './MergeNode';
 import { SwitchNode } from './SwitchNode';
 import { ActionNode } from './ActionNode';
 import { AutomationCanvasToolbar } from './AutomationCanvasToolbar';
@@ -23,6 +24,7 @@ import { useAutomationCanvas } from '../hooks/useAutomationCanvas';
 
 const AUTOMATION_NODE_TYPES = {
   triggerNode: TriggerNode,
+  mergeNode: MergeNode,
   conditionNode: ConditionNode,
   switchNode: SwitchNode,
   actionNode: ActionNode,

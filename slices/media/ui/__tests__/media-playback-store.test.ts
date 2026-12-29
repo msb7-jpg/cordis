@@ -134,7 +134,7 @@ describe('MediaPlaybackStore (BUG-023, FEAT-009)', () => {
     expect(snapshot.lastIntroVideo?.source).toBe('/api/media/stream/video-1');
   });
 
-  it('deriveUnifiedPlayerViewModel reflete duração/tempo reais do vídeo e respeita troca manual', () => {
+  it('deriveUnifiedPlayerViewModel reflete duração/tempo reais do vídeo sem seletor manual', () => {
     const store = new MediaPlaybackStore();
     store.loadAndPlayAudio(sampleAudio);
     const videoState = {
@@ -161,12 +161,12 @@ describe('MediaPlaybackStore (BUG-023, FEAT-009)', () => {
       },
     };
 
-    const autoView = deriveUnifiedPlayerViewModel(videoState, snapshot, 'AUTO');
-    expect(autoView.isVideoMode).toBe(true);
-    expect(autoView.currentTime).toBe(12.5);
-    expect(autoView.duration).toBe(95);
+    const videoView = deriveUnifiedPlayerViewModel(videoState, snapshot);
+    expect(videoView.isVideoMode).toBe(true);
+    expect(videoView.currentTime).toBe(12.5);
+    expect(videoView.duration).toBe(95);
 
-    const audioView = deriveUnifiedPlayerViewModel(videoState, snapshot, 'AUDIO');
+    const audioView = deriveUnifiedPlayerViewModel(INITIAL_SCREEN_STATE, snapshot);
     expect(audioView.isVideoMode).toBe(false);
     expect(audioView.title).toBe('Piano Suave');
   });

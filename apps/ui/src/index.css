@@ -65,6 +65,10 @@
 
   --color-frost: #7dd3fc;
 
+  /* Windows-style Marquee Rubber-Band Selection */
+  --color-marquee-fill: rgba(56, 189, 248, 0.16);
+  --color-marquee-border: rgba(56, 189, 248, 0.72);
+
   /* Smooth Automation Playback Animations (n8n / Power Automate inspired) */
   --animate-flow-dash: flow-dash 0.9s linear infinite;
   --animate-node-pulse: node-exec-pulse 1.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
@@ -84,6 +88,40 @@
   50% {
     box-shadow: 0 0 0 6px rgba(244, 244, 245, 0);
   }
+}
+
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-reduce-motion="true"] .glass-menu,
+html[data-reduce-motion="true"] .glass-liquid {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background-color: var(--color-surface) !important;
+}
+
+.projector-legibility-scrim {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 0, 0, 0.52) 0%,
+    rgba(0, 0, 0, 0.34) 65%,
+    rgba(0, 0, 0, 0.58) 100%
+  );
+  opacity: var(--scrim-opacity, 1);
+}
+
+.projector-scaled-stage {
+  width: 1920px;
+  height: 1080px;
+  transform: translateZ(0) scale(var(--preview-scale, 0.2));
+  transform-origin: top left;
+  backface-visibility: hidden;
 }
 
 @layer base {

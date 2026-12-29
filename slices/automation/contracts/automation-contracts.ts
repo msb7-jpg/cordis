@@ -189,6 +189,7 @@ export type SwitchConfig = z.infer<typeof SwitchConfigSchema>;
  */
 const AutomationNodeKindSchema = z.enum([
   'TRIGGER',
+  'MERGE',
   'CONDITION',
   'SWITCH',
   'ACTION_OBS',

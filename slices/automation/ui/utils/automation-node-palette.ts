@@ -7,6 +7,7 @@ import {
   Bell,
   Clock,
   GitBranch,
+  GitMerge,
   Globe,
   Layers,
   Lightbulb,
@@ -57,6 +58,13 @@ const NODE_PALETTE_GROUPS: readonly NodePaletteGroup[] = [
     id: 'logic',
     label: 'Lógica & Controle',
     items: [
+      {
+        kind: 'MERGE',
+        label: 'Unir (OR)',
+        description: 'Converge múltiplos gatilhos ou ramificações em uma única saída',
+        keywords: ['or', 'ou', 'merge', 'unir', 'juntar', 'convergir', 'gatilhos'],
+        Icon: GitMerge,
+      },
       {
         kind: 'CONDITION',
         label: 'Condição',

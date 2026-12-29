@@ -1,27 +1,44 @@
 /**
  * @module slices/media/ui/components/MediaVirtualizedRows
- * @description Grade virtualizada de 2 colunas para renderização eficiente de cards de mídia.
+ * @description Grade virtualizada unificada de 2 colunas (pastas e arquivos juntos, sem espaço vazio) com animação suave.
  */
 
+import { LayoutGridItem } from '@ui/components/ui/motion/layout-grid-item';
 import type { MediaItem } from '../../contracts/media-contracts';
+import { collectMediaFolderPreviews, type MediaGridFilterType } from '../hooks/media-grid-helpers';
 import type { VirtualRowItem } from '../hooks/useFixedRowVirtualizer';
+import { FolderPreviewCard } from './FolderPreviewCard';
 import { MediaGridCard } from './MediaGridCard';
 
-/** Propriedades da grade virtualizada de linhas de mídia. */
+import type { MediaGridCell } from './media-unified-rows';
+
+/** Callbacks de interação com células de pasta na grade unificada. */
+interface FolderCellHandlers {
+  allMedia: MediaItem[];
+  selectedType: MediaGridFilterType;
+  dropTargetFolder: string | null;
+  onSelectFolder: (folderPath: string) => void;
+  onDropTargetChange: (folderPath: string | null) => void;
+  onFolderDropMove: (event: React.DragEvent, targetFolder: string) => void;
+  onOpenFolderMenu: (folderPath: string, posX: number, posY: number) => void;
+}
+
+/** Propriedades da grade virtualizada unificada de linhas de mídia e pastas. */
 interface MediaVirtualizedRowsProps {
   totalSize: number;
   virtualItems: VirtualRowItem[];
-  mediaRows: MediaItem[][];
+  gridRows: MediaGridCell[][];
+  folderHandlers: FolderCellHandlers;
 }
 
 /**
- * Renderiza somente as linhas visíveis da grade de mídias posicionadas absolutamente.
+ * Renderiza somente as linhas visíveis da grade unificada de pastas e mídias com reorganização suave.
  */
-export function MediaVirtualizedRows({ totalSize, virtualItems, mediaRows }: MediaVirtualizedRowsProps) {
+export function MediaVirtualizedRows({ totalSize, virtualItems, gridRows, folderHandlers }: MediaVirtualizedRowsProps) {
   return (
     <div style={{ height: `${totalSize}px`, width: '100%', position: 'relative' }}>
       {virtualItems.map(virtualRow => {
-        const pair = mediaRows[virtualRow.index] ?? [];
+        const pair = gridRows[virtualRow.index] ?? [];
         return (
           <div
             key={virtualRow.index}
@@ -34,9 +51,47 @@ export function MediaVirtualizedRows({ totalSize, virtualItems, mediaRows }: Med
             }}
             className="grid grid-cols-2 gap-2 pb-2"
           >
-            {pair.map(item => (
-              <MediaGridCard key={item.id} item={item} />
-            ))}
+            {pair.map(cell => {
+              if (cell.kind === 'folder') {
+                const { folderPath } = cell;
+                const folderName = folderPath.split('/').pop() || folderPath;
+                const { itemCount, previews } = collectMediaFolderPreviews(
+                  folderHandlers.allMedia,
+                  folderPath,
+                  folderHandlers.selectedType,
+                );
+                return (
+                  <LayoutGridItem key={`folder:${folderPath}`} layoutKey={`media-folder:${folderPath}`}>
+                    <FolderPreviewCard
+                      name={folderName}
+                      itemCount={itemCount}
+                      previews={previews}
+                      isDropTarget={folderHandlers.dropTargetFolder === folderPath}
+                      onSelect={() => folderHandlers.onSelectFolder(folderPath)}
+                      onDragOver={event => {
+                        if (event.dataTransfer.types.includes('application/cordis-move-ids')) {
+                          event.preventDefault();
+                          event.stopPropagation();
+                          folderHandlers.onDropTargetChange(folderPath);
+                        }
+                      }}
+                      onDragLeave={() => folderHandlers.onDropTargetChange(null)}
+                      onDrop={event => folderHandlers.onFolderDropMove(event, folderPath)}
+                      onContextMenu={event => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        folderHandlers.onOpenFolderMenu(folderPath, event.clientX, event.clientY);
+                      }}
+                    />
+                  </LayoutGridItem>
+                );
+              }
+              return (
+                <LayoutGridItem key={cell.item.id} layoutKey={`media-item:${cell.item.id}`}>
+                  <MediaGridCard item={cell.item} />
+                </LayoutGridItem>
+              );
+            })}
           </div>
         );
       })}

@@ -6,6 +6,7 @@
 import { useEffect, useRef } from 'react';
 import { useSignal } from '@preact/signals-react';
 import type { DownloadEvent, Update } from '@tauri-apps/plugin-updater';
+import { formatUnknownError, reportClientLog } from '@ui/core/platform/client-log';
 
 /**
  * Estado do fluxo de verificação e instalação de atualização desktop.
@@ -104,12 +105,14 @@ export function useAppUpdater() {
         status.value = silent ? 'idle' : 'up-to-date';
       }
     } catch (error: unknown) {
+      const message = formatUnknownError(error, 'Falha ao consultar atualizações');
+      reportClientLog('error', 'app-updater', message, { phase: 'check', silent });
       if (silent) {
         status.value = 'idle';
         return;
       }
       status.value = 'error';
-      errorMessage.value = error instanceof Error ? error.message : 'Falha ao consultar atualizações';
+      errorMessage.value = message;
     }
   };
 
@@ -146,8 +149,13 @@ export function useAppUpdater() {
     try {
       await runUpdateInstallSequence(update, handleDownloadEvent, prepareDaemonForUpdate);
     } catch (error: unknown) {
+      const message = formatUnknownError(error, 'Falha ao baixar ou instalar atualização');
+      reportClientLog('error', 'app-updater', message, {
+        phase: 'install',
+        targetVersion: pendingUpdateRef.current?.version ?? null,
+      });
       status.value = 'error';
-      errorMessage.value = error instanceof Error ? error.message : 'Falha ao baixar ou instalar atualização';
+      errorMessage.value = message;
     }
   };
 

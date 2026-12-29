@@ -38,7 +38,7 @@ export type GlobalThemeListener = (theme: GlobalThemeConfig) => void;
  * Comando remoto de controle de reprodução de mídia enviado ao projetor.
  */
 export interface MediaPlaybackCommand {
-  action: 'play' | 'pause' | 'seek' | 'setVolume' | 'setMuted' | 'setLoop';
+  action: 'play' | 'pause' | 'seek' | 'setVolume' | 'setMuted' | 'setLoop' | 'requestStatus';
   source?: string;
   time?: number;
   volume?: number;

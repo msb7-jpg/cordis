@@ -104,7 +104,7 @@ describe('buildBibleStudioActions.handleStepVerse', () => {
     actions.handleStepVerse(1);
 
     expect(setOptimisticLiveVerse).toHaveBeenCalledWith(3);
-    expect(selectSingleVerse).toHaveBeenCalledWith(3);
+    expect(selectSingleVerse).not.toHaveBeenCalled();
     expect(onSelectWorkspaceLookup).toHaveBeenCalledWith(SAMPLE_LOOKUP, 2);
     expect(onProjectLookup).toHaveBeenCalledWith(SAMPLE_LOOKUP, 2);
   });
@@ -117,7 +117,7 @@ describe('buildBibleStudioActions.handleStepVerse', () => {
 
     actions.handleStepVerse(-1);
 
-    expect(selectSingleVerse).toHaveBeenCalledWith(1);
+    expect(selectSingleVerse).not.toHaveBeenCalled();
     expect(onSelectWorkspaceLookup).toHaveBeenCalledWith(SAMPLE_LOOKUP, 0);
     expect(onProjectLookup).toHaveBeenCalledWith(SAMPLE_LOOKUP, 0);
   });

@@ -12,6 +12,7 @@ import { handleMediaRoutes } from '@slices/media';
 import { handleDisplayRoutes, handleSettingsRoutes } from '@slices/navigation';
 import { handlePptxRoutes } from '@slices/pptx';
 import { handleRemoteRoutes } from '@slices/remote';
+import { handleShaderStudioRoutes } from '@slices/shader-studio';
 import { handleSongsRoute } from '@slices/songs/daemon/routes/songs-router';
 import { handleVagalumeRoute } from '@slices/songs/daemon/routes/vagalume-router';
 import { handleStageRoutes } from '@slices/stage';
@@ -22,6 +23,7 @@ import { isLoopbackRequest } from './cli-access-guard';
 import type { ApiContext } from './context';
 import { CORS_HEADERS, jsonResponse } from './context';
 import { handleCliRoutes } from './routes/cli-router';
+import { handleDiagnosticsRoutes } from './routes/diagnostics-router';
 import { handleFsmRoutes } from './routes/fsm-router';
 import { handleStatusRoute } from './routes/status-router';
 import { handleStaticAssets } from './static-server';
@@ -46,6 +48,7 @@ const VALID_WS_CLIENT_TYPES: ReadonlySet<string> = new Set(['operator', 'project
 
 const SLICE_ROUTE_HANDLERS: readonly SliceRouteHandler[] = [
   handleCliRoutes,
+  handleDiagnosticsRoutes,
   handleFsmRoutes,
   handleDisplayRoutes,
   handleSettingsRoutes,
@@ -60,6 +63,7 @@ const SLICE_ROUTE_HANDLERS: readonly SliceRouteHandler[] = [
   handleHolyricsImportRoutes,
   handleKeymapRoutes,
   handleTrashRoutes,
+  handleShaderStudioRoutes,
   handleMediaRoutes,
 ];
 

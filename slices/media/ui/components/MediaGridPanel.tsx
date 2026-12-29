@@ -6,6 +6,7 @@
 import { useSyncExternalStore } from 'react';
 import type { MediaItem, MediaType } from '../../contracts/media-contracts';
 import type { BackgroundLayer } from '@cordis/core';
+import { MarqueeSelectionBox } from '@ui/components/ui/marquee-selection-box';
 import { PresencePanel, type PresenceDirection } from '@ui/components/ui/motion/presence-primitives';
 import { ScrollArea } from '@ui/components/ui/scroll-area';
 import { Surface } from '@ui/components/ui/surface';
@@ -13,7 +14,7 @@ import { mediaPlaybackStore } from '../store/media-playback-store';
 import { useMediaGridController } from '../hooks/useMediaGridController';
 import { useFixedRowVirtualizer } from '../hooks/useFixedRowVirtualizer';
 import { MediaGridToolbar } from './MediaGridToolbar';
-import { MediaGridFolderList } from './MediaGridFolderList';
+import { buildUnifiedMediaRows } from './media-unified-rows';
 import { MediaVirtualizedRows } from './MediaVirtualizedRows';
 import { MediaGridOverlays } from './MediaGridOverlays';
 import { MediaGridStatusView } from './MediaGridStatusView';
@@ -70,15 +71,16 @@ export function MediaGridPanel({
     dropTargetFolder,
     immediateChildFolders,
     filteredMedia,
-    mediaRows,
     scrollContainerRef,
     marquee,
     actions,
   } = controller;
 
+  const visibleFolders = searchQuery.value ? [] : immediateChildFolders;
+  const gridRows = buildUnifiedMediaRows(visibleFolders, filteredMedia);
   const playbackSnapshot = useSyncExternalStore(mediaPlaybackStore.subscribe, mediaPlaybackStore.getSnapshot);
   const { totalSize, virtualItems } = useFixedRowVirtualizer(
-    mediaRows.length,
+    gridRows.length,
     VIRTUAL_ROW_ESTIMATE_PX,
     6,
     scrollContainerRef,
@@ -134,7 +136,7 @@ export function MediaGridPanel({
         }}
         className="relative flex-1 min-h-0"
       >
-        <div className="p-2.5">
+        <div className="relative min-h-full p-2.5">
           <PresencePanel
             contentKey={effectiveSelectedType}
             direction={contentDirection}
@@ -167,37 +169,28 @@ export function MediaGridPanel({
                 }
               >
                 <div className="@container flex flex-col gap-2">
-                  {!searchQuery.value && immediateChildFolders.length > 0 && (
-                    <MediaGridFolderList
-                      folders={immediateChildFolders}
-                      allMedia={allMedia}
-                      selectedType={effectiveSelectedType}
-                      dropTargetFolder={dropTargetFolder.value}
-                      onSelectFolder={folder => (currentFolder.value = folder)}
-                      onDropTargetChange={folder => (dropTargetFolder.value = folder)}
-                      onFolderDropMove={actions.handleFolderDropMove}
-                      onOpenFolderMenu={(folderPath, posX, posY) => {
+                  <MediaVirtualizedRows
+                    totalSize={totalSize}
+                    virtualItems={virtualItems}
+                    gridRows={gridRows}
+                    folderHandlers={{
+                      allMedia,
+                      selectedType: effectiveSelectedType,
+                      dropTargetFolder: dropTargetFolder.value,
+                      onSelectFolder: folder => (currentFolder.value = folder),
+                      onDropTargetChange: folder => (dropTargetFolder.value = folder),
+                      onFolderDropMove: actions.handleFolderDropMove,
+                      onOpenFolderMenu: (folderPath, posX, posY) => {
                         contextMenu.value = { mode: 'folder', posX, posY, folderPath };
-                      }}
-                    />
-                  )}
-
-                  <MediaVirtualizedRows totalSize={totalSize} virtualItems={virtualItems} mediaRows={mediaRows} />
+                      },
+                    }}
+                  />
                 </div>
               </MediaGridProvider>
             )}
           </PresencePanel>
 
-          {marquee.marqueeRect && (
-            <Surface
-              tone="accent"
-              border="accent"
-              radius="sm"
-              data-testid="marquee-selection-box"
-              style={marquee.marqueeRect}
-              className="pointer-events-none absolute z-40"
-            />
-          )}
+          <MarqueeSelectionBox rect={marquee.marqueeRect} />
         </div>
       </ScrollArea>
 

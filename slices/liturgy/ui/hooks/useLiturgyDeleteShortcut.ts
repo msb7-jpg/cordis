@@ -23,6 +23,21 @@ function isEditableOrDialogTarget(target: EventTarget | null): boolean {
   return EDITABLE_TAGS.has(element.tagName) || element.isContentEditable || Boolean(element.closest('[role="dialog"]'));
 }
 
+const ITEM_TYPE_LABELS: Record<LiturgyItem['type'], string> = {
+  SONG: 'o louvor',
+  BIBLE: 'a leitura bíblica',
+  MEDIA: 'a mídia',
+  PPTX: 'a apresentação',
+  TEXT: 'a anotação',
+  COUNTDOWN: 'a contagem regressiva',
+};
+
+function formatSingleDeleteDescription(item: LiturgyItem): string {
+  const typeLabel = ITEM_TYPE_LABELS[item.type] ?? 'o item';
+  const detail = item.type === 'BIBLE' && item.reference ? item.reference : item.title;
+  return `Deseja remover ${typeLabel} "${detail}" da ordem do culto?`;
+}
+
 /**
  * Permite remover o item selecionado do roteiro pressionando `Delete` após confirmação em modal.
  *
@@ -42,7 +57,7 @@ export function useLiturgyDeleteShortcut(options: UseLiturgyDeleteShortcutOption
       event.preventDefault();
       void confirmDialog({
         title: 'Remover do roteiro?',
-        description: `Deseja remover "${targetItem.title}" da ordem do culto?`,
+        description: formatSingleDeleteDescription(targetItem),
         confirmLabel: 'Remover',
         cancelLabel: 'Cancelar',
         destructive: true,

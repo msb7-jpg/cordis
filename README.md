@@ -36,15 +36,16 @@
 
 Escolha a última versão para instalação padrão ou uma versão específica abaixo.
 
-### Última versão (`v0.5.0-beta.7`)
+### Última versão (`v0.5.0-beta.8`)
 
-- **Windows 10 / 11 (x64):** [Baixar instalador (`Cordis_0.5.0-beta.7_x64-setup.exe`)](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.7/Cordis_0.5.0-beta.7_x64-setup.exe)
-- **Linux Debian / Ubuntu (x64):** [Baixar pacote `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.7/Cordis_0.5.0-beta.7_amd64.deb)
-- **Linux Universal (x64):** [Baixar `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.7/Cordis_0.5.0-beta.7_amd64.AppImage)
+- **Windows 10 / 11 (x64):** [Baixar instalador (`Cordis_0.5.0-beta.8_x64-setup.exe`)](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.8/Cordis_0.5.0-beta.8_x64-setup.exe)
+- **Linux Debian / Ubuntu (x64):** [Baixar pacote `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.8/Cordis_0.5.0-beta.8_amd64.deb)
+- **Linux Universal (x64):** [Baixar `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.8/Cordis_0.5.0-beta.8_amd64.AppImage)
 
 <details>
 <summary>Versões específicas</summary>
 
+- **v0.5.0-beta.8:** [Página da release](https://github.com/msb7-jpg/cordis/releases/tag/v0.5.0-beta.8) · [Windows `.exe`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.8/Cordis_0.5.0-beta.8_x64-setup.exe) · [Linux `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.8/Cordis_0.5.0-beta.8_amd64.deb) · [Linux `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.8/Cordis_0.5.0-beta.8_amd64.AppImage)
 - **v0.5.0-beta.7:** [Página da release](https://github.com/msb7-jpg/cordis/releases/tag/v0.5.0-beta.7) · [Windows `.exe`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.7/Cordis_0.5.0-beta.7_x64-setup.exe) · [Linux `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.7/Cordis_0.5.0-beta.7_amd64.deb) · [Linux `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.7/Cordis_0.5.0-beta.7_amd64.AppImage)
 - **v0.5.0-beta.6:** [Página da release](https://github.com/msb7-jpg/cordis/releases/tag/v0.5.0-beta.6) · [Windows `.exe`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.6/Cordis_0.5.0-beta.6_x64-setup.exe) · [Linux `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.6/Cordis_0.5.0-beta.6_amd64.deb) · [Linux `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.6/Cordis_0.5.0-beta.6_amd64.AppImage)
 - **v0.5.0-beta.5:** [Página da release](https://github.com/msb7-jpg/cordis/releases/tag/v0.5.0-beta.5) · [Windows `.exe`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.5/Cordis_0.5.0-beta.5_x64-setup.exe) · [Linux `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.5/Cordis_0.5.0-beta.5_amd64.deb) · [Linux `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.5/Cordis_0.5.0-beta.5_amd64.AppImage)
@@ -175,9 +176,13 @@ O Cordis consulta `latest.json` em cada [GitHub Release](https://github.com/msb7
   
   ![Configuração de Monitores](assets/screenshots/areas/modal-monitor-config.png)
 
-- **Tema de Projeção & Fundos:** Personalização de tipografia, fundos padrão e papel de parede (`F3`) com preenchimento suave sem cortes.
+- **Tema de Projeção & Fundos:** Personalização de tipografia, fundos padrão, transições independentes para texto e mídia e papel de parede (`F3`) com preenchimento suave sem cortes.
   
   ![Tema de Projeção](assets/screenshots/areas/modal-projection-theme.png)
+
+- **Estúdio de Fundos Animados (WebGL/GLSL):** Criação e ajuste de fundos volumétricos e chamas cromáticas em tempo real com prévia `1920×1080` fiel ao telão e exportação direta em `.webm`.
+  
+  ![Estúdio de Fundos Animados](assets/screenshots/shader-studio.png)
 
 - **Atalhos de Teclado (`keybindings.jsonc`):** Remapeamento visual e edição direta dos atalhos globais de operação.
   

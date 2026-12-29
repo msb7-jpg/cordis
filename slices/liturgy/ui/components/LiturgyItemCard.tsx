@@ -114,6 +114,7 @@ export function LiturgyItemCard({
         padding="sm"
         dimmed={isDragging}
         interactive
+        data-selectable-id={item.id}
         onDragOver={event => drag.onDragOver(event, index)}
         onDrop={event => drag.onDrop(event, index)}
         onContextMenu={event => onContextMenu(event, item)}

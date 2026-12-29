@@ -292,3 +292,46 @@ export async function renderPptxToSlideImages(
     };
   });
 }
+
+const PDF_FALLBACK_WARNING =
+  'Nenhum rasterizador PDF (mutool, pdftoppm ou Ghostscript) disponível no servidor. Abra o arquivo para renderizar via PDF.js.';
+
+/**
+ * Rasteriza diretamente um arquivo `.pdf` em imagens PNG usando `mutool`, `pdftoppm` ou `gs`.
+ *
+ * @param pdfDiskPath - Caminho absoluto do arquivo PDF em disco.
+ * @param outputDir - Diretório de saída para as imagens PNG.
+ * @param options - Opções opcionais de timeout de renderização.
+ * @returns Resultado com motor utilizado e quantidade de slides gerados.
+ */
+export async function renderPdfToSlideImages(
+  pdfDiskPath: string,
+  outputDir: string,
+  options: RenderPptxOptions = {},
+): Promise<PptxRenderOutcome> {
+  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  return enqueuePptxRenderTask(async () => {
+    const capabilities = await detectPptxRenderCapabilities();
+    if (capabilities.pdfRasterizer === 'none') {
+      logger.warn({ pdfDiskPath }, PDF_FALLBACK_WARNING);
+      return { engine: 'text_fallback', slideCount: 0, warning: PDF_FALLBACK_WARNING };
+    }
+    mkdirSync(outputDir, { recursive: true });
+    const rasterArgs = buildRasterizerArgs(capabilities.pdfRasterizer, pdfDiskPath, outputDir);
+    if (!rasterArgs) {
+      return { engine: 'text_fallback', slideCount: 0, warning: PDF_FALLBACK_WARNING };
+    }
+    const rasterResult = await runProcessWithTimeout(rasterArgs, timeoutMs);
+    if (rasterResult.timedOut || rasterResult.exitCode !== 0) {
+      logger.warn(
+        { exitCode: rasterResult.exitCode, timedOut: rasterResult.timedOut, stderr: rasterResult.stderr },
+        'Rasterizador PDF direto falhou',
+      );
+      return { engine: 'text_fallback', slideCount: 0, warning: PDF_FALLBACK_WARNING };
+    }
+    const slideCount = normalizeExportedSlides(outputDir, /^page-(\d+)\.png$/i);
+    return slideCount > 0
+      ? { engine: 'libreoffice_pdf', slideCount }
+      : { engine: 'text_fallback', slideCount: 0, warning: PDF_FALLBACK_WARNING };
+  });
+}

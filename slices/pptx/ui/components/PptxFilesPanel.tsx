@@ -4,19 +4,21 @@
  */
 
 import { useSignal } from '@preact/signals-react';
+import { MarqueeSelectionBox } from '@ui/components/ui/marquee-selection-box';
+import { LayoutGridItem } from '@ui/components/ui/motion/layout-grid-item';
 import { PresencePanel, type PresenceDirection } from '@ui/components/ui/motion/presence-primitives';
 import { ScrollArea } from '@ui/components/ui/scroll-area';
 import { Surface } from '@ui/components/ui/surface';
 import type { PptxPresentation } from '../../contracts/pptx-contracts';
-import { MediaContextMenu } from '@slices/media/ui/components/MediaContextMenu';
+import { PptxFilesContextMenu } from './PptxFilesContextMenu';
 import { isInternalCordisDrag } from '@slices/media/ui/components/media-grid-card-helpers';
 import { usePptxFilesController } from '../hooks/usePptxFilesController';
 import { PptxFilesToolbar } from './PptxFilesToolbar';
-import { PptxFolderList } from './PptxFolderList';
 import { PptxDeckRow } from './PptxDeckRow';
 import { PptxFilesStatusView } from './PptxFilesStatusView';
 import { PptxPreviewModal } from './PptxPreviewModal';
-import { buildPptxMenuActions, type PptxPanelController } from './pptx-files-menu-helpers';
+import { collectPptxFolderPreviews } from '../hooks/pptx-files-helpers';
+import { FolderPreviewCard } from '@slices/media/ui/components/FolderPreviewCard';
 
 /** Propriedades do painel de arquivos PPTX e PDF. */
 interface PptxFilesPanelProps {
@@ -24,27 +26,6 @@ interface PptxFilesPanelProps {
   onProjectDeck?: (deck: PptxPresentation) => void;
   onAddToLiturgy?: (deck: PptxPresentation) => void;
   contentDirection?: PresenceDirection;
-}
-
-function renderPptxContextMenu(
-  controller: PptxPanelController,
-  onAddToLiturgy?: (deck: PptxPresentation) => void,
-  onPreviewDeck?: (deck: PptxPresentation) => void,
-) {
-  const menu = controller.contextMenu;
-  if (!menu) return null;
-  const { mode, posX, posY, folderPath, deck } = menu;
-  const target = {
-    mode,
-    posX,
-    posY,
-    currentFolder: controller.currentFolder,
-    availableFolders: controller.folders,
-    selectedCount: controller.selectedIds.size,
-    folderPath,
-    itemLabel: deck?.title,
-  };
-  return <MediaContextMenu target={target} actions={buildPptxMenuActions(controller, onAddToLiturgy, onPreviewDeck)} />;
 }
 
 /**
@@ -111,7 +92,7 @@ export function PptxFilesPanel({
         }}
         className="relative flex-1 min-h-0"
       >
-        <div className="p-2.5">
+        <div className="relative min-h-full p-2.5">
           <PresencePanel
             contentKey="ARQUIVOS"
             direction={contentDirection}
@@ -139,65 +120,76 @@ export function PptxFilesPanel({
                 onImportClick={controller.openFilePicker}
               />
             ) : (
-              <div className="@container flex flex-col gap-2">
-                {!controller.searchQuery && controller.immediateChildFolders.length > 0 && (
-                  <PptxFolderList
-                    folders={controller.immediateChildFolders}
-                    allDecks={controller.allDecks}
-                    dropTargetFolder={controller.dropTargetFolder}
-                    onSelectFolder={controller.setCurrentFolder}
-                    onDropTargetChange={controller.setDropTargetFolder}
-                    onFolderDropMove={controller.handleFolderDropMove}
-                    onOpenFolderMenu={(folderPath, posX, posY) => {
-                      controller.setContextMenu({ mode: 'folder', posX, posY, folderPath });
-                    }}
-                  />
-                )}
+              <div className="@container grid grid-cols-1 gap-2 @[280px]:grid-cols-2">
+                {!controller.searchQuery &&
+                  controller.immediateChildFolders.map(folderPath => {
+                    const folderName = folderPath.split('/').pop() || folderPath;
+                    const { itemCount, previews } = collectPptxFolderPreviews(controller.allDecks, folderPath);
+                    return (
+                      <LayoutGridItem key={`folder:${folderPath}`} layoutKey={`pptx-folder:${folderPath}`}>
+                        <FolderPreviewCard
+                          name={folderName}
+                          itemCount={itemCount}
+                          previews={previews}
+                          isDropTarget={controller.dropTargetFolder === folderPath}
+                          onSelect={() => controller.setCurrentFolder(folderPath)}
+                          onDragOver={event => {
+                            if (event.dataTransfer.types.includes('application/cordis-move-ids')) {
+                              event.preventDefault();
+                              event.stopPropagation();
+                              controller.setDropTargetFolder(folderPath);
+                            }
+                          }}
+                          onDragLeave={() => controller.setDropTargetFolder(null)}
+                          onDrop={event => controller.handleFolderDropMove(event, folderPath)}
+                          onContextMenu={event => {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            controller.setContextMenu({
+                              mode: 'folder',
+                              posX: event.clientX,
+                              posY: event.clientY,
+                              folderPath,
+                            });
+                          }}
+                        />
+                      </LayoutGridItem>
+                    );
+                  })}
 
-                {controller.filteredDecks.length > 0 && (
-                  <div className="grid grid-cols-1 gap-2 @[280px]:grid-cols-2">
-                    {controller.filteredDecks.map(deck => (
-                      <PptxDeckRow
-                        key={deck.id}
-                        deck={deck}
-                        isDeckSelected={controller.isSelected(deck.id)}
-                        isRerendering={controller.rerenderingDeckId === deck.id}
-                        selectedIds={controller.selectedIds}
-                        filteredDecks={controller.filteredDecks}
-                        isMarqueeActive={controller.isMarqueeActive}
-                        onItemClick={controller.handleItemClick}
-                        onSelectDeck={onSelectDeck}
-                        onProjectDeck={onProjectDeck}
-                        onOpenContextMenu={(posX, posY, isBatch) => {
-                          controller.setContextMenu(
-                            isBatch ? { mode: 'batch', posX, posY } : { mode: 'item', posX, posY, deck },
-                          );
-                        }}
-                      />
-                    ))}
-                  </div>
-                )}
+                {controller.filteredDecks.map(deck => (
+                  <LayoutGridItem key={deck.id} layoutKey={`pptx-deck:${deck.id}`}>
+                    <PptxDeckRow
+                      deck={deck}
+                      isDeckSelected={controller.isSelected(deck.id)}
+                      isRerendering={controller.rerenderingDeckId === deck.id}
+                      selectedIds={controller.selectedIds}
+                      filteredDecks={controller.filteredDecks}
+                      isMarqueeActive={controller.isMarqueeActive}
+                      onItemClick={controller.handleItemClick}
+                      onSelectDeck={onSelectDeck}
+                      onProjectDeck={onProjectDeck}
+                      onOpenContextMenu={(posX, posY, isBatch) => {
+                        controller.setContextMenu(
+                          isBatch ? { mode: 'batch', posX, posY } : { mode: 'item', posX, posY, deck },
+                        );
+                      }}
+                    />
+                  </LayoutGridItem>
+                ))}
               </div>
             )}
           </PresencePanel>
-
-          {controller.marqueeRect && (
-            <Surface
-              tone="accent"
-              border="accent"
-              radius="sm"
-              data-testid="marquee-selection-box"
-              style={controller.marqueeRect}
-              className="pointer-events-none absolute z-40"
-            />
-          )}
+          <MarqueeSelectionBox rect={controller.marqueeRect} />
         </div>
       </ScrollArea>
-
-      {renderPptxContextMenu(controller, onAddToLiturgy, deck => {
-        previewDeck.value = deck;
-      })}
-
+      <PptxFilesContextMenu
+        controller={controller}
+        onAddToLiturgy={onAddToLiturgy}
+        onPreviewDeck={deck => {
+          previewDeck.value = deck;
+        }}
+      />
       <PptxPreviewModal
         deck={previewDeck.value}
         onClose={() => {

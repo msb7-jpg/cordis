@@ -24,6 +24,15 @@ export function createNodeTemplate(kind: AutomationNode['kind'], newId: string, 
       triggerConfig: { type: 'ON_SLIDE_CHANGE' },
     };
   }
+  if (kind === 'MERGE') {
+    return {
+      id: newId,
+      flowId: activeFlowId,
+      kind: 'MERGE',
+      label: 'Unir (OR)',
+      position: { x: 240, y: 150 },
+    };
+  }
   if (kind === 'CONDITION') {
     return {
       id: newId,

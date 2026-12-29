@@ -42,14 +42,9 @@ function TopBarUpdateButton({
 }) {
   if (!availableUpdateVersion || !onOpenUpdate) return null;
   return (
-    <Button
-      variant="positive"
-      size="default"
-      onClick={onOpenUpdate}
-      title={`Nova versão v${availableUpdateVersion} disponível`}
-    >
+    <Button variant="positive" size="default" onClick={onOpenUpdate} title="Nova atualização disponível">
       <Download className="h-3.5 w-3.5" />
-      <span>Atualização v{availableUpdateVersion}</span>
+      <span>Atualização</span>
     </Button>
   );
 }

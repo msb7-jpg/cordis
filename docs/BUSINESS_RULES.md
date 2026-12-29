@@ -28,7 +28,7 @@
 
 ### BR-FSM-05: Output Layer Precedence (Projector & Broadcast)
 - Projector rendering (`slices/navigation/ui/components/ProjectorScreen.tsx:48-52, 72-129`) enforces strict precedence:
-  1. **`freeze`**: Displays the last non-frozen `ScreenState` snapshot (`frozenStateRef`), ignoring live updates until unfrozen. In the operator preview (`isPreview`), renders an animated procedural frost border (`FrostBorderOverlay`) without a status pill; the live projector remains clean and unchanged.
+  1. **`freeze`**: Displays the last non-frozen `ScreenState` snapshot (`frozenStateRef`), ignoring live updates until unfrozen. For fullscreen videos (`mode === 'MEDIA'`), video and audio continue playing live on the projector while state/slide transitions stay locked until unfrozen. In the operator preview (`isPreview`), renders an animated procedural frost border (`FrostBorderOverlay`) without a status pill; the live projector remains clean and unchanged.
   2. **`blackout`**: Overrides every layer (including `LowerThirdOverlay`) with an animated borders-to-center black vignette (`BlackoutOverlay`). Unmounts the underlying stage once fully blacked out to save resources. Displays the centered `BLACKOUT ATIVO` badge exclusively in the operator preview (`isPreview`).
   3. **`showWallpaper` (`F3`) or `mode === 'EMPTY'` with `theme.wallpaper`**: Renders the dedicated `theme.wallpaper` layer above any active song/Bible/PPTX without clearing the selected slide or mutating `state.background`. `blackout` (`F1`) still takes precedence above the wallpaper. Fullscreen image media (`mode === 'MEDIA'`), wallpapers (`showWallpaper`/`EMPTY`), and rendered slide images (`foreground.imageUrl`) use `BlurredFillImage` (`object-contain` over a blurred, enlarged copy) so non-matching aspect ratios fill the projector smoothly without cropping or black bars.
   4. **`clearBg` or `mode === 'PPTX'` (when active slide has an image, or `!clearText` on text fallback)**: Hides `BackgroundVideoLoop` and renders a black scrim behind the slide.
@@ -122,6 +122,7 @@
 
 ### BR-MEDIA-02: Audio/Video Mutual Exclusion, Clamping & Preview Safety
 - Starting unmuted fullscreen video (`mode === 'MEDIA'` with video background, or `sendVideoCommand('play')`) **automatically pauses** background audio (`media-playback-store.ts:79-99, 382-384`; `useOperatorController.ts:260-262`).
+- Starting background audio (`playAudio`, `selectAudioTrack` with `autoplay = true`) while a fullscreen video is projected **automatically dismisses the video (`CLEAR_SCREEN`)** and gives exclusive control to the audio player (`UnifiedMediaPlayerPanel` has no manual `Vídeo | Áudio` selector).
 - **Preview safety (live service assumption):** Opening a video in `MediaPreviewModal` (`Lightbox`) MUST always start **`muted`** (`autoPlay muted loop`); opening an audio preview MUST NOT `autoPlay` (manual play only) so previews never leak sound over an ongoing live projection.
 - Card actions (preview, rename, delete, project, copy to background) on `MediaGridCard` live exclusively in the right-click context menu (`MediaContextMenu`) to keep thumbnails unobstructed.
 - Audio volume is clamped to `[0, 1]`, seek time `>= 0`, and 3-band EQ (`120Hz`, `1kHz`, `6kHz`) to `[-12, 12]` dB (`media-playback-store.ts:288-322`).
@@ -154,7 +155,7 @@
 ## 5. Automation, Stage & Remote Control
 
 ### BR-AUTO-01: Acyclic DAG Enforcement & Resilient Execution
-- Automation graphs must be strictly acyclic with valid `source`/`target` nodes and no self-loops (`validateGraphAcyclic`, 3-color DFS — `automation-contracts.ts:194-256`).
+- Automation graphs must be strictly acyclic with valid `source`/`target` nodes and no self-loops (`validateGraphAcyclic`, 3-color DFS — `automation-contracts.ts:194-256`). Flows containing multiple `TRIGGER` nodes must converge through a `MERGE` (`Unir / OR`) node, deduplicated per execution trace via `visitedMergeIds`.
 - `AutomationRepository.save()` rejects cyclic or invalid graphs; `load()` falls back to `DEFAULT_AUTOMATION_GRAPH` on corruption (`automation-repository.ts:46-98`).
 - Disabled graphs or disabled flows are skipped; per-node execution errors are caught and logged in `history` (capped at 50 entries) without aborting sibling nodes (`dag-runner.ts`).
 - `DagRunner.executeTrigger` returns structured `ExecutionTraceResult` (`steps[]` with `nodeId`, `viaEdgeId`, `conditionResult`, `durationMs`, `summary`) for step-by-step playback animation (`POST /api/automation/test-trigger` accepts optional `flowId`).

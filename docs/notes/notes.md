@@ -49,6 +49,7 @@ bug when clicking to go to next verse if u have a selectred but not active item 
 docs/notes/integrating_modular_glsl_shaders_in_react_vite.md
 cordis_motor_webgl_de_fundos_volum_tricos.html
 https://www.keplerbrowser.com/tools/shader-background-generator
+https://stockio.com/blog/webgl-shader-tutorial-animated-gradient-background
 
 vamos notar q nosso codigo webgl gsls deve ser limpo, nomes claros, padrao de sem raw expressions nested, tudo sao variaveis e a gnt ve a interacao entre as variaveis, funcoes com boas descricoes e nomes, no godfiles ou god functions entende? reutilizar oq for conveniente, e um modulo especifico pra isso no nosso app tb
 plugin do vite ta autorizado

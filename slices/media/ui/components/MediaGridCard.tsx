@@ -7,8 +7,7 @@ import { useSignal } from '@preact/signals-react';
 import { Film, Image, Music } from '@ui/components/ui/icons';
 import { FrozenIndicatorIcon } from '@slices/navigation/ui/components/FrozenIndicatorIcon';
 import { isFrozenMediaItem, useFrozenSnapshot } from '@slices/navigation/ui/store/frozen-snapshot-store';
-import { Card } from '@ui/components/ui/card';
-import { Surface } from '@ui/components/ui/surface';
+import { MediaThumbCard } from '@ui/components/ui/media-thumb-card';
 import type { MediaItem } from '../../contracts/media-contracts';
 import { preloadMediaImage } from '../services/media-aspect-cache';
 import { getMediaThumbUrl } from '../services/media-urls';
@@ -91,14 +90,18 @@ export function MediaGridCard({ item }: MediaGridCardProps) {
   const { stem, extension } = splitDisplayFileName(item.name, item.path);
 
   return (
-    <Card
+    <MediaThumbCard
       role="group"
       data-selectable-id={item.id}
       data-live={isCurrentlyActive ? 'true' : undefined}
+      thumbId={item.id}
       variant={cardVariant}
-      padding="none"
-      interactive
       draggable
+      preview={<MediaThumb item={item} />}
+      topLeft={<MediaCardTypeIcon type={item.type} />}
+      topRight={isFrozenCard ? <FrozenIndicatorIcon className="h-3 w-3" /> : undefined}
+      title={stem}
+      meta={extension || undefined}
       onDragStart={event =>
         handleMediaCardDragStart(event, item, isCardSelected, selectedIds, filteredMedia, onDragMediaItem)
       }
@@ -119,52 +122,6 @@ export function MediaGridCard({ item }: MediaGridCardProps) {
         }
         onOpenCardContextMenu(item, event.clientX, event.clientY, isCardSelected && selectedIds.size > 1);
       }}
-      className="group relative flex flex-col overflow-hidden"
-    >
-      <Surface
-        tone="canvas"
-        overflow="hidden"
-        data-media-thumb={item.id}
-        className="relative flex h-20 w-full items-center justify-center"
-      >
-        <MediaThumb item={item} />
-
-        <Surface
-          tone="canvas-subtle"
-          radius="md"
-          padding="xs"
-          className="pointer-events-none absolute top-1 left-1 z-10 flex items-center justify-center"
-          aria-hidden="true"
-        >
-          <MediaCardTypeIcon type={item.type} />
-        </Surface>
-
-        {isFrozenCard && (
-          <Surface
-            tone="canvas-subtle"
-            radius="md"
-            padding="xs"
-            className="pointer-events-none absolute top-1 right-1 z-10 flex items-center justify-center"
-          >
-            <FrozenIndicatorIcon className="h-3 w-3" />
-          </Surface>
-        )}
-
-        <Surface
-          tone="glass-card"
-          padding="px-xs"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex h-6 items-center"
-        >
-          <span className="flex min-w-0 items-baseline">
-            <span className="min-w-0 truncate text-caption font-medium leading-none text-foreground-strong">
-              {stem}
-            </span>
-            {extension && (
-              <span className="shrink-0 text-2xs font-medium leading-none text-muted-foreground">{extension}</span>
-            )}
-          </span>
-        </Surface>
-      </Surface>
-    </Card>
+    />
   );
 }

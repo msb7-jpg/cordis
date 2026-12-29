@@ -6,7 +6,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { useSignal } from '@preact/signals-react';
 import type { BackgroundLayer } from '@cordis/core';
-import { attachFullscreenVideoSync } from './fullscreen-video-sync';
+import { attachFullscreenVideoSync, attachPreviewVideoMirror } from './fullscreen-video-sync';
 
 /**
  * Identificador do buffer de vídeo ativo no double-buffering.
@@ -77,7 +77,17 @@ export function useBackgroundVideo(options: UseBackgroundVideoOptions): Backgrou
   }, [background.loop, background.muted, background.source, background.type, isFullscreenMedia, isPreview]);
 
   useEffect(() => {
-    if (background.type !== 'video' || (isFullscreenMedia && !isPreview)) return;
+    if (!isPreview || !isFullscreenMedia || background.type !== 'video' || !background.source) {
+      return;
+    }
+    const video = previewVideoRef.current;
+    if (!video) return;
+
+    return attachPreviewVideoMirror(video, background.source, Boolean(background.loop));
+  }, [background.loop, background.source, background.type, isFullscreenMedia, isPreview]);
+
+  useEffect(() => {
+    if (background.type !== 'video' || isFullscreenMedia) return;
     const container = containerRef.current;
     if (!container) return;
 

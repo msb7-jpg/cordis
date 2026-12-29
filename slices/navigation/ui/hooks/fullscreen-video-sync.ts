@@ -46,6 +46,9 @@ const MEDIA_COMMAND_HANDLERS: Record<
   setVolume: applyVolumeCommand,
   setMuted: applyMutedCommand,
   setLoop: applyLoopCommand,
+  requestStatus: (_video, _command, publishStatus) => {
+    publishStatus();
+  },
 };
 
 function applyMediaCommand(video: HTMLVideoElement, command: MediaPlaybackCommand, publishStatus: () => void): void {
@@ -94,6 +97,7 @@ export function attachFullscreenVideoSync(
 
   video.addEventListener('timeupdate', handleTimeUpdate);
   video.addEventListener('loadedmetadata', publishStatus);
+  video.addEventListener('canplay', publishStatus);
   video.addEventListener('durationchange', publishStatus);
   video.addEventListener('seeked', publishStatus);
   video.addEventListener('play', publishStatus);
@@ -120,11 +124,92 @@ export function attachFullscreenVideoSync(
     unsubscribe();
     video.removeEventListener('timeupdate', handleTimeUpdate);
     video.removeEventListener('loadedmetadata', publishStatus);
+    video.removeEventListener('canplay', publishStatus);
     video.removeEventListener('durationchange', publishStatus);
     video.removeEventListener('seeked', publishStatus);
     video.removeEventListener('play', publishStatus);
     video.removeEventListener('pause', publishStatus);
     video.removeEventListener('ended', publishStatus);
     video.removeEventListener('volumechange', publishStatus);
+  };
+}
+
+/**
+ * Espelha comandos e telemetria no `<video>` de preview quando um vídeo está em tela cheia,
+ * mantendo play/pause/seek/loop responsivos mesmo sem uma janela `/projector` externa conectada.
+ *
+ * @param video - Elemento HTMLVideoElement do preview do operador.
+ * @param source - URL/caminho da mídia atual.
+ * @param loop - Estado inicial de repetição.
+ * @returns Função de limpeza dos listeners.
+ */
+export function attachPreviewVideoMirror(video: HTMLVideoElement, source: string, loop: boolean): () => void {
+  video.muted = true;
+  video.loop = loop;
+  let externalStatusSeen = false;
+
+  const publishFallbackStatus = () => {
+    if (externalStatusSeen) return;
+    wsStore.sendMediaPlaybackStatus({
+      source,
+      isPlaying: !video.paused && !video.ended,
+      currentTime: Number.isFinite(video.currentTime) ? video.currentTime : 0,
+      duration: Number.isFinite(video.duration) ? video.duration : 0,
+      volume: video.volume,
+      muted: video.muted,
+      loop: video.loop,
+    });
+  };
+
+  let lastSentAt = 0;
+  const handleTimeUpdate = () => {
+    const now = Date.now();
+    if (now - lastSentAt >= 200) {
+      lastSentAt = now;
+      publishFallbackStatus();
+    }
+  };
+
+  const unsubscribeStatus = wsStore.subscribeMediaStatus(status => {
+    if (status.source !== source) return;
+    externalStatusSeen = true;
+    video.loop = status.loop;
+    if (status.isPlaying && video.paused) {
+      video.play().catch(() => {});
+    } else if (!status.isPlaying && !video.paused) {
+      video.pause();
+    }
+    if (Number.isFinite(status.currentTime) && Math.abs(video.currentTime - status.currentTime) > 0.75) {
+      video.currentTime = Math.max(0, status.currentTime);
+    }
+  });
+
+  const unsubscribeCmd = wsStore.subscribeMediaCommands(command => {
+    if (command.source && command.source !== source) return;
+    if (command.action === 'play') video.play().catch(() => {});
+    if (command.action === 'pause') video.pause();
+    if (command.action === 'seek' && typeof command.time === 'number' && Number.isFinite(command.time)) {
+      video.currentTime = Math.max(0, command.time);
+    }
+    if (command.action === 'setLoop' && typeof command.loop === 'boolean') {
+      video.loop = command.loop;
+    }
+  });
+
+  video.addEventListener('timeupdate', handleTimeUpdate);
+  video.addEventListener('loadedmetadata', publishFallbackStatus);
+  video.addEventListener('canplay', publishFallbackStatus);
+  video.addEventListener('play', publishFallbackStatus);
+  video.addEventListener('pause', publishFallbackStatus);
+  wsStore.sendMediaPlaybackCommand({ action: 'requestStatus', source });
+
+  return () => {
+    unsubscribeStatus();
+    unsubscribeCmd();
+    video.removeEventListener('timeupdate', handleTimeUpdate);
+    video.removeEventListener('loadedmetadata', publishFallbackStatus);
+    video.removeEventListener('canplay', publishFallbackStatus);
+    video.removeEventListener('play', publishFallbackStatus);
+    video.removeEventListener('pause', publishFallbackStatus);
   };
 }

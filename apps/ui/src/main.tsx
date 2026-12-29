@@ -9,6 +9,7 @@ import { confirmDialog } from './core/dialog/dialog-store';
 import { AppErrorBoundary } from './core/errors/AppErrorBoundary';
 import { installGlobalErrorHandlers } from './core/errors/global-error-handlers';
 import { mediaPlaybackStore } from '@slices/media/ui/store/media-playback-store';
+import { useSettingsSelect } from '@slices/navigation/ui/queries/settings-queries';
 import { MotionProvider } from './components/ui/motion/MotionProvider';
 import { App } from './App';
 import '@fontsource-variable/geist';
@@ -44,14 +45,26 @@ installReloadGuard({
   },
 });
 
+function RootMotionBoundary({ children }: { children: React.ReactNode }) {
+  const reduceMotionUi = Boolean(useSettingsSelect(settings => settings.performance.reduceMotionUi).data);
+  const disableProjectorTx = Boolean(
+    useSettingsSelect(settings => settings.performance.disableProjectorTransitions).data,
+  );
+  if (typeof document !== 'undefined') {
+    if (disableProjectorTx) document.documentElement.dataset.disableProjectorTransitions = 'true';
+    else delete document.documentElement.dataset.disableProjectorTransitions;
+  }
+  return <MotionProvider reduceMotion={reduceMotionUi}>{children}</MotionProvider>;
+}
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <MotionProvider>
-      <AppErrorBoundary scope="Aplicação">
-        <QueryClientProvider client={queryClient}>
+    <AppErrorBoundary scope="Aplicação">
+      <QueryClientProvider client={queryClient}>
+        <RootMotionBoundary>
           <App />
-        </QueryClientProvider>
-      </AppErrorBoundary>
-    </MotionProvider>
+        </RootMotionBoundary>
+      </QueryClientProvider>
+    </AppErrorBoundary>
   </React.StrictMode>,
 );

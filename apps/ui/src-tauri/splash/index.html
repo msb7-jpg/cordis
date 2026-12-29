@@ -323,8 +323,8 @@
         <section id="error-panel" class="error-panel" role="alert">
           <p class="error-title">Não foi possível iniciar o servidor local</p>
           <p class="error-hint">
-            O serviço interno de projeção (porta 4040) não respondeu a tempo. Verifique se outra instância do Cordis ou
-            programa está usando essa porta e tente novamente.
+            O serviço interno de projeção não respondeu a tempo. Verifique se outra instância do Cordis ou
+            programa está bloqueando a inicialização e tente novamente.
           </p>
           <p id="error-detail" class="error-detail"></p>
           <div class="error-actions">
@@ -334,8 +334,6 @@
         </section>
       </div>
     </main>
-
-    <div class="footer-hint">porta local 4040</div>
 
     <script>
       function invokeTauri(cmd) {

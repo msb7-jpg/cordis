@@ -149,16 +149,20 @@ export function useAutoPresentSecondary(enabled: boolean, targetMonitorId?: stri
 
   useEffect(() => {
     if (!enabled || attemptedRef.current || !isTauriRuntime()) return;
-    attemptedRef.current = true;
-    void (async () => {
-      try {
-        const { invoke } = await import('@tauri-apps/api/core');
-        await invoke<boolean>('show_projector_on_secondary', {
-          targetMonitorId: targetMonitorId ?? null,
-        });
-      } catch (error) {
-        console.error('[useAutoPresentSecondary] Falha ao abrir projetor no 2º monitor:', error);
-      }
-    })();
+    const timer = window.setTimeout(() => {
+      if (attemptedRef.current) return;
+      attemptedRef.current = true;
+      void (async () => {
+        try {
+          const { invoke } = await import('@tauri-apps/api/core');
+          await invoke<boolean>('show_projector_on_secondary', {
+            targetMonitorId: targetMonitorId ?? null,
+          });
+        } catch (error) {
+          console.error('[useAutoPresentSecondary] Falha ao abrir projetor no 2º monitor:', error);
+        }
+      })();
+    }, 600);
+    return () => window.clearTimeout(timer);
   }, [enabled, targetMonitorId]);
 }

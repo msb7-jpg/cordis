@@ -1,4 +1,5 @@
 mod daemon;
+mod logging;
 mod monitors;
 
 use std::sync::Mutex;
@@ -6,31 +7,36 @@ use tauri::{Manager, RunEvent, WindowEvent};
 
 #[cfg(not(debug_assertions))]
 fn bootstrap_production_daemon(app_handle: tauri::AppHandle) {
-    match daemon::spawn_daemon(&app_handle) {
-        Ok(child) => {
+    let active_port = match daemon::spawn_daemon(&app_handle) {
+        Ok((child, port)) => {
             if let Some(state) = app_handle.try_state::<daemon::DaemonProcess>() {
                 if let Ok(mut guard) = state.0.lock() {
-                    *guard = Some(child);
+                    guard.child = Some(child);
+                    guard.port = port;
                 }
             }
+            port
         }
         Err(err) => {
             daemon::report_boot_error(&app_handle, &err);
             return;
         }
-    }
+    };
 
     std::thread::spawn(move || {
-        let ready = daemon::wait_for_daemon_ready(
-            daemon::DAEMON_PORT,
-            std::time::Duration::from_secs(15),
-        );
+        let ready = daemon::wait_for_daemon_ready(active_port, std::time::Duration::from_secs(15));
         if ready {
-            daemon::navigate_windows_to_daemon(&app_handle, daemon::DAEMON_PORT);
+            logging::write_desktop_log(
+                &app_handle,
+                "info",
+                "boot",
+                &format!("Daemon pronto na porta {active_port}"),
+            );
+            daemon::navigate_windows_to_daemon(&app_handle, active_port);
         } else {
             daemon::report_boot_error(
                 &app_handle,
-                "Tempo limite excedido aguardando o daemon na porta 4040.",
+                &format!("Tempo limite excedido aguardando o daemon na porta {active_port}."),
             );
         }
     });
@@ -65,6 +71,19 @@ fn write_text_file(path: String, content: String) -> Result<(), String> {
         .map_err(|err| format!("Falha ao salvar arquivo em {path}: {err}"))
 }
 
+#[tauri::command]
+fn open_devtools(app_handle: AppHandle) -> Result<(), String> {
+    #[cfg(any(debug_assertions, feature = "devtools"))]
+    {
+        if let Some(main_win) = app_handle.get_webview_window("main") {
+            main_win.open_devtools();
+            return Ok(());
+        }
+    }
+    let _ = app_handle;
+    Ok(())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let app = tauri::Builder::default()
@@ -83,10 +102,15 @@ pub fn run() {
             retry_boot,
             close_app,
             write_text_file,
+            open_devtools,
+            logging::open_logs_folder,
             monitors::list_monitor_names,
             monitors::show_projector_on_secondary
         ])
-        .manage(daemon::DaemonProcess(Mutex::new(None)))
+        .manage(daemon::DaemonProcess(Mutex::new(daemon::DaemonRuntimeState {
+            child: None,
+            port: daemon::DEFAULT_DAEMON_PORT,
+        })))
         .setup(|app| {
             #[cfg(not(debug_assertions))]
             bootstrap_production_daemon(app.handle().clone());

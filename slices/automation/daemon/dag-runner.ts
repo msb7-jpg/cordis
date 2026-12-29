@@ -39,6 +39,7 @@ interface ExecutionTrace {
   executed: number;
   errors: number;
   steps: ExecutionTraceStep[];
+  visitedMergeIds: Set<string>;
 }
 
 /**
@@ -151,7 +152,7 @@ export class DagRunner {
     }
 
     logger.debug({ triggerType, count: matchedTriggers.length }, 'Iniciando execução de fluxos DAG...');
-    const trace: ExecutionTrace = { executed: 0, errors: 0, steps: [] };
+    const trace: ExecutionTrace = { executed: 0, errors: 0, steps: [], visitedMergeIds: new Set<string>() };
     await Promise.allSettled(
       matchedTriggers.map(triggerNode => this.executeFromNode(triggerNode.id, graph, context, trace)),
     );
@@ -180,6 +181,10 @@ export class DagRunner {
   ): Promise<void> {
     const currentNode = graph.nodes.find(node => node.id === nodeId);
     if (!currentNode) return;
+    if (currentNode.kind === 'MERGE') {
+      if (trace.visitedMergeIds.has(currentNode.id)) return;
+      trace.visitedMergeIds.add(currentNode.id);
+    }
 
     const startedAtMs = Date.now();
     const startedAtIso = new Date(startedAtMs).toISOString();

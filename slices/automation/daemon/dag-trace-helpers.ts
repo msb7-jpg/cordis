@@ -34,6 +34,10 @@ const INPUT_SNAPSHOT_BUILDERS: Readonly<Record<AutomationNode['kind'], InputSnap
     title: state.foreground.title,
     reference: state.foreground.reference,
   }),
+  MERGE: (_node, triggerType, state) => ({
+    triggerType,
+    mode: state.mode,
+  }),
   CONDITION: (node, _triggerType, state) =>
     node.conditionConfig
       ? {
@@ -96,6 +100,7 @@ const NODE_SUMMARIZERS: Record<
   (node: AutomationNode, conditionResult: boolean | null, matchedCaseId?: string) => string
 > = {
   TRIGGER: () => 'Gatilho disparado',
+  MERGE: () => 'Fluxos convergidos (OR)',
   CONDITION: (node, conditionResult) =>
     node.conditionConfig
       ? `${node.conditionConfig.field} ${node.conditionConfig.operator} "${node.conditionConfig.value}" → ${conditionResult ? 'Verdadeiro' : 'Falso'}`

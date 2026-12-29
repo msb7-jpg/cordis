@@ -3,7 +3,8 @@
     "apps/ui/src/components/ui/**",
     "apps/ui/src/lib/utils.ts",
     "packages/eslint-plugin-*/**",
-    "e2e/**"
+    "e2e/**",
+    "frozen_slide_projection_card_1.tsx"
   ],
   "ignoreDependencies": [
     "@axe-core/playwright",
@@ -13,6 +14,7 @@
     "class-variance-authority",
     "clsx",
     "lucide-react",
+    "monaco-editor",
     "motion",
     "pino-pretty",
     "radix-ui",
