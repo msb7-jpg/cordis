@@ -6,6 +6,7 @@
 import { BookOpen } from '@ui/components/ui/icons';
 import { Card } from '@ui/components/ui/card';
 import { EmptyState } from '@ui/components/ui/empty-state';
+import { SlidingHighlight, SlidingHighlightScope } from '@ui/components/ui/motion/SlidingHighlight';
 import { ScrollArea } from '@ui/components/ui/scroll-area';
 import { Skeleton } from '@ui/components/ui/skeleton';
 import { Surface } from '@ui/components/ui/surface';
@@ -78,69 +79,72 @@ export function BibleStudioReadingPane() {
               className="flex-1"
             />
           ) : (
-            lookup.verses.map((verseItem, index) => {
-              const isLive = liveVerseNumber === verseItem.verse;
-              const isInRange = Boolean(
-                selectedRange && verseItem.verse >= selectedRange.start && verseItem.verse <= selectedRange.end,
-              );
-              const secondaryVerse = secondaryByVerse.get(verseItem.verse);
-              const cardVariant = isLive ? 'positive' : isInRange ? 'active' : 'ghost';
-              const maxVerse = lookup.verses[lookup.verses.length - 1]?.verse ?? lookup.verses.length;
-              return (
-                <Card
-                  key={verseItem.id}
-                  variant={cardVariant}
-                  padding="sm"
-                  gap="sm"
-                  interactive
-                  draggable
-                  data-verse-number={verseItem.verse}
-                  onDragStart={event => {
-                    const dragRef = resolveBibleDragReference(
-                      lookup.book,
-                      lookup.chapter,
-                      verseItem.verse,
-                      selectedRange,
-                      maxVerse,
-                    );
-                    writeBibleDragData(event.dataTransfer, {
-                      reference: dragRef,
-                      version: lookup.version,
-                      dualVersion: lookup.dualVersion || undefined,
-                    });
-                  }}
-                  onClick={event => actions.handleClickVerse(verseItem.verse, event.shiftKey)}
-                  onDoubleClick={() => actions.handleProjectVerse(index)}
-                  className="group flex items-start"
-                >
-                  <span className="flex min-w-0 flex-1 items-start gap-3 text-left">
-                    <span className="w-6 shrink-0 pt-0.5 font-mono text-xs tabular-nums text-subtle-foreground">
-                      {String(verseItem.verse).padStart(2, '0')}
-                    </span>
-                    <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-                      <span
-                        className={
-                          isLive
-                            ? 'text-sm leading-7 text-foreground-strong'
-                            : liveVerseNumber !== null
-                              ? 'text-sm leading-7 text-foreground-soft/75 transition-colors group-hover:text-foreground'
-                              : 'text-sm leading-7 text-foreground'
-                        }
-                      >
-                        {verseItem.text}
+            <SlidingHighlightScope scopeId="bible-studio-reading">
+              {lookup.verses.map((verseItem, index) => {
+                const isLive = liveVerseNumber === verseItem.verse;
+                const isInRange = Boolean(
+                  selectedRange && verseItem.verse >= selectedRange.start && verseItem.verse <= selectedRange.end,
+                );
+                const secondaryVerse = secondaryByVerse.get(verseItem.verse);
+                const cardVariant = isLive ? 'ghost' : isInRange ? 'muted' : 'ghost';
+                const maxVerse = lookup.verses[lookup.verses.length - 1]?.verse ?? lookup.verses.length;
+                return (
+                  <Card
+                    key={verseItem.id}
+                    variant={cardVariant}
+                    padding="sm"
+                    gap="sm"
+                    interactive
+                    draggable
+                    data-verse-number={verseItem.verse}
+                    onDragStart={event => {
+                      const dragRef = resolveBibleDragReference(
+                        lookup.book,
+                        lookup.chapter,
+                        verseItem.verse,
+                        selectedRange,
+                        maxVerse,
+                      );
+                      writeBibleDragData(event.dataTransfer, {
+                        reference: dragRef,
+                        version: lookup.version,
+                        dualVersion: lookup.dualVersion || undefined,
+                      });
+                    }}
+                    onClick={event => actions.handleClickVerse(verseItem.verse, event.shiftKey)}
+                    onDoubleClick={() => actions.handleProjectVerse(index)}
+                    className="group relative flex items-start"
+                  >
+                    {isLive && <SlidingHighlight layoutId="live-verse" tone="positive" radius="xl" />}
+                    <span className="relative z-10 flex min-w-0 flex-1 items-start gap-3 text-left">
+                      <span className="w-6 shrink-0 pt-0.5 font-mono text-xs tabular-nums text-subtle-foreground">
+                        {String(verseItem.verse).padStart(2, '0')}
                       </span>
-                      {secondaryVerse && (
-                        <Surface border="top" padding="t-sm">
-                          <span className="text-sm leading-relaxed text-warning-soft">
-                            [{lookup.dualVersion}] {secondaryVerse.text}
-                          </span>
-                        </Surface>
-                      )}
+                      <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+                        <span
+                          className={
+                            isLive
+                              ? 'text-sm leading-7 text-foreground-strong'
+                              : liveVerseNumber !== null
+                                ? 'text-sm leading-7 text-foreground-soft/75 transition-colors group-hover:text-foreground'
+                                : 'text-sm leading-7 text-foreground'
+                          }
+                        >
+                          {verseItem.text}
+                        </span>
+                        {secondaryVerse && (
+                          <Surface border="top" padding="t-sm">
+                            <span className="text-sm leading-relaxed text-warning-soft">
+                              [{lookup.dualVersion}] {secondaryVerse.text}
+                            </span>
+                          </Surface>
+                        )}
+                      </span>
                     </span>
-                  </span>
-                </Card>
-              );
-            })
+                  </Card>
+                );
+              })}
+            </SlidingHighlightScope>
           )}
         </div>
       </ScrollArea>
