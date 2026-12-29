@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'bun:test';
 import { INITIAL_SCREEN_STATE, type ScreenState } from '@cordis/core';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
-import { resolveLiveLiturgyItemId } from '../utils/liturgy-live-matcher';
+import { resolveItemNaturalKey, resolveLiveLiturgyItemId, resolveLiveNaturalKey } from '../utils/liturgy-live-matcher';
 
 const SAMPLE_ITEMS: LiturgyItem[] = [
   { id: 'bible-1', type: 'BIBLE', title: 'Leitura: João 3:1-27', reference: 'João 3:1-27', version: 'ACF' },
@@ -49,5 +49,24 @@ describe('resolveLiveLiturgyItemId', () => {
   it('retorna null quando nenhum item do roteiro está ao vivo', () => {
     const state = withLiveState({ mode: 'EMPTY', activeItemId: null });
     expect(resolveLiveLiturgyItemId(state, SAMPLE_ITEMS)).toBeNull();
+  });
+
+  it('mantém chaves naturais compatíveis entre itens duplicados e estado ao vivo sem sobrescrever outro modo', () => {
+    const bibleState = withLiveState({ mode: 'BIBLE', activeItemId: 'bible_João 3:1-27' });
+    const countdownState = withLiveState({
+      mode: 'COUNTDOWN',
+      activeItemId: 'stage_countdown',
+      foreground: { ...INITIAL_SCREEN_STATE.foreground, title: 'Contagem Regressiva (5 min)' },
+    });
+    const bibleCopy = SAMPLE_ITEMS[1]!;
+    const timer = SAMPLE_ITEMS[3]!;
+    const preferredByKey: Record<string, string> = {
+      [resolveItemNaturalKey(bibleCopy)]: bibleCopy.id,
+      [resolveItemNaturalKey(timer)]: timer.id,
+    };
+    const bibleKey = resolveLiveNaturalKey(bibleState)!;
+    const countdownKey = resolveLiveNaturalKey(countdownState)!;
+    expect(resolveLiveLiturgyItemId(bibleState, SAMPLE_ITEMS, preferredByKey[bibleKey])).toBe('bible-2');
+    expect(resolveLiveLiturgyItemId(countdownState, SAMPLE_ITEMS, preferredByKey[countdownKey])).toBe('timer-1');
   });
 });
