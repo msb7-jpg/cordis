@@ -114,17 +114,20 @@ describe('Mobile remote views (Phase 4)', () => {
       ({ container, click }) => {
         const buttons = Array.from(container.querySelectorAll('button'));
         const blackoutBtn = buttons.find(button => button.textContent?.includes('Blackout'));
-        const clearTextBtn = buttons.find(button => button.textContent?.includes('Ocultar letra'));
+        const clearTextBtn = buttons.find(button => button.textContent?.includes('Ocultar'));
+        const wallpaperBtn = buttons.find(button => button.textContent?.includes('Fundo'));
         const freezeBtn = buttons.find(button => button.textContent?.includes('Congelar'));
         expect(container.textContent).toContain('Alertas');
         expect(container.innerHTML).toContain('shrink-0');
 
         click(blackoutBtn!);
         click(clearTextBtn!);
+        click(wallpaperBtn!);
         click(freezeBtn!);
         expect(dispatch).toHaveBeenNthCalledWith(1, { type: 'TOGGLE_OUTPUT_CONTROL', target: 'blackout' });
         expect(dispatch).toHaveBeenNthCalledWith(2, { type: 'TOGGLE_OUTPUT_CONTROL', target: 'clearText' });
-        expect(dispatch).toHaveBeenNthCalledWith(3, { type: 'TOGGLE_OUTPUT_CONTROL', target: 'freeze' });
+        expect(dispatch).toHaveBeenNthCalledWith(3, { type: 'TOGGLE_OUTPUT_CONTROL', target: 'showWallpaper' });
+        expect(dispatch).toHaveBeenNthCalledWith(4, { type: 'TOGGLE_OUTPUT_CONTROL', target: 'freeze' });
       },
     );
   });
