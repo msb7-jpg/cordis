@@ -13,7 +13,7 @@ import {
   Image as ImageIcon,
   ListMusic,
   LyricsOff,
-  MonitorOff,
+  Monitor,
   Snowflake,
 } from '@ui/components/ui/icons';
 import type { ActionCommand, ScreenState } from '@cordis/core';
@@ -123,7 +123,7 @@ export function OperatorRemoteView({
           variant={activeTab.value === 'control' ? 'subtle' : 'ghost'}
           onClick={() => (activeTab.value = 'control')}
         >
-          <MonitorOff className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+          <Monitor className="h-4 w-4 shrink-0" strokeWidth={1.75} />
           <span>Saída</span>
         </Button>
         <Button
