@@ -7,11 +7,17 @@ import { useCallback, useEffect } from 'react';
 import { useComputed, useSignal } from '@preact/signals-react';
 import { confirmDialog, dialogStore, promptDialog } from '@ui/core/dialog/dialog-store';
 import { toast } from '@ui/components/ui/sonner';
-import type { AutomationFlow, AutomationGraph, ObsConnectionConfig } from '../../contracts/automation-contracts';
+import type {
+  AutomationFlow,
+  AutomationGraph,
+  LumikitConnectionConfig,
+  ObsConnectionConfig,
+} from '../../contracts/automation-contracts';
 import { DEFAULT_AUTOMATION_GRAPH } from '../../contracts/automation-contracts';
 import {
   automationService,
   type ExecutionHistoryItem,
+  type LumikitStatusPayload,
   type ObsStatusPayload,
   type TestTriggerResponse,
 } from '../services/automation-service';
@@ -34,7 +40,9 @@ function resolveFlows(currentGraph: AutomationGraph): AutomationFlow[] {
 export function useAutomationModal(isOpen: boolean, onClose: () => void) {
   const graph = useSignal<AutomationGraph>(DEFAULT_AUTOMATION_GRAPH);
   const obsStatus = useSignal<ObsStatusPayload>({ connected: false, host: 'localhost', port: 4455 });
+  const lumikitStatus = useSignal<LumikitStatusPayload>({ connected: false, host: 'localhost', port: 5000 });
   const isObsConfigOpen = useSignal(false);
+  const isLumikitConfigOpen = useSignal(false);
   const loading = useSignal(false);
   const activeTab = useSignal<'EDITOR' | 'HISTORY'>('EDITOR');
   const activeFlowId = useSignal<string>('default');
@@ -62,6 +70,7 @@ export function useAutomationModal(isOpen: boolean, onClose: () => void) {
       .then(payload => {
         graph.value = payload.graph;
         obsStatus.value = payload.obsStatus;
+        if (payload.lumikitStatus) lumikitStatus.value = payload.lumikitStatus;
         activeFlowId.value = resolveFlows(payload.graph)[0]?.id ?? 'default';
       })
       .catch(() => undefined)
@@ -69,16 +78,17 @@ export function useAutomationModal(isOpen: boolean, onClose: () => void) {
         loading.value = false;
       });
     loadHistory();
-  }, [isOpen, graph, obsStatus, loading, activeFlowId, loadHistory]);
+  }, [isOpen, graph, obsStatus, lumikitStatus, loading, activeFlowId, loadHistory]);
 
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === ESCAPE_KEY && !dialogStore.isOpen() && !isObsConfigOpen.value) onClose();
+      if (event.key === ESCAPE_KEY && !dialogStore.isOpen() && !isObsConfigOpen.value && !isLumikitConfigOpen.value)
+        onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, isObsConfigOpen, onClose]);
+  }, [isOpen, isObsConfigOpen, isLumikitConfigOpen, onClose]);
 
   const handleSaveGraph = async (updatedGraph: AutomationGraph) => {
     const withFlows: AutomationGraph = {
@@ -94,6 +104,15 @@ export function useAutomationModal(isOpen: boolean, onClose: () => void) {
     await handleSaveGraph(nextGraph);
     obsStatus.value = await automationService.reconnectObs();
     toast.info(obsStatus.value.connected ? 'OBS Studio conectado.' : 'Configuração OBS salva (desconectado).');
+  };
+
+  const handleSaveLumikitConfig = async (nextLumikitConfig: LumikitConnectionConfig) => {
+    const nextGraph: AutomationGraph = { ...graph.value, lumikitConnection: nextLumikitConfig };
+    await handleSaveGraph(nextGraph);
+    lumikitStatus.value = await automationService.reconnectLumikit();
+    toast.info(
+      lumikitStatus.value.connected ? 'Lumikit SHOW conectado.' : 'Configuração Lumikit salva (desconectado).',
+    );
   };
 
   const handleCreateFlow = async () => {
@@ -162,9 +181,14 @@ export function useAutomationModal(isOpen: boolean, onClose: () => void) {
     graph: graph.value,
     obsConnected: obsStatus.value.connected,
     obsStatus: obsStatus.value,
+    lumikitStatus: lumikitStatus.value,
     isObsConfigOpen: isObsConfigOpen.value,
+    isLumikitConfigOpen: isLumikitConfigOpen.value,
     setIsObsConfigOpen: (open: boolean) => {
       isObsConfigOpen.value = open;
+    },
+    setIsLumikitConfigOpen: (open: boolean) => {
+      isLumikitConfigOpen.value = open;
     },
     loading: loading.value,
     activeTab: activeTab.value,
@@ -180,6 +204,7 @@ export function useAutomationModal(isOpen: boolean, onClose: () => void) {
     loadHistory,
     handleSaveGraph,
     handleSaveObsConfig,
+    handleSaveLumikitConfig,
     handleCreateFlow,
     handleToggleFlow,
     handleDeleteFlow,

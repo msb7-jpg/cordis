@@ -19,7 +19,13 @@ const TOASTER_STYLE = {
 /**
  * Host de Toasts global (shadcn/ui Sonner) no topo central com S1 Smoke Glass e botão de fechar.
  */
-export function Toaster({ position = 'top-center', offset = { top: 16 }, closeButton = true, ...props }: ToasterProps) {
+export function Toaster({
+  position = 'top-center',
+  offset = { top: 16 },
+  closeButton = true,
+  toastOptions,
+  ...props
+}: ToasterProps) {
   return (
     <SonnerToaster
       theme="dark"
@@ -28,6 +34,13 @@ export function Toaster({ position = 'top-center', offset = { top: 16 }, closeBu
       closeButton={closeButton}
       className="group font-sans"
       style={TOASTER_STYLE}
+      toastOptions={{
+        ...toastOptions,
+        classNames: {
+          ...toastOptions?.classNames,
+          description: ['line-clamp-3 break-words', toastOptions?.classNames?.description].filter(Boolean).join(' '),
+        },
+      }}
       icons={{
         success: <CheckCircle2 className="size-4 text-live-foreground" />,
         info: <Bell className="size-4 text-info-foreground" />,

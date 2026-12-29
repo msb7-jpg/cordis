@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@ui/components/ui/textarea';
 import type { AutomationNode } from '../../contracts/automation-contracts';
 import { AutomationFsmActionFields } from './AutomationFsmActionFields';
+import { AutomationLumikitActionFields } from './AutomationLumikitActionFields';
 import { AutomationNotifyActionFields } from './AutomationNotifyActionFields';
 import { AutomationObsActionFields } from './AutomationObsActionFields';
 
@@ -94,6 +95,8 @@ export function AutomationActionFields({ node, onUpdateNode }: AutomationActionF
   switch (node.kind) {
     case 'ACTION_OBS':
       return <AutomationObsActionFields node={node} onUpdateNode={onUpdateNode} />;
+    case 'ACTION_LUMIKIT':
+      return <AutomationLumikitActionFields node={node} onUpdateNode={onUpdateNode} />;
     case 'ACTION_HTTP':
       return <HttpActionFields node={node} onUpdateNode={onUpdateNode} />;
     case 'ACTION_FSM':

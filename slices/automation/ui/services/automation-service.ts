@@ -12,8 +12,11 @@ import {
   type AutomationGraph,
   type ExecutionHistoryEntry,
   type ExecutionTraceStep,
+  type LumikitConnectionConfig,
+  type LumikitScene,
   type ObsConnectionConfig,
 } from '../../contracts/automation-contracts';
+import { LumikitSceneSchema } from '../../contracts/lumikit-contracts';
 
 /**
  * Entrada de histórico de execução exibida na aba de histórico de automações.
@@ -37,15 +40,55 @@ const ObsStatusSchema = z.object({
   lastError: z.string().optional(),
 });
 
+/** Status detalhado da conexão com Lumikit SHOW WebRemote. */
+export interface LumikitStatusPayload {
+  connected: boolean;
+  host: string;
+  port: number;
+  showName?: string;
+  locked?: boolean;
+  blackout?: boolean;
+  lastError?: string;
+}
+
+const LumikitStatusSchema = z.object({
+  connected: z.boolean(),
+  host: z.string().default('localhost'),
+  port: z.number().default(5000),
+  showName: z.string().optional(),
+  locked: z.boolean().optional(),
+  blackout: z.boolean().optional(),
+  lastError: z.string().optional(),
+});
+
+const LumikitTestResultSchema = z.object({
+  ok: z.boolean(),
+  showName: z.string().optional(),
+  locked: z.boolean().optional(),
+  blackout: z.boolean().optional(),
+  sceneCount: z.number().optional(),
+  namedSceneCount: z.number().optional(),
+  error: z.string().optional(),
+});
+
+const LumikitScenesResponseSchema = z.object({
+  page: z.number(),
+  scenes: z.array(LumikitSceneSchema),
+  activeScene: z.object({ activePage: z.number(), activeScene: z.number() }).nullable(),
+  blackout: z.boolean().nullable().optional(),
+});
+
 const ObsTestResultSchema = z.object({
   ok: z.boolean(),
   version: z.string().optional(),
+  sceneCount: z.number().optional(),
   error: z.string().optional(),
 });
 
 const AutomationStatePayloadSchema = z.object({
   graph: AutomationGraphSchema,
   obsStatus: ObsStatusSchema,
+  lumikitStatus: LumikitStatusSchema.optional(),
 });
 
 /**
@@ -64,8 +107,59 @@ export const automationService = {
    * @param signal - Sinal de cancelamento opcional.
    * @returns Grafo validado e status do OBS.
    */
-  async loadState(signal?: AbortSignal): Promise<{ graph: AutomationGraph; obsStatus: ObsStatusPayload }> {
+  async loadState(
+    signal?: AbortSignal,
+  ): Promise<{ graph: AutomationGraph; obsStatus: ObsStatusPayload; lumikitStatus?: LumikitStatusPayload }> {
     return httpClient.get('/api/automation', { signal, schema: AutomationStatePayloadSchema });
+  },
+
+  /**
+   * Testa conexão HTTP com o WebRemote do Lumikit SHOW sem salvar alterações.
+   *
+   * @param config - Parâmetros de host e porta.
+   * @returns Resultado do teste de conexão.
+   */
+  async testLumikitConnection(config: LumikitConnectionConfig): Promise<{
+    ok: boolean;
+    showName?: string;
+    locked?: boolean;
+    blackout?: boolean;
+    sceneCount?: number;
+    namedSceneCount?: number;
+    error?: string;
+  }> {
+    return httpClient.post('/api/automation/lumikit/test', config, { schema: LumikitTestResultSchema });
+  },
+
+  /**
+   * Reconfigura e consulta o status do Lumikit SHOW com os dados salvos.
+   *
+   * @returns Status atualizado da conexão Lumikit.
+   */
+  async reconnectLumikit(): Promise<LumikitStatusPayload> {
+    return httpClient.post('/api/automation/lumikit/reconnect', {}, { schema: LumikitStatusSchema });
+  },
+
+  /**
+   * Lista as 16 cenas (nome, cor RGB/hex e ícone RLE) e estado de blackout de uma página.
+   *
+   * @param page - Índice base-0 da página.
+   * @param signal - Sinal de cancelamento opcional.
+   * @returns Payload com cenas, cena ativa e blackout.
+   */
+  async listLumikitScenes(
+    page = 0,
+    signal?: AbortSignal,
+  ): Promise<{
+    page: number;
+    scenes: LumikitScene[];
+    activeScene: { activePage: number; activeScene: number } | null;
+    blackout?: boolean | null;
+  }> {
+    return httpClient.get(`/api/automation/lumikit/scenes?page=${page}`, {
+      signal,
+      schema: LumikitScenesResponseSchema,
+    });
   },
 
   /**
@@ -74,7 +168,9 @@ export const automationService = {
    * @param config - Parâmetros de host, porta e senha.
    * @returns Resultado do handshake de teste.
    */
-  async testObsConnection(config: ObsConnectionConfig): Promise<{ ok: boolean; version?: string; error?: string }> {
+  async testObsConnection(
+    config: ObsConnectionConfig,
+  ): Promise<{ ok: boolean; version?: string; sceneCount?: number; error?: string }> {
     return httpClient.post('/api/automation/obs/test', config, { schema: ObsTestResultSchema });
   },
 

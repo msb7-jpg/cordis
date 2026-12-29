@@ -30,15 +30,14 @@ describe('Automation UI (interatividade, labels & history trace)', () => {
 
     await renderInHappyDom(
       <AutomationCanvasToolbar
-        obsConnected={false}
-        obsPort={4455}
+        obs={{ connected: false, port: 4455 }}
         hasTestTrigger
         onAddNode={() => undefined}
         onRunTest={onRunTest}
         onSave={onSave}
       />,
       ({ container, click }) => {
-        expect(container.textContent).toContain('OBS · Configurar');
+        expect(container.textContent).toContain('OBS');
         const buttons = Array.from(container.querySelectorAll('button'));
         const testButton = buttons.find(button => button.textContent?.includes('Testar Fluxo'));
         const saveButton = buttons.find(button => button.textContent?.includes('Salvar Regras'));
@@ -60,7 +59,7 @@ describe('Automation UI (interatividade, labels & history trace)', () => {
     expect(labels).not.toContain('Ação FSM');
 
     const filtered = filterNodePaletteGroups('lumikit');
-    expect(filtered.flatMap(group => group.items.map(item => item.kind))).toEqual(['ACTION_HTTP']);
+    expect(filtered.flatMap(group => group.items.map(item => item.kind))).toEqual(['ACTION_LUMIKIT', 'ACTION_HTTP']);
   });
 
   it('exibe histórico localizado, abre trace ao clicar na execução e trata lista vazia', async () => {

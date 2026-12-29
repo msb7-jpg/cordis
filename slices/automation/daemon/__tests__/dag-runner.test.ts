@@ -57,6 +57,7 @@ describe('DagRunner (slices/automation/daemon)', () => {
       version: 1,
       enabled: true,
       obsConnection: { host: 'localhost', port: 4455, autoReconnect: false },
+      lumikitConnection: { host: 'localhost', port: 5000 },
       nodes: [
         {
           id: 'trig-1',
@@ -119,6 +120,7 @@ describe('DagRunner (slices/automation/daemon)', () => {
       version: 1,
       enabled: true,
       obsConnection: { host: 'localhost', port: 4455, autoReconnect: false },
+      lumikitConnection: { host: 'localhost', port: 5000 },
       nodes: [
         {
           id: 'trig-webhook',
@@ -160,6 +162,7 @@ describe('DagRunner (slices/automation/daemon)', () => {
       version: 1,
       enabled: true,
       obsConnection: { host: 'localhost', port: 4455, autoReconnect: false },
+      lumikitConnection: { host: 'localhost', port: 5000 },
       nodes: [
         {
           id: 'trig-output-control',
@@ -202,6 +205,7 @@ describe('DagRunner (slices/automation/daemon)', () => {
       version: 1,
       enabled: true,
       obsConnection: { host: 'localhost', port: 4455, autoReconnect: false },
+      lumikitConnection: { host: 'localhost', port: 5000 },
       nodes: [
         {
           id: 'trig-500',
@@ -241,6 +245,7 @@ describe('DagRunner (slices/automation/daemon)', () => {
       version: 1,
       enabled: true,
       obsConnection: { host: 'localhost', port: 4455, autoReconnect: false },
+      lumikitConnection: { host: 'localhost', port: 5000 },
       nodes: [
         {
           id: 'trig-bad-rx',
@@ -289,6 +294,7 @@ describe('DagRunner (slices/automation/daemon)', () => {
       version: 1,
       enabled: true,
       obsConnection: { host: 'localhost', port: 4455, autoReconnect: false },
+      lumikitConnection: { host: 'localhost', port: 5000 },
       nodes: [
         {
           id: 'a',
@@ -319,6 +325,7 @@ describe('DagRunner (slices/automation/daemon)', () => {
       version: 1,
       enabled: true,
       obsConnection: { host: 'localhost', port: 4455, autoReconnect: false },
+      lumikitConnection: { host: 'localhost', port: 5000 },
       nodes: [
         {
           id: 'trig-out',
@@ -368,6 +375,7 @@ describe('DagRunner (slices/automation/daemon)', () => {
       version: 1,
       enabled: true,
       obsConnection: { host: 'localhost', port: 4455, autoReconnect: false },
+      lumikitConnection: { host: 'localhost', port: 5000 },
       nodes: [
         {
           id: 'trig-slide',
@@ -429,6 +437,7 @@ describe('DagRunner (slices/automation/daemon)', () => {
       version: 1,
       enabled: true,
       obsConnection: { host: 'localhost', port: 4455, autoReconnect: false },
+      lumikitConnection: { host: 'localhost', port: 5000 },
       nodes: [
         {
           id: 'trig-notify',

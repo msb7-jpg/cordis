@@ -3,14 +3,17 @@
  * @description Nó visual de Ação externa (OBS Studio, HTTP REST, FSM, Delay) com feedback de execução passo a passo.
  */
 
+import type { CSSProperties } from 'react';
 import { Handle, Position } from '@xyflow/react';
-import { Video, Globe, Layers, Clock, Bell } from '@ui/components/ui/icons';
+import { Video, Globe, Layers, Clock, Bell, Lightbulb } from '@ui/components/ui/icons';
 import { Badge, type BadgeProps } from '@ui/components/ui/badge';
 import { Card, type CardProps } from '@ui/components/ui/card';
 import type { AutomationNode } from '../../contracts/automation-contracts';
+import { getLumikitPageName, getLumikitSceneKey } from '../../contracts/lumikit-contracts';
 import { FSM_COMMAND_CATALOG, OUTPUT_CONTROL_OPTIONS } from '../../contracts/automation-field-catalog';
 import type { NodeExecutionState } from '../hooks/useAutomationExecutionPlayback';
 import { AutomationNodeExecBadge } from './AutomationNodeExecBadge';
+import { LumikitSceneIcon } from './LumikitSceneIcon';
 
 /**
  * Propriedades do nó de ação no canvas ReactFlow.
@@ -19,7 +22,7 @@ interface ActionNodeProps {
   data: AutomationNode & { execState?: NodeExecutionState };
 }
 
-type ActionKind = 'ACTION_OBS' | 'ACTION_HTTP' | 'ACTION_FSM' | 'ACTION_DELAY' | 'NOTIFY_OPERATOR';
+type ActionKind = 'ACTION_OBS' | 'ACTION_LUMIKIT' | 'ACTION_HTTP' | 'ACTION_FSM' | 'ACTION_DELAY' | 'NOTIFY_OPERATOR';
 
 interface ActionNodeMeta {
   cardVariant: CardProps['variant'];
@@ -30,6 +33,7 @@ interface ActionNodeMeta {
 
 const ACTION_NODE_META: Record<ActionKind, ActionNodeMeta> = {
   ACTION_OBS: { cardVariant: 'default', badgeVariant: 'secondary', label: 'OBS Studio', Icon: Video },
+  ACTION_LUMIKIT: { cardVariant: 'default', badgeVariant: 'secondary', label: 'Lumikit DMX', Icon: Lightbulb },
   ACTION_HTTP: { cardVariant: 'info', badgeVariant: 'info', label: 'Requisição HTTP', Icon: Globe },
   ACTION_FSM: { cardVariant: 'selected', badgeVariant: 'accent', label: 'Telão', Icon: Layers },
   ACTION_DELAY: { cardVariant: 'default', badgeVariant: 'secondary', label: 'Aguardar', Icon: Clock },
@@ -52,9 +56,20 @@ function formatFsmSubtitle(fsm: AutomationNode['actionFsmConfig']): string | nul
   return cmdLabel;
 }
 
+function formatLumikitSubtitle(lumikit: AutomationNode['actionLumikitConfig']): string | null {
+  if (!lumikit) return null;
+  if (lumikit.action === 'SET_BLACKOUT') return lumikit.blackout ? 'Blackout ON' : 'Blackout OFF';
+  const sceneLabel = lumikit.sceneName?.trim() || `Cena ${getLumikitSceneKey(lumikit.scene)}`;
+  return `Pág ${getLumikitPageName(lumikit.page)} · ${sceneLabel}`;
+}
+
 function resolveActionSubtitle(data: AutomationNode): { text: string; tone: string } | null {
   if (data.kind === 'ACTION_OBS') {
     const text = formatObsSubtitle(data.actionObsConfig);
+    return text ? { text, tone: 'text-muted-foreground' } : null;
+  }
+  if (data.kind === 'ACTION_LUMIKIT') {
+    const text = formatLumikitSubtitle(data.actionLumikitConfig);
     return text ? { text, tone: 'text-muted-foreground' } : null;
   }
   if (data.kind === 'ACTION_HTTP' && data.actionHttpConfig) {
@@ -79,6 +94,24 @@ function resolveActionSubtitle(data: AutomationNode): { text: string; tone: stri
 function ActionNodeSubtitle({ data }: { data: AutomationNode }) {
   const subtitle = resolveActionSubtitle(data);
   if (!subtitle) return null;
+  if (data.kind === 'ACTION_LUMIKIT') {
+    const config = data.actionLumikitConfig;
+    const isScene = config?.action !== 'SET_BLACKOUT';
+    const swatchColor = isScene ? config?.sceneColor : undefined;
+    return (
+      <div className="mt-1 flex items-center gap-1.5">
+        {isScene && config?.sceneIconRle ? (
+          <LumikitSceneIcon iconRle={config.sceneIconRle} label={config.sceneName} />
+        ) : swatchColor ? (
+          <span
+            className="lumikit-swatch h-2.5 w-2.5 shrink-0 rounded-sm border border-border-strong"
+            style={{ '--lumikit-swatch': swatchColor } as CSSProperties}
+          />
+        ) : null}
+        <p className="min-w-0 truncate font-mono text-2xs text-muted-foreground">{subtitle.text}</p>
+      </div>
+    );
+  }
   if (data.kind === 'ACTION_OBS') {
     return <p className="mt-1 truncate font-mono text-2xs text-muted-foreground">{subtitle.text}</p>;
   }

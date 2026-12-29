@@ -12,7 +12,7 @@
 import { existsSync } from 'node:fs';
 import { FsmEngine } from '@cordis/core';
 import { createLogger } from '@cordis/core/logger';
-import { AutomationRepository, DagRunner, ObsClient } from '@slices/automation';
+import { AutomationRepository, DagRunner, LumikitClient, ObsClient } from '@slices/automation';
 import { BibleRepository } from '@slices/bible';
 import { KeymapRepository } from '@slices/keymap';
 import { LiturgyRepository } from '@slices/liturgy/daemon/liturgy-repository';
@@ -64,24 +64,23 @@ settingsRepo.subscribe(updated => {
 const remoteAuth = new RemoteAuthManager(PORT, uiPort, paths.remoteConfigPath);
 const pptxRepo = new PptxRepository(paths.pptxDecksPath, paths.pptxFilesDir);
 const trashRepo = new TrashRepository(paths.dataDir);
-const obsClient = new ObsClient(automationRepo.load().obsConnection);
+const initialAutomation = automationRepo.load();
+const obsClient = new ObsClient(initialAutomation.obsConnection);
 obsClient.connect();
+const lumikitClient = new LumikitClient(initialAutomation.lumikitConnection);
 const wsHandler = createWebSocketHandler({ fsm, stageEngine, displayRepo, liturgyRepo, operatorSessionNonce, logger });
-const MEDIA_STREAM_PREFIX = '/api/media/stream/' as const;
 const resolveBackgroundName = (source: string): string => {
-  const trimmed = source.trim();
-  if (!trimmed.startsWith(MEDIA_STREAM_PREFIX)) return trimmed;
-  const mediaId = trimmed.slice(MEDIA_STREAM_PREFIX.length);
-  const found = mediaRepo.listMedia().find(item => item.id === mediaId);
-  return found?.name || mediaId || trimmed;
+  if (!source.startsWith('/api/media/stream/')) return source;
+  const mediaId = source.slice('/api/media/stream/'.length);
+  return mediaRepo.listMedia().find(item => item.id === mediaId)?.name || mediaId || source;
 };
-
 const dagRunner = new DagRunner(
   automationRepo,
   obsClient,
   command => fsm.dispatch(command),
-  toastPayload => wsHandler.publishOperatorToast(toastPayload),
+  toast => wsHandler.publishOperatorToast(toast),
   resolveBackgroundName,
+  lumikitClient,
 );
 
 songRepo.seedIfEmpty(defaultSongs as Song[]);
@@ -116,6 +115,7 @@ const apiRouter = createApiRouter({
   pptxRepo,
   trashRepo,
   obsClient,
+  lumikitClient,
   thumbCacheDir: paths.thumbCacheDir,
   ffmpegBinaryPath: paths.ffmpegBinaryPath,
   bibleSeedPath: paths.bibleSeedPath,

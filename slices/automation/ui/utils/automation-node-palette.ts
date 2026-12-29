@@ -3,7 +3,17 @@
  * @description Catálogo categorizado de nós do editor de automações e filtro por texto para o menu `+ Adicionar Nó`.
  */
 
-import { Bell, Clock, GitBranch, Globe, Layers, Video, Zap, type IconComponent } from '@ui/components/ui/icons';
+import {
+  Bell,
+  Clock,
+  GitBranch,
+  Globe,
+  Layers,
+  Lightbulb,
+  Video,
+  Zap,
+  type IconComponent,
+} from '@ui/components/ui/icons';
 import type { AutomationNode } from '../../contracts/automation-contracts';
 
 /**
@@ -80,6 +90,13 @@ const NODE_PALETTE_GROUPS: readonly NodePaletteGroup[] = [
         description: 'Troca cenas, fontes, áudio ou transmissão',
         keywords: ['obs', 'cena', 'stream', 'audio', 'gravacao', 'video'],
         Icon: Video,
+      },
+      {
+        kind: 'ACTION_LUMIKIT',
+        label: 'Lumikit DMX',
+        description: 'Aciona cenas (cor e ícone) ou blackout no Lumikit SHOW',
+        keywords: ['lumikit', 'dmx', 'luz', 'iluminacao', 'cena', 'blackout', 'show'],
+        Icon: Lightbulb,
       },
       {
         kind: 'ACTION_FSM',

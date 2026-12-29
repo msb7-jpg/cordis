@@ -61,6 +61,7 @@ import {
   ImageOff as RawImageOff,
   Keyboard as RawKeyboard,
   Layers as RawLayers,
+  Lightbulb as RawLightbulb,
   ListMusic as RawListMusic,
   Loader2 as RawLoader2,
   Lock as RawLock,
@@ -186,6 +187,7 @@ export const Image = adaptIcon(RawImage);
 export const ImageOff = adaptIcon(RawImageOff);
 export const Keyboard = adaptIcon(RawKeyboard);
 export const Layers = adaptIcon(RawLayers);
+export const Lightbulb = adaptIcon(RawLightbulb);
 export const ListMusic = adaptIcon(RawListMusic);
 export const Loader2 = adaptIcon(RawLoader2);
 function RawLyricsOff({ size = 24, strokeWidth = UNIFORM_STROKE_WIDTH, ...props }: IconProps) {

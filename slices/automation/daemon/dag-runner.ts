@@ -15,7 +15,9 @@ import type {
 } from '../contracts/automation-contracts';
 import type { AutomationRepository } from './automation-repository';
 import { evaluateConditionNode, evaluateSwitchNode } from './dag-condition-evaluator';
-import { buildNodeInputSnapshot, summarizeNodeResult, truncateTraceText } from './dag-trace-helpers';
+import { executeFsmNodeAction, executeHttpNodeAction } from './dag-http-action';
+import { buildNodeInputSnapshot, summarizeNodeResult } from './dag-trace-helpers';
+import type { LumikitClient } from './lumikit-client';
 import type { ObsClient } from './obs-client';
 
 const logger = createLogger('dag-runner');
@@ -39,20 +41,13 @@ interface ExecutionTrace {
   steps: ExecutionTraceStep[];
 }
 
-function resolveBackgroundLayer(source: string) {
-  const trimmed = source.trim();
-  if (trimmed.startsWith('#')) return { type: 'color' as const, source: trimmed };
-  if (/\.(mp4|webm|mov|mkv)$/i.test(trimmed))
-    return { type: 'video' as const, source: trimmed, loop: true, muted: true };
-  return { type: 'image' as const, source: trimmed };
-}
-
 /**
  * Executor assíncrono de grafos acíclicos dirigidos (DAG) para automação desacoplada da projeção.
  */
 export class DagRunner {
   private repository: AutomationRepository;
   private obsClient: ObsClient | null;
+  private lumikitClient: LumikitClient | null;
   private fsmDispatch: ((command: ActionCommand) => void) | null;
   private onNotify: NotifyOperatorHandler | null;
   private resolveBackgroundName: ((source: string) => string) | undefined;
@@ -66,6 +61,7 @@ export class DagRunner {
    * @param fsmDispatch - Despachante opcional de comandos da FSM interna.
    * @param onNotify - Emissor opcional de notificações toast ao operador via WebSocket.
    * @param resolveBackgroundName - Resolvedor opcional de nome legível de arquivo de fundo.
+   * @param lumikitClient - Cliente opcional do WebRemote HTTP do Lumikit SHOW.
    */
   constructor(
     repository: AutomationRepository,
@@ -73,9 +69,11 @@ export class DagRunner {
     fsmDispatch: ((command: ActionCommand) => void) | null = null,
     onNotify: NotifyOperatorHandler | null = null,
     resolveBackgroundName?: (source: string) => string,
+    lumikitClient: LumikitClient | null = null,
   ) {
     this.repository = repository;
     this.obsClient = obsClient;
+    this.lumikitClient = lumikitClient;
     this.fsmDispatch = fsmDispatch;
     this.onNotify = onNotify;
     this.resolveBackgroundName = resolveBackgroundName;
@@ -271,16 +269,16 @@ export class DagRunner {
       };
     }
     if (currentNode.kind === 'ACTION_OBS') {
-      const output = await this.executeObsAction(currentNode);
-      return { conditionResult: null, output };
+      return { conditionResult: null, output: await this.executeObsAction(currentNode) };
+    }
+    if (currentNode.kind === 'ACTION_LUMIKIT') {
+      return { conditionResult: null, output: await this.executeLumikitAction(currentNode) };
     }
     if (currentNode.kind === 'ACTION_HTTP') {
-      const output = await this.executeHttpAction(currentNode);
-      return { conditionResult: null, output };
+      return { conditionResult: null, output: await executeHttpNodeAction(currentNode) };
     }
     if (currentNode.kind === 'ACTION_FSM') {
-      const output = this.executeFsmAction(currentNode);
-      return { conditionResult: null, output };
+      return { conditionResult: null, output: executeFsmNodeAction(currentNode, this.fsmDispatch) };
     }
     if (currentNode.kind === 'ACTION_DELAY') {
       const delayMs = currentNode.actionDelayConfig?.durationMs ?? 100;
@@ -309,45 +307,24 @@ export class DagRunner {
     return { sent: true, requestType, response: responseData ?? null };
   }
 
-  private async executeHttpAction(node: AutomationNode): Promise<Record<string, unknown>> {
-    const config = node.actionHttpConfig;
-    if (!config) return { skipped: true, reason: 'Configuração HTTP ausente' };
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), config.timeoutMs || 500);
-    try {
-      const response = await fetch(config.url, {
-        method: config.method,
-        headers: { 'Content-Type': 'application/json', ...(config.headers || {}) },
-        body: config.body && config.method !== 'GET' ? config.body : undefined,
-        signal: controller.signal,
-      });
-      const responseText = await response.text().catch(() => '');
-      logger.debug({ status: response.status }, 'Resposta do webhook HTTP recebida');
-      if (!response.ok) {
-        const detail = responseText ? `: ${truncateTraceText(responseText)}` : '';
-        throw new Error(`HTTP ${response.status}${detail}`);
-      }
-      return { status: response.status, ok: response.ok, body: responseText ? truncateTraceText(responseText) : '' };
-    } finally {
-      clearTimeout(timer);
+  private async executeLumikitAction(node: AutomationNode): Promise<Record<string, unknown>> {
+    if (!this.lumikitClient) return { skipped: true, reason: 'Cliente Lumikit indisponível' };
+    const config = node.actionLumikitConfig;
+    if (!config) return { skipped: true, reason: 'Configuração Lumikit ausente' };
+    if (config.action === 'SET_BLACKOUT') {
+      const enabled = Boolean(config.blackout);
+      const result = await this.lumikitClient.setBlackout(enabled, config.timeoutMs ?? 1000);
+      return { sent: true, action: config.action, blackout: enabled, response: result.response };
     }
-  }
-
-  private executeFsmAction(node: AutomationNode): Record<string, unknown> {
-    const config = node.actionFsmConfig;
-    if (!this.fsmDispatch || !config) return { skipped: true, reason: 'Despachante ou configuração ausente' };
-    if (config.commandType === 'TOGGLE_OUTPUT_CONTROL' && config.outputControlTarget) {
-      this.fsmDispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: config.outputControlTarget });
-    } else if (config.commandType === 'SET_BACKGROUND' && config.backgroundSource) {
-      this.fsmDispatch({ type: 'SET_BACKGROUND', background: resolveBackgroundLayer(config.backgroundSource) });
-    } else if (
-      config.commandType === 'NAV_NEXT' ||
-      config.commandType === 'NAV_PREV' ||
-      config.commandType === 'CLEAR_SCREEN'
-    ) {
-      this.fsmDispatch({ type: config.commandType });
-    }
-    return { dispatched: true, commandType: config.commandType, target: config.outputControlTarget ?? null };
+    const result = await this.lumikitClient.changeScene(config.page, config.scene, config.timeoutMs ?? 1000);
+    return {
+      sent: true,
+      action: config.action,
+      page: config.page,
+      scene: config.scene,
+      sceneName: config.sceneName ?? null,
+      response: result.response,
+    };
   }
 
   private executeNotifyAction(node: AutomationNode): Record<string, unknown> {

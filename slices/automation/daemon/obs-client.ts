@@ -32,6 +32,7 @@ interface ObsClientStatus {
 interface ObsConnectionTestResult {
   ok: boolean;
   version?: string;
+  sceneCount?: number;
   error?: string;
 }
 
@@ -385,7 +386,13 @@ export class ObsClient {
             }
             testSocket.send(JSON.stringify({ op: 1, d: payload }));
           } else if (msg.op === 2) {
-            finish({ ok: true, version: detectedVersion }, testSocket);
+            testSocket.send(
+              JSON.stringify({ op: 6, d: { requestType: 'GetSceneList', requestId: 'obs-test-scenes' } }),
+            );
+          } else if (msg.op === 7 && msg.d) {
+            const responseData = msg.d.responseData as { scenes?: unknown[] } | undefined;
+            const sceneCount = Array.isArray(responseData?.scenes) ? responseData.scenes.length : undefined;
+            finish({ ok: true, version: detectedVersion, sceneCount }, testSocket);
           }
         } catch (error: unknown) {
           finish({ ok: false, error: error instanceof Error ? error.message : 'Resposta inválida do OBS' }, testSocket);
