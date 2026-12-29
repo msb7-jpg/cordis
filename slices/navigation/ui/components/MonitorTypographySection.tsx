@@ -3,8 +3,9 @@
  * @description Seção limpa de resolução e proporção da saída de vídeo.
  */
 
-import { Field } from '@ui/components/ui/label';
+import { Field, Label } from '@ui/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ui/components/ui/select';
+import { Switch } from '@ui/components/ui/switch';
 import type { ProjectorDisplayConfig } from '../../contracts/projector-contracts';
 import { RESOLUTION_PRESETS } from '../hooks/projector-presets';
 
@@ -17,13 +18,13 @@ interface MonitorTypographySectionProps {
 }
 
 /**
- * Controle de resolução e proporção da saída de projeção.
+ * Controle de resolução, proporção e apresentação automática no monitor secundário.
  */
 export function MonitorTypographySection({ draft, onUpdateDraft }: MonitorTypographySectionProps) {
   const selectedResolutionKey = `${draft.resolution.width}x${draft.resolution.height}`;
 
   return (
-    <section className="flex flex-col">
+    <section className="flex flex-col gap-4">
       <Field label="Resolução e Proporção">
         <Select
           value={selectedResolutionKey}
@@ -50,6 +51,27 @@ export function MonitorTypographySection({ draft, onUpdateDraft }: MonitorTypogr
           </SelectContent>
         </Select>
       </Field>
+
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-col gap-0.5">
+          <Label size="caption" tone="default">
+            Abrir automaticamente no 2º monitor
+          </Label>
+          <span className="text-2xs text-subtle-foreground">
+            Exibe o papel de parede em tela cheia ao iniciar sem roubar o foco.
+          </span>
+        </div>
+        <Switch
+          checked={draft.autoPresentOnSecondary}
+          aria-label="Abrir automaticamente no 2º monitor"
+          onCheckedChange={checked =>
+            onUpdateDraft(prev => ({
+              ...prev,
+              autoPresentOnSecondary: checked,
+            }))
+          }
+        />
+      </div>
     </section>
   );
 }

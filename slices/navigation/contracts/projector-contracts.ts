@@ -64,6 +64,7 @@ const TextFontWeightSchema = z.enum(['normal', 'semibold', 'bold']);
  */
 export const ProjectorDisplayConfigSchema = z.object({
   targetMonitorId: z.string().default('primary-display'),
+  autoPresentOnSecondary: z.boolean().default(true),
   aspectRatio: AspectRatioSchema.default('16:9'),
   resolution: ProjectorResolutionSchema.default({ width: 1920, height: 1080 }),
   safeAreaMarginPercent: z.number().min(0).max(30).default(3),
@@ -94,6 +95,7 @@ export type ProjectorDisplayConfig = z.infer<typeof ProjectorDisplayConfigSchema
  */
 export const DEFAULT_PROJECTOR_CONFIG: ProjectorDisplayConfig = {
   targetMonitorId: 'primary-display',
+  autoPresentOnSecondary: true,
   aspectRatio: '16:9',
   resolution: { width: 1920, height: 1080 },
   safeAreaMarginPercent: 3,

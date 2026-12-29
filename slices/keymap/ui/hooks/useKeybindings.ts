@@ -31,14 +31,16 @@ function isEditableTarget(target: EventTarget | null): boolean {
   return EDITABLE_TAG_NAMES.has(element.tagName) || Boolean(element.isContentEditable);
 }
 
-function shouldSkipBinding(action: KeyActionId, isInputFocused: boolean, isModalOpen: boolean): boolean {
+const OVERLAY_SELECTOR = '[role="dialog"], [role="alertdialog"], [role="menu"], [data-radix-popper-content-wrapper]';
+
+function shouldSkipBinding(action: KeyActionId, isInputFocused: boolean, isOverlayOpen: boolean): boolean {
   if (isInputFocused && action !== 'NAV_CLEAR') return true;
-  if (isModalOpen && (action === 'NAV_NEXT' || action === 'NAV_PREV')) return true;
+  if (isOverlayOpen && (action === 'NAV_NEXT' || action === 'NAV_PREV' || action === 'NAV_CLEAR')) return true;
   return false;
 }
 
-function hasOpenDialog(): boolean {
-  return typeof document !== 'undefined' && Boolean(document.querySelector('[role="dialog"]'));
+function hasOpenOverlay(): boolean {
+  return typeof document !== 'undefined' && Boolean(document.querySelector(OVERLAY_SELECTOR));
 }
 
 /**
@@ -53,10 +55,10 @@ export function useKeybindings(options: UseKeybindingsOptions): void {
 
     const handleKeyDown = (event: KeyboardEvent) => {
       const isInputFocused = isEditableTarget(event.target);
-      const isDialogActive = isModalOpen || hasOpenDialog();
+      const isOverlayActive = isModalOpen || hasOpenOverlay();
       const matched = bindings.find(
         binding =>
-          matchesKeyCombo(event, binding.combo) && !shouldSkipBinding(binding.action, isInputFocused, isDialogActive),
+          matchesKeyCombo(event, binding.combo) && !shouldSkipBinding(binding.action, isInputFocused, isOverlayActive),
       );
       if (!matched) return;
 

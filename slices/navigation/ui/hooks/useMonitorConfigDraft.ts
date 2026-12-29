@@ -126,6 +126,7 @@ export function useMonitorConfigDraft(isOpen: boolean, config: ProjectorDisplayC
       {
         ...draft.value,
         targetMonitorId: DEFAULT_PROJECTOR_CONFIG.targetMonitorId,
+        autoPresentOnSecondary: DEFAULT_PROJECTOR_CONFIG.autoPresentOnSecondary,
         aspectRatio: DEFAULT_PROJECTOR_CONFIG.aspectRatio,
         resolution: { ...DEFAULT_PROJECTOR_CONFIG.resolution },
         calibration: { ...DEFAULT_PROJECTOR_CONFIG.calibration },

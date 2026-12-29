@@ -22,6 +22,7 @@ import { DiagnosticsModal } from '@slices/navigation/ui/components/DiagnosticsMo
 import { MonitorConfigModal } from '@slices/navigation/ui/components/MonitorConfigModal';
 import { SettingsModal } from '@slices/navigation/ui/components/SettingsModal';
 import type { useAppUpdater } from '@slices/navigation/ui/hooks/useAppUpdater';
+import { useAutoPresentSecondary } from '@slices/navigation/ui/hooks/useMultiMonitor';
 import { PptxDeckModal } from '@slices/pptx/ui/components/PptxDeckModal';
 import { RemotePairingModal } from '@slices/remote/ui/components/RemotePairingModal';
 import { SongHistoryModal } from '@slices/songs/ui/components/SongHistoryModal';
@@ -67,6 +68,7 @@ export function OperatorModalsStack({
 }: OperatorModalsStackProps) {
   const settingsInitialTab = useSignal<'settings' | 'keymap'>('settings');
   const queryClient = useQueryClient();
+  useAutoPresentSecondary(projectorConfig.autoPresentOnSecondary, projectorConfig.targetMonitorId);
   const spotlightTools = buildOperatorToolActions(controller, modals);
   const themeBg = globalTheme?.defaultBackground;
   const defaultThemeBgId =
