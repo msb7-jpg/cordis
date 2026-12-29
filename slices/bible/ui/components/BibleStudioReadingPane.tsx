@@ -115,7 +115,7 @@ export function BibleStudioReadingPane() {
                     onDoubleClick={() => actions.handleProjectVerse(index)}
                     className="group relative flex items-start"
                   >
-                    {isLive && <SlidingHighlight layoutId="live-verse" tone="positive" radius="xl" />}
+                    <SlidingHighlight active={isLive} tone="positive" radius="xl" />
                     <span className="relative z-10 flex min-w-0 flex-1 items-start gap-3 text-left">
                       <span className="w-6 shrink-0 pt-0.5 font-mono text-xs tabular-nums text-subtle-foreground">
                         {String(verseItem.verse).padStart(2, '0')}
