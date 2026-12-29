@@ -143,4 +143,14 @@ describe('buildBibleStudioActions.handleStepVerse', () => {
     prevCase.actions.handleStepVerse(-1);
     expect(prevCase.openChapter).toHaveBeenCalledWith(43, 1, { focusVerse: 999, projectSelection: true });
   });
+
+  it('não troca de capítulo automaticamente enquanto a tecla está sendo segurada (isRepeat=true)', () => {
+    const nextCase = createActions({ liveVerseNumber: 3 });
+    nextCase.actions.handleStepVerse(1, true);
+    expect(nextCase.openChapter).not.toHaveBeenCalled();
+
+    const prevCase = createActions({ liveVerseNumber: 1 });
+    prevCase.actions.handleStepVerse(-1, true);
+    expect(prevCase.openChapter).not.toHaveBeenCalled();
+  });
 });
