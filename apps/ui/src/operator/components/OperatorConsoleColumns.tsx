@@ -51,6 +51,7 @@ export function OperatorConsoleColumns({
               onProjectMedia: controller.handleProjectMediaFullscreen,
               onSelectBackground: background => dispatch({ type: 'SET_BACKGROUND', background }),
               onSelectPptxDeck: controller.handleInspectPptxDeck,
+              onProjectPptxDeck: controller.handleProjectPptxDeck,
             }}
             songs={{
               selectedSong: controller.currentSong,

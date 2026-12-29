@@ -11,7 +11,6 @@ import { useSongSearchQuery, useSongDetailQuery } from '@slices/songs/ui/queries
 import { useBibleLookupQuery } from '@slices/bible/ui/queries/bible-queries';
 import { useAddLiturgyItemMutation } from '@slices/liturgy/ui/queries/liturgy-queries';
 import type { LiturgyItem } from '@slices/liturgy/contracts/liturgy-schema';
-import { useOperatorShortcuts } from '@slices/keymap/ui/hooks/useOperatorShortcuts';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
 import type { Song } from '@slices/songs/contracts/song-contracts';
 import type { PptxPresentation } from '@slices/pptx/contracts/pptx-contracts';
@@ -20,6 +19,7 @@ import { mediaPlaybackStore } from '@slices/media/ui/store/media-playback-store'
 import {
   buildBiblePresentCommand,
   buildMediaPresentCommand,
+  buildPptxPresentCommand,
   buildSongPresentCommand,
   buildTextNotePresentCommand,
   type MediaProjectInput,
@@ -109,6 +109,12 @@ export function useOperatorController(options: UseOperatorControllerOptions) {
   const handleInspectPptxDeck = (deck: PptxPresentation | { id?: string; title?: string; slides: SlideItem[] }) =>
     setWorkspace(buildPptxWorkspaceItem(deck));
 
+  const handleProjectPptxDeck = (deck: PptxPresentation | { id?: string; title?: string; slides: SlideItem[] }) => {
+    const item = buildPptxWorkspaceItem(deck);
+    setWorkspace(item);
+    dispatchIfCommand(dispatch, buildPptxPresentCommand(item, 0));
+  };
+
   const handleProjectSongStanza = useCallback(
     (song: Song, stanzaIndex: number) => dispatchIfCommand(dispatch, buildSongPresentCommand(song, stanzaIndex)),
     [dispatch],
@@ -166,19 +172,6 @@ export function useOperatorController(options: UseOperatorControllerOptions) {
     }
   };
 
-  useOperatorShortcuts({
-    isSpotlightOpen: isSpotlightOpen.value,
-    isModalOpen: isBibleStudioOpen.value,
-    onToggleSpotlight: () => (isSpotlightOpen.value = !isSpotlightOpen.value),
-    onOpenBible: () => (isBibleStudioOpen.value = !isBibleStudioOpen.value),
-    onNavNext: () => dispatch({ type: 'NAV_NEXT' }),
-    onNavPrev: () => dispatch({ type: 'NAV_PREV' }),
-    onOutputBlackout: () => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'blackout' }),
-    onOutputClearText: () => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'clearText' }),
-    onOutputFreeze: () => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'freeze' }),
-    onClearScreen: () => dispatch({ type: 'CLEAR_SCREEN' }),
-  });
-
   return {
     query: query.value,
     setQuery: (value: string) => (query.value = value),
@@ -205,6 +198,7 @@ export function useOperatorController(options: UseOperatorControllerOptions) {
     handleSelectTextNote,
     handleChangeDualVersion,
     handleInspectPptxDeck,
+    handleProjectPptxDeck,
     handleProjectSongById,
     handleProjectSongStanza,
     handleProjectBibleVerse,
