@@ -3,6 +3,7 @@
  * @description Headless controller do `BibleStudioModal` (busca, desambiguação, 3 cliques, intervalo X–Y e projeção).
  */
 
+import type { ScreenState } from '@cordis/core';
 import { useSignal } from '@preact/signals-react';
 import type { BibleLookupResponse } from '../../contracts/bible-contracts';
 import { useBibleBooksQuery, useBibleSuggestQuery, useBibleVersionsQuery } from '../queries/bible-queries';
@@ -13,12 +14,18 @@ import {
   resolveLookupMeta,
   resolveSuggestViewFields,
 } from './bible-studio-controller-helpers';
-import { filterBooksByTestament, type BibleBookDisplayMode, type BibleTestamentFilter } from './bible-studio-helpers';
+import {
+  filterBooksByTestament,
+  resolveLiveVerseNumber,
+  type BibleBookDisplayMode,
+  type BibleTestamentFilter,
+} from './bible-studio-helpers';
 import { useBibleStudioEffects } from './useBibleStudioEffects';
 import { useVerseRangeSelection } from './useVerseRangeSelection';
 
 interface UseBibleStudioControllerOptions {
   isOpen: boolean;
+  state: ScreenState;
   initialLookup: BibleLookupResponse | null;
   initialDualVersion: string | null;
   onSelectWorkspaceLookup: (lookup: BibleLookupResponse, focusVerseIndex?: number) => void;
@@ -63,6 +70,7 @@ export function useBibleStudioController(options: UseBibleStudioControllerOption
   });
 
   const meta = resolveLookupMeta(currentLookup.value, allBooks, range);
+  const liveVerseNumber = resolveLiveVerseNumber(options.state, currentLookup.value);
   const handleAddReferenceToLiturgy = (reference: string) => {
     options.onAddToLiturgy(reference, selectedVersion.value, dualVersion.value || undefined);
     feedbackMessage.value = `Adicionado ao Roteiro: ${reference}`;
@@ -72,6 +80,7 @@ export function useBibleStudioController(options: UseBibleStudioControllerOption
     currentLookup: currentLookup.value,
     allBooks,
     selectedRange: range.selectedRange,
+    liveVerseNumber,
     ...meta,
     parsedChapter: suggestData?.parsedChapter,
     parsedVerseStart: suggestData?.parsedVerseStart,
@@ -117,6 +126,7 @@ export function useBibleStudioController(options: UseBibleStudioControllerOption
     allBooks,
     filteredBooks: filterBooksByTestament(allBooks, testamentFilter.value),
     ...meta,
+    liveVerseNumber,
     currentLookup: currentLookup.value,
     isLoadingBooks: booksQuery.isPending,
     isLoadingChapter: isLoadingChapter.value,
