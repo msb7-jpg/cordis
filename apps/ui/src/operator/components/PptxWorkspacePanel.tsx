@@ -16,6 +16,14 @@ import { ScrollArea } from '@ui/components/ui/scroll-area';
 import { Surface } from '@ui/components/ui/surface';
 import { buildPptxPresentCommand, type WorkspaceItem } from '../hooks/operator-projection-helpers';
 import { PptxFallbackBanner } from './PptxFallbackBanner';
+import { PptxSlideContextMenu } from './PptxSlideContextMenu';
+
+interface SlideMenuState {
+  posX: number;
+  posY: number;
+  slideIndex: number;
+  imageUrl?: string;
+}
 
 /**
  * Propriedades da grade de slides PPTX/PDF no Workspace central.
@@ -49,6 +57,7 @@ export function PptxWorkspacePanel({
   const queryClient = useQueryClient();
   const isRerendering = useSignal(false);
   const rerenderError = useSignal<string | null>(null);
+  const slideMenu = useSignal<SlideMenuState | null>(null);
 
   const handlePrev = () => {
     if (isLive) dispatch({ type: 'NAV_PREV' });
@@ -150,12 +159,37 @@ export function PptxWorkspacePanel({
                   isDimmed={isLive && !isSlideLive && !isFocused}
                   onClick={() => setWorkspaceFocusedIndex(slideIdx)}
                   onDoubleClick={() => handleProjectSlide(slideIdx)}
+                  onContextMenu={event => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    setWorkspaceFocusedIndex(slideIdx);
+                    slideMenu.value = {
+                      posX: event.clientX,
+                      posY: event.clientY,
+                      slideIndex: slideIdx,
+                      imageUrl: slide.imageUrl,
+                    };
+                  }}
                 />
               );
             })}
           </div>
         </div>
       </ScrollArea>
+
+      {slideMenu.value && (
+        <PptxSlideContextMenu
+          posX={slideMenu.value.posX}
+          posY={slideMenu.value.posY}
+          slideIndex={slideMenu.value.slideIndex}
+          deckTitle={deckTitle}
+          imageUrl={slideMenu.value.imageUrl}
+          onProject={() => handleProjectSlide(slideMenu.value?.slideIndex ?? 0)}
+          onClose={() => {
+            slideMenu.value = null;
+          }}
+        />
+      )}
     </Surface>
   );
 }
