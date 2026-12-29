@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { m } from 'motion/react';
 import { cn } from '@ui/lib/utils';
 import { Button } from './button';
@@ -12,6 +13,7 @@ export interface ContextMenuProps {
   onClose: () => void;
   testId?: string;
   width?: 'sm' | 'md' | 'lg';
+  portal?: boolean;
   className?: string;
   children: ReactNode;
 }
@@ -19,10 +21,19 @@ export interface ContextMenuProps {
 /**
  * Menu de contexto posicionado via coordenadas fixas com backdrop para fechamento externo.
  */
-export function ContextMenu({ left, top, onClose, testId, width = 'md', className, children }: ContextMenuProps) {
+export function ContextMenu({
+  left,
+  top,
+  onClose,
+  testId,
+  width = 'md',
+  portal = false,
+  className,
+  children,
+}: ContextMenuProps) {
   const widthClass = width === 'sm' ? 'w-44' : width === 'lg' ? 'w-60' : 'w-52';
 
-  return (
+  const content = (
     <>
       <div
         className="fixed inset-0 z-40"
@@ -51,6 +62,11 @@ export function ContextMenu({ left, top, onClose, testId, width = 'md', classNam
       </m.div>
     </>
   );
+
+  if (portal && typeof document !== 'undefined') {
+    return createPortal(content, document.body);
+  }
+  return content;
 }
 
 export interface ContextMenuItemProps extends ButtonHTMLAttributes<HTMLButtonElement> {

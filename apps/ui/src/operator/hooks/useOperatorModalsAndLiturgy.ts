@@ -8,6 +8,7 @@ import { useSignal } from '@preact/signals-react';
 import type { ActionCommand } from '@cordis/core';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
 import type { LiturgyFile, LiturgyItem } from '@slices/liturgy/contracts/liturgy-schema';
+import { useOperatorShortcuts } from '@slices/keymap/ui/hooks/useOperatorShortcuts';
 import {
   useCurrentLiturgyQuery,
   useSaveLiturgyMutation,
@@ -33,7 +34,10 @@ const EDITABLE_TAGS: ReadonlySet<string> = new Set(['INPUT', 'TEXTAREA']);
 /** Dependências externas do hook de modais e ações litúrgicas do operador. */
 interface UseOperatorModalsAndLiturgyOptions {
   dispatch: (cmd: ActionCommand) => void;
+  isSpotlightOpen: boolean;
+  setIsSpotlightOpen: (open: boolean) => void;
   isBibleStudioOpen: boolean;
+  setIsBibleStudioOpen: (open: boolean) => void;
   handleProjectWorkspaceCurrent: () => void;
   handleSelectLiturgyItem: (item: LiturgyItem) => void;
   handleProjectMediaFullscreen: (media: MediaProjectInput) => void;
@@ -79,6 +83,26 @@ export function useOperatorModalsAndLiturgy(options: UseOperatorModalsAndLiturgy
   const { monitors, openProjectorWindow } = useMultiMonitor();
   const modalSignals = useOperatorModalSignals();
   const selectedLiturgyItemId = useSignal<string | null>(null);
+
+  useOperatorShortcuts({
+    isSpotlightOpen: options.isSpotlightOpen,
+    isModalOpen:
+      options.isBibleStudioOpen ||
+      modalSignals.isAutomationOpen.value ||
+      modalSignals.isKeymapOpen.value ||
+      modalSignals.isSettingsOpen.value,
+    onToggleSpotlight: () => options.setIsSpotlightOpen(!options.isSpotlightOpen),
+    onOpenBible: () => options.setIsBibleStudioOpen(!options.isBibleStudioOpen),
+    onNavNext: () => options.dispatch({ type: 'NAV_NEXT' }),
+    onNavPrev: () => options.dispatch({ type: 'NAV_PREV' }),
+    onOutputBlackout: () => options.dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'blackout' }),
+    onOutputClearText: () => options.dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'clearText' }),
+    onOutputWallpaper: () => options.dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'showWallpaper' }),
+    onOutputFreeze: () => options.dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target: 'freeze' }),
+    onOpenAutomation: () => (modalSignals.isAutomationOpen.value = !modalSignals.isAutomationOpen.value),
+    onOpenKeymap: () => (modalSignals.isKeymapOpen.value = !modalSignals.isKeymapOpen.value),
+    onClearScreen: () => options.dispatch({ type: 'CLEAR_SCREEN' }),
+  });
 
   useWorkspaceEnterShortcut(
     options,
