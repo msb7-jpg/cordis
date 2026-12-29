@@ -48,8 +48,8 @@ export function ThemeTypographyPreview({ draft }: ThemeTypographyPreviewProps) {
         <span className="font-mono text-2xs text-subtle-foreground">16:9</span>
       </div>
       <Surface tone="well" border="all" radius="lg" padding="xs" overflow="hidden" className="flex justify-center">
-        <div className="w-full max-w-md">
-          <AspectFitFrame ratio="16/9">
+        <div className="aspect-video w-full max-w-md">
+          <AspectFitFrame ratio="16/9" className="h-full w-full">
             <ProjectorScreen state={previewState} globalTheme={draft} isPreview />
           </AspectFitFrame>
         </div>
