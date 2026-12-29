@@ -30,6 +30,7 @@ interface UseBibleStudioControllerOptions {
   initialDualVersion: string | null;
   onSelectWorkspaceLookup: (lookup: BibleLookupResponse, focusVerseIndex?: number) => void;
   onProjectLookup: (lookup: BibleLookupResponse, verseIndex: number) => void;
+  onNavigateLiveSlide?: (slideIndex: number) => void;
   onAddToLiturgy: (reference: string, version: string, dualVersion?: string) => void;
   onChangeDualVersion: (nextDualVersion: string | null) => void;
 }
@@ -72,6 +73,12 @@ export function useBibleStudioController(options: UseBibleStudioControllerOption
 
   const meta = resolveLookupMeta(currentLookup.value, allBooks, range);
   const serverLiveVerse = resolveLiveVerseNumber(options.state, currentLookup.value);
+  const isSameChapterLive = Boolean(
+    currentLookup.value &&
+      options.state.mode === 'BIBLE' &&
+      options.state.activeItemId === `bible_${currentLookup.value.reference}` &&
+      options.state.foreground.totalSlides === currentLookup.value.verses.length,
+  );
   const currentChapterKey = currentLookup.value
     ? `${currentLookup.value.version}:${currentLookup.value.book}:${currentLookup.value.chapter}`
     : '';
@@ -92,6 +99,7 @@ export function useBibleStudioController(options: UseBibleStudioControllerOption
     allBooks,
     selectedRange: range.selectedRange,
     liveVerseNumber,
+    isSameChapterLive,
     ...meta,
     parsedChapter: suggestData?.parsedChapter,
     parsedVerseStart: suggestData?.parsedVerseStart,
@@ -106,6 +114,7 @@ export function useBibleStudioController(options: UseBibleStudioControllerOption
     openChapter,
     onSelectWorkspaceLookup: options.onSelectWorkspaceLookup,
     onProjectLookup: options.onProjectLookup,
+    onNavigateLiveSlide: options.onNavigateLiveSlide,
     onChangeDualVersion: options.onChangeDualVersion,
     onAddReferenceToLiturgy: handleAddReferenceToLiturgy,
   });

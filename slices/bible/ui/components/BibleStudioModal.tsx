@@ -30,6 +30,7 @@ interface BibleStudioModalProps {
   onClose: () => void;
   onSelectWorkspaceLookup: (lookup: BibleLookupResponse, focusVerseIndex?: number) => void;
   onProjectLookup: (lookup: BibleLookupResponse, verseIndex: number) => void;
+  onNavigateLiveSlide?: (slideIndex: number) => void;
   onAddToLiturgy: (reference: string, version: string, dualVersion?: string) => void;
   onChangeDualVersion: (nextDualVersion: string | null) => void;
   onOpenBibleDownloads: () => void;
@@ -49,6 +50,7 @@ export function BibleStudioModal(props: BibleStudioModalProps) {
     initialDualVersion: props.dualVersion,
     onSelectWorkspaceLookup: props.onSelectWorkspaceLookup,
     onProjectLookup: props.onProjectLookup,
+    onNavigateLiveSlide: props.onNavigateLiveSlide,
     onAddToLiturgy: props.onAddToLiturgy,
     onChangeDualVersion: props.onChangeDualVersion,
   });
