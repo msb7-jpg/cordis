@@ -23,6 +23,9 @@ interface BibleStudioEffectsParams {
   selectedVersion: Signal<string>;
   dualVersion: Signal<string | null>;
   feedbackMessage: Signal<string | null>;
+  optimisticLive?: Signal<{ chapterKey: string; verse: number } | null>;
+  serverLiveVerse?: number | null;
+  currentChapterKey?: string;
   suggestBookNumber?: number;
   suggestChapter?: number;
   suggestVerseStart?: number;
@@ -47,6 +50,9 @@ export function useBibleStudioEffects(params: BibleStudioEffectsParams): void {
     selectedVersion,
     dualVersion,
     feedbackMessage,
+    optimisticLive,
+    serverLiveVerse,
+    currentChapterKey,
     suggestBookNumber,
     suggestChapter,
     suggestVerseStart,
@@ -69,6 +75,19 @@ export function useBibleStudioEffects(params: BibleStudioEffectsParams): void {
     const timer = setTimeout(() => (feedbackMessage.value = null), 2600);
     return () => clearTimeout(timer);
   }, [currentFeedback, feedbackMessage]);
+
+  const currentOptimistic = optimisticLive?.value ?? null;
+  useEffect(() => {
+    if (!optimisticLive || !currentOptimistic) return;
+    if (currentOptimistic.chapterKey !== currentChapterKey || serverLiveVerse === currentOptimistic.verse) {
+      optimisticLive.value = null;
+      return;
+    }
+    const timer = setTimeout(() => {
+      if (optimisticLive.value === currentOptimistic) optimisticLive.value = null;
+    }, 900);
+    return () => clearTimeout(timer);
+  }, [optimisticLive, currentOptimistic, currentChapterKey, serverLiveVerse]);
 
   useEffect(() => {
     if (!isOpen) {

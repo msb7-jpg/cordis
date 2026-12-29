@@ -36,6 +36,7 @@ interface StudioActionDeps {
   setDualVersion: (dual: string | null) => void;
   selectSingleVerse: (verseNumber: number) => void;
   extendVerseRange: (verseNumber: number, maxVerse: number) => void;
+  setOptimisticLiveVerse?: (verseNumber: number | null) => void;
   openChapter: (bookNumber: number, chapter: number, opts?: OpenChapterOptions) => Promise<void>;
   onSelectWorkspaceLookup: (lookup: BibleLookupResponse, focusVerseIndex?: number) => void;
   onProjectLookup: (lookup: BibleLookupResponse, verseIndex: number) => void;
@@ -74,6 +75,7 @@ export function buildBibleStudioActions(deps: StudioActionDeps) {
           0,
           currentLookup.verses.findIndex(item => item.verse === nextVerse),
         );
+        deps.setOptimisticLiveVerse?.(nextVerse);
         deps.selectSingleVerse(nextVerse);
         deps.onSelectWorkspaceLookup(currentLookup, nextIndex);
         deps.onProjectLookup(currentLookup, nextIndex);
@@ -93,6 +95,8 @@ export function buildBibleStudioActions(deps: StudioActionDeps) {
     },
     handleProjectVerse: (verseIndex: number) => {
       if (!currentLookup) return;
+      const targetVerse = currentLookup.verses[verseIndex]?.verse;
+      if (targetVerse !== undefined) deps.setOptimisticLiveVerse?.(targetVerse);
       deps.onSelectWorkspaceLookup(currentLookup, verseIndex);
       deps.onProjectLookup(currentLookup, verseIndex);
     },
@@ -100,6 +104,7 @@ export function buildBibleStudioActions(deps: StudioActionDeps) {
       if (!currentLookup) return;
       if (selectedRange && selectedRange.start < selectedRange.end) {
         const sliced = buildRangeLookup(currentLookup, selectedRange);
+        deps.setOptimisticLiveVerse?.(sliced.verses[0]?.verse ?? selectedRange.start);
         deps.onSelectWorkspaceLookup(sliced, 0);
         deps.onProjectLookup(sliced, 0);
         return;
@@ -110,6 +115,8 @@ export function buildBibleStudioActions(deps: StudioActionDeps) {
             currentLookup.verses.findIndex(item => item.verse === selectedRange.start),
           )
         : 0;
+      const targetVerse = currentLookup.verses[idx]?.verse;
+      if (targetVerse !== undefined) deps.setOptimisticLiveVerse?.(targetVerse);
       deps.onSelectWorkspaceLookup(currentLookup, idx);
       deps.onProjectLookup(currentLookup, idx);
     },
