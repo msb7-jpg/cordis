@@ -62,7 +62,7 @@ export function BibleStudioReadingPane() {
         liveVerseNumber={liveVerseNumber}
         feedbackMessage={feedbackMessage}
         onStepChapter={actions.handleStepChapter}
-        onStepVerse={actions.handleStepVerse}
+        onStepVerse={delta => actions.handleStepVerse(delta, false)}
         onSetRange={range.setRange}
         onClearRange={range.clearRange}
       />

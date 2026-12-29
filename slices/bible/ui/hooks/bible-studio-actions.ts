@@ -46,6 +46,30 @@ interface StudioActionDeps {
   onAddReferenceToLiturgy: (reference: string) => void;
 }
 
+const REPEAT_NAV_COALESCE_MS = 60;
+let pendingRepeatTimer: ReturnType<typeof setTimeout> | null = null;
+let pendingRepeatIndex: number | null = null;
+
+function dispatchLiveSlide(handler: (slideIndex: number) => void, slideIndex: number, isRepeat: boolean): void {
+  if (!isRepeat) {
+    if (pendingRepeatTimer !== null) {
+      clearTimeout(pendingRepeatTimer);
+      pendingRepeatTimer = null;
+      pendingRepeatIndex = null;
+    }
+    handler(slideIndex);
+    return;
+  }
+  pendingRepeatIndex = slideIndex;
+  if (pendingRepeatTimer !== null) return;
+  pendingRepeatTimer = setTimeout(() => {
+    const latest = pendingRepeatIndex;
+    pendingRepeatTimer = null;
+    pendingRepeatIndex = null;
+    if (latest !== null) handler(latest);
+  }, REPEAT_NAV_COALESCE_MS);
+}
+
 /**
  * Constrói os handlers de interação do `BibleStudioModal` mantendo o hook principal abaixo de 200 linhas.
  *
@@ -68,7 +92,7 @@ export function buildBibleStudioActions(deps: StudioActionDeps) {
       const next = activeChapter + delta;
       if (next >= 1 && next <= activeBook.chaptersCount) void deps.openChapter(activeBook.number, next);
     },
-    handleStepVerse: (delta: -1 | 1) => {
+    handleStepVerse: (delta: -1 | 1, isRepeat = false) => {
       if (!currentLookup || !activeBook || !activeChapter || deps.totalVerses === 0) return;
       const currentVerse = deps.liveVerseNumber ?? selectedRange?.start ?? 1;
       const nextVerse = currentVerse + delta;
@@ -80,13 +104,14 @@ export function buildBibleStudioActions(deps: StudioActionDeps) {
         deps.setOptimisticLiveVerse?.(nextVerse);
         deps.selectSingleVerse(nextVerse);
         if (deps.isSameChapterLive && deps.onNavigateLiveSlide) {
-          deps.onNavigateLiveSlide(nextIndex);
+          dispatchLiveSlide(deps.onNavigateLiveSlide, nextIndex, isRepeat);
         } else {
           deps.onSelectWorkspaceLookup(currentLookup, nextIndex);
           deps.onProjectLookup(currentLookup, nextIndex);
         }
         return;
       }
+      if (isRepeat) return;
       const nextChapter = activeChapter + delta;
       if (nextChapter >= 1 && nextChapter <= activeBook.chaptersCount) {
         void deps.openChapter(activeBook.number, nextChapter, {

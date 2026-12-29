@@ -31,7 +31,7 @@ interface BibleStudioEffectsParams {
   suggestVerseStart?: number;
   suggestVerseEnd?: number;
   openChapter: (bookNumber: number, chapter: number, opts?: OpenChapterOptions) => Promise<void>;
-  onStepVerse?: (delta: -1 | 1) => void;
+  onStepVerse?: (delta: -1 | 1, isRepeat?: boolean) => void;
 }
 
 /**
@@ -121,7 +121,7 @@ export function useBibleStudioEffects(params: BibleStudioEffectsParams): void {
         return;
       }
       event.preventDefault();
-      onStepVerse(event.key === ARROW_LEFT_KEY ? -1 : 1);
+      onStepVerse(event.key === ARROW_LEFT_KEY ? -1 : 1, event.repeat);
     };
     window.addEventListener('keydown', handleArrowKey);
     return () => window.removeEventListener('keydown', handleArrowKey);
