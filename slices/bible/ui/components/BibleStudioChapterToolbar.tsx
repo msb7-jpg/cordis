@@ -16,6 +16,7 @@ interface BibleStudioChapterToolbarProps {
   lookup: BibleLookupResponse | null;
   activeBook: BibleBookSummary | null;
   selectedRange: VerseRangeBounds | null;
+  liveVerseNumber?: number | null;
   feedbackMessage: string | null;
   onStepChapter: (delta: -1 | 1) => void;
   onStepVerse?: (delta: -1 | 1) => void;
@@ -114,7 +115,7 @@ function resolveToolbarNavState(props: BibleStudioChapterToolbarProps) {
   }
   const canPrevChapter = lookup.chapter > 1;
   const canNextChapter = lookup.chapter < activeBook.chaptersCount;
-  const currentVerse = selectedRange?.start ?? 1;
+  const currentVerse = props.liveVerseNumber ?? selectedRange?.start ?? 1;
   const canPrev = onStepVerse ? currentVerse > 1 || canPrevChapter : canPrevChapter;
   const canNext = onStepVerse ? currentVerse < lookup.verses.length || canNextChapter : canNextChapter;
   return { canPrev, canNext, ...labels, stepBack, stepForward };

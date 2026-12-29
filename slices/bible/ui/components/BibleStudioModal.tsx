@@ -12,7 +12,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Surface } from '@ui/components/ui/surface';
 import { Download, X } from '@ui/components/ui/icons';
 import type { BibleLookupResponse } from '../../contracts/bible-contracts';
-import { resolveLiveVerseNumber } from '../hooks/bible-studio-helpers';
 import { useBibleStudioController } from '../hooks/useBibleStudioController';
 import { BibleStudioProvider, type BibleStudioContextValue } from '../context/BibleStudioContext';
 import { BibleStudioFooter } from './BibleStudioFooter';
@@ -45,6 +44,7 @@ export function BibleStudioModal(props: BibleStudioModalProps) {
   const { isOpen, state, onClose, onOpenBibleDownloads } = props;
   const ctrl = useBibleStudioController({
     isOpen,
+    state,
     initialLookup: props.initialLookup,
     initialDualVersion: props.dualVersion,
     onSelectWorkspaceLookup: props.onSelectWorkspaceLookup,
@@ -59,7 +59,7 @@ export function BibleStudioModal(props: BibleStudioModalProps) {
       ? ctrl.versions
       : [{ id: 'ACF', abbrev: 'ACF', name: 'ACF', language: 'pt', verseCount: 0 }];
   const dualCandidates = installedVersions.filter(ver => ver.id !== ctrl.selectedVersion);
-  const liveVerseNumber = resolveLiveVerseNumber(state, ctrl.currentLookup);
+  const liveVerseNumber = ctrl.liveVerseNumber;
 
   const handleTypeToSearch = (event: KeyboardEvent<HTMLElement>) => {
     if (event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1) return;

@@ -8,7 +8,7 @@ import type { BibleBookSummary, BibleLookupResponse, BibleSuggestResponse } from
 import { bibleService } from '../services/bible-service';
 import type { OpenChapterOptions } from './bible-studio-actions';
 import type { useVerseRangeSelection } from './useVerseRangeSelection';
-import { buildRangeLookup, formatVerseSelectionReference } from './verse-range-helpers';
+import { buildRangeLookup, clampVerseNumber, formatVerseSelectionReference } from './verse-range-helpers';
 
 function applyChapterRangeSelection(
   range: ReturnType<typeof useVerseRangeSelection>,
@@ -18,7 +18,7 @@ function applyChapterRangeSelection(
   if (opts?.focusVerse !== undefined && opts.rangeEnd !== undefined) {
     range.setRange(opts.focusVerse, opts.rangeEnd, totalVerses);
   } else if (opts?.focusVerse !== undefined) {
-    range.selectSingle(opts.focusVerse);
+    range.selectSingle(clampVerseNumber(opts.focusVerse, totalVerses));
   } else {
     range.clearRange();
   }
@@ -37,9 +37,11 @@ function projectOpenedSelection(
     onProjectLookup(sliced, 0);
     return;
   }
+  const maxVerse = lookup.verses[lookup.verses.length - 1]?.verse ?? lookup.verses.length;
+  const targetVerse = clampVerseNumber(focusVerse ?? 1, maxVerse);
   const verseIndex = Math.max(
     0,
-    lookup.verses.findIndex(item => item.verse === (focusVerse ?? 1)),
+    lookup.verses.findIndex(item => item.verse === targetVerse),
   );
   onSelectWorkspaceLookup(lookup, verseIndex);
   onProjectLookup(lookup, verseIndex);

@@ -24,6 +24,7 @@ interface StudioActionDeps {
   activeChapter: number | null;
   allBooks: BibleBookSummary[];
   selectedRange: VerseRangeBounds | null;
+  liveVerseNumber: number | null;
   totalVerses: number;
   targetReferenceLabel: string;
   parsedChapter?: number;
@@ -66,16 +67,23 @@ export function buildBibleStudioActions(deps: StudioActionDeps) {
     },
     handleStepVerse: (delta: -1 | 1) => {
       if (!currentLookup || !activeBook || !activeChapter || deps.totalVerses === 0) return;
-      const currentVerse = selectedRange?.start ?? 1;
+      const currentVerse = deps.liveVerseNumber ?? selectedRange?.start ?? 1;
       const nextVerse = currentVerse + delta;
       if (nextVerse >= 1 && nextVerse <= deps.totalVerses) {
+        const nextIndex = Math.max(
+          0,
+          currentLookup.verses.findIndex(item => item.verse === nextVerse),
+        );
         deps.selectSingleVerse(nextVerse);
+        deps.onSelectWorkspaceLookup(currentLookup, nextIndex);
+        deps.onProjectLookup(currentLookup, nextIndex);
         return;
       }
       const nextChapter = activeChapter + delta;
       if (nextChapter >= 1 && nextChapter <= activeBook.chaptersCount) {
         void deps.openChapter(activeBook.number, nextChapter, {
           focusVerse: delta < 0 ? 999 : 1,
+          projectSelection: true,
         });
       }
     },

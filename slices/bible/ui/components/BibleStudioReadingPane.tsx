@@ -58,6 +58,7 @@ export function BibleStudioReadingPane() {
         lookup={lookup}
         activeBook={activeBook}
         selectedRange={selectedRange}
+        liveVerseNumber={liveVerseNumber}
         feedbackMessage={feedbackMessage}
         onStepChapter={actions.handleStepChapter}
         onStepVerse={actions.handleStepVerse}
