@@ -14,6 +14,7 @@ import type { GlobalThemeConfig } from '../../contracts/projector-contracts';
 import { useProjectionThemeDraft } from '../hooks/useProjectionThemeDraft';
 import { ThemeBackgroundPicker } from './ThemeBackgroundPicker';
 import { ThemeTypographyFields } from './ThemeTypographyFields';
+import { ThemeTypographyPreview } from './ThemeTypographyPreview';
 
 /**
  * Propriedades do modal de Tema Global da projeção.
@@ -104,8 +105,9 @@ export function ProjectionThemeModal({ isOpen, onClose, globalTheme }: Projectio
               />
             </div>
           ) : (
-            <div className="text-xs">
+            <div className="flex flex-col gap-5 text-xs">
               <ThemeTypographyFields draft={draft} onUpdateDraft={updateDraft} />
+              <ThemeTypographyPreview draft={draft} />
             </div>
           )}
         </PresencePanel>

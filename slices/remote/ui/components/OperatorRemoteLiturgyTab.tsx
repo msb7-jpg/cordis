@@ -1,14 +1,14 @@
 /**
  * @module slices/remote/ui/components/OperatorRemoteLiturgyTab
- * @description Aba de roteiro litúrgico do console remoto móvel com botões stateful, indicador ao vivo e controle de cronômetro.
+ * @description Aba de roteiro litúrgico do console remoto móvel com botões icon-only stateful, indicador ao vivo e controle de cronômetro.
  */
 
 import { useSignal } from '@preact/signals-react';
-import { Pause, Play, RotateCcw } from '@ui/components/ui/icons';
+import { Pause, Play, Radio, RotateCcw, Tv } from '@ui/components/ui/icons';
 import type { ActionCommand, ScreenState } from '@cordis/core';
 import { Card } from '@ui/components/ui/card';
 import { LiveIndicator } from '@ui/components/ui/live-indicator';
-import { StatefulButton } from '@ui/components/ui/stateful-button';
+import { StatefulButton, type StatefulButtonStatus } from '@ui/components/ui/stateful-button';
 import type { LiturgyFile, LiturgyItem } from '@slices/liturgy/contracts/liturgy-schema';
 import { resolveLiveLiturgyItemId } from '@slices/liturgy/ui/utils/liturgy-live-matcher';
 import { FrozenIndicatorIcon } from '@slices/navigation/ui/components/FrozenIndicatorIcon';
@@ -104,10 +104,18 @@ function RemoteCountdownControls({
 export function OperatorRemoteLiturgyTab({ liturgy, state, stageState, dispatch }: OperatorRemoteLiturgyTabProps) {
   const feedbackError = useSignal<string | null>(null);
   const lastProjectedItemId = useSignal<string | null>(null);
+  const pendingItemId = useSignal<string | null>(null);
+  const errorItemId = useSignal<string | null>(null);
   const frozenSnapshot = useFrozenSnapshot();
   const items = liturgy?.items ?? [];
   const liveLiturgyItemId = state ? resolveLiveLiturgyItemId(state, items, lastProjectedItemId.value) : null;
   const activeTimer = stageState?.timer;
+
+  const resolveButtonStatus = (itemId: string): StatefulButtonStatus => {
+    if (pendingItemId.value === itemId) return 'pending';
+    if (errorItemId.value === itemId) return 'error';
+    return 'idle';
+  };
 
   return (
     <div className="flex flex-col gap-2">
@@ -156,26 +164,32 @@ export function OperatorRemoteLiturgyTab({ liturgy, state, stageState, dispatch 
               />
             ) : (
               <StatefulButton
-                size="sm"
+                size="icon-sm"
                 variant={isLive ? 'positive' : 'default'}
+                status={resolveButtonStatus(item.id)}
                 disabled={!supported}
-                pendingLabel="Enviando..."
-                successLabel="No ar"
-                errorLabel="Erro"
+                aria-label={isLive ? `No ar: ${item.title}` : `Projetar ${item.title}`}
+                title={isLive ? 'No ar (toque para reiniciar)' : 'Projetar'}
                 onClick={async () => {
                   feedbackError.value = null;
+                  errorItemId.value = null;
                   lastProjectedItemId.value = item.id;
-                  const projected = await projectRemoteLiturgyItem(item, dispatch).catch(() => {
+                  pendingItemId.value = item.id;
+                  try {
+                    const projected = await projectRemoteLiturgyItem(item, dispatch);
+                    if (!projected) {
+                      errorItemId.value = item.id;
+                      feedbackError.value = `Não foi possível projetar "${item.title}".`;
+                    }
+                  } catch {
+                    errorItemId.value = item.id;
                     feedbackError.value = `Erro ao carregar "${item.title}".`;
-                    return false;
-                  });
-                  if (!projected) {
-                    if (!feedbackError.value) feedbackError.value = `Não foi possível projetar "${item.title}".`;
-                    throw new Error('projection_failed');
+                  } finally {
+                    if (pendingItemId.value === item.id) pendingItemId.value = null;
                   }
                 }}
               >
-                {isLive ? 'No ar' : 'Projetar'}
+                {isLive ? <Radio className="h-3.5 w-3.5" /> : <Tv className="h-3.5 w-3.5" />}
               </StatefulButton>
             )}
           </Card>
