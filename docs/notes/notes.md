@@ -6,24 +6,41 @@ outside app goals
 - register app at microsoft winget pkgs, same for linux later
 - create a sign path to avoid fornecedor desconhecido errors
 
-- adicionar animacoes equivalentes nas versões mobile da aplicação do operador remoto
+antes de lançar a 1.0
 
-- ao dar um resize no froozen card ele fica recalculando varias vezes os pseudopontos ao inves de so expandir usando os padroes iniciais
+- faz sentido ter dois gatilhos em um flow? de automacao
 
-- em algumas cores o gelo nao fica tao visivel, da pra adaptar de acordo c o fundo? ou so colocamos algum mais potente? precisamos dar essa inspecionada de acordo com o fundo fazendo testes
+![alt text](video-controls-not-working.png) the video controls are not working when selectin a video, also is there really this need for the selector of video / audio? i think maybe we only allow one at main layer, either video or audio, so if i select another audio, it swaps back
 
-- ao carregar as configs pela primeira vez nao to tendo certeza que ela ta carregando os comentarios salvos, alem disso o espaço nao esta funcionando, parece q tava ativando side effect do que tava atrás do slide, pra pular pro proximo qd space foi pressionado
+- what should happen if we freeze a video in middle?
 
-- also the ice out animation is different on the  ![alt text](small-slide-ice-animation.png), doesnt have the fade out (needed to update readme after adjusting ice color, box shadow etc)
+- testar extensivamente todas as partes
 
-![alt text](glow-wrong-color.png) - qd frozen effect ta ativo, o glow da preveiw que aparece eh o do card que esta atualmente, e nao do congelado
+- testar usar IA para montar todo o roteiro de culto uma vez importadas as artes da igreja
 
-testar mais variacoes de intensidade e cores de gelo em diferentes cores e mostrar o print comparativo, por exemplo vermelho, azul, amarelo, verde, etc
-![alt text](ice-not-well-visible.png) como aqui que os cristais nao sao tao visiveis
+- tem alguma outra solucao pra porta bloqueando app alem de mostrar cordis daemon ativo? como outros apps q precisam dessa msm coisa fazem ? como sla discord ou electron apps em geral
 
-- redundant monitores at fixados on the top bar, monitor is already fixed at the right next to ferramentas
+![alt text](after-closing.png) a s vezes ao fechar outra coisa na porta dele e abrir o app ja instalado ele da timeout 
 
-![alt text](lyrics-off.png) botar algo assim no ocultar letra, mas nao tem no lucide
+![alt text](discrete-update.png) achei q ja tinhamos mudado isso, mas basicamente tirar a verbosidade do botao de atualizacao, user n precisa saber o nome da versão, apenas que tem, so se ele abrir la no diagnostico que mostra isso  
+
+![alt text](update-errors.png) - e a versão lá esta ele mostra embaixo 0.1.0 hardcoded?
+erro ao atualizar sem diagnostico doq houve ou indicativo de como procurar, me lembrou sobre se temos como ver por exemplo logs do servidor pela nossa cli e melhorar esses proprios pra garantir q coisas relevantes sao loggadas (ver esse client side loggin e server side)
+
+- adicionar as medias ao holyrics original pra testar o import de medias, fundos e tal
+
+![alt text](folders-not-reorganized-upon-deletion.png) basicamente dxa um lugar azio dps de deletar um folder ou arquivo ao inves de reorganizar
+
+- maybe show the select retcangle like we have on regular windows, for images and files in general and selectable things with the mouse
+
+- percebi nesse caso que vc adicionou o pdf direto no explorador ao inves de ser pela interface, ele nao consegue processar o conteudo corretamente, e so mostra o texto e tal sem a fidelidade original
+
+- make more detailes messages upon deliting an item in roteiro de culto, for example saying whay is the item so the user can be more sure
+
+- perform an profile in linux AppImage on slow hardware to see biggest applications bottleneck, maybe an option to disable animations (for that we need to make sure all aplications are decoupled components or things that can be easily deactivated and wont affect application logic)
+
+bug when clicking to go to next verse if u have a selectred but not active item and go pass the viewport so that it scrolls down, this selected moves to the next verse instead of staying the same
+
 
 ## Pendente de Validação em Hardware / SO Real
 
