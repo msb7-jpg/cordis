@@ -68,7 +68,7 @@ export function StatefulButton({
 
   return (
     <Button {...props} disabled={disabled || activeStatus === 'pending'} onClick={event => void handleClick(event)}>
-      <AnimatePresence mode="wait" initial={false}>
+      <AnimatePresence mode="popLayout" initial={false}>
         {activeStatus === 'pending' && (
           <m.span
             key="pending"
