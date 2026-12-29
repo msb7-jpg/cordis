@@ -1,14 +1,14 @@
 /**
  * @module slices/remote/ui/components/OperatorRemoteLiturgyTab
- * @description Aba de roteiro litúrgico do console remoto móvel com botões icon-only stateful, indicador ao vivo e controle de cronômetro.
+ * @description Aba de roteiro litúrgico do console remoto móvel com transições suaves, indicador ao vivo sem layout shift e controle de cronômetro.
  */
 
 import { useSignal } from '@preact/signals-react';
 import { Pause, Play, Radio, RotateCcw, Tv } from '@ui/components/ui/icons';
 import type { ActionCommand, ScreenState } from '@cordis/core';
+import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import { LiveIndicator } from '@ui/components/ui/live-indicator';
-import { StatefulButton, type StatefulButtonStatus } from '@ui/components/ui/stateful-button';
 import type { LiturgyFile, LiturgyItem } from '@slices/liturgy/contracts/liturgy-schema';
 import { resolveLiveLiturgyItemId } from '@slices/liturgy/ui/utils/liturgy-live-matcher';
 import { FrozenIndicatorIcon } from '@slices/navigation/ui/components/FrozenIndicatorIcon';
@@ -59,19 +59,16 @@ function RemoteCountdownControls({
   onError: (message: string) => void;
   onTrackItem: () => void;
 }) {
-  const runAction = async (action: () => Promise<boolean>, errorLabel: string) => {
+  const runAction = (action: () => Promise<boolean>, errorLabel: string) => {
     onTrackItem();
-    try {
-      await action();
-    } catch {
+    void action().catch(() => {
       onError(errorLabel);
-      throw new Error(errorLabel);
-    }
+    });
   };
 
   return (
     <div className="flex shrink-0 items-center gap-1.5">
-      <StatefulButton
+      <Button
         size="icon-sm"
         variant={isRunning ? 'warning' : 'positive'}
         aria-label={isRunning ? `Pausar ${item.title}` : `Retomar ${item.title}`}
@@ -84,8 +81,8 @@ function RemoteCountdownControls({
         }
       >
         {isRunning ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-      </StatefulButton>
-      <StatefulButton
+      </Button>
+      <Button
         size="icon-sm"
         variant="secondary"
         aria-label={`Reiniciar ${item.title}`}
@@ -93,29 +90,21 @@ function RemoteCountdownControls({
         onClick={() => runAction(() => projectCountdownItem(item), `Erro ao reiniciar "${item.title}".`)}
       >
         <RotateCcw className="h-3.5 w-3.5" />
-      </StatefulButton>
+      </Button>
     </div>
   );
 }
 
 /**
- * Renderiza a lista de itens do roteiro com estado ao vivo sincronizado e ações de cronômetro no remoto móvel.
+ * Renderiza a lista de itens do roteiro com transições suaves (sem layout shift nem flashes de spinner).
  */
 export function OperatorRemoteLiturgyTab({ liturgy, state, stageState, dispatch }: OperatorRemoteLiturgyTabProps) {
   const feedbackError = useSignal<string | null>(null);
   const lastProjectedItemId = useSignal<string | null>(null);
-  const pendingItemId = useSignal<string | null>(null);
-  const errorItemId = useSignal<string | null>(null);
   const frozenSnapshot = useFrozenSnapshot();
   const items = liturgy?.items ?? [];
   const liveLiturgyItemId = state ? resolveLiveLiturgyItemId(state, items, lastProjectedItemId.value) : null;
   const activeTimer = stageState?.timer;
-
-  const resolveButtonStatus = (itemId: string): StatefulButtonStatus => {
-    if (pendingItemId.value === itemId) return 'pending';
-    if (errorItemId.value === itemId) return 'error';
-    return 'idle';
-  };
 
   return (
     <div className="flex flex-col gap-2">
@@ -127,12 +116,8 @@ export function OperatorRemoteLiturgyTab({ liturgy, state, stageState, dispatch 
         const supported = canProjectRemoteLiturgyItem(item);
         const isLive = item.id === liveLiturgyItemId;
         const isFrozenItem = isFrozenLiturgyItem(frozenSnapshot, item);
-        const isMatchingTimer =
-          item.type === 'COUNTDOWN' && Boolean(activeTimer?.startedAt && activeTimer.label === item.title);
-        const showTimerControls =
-          item.type === 'COUNTDOWN' &&
-          isMatchingTimer &&
-          (isLive || !lastProjectedItemId.value || lastProjectedItemId.value === item.id);
+        const isLiveCountdown =
+          item.type === 'COUNTDOWN' && isLive && Boolean(activeTimer?.startedAt && activeTimer.label === item.title);
 
         return (
           <Card
@@ -144,13 +129,15 @@ export function OperatorRemoteLiturgyTab({ liturgy, state, stageState, dispatch 
           >
             <div className="flex min-w-0 flex-col">
               <span className="flex items-center gap-1.5 truncate text-sm font-semibold text-foreground-strong">
-                {isLive && <LiveIndicator variant="dot" />}
                 <span className="truncate">{item.title}</span>
-                {isFrozenItem && <FrozenIndicatorIcon className="h-3.5 w-3.5" />}
+                {isFrozenItem && <FrozenIndicatorIcon className="h-3.5 w-3.5 shrink-0" />}
               </span>
-              <span className="text-caption text-muted-foreground">{getLiturgySubtitle(item, supported)}</span>
+              <span className="flex items-center gap-1.5 text-caption text-muted-foreground">
+                <span>{getLiturgySubtitle(item, supported)}</span>
+                {isLive && <LiveIndicator variant="dot" />}
+              </span>
             </div>
-            {showTimerControls ? (
+            {isLiveCountdown ? (
               <RemoteCountdownControls
                 item={item}
                 isRunning={Boolean(activeTimer?.isRunning)}
@@ -163,34 +150,26 @@ export function OperatorRemoteLiturgyTab({ liturgy, state, stageState, dispatch 
                 }}
               />
             ) : (
-              <StatefulButton
+              <Button
                 size="icon-sm"
-                variant={isLive ? 'positive' : 'default'}
-                status={resolveButtonStatus(item.id)}
+                variant={isLive ? 'positive' : 'secondary'}
                 disabled={!supported}
                 aria-label={isLive ? `No ar: ${item.title}` : `Projetar ${item.title}`}
                 title={isLive ? 'No ar (toque para reiniciar)' : 'Projetar'}
-                onClick={async () => {
+                onClick={() => {
                   feedbackError.value = null;
-                  errorItemId.value = null;
                   lastProjectedItemId.value = item.id;
-                  pendingItemId.value = item.id;
-                  try {
-                    const projected = await projectRemoteLiturgyItem(item, dispatch);
-                    if (!projected) {
-                      errorItemId.value = item.id;
-                      feedbackError.value = `Não foi possível projetar "${item.title}".`;
-                    }
-                  } catch {
-                    errorItemId.value = item.id;
-                    feedbackError.value = `Erro ao carregar "${item.title}".`;
-                  } finally {
-                    if (pendingItemId.value === item.id) pendingItemId.value = null;
-                  }
+                  void projectRemoteLiturgyItem(item, dispatch)
+                    .then(projected => {
+                      if (!projected) feedbackError.value = `Não foi possível projetar "${item.title}".`;
+                    })
+                    .catch(() => {
+                      feedbackError.value = `Erro ao carregar "${item.title}".`;
+                    });
                 }}
               >
                 {isLive ? <Radio className="h-3.5 w-3.5" /> : <Tv className="h-3.5 w-3.5" />}
-              </StatefulButton>
+              </Button>
             )}
           </Card>
         );
