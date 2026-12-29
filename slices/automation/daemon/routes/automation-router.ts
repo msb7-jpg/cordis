@@ -14,6 +14,7 @@ import {
 } from '../../contracts/automation-contracts';
 import type { DagRunner } from '../dag-runner';
 import { ObsClient } from '../obs-client';
+import { handleLumikitReconnect, handleLumikitScenes, handleLumikitTest } from './lumikit-routes';
 
 const HTTP_METHOD = {
   GET: 'GET',
@@ -28,6 +29,9 @@ const AUTOMATION_ROUTE = {
   HISTORY: '/api/automation/history',
   OBS_TEST: '/api/automation/obs/test',
   OBS_RECONNECT: '/api/automation/obs/reconnect',
+  LUMIKIT_TEST: '/api/automation/lumikit/test',
+  LUMIKIT_RECONNECT: '/api/automation/lumikit/reconnect',
+  LUMIKIT_SCENES: '/api/automation/lumikit/scenes',
   WEBHOOK_PREFIX: '/api/automation/webhook/',
 } as const;
 
@@ -39,6 +43,12 @@ const AUTOMATION_ROUTE_HANDLERS: ReadonlyMap<string, AutomationRouteHandler> = n
   [`${HTTP_METHOD.POST}:${AUTOMATION_ROUTE.TEST_TRIGGER}`, (request, context) => handleTestTrigger(request, context)],
   [`${HTTP_METHOD.POST}:${AUTOMATION_ROUTE.OBS_TEST}`, request => handleObsTest(request)],
   [`${HTTP_METHOD.POST}:${AUTOMATION_ROUTE.OBS_RECONNECT}`, (_request, context) => handleObsReconnect(context)],
+  [`${HTTP_METHOD.POST}:${AUTOMATION_ROUTE.LUMIKIT_TEST}`, request => handleLumikitTest(request)],
+  [`${HTTP_METHOD.POST}:${AUTOMATION_ROUTE.LUMIKIT_RECONNECT}`, (_request, context) => handleLumikitReconnect(context)],
+  [
+    `${HTTP_METHOD.GET}:${AUTOMATION_ROUTE.LUMIKIT_SCENES}`,
+    (request, context) => handleLumikitScenes(new URL(request.url), context),
+  ],
   [
     `${HTTP_METHOD.GET}:${AUTOMATION_ROUTE.HISTORY}`,
     (_request, context) => jsonResponse({ ok: true, data: context.dagRunner.getHistory() }),
@@ -82,14 +92,21 @@ export async function handleAutomationRoutes(
   return null;
 }
 
-function handleGetGraph(context: ApiContext): Response {
+async function handleGetGraph(context: ApiContext): Promise<Response> {
   const graph = context.automationRepo.load();
   const obsStatus = context.obsClient?.getStatus() ?? {
     connected: false,
     host: graph.obsConnection.host,
     port: graph.obsConnection.port,
   };
-  return jsonResponse({ ok: true, data: { graph, obsStatus } });
+  const lumikitStatus = context.lumikitClient
+    ? await context.lumikitClient.refreshStatus(1200)
+    : {
+        connected: false,
+        host: graph.lumikitConnection.host,
+        port: graph.lumikitConnection.port,
+      };
+  return jsonResponse({ ok: true, data: { graph, obsStatus, lumikitStatus } });
 }
 
 async function handleWebhookTrigger(pathname: string, context: ApiContext): Promise<Response> {
@@ -178,6 +195,11 @@ async function handleSaveGraph(request: Request, context: ApiContext): Promise<R
       prevObs.autoReconnect !== nextObs.autoReconnect
     ) {
       context.obsClient?.reconfigure(nextObs);
+    }
+    const prevLumikit = previousGraph.lumikitConnection;
+    const nextLumikit = parsedGraph.lumikitConnection;
+    if (prevLumikit.host !== nextLumikit.host || prevLumikit.port !== nextLumikit.port) {
+      context.lumikitClient?.reconfigure(nextLumikit);
     }
     return jsonResponse({ ok: true, data: parsedGraph });
   } catch (error: unknown) {

@@ -16,22 +16,14 @@ import {
   type OnNodesChange,
 } from '@xyflow/react';
 import type { AutomationGraph, AutomationNode } from '../../contracts/automation-contracts';
-import { validateGraphAcyclic } from '../../contracts/automation-contracts';
-import { toast } from '@ui/components/ui/sonner';
 import { useAsyncAction } from '@ui/core/hooks/useAsyncAction';
 import type { TestTriggerResponse } from '../services/automation-service';
-import {
-  buildFlowEdges,
-  confirmDeleteCanvasNode,
-  createNodeTemplate,
-  decoratePlaybackGraph,
-  mergeFlowIntoGraph,
-  resolveHandleStroke,
-  toFlowNode,
-} from './automation-canvas-helpers';
-import { formatCompactError } from './automation-error-formatter';
-import { resolveFreeNodePosition, resolveNodesAfterDrag } from './node-collision';
+import { buildFlowEdges, decoratePlaybackGraph, resolveHandleStroke, toFlowNode } from './automation-canvas-helpers';
+import { runAutomationFlowTest, saveAutomationFlow } from './canvas-actions';
+import { addNodeToList, duplicateNodeInList, removeNodeAndEdges, updateNodeInList } from './canvas-mutations';
+import { resolveNodesAfterDrag } from './node-collision';
 import { useAutomationExecutionPlayback } from './useAutomationExecutionPlayback';
+import { useCanvasHistory, useCanvasHistoryShortcuts } from './useCanvasHistory';
 
 interface CanvasContextMenuState {
   posX: number;
@@ -66,15 +58,41 @@ export function useAutomationCanvas(options: UseAutomationCanvasOptions) {
   const selectedNodeId = useSignal<string | null>(null);
   const contextMenu = useSignal<CanvasContextMenuState | null>(null);
   const playback = useAutomationExecutionPlayback();
+  const canvasHistory = useCanvasHistory();
   const saveAction = useAsyncAction();
   const testAction = useAsyncAction();
+
+  const { reset: resetHistory } = canvasHistory;
 
   useEffect(() => {
     const flowNodes = initialGraph.nodes.filter(node => (node.flowId || 'default') === activeFlowId).map(toFlowNode);
     nodes.value = flowNodes;
     edges.value = buildFlowEdges(initialGraph, new Set(flowNodes.map(node => node.id)));
     selectedNodeId.value = null;
-  }, [initialGraph, activeFlowId, nodes, edges, selectedNodeId]);
+    resetHistory();
+  }, [initialGraph, activeFlowId, nodes, edges, selectedNodeId, resetHistory]);
+
+  const applyUndo = useCallback(() => {
+    const snapshot = canvasHistory.undo(nodes.value, edges.value);
+    if (!snapshot) return;
+    nodes.value = snapshot.nodes;
+    edges.value = snapshot.edges;
+    if (selectedNodeId.value && !snapshot.nodes.some(node => node.id === selectedNodeId.value)) {
+      selectedNodeId.value = null;
+    }
+  }, [canvasHistory, nodes, edges, selectedNodeId]);
+
+  const applyRedo = useCallback(() => {
+    const snapshot = canvasHistory.redo(nodes.value, edges.value);
+    if (!snapshot) return;
+    nodes.value = snapshot.nodes;
+    edges.value = snapshot.edges;
+    if (selectedNodeId.value && !snapshot.nodes.some(node => node.id === selectedNodeId.value)) {
+      selectedNodeId.value = null;
+    }
+  }, [canvasHistory, nodes, edges, selectedNodeId]);
+
+  useCanvasHistoryShortcuts(applyUndo, applyRedo);
 
   useEffect(() => {
     const closeMenu = () => {
@@ -100,6 +118,7 @@ export function useAutomationCanvas(options: UseAutomationCanvasOptions) {
 
   const onConnect: OnConnect = useCallback(
     connection => {
+      canvasHistory.pushSnapshot(nodes.value, edges.value);
       edges.value = addEdge(
         {
           ...connection,
@@ -109,7 +128,7 @@ export function useAutomationCanvas(options: UseAutomationCanvasOptions) {
         edges.value,
       );
     },
-    [edges],
+    [canvasHistory, nodes, edges],
   );
 
   const selectedNodeData = useComputed<AutomationNode | null>(() => {
@@ -127,77 +146,42 @@ export function useAutomationCanvas(options: UseAutomationCanvasOptions) {
   );
 
   const updateNodeData = (nodeId: string, updater: (prev: AutomationNode) => AutomationNode) => {
-    nodes.value = nodes.value.map(node =>
-      node.id !== nodeId
-        ? node
-        : { ...node, data: updater(node.data as unknown as AutomationNode) as unknown as Record<string, unknown> },
-    );
+    canvasHistory.pushSnapshot(nodes.value, edges.value);
+    nodes.value = updateNodeInList(nodes.value, nodeId, updater);
   };
 
   const handleAddNode = (kind: AutomationNode['kind']) => {
-    const newId = `node-${Date.now()}`;
-    const tpl = createNodeTemplate(kind, newId, activeFlowId);
-    nodes.value = [
-      ...nodes.value,
-      toFlowNode({ ...tpl, position: resolveFreeNodePosition(tpl.position, nodes.value) }),
-    ];
-    selectedNodeId.value = newId;
+    canvasHistory.pushSnapshot(nodes.value, edges.value);
+    const created = addNodeToList(nodes.value, kind, activeFlowId);
+    nodes.value = created.nodes;
+    selectedNodeId.value = created.newId;
   };
 
   const handleDuplicateNode = (nodeId: string) => {
-    const target = nodes.value.find(node => node.id === nodeId);
-    if (!target) return;
-    const newId = `node-${Date.now()}`;
-    const data = target.data as unknown as AutomationNode;
-    const pos = resolveFreeNodePosition({ x: target.position.x + 40, y: target.position.y + 40 }, nodes.value);
-    nodes.value = [
-      ...nodes.value,
-      toFlowNode({ ...data, id: newId, flowId: activeFlowId, label: `${data.label} (Cópia)`, position: pos }),
-    ];
-    selectedNodeId.value = newId;
+    const duplicated = duplicateNodeInList(nodes.value, nodeId, activeFlowId);
+    if (!duplicated) return;
+    canvasHistory.pushSnapshot(nodes.value, edges.value);
+    nodes.value = duplicated.nodes;
+    selectedNodeId.value = duplicated.newId;
   };
 
   const handleSave = async () => {
-    const mergedGraph = mergeFlowIntoGraph(initialGraph, activeFlowId, nodes.value, edges.value);
-    const acyclicCheck = validateGraphAcyclic(mergedGraph.nodes, mergedGraph.edges);
-    if (!acyclicCheck.isValid) {
-      toast.error('Grafo inválido', { description: acyclicCheck.error || 'Grafo possui ciclos inválidos' });
-      return;
-    }
-    await saveAction.run(async () => {
-      try {
-        await onSaveGraph(mergedGraph);
-        toast.success('Automações salvas', { description: 'As regras foram atualizadas no daemon.' });
-      } catch (error) {
-        const description = formatCompactError(error, 'Falha ao salvar grafo.', nodes.value);
-        toast.error('Falha ao salvar', { description });
-      }
-    });
+    await saveAction.run(() =>
+      saveAutomationFlow({ initialGraph, activeFlowId, nodes: nodes.value, edges: edges.value, onSaveGraph }),
+    );
   };
 
   const handleRunTest = async () => {
     if (!onTestTrigger) return;
-    await testAction.run(async () => {
-      try {
-        const firstTrigger = nodes.value.find(node => (node.data as unknown as AutomationNode).kind === 'TRIGGER');
-        const triggerType = (firstTrigger?.data as unknown as AutomationNode)?.triggerConfig?.type || 'ON_SLIDE_CHANGE';
-        const result = await onTestTrigger(triggerType);
-        playback.startPlayback(result.steps);
-        toast.success('Automação Disparada', {
-          description: result.message || `${result.steps.length} etapas executadas com sucesso.`,
-        });
-      } catch (error) {
-        toast.error('Falha na Automação', { description: formatCompactError(error, 'Erro ao testar fluxo.') });
-      }
-    });
+    await testAction.run(() => runAutomationFlowTest(nodes.value, onTestTrigger, playback.startPlayback));
   };
 
-  const handleDeleteNode = async (nodeId: string) => {
-    if (!(await confirmDeleteCanvasNode(nodes.value, nodeId))) return;
-    nodes.value = nodes.value.filter(node => node.id !== nodeId);
-    edges.value = edges.value.filter(edge => edge.source !== nodeId && edge.target !== nodeId);
+  const handleDeleteNode = (nodeId: string) => {
+    canvasHistory.pushSnapshot(nodes.value, edges.value);
+    const updated = removeNodeAndEdges(nodes.value, edges.value, nodeId);
+    nodes.value = updated.nodes;
+    edges.value = updated.edges;
     if (selectedNodeId.value === nodeId) selectedNodeId.value = null;
-    toast.info('Nó removido', { description: 'Salve o fluxo para persistir a alteração.' });
   };
 
   return {
@@ -209,6 +193,12 @@ export function useAutomationCanvas(options: UseAutomationCanvasOptions) {
     stopPlayback: playback.stopPlayback,
     selectedNodeData: selectedNodeData.value,
     contextMenu: contextMenu.value,
+    history: {
+      canUndo: canvasHistory.canUndo,
+      canRedo: canvasHistory.canRedo,
+      onUndo: applyUndo,
+      onRedo: applyRedo,
+    },
     setSelectedNodeId: (nodeId: string | null) => (selectedNodeId.value = nodeId),
     setContextMenu: (menu: CanvasContextMenuState | null) => (contextMenu.value = menu),
     onNodesChange,
@@ -220,8 +210,11 @@ export function useAutomationCanvas(options: UseAutomationCanvasOptions) {
     updateNodeData,
     handleAddNode,
     handleDuplicateNode,
-    handleDeleteNode: (nodeId: string) => void handleDeleteNode(nodeId),
-    handleDeleteEdge: (edgeId: string) => (edges.value = edges.value.filter(edge => edge.id !== edgeId)),
+    handleDeleteNode,
+    handleDeleteEdge: (edgeId: string) => {
+      canvasHistory.pushSnapshot(nodes.value, edges.value);
+      edges.value = edges.value.filter(edge => edge.id !== edgeId);
+    },
     handleSave,
     handleRunTest,
   };

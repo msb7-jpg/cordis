@@ -57,9 +57,11 @@ export function useAddNodeMenu(onAddNode: (kind: AutomationNode['kind']) => void
     };
 
     document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('contextmenu', handlePointerDown);
     document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('contextmenu', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen.value, isOpen, searchQuery]);

@@ -10,6 +10,7 @@ import { Trash2, Copy, Sliders } from '@ui/components/ui/icons';
 import { ContextMenu, ContextMenuItem } from '@ui/components/ui/context-menu';
 import { SideDrawer } from '@ui/components/ui/side-drawer';
 import { Surface } from '@ui/components/ui/surface';
+import type { LiveIndicatorStatus } from '@ui/components/ui/live-indicator';
 import type { AutomationGraph } from '../../contracts/automation-contracts';
 import type { TestTriggerResponse } from '../services/automation-service';
 import { TriggerNode } from './TriggerNode';
@@ -34,7 +35,9 @@ interface AutomationCanvasProps {
   initialGraph: AutomationGraph;
   activeFlowId?: string;
   obsConnected?: boolean;
+  obsStatus?: LiveIndicatorStatus;
   obsPort?: number;
+  lumikit?: { connected: boolean; status?: LiveIndicatorStatus; port?: number; onOpenConfig?: () => void };
   onOpenObsConfig?: () => void;
   onSaveGraph: (graph: AutomationGraph) => Promise<void>;
   onTestTrigger?: (triggerType: string) => Promise<TestTriggerResponse>;
@@ -47,7 +50,9 @@ export function AutomationCanvas({
   initialGraph,
   activeFlowId = 'default',
   obsConnected = false,
+  obsStatus,
   obsPort,
+  lumikit,
   onOpenObsConfig,
   onSaveGraph,
   onTestTrigger,
@@ -61,6 +66,7 @@ export function AutomationCanvas({
     stopPlayback,
     selectedNodeData,
     contextMenu,
+    history,
     setSelectedNodeId,
     setContextMenu,
     onNodesChange,
@@ -88,13 +94,13 @@ export function AutomationCanvas({
           <div className="pointer-events-none absolute top-3 right-3 left-3 z-10 flex justify-center">
             <div className="pointer-events-auto w-full max-w-2xl">
               <AutomationCanvasToolbar
-                obsConnected={obsConnected}
-                obsPort={obsPort}
+                obs={{ connected: obsConnected, status: obsStatus, port: obsPort, onOpenConfig: onOpenObsConfig }}
+                lumikit={lumikit}
+                history={history}
                 hasTestTrigger={Boolean(onTestTrigger)}
                 isPlaying={isPlaying}
                 isSaving={isSaving}
                 isTesting={isTesting}
-                onOpenObsConfig={onOpenObsConfig}
                 onAddNode={handleAddNode}
                 onRunTest={() => void handleRunTest()}
                 onStopTest={stopPlayback}
@@ -148,7 +154,13 @@ export function AutomationCanvas({
       </div>
 
       {contextMenu && (
-        <ContextMenu left={contextMenu.posX} top={contextMenu.posY} width="sm" onClose={() => setContextMenu(null)}>
+        <ContextMenu
+          left={contextMenu.posX}
+          top={contextMenu.posY}
+          width="sm"
+          portal
+          onClose={() => setContextMenu(null)}
+        >
           {contextMenu.nodeId && (
             <>
               <ContextMenuItem
@@ -164,6 +176,7 @@ export function AutomationCanvas({
                 icon={<Copy className="h-3.5 w-3.5 text-muted-foreground" />}
                 onClick={() => {
                   if (contextMenu.nodeId) handleDuplicateNode(contextMenu.nodeId);
+                  setContextMenu(null);
                 }}
               >
                 Duplicar Nó
@@ -173,6 +186,7 @@ export function AutomationCanvas({
                 icon={<Trash2 className="h-3.5 w-3.5" />}
                 onClick={() => {
                   if (contextMenu.nodeId) handleDeleteNode(contextMenu.nodeId);
+                  setContextMenu(null);
                 }}
               >
                 Excluir Nó
@@ -185,6 +199,7 @@ export function AutomationCanvas({
               icon={<Trash2 className="h-3.5 w-3.5" />}
               onClick={() => {
                 if (contextMenu.edgeId) handleDeleteEdge(contextMenu.edgeId);
+                setContextMenu(null);
               }}
             >
               Excluir Conexão

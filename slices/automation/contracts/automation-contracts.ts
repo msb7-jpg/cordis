@@ -12,6 +12,28 @@
  */
 
 import { z } from 'zod';
+import {
+  ActionLumikitPayloadSchema,
+  LumikitConnectionConfigSchema,
+  type ActionLumikitPayload,
+  type LumikitActionType,
+  type LumikitColor,
+  type LumikitConnectionConfig,
+  type LumikitScene,
+} from './lumikit-contracts';
+
+import { validateGraphAcyclic } from './dag-validator';
+
+export {
+  ActionLumikitPayloadSchema,
+  LumikitConnectionConfigSchema,
+  validateGraphAcyclic,
+  type ActionLumikitPayload,
+  type LumikitActionType,
+  type LumikitColor,
+  type LumikitConnectionConfig,
+  type LumikitScene,
+};
 
 /**
  * Schema Zod para tipos de gatilhos suportados pelo motor de automação.
@@ -182,6 +204,7 @@ const AutomationNodeKindSchema = z.enum([
   'CONDITION',
   'SWITCH',
   'ACTION_OBS',
+  'ACTION_LUMIKIT',
   'ACTION_HTTP',
   'ACTION_FSM',
   'ACTION_DELAY',
@@ -217,6 +240,7 @@ const AutomationNodeSchema = z.object({
     .optional(),
   switchConfig: SwitchConfigSchema.optional(),
   actionObsConfig: ActionObsPayloadSchema.optional(),
+  actionLumikitConfig: ActionLumikitPayloadSchema.optional(),
   actionHttpConfig: ActionHttpPayloadSchema.optional(),
   actionFsmConfig: ActionFsmPayloadSchema.optional(),
   actionDelayConfig: ActionDelayPayloadSchema.optional(),
@@ -319,6 +343,10 @@ export const AutomationGraphSchema = z.object({
     port: 4455,
     autoReconnect: true,
   }),
+  lumikitConnection: LumikitConnectionConfigSchema.default({
+    host: 'localhost',
+    port: 5000,
+  }),
   nodes: z.array(AutomationNodeSchema),
   edges: z.array(AutomationEdgeSchema),
 });
@@ -329,83 +357,13 @@ export const AutomationGraphSchema = z.object({
 export type AutomationGraph = z.infer<typeof AutomationGraphSchema>;
 
 /**
- * Validador de aciclicidade (DAG) utilizando Busca em Profundidade (DFS).
- *
- * @param nodes - Lista de nós do grafo.
- * @param edges - Lista de arestas direcionadas entre os nós.
- * @returns Objeto com booleano indicando validade e mensagem descritiva caso haja ciclo.
- */
-export function validateGraphAcyclic(
-  nodes: AutomationNode[],
-  edges: AutomationEdge[],
-): { isValid: boolean; error?: string } {
-  const nodeIds = new Set(nodes.map(node => node.id));
-  const adjacency = new Map<string, string[]>();
-
-  for (const nodeId of nodeIds) {
-    adjacency.set(nodeId, []);
-  }
-
-  for (const edge of edges) {
-    if (!nodeIds.has(edge.source)) {
-      return { isValid: false, error: `Aresta aponta para nó de origem inexistente: ${edge.source}` };
-    }
-    if (!nodeIds.has(edge.target)) {
-      return { isValid: false, error: `Aresta aponta para nó de destino inexistente: ${edge.target}` };
-    }
-    if (edge.source === edge.target) {
-      return { isValid: false, error: `Auto-dependência detectada no nó: ${edge.source}` };
-    }
-    const currentTargets = adjacency.get(edge.source);
-    if (currentTargets) {
-      currentTargets.push(edge.target);
-    }
-  }
-
-  // 0 = não visitado, 1 = visitando na pilha atual, 2 = visitado e concluído
-  const visitState = new Map<string, number>();
-  for (const nodeId of nodeIds) {
-    visitState.set(nodeId, 0);
-  }
-
-  function hasCycle(currentId: string): boolean {
-    visitState.set(currentId, 1);
-
-    const neighbors = adjacency.get(currentId) || [];
-    for (const neighborId of neighbors) {
-      const neighborState = visitState.get(neighborId) || 0;
-      if (neighborState === 1) {
-        return true; // Ciclo encontrado!
-      }
-      if (neighborState === 0) {
-        if (hasCycle(neighborId)) {
-          return true;
-        }
-      }
-    }
-
-    visitState.set(currentId, 2);
-    return false;
-  }
-
-  for (const nodeId of nodeIds) {
-    if ((visitState.get(nodeId) || 0) === 0) {
-      if (hasCycle(nodeId)) {
-        return { isValid: false, error: `Ciclo detectado no grafo contendo o nó: ${nodeId}` };
-      }
-    }
-  }
-
-  return { isValid: true };
-}
-
-/**
  * Grafo padrão inicial caso `automation.json` ainda não exista.
  */
 export const DEFAULT_AUTOMATION_GRAPH: AutomationGraph = {
   version: 1,
   enabled: true,
   obsConnection: { host: 'localhost', port: 4455, autoReconnect: true },
+  lumikitConnection: { host: 'localhost', port: 5000 },
   nodes: [
     {
       id: 'trigger-slide',

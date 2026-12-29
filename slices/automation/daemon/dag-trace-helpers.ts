@@ -58,6 +58,7 @@ const INPUT_SNAPSHOT_BUILDERS: Readonly<Record<AutomationNode['kind'], InputSnap
         }
       : {},
   ACTION_OBS: node => (node.actionObsConfig ? { ...node.actionObsConfig } : {}),
+  ACTION_LUMIKIT: node => (node.actionLumikitConfig ? { ...node.actionLumikitConfig } : {}),
   ACTION_HTTP: node =>
     node.actionHttpConfig
       ? {
@@ -110,6 +111,12 @@ const NODE_SUMMARIZERS: Record<
     node.actionObsConfig?.inputName ??
     node.actionObsConfig?.requestType ??
     'Ação OBS',
+  ACTION_LUMIKIT: node => {
+    const config = node.actionLumikitConfig;
+    if (!config) return 'Lumikit SHOW';
+    if (config.action === 'SET_BLACKOUT') return config.blackout ? 'Blackout ON' : 'Blackout OFF';
+    return config.sceneName?.trim() || `Página ${config.page + 1} · Cena ${config.scene + 1}`;
+  },
   ACTION_HTTP: node => (node.actionHttpConfig ? `${node.actionHttpConfig.method} enviado` : 'Requisição HTTP'),
   ACTION_FSM: node => node.actionFsmConfig?.outputControlTarget ?? node.actionFsmConfig?.commandType ?? 'Ação Telão',
   ACTION_DELAY: node => (node.actionDelayConfig ? `Aguardou ${node.actionDelayConfig.durationMs}ms` : 'Aguardou'),

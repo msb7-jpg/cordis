@@ -91,6 +91,7 @@ describe('Automation Integration (SWITCH + backgroundName + HTTP webhooks)', () 
       version: 1,
       enabled: true,
       obsConnection: { host: 'localhost', port: 4455, autoReconnect: true },
+      lumikitConnection: { host: 'localhost', port: 5000 },
       nodes: [
         {
           id: 'trig-item',
@@ -238,6 +239,7 @@ describe('Automation Integration (SWITCH + backgroundName + HTTP webhooks)', () 
       version: 1,
       enabled: true,
       obsConnection: { host: 'localhost', port: 4455, autoReconnect: true },
+      lumikitConnection: { host: 'localhost', port: 5000 },
       nodes: [
         {
           id: 'trig-bg',
@@ -286,6 +288,7 @@ describe('Automation Integration (SWITCH + backgroundName + HTTP webhooks)', () 
       version: 1,
       enabled: true,
       obsConnection: { host: 'localhost', port: 4455, autoReconnect: true },
+      lumikitConnection: { host: 'localhost', port: 5000 },
       nodes: [
         {
           id: 'trig-wh',
@@ -348,6 +351,7 @@ describe('Automation Integration (SWITCH + backgroundName + HTTP webhooks)', () 
       version: 1,
       enabled: true,
       obsConnection: { host: 'localhost', port: 4455, autoReconnect: true },
+      lumikitConnection: { host: 'localhost', port: 5000 },
       nodes: [
         {
           id: 'trig',

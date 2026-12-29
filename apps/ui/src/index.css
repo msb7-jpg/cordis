@@ -413,3 +413,20 @@
   opacity: 1;
   background: rgba(0, 0, 0, 1);
 }
+
+/* Dynamic scene color swatch for Lumikit SHOW nodes and picker */
+.lumikit-swatch {
+  background-color: var(--lumikit-swatch, transparent);
+}
+
+/* Hide native light-mode browser spinners on dark number inputs */
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}

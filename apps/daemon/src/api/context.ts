@@ -7,7 +7,7 @@ import type { FsmEngine } from '@cordis/core';
 import type { SongRepository, SongHistoryRepository, VagalumeClient } from '@slices/songs';
 import type { BibleRepository } from '@slices/bible';
 import type { LiturgyRepository } from '@slices/liturgy/daemon/liturgy-repository';
-import type { AutomationRepository, DagRunner, ObsClient } from '@slices/automation';
+import type { AutomationRepository, DagRunner, LumikitClient, ObsClient } from '@slices/automation';
 import type { KeymapRepository } from '@slices/keymap';
 import type { MediaRepository } from '@slices/media';
 import type { MediaPlayerStateRepository } from '@slices/media/daemon/media-player-state-repository';
@@ -45,6 +45,7 @@ export interface ApiContext {
   pptxRepo?: PptxRepository;
   trashRepo?: TrashRepository;
   obsClient?: ObsClient | null;
+  lumikitClient?: LumikitClient | null;
   thumbCacheDir?: string;
   ffmpegBinaryPath?: string;
   bibleSeedPath?: string;

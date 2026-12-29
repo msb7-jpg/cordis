@@ -4,16 +4,16 @@
  */
 
 import { useSignal } from '@preact/signals-react';
-import { AlertCircle, CheckCircle2, Plug, RefreshCw, Video } from '@ui/components/ui/icons';
+import { Plug, RefreshCw, Trash2, Video } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { StatefulButton } from '@ui/components/ui/stateful-button';
 import { Checkbox } from '@ui/components/ui/checkbox';
 import { Input } from '@ui/components/ui/input';
 import { Field, Label } from '@ui/components/ui/label';
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '@ui/components/ui/modal';
-import { Surface } from '@ui/components/ui/surface';
 import type { ObsConnectionConfig } from '../../contracts/automation-contracts';
 import { automationService, type ObsStatusPayload } from '../services/automation-service';
+import { ConnectionFeedbackBanner, type ConnectionFeedbackBannerProps } from './ConnectionFeedbackBanner';
 
 /** Propriedades do modal de configuração de conexão OBS Studio. */
 interface ObsConnectionModalProps {
@@ -24,29 +24,6 @@ interface ObsConnectionModalProps {
   onSaveConfig: (nextConfig: ObsConnectionConfig) => Promise<void>;
 }
 
-interface ObsFeedbackState {
-  type: 'success' | 'error';
-  text: string;
-}
-
-function ObsFeedbackBanner({ feedback }: { feedback: ObsFeedbackState }) {
-  const isError = feedback.type === 'error';
-  return (
-    <Surface
-      tone={isError ? 'destructive' : 'positive'}
-      border={isError ? 'destructive' : 'positive'}
-      radius="lg"
-      padding="bar-sm"
-      gap="sm"
-      textSize="caption"
-      className="flex items-center"
-    >
-      {isError ? <AlertCircle className="h-3.5 w-3.5 shrink-0" /> : <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />}
-      <span>{feedback.text}</span>
-    </Surface>
-  );
-}
-
 function ObsConnectionFormBody({ initialConfig, onClose, onSaveConfig }: Omit<ObsConnectionModalProps, 'isOpen'>) {
   const host = useSignal(initialConfig.host);
   const port = useSignal(String(initialConfig.port));
@@ -54,7 +31,7 @@ function ObsConnectionFormBody({ initialConfig, onClose, onSaveConfig }: Omit<Ob
   const autoReconnect = useSignal(initialConfig.autoReconnect);
   const isTesting = useSignal(false);
   const isSaving = useSignal(false);
-  const feedback = useSignal<ObsFeedbackState | null>(null);
+  const feedback = useSignal<ConnectionFeedbackBannerProps['feedback'] | null>(null);
 
   const buildConfig = (): ObsConnectionConfig => ({
     host: host.value.trim() || 'localhost',
@@ -68,9 +45,13 @@ function ObsConnectionFormBody({ initialConfig, onClose, onSaveConfig }: Omit<Ob
     feedback.value = null;
     try {
       const result = await automationService.testObsConnection(buildConfig());
-      feedback.value = result.ok
-        ? { type: 'success', text: `Conectado com sucesso (OBS ${result.version ?? '5.x'}).` }
-        : { type: 'error', text: result.error ?? 'Não foi possível conectar ao OBS Studio.' };
+      if (result.ok) {
+        const parts = [`OBS ${result.version ?? '5.x'}`];
+        if (result.sceneCount !== undefined) parts.push(`${result.sceneCount} cena(s)`);
+        feedback.value = { type: 'success', text: `Conectado (${parts.join(' · ')}).` };
+      } else {
+        feedback.value = { type: 'error', text: result.error ?? 'Não foi possível conectar ao OBS Studio.' };
+      }
     } catch (error: unknown) {
       feedback.value = { type: 'error', text: error instanceof Error ? error.message : 'Erro ao testar conexão.' };
     } finally {
@@ -86,6 +67,26 @@ function ObsConnectionFormBody({ initialConfig, onClose, onSaveConfig }: Omit<Ob
       onClose();
     } catch (error: unknown) {
       feedback.value = { type: 'error', text: error instanceof Error ? error.message : 'Erro ao salvar configuração.' };
+    } finally {
+      isSaving.value = false;
+    }
+  };
+
+  const handleClear = async () => {
+    isSaving.value = true;
+    feedback.value = null;
+    try {
+      host.value = 'localhost';
+      port.value = '4455';
+      password.value = '';
+      autoReconnect.value = false;
+      await onSaveConfig({ host: 'localhost', port: 4455, password: undefined, autoReconnect: false });
+      onClose();
+    } catch (error: unknown) {
+      feedback.value = {
+        type: 'error',
+        text: error instanceof Error ? error.message : 'Erro ao remover configuração.',
+      };
     } finally {
       isSaving.value = false;
     }
@@ -148,25 +149,37 @@ function ObsConnectionFormBody({ initialConfig, onClose, onSaveConfig }: Omit<Ob
             <Label htmlFor="obs-auto-reconnect">Reconectar automaticamente em segundo plano</Label>
           </div>
 
-          {feedback.value && <ObsFeedbackBanner feedback={feedback.value} />}
+          {feedback.value && <ConnectionFeedbackBanner feedback={feedback.value} />}
         </div>
       </ModalBody>
 
-      <ModalFooter>
-        <Button variant="outline" size="sm" disabled={isTesting.value} onClick={() => void handleTest()}>
-          <Plug className="h-3.5 w-3.5" />
-          <span>{isTesting.value ? 'Testando...' : 'Testar Conexão'}</span>
-        </Button>
-        <StatefulButton
-          variant="default"
+      <ModalFooter className="justify-between">
+        <Button
+          variant="ghost"
           size="sm"
-          status={isSaving.value ? 'pending' : 'idle'}
-          pendingLabel="Salvando..."
-          onClick={() => void handleSave()}
+          disabled={isSaving.value || isTesting.value}
+          onClick={() => void handleClear()}
+          title="Restaurar e desativar reconexão automática do OBS"
         >
-          <RefreshCw className="h-3.5 w-3.5" />
-          <span>Salvar e Reconectar</span>
-        </StatefulButton>
+          <Trash2 className="h-3.5 w-3.5" />
+          <span>Limpar</span>
+        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" disabled={isTesting.value} onClick={() => void handleTest()}>
+            <Plug className="h-3.5 w-3.5" />
+            <span>{isTesting.value ? 'Testando...' : 'Testar Conexão'}</span>
+          </Button>
+          <StatefulButton
+            variant="default"
+            size="sm"
+            status={isSaving.value ? 'pending' : 'idle'}
+            pendingLabel="Salvando..."
+            onClick={() => void handleSave()}
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            <span>Salvar e Reconectar</span>
+          </StatefulButton>
+        </div>
       </ModalFooter>
     </>
   );
