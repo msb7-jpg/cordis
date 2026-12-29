@@ -30,6 +30,42 @@ function matchesLiveScreenState(state: ScreenState, item: LiturgyItem): boolean 
 }
 
 /**
+ * Calcula a chave natural do estado ao vivo para desambiguar itens duplicados no roteiro.
+ *
+ * @param state - Estado atual da máquina de projeção (`ScreenState`).
+ * @returns Chave natural do item ativo ou `null` quando indisponível.
+ */
+export function resolveLiveNaturalKey(state: ScreenState): string | null {
+  if (!state.activeItemId) return null;
+  if (state.mode === 'COUNTDOWN' && state.activeItemId === STAGE_COUNTDOWN_ITEM_ID) {
+    return `COUNTDOWN:${state.foreground.title}`;
+  }
+  return `${state.mode}:${state.activeItemId}`;
+}
+
+/**
+ * Calcula a chave natural de um item do roteiro litúrgico.
+ *
+ * @param item - Item do roteiro litúrgico.
+ * @returns Chave natural compatível com `resolveLiveNaturalKey`.
+ */
+export function resolveItemNaturalKey(item: LiturgyItem): string {
+  switch (item.type) {
+    case 'SONG':
+      return `SONG:${item.songId}`;
+    case 'BIBLE':
+      return `BIBLE:bible_${item.reference}`;
+    case 'PPTX':
+      return `PPTX:${item.fileSrc}`;
+    case 'COUNTDOWN':
+      return `COUNTDOWN:${item.title}`;
+    case 'TEXT':
+    case 'MEDIA':
+      return `${item.type}:${item.id}`;
+  }
+}
+
+/**
  * Identifica o ID do item do roteiro que está atualmente ao vivo.
  *
  * Prioriza:

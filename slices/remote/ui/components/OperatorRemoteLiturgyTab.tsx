@@ -22,7 +22,11 @@ import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import { LiveIndicator } from '@ui/components/ui/live-indicator';
 import type { LiturgyFile, LiturgyItem } from '@slices/liturgy/contracts/liturgy-schema';
-import { resolveLiveLiturgyItemId } from '@slices/liturgy/ui/utils/liturgy-live-matcher';
+import {
+  resolveItemNaturalKey,
+  resolveLiveLiturgyItemId,
+  resolveLiveNaturalKey,
+} from '@slices/liturgy/ui/utils/liturgy-live-matcher';
 import { FrozenIndicatorIcon } from '@slices/navigation/ui/components/FrozenIndicatorIcon';
 import { isFrozenLiturgyItem, useFrozenSnapshot } from '@slices/navigation/ui/store/frozen-snapshot-store';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
@@ -105,11 +109,18 @@ function RemoteCountdownControls({
  */
 export function OperatorRemoteLiturgyTab({ liturgy, state, stageState, dispatch }: OperatorRemoteLiturgyTabProps) {
   const feedbackError = useSignal<string | null>(null);
-  const lastProjectedItemId = useSignal<string | null>(null);
+  const preferredByKey = useSignal<Record<string, string>>({});
   const frozenSnapshot = useFrozenSnapshot();
   const items = liturgy?.items ?? [];
-  const liveLiturgyItemId = state ? resolveLiveLiturgyItemId(state, items, lastProjectedItemId.value) : null;
+  const activeNaturalKey = state ? resolveLiveNaturalKey(state) : null;
+  const preferredItemId = activeNaturalKey ? (preferredByKey.value[activeNaturalKey] ?? null) : null;
+  const liveLiturgyItemId = state ? resolveLiveLiturgyItemId(state, items, preferredItemId) : null;
   const activeTimer = stageState?.timer;
+
+  const rememberPreferredItem = (item: LiturgyItem) => {
+    const key = resolveItemNaturalKey(item);
+    preferredByKey.value = { ...preferredByKey.value, [key]: item.id };
+  };
 
   return (
     <div className="flex flex-col gap-2">
@@ -163,7 +174,7 @@ export function OperatorRemoteLiturgyTab({ liturgy, state, stageState, dispatch 
                   item={item}
                   isRunning={Boolean(activeTimer?.isRunning)}
                   onTrackItem={() => {
-                    lastProjectedItemId.value = item.id;
+                    rememberPreferredItem(item);
                     feedbackError.value = null;
                   }}
                   onError={msg => {
@@ -179,7 +190,7 @@ export function OperatorRemoteLiturgyTab({ liturgy, state, stageState, dispatch 
                   title={isLive ? 'No ar (toque para reiniciar)' : supported ? 'Projetar' : 'Projete pela cabine'}
                   onClick={() => {
                     feedbackError.value = null;
-                    lastProjectedItemId.value = item.id;
+                    rememberPreferredItem(item);
                     void projectRemoteLiturgyItem(item, dispatch)
                       .then(projected => {
                         if (!projected) feedbackError.value = `Não foi possível projetar "${item.title}".`;
