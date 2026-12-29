@@ -1,0 +1,2615 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cordis — Motor WebGL de Fundos Volumétricos (GLSL)</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* =========================================================================
+       1. TOKENS OBSIDIANA CORDIS (5 CAMADAS DE ELEVAÇÃO)
+       ========================================================================= */
+    :root {
+      --bg-app: #040508;
+      --surface-well: #080a0e;
+      --surface-chrome: #111318;
+      --surface-elevated: #15181f;
+      --surface-raised: #1b1f28;
+      --surface-raised-hover: #232836;
+
+      --scrim: rgba(3, 4, 7, 0.78);
+      --border-subtle: rgba(255, 255, 255, 0.06);
+      --border-default: rgba(255, 255, 255, 0.095);
+      --border-strong: rgba(255, 255, 255, 0.17);
+      --specular: inset 0 1px 0 rgba(255, 255, 255, 0.085);
+      --modal-shadow:
+        0 34px 96px -16px rgba(0, 0, 0, 0.92),
+        0 0 0 1px rgba(255, 255, 255, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.09);
+
+      --text-primary: #eceef3;
+      --text-secondary: #a1a7b5;
+      --text-muted: #6c7382;
+      --text-inverse: #090b10;
+
+      --cta-bg: #e8ebf1;
+      --cta-bg-hover: #f5f7fb;
+
+      --live: #10b981;
+      --live-soft: rgba(16, 185, 129, 0.14);
+      --live-border: rgba(16, 185, 129, 0.38);
+
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.14);
+      --sky-border: rgba(56, 189, 248, 0.35);
+
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+      --rose-border: rgba(244, 63, 94, 0.42);
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      width: 100%;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      border: none;
+      background: none;
+      outline: none;
+    }
+
+    button { cursor: pointer; }
+    .mono { font-family: var(--font-mono); }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+
+    /* =========================================================================
+       2. CABEÇALHO & FILTROS
+       ========================================================================= */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(17, 19, 24, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+      box-shadow: var(--specular);
+    }
+
+    .header-inner {
+      max-width: 1460px;
+      margin: 0 auto;
+      min-height: 58px;
+      padding: 8px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: radial-gradient(circle at 50% 20%, rgba(96, 165, 250, 0.34), #0b0e16 78%);
+      border: 1px solid rgba(96, 165, 250, 0.36);
+      display: grid;
+      place-items: center;
+      color: #93c5fd;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 18px rgba(59, 130, 246, 0.22);
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .gpu-pill {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--sky-soft);
+      border: 1px solid var(--sky-border);
+      color: #7dd3fc;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-strip {
+      background: var(--surface-chrome);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .toolbar-inner {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .filter-pills::-webkit-scrollbar { display: none; }
+
+    .cat-pill {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      white-space: nowrap;
+      transition: all 140ms var(--ease);
+    }
+    .cat-pill:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .cat-pill.active {
+      background: var(--surface-raised);
+      border-color: var(--border-default);
+      color: var(--text-primary);
+      box-shadow: var(--specular);
+    }
+    .cat-count {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================================
+       3. BOTÕES & CONTROLES
+       ========================================================================= */
+    .btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      transition: all 140ms var(--ease);
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-sm {
+      height: 28px;
+      padding: 0 10px;
+      font-size: 11.5px;
+      border-radius: 7px;
+    }
+
+    .btn-primary {
+      background: var(--cta-bg);
+      color: var(--text-inverse);
+      font-weight: 600;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 1px 2px rgba(0, 0, 0, 0.45);
+    }
+    .btn-primary:hover { background: var(--cta-bg-hover); }
+
+    .btn-secondary {
+      background: var(--surface-raised);
+      border-color: var(--border-default);
+      color: var(--text-primary);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-raised-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-live {
+      background: var(--live-soft);
+      border-color: var(--live-border);
+      color: #6ee7b7;
+      font-weight: 600;
+    }
+    .btn-live:hover { background: rgba(16, 185, 129, 0.22); }
+
+    .btn-rec {
+      background: var(--rose-soft);
+      border-color: var(--rose-border);
+      color: #fda4af;
+      font-weight: 600;
+    }
+    .btn-rec:hover { background: rgba(244, 63, 94, 0.24); }
+
+    .btn-icon {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 7px;
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+    }
+    .btn-icon:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+    }
+
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 8px;
+      background: var(--surface-well);
+      border: 1px solid var(--border-subtle);
+      gap: 2px;
+    }
+    .seg-btn {
+      height: 25px;
+      padding: 0 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: all 140ms var(--ease);
+      white-space: nowrap;
+    }
+    .seg-btn:hover { color: var(--text-primary); }
+    .seg-btn.active {
+      background: var(--surface-raised-hover);
+      color: var(--text-primary);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), var(--specular);
+    }
+
+    /* =========================================================================
+       4. HERO BANNER (DESTAQUE LIVE 60FPS ESTILO HULY)
+       ========================================================================= */
+    .main-well {
+      background: var(--surface-well);
+      min-height: calc(100vh - 114px);
+      padding: 20px 20px 48px;
+    }
+
+    .wrap {
+      max-width: 1460px;
+      margin: 0 auto;
+    }
+
+    .hero-showcase {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 21 / 8;
+      min-height: 230px;
+      max-height: 410px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 24px 64px -18px rgba(0, 0, 0, 0.85);
+      margin-bottom: 22px;
+      background: #020306;
+      cursor: pointer;
+    }
+
+    .hero-showcase canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      padding: 24px 28px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      background: linear-gradient(90deg, rgba(2, 3, 7, 0.65) 0%, rgba(2, 3, 7, 0.08) 45%, rgba(2, 3, 7, 0.55) 100%);
+      pointer-events: none;
+    }
+
+    .hero-copy {
+      max-width: 440px;
+      pointer-events: auto;
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #93c5fd;
+      margin-bottom: 6px;
+    }
+
+    .hero-title {
+      font-size: clamp(18px, 2.2vw, 25px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      margin-bottom: 6px;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.8);
+    }
+
+    .hero-desc {
+      font-size: 12.5px;
+      color: rgba(226, 232, 240, 0.82);
+      line-height: 1.48;
+      margin-bottom: 12px;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      pointer-events: auto;
+    }
+
+    /* =========================================================================
+       5. GRADE DE SHADERS GPU AO VIVO
+       ========================================================================= */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .shader-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (min-width: 640px) { .shader-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1060px) { .shader-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+    .shader-card {
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--surface-chrome);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      transition: transform 180ms var(--ease), border-color 180ms var(--ease), box-shadow 180ms var(--ease);
+    }
+    .shader-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.8), var(--specular);
+    }
+
+    .card-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #020306;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .card-stage canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .stage-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12% 10%;
+      pointer-events: none;
+      color: #f8fafc;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.8), 0 1px 4px rgba(0, 0, 0, 0.9);
+    }
+
+    .ov-lyrics {
+      font-weight: 600;
+      font-size: clamp(11px, 1.05vw, 14px);
+      line-height: 1.44;
+      white-space: pre-line;
+      letter-spacing: -0.01em;
+    }
+
+    .ov-bible {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+      max-width: 90%;
+    }
+    .ov-bible-text {
+      font-size: clamp(10px, 0.95vw, 12.5px);
+      line-height: 1.48;
+      font-weight: 500;
+    }
+    .ov-bible-ref {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.82);
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .ov-cover {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: center;
+    }
+    .ov-cover-title {
+      font-size: clamp(14px, 1.5vw, 19px);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .ov-cover-sub {
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.74);
+    }
+
+    .card-tag-left {
+      position: absolute;
+      top: 9px;
+      left: 9px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(4, 6, 12, 0.68);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: #93c5fd;
+      pointer-events: none;
+    }
+
+    .card-tag-right {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      opacity: 0;
+      transform: translateY(-2px);
+      transition: all 150ms var(--ease);
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.24);
+      border: 1px solid rgba(16, 185, 129, 0.48);
+      color: #a7f3d0;
+      font-size: 10px;
+      font-weight: 600;
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+    }
+    .shader-card:hover .card-tag-right {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card-meta {
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-top: 1px solid var(--border-subtle);
+      background: var(--surface-chrome);
+    }
+
+    .meta-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .meta-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* =========================================================================
+       6. MODAL ESTÚDIO 60 FPS + GRAVADOR WEBM + EXPORTADOR REACT
+       ========================================================================= */
+    .modal-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: var(--scrim);
+      backdrop-filter: blur(16px) saturate(115%);
+      -webkit-backdrop-filter: blur(16px) saturate(115%);
+    }
+    .modal-scrim.hidden { display: none; }
+
+    .modal-shell {
+      width: min(1280px, 100%);
+      max-height: min(840px, calc(100vh - 36px));
+      height: 100%;
+      border-radius: 18px;
+      background: var(--surface-chrome);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: var(--modal-shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: popIn 220ms var(--ease);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      height: 54px;
+      flex-shrink: 0;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+      box-shadow: var(--specular);
+    }
+
+    .modal-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .studio-well {
+      flex: 1;
+      min-width: 0;
+      background: var(--surface-well);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .studio-frame {
+      position: relative;
+      width: 100%;
+      max-width: 860px;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85);
+      background: #020306;
+    }
+
+    .studio-frame canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .studio-frame .ov-lyrics { font-size: clamp(16px, 2.5vw, 28px); }
+    .studio-frame .ov-bible-text { font-size: clamp(14px, 2vw, 23px); }
+    .studio-frame .ov-bible-ref { font-size: 12px; padding: 4px 12px; }
+    .studio-frame .ov-cover-title { font-size: clamp(22px, 3.6vw, 42px); }
+    .studio-frame .ov-cover-sub { font-size: 13px; }
+
+    .rec-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 10;
+      display: none;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 10, 14, 0.85);
+      border: 1px solid rgba(244, 63, 94, 0.55);
+      color: #fda4af;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .rec-badge.on { display: inline-flex; }
+    .rec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #f43f5e;
+      animation: blink 900ms ease-in-out infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    .studio-bottom-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .studio-sidebar {
+      width: 356px;
+      flex-shrink: 0;
+      background: var(--surface-chrome);
+      border-left: 1px solid var(--border-subtle);
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .ctrl-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .ctrl-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .ctrl-value {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-primary);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .range-slider {
+      width: 100%;
+      appearance: none;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      cursor: pointer;
+    }
+    .range-slider::-webkit-slider-thumb {
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      background: var(--cta-bg);
+      border: 2px solid #090b10;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: var(--surface-well);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+    }
+
+    .switch-pill {
+      width: 32px;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      position: relative;
+      transition: background 160ms;
+    }
+    .switch-pill::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      transition: transform 160ms var(--ease), background 160ms;
+    }
+    .switch-pill.on { background: var(--live); }
+    .switch-pill.on::after { transform: translateX(14px); background: #041d15; }
+
+    .ctrl-textarea {
+      width: 100%;
+      min-height: 70px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: var(--surface-well);
+      border: 1px solid var(--border-default);
+      color: var(--text-primary);
+      font-size: 12px;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    .export-card {
+      padding: 12px;
+      border-radius: 11px;
+      background: var(--surface-well);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Modal de Código React Drop-in */
+    .code-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      background: var(--surface-well);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .code-pre {
+      padding: 16px;
+      border-radius: 11px;
+      background: #040508;
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 11.2px;
+      line-height: 1.6;
+      color: #cbd5e1;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Fullscreen stage */
+    .fullscreen-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: #000;
+      display: none;
+    }
+    .fullscreen-stage.open { display: block; }
+    .fullscreen-stage canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .fullscreen-stage .ov-lyrics { font-size: clamp(24px, 4.4vw, 62px); }
+    .fullscreen-stage .ov-bible-text { font-size: clamp(20px, 3.2vw, 44px); }
+    .fullscreen-stage .ov-bible-ref { font-size: clamp(12px, 1.3vw, 18px); padding: 6px 16px; }
+    .fullscreen-stage .ov-cover-title { font-size: clamp(34px, 6vw, 84px); }
+    .fullscreen-stage .ov-cover-sub { font-size: clamp(13px, 1.5vw, 22px); }
+
+    .fs-exit-pill {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 99;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(15, 17, 23, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-primary);
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0.35;
+      transition: opacity 180ms ease;
+    }
+    .fs-exit-pill:hover { opacity: 1; }
+
+    /* Toast */
+    .toast-host {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: rgba(18, 21, 29, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 500;
+      animation: popIn 180ms var(--ease);
+    }
+
+    @media (max-width: 940px) {
+      .modal-body { flex-direction: column; overflow-y: auto; }
+      .studio-well { flex: none; padding: 14px; }
+      .studio-sidebar {
+        width: 100%;
+        border-left: none;
+        border-top: 1px solid var(--border-subtle);
+        overflow-y: visible;
+      }
+      .hero-showcase { aspect-ratio: 16 / 9; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       HEADER PRINCIPAL
+       ======================================================================= -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-badge">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2v20M12 2c0 9-5 15-10 20M12 2c0 9 5 15 10 20" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            <span>Cordis · Motor Volumétrico</span>
+            <span class="gpu-pill">WebGL GLSL · 60 FPS</span>
+          </div>
+          <div class="brand-sub">Luz volumétrica real, névoa fluida e cascata de plasma — zero bordas vetoriais de SVG</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn btn-secondary btn-sm" id="btnTogglePause">
+          <span id="pauseIcon">⏸</span>
+          <span id="pauseText">Pausar GPU</span>
+        </button>
+        <button class="btn btn-primary btn-sm" id="btnOpenReactCode">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+          </svg>
+          Componente React (.tsx)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       BARRA DE CATEGORIAS & TEXTO DE TESTE
+       ======================================================================= -->
+  <div class="toolbar-strip">
+    <div class="toolbar-inner">
+      <div class="filter-pills" id="categoryPills"></div>
+
+      <div class="toolbar-right">
+        <div class="segmented" id="globalOverlaySeg" title="Visualizar com texto real de culto sobre o shader">
+          <button class="seg-btn active" data-ov="clean">Limpo</button>
+          <button class="seg-btn" data-ov="lyrics">Letra</button>
+          <button class="seg-btn" data-ov="bible">Versículo</button>
+          <button class="seg-btn" data-ov="cover">Capa</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       HERO DESTAQUE AO VIVO + GRADE DE 12 SHADERS GPU
+       ======================================================================= -->
+  <main class="main-well">
+    <div class="wrap">
+      <!-- Showcase em destaque (Huly Cobalto rodando em alta resolução ao vivo) -->
+      <section class="hero-showcase" id="heroShowcase" title="Clique para abrir no Estúdio 60 fps">
+        <canvas id="heroCanvas"></canvas>
+        <div class="hero-overlay">
+          <div class="hero-copy">
+            <div class="hero-kicker">● SHADER VOLUMÉTRICO AO VIVO · ESTILO HULY.IO</div>
+            <h1 class="hero-title">Feixe Cobalto &amp; Névoa Fluida</h1>
+            <p class="hero-desc">
+              Decaimento físico de luz (<span class="mono">1 / distância</span>), fumaça turbulenta iluminada por dentro e cascata orgânica na base. Exporta em <strong>.webm</strong> (vídeo) ou roda nativo em <strong>React/WebGL</strong> ocupando ~5 KB.
+            </p>
+          </div>
+          <div class="hero-actions">
+            <button class="btn btn-live" id="btnHeroFullscreen">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+              </svg>
+              Ver em Tela Cheia
+            </button>
+            <button class="btn btn-primary" id="btnHeroStudio">Abrir no Estúdio</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-head">
+        <span id="gridCountLabel">Mostrando 12 shaders volumétricos ao vivo</span>
+        <span>Clique em qualquer card para ajustar névoa, velocidade, gravar vídeo <span class="mono" style="color:var(--text-secondary);">.webm</span> ou copiar o React</span>
+      </div>
+
+      <div class="shader-grid" id="shaderGrid"></div>
+    </div>
+  </main>
+
+  <!-- =======================================================================
+       MODAL 1: ESTÚDIO 60 FPS + GRAVADOR WEBM
+       ======================================================================= -->
+  <div class="modal-scrim hidden" id="studioModal" role="dialog" aria-modal="true" aria-label="Estúdio WebGL">
+    <div class="modal-shell">
+      <header class="modal-header">
+        <div class="brand-group">
+          <div class="brand-badge">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9"/><path d="M12 3v18"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title" id="studioTitle">Feixe Cobalto (Huly)</div>
+            <div class="brand-sub" id="studioSubtitle">Feixe &amp; Fluxo · WebGL GLSL em tempo real</div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button class="btn btn-live btn-sm" id="btnEnterFullscreen">Tela cheia (F)</button>
+          <button class="btn-icon" id="btnCloseStudio" aria-label="Fechar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="modal-body">
+        <div class="studio-well">
+          <div class="studio-frame" id="studioFrame">
+            <canvas id="studioCanvas"></canvas>
+            <div class="stage-overlay" id="studioOverlay"></div>
+            <div class="rec-badge" id="recBadge">
+              <span class="rec-dot"></span>
+              <span id="recTimer">GRAVANDO 0.0s / 8.0s</span>
+            </div>
+          </div>
+
+          <div class="studio-bottom-bar">
+            <button class="btn btn-secondary btn-sm" id="btnPrevPreset">‹ Anterior</button>
+            <button class="btn btn-secondary btn-sm" id="btnNextPreset">Próximo ›</button>
+            <button class="btn btn-secondary btn-sm" id="btnResetParams">Resetar ajustes</button>
+          </div>
+        </div>
+
+        <aside class="studio-sidebar">
+          <div class="ctrl-group">
+            <div class="ctrl-label">
+              <span>Direção do Fluxo</span>
+            </div>
+            <div class="segmented" id="dirSeg" style="width:100%;justify-content:space-between;">
+              <button class="seg-btn active" style="flex:1;" data-dir="1">↓ Descer (Huly)</button>
+              <button class="seg-btn" style="flex:1;" data-dir="-1">↑ Subir</button>
+            </div>
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-label">
+              <span>Velocidade do Fluxo</span>
+              <span class="ctrl-value" id="valSpeed">0.45×</span>
+            </div>
+            <input type="range" class="range-slider" id="rngSpeed" min="0.1" max="2.0" step="0.05" value="0.45" />
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-label">
+              <span>Névoa &amp; Turbulência</span>
+              <span class="ctrl-value" id="valFog">0.55</span>
+            </div>
+            <input type="range" class="range-slider" id="rngFog" min="0.0" max="1.5" step="0.05" value="0.55" />
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-label">
+              <span>Abertura da Cascata (Base)</span>
+              <span class="ctrl-value" id="valCascade">1.00</span>
+            </div>
+            <input type="range" class="range-slider" id="rngCascade" min="0.0" max="1.8" step="0.05" value="1.0" />
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-label">
+              <span>Brilho / Intensidade</span>
+              <span class="ctrl-value" id="valIntensity">1.00</span>
+            </div>
+            <input type="range" class="range-slider" id="rngIntensity" min="0.5" max="1.6" step="0.05" value="1.0" />
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-label">
+              <span>Scrim de Leitura (Letras)</span>
+              <span class="ctrl-value" id="valScrim">0%</span>
+            </div>
+            <input type="range" class="range-slider" id="rngScrim" min="0" max="70" step="5" value="0" />
+          </div>
+
+          <div class="toggle-row" id="toggleDotsRow">
+            <div>
+              <div style="font-size:12px;font-weight:500;">Micro-grade iluminada</div>
+              <div style="font-size:10.5px;color:var(--text-muted);">Textura sutil ao redor do feixe (Huly)</div>
+            </div>
+            <div class="switch-pill on" id="switchDots"></div>
+          </div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-label"><span>Texto de Projeção</span></div>
+            <div class="segmented" id="studioOverlaySeg" style="width:100%;justify-content:space-between;">
+              <button class="seg-btn active" style="flex:1;" data-ov="clean">Limpo</button>
+              <button class="seg-btn" style="flex:1;" data-ov="lyrics">Letra</button>
+              <button class="seg-btn" style="flex:1;" data-ov="bible">Bíblia</button>
+              <button class="seg-btn" style="flex:1;" data-ov="cover">Capa</button>
+            </div>
+            <textarea id="studioCustomText" class="ctrl-textarea" placeholder="Digite uma estrofe ou versículo para testar leitura..."></textarea>
+          </div>
+
+          <div class="export-card">
+            <div class="ctrl-label" style="margin-bottom:2px;">
+              <span>Exportar para o Cordis</span>
+            </div>
+            <button class="btn btn-rec" style="width:100%;height:36px;" id="btnRecordWebm">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="7"/></svg>
+              Gravar Vídeo Loop (.webm · 8s)
+            </button>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button class="btn btn-secondary btn-sm" id="btnDownloadPng">Baixar .png HD</button>
+              <button class="btn btn-primary btn-sm" id="btnCopyPresetTsx">Copiar React</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 2: COMPONENTE REACT DROP-IN PARA O CORDIS
+       ======================================================================= -->
+  <div class="modal-scrim hidden" id="codeModal" role="dialog" aria-modal="true" aria-label="Componente React WebGL">
+    <div class="modal-shell" style="max-width:980px;">
+      <header class="modal-header">
+        <div class="brand-group">
+          <div class="brand-badge">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">CordisShaderBackground.tsx (Zero Dependências)</div>
+            <div class="brand-sub">Cole no projector/broadcast do Cordis — 60 fps em 4K ocupando apenas ~5 KB</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-primary btn-sm" id="btnCopyFullTsx">Copiar .tsx completo</button>
+          <button class="btn-icon" id="btnCloseCode" aria-label="Fechar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </header>
+      <div class="code-body">
+        <p style="font-size:12.5px;color:var(--text-secondary);line-height:1.55;">
+          Por que <strong>WebGL GLSL</strong> vence SVG e MP4 no Cordis? Porque não tem bordas vetoriais duras, funciona offline sem baixar pacotes de 500 MB de vídeo, consome quase zero CPU (roda direto na GPU) e escala nativamente para projetores 1080p ou painéis de LED 4K.
+        </p>
+        <pre class="code-pre" id="reactCodePre"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       TELA CHEIA 60 FPS (PROJETOR REAL)
+       ======================================================================= -->
+  <div class="fullscreen-stage" id="fullscreenStage">
+    <canvas id="fsCanvas"></canvas>
+    <div class="stage-overlay" id="fsOverlay"></div>
+    <button class="fs-exit-pill" id="btnExitFullscreen">
+      <span>Sair da tela cheia</span>
+      <span class="mono" style="opacity:0.75;">Esc</span>
+    </button>
+  </div>
+
+  <div class="toast-host" id="toastHost" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================================
+       1. PRESETS VOLUMÉTRICOS PARA IGREJA (12 SHADERS GPU REAIS)
+       mode:
+         0 = Feixe Huly Volumétrico (Raio incandescente + névoa + cascata base)
+         1 = Rio de Luz Horizontal (Feixe horizontal + nuvens fluindo)
+         2 = Aurora Volumétrica 3D (Cortinas orgânicas de luz)
+         3 = Nebulosa & Seda Líquida (Domain-warped fBm suave p/ Bíblia & Louvor)
+         4 = Cruz Atmosférica Volumétrica (Luz de cruz atravessando névoa)
+         5 = Brisa de Brasas & Raios (Alvorada / Oração / Santa Ceia)
+       ========================================================================= */
+    const CATEGORIES = [
+      { id: 'all', label: 'Todos' },
+      { id: 'beam', label: 'Feixe & Fluxo (Huly)' },
+      { id: 'worship', label: 'Adoração' },
+      { id: 'bible', label: 'Bíblia & Pregação' },
+      { id: 'prayer', label: 'Oração & Ceia' },
+    ];
+
+    const OVERLAY_DEFAULTS = {
+      lyrics: 'Quando o horizonte se abre em silêncio\nNova esperança desperta o olhar\nSeguimos firmes na tua presença\nEm paz, unidade e gratidão',
+      bible: 'Como árvore plantada junto às águas correntes,\nproduz frutos no tempo devido e conserva o vigor.',
+      bibleRef: 'Salmo 1 · Exemplo',
+      cover: 'CULTO DE ADORAÇÃO\nSEJAM BEM-VINDOS',
+    };
+
+    const PRESETS = [
+      {
+        id: 'huly-cobalt',
+        name: 'Feixe Cobalto (Huly)',
+        category: 'beam',
+        mode: 0,
+        desc: 'Núcleo branco-azulado, névoa cobalto sutil e cascata elétrica na base',
+        c1: [0.16, 0.36, 0.98],   // azul cobalto elétrico
+        c2: [0.56, 0.44, 1.00],   // índigo/violeta na cascata
+        c3: [0.012, 0.016, 0.032],// fundo quase preto
+        speed: 0.45,
+        fog: 0.55,
+        cascade: 1.0,
+        intensity: 1.0,
+        dots: 1.0,
+        dir: 1.0,
+        scrim: 0,
+      },
+      {
+        id: 'huly-glory-amber',
+        name: 'Cascata de Glória (Âmbar)',
+        category: 'beam',
+        mode: 0,
+        desc: 'Feixe dourado incandescente derramando luz líquida sobre névoa quente sutil',
+        c1: [0.96, 0.48, 0.08],   // âmbar profundo
+        c2: [1.00, 0.78, 0.30],   // ouro luminoso
+        c3: [0.024, 0.015, 0.010],
+        speed: 0.42,
+        fog: 0.55,
+        cascade: 1.05,
+        intensity: 0.96,
+        dots: 0.85,
+        dir: 1.0,
+        scrim: 0,
+      },
+      {
+        id: 'huly-sanctuary-cyan',
+        name: 'Coluna Esmeralda & Ciano',
+        category: 'beam',
+        mode: 0,
+        desc: 'Raio turquesa-celeste com névoa fria e serena fluindo devagar',
+        c1: [0.04, 0.64, 0.82],
+        c2: [0.12, 0.92, 0.72],
+        c3: [0.008, 0.022, 0.030],
+        speed: 0.40,
+        fog: 0.50,
+        cascade: 0.95,
+        intensity: 0.96,
+        dots: 0.9,
+        dir: 1.0,
+        scrim: 0,
+      },
+      {
+        id: 'huly-violet-fire',
+        name: 'Plasma Violeta & Chama',
+        category: 'beam',
+        mode: 0,
+        desc: 'Energia púrpura e magenta com núcleo branco quente subindo em fluxo calmo',
+        c1: [0.58, 0.16, 0.96],
+        c2: [0.96, 0.28, 0.54],
+        c3: [0.022, 0.009, 0.028],
+        speed: 0.48,
+        fog: 0.55,
+        cascade: 1.1,
+        intensity: 1.0,
+        dots: 1.0,
+        dir: -1.0,
+        scrim: 0,
+      },
+      {
+        id: 'huly-river-horizon',
+        name: 'Rio de Luz (Horizonte)',
+        category: 'beam',
+        mode: 1,
+        desc: 'Feixe incandescente horizontal cortando nuvens volumétricas em movimento lento',
+        c1: [0.14, 0.48, 0.98],
+        c2: [0.38, 0.82, 1.00],
+        c3: [0.010, 0.016, 0.030],
+        speed: 0.42,
+        fog: 0.55,
+        cascade: 0.85,
+        intensity: 0.96,
+        dots: 0.7,
+        dir: 1.0,
+        scrim: 0,
+      },
+      {
+        id: 'aurora-emerald',
+        name: 'Aurora Boreal Volumétrica',
+        category: 'worship',
+        mode: 2,
+        desc: 'Cortinas orgânicas de luz esmeralda e azul-noite ondulando suavemente',
+        c1: [0.06, 0.78, 0.56],
+        c2: [0.16, 0.45, 0.96],
+        c3: [0.010, 0.020, 0.028],
+        speed: 0.40,
+        fog: 0.65,
+        cascade: 0.9,
+        intensity: 0.95,
+        dots: 0.0,
+        dir: 1.0,
+        scrim: 10,
+      },
+      {
+        id: 'liquid-silk-worship',
+        name: 'Seda Líquida (Adoração)',
+        category: 'worship',
+        mode: 3,
+        desc: 'Dobras sedosas azul-marinho e ouro suave fluindo como tecido vivo',
+        c1: [0.14, 0.36, 0.82],
+        c2: [0.92, 0.62, 0.18],
+        c3: [0.012, 0.018, 0.036],
+        speed: 0.35,
+        fog: 0.65,
+        cascade: 0.8,
+        intensity: 0.92,
+        dots: 0.0,
+        dir: 1.0,
+        scrim: 10,
+      },
+      {
+        id: 'sanctuary-nebula',
+        name: 'Nebulosa do Santuário',
+        category: 'bible',
+        mode: 3,
+        desc: 'Névoa azul-ardósia profundíssima — contraste perfeito para versículos',
+        c1: [0.08, 0.44, 0.72],
+        c2: [0.24, 0.30, 0.68],
+        c3: [0.010, 0.016, 0.026],
+        speed: 0.30,
+        fog: 0.60,
+        cascade: 0.6,
+        intensity: 0.82,
+        dots: 0.35,
+        dir: 1.0,
+        scrim: 15,
+      },
+      {
+        id: 'obsidian-velvet',
+        name: 'Obsidiana Serena (Leitura)',
+        category: 'bible',
+        mode: 2,
+        desc: 'Variação ultra-discreta em grafite e prata azulada para pregação longa',
+        c1: [0.24, 0.34, 0.50],
+        c2: [0.46, 0.58, 0.76],
+        c3: [0.014, 0.016, 0.022],
+        speed: 0.28,
+        fog: 0.55,
+        cascade: 0.6,
+        intensity: 0.75,
+        dots: 0.4,
+        dir: 1.0,
+        scrim: 15,
+      },
+      {
+        id: 'volumetric-cross',
+        name: 'Cruz Atmosférica Real',
+        category: 'prayer',
+        mode: 4,
+        desc: 'Feixes suaves em cruz atravessando névoa lenta de santuário',
+        c1: [0.24, 0.54, 0.96],
+        c2: [1.00, 0.82, 0.48],
+        c3: [0.012, 0.016, 0.028],
+        speed: 0.35,
+        fog: 0.55,
+        cascade: 0.85,
+        intensity: 0.92,
+        dots: 0.0,
+        dir: -1.0,
+        scrim: 10,
+      },
+      {
+        id: 'communion-embers',
+        name: 'Santa Ceia (Vinho & Brasa)',
+        category: 'prayer',
+        mode: 5,
+        desc: 'Veludo bordô volumétrico com calor de velas e centelhas douradas subindo',
+        c1: [0.68, 0.08, 0.22],
+        c2: [0.98, 0.56, 0.22],
+        c3: [0.026, 0.006, 0.012],
+        speed: 0.38,
+        fog: 0.60,
+        cascade: 0.95,
+        intensity: 0.92,
+        dots: 0.0,
+        dir: -1.0,
+        scrim: 10,
+      },
+      {
+        id: 'easter-sunrise',
+        name: 'Alvorada de Páscoa',
+        category: 'worship',
+        mode: 5,
+        desc: 'Raios solares dourados suaves atravessando nuvens quentes ao amanhecer',
+        c1: [0.94, 0.54, 0.14],
+        c2: [1.00, 0.88, 0.54],
+        c3: [0.018, 0.020, 0.036],
+        speed: 0.38,
+        fog: 0.60,
+        cascade: 1.1,
+        intensity: 0.95,
+        dots: 0.0,
+        dir: -1.0,
+        scrim: 10,
+      },
+    ];
+
+    /* =========================================================================
+       2. MOTOR WEBGL GLSL (1 ÚNICO CONTEXTO GPU COMPARTILHADO — ZERO LIMITE!)
+       ========================================================================= */
+    const VERT_SRC = `
+      attribute vec2 a_pos;
+      void main() {
+        gl_Position = vec4(a_pos, 0.0, 1.0);
+      }
+    `;
+
+    const FRAG_SRC = `
+      precision highp float;
+
+      uniform vec2 u_res;
+      uniform float u_time;
+      uniform int u_mode;
+      uniform vec3 u_c1;
+      uniform vec3 u_c2;
+      uniform vec3 u_c3;
+      uniform float u_fog;
+      uniform float u_cascade;
+      uniform float u_intensity;
+      uniform float u_dots;
+      uniform float u_dir;
+      uniform float u_scrim;
+
+      // Hash & Value Noise 2D rápido na GPU
+      float hash(vec2 p) {
+        p = fract(p * vec2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return fract(p.x * p.y);
+      }
+
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        float a = hash(i);
+        float b = hash(i + vec2(1.0, 0.0));
+        float c = hash(i + vec2(0.0, 1.0));
+        float d = hash(i + vec2(1.0, 1.0));
+        return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+      }
+
+      // Fractional Brownian Motion (5 oitavas suaves com rotação para evitar padrão quadrado)
+      float fbm(vec2 p) {
+        float v = 0.0;
+        float amp = 0.5;
+        mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
+        for (int i = 0; i < 5; i++) {
+          v += amp * noise(p);
+          p = rot * p * 2.02 + vec2(17.1, 31.7);
+          amp *= 0.5;
+        }
+        return v;
+      }
+
+      // ACES Filmic Tone Mapping (evita branco estourado feio e mantém cores ricas)
+      vec3 aces(vec3 x) {
+        const float a = 2.51;
+        const float b = 0.03;
+        const float c = 2.43;
+        const float d = 0.59;
+        const float e = 0.14;
+        return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+      }
+
+      // Micro-grade de pontos estilo Huly (só acende onde existe luz real)
+      float hulyDotMatrix(vec2 fragCoord) {
+        vec2 cell = mod(fragCoord, 11.0) - 5.5;
+        return smoothstep(1.55, 0.55, length(cell));
+      }
+
+      void main() {
+        vec2 uv = gl_FragCoord.xy / u_res;
+        float aspect = u_res.x / max(u_res.y, 1.0);
+        vec2 p = vec2((uv.x - 0.5) * aspect, uv.y);
+        float t = u_time;
+
+        vec3 col = u_c3;
+
+        // =====================================================================
+        // MODO 0: FEIXE VOLUMÉTRICO HULY.IO (RAIO + FUMAÇA FLUIDA + CASCATA BASE)
+        // =====================================================================
+        if (u_mode == 0) {
+          float flow = t * 0.55 * u_dir;
+
+          // Leve ondulação orgânica do eixo central
+          float sway = (fbm(vec2(p.y * 1.4 + flow * 0.45, t * 0.09)) - 0.5) * 0.024 * u_fog;
+          float px = p.x + sway;
+          float ax = abs(px);
+
+          // Curva de cascata líquida se abrindo na base (y -> 0)
+          float bottomFactor = pow(clamp(1.0 - p.y * 1.18, 0.0, 1.0), 3.1) * u_cascade;
+          float cascadeWing = bottomFactor * 0.62;
+
+          // Distância orgânica ao corpo do feixe que se abre suavemente
+          float distSpine = ax;
+          float distShell = max(0.0, ax - cascadeWing);
+
+          // 1. Névoa volumétrica com domain-warping mais sutil e controlada
+          vec2 fogCoord = vec2(px * 1.7, p.y * 1.55 + flow * 0.55);
+          float q1 = fbm(fogCoord + vec2(0.0, flow * 0.30));
+          float q2 = fbm(fogCoord * 1.35 + vec2(q1 * 1.15, flow * 0.78));
+          float smoke = smoothstep(0.30, 0.94, q2) * u_fog;
+
+          // A névoa só fica visível onde a luz do feixe alcança (contraste mais limpo)
+          float lightReach = exp(-distShell * (3.1 - 0.3 * smoke)) + 0.38 * exp(-distSpine * 4.0);
+          float asymmetricCloud = 0.60 + 0.45 * fbm(vec2(p.x * 1.2 + 0.4, p.y * 1.3 + flow * 0.22));
+
+          // Cor da névoa: transição de c1 (cobalto/âmbar) para c2 (violeta/ouro) perto da cascata
+          vec3 mistColor = mix(u_c1, u_c2, clamp(bottomFactor * 1.3 + q1 * 0.35, 0.0, 1.0));
+          col += mistColor * smoke * lightReach * asymmetricCloud * 0.68;
+
+          // 2. Halo volumétrico amplo (decaimento suave sem nenhuma borda dura!)
+          float wideGlow = 0.062 / (distShell * distShell * 4.4 + 0.022);
+          float floorPool = exp(-p.y * 4.5) * exp(-distShell * 2.3) * u_cascade;
+          col += u_c1 * wideGlow * (0.28 + 0.18 * smoke);
+          col += mix(u_c1, u_c2, 0.6) * floorPool * (0.82 + 0.28 * smoke);
+
+          // 3. Correntes de plasma fluindo dentro do feixe
+          float streamNoise = fbm(vec2(px * 7.5, p.y * 3.8 + flow * 2.1));
+          float fastFilament = pow(clamp(streamNoise, 0.0, 1.0), 2.1);
+
+          // Casca interna do plasma acompanhando a curva da cascata
+          float innerFalloff = exp(-distShell * (15.5 - 6.0 * bottomFactor));
+          float spineFalloff = 0.0115 / (distSpine + 0.0085);
+
+          // Borda brilhante da cascata derramando para os lados
+          float arcDist = abs(ax - cascadeWing * 0.85);
+          float cascadeArc = exp(-arcDist * 18.0) * smoothstep(0.02, 0.35, bottomFactor) * (0.75 + 0.55 * fastFilament);
+
+          // 4. Núcleo branco incandescente
+          float core = pow(clamp(spineFalloff * (0.78 + 0.42 * fastFilament), 0.0, 6.0), 1.45);
+          float baseHot = exp(-p.y * 5.8) * exp(-distShell * 5.5) * u_cascade * (0.85 + 0.32 * fastFilament);
+
+          col += mix(u_c1, u_c2, 0.48) * innerFalloff * (0.62 + 0.88 * fastFilament);
+          col += mix(u_c2, vec3(1.0), 0.52) * cascadeArc * 0.82;
+          col += vec3(0.95, 0.97, 1.0) * (core * 0.62 + baseHot * 1.2);
+
+          // 5. Micro-grade iluminada ao redor do raio (assinatura visual Huly)
+          if (u_dots > 0.01) {
+            float dots = hulyDotMatrix(gl_FragCoord.xy);
+            float dotZone = exp(-distShell * 4.0) * (1.0 - smoothstep(0.0, 0.055, distSpine));
+            col += mix(u_c2, vec3(0.9, 0.95, 1.0), 0.4) * dots * dotZone * 0.22 * u_dots;
+          }
+        }
+
+        // =====================================================================
+        // MODO 1: RIO DE LUZ HORIZONTAL (FEIXE CORTANDO O HORIZONTE)
+        // =====================================================================
+        else if (u_mode == 1) {
+          float flow = t * 0.50 * u_dir;
+          float wave = (fbm(vec2(p.x * 1.1 - flow * 0.42, t * 0.10)) - 0.5) * 0.065 * u_fog;
+          float py = (p.y - 0.50) + wave;
+          float ay = abs(py);
+
+          vec2 fc = vec2(p.x * 1.35 - flow * 0.68, py * 2.2);
+          float q1 = fbm(fc);
+          float q2 = fbm(fc * 1.45 + vec2(-flow * 0.78, q1 * 1.2));
+          float smoke = smoothstep(0.28, 0.93, q2) * u_fog;
+
+          float reach = exp(-ay * 3.8);
+          col += mix(u_c1, u_c2, q1) * smoke * reach * 0.72;
+
+          float fast = pow(fbm(vec2(p.x * 3.5 - flow * 2.1, py * 9.0)), 1.9);
+          float halo = 0.038 / (ay * ay * 8.5 + 0.016);
+          float core = 0.010 / (ay + 0.0075);
+
+          col += u_c1 * halo * (0.32 + 0.22 * smoke);
+          col += mix(u_c2, vec3(1.0), 0.55) * exp(-ay * 18.0) * (0.62 + 0.85 * fast);
+          col += vec3(0.96, 0.98, 1.0) * pow(clamp(core * (0.8 + 0.38 * fast), 0.0, 5.0), 1.35) * 0.58;
+
+          if (u_dots > 0.01) {
+            float dots = hulyDotMatrix(gl_FragCoord.xy);
+            col += u_c2 * dots * exp(-ay * 4.8) * 0.20 * u_dots;
+          }
+        }
+
+        // =====================================================================
+        // MODO 2: AURORA BOREAL VOLUMÉTRICA (CORTINAS DE LUZ 3D)
+        // =====================================================================
+        else if (u_mode == 2) {
+          float flow = t * 0.22 * u_dir;
+          vec3 acc = vec3(0.0);
+          for (int i = 0; i < 4; i++) {
+            float fi = float(i);
+            float offset = fi * 0.23;
+            float xw = p.x * (1.25 + fi * 0.28) + flow * (0.36 + fi * 0.10);
+            float curtainY = 0.32 + 0.20 * sin(xw + fbm(vec2(xw * 0.65, flow * 0.45 + fi)) * 2.1 * u_fog) + offset * 0.38;
+            float d = p.y - curtainY;
+            // Luz sobe suavemente acima da crista da cortina e corta rápido abaixo
+            float band = exp(-max(0.0, d) * 4.2) * exp(-max(0.0, -d) * 14.5);
+            float shimmer = 0.55 + 0.55 * fbm(vec2(p.x * 4.2 - flow, p.y * 1.2 + fi * 2.1));
+            vec3 bandCol = mix(u_c1, u_c2, fi / 3.0);
+            acc += bandCol * band * shimmer * 0.44;
+          }
+          col += acc;
+          // Brilho ambiente no horizonte
+          col += u_c1 * exp(-p.y * 3.2) * 0.13 * u_cascade;
+        }
+
+        // =====================================================================
+        // MODO 3: NEBULOSA & SEDA LÍQUIDA (DOMAIN-WARPED FBM CINEMATOGRÁFICO)
+        // =====================================================================
+        else if (u_mode == 3) {
+          float flow = t * 0.16 * u_dir;
+          vec2 st = p * (1.50 + 0.30 * u_fog);
+          vec2 q = vec2(
+            fbm(st + vec2(0.0, flow)),
+            fbm(st + vec2(5.2, 1.3 - flow * 0.7))
+          );
+          vec2 r = vec2(
+            fbm(st + 2.2 * q + vec2(1.7, 9.2 + flow * 0.8)),
+            fbm(st + 2.2 * q + vec2(8.3, 2.8 - flow * 0.6))
+          );
+          float f = fbm(st + 2.0 * r);
+
+          // Cristas sedosas de luz com névoa mais discreta
+          float silk = smoothstep(0.34, 0.90, f) * (0.55 + 0.45 * u_fog);
+          float ridge = pow(clamp(1.0 - abs(f - 0.52) * 3.4, 0.0, 1.0), 2.4);
+
+          col = mix(u_c3, u_c1 * 0.68, silk);
+          col = mix(col, u_c2 * 0.95, clamp(length(q) * 0.68 * silk, 0.0, 1.0));
+          col += mix(u_c2, vec3(1.0), 0.35) * ridge * 0.34 * u_fog;
+
+          if (u_dots > 0.01) {
+            float dots = hulyDotMatrix(gl_FragCoord.xy);
+            col += u_c2 * dots * ridge * 0.16 * u_dots;
+          }
+        }
+
+        // =====================================================================
+        // MODO 4: CRUZ ATMOSFÉRICA VOLUMÉTRICA (LUZ REAL NA NÉVOA)
+        // =====================================================================
+        else if (u_mode == 4) {
+          float flow = t * 0.30 * u_dir;
+          vec2 cPos = vec2(p.x, p.y - 0.56);
+
+          float smoke = fbm(vec2(p.x * 1.8, p.y * 1.7 + flow * 0.55));
+          float smoke2 = fbm(vec2(p.x * 2.8 + smoke, p.y * 2.4 + flow * 0.85));
+          float mist = smoothstep(0.28, 0.94, smoke2) * u_fog;
+
+          // Haste vertical e horizontal da cruz com decaimento volumétrico suave
+          float vMask = smoothstep(-0.52, -0.20, cPos.y) * smoothstep(0.42, 0.15, cPos.y);
+          float hMask = smoothstep(0.55, 0.18, abs(cPos.x));
+
+          float dVert = abs(cPos.x);
+          float dHoriz = abs(cPos.y - 0.05);
+
+          float beamV = (0.015 / (dVert + 0.014)) * vMask;
+          float beamH = (0.014 / (dHoriz + 0.014)) * hMask;
+          float centerGlow = exp(-length(cPos - vec2(0.0, 0.05)) * 3.2);
+
+          float crossLight = max(beamV, beamH);
+          col += mix(u_c1, u_c2, 0.45) * mist * (0.18 + 0.62 * centerGlow + 0.32 * clamp(crossLight, 0.0, 2.0));
+          col += u_c1 * exp(-dVert * 4.8) * vMask * 0.28;
+          col += u_c2 * exp(-dHoriz * 5.5) * hMask * 0.24;
+          col += vec3(1.0, 0.96, 0.90) * pow(clamp(crossLight, 0.0, 3.0), 1.45) * 0.36;
+          col += u_c2 * exp(-p.y * 3.8) * 0.14 * u_cascade;
+        }
+
+        // =====================================================================
+        // MODO 5: BRISA DE BRASAS & ALVORADA (SANTA CEIA / PÁSCOA / ORAÇÃO)
+        // =====================================================================
+        else {
+          float flow = t * 0.34 * u_dir;
+          vec2 origin = vec2(0.0, -0.08);
+          vec2 d = p - origin;
+          float dist = length(d);
+          float angle = atan(d.y, d.x);
+
+          // Raios solares volumétricos girando suavemente
+          float rays = fbm(vec2(angle * 3.4, dist * 1.1 + flow * 0.30));
+          float rays2 = fbm(vec2(angle * 6.2 - t * 0.04, dist * 1.8 + flow * 0.48));
+          float rayField = smoothstep(0.32, 0.90, rays * 0.65 + rays2 * 0.35);
+
+          float corona = exp(-dist * (2.05 / max(0.35, u_cascade)));
+          float horizon = exp(-p.y * 3.1);
+
+          col += mix(u_c1, u_c2, corona * 0.8) * corona * (0.45 + 0.65 * rayField * u_fog);
+          col += u_c1 * horizon * (0.16 + 0.25 * rayField);
+
+          // Brasas / partículas luminosas suaves subindo
+          vec2 grid = vec2(p.x * 7.5, p.y * 7.5 + flow * 1.25);
+          vec2 gid = floor(grid);
+          vec2 gf = fract(grid) - 0.5;
+          float rnd = hash(gid);
+          if (rnd > 0.72) {
+            vec2 off = vec2(sin(t * 0.65 + rnd * 20.0) * 0.22, cos(t * 0.55 + rnd * 14.0) * 0.22);
+            float ember = smoothstep(0.14, 0.0, length(gf - off));
+            float flicker = 0.55 + 0.45 * sin(t * 2.2 + rnd * 40.0);
+            col += mix(u_c2, vec3(1.0), 0.5) * ember * flicker * (0.42 + 0.6 * horizon);
+          }
+        }
+
+        // Intensidade global + vinheta cinematográfica suave
+        col *= u_intensity;
+        float vig = 1.0 - smoothstep(0.45, 1.38, length((uv - 0.5) * vec2(1.25, 1.0)));
+        col *= mix(0.68, 1.0, vig);
+
+        // ACES Filmic Tone-Mapping + correção gamma sRGB
+        col = aces(col);
+        col = pow(col, vec3(1.0 / 2.2));
+
+        // Scrim opcional de contraste para letras brancas
+        col *= (1.0 - clamp(u_scrim, 0.0, 0.82));
+
+        // Dithering sutil anti-banding (8-bit smooth)
+        col += (hash(gl_FragCoord.xy + fract(t)) - 0.5) * (1.0 / 255.0);
+
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `;
+
+    class SharedShaderEngine {
+      constructor() {
+        this.canvas = document.createElement('canvas');
+        this.gl = this.canvas.getContext('webgl', {
+          antialias: false,
+          alpha: false,
+          depth: false,
+          stencil: false,
+          preserveDrawingBuffer: true,
+          powerPreference: 'high-performance',
+        });
+
+        if (!this.gl) {
+          this.ready = false;
+          return;
+        }
+
+        const gl = this.gl;
+        const vs = this.compile(gl.VERTEX_SHADER, VERT_SRC);
+        const fs = this.compile(gl.FRAGMENT_SHADER, FRAG_SRC);
+        if (!vs || !fs) {
+          this.ready = false;
+          return;
+        }
+
+        const prog = gl.createProgram();
+        gl.attachShader(prog, vs);
+        gl.attachShader(prog, fs);
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+          console.error('WebGL Link Error:', gl.getProgramInfoLog(prog));
+          this.ready = false;
+          return;
+        }
+
+        this.program = prog;
+        gl.useProgram(prog);
+
+        // Fullscreen quad
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(
+          gl.ARRAY_BUFFER,
+          new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+          gl.STATIC_DRAW
+        );
+        const loc = gl.getAttribLocation(prog, 'a_pos');
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+        this.u = {
+          res: gl.getUniformLocation(prog, 'u_res'),
+          time: gl.getUniformLocation(prog, 'u_time'),
+          mode: gl.getUniformLocation(prog, 'u_mode'),
+          c1: gl.getUniformLocation(prog, 'u_c1'),
+          c2: gl.getUniformLocation(prog, 'u_c2'),
+          c3: gl.getUniformLocation(prog, 'u_c3'),
+          fog: gl.getUniformLocation(prog, 'u_fog'),
+          cascade: gl.getUniformLocation(prog, 'u_cascade'),
+          intensity: gl.getUniformLocation(prog, 'u_intensity'),
+          dots: gl.getUniformLocation(prog, 'u_dots'),
+          dir: gl.getUniformLocation(prog, 'u_dir'),
+          scrim: gl.getUniformLocation(prog, 'u_scrim'),
+        };
+
+        this.ready = true;
+      }
+
+      compile(type, src) {
+        const gl = this.gl;
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, src);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+          console.error('Shader Compile Error:', gl.getShaderInfoLog(shader));
+          return null;
+        }
+        return shader;
+      }
+
+      renderTo(targetCanvas, preset, timeSec, width, height) {
+        if (!this.ready || !targetCanvas) return;
+        const gl = this.gl;
+
+        if (this.canvas.width !== width || this.canvas.height !== height) {
+          this.canvas.width = width;
+          this.canvas.height = height;
+          gl.viewport(0, 0, width, height);
+        }
+
+        gl.useProgram(this.program);
+        gl.uniform2f(this.u.res, width, height);
+        gl.uniform1f(this.u.time, timeSec * (preset.speed ?? 1.0));
+        gl.uniform1i(this.u.mode, preset.mode ?? 0);
+        gl.uniform3fv(this.u.c1, preset.c1);
+        gl.uniform3fv(this.u.c2, preset.c2);
+        gl.uniform3fv(this.u.c3, preset.c3);
+        gl.uniform1f(this.u.fog, preset.fog ?? 1.0);
+        gl.uniform1f(this.u.cascade, preset.cascade ?? 1.0);
+        gl.uniform1f(this.u.intensity, preset.intensity ?? 1.0);
+        gl.uniform1f(this.u.dots, preset.dots ?? 0.0);
+        gl.uniform1f(this.u.dir, preset.dir ?? 1.0);
+        gl.uniform1f(this.u.scrim, (preset.scrim ?? 0) / 100.0);
+
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+        if (targetCanvas.width !== width || targetCanvas.height !== height) {
+          targetCanvas.width = width;
+          targetCanvas.height = height;
+        }
+        const ctx = targetCanvas.getContext('2d', { alpha: false });
+        if (ctx) {
+          ctx.drawImage(this.canvas, 0, 0, width, height);
+        }
+      }
+    }
+
+    /* =========================================================================
+       3. ESTADO & CONTROLES
+       ========================================================================= */
+    const state = {
+      category: 'all',
+      globalOverlay: 'clean',
+      paused: false,
+      studioOpen: false,
+      fullscreenOpen: false,
+      recording: false,
+      studio: {
+        presetId: 'huly-cobalt',
+        speed: 0.45,
+        fog: 0.55,
+        cascade: 1.0,
+        intensity: 1.0,
+        dots: true,
+        dir: 1.0,
+        scrim: 0,
+        overlay: 'clean',
+        customText: '',
+      },
+    };
+
+    let engine = null;
+    let cardCanvases = new Map();
+    let visibleCards = new Set();
+    let cardObserver = null;
+    let startTime = performance.now();
+    let pausedElapsed = 0;
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, tone = 'neutral') {
+      const host = document.getElementById('toastHost');
+      const el = document.createElement('div');
+      el.className = 'toast-item';
+      const dot = tone === 'live' ? '#10b981' : tone === 'warn' ? '#f59e0b' : '#60a5fa';
+      el.innerHTML = `<span style="width:7px;height:7px;border-radius:999px;background:${dot};flex-shrink:0;"></span><span>${escapeHtml(msg)}</span>`;
+      host.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 180ms ease';
+        setTimeout(() => el.remove(), 200);
+      }, 2500);
+    }
+
+    function copyText(text, label) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast(`Copiado: ${label}`, 'live');
+      } catch {
+        showToast('Erro ao copiar para área de transferência', 'warn');
+      }
+    }
+
+    function renderOverlayHtml(mode, customText) {
+      if (mode === 'clean') return '';
+      if (mode === 'lyrics') {
+        const t = (customText && customText.trim()) ? customText : OVERLAY_DEFAULTS.lyrics;
+        return `<div class="ov-lyrics">${escapeHtml(t)}</div>`;
+      }
+      if (mode === 'bible') {
+        const t = (customText && customText.trim()) ? customText : OVERLAY_DEFAULTS.bible;
+        return `
+          <div class="ov-bible">
+            <div class="ov-bible-text">${escapeHtml(t)}</div>
+            <span class="ov-bible-ref">${escapeHtml(OVERLAY_DEFAULTS.bibleRef)}</span>
+          </div>
+        `;
+      }
+      const c = (customText && customText.trim()) ? customText : OVERLAY_DEFAULTS.cover;
+      const lines = c.split('\n');
+      return `
+        <div class="ov-cover">
+          <div class="ov-cover-title">${escapeHtml(lines[0] || '')}</div>
+          ${lines[1] ? `<div class="ov-cover-sub">${escapeHtml(lines[1])}</div>` : ''}
+        </div>
+      `;
+    }
+
+    function categoryLabel(id) {
+      const f = CATEGORIES.find((c) => c.id === id);
+      return f ? f.label : id;
+    }
+
+    function getActiveStudioPreset() {
+      const base = PRESETS.find((p) => p.id === state.studio.presetId) || PRESETS[0];
+      return {
+        ...base,
+        speed: state.studio.speed,
+        fog: state.studio.fog,
+        cascade: state.studio.cascade,
+        intensity: state.studio.intensity,
+        dots: state.studio.dots ? 1.0 : 0.0,
+        dir: state.studio.dir,
+        scrim: state.studio.scrim,
+      };
+    }
+
+    /* =========================================================================
+       4. RENDER DA INTERFACE & GRADE
+       ========================================================================= */
+    function renderCategoryPills() {
+      const wrap = document.getElementById('categoryPills');
+      wrap.innerHTML = '';
+      CATEGORIES.forEach((cat) => {
+        const count = cat.id === 'all' ? PRESETS.length : PRESETS.filter((p) => p.category === cat.id).length;
+        const btn = document.createElement('button');
+        btn.className = `cat-pill${state.category === cat.id ? ' active' : ''}`;
+        btn.innerHTML = `<span>${escapeHtml(cat.label)}</span><span class="cat-count">${count}</span>`;
+        btn.addEventListener('click', () => {
+          state.category = cat.id;
+          renderCategoryPills();
+          renderGrid();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('shaderGrid');
+      grid.innerHTML = '';
+      cardCanvases.clear();
+      visibleCards.clear();
+
+      if (cardObserver) cardObserver.disconnect();
+      cardObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const id = entry.target.dataset.id;
+            if (entry.isIntersecting) visibleCards.add(id);
+            else visibleCards.delete(id);
+          });
+        },
+        { rootMargin: '120px' }
+      );
+
+      const list = PRESETS.filter((p) => state.category === 'all' || p.category === state.category);
+      document.getElementById('gridCountLabel').textContent = `Mostrando ${list.length} shaders volumétricos ao vivo`;
+
+      list.forEach((p) => {
+        const card = document.createElement('article');
+        card.className = 'shader-card';
+        card.dataset.id = p.id;
+        card.innerHTML = `
+          <div class="card-stage">
+            <canvas></canvas>
+            <div class="stage-overlay">${renderOverlayHtml(state.globalOverlay)}</div>
+            <span class="card-tag-left">GLSL</span>
+            <span class="card-tag-right">Abrir estúdio</span>
+          </div>
+          <div class="card-meta">
+            <div style="min-width:0;">
+              <div class="meta-title">${escapeHtml(p.name)}</div>
+              <div class="meta-sub">${escapeHtml(p.desc)}</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" data-open="${p.id}">Ajustar</button>
+          </div>
+        `;
+
+        const cv = card.querySelector('canvas');
+        cardCanvases.set(p.id, { canvas: cv, preset: p });
+        cardObserver.observe(card);
+        visibleCards.add(p.id);
+
+        card.querySelector('.card-stage').addEventListener('click', () => openStudio(p.id));
+        card.querySelector('[data-open]').addEventListener('click', () => openStudio(p.id));
+        grid.appendChild(card);
+      });
+    }
+
+    /* =========================================================================
+       5. ESTÚDIO, TELA CHEIA, GRAVAÇÃO WEBM & COMPONENTE REACT
+       ========================================================================= */
+    function syncStudioControls() {
+      const s = state.studio;
+      const base = PRESETS.find((p) => p.id === s.presetId) || PRESETS[0];
+
+      document.getElementById('studioTitle').textContent = base.name;
+      document.getElementById('studioSubtitle').textContent = `${categoryLabel(base.category)} · ${base.desc}`;
+
+      document.getElementById('rngSpeed').value = String(s.speed);
+      document.getElementById('valSpeed').textContent = `${s.speed.toFixed(2)}×`;
+
+      document.getElementById('rngFog').value = String(s.fog);
+      document.getElementById('valFog').textContent = s.fog.toFixed(2);
+
+      document.getElementById('rngCascade').value = String(s.cascade);
+      document.getElementById('valCascade').textContent = s.cascade.toFixed(2);
+
+      document.getElementById('rngIntensity').value = String(s.intensity);
+      document.getElementById('valIntensity').textContent = s.intensity.toFixed(2);
+
+      document.getElementById('rngScrim').value = String(s.scrim);
+      document.getElementById('valScrim').textContent = `${s.scrim}%`;
+
+      document.getElementById('switchDots').classList.toggle('on', s.dots);
+      document.querySelectorAll('#dirSeg .seg-btn').forEach((b) => {
+        b.classList.toggle('active', Number(b.dataset.dir) === s.dir);
+      });
+      document.querySelectorAll('#studioOverlaySeg .seg-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.ov === s.overlay);
+      });
+      document.getElementById('studioOverlay').innerHTML = renderOverlayHtml(s.overlay, s.customText);
+    }
+
+    function openStudio(presetId) {
+      const p = PRESETS.find((item) => item.id === presetId) || PRESETS[0];
+      state.studio = {
+        presetId: p.id,
+        speed: p.speed,
+        fog: p.fog,
+        cascade: p.cascade,
+        intensity: p.intensity,
+        dots: p.dots > 0.1,
+        dir: p.dir,
+        scrim: p.scrim,
+        overlay: state.globalOverlay,
+        customText:
+          state.globalOverlay === 'lyrics' ? OVERLAY_DEFAULTS.lyrics
+          : state.globalOverlay === 'bible' ? OVERLAY_DEFAULTS.bible
+          : state.globalOverlay === 'cover' ? OVERLAY_DEFAULTS.cover
+          : '',
+      };
+      document.getElementById('studioCustomText').value = state.studio.customText;
+      state.studioOpen = true;
+      document.getElementById('studioModal').classList.remove('hidden');
+      syncStudioControls();
+    }
+
+    function closeStudio() {
+      state.studioOpen = false;
+      document.getElementById('studioModal').classList.add('hidden');
+    }
+
+    function stepStudio(delta) {
+      const idx = PRESETS.findIndex((p) => p.id === state.studio.presetId);
+      const next = (idx + delta + PRESETS.length) % PRESETS.length;
+      openStudio(PRESETS[next].id);
+    }
+
+    function openFullscreen(presetId) {
+      if (presetId) {
+        const p = PRESETS.find((x) => x.id === presetId) || PRESETS[0];
+        state.studio.presetId = p.id;
+        state.studio.speed = p.speed;
+        state.studio.fog = p.fog;
+        state.studio.cascade = p.cascade;
+        state.studio.intensity = p.intensity;
+        state.studio.dots = p.dots > 0.1;
+        state.studio.dir = p.dir;
+        state.studio.scrim = p.scrim;
+      }
+      state.fullscreenOpen = true;
+      document.getElementById('fsOverlay').innerHTML = renderOverlayHtml(state.studio.overlay, state.studio.customText);
+      document.getElementById('fullscreenStage').classList.add('open');
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    }
+
+    function closeFullscreen() {
+      state.fullscreenOpen = false;
+      document.getElementById('fullscreenStage').classList.remove('open');
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function downloadPngSnapshot() {
+      const canvas = document.getElementById('studioCanvas');
+      const preset = getActiveStudioPreset();
+      const nowSec = (performance.now() - startTime) * 0.001;
+      engine.renderTo(canvas, preset, nowSec, 1920, 1080);
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${preset.id}-1080p.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`Wallpaper salvo: ${preset.id}-1080p.png`, 'live');
+      }, 'image/png');
+    }
+
+    function recordWebmLoop() {
+      if (state.recording) return;
+      const canvas = document.getElementById('studioCanvas');
+      if (!canvas.captureStream || typeof MediaRecorder === 'undefined') {
+        showToast('Seu navegador não suporta gravação MediaRecorder — use o componente React (.tsx)', 'warn');
+        return;
+      }
+
+      const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+        ? 'video/webm;codecs=vp9'
+        : MediaRecorder.isTypeSupported('video/webm;codecs=vp8')
+        ? 'video/webm;codecs=vp8'
+        : 'video/webm';
+
+      try {
+        const stream = canvas.captureStream(60);
+        const recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000 });
+        const chunks = [];
+
+        state.recording = true;
+        const btn = document.getElementById('btnRecordWebm');
+        const badge = document.getElementById('recBadge');
+        const timerEl = document.getElementById('recTimer');
+        btn.disabled = true;
+        badge.classList.add('on');
+
+        const recStart = performance.now();
+        const durationMs = 8000;
+        const interval = setInterval(() => {
+          const sec = Math.min(8, (performance.now() - recStart) / 1000);
+          timerEl.textContent = `GRAVANDO ${sec.toFixed(1)}s / 8.0s`;
+        }, 100);
+
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        recorder.onstop = () => {
+          clearInterval(interval);
+          state.recording = false;
+          btn.disabled = false;
+          badge.classList.remove('on');
+
+          const blob = new Blob(chunks, { type: mime });
+          const url = URL.createObjectURL(blob);
+          const preset = getActiveStudioPreset();
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${preset.id}-loop-8s.webm`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          showToast(`Vídeo pronto: ${preset.id}-loop-8s.webm`, 'live');
+        };
+
+        recorder.start();
+        setTimeout(() => {
+          if (recorder.state === 'recording') recorder.stop();
+        }, durationMs);
+      } catch (err) {
+        console.error(err);
+        state.recording = false;
+        showToast('Erro ao gravar .webm neste ambiente', 'warn');
+      }
+    }
+
+    function buildReactComponentCode(preset) {
+      const p = preset || getActiveStudioPreset();
+      return `import { useEffect, useRef } from 'react';
+
+export interface CordisShaderProps {
+  mode?: 0 | 1 | 2 | 3 | 4 | 5; // 0=Huly Beam, 1=Horizon, 2=Aurora, 3=Nebula, 4=Cross, 5=Embers
+  c1?: [number, number, number];
+  c2?: [number, number, number];
+  c3?: [number, number, number];
+  speed?: number;
+  fog?: number;
+  cascade?: number;
+  intensity?: number;
+  dots?: boolean;
+  direction?: 1 | -1;
+  scrim?: number; // 0 a 70 (%)
+  className?: string;
+}
+
+// Preset atual: ${p.name}
+export const DEFAULT_PRESET = {
+  mode: ${p.mode} as const,
+  c1: [${p.c1.map((n) => n.toFixed(3)).join(', ')}] as [number, number, number],
+  c2: [${p.c2.map((n) => n.toFixed(3)).join(', ')}] as [number, number, number],
+  c3: [${p.c3.map((n) => n.toFixed(3)).join(', ')}] as [number, number, number],
+  speed: ${p.speed.toFixed(2)},
+  fog: ${p.fog.toFixed(2)},
+  cascade: ${p.cascade.toFixed(2)},
+  intensity: ${p.intensity.toFixed(2)},
+  dots: ${p.dots > 0.1 ? 'true' : 'false'},
+  direction: ${p.dir > 0 ? 1 : -1} as const,
+  scrim: ${Math.round(p.scrim)},
+};
+
+const VERT = \`attribute vec2 a_pos; void main(){ gl_Position = vec4(a_pos,0.0,1.0); }\`;
+
+// Cole o fragment shader FRAG_SRC completo deste estúdio aqui (zero dependências externas!)
+const FRAG = \`${FRAG_SRC.trim()}\`;
+
+export function CordisShaderBackground({
+  mode = DEFAULT_PRESET.mode,
+  c1 = DEFAULT_PRESET.c1,
+  c2 = DEFAULT_PRESET.c2,
+  c3 = DEFAULT_PRESET.c3,
+  speed = DEFAULT_PRESET.speed,
+  fog = DEFAULT_PRESET.fog,
+  cascade = DEFAULT_PRESET.cascade,
+  intensity = DEFAULT_PRESET.intensity,
+  dots = DEFAULT_PRESET.dots,
+  direction = DEFAULT_PRESET.direction,
+  scrim = DEFAULT_PRESET.scrim,
+  className = 'fixed inset-0 w-full h-full -z-10',
+}: CordisShaderProps) {
+  const ref = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+    if (!gl) return;
+
+    const compile = (type: number, src: string) => {
+      const s = gl.createShader(type)!;
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return s;
+    };
+    const prog = gl.createProgram()!;
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+    const pos = gl.getAttribLocation(prog, 'a_pos');
+    gl.enableVertexAttribArray(pos);
+    gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+
+    const u = {
+      res: gl.getUniformLocation(prog, 'u_res'),
+      time: gl.getUniformLocation(prog, 'u_time'),
+      mode: gl.getUniformLocation(prog, 'u_mode'),
+      c1: gl.getUniformLocation(prog, 'u_c1'),
+      c2: gl.getUniformLocation(prog, 'u_c2'),
+      c3: gl.getUniformLocation(prog, 'u_c3'),
+      fog: gl.getUniformLocation(prog, 'u_fog'),
+      cascade: gl.getUniformLocation(prog, 'u_cascade'),
+      intensity: gl.getUniformLocation(prog, 'u_intensity'),
+      dots: gl.getUniformLocation(prog, 'u_dots'),
+      dir: gl.getUniformLocation(prog, 'u_dir'),
+      scrim: gl.getUniformLocation(prog, 'u_scrim'),
+    };
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.max(1, Math.floor(canvas.clientWidth * dpr));
+      canvas.height = Math.max(1, Math.floor(canvas.clientHeight * dpr));
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    let raf = 0;
+    const t0 = performance.now();
+    const loop = (now: number) => {
+      gl.uniform2f(u.res, canvas.width, canvas.height);
+      gl.uniform1f(u.time, ((now - t0) * 0.001) * speed);
+      gl.uniform1i(u.mode, mode);
+      gl.uniform3fv(u.c1, c1);
+      gl.uniform3fv(u.c2, c2);
+      gl.uniform3fv(u.c3, c3);
+      gl.uniform1f(u.fog, fog);
+      gl.uniform1f(u.cascade, cascade);
+      gl.uniform1f(u.intensity, intensity);
+      gl.uniform1f(u.dots, dots ? 1.0 : 0.0);
+      gl.uniform1f(u.dir, direction);
+      gl.uniform1f(u.scrim, scrim / 100);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', resize);
+    };
+  }, [mode, c1, c2, c3, speed, fog, cascade, intensity, dots, direction, scrim]);
+
+  return <canvas ref={ref} className={className} />;
+}`;
+    }
+
+    /* =========================================================================
+       6. LOOP DE ANIMAÇÃO 60 FPS (OTIMIZADO COM 1 ÚNICO CONTEXTO WEBGL)
+       ========================================================================= */
+    let lastGridTick = 0;
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      if (!engine || !engine.ready || state.paused) return;
+
+      const t = (now - startTime) * 0.001;
+
+      // 1. Modo Tela Cheia (prioridade máxima, 60 fps full-res)
+      if (state.fullscreenOpen) {
+        const fsCanvas = document.getElementById('fsCanvas');
+        const w = Math.min(1920, Math.max(640, Math.floor(window.innerWidth)));
+        const h = Math.min(1080, Math.max(360, Math.floor(window.innerHeight)));
+        engine.renderTo(fsCanvas, getActiveStudioPreset(), t, w, h);
+        return;
+      }
+
+      // 2. Modo Estúdio aberto (60 fps nítido — 1280x720 ou 960x540)
+      if (state.studioOpen) {
+        const studioCanvas = document.getElementById('studioCanvas');
+        const rw = state.recording ? 1280 : 960;
+        const rh = state.recording ? 720 : 540;
+        engine.renderTo(studioCanvas, getActiveStudioPreset(), t, rw, rh);
+        return;
+      }
+
+      // 3. Hero Banner no topo (60 fps)
+      const heroCanvas = document.getElementById('heroCanvas');
+      if (heroCanvas) {
+        engine.renderTo(heroCanvas, PRESETS[0], t, 960, 400);
+      }
+
+      // 4. Cards visíveis na grade (~30 fps para manter CPU/GPU gelada)
+      if (now - lastGridTick >= 33) {
+        lastGridTick = now;
+        visibleCards.forEach((id) => {
+          const item = cardCanvases.get(id);
+          if (item) {
+            engine.renderTo(item.canvas, item.preset, t, 426, 240);
+          }
+        });
+      }
+    }
+
+    /* =========================================================================
+       7. EVENTOS & BOOT
+       ========================================================================= */
+    function initEvents() {
+      // Pausar / retomar GPU
+      document.getElementById('btnTogglePause').addEventListener('click', () => {
+        state.paused = !state.paused;
+        if (state.paused) {
+          pausedElapsed = performance.now() - startTime;
+        } else {
+          startTime = performance.now() - pausedElapsed;
+        }
+        document.getElementById('pauseIcon').textContent = state.paused ? '▶' : '⏸';
+        document.getElementById('pauseText').textContent = state.paused ? 'Retomar GPU' : 'Pausar GPU';
+      });
+
+      // Overlay global
+      document.querySelectorAll('#globalOverlaySeg .seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.globalOverlay = btn.dataset.ov;
+          document.querySelectorAll('#globalOverlaySeg .seg-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderGrid();
+        });
+      });
+
+      // Hero ações
+      document.getElementById('btnHeroStudio').addEventListener('click', (e) => {
+        e.stopPropagation();
+        openStudio('huly-cobalt');
+      });
+      document.getElementById('btnHeroFullscreen').addEventListener('click', (e) => {
+        e.stopPropagation();
+        openFullscreen('huly-cobalt');
+      });
+      document.getElementById('heroShowcase').addEventListener('click', () => openStudio('huly-cobalt'));
+
+      // Estúdio controles
+      document.getElementById('btnCloseStudio').addEventListener('click', closeStudio);
+      document.getElementById('studioModal').addEventListener('click', (e) => {
+        if (e.target.id === 'studioModal') closeStudio();
+      });
+      document.getElementById('btnPrevPreset').addEventListener('click', () => stepStudio(-1));
+      document.getElementById('btnNextPreset').addEventListener('click', () => stepStudio(1));
+      document.getElementById('btnResetParams').addEventListener('click', () => openStudio(state.studio.presetId));
+
+      document.querySelectorAll('#dirSeg .seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.studio.dir = Number(btn.dataset.dir);
+          syncStudioControls();
+        });
+      });
+
+      document.getElementById('rngSpeed').addEventListener('input', (e) => {
+        state.studio.speed = Number(e.target.value);
+        syncStudioControls();
+      });
+      document.getElementById('rngFog').addEventListener('input', (e) => {
+        state.studio.fog = Number(e.target.value);
+        syncStudioControls();
+      });
+      document.getElementById('rngCascade').addEventListener('input', (e) => {
+        state.studio.cascade = Number(e.target.value);
+        syncStudioControls();
+      });
+      document.getElementById('rngIntensity').addEventListener('input', (e) => {
+        state.studio.intensity = Number(e.target.value);
+        syncStudioControls();
+      });
+      document.getElementById('rngScrim').addEventListener('input', (e) => {
+        state.studio.scrim = Number(e.target.value);
+        syncStudioControls();
+      });
+      document.getElementById('toggleDotsRow').addEventListener('click', () => {
+        state.studio.dots = !state.studio.dots;
+        syncStudioControls();
+      });
+
+      document.querySelectorAll('#studioOverlaySeg .seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.studio.overlay = btn.dataset.ov;
+          const txt =
+            btn.dataset.ov === 'lyrics' ? OVERLAY_DEFAULTS.lyrics
+            : btn.dataset.ov === 'bible' ? OVERLAY_DEFAULTS.bible
+            : btn.dataset.ov === 'cover' ? OVERLAY_DEFAULTS.cover
+            : '';
+          state.studio.customText = txt;
+          document.getElementById('studioCustomText').value = txt;
+          syncStudioControls();
+        });
+      });
+
+      document.getElementById('studioCustomText').addEventListener('input', (e) => {
+        state.studio.customText = e.target.value;
+        document.getElementById('studioOverlay').innerHTML = renderOverlayHtml(state.studio.overlay, state.studio.customText);
+      });
+
+      // Exports
+      document.getElementById('btnRecordWebm').addEventListener('click', recordWebmLoop);
+      document.getElementById('btnDownloadPng').addEventListener('click', downloadPngSnapshot);
+      document.getElementById('btnCopyPresetTsx').addEventListener('click', () => {
+        copyText(buildReactComponentCode(getActiveStudioPreset()), 'CordisShaderBackground.tsx');
+      });
+
+      // Modal de Código React
+      document.getElementById('btnOpenReactCode').addEventListener('click', () => {
+        document.getElementById('reactCodePre').textContent = buildReactComponentCode(getActiveStudioPreset());
+        document.getElementById('codeModal').classList.remove('hidden');
+      });
+      document.getElementById('btnCloseCode').addEventListener('click', () => {
+        document.getElementById('codeModal').classList.add('hidden');
+      });
+      document.getElementById('codeModal').addEventListener('click', (e) => {
+        if (e.target.id === 'codeModal') document.getElementById('codeModal').classList.add('hidden');
+      });
+      document.getElementById('btnCopyFullTsx').addEventListener('click', () => {
+        copyText(document.getElementById('reactCodePre').textContent, 'CordisShaderBackground.tsx');
+      });
+
+      // Fullscreen
+      document.getElementById('btnEnterFullscreen').addEventListener('click', () => openFullscreen());
+      document.getElementById('btnExitFullscreen').addEventListener('click', closeFullscreen);
+
+      window.addEventListener('keydown', (e) => {
+        const typing = ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName);
+        if (e.key === 'Escape') {
+          if (state.fullscreenOpen) closeFullscreen();
+          else {
+            closeStudio();
+            document.getElementById('codeModal').classList.add('hidden');
+          }
+        } else if (!typing && e.key.toLowerCase() === 'f' && state.studioOpen) {
+          openFullscreen();
+        } else if (!typing && state.studioOpen) {
+          if (e.key === 'ArrowRight') stepStudio(1);
+          if (e.key === 'ArrowLeft') stepStudio(-1);
+        }
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        if (!document.fullscreenElement) {
+          state.fullscreenOpen = false;
+          document.getElementById('fullscreenStage').classList.remove('open');
+        }
+      });
+    }
+
+    window.onload = function () {
+      engine = new SharedShaderEngine();
+      renderCategoryPills();
+      renderGrid();
+      initEvents();
+
+      if (!engine.ready) {
+        showToast('WebGL indisponível neste dispositivo/navegador', 'warn');
+        return;
+      }
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>

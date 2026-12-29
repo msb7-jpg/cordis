@@ -1,0 +1,1909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Chromatic Flame — WebGL Projection Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* Custom minimalist studio styling for scrollbars and range sliders */
+    :root {
+      color-scheme: dark;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #000000;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Fullscreen WebGL canvas strictly ignores pointer events so flame never reacts to cursor */
+    #glCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+      touch-action: none;
+    }
+
+    /* Custom sleek studio slider */
+    input[type="range"].studio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    input[type="range"].studio-slider:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    input[type="range"].studio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #f8fafc;
+      border: 2px solid #38bdf8;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="range"].studio-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.85);
+    }
+
+    input[type="range"].studio-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #f8fafc;
+      border: 2px solid #38bdf8;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+      cursor: pointer;
+    }
+
+    /* Color swatch styling */
+    input[type="color"].studio-color {
+      -webkit-appearance: none;
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 8px;
+      width: 34px;
+      height: 26px;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    input[type="color"].studio-color::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+    input[type="color"].studio-color::-webkit-color-swatch {
+      border: none;
+      border-radius: 6px;
+    }
+
+    /* Subtle dark scrollbar for control drawer */
+    .studio-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .studio-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .studio-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+    }
+    .studio-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Projection mode hides everything cleanly, leaving only an invisible top-right restore tap zone */
+    body.projection-clean #controlDrawer,
+    body.projection-clean #floatingToolbar {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: translateX(24px);
+    }
+
+    body.projection-clean #restoreHotspot {
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body class="bg-black text-slate-100 antialiased">
+
+  <!-- Full-viewport WebGL Canvas (No pointer listeners attached) -->
+  <canvas id="glCanvas" aria-label="Realistic chromatic fire WebGL animation"></canvas>
+
+  <!-- WebGL Error Fallback Banner -->
+  <div id="webglError" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-6">
+    <div class="max-w-md rounded-2xl border border-rose-500/30 bg-zinc-950 p-6 text-center shadow-2xl">
+      <h2 class="text-lg font-semibold text-rose-400">WebGL Unavailable</h2>
+      <p id="webglErrorMsg" class="mt-2 text-sm text-zinc-300">
+        Your browser or graphics driver could not initialize a WebGL context. Please enable hardware acceleration and reload.
+      </p>
+    </div>
+  </div>
+
+  <!-- Invisible Top-Right Hotspot to exit Clean Projection Mode via touch/click if no keyboard -->
+  <button
+    id="restoreHotspot"
+    type="button"
+    title="Click or press H to show controls"
+    class="pointer-events-none fixed right-0 top-0 z-40 h-16 w-16 bg-transparent opacity-0 transition-opacity duration-300 hover:opacity-100 focus:outline-none"
+    aria-label="Restore controls"
+  >
+    <span class="m-3 flex h-10 w-10 items-center justify-center rounded-xl border border-white/15 bg-black/65 text-white/80 backdrop-blur-md">
+      <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
+      </svg>
+    </span>
+  </button>
+
+  <!-- Minimal Floating Top-Right Toolbar (Visible when drawer is collapsed) -->
+  <div id="floatingToolbar" class="fixed right-4 top-4 z-30 flex items-center gap-2 transition-all duration-300">
+    <button
+      id="btnQuickPause"
+      type="button"
+      title="Play / Pause (Space)"
+      class="flex h-10 w-10 items-center justify-center rounded-xl border border-white/12 bg-zinc-950/75 text-slate-200 shadow-lg backdrop-blur-md transition hover:border-sky-400/50 hover:bg-zinc-900/90 hover:text-white active:scale-95"
+    >
+      <svg id="iconQuickPause" class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+        <rect x="6" y="5" width="4" height="14" rx="1" />
+        <rect x="14" y="5" width="4" height="14" rx="1" />
+      </svg>
+      <svg id="iconQuickPlay" class="hidden h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+        <path d="M8 5.14v13.72a1 1 0 001.5.86l11-6.86a1 1 0 000-1.72l-11-6.86a1 1 0 00-1.5.86z" />
+      </svg>
+    </button>
+
+    <button
+      id="btnFullscreenTop"
+      type="button"
+      title="Toggle Fullscreen (F)"
+      class="flex h-10 w-10 items-center justify-center rounded-xl border border-white/12 bg-zinc-950/75 text-slate-200 shadow-lg backdrop-blur-md transition hover:border-sky-400/50 hover:bg-zinc-900/90 hover:text-white active:scale-95"
+    >
+      <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 8.25V4.875c0-.621.504-1.125 1.125-1.125H8.25M15.75 3.75h3.375c.621 0 1.125.504 1.125 1.125V8.25M20.25 15.75v3.375c0 .621-.504 1.125-1.125 1.125H15.75M8.25 20.25H4.875a1.125 1.125 0 01-1.125-1.125V15.75" />
+      </svg>
+    </button>
+
+    <button
+      id="btnCleanModeTop"
+      type="button"
+      title="Clean Projection Mode — Hide All UI (H)"
+      class="flex h-10 items-center gap-1.5 rounded-xl border border-white/12 bg-zinc-950/75 px-3 text-xs font-medium text-slate-200 shadow-lg backdrop-blur-md transition hover:border-violet-400/50 hover:bg-zinc-900/90 hover:text-white active:scale-95"
+    >
+      <svg class="h-4 w-4 text-violet-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
+      </svg>
+      <span class="hidden sm:inline">Project</span>
+    </button>
+
+    <button
+      id="btnToggleDrawer"
+      type="button"
+      title="Open Controls"
+      class="flex h-10 items-center gap-2 rounded-xl border border-sky-400/35 bg-zinc-950/85 px-3.5 text-xs font-semibold text-white shadow-lg shadow-sky-950/30 backdrop-blur-md transition hover:border-sky-400/70 hover:bg-zinc-900 active:scale-95"
+    >
+      <svg class="h-4 w-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
+      </svg>
+      <span>Controls</span>
+    </button>
+  </div>
+
+  <!-- Studio Control Drawer -->
+  <aside
+    id="controlDrawer"
+    class="fixed bottom-3 right-3 top-3 z-30 flex w-[calc(100vw-1.5rem)] max-w-[350px] flex-col rounded-2xl border border-white/12 bg-zinc-950/82 shadow-2xl shadow-black/80 backdrop-blur-xl transition-all duration-300"
+  >
+    <!-- Drawer Header -->
+    <div class="flex items-center justify-between border-b border-white/10 px-4 py-3">
+      <div class="flex items-center gap-2.5">
+        <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-tr from-sky-500 via-fuchsia-500 to-amber-400 shadow-inner">
+          <svg class="h-4 w-4 text-white drop-shadow" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12.75 2.25c.2 2.9-.85 4.95-2.3 6.55-1.35 1.5-2.7 3.05-2.7 5.45 0 2.35 1.85 4.25 4.25 4.25 2.55 0 4.5-2.05 4.5-4.75 0-2.15-1.05-3.95-2.2-5.45.25 1.6-.45 2.85-1.55 3.35.95-2.15 1.25-5.6 0-9.4z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-sm font-semibold tracking-tight text-white">Chromatic Flame</h1>
+          <div class="flex items-center gap-2 text-[11px] text-zinc-400">
+            <span>WebGL Projection</span>
+            <span class="text-zinc-600">•</span>
+            <span id="fpsBadge" class="font-mono-num text-sky-400">60 FPS</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1">
+        <button
+          id="btnDrawerClean"
+          type="button"
+          title="Hide All UI for Projection (H)"
+          class="rounded-lg p-2 text-zinc-400 transition hover:bg-white/10 hover:text-violet-300"
+        >
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65" />
+          </svg>
+        </button>
+        <button
+          id="btnCloseDrawer"
+          type="button"
+          title="Collapse Panel"
+          class="rounded-lg p-2 text-zinc-400 transition hover:bg-white/10 hover:text-white"
+        >
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Scrollable Controls Body -->
+    <div class="studio-scroll flex-1 space-y-4 overflow-y-auto px-4 py-3.5 text-xs">
+
+      <!-- Quick Transport & Projection Bar -->
+      <div class="grid grid-cols-3 gap-2">
+        <button
+          id="btnPlayPause"
+          type="button"
+          class="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/5 py-2 font-medium text-slate-100 transition hover:border-sky-400/40 hover:bg-white/10 active:scale-95"
+        >
+          <span id="playPauseLabel">Pause</span>
+        </button>
+        <button
+          id="btnFullscreen"
+          type="button"
+          class="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/5 py-2 font-medium text-slate-100 transition hover:border-sky-400/40 hover:bg-white/10 active:scale-95"
+        >
+          <span>Fullscreen</span>
+        </button>
+        <button
+          id="btnReset"
+          type="button"
+          class="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/5 py-2 font-medium text-slate-100 transition hover:border-amber-400/40 hover:bg-white/10 active:scale-95"
+        >
+          <span>Reset</span>
+        </button>
+      </div>
+
+      <!-- Presets Section -->
+      <section class="rounded-xl border border-white/8 bg-white/[0.03] p-3">
+        <div class="mb-2.5 flex items-center justify-between">
+          <h2 class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Scene Presets</h2>
+          <span class="text-[10px] text-zinc-500">1-Click Looks</span>
+        </div>
+        <div id="presetGrid" class="grid grid-cols-2 gap-1.5">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </section>
+
+      <!-- Section 1: Motion & Physics -->
+      <details open class="group rounded-xl border border-white/8 bg-white/[0.03]">
+        <summary class="flex cursor-pointer list-none items-center justify-between px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-300 transition hover:text-white">
+          <span>Motion &amp; Physics</span>
+          <svg class="h-3.5 w-3.5 text-zinc-500 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+          </svg>
+        </summary>
+        <div id="sectionMotion" class="space-y-3 border-t border-white/8 px-3 py-3"></div>
+      </details>
+
+      <!-- Section 2: Shape & Stage Composition -->
+      <details open class="group rounded-xl border border-white/8 bg-white/[0.03]">
+        <summary class="flex cursor-pointer list-none items-center justify-between px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-300 transition hover:text-white">
+          <span>Shape &amp; Composition</span>
+          <svg class="h-3.5 w-3.5 text-zinc-500 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+          </svg>
+        </summary>
+        <div id="sectionShape" class="space-y-3 border-t border-white/8 px-3 py-3"></div>
+      </details>
+
+      <!-- Section 3: Color Chemistry -->
+      <details open class="group rounded-xl border border-white/8 bg-white/[0.03]">
+        <summary class="flex cursor-pointer list-none items-center justify-between px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-300 transition hover:text-white">
+          <span>Color Chemistry</span>
+          <svg class="h-3.5 w-3.5 text-zinc-500 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+          </svg>
+        </summary>
+        <div class="space-y-3 border-t border-white/8 px-3 py-3">
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center justify-between rounded-lg border border-white/8 bg-black/40 px-2.5 py-1.5">
+              <span class="text-[11px] text-zinc-300">Base Core</span>
+              <input id="colBase" type="color" class="studio-color" />
+            </label>
+            <label class="flex items-center justify-between rounded-lg border border-white/8 bg-black/40 px-2.5 py-1.5">
+              <span class="text-[11px] text-zinc-300">Outer Veil</span>
+              <input id="colVeil" type="color" class="studio-color" />
+            </label>
+            <label class="flex items-center justify-between rounded-lg border border-white/8 bg-black/40 px-2.5 py-1.5">
+              <span class="text-[11px] text-zinc-300">Mid Flame</span>
+              <input id="colMid" type="color" class="studio-color" />
+            </label>
+            <label class="flex items-center justify-between rounded-lg border border-white/8 bg-black/40 px-2.5 py-1.5">
+              <span class="text-[11px] text-zinc-300">Upper Tips</span>
+              <input id="colTip" type="color" class="studio-color" />
+            </label>
+          </div>
+          <div id="sectionColor" class="space-y-3 pt-1"></div>
+        </div>
+      </details>
+
+      <!-- Section 4: Sparks & Bokeh -->
+      <details class="group rounded-xl border border-white/8 bg-white/[0.03]">
+        <summary class="flex cursor-pointer list-none items-center justify-between px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-300 transition hover:text-white">
+          <span>Sparks &amp; Bokeh Embers</span>
+          <svg class="h-3.5 w-3.5 text-zinc-500 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+          </svg>
+        </summary>
+        <div id="sectionSparks" class="space-y-3 border-t border-white/8 px-3 py-3"></div>
+      </details>
+
+      <!-- Section 5: Projection Calibration & Export -->
+      <details class="group rounded-xl border border-white/8 bg-white/[0.03]">
+        <summary class="flex cursor-pointer list-none items-center justify-between px-3 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-300 transition hover:text-white">
+          <span>Projection Output</span>
+          <svg class="h-3.5 w-3.5 text-zinc-500 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+          </svg>
+        </summary>
+        <div class="space-y-3 border-t border-white/8 px-3 py-3">
+          <div id="sectionProjection" class="space-y-3"></div>
+          <div class="flex gap-2 pt-1">
+            <button
+              id="btnCopyConfig"
+              type="button"
+              class="flex-1 rounded-lg border border-sky-400/30 bg-sky-500/15 py-2 text-[11px] font-medium text-sky-200 transition hover:bg-sky-500/25 active:scale-95"
+            >
+              Copy Preset JSON
+            </button>
+            <button
+              id="btnImportToggle"
+              type="button"
+              class="flex-1 rounded-lg border border-white/12 bg-white/5 py-2 text-[11px] font-medium text-zinc-200 transition hover:bg-white/10 active:scale-95"
+            >
+              Import JSON
+            </button>
+          </div>
+          <div id="importBox" class="hidden space-y-2 pt-1">
+            <textarea
+              id="importTextarea"
+              rows="3"
+              placeholder='Paste preset JSON here...'
+              class="w-full rounded-lg border border-white/15 bg-black/70 p-2 font-mono-num text-[11px] text-zinc-200 placeholder-zinc-500 focus:border-sky-400 focus:outline-none"
+            ></textarea>
+            <button
+              id="btnApplyImport"
+              type="button"
+              class="w-full rounded-lg bg-sky-500 py-1.5 text-[11px] font-semibold text-zinc-950 transition hover:bg-sky-400"
+            >
+              Apply Preset
+            </button>
+          </div>
+        </div>
+      </details>
+
+    </div>
+
+    <!-- Subtle Keyboard Shortcut Footer -->
+    <div class="flex items-center justify-between border-t border-white/10 px-4 py-2 text-[10px] text-zinc-500">
+      <span><kbd class="rounded bg-white/10 px-1.5 py-0.5 text-zinc-300">H</kbd> Hide UI</span>
+      <span><kbd class="rounded bg-white/10 px-1.5 py-0.5 text-zinc-300">Space</kbd> Pause</span>
+      <span><kbd class="rounded bg-white/10 px-1.5 py-0.5 text-zinc-300">F</kbd> Fullscreen</span>
+    </div>
+  </aside>
+
+  <!-- Non-intrusive Toast Notification -->
+  <div
+    id="toast"
+    class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 translate-y-4 rounded-xl border border-white/15 bg-zinc-950/90 px-4 py-2.5 text-xs font-medium text-white opacity-0 shadow-2xl backdrop-blur-md transition-all duration-300"
+  ></div>
+
+  <!-- ===================================================================== -->
+  <!-- VERTEX SHADER (Fullscreen Quad)                                       -->
+  <!-- ===================================================================== -->
+  <script id="vertexShader" type="x-shader/x-vertex">
+    attribute vec2 a_position;
+    void main() {
+      gl_Position = vec4(a_position, 0.0, 1.0);
+    }
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- FRAGMENT SHADER (Volumetric Silk-Veil Chromatic Ethereal Flame)       -->
+  <!-- ===================================================================== -->
+  <script id="fragmentShader" type="x-shader/x-fragment">
+    precision highp float;
+
+    uniform vec2  u_resolution;
+    uniform float u_time;
+
+    // Motion & Physics
+    uniform float u_riseSpeed;
+    uniform float u_turbulence;
+    uniform float u_textureDetail;
+    uniform float u_silkiness;
+    uniform float u_wind;
+    uniform float u_sway;
+    uniform float u_flicker;
+
+    // Shape & Stage Composition
+    uniform float u_spread;
+    uniform float u_height;
+    uniform float u_floorY;
+    uniform float u_density;
+    uniform float u_coreHeat;
+    uniform float u_floorReflect;
+
+    // Color Chemistry (Non-rainbow multi-zone emission)
+    uniform vec3  u_colBase;
+    uniform vec3  u_colVeil;
+    uniform vec3  u_colMid;
+    uniform vec3  u_colTip;
+    uniform float u_colorShift;
+    uniform float u_saturation;
+    uniform float u_bloom;
+    uniform float u_exposure;
+    uniform float u_contrast;
+
+    // Sparks & Bokeh
+    uniform float u_sparkDensity;
+    uniform float u_sparkSpeed;
+    uniform float u_bokehAmount;
+
+    // -----------------------------------------------------------------------
+    // Fast Hash & Safe Math Helpers
+    // -----------------------------------------------------------------------
+    float sq(float v) {
+      return v * v;
+    }
+
+    float hash12(vec2 p) {
+      vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+      p3 += dot(p3, p3.yzx + 33.33);
+      return fract((p3.x + p3.y) * p3.z);
+    }
+
+    vec2 hash22(vec2 p) {
+      vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+      p3 += dot(p3, p3.yzx + 33.33);
+      return fract((p3.xx + p3.yz) * p3.zy);
+    }
+
+    // -----------------------------------------------------------------------
+    // Authentic 3D Simplex Noise (Organic Non-Periodic Fire Texture)
+    // -----------------------------------------------------------------------
+    vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+    vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+    vec4 permute(vec4 x) { return mod289(((x * 34.0) + 1.0) * x); }
+    vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
+
+    float snoise(vec3 v) {
+      const vec2 C = vec2(1.0 / 6.0, 1.0 / 3.0);
+      const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+
+      vec3 i  = floor(v + dot(v, C.yyy));
+      vec3 x0 = v - i + dot(i, C.xxx);
+
+      vec3 g = step(x0.yzx, x0.xyz);
+      vec3 l = 1.0 - g;
+      vec3 i1 = min(g.xyz, l.zxy);
+      vec3 i2 = max(g.xyz, l.zxy);
+
+      vec3 x1 = x0 - i1 + C.xxx;
+      vec3 x2 = x0 - i2 + C.yyy;
+      vec3 x3 = x0 - D.yyy;
+
+      i = mod289(i);
+      vec4 p = permute(permute(permute(
+                i.z + vec4(0.0, i1.z, i2.z, 1.0))
+              + i.y + vec4(0.0, i1.y, i2.y, 1.0))
+              + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+
+      float n_ = 0.142857142857;
+      vec3 ns = n_ * D.wyz - D.xzx;
+
+      vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
+      vec4 x_ = floor(j * ns.z);
+      vec4 y_ = floor(j - 7.0 * x_);
+
+      vec4 x = x_ * ns.x + ns.yyyy;
+      vec4 y = y_ * ns.x + ns.yyyy;
+      vec4 h = 1.0 - abs(x) - abs(y);
+
+      vec4 b0 = vec4(x.xy, y.xy);
+      vec4 b1 = vec4(x.zw, y.zw);
+
+      vec4 s0 = floor(b0) * 2.0 + 1.0;
+      vec4 s1 = floor(b1) * 2.0 + 1.0;
+      vec4 sh = -step(h, vec4(0.0));
+
+      vec4 a0 = b0.xzyw + s0.xzyw * sh.xxyy;
+      vec4 a1 = b1.xzyw + s1.xzyw * sh.zzww;
+
+      vec3 p0 = vec3(a0.xy, h.x);
+      vec3 p1 = vec3(a0.zw, h.y);
+      vec3 p2 = vec3(a1.xy, h.z);
+      vec3 p3 = vec3(a1.zw, h.w);
+
+      vec4 norm = taylorInvSqrt(vec4(dot(p0, p0), dot(p1, p1), dot(p2, p2), dot(p3, p3)));
+      p0 *= norm.x;
+      p1 *= norm.y;
+      p2 *= norm.z;
+      p3 *= norm.w;
+
+      vec4 m = max(0.6 - vec4(dot(x0, x0), dot(x1, x1), dot(x2, x2), dot(x3, x3)), 0.0);
+      m = m * m;
+      return 42.0 * dot(m * m, vec4(dot(p0, x0), dot(p1, x1), dot(p2, x2), dot(p3, x3)));
+    }
+
+    // Chroma-preserving filmic tone curve: keeps deep blues, violets & oranges
+    // richly jewel-toned while letting only true hot cores bloom to white.
+    vec3 jewelToneMap(vec3 x) {
+      vec3 mapped = x / (1.0 + x * 0.72);
+      // Soft shoulder roll-off inspired by ACES without washing out mid blues/violets
+      vec3 a = max(x, vec3(0.0));
+      vec3 aces = clamp((a * (2.51 * a + 0.03)) / (a * (2.43 * a + 0.59) + 0.14), 0.0, 1.0);
+      return mix(mapped, aces, 0.36);
+    }
+
+    // -----------------------------------------------------------------------
+    // Translucent Filled Silk Flame Sheet (Broad rich body + soft curved fold)
+    // Unlike hollow neon parentheses, this fills the interior with silky
+    // translucent ionized smoke while softly brightening one grazed edge!
+    // Returns vec2(sheerBody, luminousFoldEdge)
+    // -----------------------------------------------------------------------
+    vec2 evalSilkVeil(
+      float x,
+      float h,
+      float hStart,
+      float hEnd,
+      float centerX,
+      float halfW,
+      float sideBias,
+      float foldNoise,
+      float smokeNoise,
+      float edgeSharpness,
+      float hollowAmt
+    ) {
+      float u = (h - hStart) / max(hEnd - hStart, 0.02);
+      if (u <= 0.0 || u >= 1.0) return vec2(0.0);
+
+      // Asymmetric organic envelope: softly rounded base onset, graceful wispy tail
+      float env = pow(max(smoothstep(0.0, 0.22, u), 1e-5), 0.85) * pow(max(smoothstep(1.0, 0.56, u), 1e-5), 0.90);
+      float localW = max(halfW, 0.012);
+      float s = (x - centerX) / localW;
+      float absS = abs(s);
+      if (absS > 1.75) return vec2(0.0);
+
+      // Rich translucent billowing chiffon fill (balanced translucency so
+      // overlapping layers show crisp depth & dark negative-space pockets)
+      float inside = smoothstep(1.10, 0.16, absS);
+      float gradTowardEdge = mix(0.32, 1.0, smoothstep(-sideBias * 0.92, sideBias * 0.88, s));
+      float cavity = mix(1.0 - hollowAmt * 0.78, 1.0, gradTowardEdge);
+      float smokeTex = mix(1.0, smoothstep(-0.64, 0.62, smokeNoise + 0.30 * foldNoise), 0.54 + 0.35 * u_textureDetail);
+      float body = inside * cavity * smokeTex;
+
+      // Crisp silky grazed caustic fold — defines layered ribbons without neon rings!
+      float edgeSoft = mix(0.24, 0.088, edgeSharpness);
+      float edgePos = sideBias * (0.76 + 0.10 * foldNoise);
+      float primaryEdge = exp(-sq((s - edgePos) / edgeSoft));
+      float edgeEnv = smoothstep(0.05, 0.28, u) * smoothstep(0.96, 0.58, u);
+      float edgeBreath = 0.48 + 0.62 * smoothstep(-0.50, 0.55, foldNoise * 0.72 + smokeNoise * 0.36);
+      float edge = primaryEdge * edgeBreath * edgeEnv * smoothstep(1.32, 0.86, absS);
+
+      return vec2(body, edge) * env;
+    }
+
+    // -----------------------------------------------------------------------
+    // Crisp Volumetric Ridged-FBM Silk Flame Stream (Braided Core & Tip)
+    // Returns vec2(plasmaBody, brightSilkFilament)
+    // -----------------------------------------------------------------------
+    vec2 evalFlameStream(
+      float x,
+      float h,
+      float hStart,
+      float hEnd,
+      float centerX,
+      float halfW,
+      float nMacro,
+      float nFine,
+      float nUltra,
+      float sharpness
+    ) {
+      float u = (h - hStart) / max(hEnd - hStart, 0.02);
+      if (u <= 0.0 || u >= 1.0) return vec2(0.0);
+
+      float env = smoothstep(0.0, 0.10, u) * pow(max(1.0 - u, 0.0), 0.68);
+      float w = max(halfW, 0.008);
+      float s = (x - centerX) / w;
+      if (abs(s) > 2.30) return vec2(0.0);
+
+      // Luminous flame body carved organically by upward buoyant flow
+      float coreProfile = exp(-sq(s) * 1.95);
+      float erosion = smoothstep(0.05, 0.82, coreProfile + (nMacro * 0.34 + nFine * 0.25) * (0.28 + 0.58 * u));
+      float body = coreProfile * mix(1.0, erosion, 0.65 * clamp(u_textureDetail, 0.15, 1.2));
+
+      // Silky vertical internal incandescent ridges
+      float ridgeA = 1.0 - abs(nFine);
+      float ridgeB = 1.0 - abs(nUltra);
+      float filamentPow = mix(2.0, 4.4, sharpness);
+      float filaments = (pow(max(ridgeA, 0.0), filamentPow) * 0.82 + pow(max(ridgeB, 0.0), filamentPow + 0.8) * 0.54)
+                      * exp(-sq(s) * 1.38);
+
+      // Natural upward breakup into delicate smoke wisps at tip
+      float tipFade = mix(
+        1.0,
+        smoothstep(-0.28, 0.52, nMacro * 0.45 + nFine * 0.72 + (1.0 - u) * 0.84),
+        smoothstep(0.50, 0.98, u)
+      );
+
+      return vec2(body, filaments) * env * tipFade;
+    }
+
+    // -----------------------------------------------------------------------
+    // Helper: Grounded 3D Chromatic Silk Flame (p.y = 0 at flame's foot!)
+    // -----------------------------------------------------------------------
+    vec3 evalFlameCore(vec2 p, float t, float detailMul) {
+      float H = max(u_height, 0.25);
+      float h = p.y / H;
+      if (h < -0.05 || h > 1.16) return vec3(0.0);
+
+      float wScale = max(u_spread, 0.08);
+      float maxReach = wScale * 3.0 + abs(u_wind) * 0.45 + 0.18;
+      if (abs(p.x) > maxReach) return vec3(0.0);
+
+      float hPos = max(h, 0.0);
+      // Seamless vertical fade beneath foot (prevents horizontal clamp step at h = 0)
+      float footFade = smoothstep(-0.042, 0.010, h);
+      float riseT = t * u_riseSpeed;
+
+      // Gentle breathing flicker
+      float pulse = 1.0 + u_flicker * (
+        0.044 * sin(t * 2.4) +
+        0.028 * sin(t * 4.7 + 1.1) +
+        0.016 * sin(t * 7.2 + hPos * 3.6)
+      );
+
+      // Sculptural slender S-curve flame spine matching the reference rhythm
+      float staticS = 0.08 * sin(clamp(hPos * 4.6, 0.0, 3.14159)) * (1.0 - smoothstep(0.26, 0.58, hPos))
+                    - 0.24 * sin(clamp((hPos - 0.18) * 3.2, 0.0, 3.14159)) * smoothstep(0.16, 0.40, hPos)
+                    + 0.30 * pow(max(smoothstep(0.46, 1.00, hPos), 0.0), 1.32);
+      float animSway = (
+        sin(hPos * 4.4 - riseT * 1.60) * 0.15 +
+        sin(hPos * 8.4 - riseT * 2.50 + 1.4) * 0.055
+      ) * u_sway * smoothstep(0.02, 0.46, hPos);
+      float windShift = u_wind * (0.34 * hPos * hPos + 0.06 * hPos);
+
+      float x = (p.x - (staticS * wScale + animSway * wScale * 1.9 + windShift)) / wScale;
+
+      // ---------------------------------------------------------------------
+      // Multi-Stage Vertically Stretched 3D Simplex Noise Field
+      // ---------------------------------------------------------------------
+      float turb = u_turbulence;
+      vec3 cMacro = vec3(x * 0.96, hPos * 1.55 - riseT * 0.85, riseT * 0.22);
+      float nM1 = snoise(cMacro);
+      float nM2 = snoise(cMacro * 1.85 + vec3(2.9, -riseT * 0.44, 4.1));
+      float nMacro = nM1 * 0.66 + nM2 * 0.34;
+
+      float warpAmt = 0.64 * turb * smoothstep(0.02, 0.38, hPos);
+      vec3 cFine = vec3(
+        x * 2.40 + nMacro * warpAmt,
+        hPos * 1.50 - riseT * 1.32 + nM2 * 0.32 * turb,
+        riseT * 0.32 + 7.3
+      );
+      float nFine = snoise(cFine);
+      float nUltra = detailMul > 0.5
+        ? snoise(vec3(x * 4.4 + nFine * 0.62 * turb, hPos * 2.15 - riseT * 1.65, riseT * 0.40 + 13.7))
+        : nFine;
+
+      // Separate billowing noise so left & right veils breathe independently
+      float nVeilL = snoise(vec3(x * 1.15 - nM1 * 0.42 * turb, hPos * 1.75 - riseT * 0.96, riseT * 0.26 + 19.2));
+      float nVeilR = snoise(vec3(x * 1.22 + nM2 * 0.40 * turb, hPos * 1.60 - riseT * 1.05, riseT * 0.28 + 31.4));
+
+      float hCol = clamp(hPos + (u_colorShift - 0.5) * 0.40, 0.0, 1.25);
+
+      // Rich jewel-toned palette derived smoothly from the 4 user color pickers
+      vec3 colIceCyan = mix(u_colBase, vec3(0.88, 0.99, 1.0), 0.78);
+      vec3 colCobalt  = mix(u_colBase * vec3(0.20, 0.46, 1.30), u_colVeil * vec3(0.28, 0.26, 1.10), 0.28);
+      vec3 colDeepVio = u_colVeil * vec3(0.56, 0.16, 1.00);
+      vec3 colOrchid  = mix(u_colVeil, vec3(0.98, 0.30, 1.0), 0.44);
+      vec3 colCoral   = mix(u_colVeil, u_colMid, 0.66) * vec3(1.14, 0.86, 0.86);
+      vec3 colCrimson = mix(u_colMid, vec3(0.95, 0.08, 0.24), 0.68);
+      vec3 colPeach   = mix(u_colMid, vec3(1.0, 0.86, 0.54), 0.58);
+      vec3 colAmber   = mix(u_colMid, u_colTip, 0.72);
+      vec3 colBurnt   = u_colTip * vec3(0.82, 0.32, 0.04);
+
+      float edgeSharp = clamp(u_silkiness, 0.0, 1.0);
+      vec3 flame = vec3(0.0);
+
+      // =====================================================================
+      // 0. Tight Atmospheric Glow (preserves pure black studio drama!)
+      // =====================================================================
+      if (u_bloom > 0.001) {
+        float baseHalo  = exp(-sq(x / 1.05) - sq((hPos - 0.06) / 0.13));
+        float veilHalo  = exp(-sq((x - 0.06) / 1.08) - sq((hPos - 0.28) / 0.22));
+        float upperHalo = exp(-sq((x - 0.26) / 0.78) - sq((hPos - 0.72) / 0.23));
+
+        flame += colCobalt  * baseHalo  * 0.24 * u_bloom;
+        flame += colDeepVio * veilHalo  * 0.28 * u_bloom;
+        flame += colBurnt   * upperHalo * 0.24 * u_bloom;
+      }
+
+      // =====================================================================
+      // 1. Asymmetric Translucent Indigo-Violet Outer Veil (Left Side)
+      //    Broad silky smoky sheet flowing upward & curling organically —
+      //    NO hollow butterfly parenthesis brackets!
+      // =====================================================================
+      float lFlowX = -0.34 - 0.28 * exp(-sq((hPos - 0.14) / 0.16))
+                   + 0.22 * smoothstep(0.24, 0.52, hPos)
+                   + 0.28 * nVeilL * turb * smoothstep(0.02, 0.34, hPos)
+                   + 0.10 * sin(hPos * 7.5 - riseT * 1.4);
+      float lFlowW = mix(0.56, 0.22, smoothstep(0.0, 0.44, hPos)) * (0.90 + 0.26 * nVeilL);
+      vec2 vLeftMain = evalSilkVeil(
+        x, hPos, -0.02, 0.46,
+        lFlowX, lFlowW, -1.0,
+        nVeilL, nMacro, edgeSharp * 0.72, 0.58
+      );
+      vec3 cLeftMain = mix(colCobalt * 0.90, colDeepVio * 1.05, smoothstep(0.02, 0.18, hCol));
+      cLeftMain = mix(cLeftMain, colOrchid * 0.90, smoothstep(0.22, 0.44, hCol));
+      flame += cLeftMain * (vLeftMain.x * 0.42 + vLeftMain.y * 0.76);
+
+      // Soft lower-left translucent blue-indigo wisp hugging the floor lip
+      float lCurlX = -0.44 - 0.18 * smoothstep(0.0, 0.12, hPos) + 0.26 * smoothstep(0.10, 0.26, hPos)
+                   + 0.20 * nMacro * turb;
+      vec2 vLeftCup = evalSilkVeil(
+        x, hPos, -0.02, 0.26,
+        lCurlX, mix(0.38, 0.18, smoothstep(0.0, 0.24, hPos)), -1.0,
+        nMacro, nVeilL, edgeSharp * 0.72, 0.74
+      );
+      flame += mix(colCobalt * 0.95, colDeepVio, smoothstep(0.03, 0.18, hCol)) * (vLeftCup.x * 0.32 + vLeftCup.y * 0.56);
+
+      // =====================================================================
+      // 2. Asymmetric Electric-Blue -> Royal-Violet Silk Sheet (Right Side)
+      //    Rises higher & sweeps gracefully inward into the flame waist!
+      // =====================================================================
+      float rFlowX = 0.28 + 0.26 * exp(-sq((hPos - 0.22) / 0.22))
+                   - 0.26 * smoothstep(0.32, 0.60, hPos)
+                   + 0.26 * nVeilR * turb * smoothstep(0.02, 0.42, hPos)
+                   - 0.10 * sin(hPos * 6.4 - riseT * 1.35 + 0.8);
+      float rFlowW = mix(0.58, 0.18, smoothstep(0.02, 0.58, hPos)) * (0.90 + 0.24 * nVeilR);
+      vec2 vRightMain = evalSilkVeil(
+        x, hPos, -0.02, 0.58,
+        rFlowX, rFlowW, 1.0,
+        nVeilR, nFine, edgeSharp * 0.84, 0.66
+      );
+      vec3 cRightMain = mix(u_colBase * 0.88, colCobalt * 1.18, smoothstep(0.02, 0.14, hCol));
+      cRightMain = mix(cRightMain, u_colVeil * 1.18, smoothstep(0.14, 0.34, hCol));
+      cRightMain = mix(cRightMain, colOrchid, smoothstep(0.38, 0.56, hCol));
+      flame += cRightMain * (vRightMain.x * 0.46 + vRightMain.y * 0.88);
+
+      // Lower-right bright cyan-cobalt billowing tongue hugging the glowing base
+      float rWingX = 0.34 + 0.16 * nFine * turb + 0.08 * sin(hPos * 10.0 - riseT * 1.6);
+      vec2 vRightBlue = evalSilkVeil(
+        x, hPos, -0.02, 0.28,
+        rWingX, mix(0.38, 0.18, smoothstep(0.0, 0.28, hPos)), 1.0,
+        nFine, nMacro, edgeSharp * 0.82, 0.56
+      );
+      flame += mix(u_colBase, colCobalt * 1.22, smoothstep(0.06, 0.24, hCol)) * (vRightBlue.x * 0.44 + vRightBlue.y * 0.74);
+
+      // =====================================================================
+      // 3. Luminous Cyan-Blue Grounded Ignition Base & Compact White-Cyan Heart
+      // =====================================================================
+      float blueBaseCx = 0.06 * sin(hPos * 10.5 - riseT * 1.6) + 0.15 * nMacro * turb * smoothstep(0.0, 0.20, hPos);
+      vec2 sBlueCore = evalFlameStream(
+        x, hPos, -0.02, 0.34,
+        blueBaseCx, mix(0.56, 0.22, smoothstep(0.0, 0.30, hPos)),
+        nMacro, nFine, nUltra, edgeSharp * 0.80
+      );
+      // Use signed `h` (not clamped `hPos`) so the base pad fades smoothly into the pool!
+      float basePad   = exp(-sq(x / 0.66)) * exp(-sq(h / 0.036));
+      float baseHeart = exp(-sq((x + 0.03) / 0.28) - sq((h - 0.058) / 0.064)) * (0.86 + 0.26 * nFine);
+      float rightKnee = exp(-sq((x - 0.26) / 0.24) - sq((h - 0.115) / 0.072)) * (0.72 + 0.36 * nVeilR);
+
+      flame += mix(colCobalt, u_colBase, 0.72) * (sBlueCore.x * 0.78 + sBlueCore.y * 0.68 + rightKnee * 0.76);
+      flame += mix(u_colBase, colIceCyan, 0.48) * basePad * 0.80;
+      flame += colIceCyan * baseHeart * 1.02 * u_coreHeat;
+
+      // =====================================================================
+      // 4. Delicate Upper-Left Ruby-Crimson Wispy Accent Strand
+      // =====================================================================
+      float lickCx = -0.36 - 0.16 * sin(clamp((hPos - 0.34) / 0.34, 0.0, 1.0) * 3.14159)
+                   + 0.18 * nVeilL * turb;
+      vec2 vCrimson = evalSilkVeil(
+        x, hPos, 0.34, 0.70,
+        lickCx, mix(0.09, 0.04, smoothstep(0.34, 0.70, hPos)), -1.0,
+        nFine, nVeilL, edgeSharp * 0.90, 0.62
+      );
+      flame += colCrimson * (vCrimson.x * 0.48 + vCrimson.y * 0.96);
+
+      // =====================================================================
+      // 5. Hero Braided Inner Fire Spine (Slender Silk Double-Helix!)
+      // =====================================================================
+      float spineACx = 0.02 + 0.20 * sin(hPos * 5.8 - riseT * 1.42 + 0.2) * smoothstep(0.05, 0.48, hPos)
+                     + 0.20 * nMacro * turb * smoothstep(0.04, 0.60, hPos);
+      float spineAW = mix(0.28, 0.105, smoothstep(0.04, 0.88, hPos));
+      vec2 sSpineA = evalFlameStream(
+        x, hPos, 0.02, 0.90,
+        spineACx, spineAW,
+        nMacro, nFine, nUltra, edgeSharp * 0.88
+      );
+
+      vec3 colSpineA = mix(u_colBase, colOrchid, smoothstep(0.09, 0.24, hCol));
+      colSpineA = mix(colSpineA, colCoral, smoothstep(0.24, 0.38, hCol));
+      colSpineA = mix(colSpineA, colPeach, smoothstep(0.37, 0.54, hCol));
+      colSpineA = mix(colSpineA, colAmber, smoothstep(0.54, 0.74, hCol));
+      colSpineA = mix(colSpineA, colBurnt, smoothstep(0.75, 0.98, hCol));
+
+      flame += colSpineA * (sSpineA.x * 0.88 + sSpineA.y * 1.24);
+
+      // Secondary counter-braided orchid/coral/orange ribbon
+      float spineBCx = -0.05 - 0.22 * sin(hPos * 6.4 - riseT * 1.62 + 1.3) * smoothstep(0.08, 0.45, hPos)
+                     - 0.16 * nVeilR * turb * smoothstep(0.08, 0.52, hPos);
+      float spineBW = mix(0.24, 0.085, smoothstep(0.08, 0.78, hPos));
+      vec2 sSpineB = evalFlameStream(
+        x, hPos, 0.08, 0.78,
+        spineBCx, spineBW,
+        -nVeilR, nFine * 0.58 + nUltra * 0.42, nMacro, edgeSharp * 0.90
+      );
+      vec3 colSpineB = mix(colOrchid, colCoral, smoothstep(0.22, 0.40, hCol));
+      colSpineB = mix(colSpineB, u_colMid, smoothstep(0.40, 0.62, hCol));
+      flame += colSpineB * (sSpineB.x * 0.62 + sSpineB.y * 0.98);
+
+      // Incandescent peach-gold hot vein glowing tightly inside the mid waist
+      float midHeat = smoothstep(0.26, 0.46, hCol) * (1.0 - smoothstep(0.56, 0.76, hCol));
+      flame += vec3(1.0, 0.93, 0.72) * (sSpineA.y * 0.98 + sSpineA.x * 0.36) * midHeat * u_coreHeat;
+
+      // =====================================================================
+      // 6. Slender Razor-Silky Upper Tangerine / Amber Tapered Plume
+      // =====================================================================
+      float tipCx = 0.08 + 0.12 * sin(hPos * 6.8 - riseT * 1.56 + 0.6)
+                  + 0.20 * nMacro * turb * smoothstep(0.42, 0.96, hPos);
+      float tipW = mix(0.175, 0.036, pow(max(smoothstep(0.42, 1.03, hPos), 0.0), 0.80));
+      vec2 sTip = evalFlameStream(
+        x, hPos, 0.42, 1.04,
+        tipCx, tipW,
+        nMacro * 0.62 + nVeilR * 0.38, nFine, nUltra, edgeSharp * 0.90
+      );
+      vec3 colTipGrad = mix(u_colMid, u_colTip, smoothstep(0.46, 0.72, hCol));
+      colTipGrad = mix(colTipGrad, colBurnt * 0.92, smoothstep(0.76, 1.02, hCol));
+      flame += colTipGrad * (sTip.x * 0.92 + sTip.y * 1.32);
+
+      // Crisp incandescent golden inner filament running up the upper amber tongue
+      float upperCore = smoothstep(0.50, 0.66, hCol) * (1.0 - smoothstep(0.84, 1.00, hCol));
+      flame += vec3(1.0, 0.84, 0.44) * sTip.y * 0.76 * upperCore * u_coreHeat;
+
+      // Delicate silky copper-orange tendril curving up the right tip
+      float tip2Cx = tipCx + 0.14 + 0.08 * sin(hPos * 8.6 - riseT * 1.80);
+      vec2 vTip2 = evalSilkVeil(
+        x, hPos, 0.48, 1.00,
+        tip2Cx, mix(0.08, 0.03, smoothstep(0.48, 1.0, hPos)), 1.0,
+        nFine, nVeilR, edgeSharp * 0.90, 0.68
+      );
+      flame += mix(u_colTip, colBurnt, smoothstep(0.68, 0.98, hCol)) * (vTip2.x * 0.36 + vTip2.y * 0.80);
+
+      // Subtle warm amber smoky wisp drifting softly off top-right shoulder
+      float smokeHalo = exp(-sq((x - (tipCx + 0.13)) / (0.30 + 0.20 * hPos)))
+                      * smoothstep(0.52, 0.70, hPos) * smoothstep(1.04, 0.70, hPos)
+                      * (0.55 + 0.45 * nMacro);
+      flame += colBurnt * smokeHalo * 0.24;
+
+      return flame * u_density * pulse * footFade;
+    }
+
+    // -----------------------------------------------------------------------
+    // Multi-Layer Crisp Pinpoint Sparks (Blue lower + Gold upper) & Soft Bokeh
+    // -----------------------------------------------------------------------
+    vec3 renderSparkGrid(vec2 p, float t, float scale, float densityThresh, float speedMul, float seedOffset, float sizeScale) {
+      float H = max(u_height, 0.25);
+      float h = p.y / H;
+      if (h < -0.02 || h > 1.38) return vec3(0.0);
+
+      float wScale = max(u_spread, 0.10);
+      float windDrift = u_wind * clamp(h, 0.0, 1.35) * 0.34;
+      float xPlume = p.x - windDrift;
+
+      // Fast horizontal margin skip
+      if (abs(xPlume) > wScale * 5.2 + 0.48) return vec3(0.0);
+
+      vec2 sp = vec2(xPlume, p.y - t * u_sparkSpeed * speedMul);
+      vec2 grid = sp * scale;
+      vec2 cell = floor(grid);
+      vec2 local = fract(grid) - 0.5;
+
+      vec2 rnd = hash22(cell + seedOffset);
+      float seed = hash12(cell + seedOffset * 1.91 + 17.3);
+
+      float thresh = clamp(1.0 - u_sparkDensity * densityThresh, 0.38, 0.996);
+      if (seed <= thresh) return vec3(0.0);
+
+      float driftPhase = rnd.x * 6.28318 + t * (1.2 + rnd.y * 1.4);
+      vec2 pos = (rnd - 0.5) * 0.68 + vec2(sin(driftPhase) * 0.13, cos(driftPhase * 0.78) * 0.06);
+      float d = length(local - pos);
+
+      // Plume envelope wider than original so crisp embers float gracefully in dark margins
+      float envW = wScale * (1.45 + 1.55 * clamp(h, 0.0, 1.0)) + 0.16;
+      float xMask = exp(-sq(xPlume / envW));
+      float yMask = smoothstep(0.0, 0.10, h) * (1.0 - smoothstep(0.84, 1.32, h));
+
+      float radius = mix(0.032, 0.072, fract(seed * 31.7)) * sizeScale;
+      float core = exp(-sq(d) / max(sq(radius) * 0.13, 1e-6));
+      float halo = exp(-sq(d) / max(sq(radius) * 1.15, 1e-6));
+      float twinkle = 0.58 + 0.42 * sin(t * (2.6 + rnd.x * 3.1) + seed * 43.0);
+
+      // Authentic dual-zone spark coloring:
+      // Lower zone (and occasional top-left accent): crisp icy electric blue/violet
+      // Mid & Upper zone: glowing vivid orange-gold-white embers
+      float coolBias = smoothstep(0.36, 0.10, h + (rnd.x - 0.5) * 0.25);
+      float strayCool = step(0.86, rnd.y) * smoothstep(0.68, 0.92, h);
+      float isCool = clamp(max(coolBias, strayCool * 0.85), 0.0, 1.0);
+
+      vec3 warmCol = mix(u_colMid, vec3(1.0, 0.76, 0.28), rnd.y);
+      vec3 coolCol = mix(vec3(0.28, 0.56, 1.0), mix(u_colBase, vec3(0.76, 0.62, 1.0), rnd.x), 0.5);
+      vec3 sparkCol = mix(warmCol, coolCol, isCool);
+
+      return (sparkCol * halo * 1.45 + vec3(1.0, 0.97, 0.92) * core * 2.15)
+           * xMask * yMask * twinkle * clamp(u_sparkDensity * 1.6, 0.0, 2.2);
+    }
+
+    vec3 renderBokehGrid(vec2 p, float t, float scale, float threshBase, float rMin, float rMax, float seedOffset, float gain) {
+      float H = max(u_height, 0.25);
+      float h = p.y / H;
+      if (h < -0.02 || h > 1.42) return vec3(0.0);
+
+      float wScale = max(u_spread, 0.10);
+      float xPlume = p.x - u_wind * clamp(h, 0.0, 1.3) * 0.30;
+      if (abs(xPlume) > wScale * 6.5 + 0.62) return vec3(0.0);
+
+      vec2 bp = vec2(xPlume, p.y - t * u_sparkSpeed * 0.09);
+      vec2 grid = bp * scale;
+      vec2 cell = floor(grid);
+      vec2 local = fract(grid) - 0.5;
+
+      vec2 rnd = hash22(cell + seedOffset);
+      float seed = hash12(cell + seedOffset * 1.7 + 41.9);
+      if (seed <= threshBase) return vec3(0.0);
+
+      float phase = rnd.x * 6.28318 + t * 0.38;
+      vec2 pos = (rnd - 0.5) * 0.44 + vec2(sin(phase) * 0.05, cos(phase * 0.85) * 0.04);
+      float d = length(local - pos);
+
+      float rad = mix(rMin, rMax, rnd.y);
+      // Soft Gaussian-feathered photographic bokeh disc (no hard sharp circle edge!)
+      float disc = exp(-sq(d / max(rad * 0.56, 0.01))) * smoothstep(rad * 1.15, rad * 0.45, d);
+
+      float bMask = exp(-sq(xPlume / (wScale * 3.8 + 0.36)))
+                  * smoothstep(0.02, 0.24, h) * (1.0 - smoothstep(0.95, 1.38, h));
+
+      float isWarm = smoothstep(0.18, 0.44, h + (rnd.x - 0.5) * 0.35);
+      vec3 coolB = mix(u_colVeil * 0.75, u_colBase * 0.65, rnd.y);
+      vec3 warmB = mix(vec3(0.68, 0.22, 0.04), u_colTip * 0.85, rnd.x * 0.65);
+      vec3 bCol = mix(coolB, warmB, isWarm);
+
+      float bPulse = 0.68 + 0.32 * sin(t * 0.65 + seed * 19.0);
+      return bCol * disc * bMask * bPulse * gain * u_bokehAmount;
+    }
+
+    vec3 renderEmbers(vec2 p, float t) {
+      vec3 acc = vec3(0.0);
+      if (u_sparkDensity > 0.001) {
+        // Fine pinpoint sparks (rich blue lower + crisp gold upper)
+        acc += renderSparkGrid(p, t, 15.5, 0.42, 0.30, 19.7, 0.96);
+        // Sparse slightly larger bright glowing embers orbiting the flame
+        acc += renderSparkGrid(p, t, 9.2, 0.22, 0.22, 61.3, 0.88) * 1.25;
+      }
+      if (u_bokehAmount > 0.001) {
+        // Large soft dark-amber background bokeh discs (feathered photo depth)
+        acc += renderBokehGrid(p, t, 3.1, 0.70, 0.16, 0.30, 127.3, 0.20);
+        // Medium soft warm/violet accent bokeh spots
+        acc += renderBokehGrid(p, t, 6.0, 0.82, 0.09, 0.18, 211.7, 0.18);
+      }
+      return acc;
+    }
+
+    // -----------------------------------------------------------------------
+    // Main Fragment Shader Entry
+    // 3D Perspective Trick:
+    //   - Distant dark midnight tabletop horizon sits at uv.y = u_floorY
+    //   - Flame actually stands forward ON the tabletop at footY = u_floorY - 0.068
+    //   So the flame wraps IN FRONT of the dark horizon line with ZERO seam!
+    // -----------------------------------------------------------------------
+    void main() {
+      vec2 fragCoord = gl_FragCoord.xy;
+      vec2 uv = fragCoord / u_resolution;
+
+      float aspect = u_resolution.x / max(u_resolution.y, 1.0);
+      float horizY = u_floorY;
+      float footY  = horizY - 0.068;
+
+      vec2 pHoriz = vec2((uv.x - 0.5) * aspect, uv.y - horizY);
+      vec2 pFlame = vec2((uv.x - 0.5) * aspect, uv.y - footY);
+
+      float t = u_time;
+      vec3 finalColor = vec3(0.0);
+      float wScale = max(u_spread, 0.08);
+
+      // Reflections emanate seamlessly from the flame's actual standing foot (pFlame.y = 0)
+      if (u_floorReflect > 0.001 && pHoriz.y < 0.04) {
+        float tableMask = smoothstep(0.014, -0.016, pHoriz.y);
+        float dHoriz = max(-pHoriz.y, 0.0);
+
+        // Dark moody indigo tabletop horizon fading into deep navy-black foreground & sides
+        float horizBand = exp(-dHoriz * 4.8);
+        float vignetteX = 0.24 + 0.76 * exp(-sq(pHoriz.x / (wScale * 4.8 + 0.42)));
+        vec3 floorBase = mix(
+          vec3(0.002, 0.007, 0.026),
+          vec3(0.032, 0.026, 0.125),
+          horizBand * (0.42 + 0.58 * vignetteX)
+        );
+        finalColor += floorBase * tableMask * u_floorReflect * (0.68 + 0.32 * exp(-dHoriz * 1.4));
+
+        // Reflections fade smoothly across the foot plane with ZERO horizontal step!
+        float depthFoot = max(-pFlame.y, 0.0);
+        float belowFoot = smoothstep(0.014, -0.048, pFlame.y);
+        float baseFlick = 1.0 + u_flicker * (0.040 * sin(t * 2.4) + 0.026 * sin(t * 4.7 + 1.1));
+        float rx = pFlame.x - sin(-t * u_riseSpeed * 1.60) * 0.007 * u_sway;
+
+        // Luminous electric cyan-cobalt vertical reflection column matching the reference floor!
+        float rxWide = rx / (wScale * (1.16 + depthFoot * 1.95));
+        float colRefl = exp(-sq(rxWide)) * exp(-depthFoot * 3.85) * belowFoot;
+        float shimmer = 1.0 + 0.022 * sin(depthFoot * 30.0 - t * 1.3 + rx * 6.0);
+
+        // Tight vivid cyan-white elliptical contact pool hugging the flame foot
+        float rxPool = rx / (wScale * 0.84);
+        float ryPool = pFlame.y / 0.022;
+        float contactOval = exp(-(sq(rxPool) + sq(ryPool)));
+
+        // Secondary bright electric sky-blue mirror pool spreading softly right beneath
+        float sheenOval = exp(-sq(rx / (wScale * 1.42)) - sq((pFlame.y + 0.010) / 0.042));
+
+        // Subtle velvety violet flank bounce under outer purple curls
+        float violetBounce = exp(-sq((abs(rx) - wScale * 0.88) / (wScale * 0.72)))
+                           * exp(-sq((pFlame.y + 0.008) / 0.046));
+        float reflPurple = exp(-sq(rx / (wScale * 1.55))) * exp(-sq((depthFoot - 0.048) / 0.068)) * belowFoot;
+
+        vec3 cobaltRefl = mix(u_colBase * vec3(0.16, 0.56, 1.12), u_colBase, 0.36);
+        finalColor += cobaltRefl * colRefl * shimmer * 0.72 * tableMask * u_floorReflect * u_density * baseFlick;
+        finalColor += mix(u_colBase, cobaltRefl, 0.35) * sheenOval * 0.48 * tableMask * u_floorReflect * u_density * baseFlick;
+        finalColor += mix(u_colBase, vec3(0.86, 0.99, 1.0), 0.56)
+                    * contactOval * 0.84 * tableMask * u_floorReflect * u_coreHeat * baseFlick;
+        finalColor += u_colVeil * (violetBounce * 0.22 + reflPurple * 0.14) * tableMask * u_floorReflect * u_density;
+      }
+
+      // 2. Volumetric Chromatic Silk Flame (drawn in front of distant dark horizon!)
+      if (pFlame.y > -0.06) {
+        finalColor += evalFlameCore(pFlame, t, 1.0);
+        finalColor += renderEmbers(pFlame, t);
+      }
+
+      // ---------------------------------------------------------------------
+      // Final Projection Color Grading (Exposure, Jewel Tone Map, Saturation)
+      // ---------------------------------------------------------------------
+      finalColor *= u_exposure;
+      finalColor = jewelToneMap(finalColor);
+
+      // Vibrancy / Saturation boost
+      float luma = dot(finalColor, vec3(0.2126, 0.7152, 0.0722));
+      finalColor = mix(vec3(luma), finalColor, u_saturation);
+
+      // Deep projector black contrast curve
+      finalColor = pow(max(finalColor, vec3(1e-5)), vec3(u_contrast));
+
+      // Subtle dither to eliminate 8-bit gradient banding on dark projections
+      float dither = (hash12(fragCoord + fract(t) * 100.0) - 0.5) / 255.0;
+      finalColor = clamp(finalColor + dither, 0.0, 1.0);
+
+      gl_FragColor = vec4(finalColor, 1.0);
+    }
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC (WebGL Setup, Uniform Sync, Presets & Studio HUD)   -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------------------------------------------------------------------
+      // Curated Ethereal Flame Presets (Silky Volumetric Fire + Calm Buoyancy)
+      // ---------------------------------------------------------------------
+      const PRESETS = {
+        etherealClassic: {
+          name: 'Ethereal Classic',
+          badge: 'Photo Match',
+          speed: 0.42,
+          riseSpeed: 0.62,
+          turbulence: 0.85,
+          textureDetail: 0.88,
+          silkiness: 0.72,
+          wind: 0.02,
+          sway: 0.48,
+          flicker: 0.22,
+          spread: 0.16,
+          height: 0.72,
+          floorY: 0.28,
+          density: 1.06,
+          coreHeat: 0.98,
+          floorReflect: 1.02,
+          colBase: '#1ec4ff',
+          colVeil: '#8f1eff',
+          colMid: '#ff4c2a',
+          colTip: '#ff7e18',
+          colorShift: 0.50,
+          saturation: 1.22,
+          bloom: 0.78,
+          exposure: 1.10,
+          contrast: 1.07,
+          sparkDensity: 0.62,
+          sparkSpeed: 0.34,
+          bokehAmount: 0.85,
+          resolutionScale: 1.0
+        },
+        hypnoticSlow: {
+          name: 'Hypnotic Slow',
+          badge: 'Ambient',
+          speed: 0.24,
+          riseSpeed: 0.42,
+          turbulence: 0.72,
+          textureDetail: 0.80,
+          silkiness: 0.82,
+          wind: 0.03,
+          sway: 0.56,
+          flicker: 0.16,
+          spread: 0.17,
+          height: 0.74,
+          floorY: 0.27,
+          density: 1.02,
+          coreHeat: 0.92,
+          floorReflect: 1.05,
+          colBase: '#1ebeff',
+          colVeil: '#8720ff',
+          colMid: '#ff5830',
+          colTip: '#ff8f28',
+          colorShift: 0.48,
+          saturation: 1.20,
+          bloom: 0.86,
+          exposure: 1.06,
+          contrast: 1.06,
+          sparkDensity: 0.45,
+          sparkSpeed: 0.22,
+          bokehAmount: 0.95,
+          resolutionScale: 1.0
+        },
+        wildNatural: {
+          name: 'Wild Natural',
+          badge: 'High Detail',
+          speed: 0.56,
+          riseSpeed: 0.80,
+          turbulence: 1.18,
+          textureDetail: 1.05,
+          silkiness: 0.60,
+          wind: -0.04,
+          sway: 0.62,
+          flicker: 0.38,
+          spread: 0.18,
+          height: 0.74,
+          floorY: 0.27,
+          density: 1.10,
+          coreHeat: 1.06,
+          floorReflect: 0.95,
+          colBase: '#2ad0ff',
+          colVeil: '#981eff',
+          colMid: '#ff521a',
+          colTip: '#ffab36',
+          colorShift: 0.53,
+          saturation: 1.18,
+          bloom: 0.72,
+          exposure: 1.10,
+          contrast: 1.08,
+          sparkDensity: 0.82,
+          sparkSpeed: 0.46,
+          bokehAmount: 0.72,
+          resolutionScale: 1.0
+        },
+        deepUltraviolet: {
+          name: 'Deep Ultraviolet',
+          badge: 'Mystic',
+          speed: 0.38,
+          riseSpeed: 0.56,
+          turbulence: 0.82,
+          textureDetail: 0.86,
+          silkiness: 0.78,
+          wind: 0.02,
+          sway: 0.52,
+          flicker: 0.22,
+          spread: 0.18,
+          height: 0.73,
+          floorY: 0.28,
+          density: 1.08,
+          coreHeat: 0.88,
+          floorReflect: 1.10,
+          colBase: '#18c6f2',
+          colVeil: '#7f18ff',
+          colMid: '#e11d84',
+          colTip: '#fb923c',
+          colorShift: 0.40,
+          saturation: 1.24,
+          bloom: 0.90,
+          exposure: 1.12,
+          contrast: 1.06,
+          sparkDensity: 0.55,
+          sparkSpeed: 0.30,
+          bokehAmount: 0.90,
+          resolutionScale: 1.0
+        },
+        amberSpirit: {
+          name: 'Amber Spirit',
+          badge: 'Warm Core',
+          speed: 0.46,
+          riseSpeed: 0.68,
+          turbulence: 0.96,
+          textureDetail: 0.92,
+          silkiness: 0.68,
+          wind: 0.0,
+          sway: 0.46,
+          flicker: 0.32,
+          spread: 0.17,
+          height: 0.72,
+          floorY: 0.27,
+          density: 1.08,
+          coreHeat: 1.12,
+          floorReflect: 0.90,
+          colBase: '#28a8ff',
+          colVeil: '#b824d8',
+          colMid: '#ff5210',
+          colTip: '#ffbe42',
+          colorShift: 0.62,
+          saturation: 1.16,
+          bloom: 0.75,
+          exposure: 1.06,
+          contrast: 1.07,
+          sparkDensity: 0.70,
+          sparkSpeed: 0.38,
+          bokehAmount: 0.75,
+          resolutionScale: 1.0
+        },
+        frozenPlasma: {
+          name: 'Frozen Plasma',
+          badge: 'Ionized',
+          speed: 0.40,
+          riseSpeed: 0.58,
+          turbulence: 0.80,
+          textureDetail: 0.84,
+          silkiness: 0.80,
+          wind: 0.0,
+          sway: 0.48,
+          flicker: 0.22,
+          spread: 0.16,
+          height: 0.73,
+          floorY: 0.28,
+          density: 1.06,
+          coreHeat: 1.05,
+          floorReflect: 1.12,
+          colBase: '#45dcff',
+          colVeil: '#4f46e5',
+          colMid: '#a855f7',
+          colTip: '#f472b6',
+          colorShift: 0.46,
+          saturation: 1.22,
+          bloom: 0.82,
+          exposure: 1.10,
+          contrast: 1.06,
+          sparkDensity: 0.58,
+          sparkSpeed: 0.32,
+          bokehAmount: 0.80,
+          resolutionScale: 1.0
+        }
+      };
+
+      // Slider definitions grouped by collapsible studio section
+      const SLIDER_SCHEMA = {
+        sectionMotion: [
+          { key: 'speed', label: 'Master Speed', min: 0.0, max: 2.0, step: 0.01, unit: 'x' },
+          { key: 'riseSpeed', label: 'Rise Velocity', min: 0.1, max: 2.0, step: 0.02 },
+          { key: 'turbulence', label: 'Turbulence / Curl', min: 0.1, max: 2.0, step: 0.02 },
+          { key: 'textureDetail', label: 'Fire Grain Texture', min: 0.0, max: 1.3, step: 0.02 },
+          { key: 'silkiness', label: 'Silk Edge Sharpness', min: 0.0, max: 1.0, step: 0.02 },
+          { key: 'sway', label: 'Organic Sway', min: 0.0, max: 1.8, step: 0.02 },
+          { key: 'wind', label: 'Wind Drift', min: -1.0, max: 1.0, step: 0.02 },
+          { key: 'flicker', label: 'Natural Flicker', min: 0.0, max: 1.2, step: 0.02 }
+        ],
+        sectionShape: [
+          { key: 'spread', label: 'Flame Width', min: 0.08, max: 0.55, step: 0.01 },
+          { key: 'height', label: 'Flame Height', min: 0.35, max: 1.10, step: 0.01 },
+          { key: 'floorY', label: 'Base Horizon Y', min: 0.0, max: 0.40, step: 0.01 },
+          { key: 'density', label: 'Burn Intensity', min: 0.3, max: 2.0, step: 0.02 },
+          { key: 'coreHeat', label: 'White-Hot Core', min: 0.0, max: 2.0, step: 0.05 },
+          { key: 'floorReflect', label: 'Floor Reflection', min: 0.0, max: 1.6, step: 0.02 }
+        ],
+        sectionColor: [
+          { key: 'colorShift', label: 'Cool ↔ Warm Balance', min: 0.0, max: 1.0, step: 0.01 },
+          { key: 'saturation', label: 'Vibrancy', min: 0.4, max: 1.6, step: 0.02 },
+          { key: 'bloom', label: 'Atmospheric Glow', min: 0.0, max: 1.6, step: 0.02 },
+          { key: 'exposure', label: 'Exposure', min: 0.4, max: 2.0, step: 0.02 },
+          { key: 'contrast', label: 'Black Level / Contrast', min: 0.7, max: 1.5, step: 0.02 }
+        ],
+        sectionSparks: [
+          { key: 'sparkDensity', label: 'Spark Density', min: 0.0, max: 1.5, step: 0.02 },
+          { key: 'sparkSpeed', label: 'Ember Rise Speed', min: 0.05, max: 1.6, step: 0.02 },
+          { key: 'bokehAmount', label: 'Bokeh Glow Orbs', min: 0.0, max: 1.5, step: 0.02 }
+        ],
+        sectionProjection: [
+          { key: 'resolutionScale', label: 'Render Resolution', min: 0.5, max: 1.75, step: 0.05, unit: 'x' }
+        ]
+      };
+
+      // Active state cloned from Ethereal Classic default
+      let activePresetKey = 'etherealClassic';
+      let state = Object.assign({}, PRESETS[activePresetKey]);
+      let isPaused = false;
+      let isCleanMode = false;
+      let isDrawerOpen = window.innerWidth >= 820;
+
+      // WebGL context & uniform state
+      let canvas, gl, program;
+      let uniforms = {};
+      let simTime = 0;
+      let lastFrameTime = 0;
+      let fpsFrames = 0;
+      let fpsLastCheck = 0;
+      let rafId = null;
+
+      // DOM registries
+      const sliderInputs = {};
+      const sliderValueEls = {};
+      const colorInputs = {};
+      let toastTimer = null;
+
+      // ---------------------------------------------------------------------
+      // Utility Functions
+      // ---------------------------------------------------------------------
+      function hexToVec3(hex) {
+        const clean = hex.replace('#', '');
+        const bigint = parseInt(clean, 16);
+        if (Number.isNaN(bigint)) return [1.0, 0.5, 0.2];
+        const r = ((bigint >> 16) & 255) / 255;
+        const g = ((bigint >> 8) & 255) / 255;
+        const b = (bigint & 255) / 255;
+        return [r, g, b];
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('opacity-0', 'translate-y-4');
+        el.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('opacity-100', 'translate-y-0');
+          el.classList.add('opacity-0', 'translate-y-4');
+        }, 2600);
+      }
+
+      function copyTextFallback(text) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.left = '-9999px';
+        textarea.style.top = '0';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        let success = false;
+        try {
+          success = document.execCommand('copy');
+        } catch (e) {
+          success = false;
+        }
+        document.body.removeChild(textarea);
+        return success;
+      }
+
+      // ---------------------------------------------------------------------
+      // WebGL Compilation & Setup
+      // ---------------------------------------------------------------------
+      function compileShader(type, source) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+          const info = gl.getShaderInfoLog(shader);
+          gl.deleteShader(shader);
+          throw new Error('Shader compilation failed: ' + info);
+        }
+        return shader;
+      }
+
+      function initWebGL() {
+        canvas = document.getElementById('glCanvas');
+        const opts = {
+          alpha: false,
+          antialias: false,
+          depth: false,
+          stencil: false,
+          powerPreference: 'high-performance',
+          preserveDrawingBuffer: false
+        };
+
+        gl = canvas.getContext('webgl', opts) || canvas.getContext('experimental-webgl', opts);
+        if (!gl) {
+          throw new Error('Unable to initialize WebGL context.');
+        }
+
+        const vsEl = document.getElementById('vertexShader');
+        const fsEl = document.getElementById('fragmentShader');
+        if (!fsEl) {
+          throw new Error('Required WebGL fragment shader element could not be found.');
+        }
+
+        const vsSource = vsEl
+          ? vsEl.textContent
+          : 'attribute vec2 a_position; void main() { gl_Position = vec4(a_position, 0.0, 1.0); }';
+        const fsSource = fsEl.textContent;
+
+        const vs = compileShader(gl.VERTEX_SHADER, vsSource);
+        const fs = compileShader(gl.FRAGMENT_SHADER, fsSource);
+
+        program = gl.createProgram();
+        gl.attachShader(program, vs);
+        gl.attachShader(program, fs);
+        gl.linkProgram(program);
+
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+          throw new Error('WebGL program link failed: ' + gl.getProgramInfoLog(program));
+        }
+
+        gl.useProgram(program);
+
+        // Fullscreen triangle-strip quad
+        const quadBuffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer);
+        gl.bufferData(
+          gl.ARRAY_BUFFER,
+          new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
+          gl.STATIC_DRAW
+        );
+
+        const posLoc = gl.getAttribLocation(program, 'a_position');
+        gl.enableVertexAttribArray(posLoc);
+        gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+        // Cache all uniform locations
+        const uniformNames = [
+          'u_resolution', 'u_time',
+          'u_riseSpeed', 'u_turbulence', 'u_textureDetail', 'u_silkiness', 'u_wind', 'u_sway', 'u_flicker',
+          'u_spread', 'u_height', 'u_floorY', 'u_density', 'u_coreHeat', 'u_floorReflect',
+          'u_colBase', 'u_colVeil', 'u_colMid', 'u_colTip',
+          'u_colorShift', 'u_saturation', 'u_bloom', 'u_exposure', 'u_contrast',
+          'u_sparkDensity', 'u_sparkSpeed', 'u_bokehAmount'
+        ];
+        uniformNames.forEach((name) => {
+          uniforms[name] = gl.getUniformLocation(program, name);
+        });
+
+        // Handle context loss cleanly for long-running projection setups
+        canvas.addEventListener('webglcontextlost', (e) => {
+          e.preventDefault();
+          if (rafId) cancelAnimationFrame(rafId);
+          showToast('WebGL context lost — waiting to restore...');
+        });
+        canvas.addEventListener('webglcontextrestored', () => {
+          initWebGL();
+          resizeCanvas();
+          startLoop();
+          showToast('WebGL context restored');
+        });
+      }
+
+      function resizeCanvas() {
+        if (!gl || !canvas) return;
+        const baseDpr = Math.min(window.devicePixelRatio || 1, 2);
+        const scale = Math.max(0.4, Math.min(2.2, state.resolutionScale));
+        const effectiveRatio = Math.min(baseDpr * scale, 2.5);
+
+        const width = Math.max(2, Math.floor(window.innerWidth * effectiveRatio));
+        const height = Math.max(2, Math.floor(window.innerHeight * effectiveRatio));
+
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width;
+          canvas.height = height;
+        }
+        gl.viewport(0, 0, canvas.width, canvas.height);
+      }
+
+      function uploadUniforms() {
+        gl.uniform2f(uniforms.u_resolution, canvas.width, canvas.height);
+        gl.uniform1f(uniforms.u_time, simTime);
+
+        gl.uniform1f(uniforms.u_riseSpeed, state.riseSpeed);
+        gl.uniform1f(uniforms.u_turbulence, state.turbulence);
+        gl.uniform1f(uniforms.u_textureDetail, state.textureDetail);
+        gl.uniform1f(uniforms.u_silkiness, state.silkiness);
+        gl.uniform1f(uniforms.u_wind, state.wind);
+        gl.uniform1f(uniforms.u_sway, state.sway);
+        gl.uniform1f(uniforms.u_flicker, state.flicker);
+
+        gl.uniform1f(uniforms.u_spread, state.spread);
+        gl.uniform1f(uniforms.u_height, state.height);
+        gl.uniform1f(uniforms.u_floorY, state.floorY);
+        gl.uniform1f(uniforms.u_density, state.density);
+        gl.uniform1f(uniforms.u_coreHeat, state.coreHeat);
+        gl.uniform1f(uniforms.u_floorReflect, state.floorReflect);
+
+        const cBase = hexToVec3(state.colBase);
+        const cVeil = hexToVec3(state.colVeil);
+        const cMid = hexToVec3(state.colMid);
+        const cTip = hexToVec3(state.colTip);
+
+        gl.uniform3f(uniforms.u_colBase, cBase[0], cBase[1], cBase[2]);
+        gl.uniform3f(uniforms.u_colVeil, cVeil[0], cVeil[1], cVeil[2]);
+        gl.uniform3f(uniforms.u_colMid, cMid[0], cMid[1], cMid[2]);
+        gl.uniform3f(uniforms.u_colTip, cTip[0], cTip[1], cTip[2]);
+
+        gl.uniform1f(uniforms.u_colorShift, state.colorShift);
+        gl.uniform1f(uniforms.u_saturation, state.saturation);
+        gl.uniform1f(uniforms.u_bloom, state.bloom);
+        gl.uniform1f(uniforms.u_exposure, state.exposure);
+        gl.uniform1f(uniforms.u_contrast, state.contrast);
+
+        gl.uniform1f(uniforms.u_sparkDensity, state.sparkDensity);
+        gl.uniform1f(uniforms.u_sparkSpeed, state.sparkSpeed);
+        gl.uniform1f(uniforms.u_bokehAmount, state.bokehAmount);
+      }
+
+      // ---------------------------------------------------------------------
+      // Main Render Loop (Strictly Time-Driven, Zero Pointer Influence)
+      // ---------------------------------------------------------------------
+      function renderFrame(now) {
+        rafId = requestAnimationFrame(renderFrame);
+
+        if (!lastFrameTime) lastFrameTime = now;
+        const dt = Math.min((now - lastFrameTime) * 0.001, 0.05);
+        lastFrameTime = now;
+
+        if (!isPaused) {
+          simTime += dt * state.speed;
+        }
+
+        uploadUniforms();
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+        // Update FPS readout every 500ms
+        fpsFrames++;
+        if (now - fpsLastCheck >= 500) {
+          const fps = Math.round((fpsFrames * 1000) / (now - fpsLastCheck));
+          const badge = document.getElementById('fpsBadge');
+          if (badge) badge.textContent = fps + ' FPS';
+          fpsFrames = 0;
+          fpsLastCheck = now;
+        }
+      }
+
+      function startLoop() {
+        if (rafId) cancelAnimationFrame(rafId);
+        lastFrameTime = performance.now();
+        fpsLastCheck = lastFrameTime;
+        fpsFrames = 0;
+        rafId = requestAnimationFrame(renderFrame);
+      }
+
+      // ---------------------------------------------------------------------
+      // Studio Controls Builder & State Binding
+      // ---------------------------------------------------------------------
+      function formatVal(val, unit) {
+        return Number(val).toFixed(2) + (unit || '');
+      }
+
+      function buildUI() {
+        // 1. Build Presets Grid
+        const presetGrid = document.getElementById('presetGrid');
+        presetGrid.innerHTML = '';
+        Object.keys(PRESETS).forEach((key) => {
+          const p = PRESETS[key];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.preset = key;
+          btn.className = 'preset-btn flex flex-col items-start rounded-lg border px-2.5 py-2 text-left transition active:scale-95';
+          btn.innerHTML = `
+            <span class="text-[11px] font-semibold text-slate-100">${p.name}</span>
+            <span class="text-[10px] text-zinc-400">${p.badge}</span>
+          `;
+          btn.addEventListener('click', () => applyPreset(key));
+          presetGrid.appendChild(btn);
+        });
+
+        // 2. Build Sliders dynamically per section
+        Object.keys(SLIDER_SCHEMA).forEach((sectionId) => {
+          const container = document.getElementById(sectionId);
+          if (!container) return;
+          container.innerHTML = '';
+
+          SLIDER_SCHEMA[sectionId].forEach((cfg) => {
+            const row = document.createElement('div');
+            row.className = 'space-y-1';
+
+            const header = document.createElement('div');
+            header.className = 'flex items-center justify-between';
+
+            const label = document.createElement('label');
+            label.htmlFor = 'ctrl_' + cfg.key;
+            label.className = 'text-[11px] text-zinc-300';
+            label.textContent = cfg.label;
+
+            const valueEl = document.createElement('span');
+            valueEl.className = 'font-mono-num text-[11px] text-sky-300';
+            valueEl.textContent = formatVal(state[cfg.key], cfg.unit);
+
+            header.appendChild(label);
+            header.appendChild(valueEl);
+
+            const input = document.createElement('input');
+            input.id = 'ctrl_' + cfg.key;
+            input.type = 'range';
+            input.className = 'studio-slider';
+            input.min = cfg.min;
+            input.max = cfg.max;
+            input.step = cfg.step;
+            input.value = state[cfg.key];
+
+            input.addEventListener('input', () => {
+              const num = parseFloat(input.value);
+              state[cfg.key] = num;
+              valueEl.textContent = formatVal(num, cfg.unit);
+              if (cfg.key === 'resolutionScale') {
+                resizeCanvas();
+              }
+            });
+
+            row.appendChild(header);
+            row.appendChild(input);
+            container.appendChild(row);
+
+            sliderInputs[cfg.key] = input;
+            sliderValueEls[cfg.key] = { el: valueEl, unit: cfg.unit };
+          });
+        });
+
+        // 3. Bind Color Pickers
+        ['colBase', 'colVeil', 'colMid', 'colTip'].forEach((key) => {
+          const el = document.getElementById(key);
+          if (!el) return;
+          el.value = state[key];
+          el.addEventListener('input', () => {
+            state[key] = el.value;
+          });
+          colorInputs[key] = el;
+        });
+
+        syncUIWithState();
+      }
+
+      function syncUIWithState() {
+        Object.keys(sliderInputs).forEach((key) => {
+          if (state[key] !== undefined) {
+            sliderInputs[key].value = state[key];
+            const meta = sliderValueEls[key];
+            meta.el.textContent = formatVal(state[key], meta.unit);
+          }
+        });
+
+        Object.keys(colorInputs).forEach((key) => {
+          if (state[key]) {
+            colorInputs[key].value = state[key];
+          }
+        });
+
+        // Highlight active preset button
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+          const isActive = btn.dataset.preset === activePresetKey;
+          btn.classList.toggle('border-sky-400/60', isActive);
+          btn.classList.toggle('bg-sky-500/15', isActive);
+          btn.classList.toggle('border-white/8', !isActive);
+          btn.classList.toggle('bg-black/35', !isActive);
+          btn.classList.toggle('hover:border-white/20', !isActive);
+          btn.classList.toggle('hover:bg-white/5', !isActive);
+        });
+      }
+
+      function applyPreset(key) {
+        if (!PRESETS[key]) return;
+        activePresetKey = key;
+        state = Object.assign({}, PRESETS[key]);
+        syncUIWithState();
+        resizeCanvas();
+        showToast('Preset: ' + PRESETS[key].name);
+      }
+
+      // ---------------------------------------------------------------------
+      // Drawer, Projection Mode, Pause & Fullscreen Controls
+      // ---------------------------------------------------------------------
+      function updateDrawerVisibility() {
+        const drawer = document.getElementById('controlDrawer');
+        const toolbar = document.getElementById('floatingToolbar');
+        if (isDrawerOpen) {
+          drawer.classList.remove('translate-x-[120%]', 'opacity-0', 'pointer-events-none');
+          toolbar.classList.add('opacity-0', 'pointer-events-none');
+        } else {
+          drawer.classList.add('translate-x-[120%]', 'opacity-0', 'pointer-events-none');
+          toolbar.classList.remove('opacity-0', 'pointer-events-none');
+        }
+      }
+
+      function toggleCleanMode(forceState) {
+        isCleanMode = typeof forceState === 'boolean' ? forceState : !isCleanMode;
+        document.body.classList.toggle('projection-clean', isCleanMode);
+        if (isCleanMode) {
+          showToast('Clean Projection Mode — press H or tap top-right corner to restore UI');
+        } else {
+          showToast('Studio Controls Restored');
+        }
+      }
+
+      function togglePause() {
+        isPaused = !isPaused;
+        document.getElementById('playPauseLabel').textContent = isPaused ? 'Resume' : 'Pause';
+        document.getElementById('iconQuickPause').classList.toggle('hidden', isPaused);
+        document.getElementById('iconQuickPlay').classList.toggle('hidden', !isPaused);
+        showToast(isPaused ? 'Animation Paused' : 'Animation Playing');
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          const req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+          if (req) {
+            Promise.resolve(req.call(document.documentElement)).catch(() => {
+              showToast('Fullscreen blocked by embed frame');
+            });
+          } else {
+            showToast('Fullscreen not supported on this browser');
+          }
+        } else {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) exit.call(document);
+        }
+      }
+
+      function bindActions() {
+        document.getElementById('btnToggleDrawer').addEventListener('click', () => {
+          isDrawerOpen = true;
+          updateDrawerVisibility();
+        });
+
+        document.getElementById('btnCloseDrawer').addEventListener('click', () => {
+          isDrawerOpen = false;
+          updateDrawerVisibility();
+        });
+
+        document.getElementById('btnCleanModeTop').addEventListener('click', () => toggleCleanMode(true));
+        document.getElementById('btnDrawerClean').addEventListener('click', () => toggleCleanMode(true));
+        document.getElementById('restoreHotspot').addEventListener('click', () => toggleCleanMode(false));
+
+        document.getElementById('btnPlayPause').addEventListener('click', togglePause);
+        document.getElementById('btnQuickPause').addEventListener('click', togglePause);
+
+        document.getElementById('btnFullscreen').addEventListener('click', toggleFullscreen);
+        document.getElementById('btnFullscreenTop').addEventListener('click', toggleFullscreen);
+
+        document.getElementById('btnReset').addEventListener('click', () => {
+          applyPreset(activePresetKey);
+        });
+
+        // Export Preset JSON
+        document.getElementById('btnCopyConfig').addEventListener('click', () => {
+          const exportObj = {};
+          Object.keys(PRESETS.etherealClassic).forEach((k) => {
+            if (k !== 'name' && k !== 'badge') {
+              exportObj[k] = state[k];
+            }
+          });
+          const json = JSON.stringify(exportObj, null, 2);
+          const ok = copyTextFallback(json);
+          showToast(ok ? 'Preset JSON copied to clipboard!' : 'Could not copy automatically');
+        });
+
+        // Import Preset JSON toggle & apply
+        const importBox = document.getElementById('importBox');
+        const importTextarea = document.getElementById('importTextarea');
+        document.getElementById('btnImportToggle').addEventListener('click', () => {
+          importBox.classList.toggle('hidden');
+          if (!importBox.classList.contains('hidden')) {
+            importTextarea.focus();
+          }
+        });
+
+        document.getElementById('btnApplyImport').addEventListener('click', () => {
+          try {
+            const parsed = JSON.parse(importTextarea.value.trim());
+            let appliedCount = 0;
+            Object.keys(parsed).forEach((k) => {
+              if (k in state && k !== 'name' && k !== 'badge') {
+                state[k] = parsed[k];
+                appliedCount++;
+              }
+            });
+            if (appliedCount === 0) throw new Error('No valid settings found');
+            activePresetKey = '';
+            syncUIWithState();
+            resizeCanvas();
+            importBox.classList.add('hidden');
+            importTextarea.value = '';
+            showToast('Imported ' + appliedCount + ' settings');
+          } catch (err) {
+            showToast('Invalid JSON format');
+          }
+        });
+
+        // Keyboard shortcuts for live projection operators
+        window.addEventListener('keydown', (e) => {
+          if (e.target && (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT')) {
+            return;
+          }
+          if (e.code === 'KeyH') {
+            e.preventDefault();
+            toggleCleanMode();
+          } else if (e.code === 'Space') {
+            e.preventDefault();
+            togglePause();
+          } else if (e.code === 'KeyF') {
+            e.preventDefault();
+            toggleFullscreen();
+          }
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+      }
+
+      // ---------------------------------------------------------------------
+      // Initialize Application on Window Load
+      // ---------------------------------------------------------------------
+      window.onload = function () {
+        try {
+          initWebGL();
+          buildUI();
+          bindActions();
+          updateDrawerVisibility();
+          resizeCanvas();
+          startLoop();
+        } catch (err) {
+          console.error(err);
+          const errBox = document.getElementById('webglError');
+          const errMsg = document.getElementById('webglErrorMsg');
+          if (errMsg) errMsg.textContent = err.message || 'WebGL initialization error.';
+          if (errBox) errBox.classList.remove('hidden');
+        }
+      };
+    })();
+  </script>
+</body>
+</html>
