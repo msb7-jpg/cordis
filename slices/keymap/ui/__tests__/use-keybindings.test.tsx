@@ -48,4 +48,29 @@ describe('useKeybindings ESC hierarchy', () => {
       popper.remove();
     });
   });
+
+  it('suppresses OPEN_KEYMAP when focused inside a Monaco editor or when a modal is open', async () => {
+    const onAction = mock(() => {});
+    await renderInHappyDom(<KeybindingHarness onAction={onAction} />, () => {
+      const monacoRoot = document.createElement('div');
+      monacoRoot.className = 'monaco-editor';
+      const inner = document.createElement('div');
+      monacoRoot.appendChild(inner);
+      document.body.appendChild(monacoRoot);
+
+      inner.dispatchEvent(
+        new KeyboardEvent('keydown', { key: '/', code: 'Slash', ctrlKey: true, bubbles: true, cancelable: true }),
+      );
+      expect(onAction).not.toHaveBeenCalled();
+      monacoRoot.remove();
+    });
+
+    const onActionModal = mock(() => {});
+    await renderInHappyDom(<KeybindingHarness isModalOpen={true} onAction={onActionModal} />, () => {
+      window.dispatchEvent(
+        new KeyboardEvent('keydown', { key: '/', code: 'Slash', ctrlKey: true, bubbles: true, cancelable: true }),
+      );
+      expect(onActionModal).not.toHaveBeenCalled();
+    });
+  });
 });
