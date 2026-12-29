@@ -25,6 +25,7 @@ interface StudioActionDeps {
   allBooks: BibleBookSummary[];
   selectedRange: VerseRangeBounds | null;
   liveVerseNumber: number | null;
+  isSameChapterLive?: boolean;
   totalVerses: number;
   targetReferenceLabel: string;
   parsedChapter?: number;
@@ -40,6 +41,7 @@ interface StudioActionDeps {
   openChapter: (bookNumber: number, chapter: number, opts?: OpenChapterOptions) => Promise<void>;
   onSelectWorkspaceLookup: (lookup: BibleLookupResponse, focusVerseIndex?: number) => void;
   onProjectLookup: (lookup: BibleLookupResponse, verseIndex: number) => void;
+  onNavigateLiveSlide?: (slideIndex: number) => void;
   onChangeDualVersion: (nextDual: string | null) => void;
   onAddReferenceToLiturgy: (reference: string) => void;
 }
@@ -77,8 +79,12 @@ export function buildBibleStudioActions(deps: StudioActionDeps) {
         );
         deps.setOptimisticLiveVerse?.(nextVerse);
         deps.selectSingleVerse(nextVerse);
-        deps.onSelectWorkspaceLookup(currentLookup, nextIndex);
-        deps.onProjectLookup(currentLookup, nextIndex);
+        if (deps.isSameChapterLive && deps.onNavigateLiveSlide) {
+          deps.onNavigateLiveSlide(nextIndex);
+        } else {
+          deps.onSelectWorkspaceLookup(currentLookup, nextIndex);
+          deps.onProjectLookup(currentLookup, nextIndex);
+        }
         return;
       }
       const nextChapter = activeChapter + delta;

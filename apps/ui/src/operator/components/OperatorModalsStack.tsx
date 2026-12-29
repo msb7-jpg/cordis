@@ -127,6 +127,7 @@ export function OperatorModalsStack({
         onClose={() => controller.setIsBibleStudioOpen(false)}
         onSelectWorkspaceLookup={controller.handleSelectBible}
         onProjectLookup={controller.handleProjectBibleVerse}
+        onNavigateLiveSlide={slideIndex => dispatch({ type: 'NAV_GOTO', slideIndex })}
         onAddToLiturgy={controller.handleAddBibleToLiturgy}
         onChangeDualVersion={nextDual => {
           void controller.handleChangeDualVersion(nextDual);
