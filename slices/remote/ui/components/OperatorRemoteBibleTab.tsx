@@ -1,25 +1,22 @@
 /**
  * @module slices/remote/ui/components/OperatorRemoteBibleTab
- * @description Aba de Bíblia inteligente do console remoto móvel com projeção imediata e controles de versículo.
+ * @description Aba de Bíblia inteligente minimalista e em largura total do console remoto móvel.
  */
 
-import { ChevronLeft, ChevronRight } from '@ui/components/ui/icons';
+import { useSignal } from '@preact/signals-react';
 import type { ActionCommand, ScreenState } from '@cordis/core';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
 import { BibleSearchExplorer } from '@slices/bible/ui/components/BibleSearchExplorer';
 import { FrozenIndicatorIcon } from '@slices/navigation/ui/components/FrozenIndicatorIcon';
 import { useFrozenSnapshot } from '@slices/navigation/ui/store/frozen-snapshot-store';
-import { Button } from '@ui/components/ui/button';
-import { Surface } from '@ui/components/ui/surface';
+import { LiveIndicator } from '@ui/components/ui/live-indicator';
 
 /**
  * Propriedades da aba bíblica do controle remoto móvel.
  */
 interface OperatorRemoteBibleTabProps {
   state?: ScreenState;
-  feedback: string | null;
   dispatch: (command: ActionCommand) => void;
-  onSetFeedback: (message: string) => void;
   onAddBibleItem: (reference: string, version: string) => void;
 }
 
@@ -52,69 +49,48 @@ function projectBibleLookup(
 }
 
 /**
- * Renderiza o explorador bíblico móvel com faixa "No ar" e navegação rápida Anterior/Próximo.
+ * Renderiza o explorador bíblico móvel em largura total com indicador ao vivo minimalista.
  */
-export function OperatorRemoteBibleTab({
-  state,
-  feedback,
-  dispatch,
-  onSetFeedback,
-  onAddBibleItem,
-}: OperatorRemoteBibleTabProps) {
+export function OperatorRemoteBibleTab({ state, dispatch, onAddBibleItem }: OperatorRemoteBibleTabProps) {
+  const liturgyNotice = useSignal<string | null>(null);
   const frozenSnapshot = useFrozenSnapshot();
   const isBibleFrozen = frozenSnapshot?.mode === 'BIBLE';
+
+  const handleAddBibleItem = (reference: string, version: string) => {
+    onAddBibleItem(reference, version);
+    liturgyNotice.value = `Adicionado ao roteiro: ${reference}`;
+    window.setTimeout(() => {
+      if (liturgyNotice.value === `Adicionado ao roteiro: ${reference}`) {
+        liturgyNotice.value = null;
+      }
+    }, 2500);
+  };
 
   return (
     <div className="flex flex-col gap-3">
       {state?.mode === 'BIBLE' && (
-        <Surface
-          tone="base"
-          border="all"
-          radius="lg"
-          padding="sm"
-          gap="sm"
-          className="flex items-center justify-between"
+        <div
+          data-testid="remote-bible-live-strip"
+          className="flex min-w-0 items-center justify-between gap-2 text-caption text-live-foreground"
         >
-          <div className="flex min-w-0 flex-col">
-            <span className="flex items-center gap-1.5 truncate text-xs font-semibold text-live-foreground">
-              <span className="truncate">{state.foreground.reference || state.foreground.title}</span>
-              {isBibleFrozen && <FrozenIndicatorIcon className="h-3 w-3" />}
+          <span className="flex min-w-0 items-center gap-1.5">
+            <LiveIndicator variant="dot" />
+            <span className="truncate font-mono font-medium">
+              {state.foreground.reference || state.foreground.title}
             </span>
-            <span className="truncate text-2xs text-muted-foreground">No ar — toque para trocar versículo</span>
-          </div>
-          <div className="flex shrink-0 items-center gap-1.5">
-            <Button
-              size="icon-lg"
-              variant="secondary"
-              aria-label="Versículo anterior"
-              onClick={() => dispatch({ type: 'NAV_PREV' })}
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <Button
-              size="icon-lg"
-              variant="secondary"
-              aria-label="Próximo versículo"
-              onClick={() => dispatch({ type: 'NAV_NEXT' })}
-            >
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
-        </Surface>
+            {isBibleFrozen && <FrozenIndicatorIcon className="h-3 w-3 shrink-0" />}
+          </span>
+        </div>
       )}
       <BibleSearchExplorer
         layout="mobile"
         liveReference={state?.mode === 'BIBLE' ? state.foreground.reference : null}
         onProjectLookup={(lookup, verseIndex) => {
           projectBibleLookup(lookup, verseIndex, dispatch);
-          onSetFeedback(`Projetado: ${lookup.reference}`);
         }}
-        onAddVerseToLiturgy={(reference, version) => {
-          onAddBibleItem(reference, version);
-          onSetFeedback(`Adicionado ao roteiro: ${reference}`);
-        }}
+        onAddVerseToLiturgy={handleAddBibleItem}
       />
-      {feedback && <span className="text-xs text-live-foreground">{feedback}</span>}
+      {liturgyNotice.value && <span className="text-caption text-muted-foreground">{liturgyNotice.value}</span>}
     </div>
   );
 }

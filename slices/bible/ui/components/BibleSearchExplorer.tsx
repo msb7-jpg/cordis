@@ -68,11 +68,9 @@ function VerseSuggestionList({
                 className="min-w-0 flex-1"
               >
                 <span className="flex min-w-0 flex-col gap-1 text-left">
-                  <span className="flex items-center gap-1.5">
-                    <Badge variant="secondary" size="xs">
-                      {item.reference}
-                    </Badge>
-                  </span>
+                  <Badge variant="secondary" size="xs" className="w-fit">
+                    {item.reference}
+                  </Badge>
                   <span className="line-clamp-2 text-caption leading-relaxed text-foreground-soft">{item.text}</span>
                 </span>
               </Button>
@@ -111,16 +109,8 @@ export function BibleSearchExplorer({
   const hasSearch = explorer.searchQuery.trim().length > 0;
   const versions = explorer.versions.length > 0 ? explorer.versions : [{ id: 'ACF', abbrev: 'ACF' }];
 
-  return (
-    <Surface
-      tone="base-subtle"
-      border="all"
-      radius="lg"
-      padding="sm"
-      gap="sm"
-      data-testid={`bible-explorer-${layout}`}
-      className="flex flex-col"
-    >
+  const content = (
+    <>
       <div className="flex items-center gap-2">
         <SearchInput
           size={isMobile ? 'xl' : 'sm'}
@@ -144,7 +134,7 @@ export function BibleSearchExplorer({
       </div>
 
       {hasSearch ? (
-        <div className="flex max-h-72 flex-col gap-2 overflow-y-auto pr-0.5">
+        <div className={isMobile ? 'flex flex-col gap-2' : 'flex max-h-72 flex-col gap-2 overflow-y-auto pr-0.5'}>
           {explorer.suggestedBooks.length > 0 && (
             <div className="flex flex-wrap items-center gap-1">
               {explorer.isAmbiguousBook && (
@@ -201,6 +191,24 @@ export function BibleSearchExplorer({
           onOpenChapter={(book, chapter, projectFirst) => void explorer.openChapter(book, chapter, projectFirst)}
         />
       )}
+    </>
+  );
+
+  return isMobile ? (
+    <div data-testid="bible-explorer-mobile" className="flex w-full flex-col gap-3">
+      {content}
+    </div>
+  ) : (
+    <Surface
+      tone="base-subtle"
+      border="all"
+      radius="lg"
+      padding="sm"
+      gap="sm"
+      data-testid="bible-explorer-desktop"
+      className="flex flex-col"
+    >
+      {content}
     </Surface>
   );
 }

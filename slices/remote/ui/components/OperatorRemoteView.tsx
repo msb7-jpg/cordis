@@ -141,7 +141,13 @@ export function OperatorRemoteView({
         </Button>
       </Surface>
 
-      <main className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden p-4">
+      <main
+        className={
+          activeTab.value === 'bible'
+            ? 'flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden px-3 py-3'
+            : 'flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden p-4'
+        }
+      >
         <PresencePanel
           contentKey={activeTab.value}
           direction="up"
@@ -159,7 +165,12 @@ export function OperatorRemoteView({
                 dispatch={dispatch}
               />
             ) : (
-              <OperatorRemoteSecondaryTabs activeTab={activeTab.value} state={state} dispatch={dispatch} />
+              <OperatorRemoteSecondaryTabs
+                activeTab={activeTab.value}
+                state={state}
+                stageState={stageState}
+                dispatch={dispatch}
+              />
             )}
           </div>
         </PresencePanel>
