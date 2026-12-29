@@ -4,7 +4,19 @@
  */
 
 import { useSignal } from '@preact/signals-react';
-import { Pause, Play, Radio, RotateCcw, Tv } from '@ui/components/ui/icons';
+import {
+  BookOpen,
+  Clock,
+  FileText,
+  Film,
+  Music,
+  Pause,
+  Play,
+  Presentation,
+  Radio,
+  RotateCcw,
+  Tv,
+} from '@ui/components/ui/icons';
 import type { ActionCommand, ScreenState } from '@cordis/core';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
@@ -32,21 +44,14 @@ interface OperatorRemoteLiturgyTabProps {
   dispatch: (command: ActionCommand) => void;
 }
 
-const LITURGY_TYPE_LABELS: Record<LiturgyItem['type'], string> = {
-  SONG: 'Música',
-  BIBLE: 'Bíblia',
-  PPTX: 'Apresentação',
-  TEXT: 'Texto',
-  MEDIA: 'Mídia',
-  COUNTDOWN: 'Cronômetro',
+const LITURGY_TYPE_META: Record<LiturgyItem['type'], { label: string; icon: typeof Music }> = {
+  SONG: { label: 'Música', icon: Music },
+  BIBLE: { label: 'Bíblia', icon: BookOpen },
+  PPTX: { label: 'Apresentação', icon: Presentation },
+  TEXT: { label: 'Texto', icon: FileText },
+  MEDIA: { label: 'Mídia', icon: Film },
+  COUNTDOWN: { label: 'Cronômetro', icon: Clock },
 };
-
-function getLiturgySubtitle(item: LiturgyItem, supported: boolean): string {
-  if (item.type === 'COUNTDOWN') {
-    return `${Math.round((item.targetDurationSeconds || 300) / 60)} min cronometrados`;
-  }
-  return `${LITURGY_TYPE_LABELS[item.type]}${!supported ? ' · projete pela cabine' : ''}`;
-}
 
 function RemoteCountdownControls({
   item,
@@ -119,6 +124,13 @@ export function OperatorRemoteLiturgyTab({ liturgy, state, stageState, dispatch 
         const isLiveCountdown =
           item.type === 'COUNTDOWN' && isLive && Boolean(activeTimer?.startedAt && activeTimer.label === item.title);
 
+        const typeMeta = LITURGY_TYPE_META[item.type];
+        const TypeIcon = typeMeta.icon;
+        const typeLabel =
+          item.type === 'COUNTDOWN'
+            ? `${Math.round((item.targetDurationSeconds || 300) / 60)} min cronometrados`
+            : typeMeta.label;
+
         return (
           <Card
             key={item.id}
@@ -127,50 +139,52 @@ export function OperatorRemoteLiturgyTab({ liturgy, state, stageState, dispatch 
             gap="sm"
             className="flex items-center justify-between"
           >
-            <div className="flex min-w-0 flex-col">
-              <span className="flex items-center gap-1.5 truncate text-sm font-semibold text-foreground-strong">
-                <span className="truncate">{item.title}</span>
-                {isFrozenItem && <FrozenIndicatorIcon className="h-3.5 w-3.5 shrink-0" />}
-              </span>
-              <span className="flex items-center gap-1.5 text-caption text-muted-foreground">
-                <span>{getLiturgySubtitle(item, supported)}</span>
-                {isLive && <LiveIndicator variant="dot" />}
-              </span>
-            </div>
-            {isLiveCountdown ? (
-              <RemoteCountdownControls
-                item={item}
-                isRunning={Boolean(activeTimer?.isRunning)}
-                onTrackItem={() => {
-                  lastProjectedItemId.value = item.id;
-                  feedbackError.value = null;
-                }}
-                onError={msg => {
-                  feedbackError.value = msg;
-                }}
+            <div className="flex min-w-0 items-center gap-2.5">
+              <TypeIcon
+                aria-label={typeLabel}
+                className={isLive ? 'h-4 w-4 shrink-0 text-live-foreground' : 'h-4 w-4 shrink-0 text-muted-foreground'}
+                strokeWidth={1.75}
               />
-            ) : (
-              <Button
-                size="icon-sm"
-                variant={isLive ? 'positive' : 'secondary'}
-                disabled={!supported}
-                aria-label={isLive ? `No ar: ${item.title}` : `Projetar ${item.title}`}
-                title={isLive ? 'No ar (toque para reiniciar)' : 'Projetar'}
-                onClick={() => {
-                  feedbackError.value = null;
-                  lastProjectedItemId.value = item.id;
-                  void projectRemoteLiturgyItem(item, dispatch)
-                    .then(projected => {
-                      if (!projected) feedbackError.value = `Não foi possível projetar "${item.title}".`;
-                    })
-                    .catch(() => {
-                      feedbackError.value = `Erro ao carregar "${item.title}".`;
-                    });
-                }}
-              >
-                {isLive ? <Radio className="h-3.5 w-3.5" /> : <Tv className="h-3.5 w-3.5" />}
-              </Button>
-            )}
+              <span className="truncate text-sm font-semibold text-foreground-strong">{item.title}</span>
+              {isFrozenItem && <FrozenIndicatorIcon className="h-3.5 w-3.5 shrink-0" />}
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              {isLive && <LiveIndicator variant="dot" />}
+              {isLiveCountdown ? (
+                <RemoteCountdownControls
+                  item={item}
+                  isRunning={Boolean(activeTimer?.isRunning)}
+                  onTrackItem={() => {
+                    lastProjectedItemId.value = item.id;
+                    feedbackError.value = null;
+                  }}
+                  onError={msg => {
+                    feedbackError.value = msg;
+                  }}
+                />
+              ) : (
+                <Button
+                  size="icon-sm"
+                  variant={isLive ? 'positive' : 'secondary'}
+                  disabled={!supported}
+                  aria-label={isLive ? `No ar: ${item.title}` : `Projetar ${item.title}`}
+                  title={isLive ? 'No ar (toque para reiniciar)' : supported ? 'Projetar' : 'Projete pela cabine'}
+                  onClick={() => {
+                    feedbackError.value = null;
+                    lastProjectedItemId.value = item.id;
+                    void projectRemoteLiturgyItem(item, dispatch)
+                      .then(projected => {
+                        if (!projected) feedbackError.value = `Não foi possível projetar "${item.title}".`;
+                      })
+                      .catch(() => {
+                        feedbackError.value = `Erro ao carregar "${item.title}".`;
+                      });
+                  }}
+                >
+                  {isLive ? <Radio className="h-3.5 w-3.5" /> : <Tv className="h-3.5 w-3.5" />}
+                </Button>
+              )}
+            </div>
           </Card>
         );
       })}
