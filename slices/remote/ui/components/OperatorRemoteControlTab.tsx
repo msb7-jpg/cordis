@@ -31,9 +31,11 @@ export function OperatorRemoteControlTab({
     ? 'Blackout'
     : state.outputControl.freeze
       ? 'Congelado'
-      : state.outputControl.clearText
-        ? 'Texto oculto'
-        : 'Ao vivo';
+      : state.outputControl.showWallpaper
+        ? 'Papel de parede'
+        : state.outputControl.clearText
+          ? 'Texto oculto'
+          : 'Ao vivo';
   const statusClass =
     state.outputControl.blackout || state.outputControl.clearText
       ? 'font-mono text-muted-foreground'
