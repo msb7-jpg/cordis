@@ -6,6 +6,7 @@
 import { FrozenIndicatorIcon } from '@slices/navigation/ui/components/FrozenIndicatorIcon';
 import { useFrozenSnapshot } from '@slices/navigation/ui/store/frozen-snapshot-store';
 import { Card } from '@ui/components/ui/card';
+import { SlidingHighlight, SlidingHighlightScope } from '@ui/components/ui/motion/SlidingHighlight';
 import { Surface } from '@ui/components/ui/surface';
 import type { BibleLookupResponse, BibleVerse } from '../../contracts/bible-contracts';
 import { useBibleVersionsQuery } from '../queries/bible-queries';
@@ -35,6 +36,7 @@ function BibleVerseRowCard({
   secondaryVerse,
   dualVersion,
   variant,
+  isLive,
   isDimmed,
   isFrozen,
   onClick,
@@ -45,13 +47,13 @@ function BibleVerseRowCard({
   secondaryVerse?: BibleVerse;
   dualVersion?: string;
   variant: 'positive' | 'selected' | 'active' | 'muted' | 'ghost' | 'default';
+  isLive: boolean;
   isDimmed: boolean;
   isFrozen: boolean;
   onClick: (isShiftKey: boolean) => void;
   onDoubleClick: () => void;
   onDragStart: (event: React.DragEvent<HTMLDivElement>) => void;
 }) {
-  const isLive = variant === 'positive';
   const textToneClass = isLive
     ? 'text-foreground-strong'
     : isDimmed
@@ -68,9 +70,10 @@ function BibleVerseRowCard({
       onDragStart={onDragStart}
       onClick={event => onClick(event.shiftKey)}
       onDoubleClick={onDoubleClick}
-      className="group flex items-start"
+      className="group relative flex items-start"
     >
-      <span className="flex min-w-0 flex-1 items-start gap-3 text-left">
+      {isLive && <SlidingHighlight layoutId="live-verse" tone="positive" radius="xl" />}
+      <span className="relative z-10 flex min-w-0 flex-1 items-start gap-3 text-left">
         <span className="w-6 shrink-0 pt-0.5 font-mono text-xs tabular-nums text-subtle-foreground">
           {String(verseItem.verse).padStart(2, '0')}
         </span>
@@ -129,42 +132,45 @@ export function BibleVerseGrid(props: BibleVerseGridProps) {
         onChangeDualVersion={props.onChangeDualVersion}
       />
 
-      {activeBible.verses.map((verseItem, index) => {
-        const isCurrentLive = Boolean(isLiveOnScreen && activeSlideIndex === index);
-        const isInRange = range.isVerseInRange(verseItem.verse);
-        const variant = isCurrentLive ? 'positive' : isInRange || focusedIndex === index ? 'muted' : 'ghost';
-        return (
-          <BibleVerseRowCard
-            key={verseItem.id}
-            verseItem={verseItem}
-            secondaryVerse={secondaryByVerse.get(verseItem.verse)}
-            dualVersion={activeBible.dualVersion}
-            variant={variant}
-            isDimmed={Boolean(isLiveOnScreen && !isCurrentLive)}
-            isFrozen={isChapterFrozen && frozenSnapshot?.slideIndex === index}
-            onClick={shift => {
-              props.onSelectVerse?.(index);
-              if (shift) range.extendTo(verseItem.verse, maxVerse);
-              else range.selectSingle(verseItem.verse);
-            }}
-            onDoubleClick={() => props.onProjectVerse?.(index)}
-            onDragStart={event => {
-              const dragRef = resolveBibleDragReference(
-                activeBible.book,
-                activeBible.chapter,
-                verseItem.verse,
-                range.selectedRange,
-                maxVerse,
-              );
-              writeBibleDragData(event.dataTransfer, {
-                reference: dragRef,
-                version: activeBible.version,
-                dualVersion: effectiveDualVersion,
-              });
-            }}
-          />
-        );
-      })}
+      <SlidingHighlightScope scopeId="bible-verse-grid">
+        {activeBible.verses.map((verseItem, index) => {
+          const isCurrentLive = Boolean(isLiveOnScreen && activeSlideIndex === index);
+          const isInRange = range.isVerseInRange(verseItem.verse);
+          const variant = isCurrentLive ? 'ghost' : isInRange || focusedIndex === index ? 'muted' : 'ghost';
+          return (
+            <BibleVerseRowCard
+              key={verseItem.id}
+              verseItem={verseItem}
+              secondaryVerse={secondaryByVerse.get(verseItem.verse)}
+              dualVersion={activeBible.dualVersion}
+              variant={variant}
+              isLive={isCurrentLive}
+              isDimmed={Boolean(isLiveOnScreen && !isCurrentLive)}
+              isFrozen={isChapterFrozen && frozenSnapshot?.slideIndex === index}
+              onClick={shift => {
+                props.onSelectVerse?.(index);
+                if (shift) range.extendTo(verseItem.verse, maxVerse);
+                else range.selectSingle(verseItem.verse);
+              }}
+              onDoubleClick={() => props.onProjectVerse?.(index)}
+              onDragStart={event => {
+                const dragRef = resolveBibleDragReference(
+                  activeBible.book,
+                  activeBible.chapter,
+                  verseItem.verse,
+                  range.selectedRange,
+                  maxVerse,
+                );
+                writeBibleDragData(event.dataTransfer, {
+                  reference: dragRef,
+                  version: activeBible.version,
+                  dualVersion: effectiveDualVersion,
+                });
+              }}
+            />
+          );
+        })}
+      </SlidingHighlightScope>
     </div>
   );
 }
