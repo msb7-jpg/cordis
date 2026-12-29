@@ -30,7 +30,10 @@ describe('BibleSearchExplorer', () => {
         <BibleSearchExplorer layout="mobile" />
       </QueryClientProvider>,
       ({ container }) => {
-        expect(container.querySelector('[data-testid="bible-explorer-mobile"]')).not.toBeNull();
+        const mobileExplorer = container.querySelector('[data-testid="bible-explorer-mobile"]');
+        expect(mobileExplorer).not.toBeNull();
+        expect(mobileExplorer?.tagName).toBe('DIV');
+        expect(mobileExplorer?.className).not.toContain('border');
         expect(container.querySelector('input')).not.toBeNull();
       },
     );

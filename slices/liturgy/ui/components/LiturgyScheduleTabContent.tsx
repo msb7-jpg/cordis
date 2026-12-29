@@ -3,16 +3,15 @@
  * @description Renderização do conteúdo ativo das abas da coluna esquerda (Roteiro, Letras, Mídias e Arquivos).
  */
 
-import type { ScreenState } from '@cordis/core';
 import { PptxFilesPanel } from '@slices/pptx/ui/components/PptxFilesPanel';
 import { MediaGridPanel } from '@slices/media/ui/components/MediaGridPanel';
 import { PresencePanel } from '@ui/components/ui/motion/presence-primitives';
-import type { LiturgyItem } from '../../contracts/liturgy-schema';
 import { LiturgyRoteiroTab } from './LiturgyRoteiroTab';
 import { LiturgyLettersTab } from './LiturgyLettersTab';
 import { useLiturgyTabContext } from '../context/LiturgyTabContext';
 import type { useLiturgyController } from '../hooks/useLiturgyController';
 import type { useLeftColumnTabs, LeftColumnTab } from '../hooks/useLeftColumnTabs';
+import { resolveLiveLiturgyItemId } from '../utils/liturgy-live-matcher';
 
 interface LiturgyScheduleTabContentProps {
   controller: ReturnType<typeof useLiturgyController>;
@@ -24,18 +23,6 @@ const MEDIA_TAB_FILTER: Partial<Record<LeftColumnTab, 'IMAGE' | 'VIDEO' | 'AUDIO
   VIDEOS: 'VIDEO',
   AUDIO: 'AUDIO',
 };
-
-function resolveLiveLiturgyItemId(state: ScreenState, items: LiturgyItem[]): string | null {
-  if (state.activeItemId) {
-    const exactMatch = items.find(item => item.id === state.activeItemId);
-    if (exactMatch) return exactMatch.id;
-  }
-  const fallbackMatch = items.find(item => {
-    if (item.type === 'SONG' && state.mode === 'SONG' && state.activeItemId === item.songId) return true;
-    return item.type === 'BIBLE' && state.mode === 'BIBLE' && state.activeItemId === `bible_${item.reference}`;
-  });
-  return fallbackMatch?.id ?? null;
-}
 
 function renderTabBody(
   props: LiturgyScheduleTabContentProps,

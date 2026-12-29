@@ -7,16 +7,13 @@ import { useSignal } from '@preact/signals-react';
 import { Bell } from '@ui/components/ui/icons';
 import type { ActionCommand, ScreenState } from '@cordis/core';
 import { Button } from '@ui/components/ui/button';
-import { Card } from '@ui/components/ui/card';
 import { Input } from '@ui/components/ui/input';
 import { Surface } from '@ui/components/ui/surface';
-import type { LiturgyFile, LiturgyItem } from '@slices/liturgy/contracts/liturgy-schema';
 import { useAddLiturgyItemMutation, useCurrentLiturgyQuery } from '@slices/liturgy/ui/queries/liturgy-queries';
-import { FrozenIndicatorIcon } from '@slices/navigation/ui/components/FrozenIndicatorIcon';
-import { isFrozenLiturgyItem, useFrozenSnapshot } from '@slices/navigation/ui/store/frozen-snapshot-store';
+import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
 import { stageService } from '@slices/stage/ui/services/stage-service';
 import { OperatorRemoteBibleTab } from './OperatorRemoteBibleTab';
-import { canProjectRemoteLiturgyItem, projectRemoteLiturgyItem } from './remote-liturgy-projector';
+import { OperatorRemoteLiturgyTab } from './OperatorRemoteLiturgyTab';
 
 /**
  * Propriedades das abas secundárias do console web móvel do operador.
@@ -24,78 +21,21 @@ import { canProjectRemoteLiturgyItem, projectRemoteLiturgyItem } from './remote-
 interface OperatorRemoteSecondaryTabsProps {
   activeTab: 'liturgy' | 'bible' | 'alerts';
   state?: ScreenState;
+  stageState?: LiveStageState;
   dispatch: (command: ActionCommand) => void;
 }
-
-const LITURGY_TYPE_LABELS: Record<LiturgyItem['type'], string> = {
-  SONG: 'Música',
-  BIBLE: 'Bíblia',
-  PPTX: 'Apresentação',
-  TEXT: 'Texto',
-  MEDIA: 'Mídia',
-  COUNTDOWN: 'Cronômetro',
-};
 
 const ALERT_DURATION_OPTIONS = [10, 15, 30] as const;
-
-function RemoteLiturgyTabPanel({
-  liturgy,
-  dispatch,
-}: {
-  liturgy?: LiturgyFile;
-  dispatch: (command: ActionCommand) => void;
-}) {
-  const feedbackError = useSignal<string | null>(null);
-  const frozenSnapshot = useFrozenSnapshot();
-  return (
-    <div className="flex flex-col gap-2">
-      <span className="text-xs font-semibold text-muted-foreground">
-        Itens do Roteiro ({liturgy?.title || 'Culto Ativo'})
-      </span>
-      {feedbackError.value && <span className="text-xs text-destructive-foreground">{feedbackError.value}</span>}
-      {liturgy?.items.map(item => {
-        const supported = canProjectRemoteLiturgyItem(item);
-        const isFrozenItem = isFrozenLiturgyItem(frozenSnapshot, item);
-        return (
-          <Card key={item.id} variant="default" padding="sm" gap="sm" className="flex items-center justify-between">
-            <div className="flex min-w-0 flex-col">
-              <span className="flex items-center gap-1.5 truncate text-sm font-semibold text-foreground-strong">
-                <span className="truncate">{item.title}</span>
-                {isFrozenItem && <FrozenIndicatorIcon className="h-3.5 w-3.5" />}
-              </span>
-              <span className="text-caption text-muted-foreground">
-                {LITURGY_TYPE_LABELS[item.type]}
-                {!supported ? ' · projete pela cabine' : ''}
-              </span>
-            </div>
-            <Button
-              size="sm"
-              disabled={!supported}
-              onClick={() => {
-                feedbackError.value = null;
-                void projectRemoteLiturgyItem(item, dispatch)
-                  .then(projected => {
-                    if (!projected) feedbackError.value = `Não foi possível projetar "${item.title}".`;
-                  })
-                  .catch(() => {
-                    feedbackError.value = `Erro ao carregar "${item.title}".`;
-                  });
-              }}
-            >
-              Projetar
-            </Button>
-          </Card>
-        );
-      })}
-    </div>
-  );
-}
 
 /**
  * Renderiza o conteúdo das abas de Culto, Bíblia Inteligente e Alertas no console móvel.
  */
-export function OperatorRemoteSecondaryTabs({ activeTab, state, dispatch }: OperatorRemoteSecondaryTabsProps) {
-  const bibleFeedback = useSignal<string | null>(null);
+export function OperatorRemoteSecondaryTabs({
+  activeTab,
+  state,
+  stageState,
+  dispatch,
+}: OperatorRemoteSecondaryTabsProps) {
   const alertInput = useSignal('');
   const alertDuration = useSignal<number>(15);
   const { data: liturgy } = useCurrentLiturgyQuery();
@@ -114,18 +54,14 @@ export function OperatorRemoteSecondaryTabs({ activeTab, state, dispatch }: Oper
   };
 
   if (activeTab === 'liturgy') {
-    return <RemoteLiturgyTabPanel liturgy={liturgy} dispatch={dispatch} />;
+    return <OperatorRemoteLiturgyTab liturgy={liturgy} state={state} stageState={stageState} dispatch={dispatch} />;
   }
 
   if (activeTab === 'bible') {
     return (
       <OperatorRemoteBibleTab
         state={state}
-        feedback={bibleFeedback.value}
         dispatch={dispatch}
-        onSetFeedback={msg => {
-          bibleFeedback.value = msg;
-        }}
         onAddBibleItem={(reference, version) =>
           addLiturgyItem({
             item: { id: `item-bible-${Date.now()}`, type: 'BIBLE', title: `Leitura: ${reference}`, reference, version },

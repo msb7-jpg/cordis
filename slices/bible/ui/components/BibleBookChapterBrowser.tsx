@@ -66,7 +66,7 @@ export function BibleBookChapterBrowser({
           </Button>
           <span className="truncate text-xs font-semibold text-foreground">{selectedBook.name}</span>
         </div>
-        <div className={isMobile ? 'grid grid-cols-5 gap-1.5' : 'grid grid-cols-6 gap-1 sm:grid-cols-8'}>
+        <div className={isMobile ? 'grid grid-cols-5 gap-2' : 'grid grid-cols-6 gap-1 sm:grid-cols-8'}>
           {chapters.map(chapter => (
             <Button
               key={chapter}
@@ -97,9 +97,7 @@ export function BibleBookChapterBrowser({
       </SegmentedControl>
       <div
         className={
-          isMobile
-            ? 'grid max-h-72 grid-cols-2 gap-1.5 overflow-y-auto pr-0.5'
-            : 'grid max-h-56 grid-cols-2 gap-1 overflow-y-auto pr-0.5 sm:grid-cols-3'
+          isMobile ? 'grid grid-cols-2 gap-2' : 'grid max-h-56 grid-cols-2 gap-1 overflow-y-auto pr-0.5 sm:grid-cols-3'
         }
       >
         {books.map(book => (
