@@ -4,6 +4,7 @@
  */
 
 import type { ActionCommand } from '@cordis/core';
+import { buildBiblePresentationSlides } from '@slices/bible/contracts/bible-slide-helpers';
 import { bibleService } from '@slices/bible/ui/services/bible-service';
 import type { LiturgyItem } from '@slices/liturgy/contracts/liturgy-schema';
 import { parseNoteContentToSlides } from '@slices/liturgy/contracts/note-slide-helpers';
@@ -58,10 +59,7 @@ async function projectBibleItem(
 ): Promise<boolean> {
   const lookup = await bibleService.lookup(item.reference, item.version || 'ACF', undefined, item.dualVersion);
   if (!lookup) return false;
-  const slides = lookup.verses.map(verseItem => ({
-    content: [verseItem.text],
-    reference: `${lookup.reference} (v.${verseItem.verse}) [${lookup.version}]`,
-  }));
+  const slides = buildBiblePresentationSlides(lookup);
   const firstSlide = slides[0];
   if (!firstSlide) return false;
   dispatch({

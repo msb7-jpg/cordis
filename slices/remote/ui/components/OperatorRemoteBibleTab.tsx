@@ -6,6 +6,7 @@
 import { useSignal } from '@preact/signals-react';
 import type { ActionCommand, ScreenState } from '@cordis/core';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
+import { buildBiblePresentationSlides } from '@slices/bible/contracts/bible-slide-helpers';
 import { BibleSearchExplorer } from '@slices/bible/ui/components/BibleSearchExplorer';
 import { FrozenIndicatorIcon } from '@slices/navigation/ui/components/FrozenIndicatorIcon';
 import { useFrozenSnapshot } from '@slices/navigation/ui/store/frozen-snapshot-store';
@@ -25,10 +26,7 @@ function projectBibleLookup(
   verseIndex: number,
   dispatch: (command: ActionCommand) => void,
 ): void {
-  const bibleSlides = lookup.verses.map(verseItem => ({
-    content: [verseItem.text],
-    reference: `${lookup.reference} (v.${verseItem.verse}) [${lookup.version}]`,
-  }));
+  const bibleSlides = buildBiblePresentationSlides(lookup);
   const targetIndex = Math.max(0, Math.min(verseIndex, bibleSlides.length - 1));
   const targetSlide = bibleSlides[targetIndex];
   if (!targetSlide) return;
