@@ -3,6 +3,7 @@
  * @description Controlador headless para edição JSONC com abas (`settings.json` e `keybindings.json`).
  */
 
+import { useEffect } from 'react';
 import { useSignal } from '@preact/signals-react';
 import { parseKeymapJsonc } from '@slices/keymap/contracts/keymap-contracts';
 import {
@@ -96,6 +97,22 @@ export function useSettingsModalController(
   const keymapDraft = useSignal<string | null>(null);
   const editorHandle = useSignal<JsonEditorHandle | null>(null);
   const saveAction = useAsyncAction();
+
+  useEffect(() => {
+    const idleApi = window as Window & {
+      requestIdleCallback?: (cb: () => void, options?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const preload = () => {
+      void import('@ui/components/ui/json-editor');
+    };
+    if (idleApi.requestIdleCallback) {
+      const idleId = idleApi.requestIdleCallback(preload, { timeout: 3000 });
+      return () => idleApi.cancelIdleCallback?.(idleId);
+    }
+    const timerId = window.setTimeout(preload, 2500);
+    return () => window.clearTimeout(timerId);
+  }, []);
 
   const { data: editorPrefs } = useSettingsSelect(settings => settings.editor);
   const { data: settingsRaw = '' } = useSettingsRawQuery(isOpen);
