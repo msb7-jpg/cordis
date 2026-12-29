@@ -38,8 +38,12 @@ async function projectSongItem(
 ): Promise<boolean> {
   const song = await songsService.getById(item.songId);
   const slides = [
-    { content: [song.title, ...(song.artist ? [song.artist] : [])], reference: 'Capa' },
-    ...song.sections.map((section, idx) => ({ content: section.lines, reference: `Estrofe ${idx + 1}` })),
+    {
+      content: [song.title],
+      secondaryContent: song.artist ? [song.artist] : undefined,
+      reference: 'CAPA',
+    },
+    ...song.sections.map(section => ({ content: section.lines, reference: '' })),
   ];
   const firstSlide = slides[0];
   if (!firstSlide) return false;
