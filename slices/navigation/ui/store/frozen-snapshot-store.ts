@@ -8,7 +8,7 @@ import type { MasterMode, ScreenState } from '@cordis/core';
 import { wsStore } from '@ui/core/sync/ws-client';
 
 /** Snapshot imutável capturado no instante em que `outputControl.freeze` é ativado. */
-export interface FrozenSnapshot {
+interface FrozenSnapshot {
   activeItemId: string | null;
   mode: MasterMode;
   slideIndex: number;
@@ -95,6 +95,18 @@ interface FrozenLiturgyItemRef {
   fileSrc?: string;
 }
 
+function matchesFrozenBibleRef(snapshot: FrozenSnapshot, reference?: string): boolean {
+  if (!reference || snapshot.mode !== 'BIBLE') return false;
+  return (
+    snapshot.title === reference || snapshot.reference === reference || snapshot.reference.startsWith(`${reference} `)
+  );
+}
+
+function matchesFrozenMediaRef(snapshot: FrozenSnapshot, mediaSrc?: string): boolean {
+  if (!mediaSrc || !snapshot.mediaSource) return false;
+  return snapshot.mediaSource.includes(mediaSrc) || mediaSrc.includes(snapshot.mediaSource);
+}
+
 /**
  * Verifica se o item congelado corresponde a um item do roteiro litúrgico.
  *
@@ -105,19 +117,18 @@ interface FrozenLiturgyItemRef {
 export function isFrozenLiturgyItem(snapshot: FrozenSnapshot | null, item: FrozenLiturgyItemRef): boolean {
   if (!snapshot) return false;
   if (snapshot.activeItemId && snapshot.activeItemId === item.id) return true;
-  if (item.type === 'SONG' && item.songId && snapshot.activeItemId === item.songId) return true;
-  if (item.type === 'BIBLE' && item.reference && snapshot.mode === 'BIBLE') {
-    return (
-      snapshot.title === item.reference ||
-      snapshot.reference.startsWith(`${item.reference} `) ||
-      snapshot.reference === item.reference
-    );
+  switch (item.type) {
+    case 'SONG':
+      return Boolean(item.songId && snapshot.activeItemId === item.songId);
+    case 'BIBLE':
+      return matchesFrozenBibleRef(snapshot, item.reference);
+    case 'MEDIA':
+      return matchesFrozenMediaRef(snapshot, item.mediaSrc);
+    case 'PPTX':
+      return Boolean(item.fileSrc && snapshot.activeItemId === item.fileSrc);
+    default:
+      return false;
   }
-  if (item.type === 'MEDIA' && item.mediaSrc && snapshot.mediaSource) {
-    return snapshot.mediaSource.includes(item.mediaSrc) || item.mediaSrc.includes(snapshot.mediaSource);
-  }
-  if (item.type === 'PPTX' && item.fileSrc && snapshot.activeItemId === item.fileSrc) return true;
-  return false;
 }
 
 /**

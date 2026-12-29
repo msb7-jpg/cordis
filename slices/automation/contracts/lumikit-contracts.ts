@@ -8,24 +8,7 @@ import { z } from 'zod';
 /**
  * Rótulos alfanuméricos reais dos 16 slots de cena do Lumikit SHOW RC (`ALPHANUMERIC`).
  */
-const LUMIKIT_SCENE_KEYS = [
-  'A',
-  'S',
-  'D',
-  'F',
-  'G',
-  'H',
-  'J',
-  'K',
-  'L',
-  'Z',
-  'X',
-  'C',
-  'V',
-  'B',
-  'N',
-  'M',
-] as const;
+const LUMIKIT_SCENE_KEYS = ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Z', 'X', 'C', 'V', 'B', 'N', 'M'] as const;
 
 /**
  * Nomes especiais de páginas exibidos pelo Lumikit SHOW RC (`PAGE_SPECIALS`).
@@ -100,9 +83,6 @@ export type LumikitScene = z.infer<typeof LumikitSceneSchema>;
 /** Tipos de operação suportados por um nó `ACTION_LUMIKIT`. */
 const LumikitActionTypeSchema = z.enum(['CHANGE_SCENE', 'SET_BLACKOUT']);
 
-/** Tipo de operação suportada por um nó `ACTION_LUMIKIT`. */
-export type LumikitActionType = z.infer<typeof LumikitActionTypeSchema>;
-
 /** Schema Zod para carga de configuração de nó de ação Lumikit SHOW (`ACTION_LUMIKIT`). */
 export const ActionLumikitPayloadSchema = z.object({
   action: LumikitActionTypeSchema.default('CHANGE_SCENE'),
@@ -114,6 +94,3 @@ export const ActionLumikitPayloadSchema = z.object({
   blackout: z.boolean().optional(),
   timeoutMs: z.number().int().min(50).max(10000).default(1000),
 });
-
-/** Carga de configuração de um nó `ACTION_LUMIKIT`. */
-export type ActionLumikitPayload = z.infer<typeof ActionLumikitPayloadSchema>;

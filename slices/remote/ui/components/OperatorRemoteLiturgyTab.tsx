@@ -57,22 +57,16 @@ const LITURGY_TYPE_META: Record<LiturgyItem['type'], { label: string; icon: type
   COUNTDOWN: { label: 'Cronômetro', icon: Clock },
 };
 
-function RemoteCountdownControls({
-  item,
-  isRunning,
-  onError,
-  onTrackItem,
-}: {
+type CountdownProps = {
   item: Extract<LiturgyItem, { type: 'COUNTDOWN' }>;
   isRunning: boolean;
-  onError: (message: string) => void;
+  onError: (msg: string) => void;
   onTrackItem: () => void;
-}) {
+};
+function RemoteCountdownControls({ item, isRunning, onError, onTrackItem }: CountdownProps) {
   const runAction = (action: () => Promise<boolean>, errorLabel: string) => {
     onTrackItem();
-    void action().catch(() => {
-      onError(errorLabel);
-    });
+    void action().catch(() => onError(errorLabel));
   };
 
   return (
@@ -104,6 +98,30 @@ function RemoteCountdownControls({
   );
 }
 
+function resolveRemoteTypeLabel(item: LiturgyItem): string {
+  const typeMeta = LITURGY_TYPE_META[item.type];
+  return item.type === 'COUNTDOWN'
+    ? `${Math.round((item.targetDurationSeconds || 300) / 60)} min cronometrados`
+    : typeMeta.label;
+}
+
+type ProjectBtnProps = { item: LiturgyItem; isLive: boolean; supported: boolean; onProject: () => void };
+function RemoteLiturgyProjectButton({ item, isLive, supported, onProject }: ProjectBtnProps) {
+  const title = isLive ? 'No ar (toque para reiniciar)' : supported ? 'Projetar' : 'Projete pela cabine';
+  return (
+    <Button
+      size="icon-sm"
+      variant={isLive ? 'positive' : 'secondary'}
+      disabled={!supported}
+      aria-label={isLive ? `No ar: ${item.title}` : `Projetar ${item.title}`}
+      title={title}
+      onClick={onProject}
+    >
+      {isLive ? <Radio className="h-3.5 w-3.5" /> : <Tv className="h-3.5 w-3.5" />}
+    </Button>
+  );
+}
+
 /**
  * Renderiza a lista de itens do roteiro com transições suaves (sem layout shift nem flashes de spinner).
  */
@@ -121,6 +139,13 @@ export function OperatorRemoteLiturgyTab({ liturgy, state, stageState, dispatch 
     const key = resolveItemNaturalKey(item);
     preferredByKey.value = { ...preferredByKey.value, [key]: item.id };
   };
+  const handleProject = (item: LiturgyItem) => {
+    feedbackError.value = null;
+    rememberPreferredItem(item);
+    void projectRemoteLiturgyItem(item, dispatch)
+      .then(projected => (!projected ? (feedbackError.value = `Não foi possível projetar "${item.title}".`) : null))
+      .catch(() => (feedbackError.value = `Erro ao carregar "${item.title}".`));
+  };
 
   return (
     <div className="flex flex-col gap-2">
@@ -134,13 +159,7 @@ export function OperatorRemoteLiturgyTab({ liturgy, state, stageState, dispatch 
         const isFrozenItem = isFrozenLiturgyItem(frozenSnapshot, item);
         const isLiveCountdown =
           item.type === 'COUNTDOWN' && isLive && Boolean(activeTimer?.startedAt && activeTimer.label === item.title);
-
-        const typeMeta = LITURGY_TYPE_META[item.type];
-        const TypeIcon = typeMeta.icon;
-        const typeLabel =
-          item.type === 'COUNTDOWN'
-            ? `${Math.round((item.targetDurationSeconds || 300) / 60)} min cronometrados`
-            : typeMeta.label;
+        const TypeIcon = LITURGY_TYPE_META[item.type].icon;
 
         return (
           <Card
@@ -152,7 +171,7 @@ export function OperatorRemoteLiturgyTab({ liturgy, state, stageState, dispatch 
           >
             <div className="flex min-w-0 items-center gap-2.5">
               <TypeIcon
-                aria-label={typeLabel}
+                aria-label={resolveRemoteTypeLabel(item)}
                 className={isLive ? 'h-4 w-4 shrink-0 text-live-foreground' : 'h-4 w-4 shrink-0 text-muted-foreground'}
                 strokeWidth={1.75}
               />
@@ -182,26 +201,12 @@ export function OperatorRemoteLiturgyTab({ liturgy, state, stageState, dispatch 
                   }}
                 />
               ) : (
-                <Button
-                  size="icon-sm"
-                  variant={isLive ? 'positive' : 'secondary'}
-                  disabled={!supported}
-                  aria-label={isLive ? `No ar: ${item.title}` : `Projetar ${item.title}`}
-                  title={isLive ? 'No ar (toque para reiniciar)' : supported ? 'Projetar' : 'Projete pela cabine'}
-                  onClick={() => {
-                    feedbackError.value = null;
-                    rememberPreferredItem(item);
-                    void projectRemoteLiturgyItem(item, dispatch)
-                      .then(projected => {
-                        if (!projected) feedbackError.value = `Não foi possível projetar "${item.title}".`;
-                      })
-                      .catch(() => {
-                        feedbackError.value = `Erro ao carregar "${item.title}".`;
-                      });
-                  }}
-                >
-                  {isLive ? <Radio className="h-3.5 w-3.5" /> : <Tv className="h-3.5 w-3.5" />}
-                </Button>
+                <RemoteLiturgyProjectButton
+                  item={item}
+                  isLive={isLive}
+                  supported={supported}
+                  onProject={() => handleProject(item)}
+                />
               )}
             </div>
           </Card>

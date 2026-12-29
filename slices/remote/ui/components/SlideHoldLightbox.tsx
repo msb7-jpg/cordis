@@ -12,7 +12,7 @@ import { Lightbox } from '@ui/components/ui/lightbox';
 import type { HeldSlideTarget } from '../hooks/useSlideHoldPreview';
 
 /** Propriedades do lightbox de pré-visualização ao segurar um slide. */
-export interface SlideHoldLightboxProps {
+interface SlideHoldLightboxProps {
   target: HeldSlideTarget | null;
   state: ScreenState;
   stageState?: LiveStageState;

@@ -12,13 +12,13 @@ const EDITABLE_TAGS = new Set<string>(['INPUT', 'TEXTAREA']);
 const HISTORY_KEY = { UNDO: 'z', REDO: 'y' } as const;
 
 /** Snapshot imutável dos nós e arestas do fluxo ativo. */
-export interface CanvasSnapshot {
+interface CanvasSnapshot {
   nodes: Node[];
   edges: Edge[];
 }
 
 /** Estado da pilha de histórico de edição do canvas. */
-export interface CanvasHistoryState {
+interface CanvasHistoryState {
   past: CanvasSnapshot[];
   future: CanvasSnapshot[];
 }

@@ -70,6 +70,26 @@ function dispatchLiveSlide(handler: (slideIndex: number) => void, slideIndex: nu
   }, REPEAT_NAV_COALESCE_MS);
 }
 
+function stepToVerseInChapter(
+  deps: StudioActionDeps,
+  currentLookup: BibleLookupResponse,
+  nextVerse: number,
+  isRepeat: boolean,
+): void {
+  const nextIndex = Math.max(
+    0,
+    currentLookup.verses.findIndex(item => item.verse === nextVerse),
+  );
+  deps.setOptimisticLiveVerse?.(nextVerse);
+  deps.selectSingleVerse(nextVerse);
+  if (deps.isSameChapterLive && deps.onNavigateLiveSlide) {
+    dispatchLiveSlide(deps.onNavigateLiveSlide, nextIndex, isRepeat);
+  } else {
+    deps.onSelectWorkspaceLookup(currentLookup, nextIndex);
+    deps.onProjectLookup(currentLookup, nextIndex);
+  }
+}
+
 /**
  * Constrói os handlers de interação do `BibleStudioModal` mantendo o hook principal abaixo de 200 linhas.
  *
@@ -94,26 +114,14 @@ export function buildBibleStudioActions(deps: StudioActionDeps) {
     },
     handleStepVerse: (delta: -1 | 1, isRepeat = false) => {
       if (!currentLookup || !activeBook || !activeChapter || deps.totalVerses === 0) return;
-      const currentVerse = deps.liveVerseNumber ?? selectedRange?.start ?? 1;
-      const nextVerse = currentVerse + delta;
+      const nextVerse = (deps.liveVerseNumber ?? selectedRange?.start ?? 1) + delta;
       if (nextVerse >= 1 && nextVerse <= deps.totalVerses) {
-        const nextIndex = Math.max(
-          0,
-          currentLookup.verses.findIndex(item => item.verse === nextVerse),
-        );
-        deps.setOptimisticLiveVerse?.(nextVerse);
-        deps.selectSingleVerse(nextVerse);
-        if (deps.isSameChapterLive && deps.onNavigateLiveSlide) {
-          dispatchLiveSlide(deps.onNavigateLiveSlide, nextIndex, isRepeat);
-        } else {
-          deps.onSelectWorkspaceLookup(currentLookup, nextIndex);
-          deps.onProjectLookup(currentLookup, nextIndex);
-        }
+        stepToVerseInChapter(deps, currentLookup, nextVerse, isRepeat);
         return;
       }
-      if (isRepeat) return;
       const nextChapter = activeChapter + delta;
-      if (nextChapter >= 1 && nextChapter <= activeBook.chaptersCount) {
+      const canJumpChapter = !isRepeat && nextChapter >= 1 && nextChapter <= activeBook.chaptersCount;
+      if (canJumpChapter) {
         void deps.openChapter(activeBook.number, nextChapter, {
           focusVerse: delta < 0 ? 999 : 1,
           projectSelection: true,
