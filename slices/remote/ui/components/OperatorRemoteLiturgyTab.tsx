@@ -145,7 +145,15 @@ export function OperatorRemoteLiturgyTab({ liturgy, state, stageState, dispatch 
                 className={isLive ? 'h-4 w-4 shrink-0 text-live-foreground' : 'h-4 w-4 shrink-0 text-muted-foreground'}
                 strokeWidth={1.75}
               />
-              <span className="truncate text-sm font-semibold text-foreground-strong">{item.title}</span>
+              <span
+                className={
+                  isLive
+                    ? 'truncate text-sm font-medium text-foreground-strong'
+                    : 'truncate text-sm font-normal text-foreground-soft'
+                }
+              >
+                {item.title}
+              </span>
               {isFrozenItem && <FrozenIndicatorIcon className="h-3.5 w-3.5 shrink-0" />}
             </div>
             <div className="flex shrink-0 items-center gap-2">
