@@ -3,7 +3,6 @@
  * @description Aba de edição visual lado a lado de músicas com pré-visualização 16:9 em tempo real.
  */
 
-import { useSignal } from '@preact/signals-react';
 import { Ban, Film, Image, Music } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { EmptyState } from '@ui/components/ui/empty-state';
@@ -15,7 +14,6 @@ import { Textarea } from '@ui/components/ui/textarea';
 import { SlidePreviewCard } from '@slices/navigation/ui/components/SlidePreviewCard';
 import { getMediaThumbUrl } from '@slices/media/ui/services/media-urls';
 import type { SongEditorFormActions, SongEditorFormData } from '../types/song-editor-types';
-import { SongBackgroundPickerModal } from './SongBackgroundPickerModal';
 
 /**
  * Propriedades da aba de edição visual de músicas.
@@ -24,15 +22,15 @@ interface SongEditorTabProps {
   data: SongEditorFormData;
   actions: SongEditorFormActions;
   isSaving: boolean;
+  onOpenBgPicker: () => void;
 }
 
 /**
  * Editor de letra e metadados com grade de pré-visualização de slides 16:9.
  */
-export function SongEditorTab({ data, actions }: SongEditorTabProps) {
-  const isBgPickerOpen = useSignal(false);
-  const { title, artist, rawLyrics, selectedBgId, defaultThemeBgId, mediaItems, liveSlides, selectedMediaBg } = data;
-  const { onChangeTitle, onChangeArtist, onChangeLyrics, onChangeSelectedBgId } = actions;
+export function SongEditorTab({ data, actions, onOpenBgPicker }: SongEditorTabProps) {
+  const { title, artist, rawLyrics, defaultThemeBgId, mediaItems, liveSlides, selectedMediaBg } = data;
+  const { onChangeTitle, onChangeArtist, onChangeLyrics } = actions;
   const previewBgId = selectedMediaBg && selectedMediaBg.type !== 'AUDIO' ? selectedMediaBg.id : defaultThemeBgId;
   const selectedBgLabel = selectedMediaBg
     ? selectedMediaBg.name
@@ -102,13 +100,7 @@ export function SongEditorTab({ data, actions }: SongEditorTabProps) {
               <span className="truncate text-xs font-medium text-foreground-soft">{selectedBgLabel}</span>
               <span className="truncate text-2xs text-muted-foreground">{selectedBgMeta}</span>
             </div>
-            <Button
-              size="xs"
-              variant="secondary"
-              onClick={() => {
-                isBgPickerOpen.value = true;
-              }}
-            >
+            <Button size="xs" variant="secondary" onClick={onOpenBgPicker}>
               <Image className="h-3.5 w-3.5" />
               <span>Escolher</span>
             </Button>
@@ -161,20 +153,6 @@ export function SongEditorTab({ data, actions }: SongEditorTabProps) {
           )}
         </div>
       </Surface>
-
-      {isBgPickerOpen.value && (
-        <SongBackgroundPickerModal
-          isOpen
-          mediaItems={mediaItems}
-          selectedBgId={selectedBgId}
-          defaultThemeBgId={defaultThemeBgId}
-          previewLines={liveSlides[0]}
-          onClose={() => {
-            isBgPickerOpen.value = false;
-          }}
-          onSelectBgId={onChangeSelectedBgId}
-        />
-      )}
     </div>
   );
 }
