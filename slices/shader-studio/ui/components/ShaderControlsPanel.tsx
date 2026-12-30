@@ -50,8 +50,8 @@ export function ShaderControlsPanel({ state, actions }: ShaderControlsPanelProps
 
   return (
     <ScrollArea className="h-full min-h-0 w-64 shrink-0">
-      <div className="flex flex-col gap-5 pr-2 text-xs">
-        <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3.5 pr-2 text-xs">
+        <div className="flex flex-col gap-2">
           <Label uppercase tone="muted" size="caption">
             Cores
           </Label>
@@ -92,7 +92,7 @@ export function ShaderControlsPanel({ state, actions }: ShaderControlsPanelProps
           </div>
         </div>
 
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2.5">
           <Label uppercase tone="muted" size="caption">
             Movimento & Atmosfera
           </Label>
@@ -146,7 +146,7 @@ export function ShaderControlsPanel({ state, actions }: ShaderControlsPanelProps
           </div>
         </div>
 
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2.5">
           <Label uppercase tone="muted" size="caption">
             Exportar Vídeo (.webm)
           </Label>
