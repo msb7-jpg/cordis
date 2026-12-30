@@ -28,13 +28,14 @@ describe('installReloadGuard', () => {
   it('previne beforeunload somente quando há áudio ou projeção ativa', () => {
     let active = false;
     cleanup = installReloadGuard({ isActive: () => active, blockShortcuts: false });
+    const EventCtor = domWindow!.Event;
 
-    const idleEvent = new domWindow!.Event('beforeunload', { cancelable: true });
+    const idleEvent = new EventCtor('beforeunload', { cancelable: true });
     domWindow!.dispatchEvent(idleEvent);
     expect(idleEvent.defaultPrevented).toBe(false);
 
     active = true;
-    const activeEvent = new domWindow!.Event('beforeunload', { cancelable: true });
+    const activeEvent = new EventCtor('beforeunload', { cancelable: true });
     domWindow!.dispatchEvent(activeEvent);
     expect(activeEvent.defaultPrevented).toBe(true);
   });
@@ -55,8 +56,10 @@ describe('installReloadGuard', () => {
         reloadCount += 1;
       },
     });
+    const EventCtor = domWindow!.Event;
+    const KeyEventCtor = domWindow!.KeyboardEvent;
 
-    const ctrlR = new domWindow!.KeyboardEvent('keydown', { key: 'r', ctrlKey: true, cancelable: true });
+    const ctrlR = new KeyEventCtor('keydown', { key: 'r', ctrlKey: true, cancelable: true });
     domWindow!.dispatchEvent(ctrlR);
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(ctrlR.defaultPrevented).toBe(true);
@@ -64,18 +67,18 @@ describe('installReloadGuard', () => {
     expect(reloadCount).toBe(0);
 
     shouldConfirm = true;
-    const keyF5 = new domWindow!.KeyboardEvent('keydown', { key: 'F5', cancelable: true });
+    const keyF5 = new KeyEventCtor('keydown', { key: 'F5', cancelable: true });
     domWindow!.dispatchEvent(keyF5);
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(keyF5.defaultPrevented).toBe(true);
     expect(promptCount).toBe(2);
     expect(reloadCount).toBe(1);
 
-    const afterConfirmUnload = new domWindow!.Event('beforeunload', { cancelable: true });
+    const afterConfirmUnload = new EventCtor('beforeunload', { cancelable: true });
     domWindow!.dispatchEvent(afterConfirmUnload);
     expect(afterConfirmUnload.defaultPrevented).toBe(false);
 
-    const ctrlShiftR = new domWindow!.KeyboardEvent('keydown', {
+    const ctrlShiftR = new KeyEventCtor('keydown', {
       key: 'r',
       ctrlKey: true,
       shiftKey: true,
@@ -86,11 +89,11 @@ describe('installReloadGuard', () => {
     expect(ctrlShiftR.defaultPrevented).toBe(true);
     expect(promptCount).toBe(3);
 
-    const ctrlP = new domWindow!.KeyboardEvent('keydown', { key: 'p', ctrlKey: true, cancelable: true });
+    const ctrlP = new KeyEventCtor('keydown', { key: 'p', ctrlKey: true, cancelable: true });
     domWindow!.dispatchEvent(ctrlP);
     expect(ctrlP.defaultPrevented).toBe(true);
 
-    const keyF7 = new domWindow!.KeyboardEvent('keydown', { key: 'F7', cancelable: true });
+    const keyF7 = new KeyEventCtor('keydown', { key: 'F7', cancelable: true });
     domWindow!.dispatchEvent(keyF7);
     expect(keyF7.defaultPrevented).toBe(true);
   });

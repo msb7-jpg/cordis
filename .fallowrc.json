@@ -8,6 +8,7 @@
   ],
   "ignoreDependencies": [
     "@axe-core/playwright",
+    "@cordis/core",
     "@fontsource-variable/geist",
     "@fontsource-variable/geist-mono",
     "@typescript-eslint/utils",
