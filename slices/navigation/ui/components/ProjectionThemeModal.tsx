@@ -92,8 +92,17 @@ export function ProjectionThemeModal({ isOpen, onClose, globalTheme }: Projectio
         }
       />
 
-      <ModalBody padding="lg">
-        <PresencePanel contentKey={activeTab.value} direction="up" speed="fast" mode="enter-only">
+      <ModalBody
+        padding={activeTab.value === 'TRANSITIONS' ? 'none' : 'lg'}
+        scrollable={activeTab.value !== 'TRANSITIONS'}
+      >
+        <PresencePanel
+          contentKey={activeTab.value}
+          direction="up"
+          speed="fast"
+          mode="enter-only"
+          className={activeTab.value === 'TRANSITIONS' ? 'h-full min-h-0' : undefined}
+        >
           {activeTab.value === 'BACKGROUNDS' ? (
             <div className="flex flex-col gap-6 text-xs">
               <ThemeBackgroundPicker

@@ -3,6 +3,7 @@
  * @description Miniatura 16:9 clicável representando um slide da apresentação ao vivo na faixa inferior com renderização 1:1 de `ForegroundTextDisplay`.
  */
 
+import { useSignal } from '@preact/signals-react';
 import { Film } from '@ui/components/ui/icons';
 import type { BackgroundLayer, MasterMode, SlideItem } from '@cordis/core';
 import { extractMediaIdFromSrc, getMediaThumbUrl } from '@slices/media/ui/services/media-urls';
@@ -33,6 +34,8 @@ const LEGIBILITY_SCRIM =
   'radial-gradient(ellipse at center, rgba(0,0,0,0.52) 0%, rgba(0,0,0,0.34) 65%, rgba(0,0,0,0.58) 100%)';
 
 function SlideCardBackground({ background }: { background: BackgroundLayer }) {
+  const failedThumbSrc = useSignal<string | null>(null);
+
   if (background.type === 'image') {
     const mediaId = extractMediaIdFromSrc(background.source);
     const imgSrc = mediaId ? getMediaThumbUrl(mediaId) : background.source;
@@ -48,6 +51,23 @@ function SlideCardBackground({ background }: { background: BackgroundLayer }) {
     );
   }
   if (background.type === 'video') {
+    const mediaId = extractMediaIdFromSrc(background.source);
+    const thumbSrc = mediaId ? getMediaThumbUrl(mediaId) : null;
+    if (thumbSrc && failedThumbSrc.value !== thumbSrc) {
+      return (
+        <img
+          src={thumbSrc}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          onError={() => {
+            failedThumbSrc.value = thumbSrc;
+          }}
+          style={{ transform: 'translateZ(0)', backfaceVisibility: 'hidden' }}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      );
+    }
     return (
       <Surface tone="canvas" className="absolute inset-0 flex items-center justify-center">
         <Film className="h-5 w-5 text-hover" strokeWidth={1.5} />

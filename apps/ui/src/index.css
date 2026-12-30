@@ -124,6 +124,10 @@ html[data-reduce-motion="true"] .glass-liquid {
   backface-visibility: hidden;
 }
 
+.projector-color-backdrop {
+  background-color: var(--bg-color, #000000);
+}
+
 @layer base {
   html,
   body {
