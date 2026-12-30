@@ -13,8 +13,9 @@ const makeItem = (id: string): MediaItem => ({
   type: 'IMAGE',
   path: `/tmp/${id}.jpg`,
   sizeBytes: 100,
-  createdAt: 0,
-  scope: 'LIBRARY',
+  mimeType: 'image/jpeg',
+  scope: 'MEDIA',
+  tags: [],
 });
 
 describe('buildUnifiedMediaRows', () => {
