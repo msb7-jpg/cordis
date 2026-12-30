@@ -4,7 +4,7 @@
  */
 
 import { useSignal } from '@preact/signals-react';
-import { ArrowLeft, FileArchive, Globe, Image, Music, Save } from '@ui/components/ui/icons';
+import { FileArchive, Globe, Image, Music, Save } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '@ui/components/ui/modal';
 import { PresencePanel } from '@ui/components/ui/motion/presence-primitives';
@@ -132,12 +132,7 @@ export function SongImporterModal({
         title={modalTitle}
         onClose={onClose}
         actions={
-          isPickingBg.value ? (
-            <Button variant="ghost" size="xs" onClick={closeBgPicker}>
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Voltar</span>
-            </Button>
-          ) : songToEdit ? undefined : (
+          isPickingBg.value || songToEdit ? undefined : (
             <SegmentedControl size="sm" tone="recessed">
               {IMPORTER_TABS.map(tab => {
                 const Icon = tab.icon;
