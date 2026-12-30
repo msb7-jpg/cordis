@@ -154,16 +154,18 @@ export function ProjectionThemeModal({ isOpen, onClose, globalTheme }: Projectio
           <Button variant="ghost" size="sm" onClick={resetDefaults}>
             Restaurar Padrões
           </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => {
-              isStudioOpen.value = true;
-            }}
-          >
-            <Aperture className="h-3.5 w-3.5" />
-            <span>Criar Fundo</span>
-          </Button>
+          {activeTab.value === 'BACKGROUNDS' && (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                isStudioOpen.value = true;
+              }}
+            >
+              <Aperture className="h-3.5 w-3.5" />
+              <span>Criar Fundo</span>
+            </Button>
+          )}
         </div>
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="sm" onClick={onClose}>

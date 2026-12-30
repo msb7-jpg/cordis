@@ -1,12 +1,13 @@
 /**
  * @module slices/navigation/ui/components/ThemeTransitionsSection
- * @description Seção em 2 colunas (palco 16:9 + painel lateral w-64) no mesmo padrão do Estúdio de Fundos.
+ * @description Palco 16:9 em largura total com barra horizontal compacta exibindo apenas o perfil selecionado.
  */
 
 import { useSignal } from '@preact/signals-react';
-import { Field, Label } from '@ui/components/ui/label';
+import { Button } from '@ui/components/ui/button';
+import { Play } from '@ui/components/ui/icons';
+import { Label } from '@ui/components/ui/label';
 import type { SlideTransitionPreset } from '@ui/components/ui/motion/slide-transition-stage';
-import { ScrollArea } from '@ui/components/ui/scroll-area';
 import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
 import { Slider } from '@ui/components/ui/slider';
 import { Surface } from '@ui/components/ui/surface';
@@ -40,102 +41,115 @@ const MEDIA_OPTIONS: Array<{ value: MediaSlideTransition; label: string }> = [
 ];
 
 /**
- * Configura transições independentes para texto ao vivo e lâminas/imagens no padrão do Estúdio de Fundos.
+ * Configura transições independentes para texto ao vivo e lâminas/imagens com zero desperdício lateral.
  */
 export function ThemeTransitionsSection({ draft, onUpdateDraft }: ThemeTransitionsSectionProps) {
   const previewProfile = useSignal<'TEXT' | 'MEDIA'>('TEXT');
   const previewSlide = useSignal(0);
 
-  const activePreset: SlideTransitionPreset =
-    previewProfile.value === 'TEXT' ? draft.textTransition : draft.mediaTransition;
-  const activeDuration = previewProfile.value === 'TEXT' ? draft.textTransitionMs : draft.mediaTransitionMs;
+  const isText = previewProfile.value === 'TEXT';
+  const activePreset: SlideTransitionPreset = isText ? draft.textTransition : draft.mediaTransition;
+  const activeDuration = isText ? draft.textTransitionMs : draft.mediaTransitionMs;
 
   return (
-    <div className="flex h-full min-h-0 flex-col md:flex-row">
+    <div className="flex h-full min-h-0 flex-col">
       <ThemeTransitionPreviewStage
         draft={draft}
         previewProfile={previewProfile.value}
         previewSlide={previewSlide.value}
         activePreset={activePreset}
         activeDuration={activeDuration}
-        onSelectProfile={profile => {
-          previewProfile.value = profile;
-        }}
-        onTestTransition={() => {
-          previewSlide.value = previewSlide.value === 0 ? 1 : 0;
-        }}
       />
 
-      <Surface tone="base" border="left" padding="md" className="flex h-full min-h-0 shrink-0 flex-col">
-        <ScrollArea className="h-full min-h-0 w-full md:w-64">
-          <div className="flex flex-col gap-5 pr-2 text-xs">
-            <div className="flex flex-col gap-2.5">
-              <Label uppercase tone="muted" size="caption">
+      <Surface tone="base" border="top" padding="none" className="shrink-0">
+        <div className="flex flex-col gap-3 px-5 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <SegmentedControl size="sm" tone="recessed">
+              <SegmentedControlItem
+                size="sm"
+                active={isText}
+                onClick={() => {
+                  previewProfile.value = 'TEXT';
+                }}
+              >
                 Letras, Bíblia & Texto
-              </Label>
-              <SegmentedControl layout="grid" columns={3} tone="recessed">
+              </SegmentedControlItem>
+              <SegmentedControlItem
+                size="sm"
+                active={!isText}
+                onClick={() => {
+                  previewProfile.value = 'MEDIA';
+                }}
+              >
+                PPTX, PDF & Imagens
+              </SegmentedControlItem>
+            </SegmentedControl>
+
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                previewSlide.value = previewSlide.value === 0 ? 1 : 0;
+              }}
+            >
+              <Play className="h-3.5 w-3.5" />
+              <span>Testar transição</span>
+            </Button>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            {isText ? (
+              <SegmentedControl size="sm" tone="recessed">
                 {TEXT_OPTIONS.map(option => (
                   <SegmentedControlItem
                     key={option.value}
                     size="sm"
                     active={draft.textTransition === option.value}
-                    onClick={() => {
-                      previewProfile.value = 'TEXT';
-                      onUpdateDraft(prev => ({ ...prev, textTransition: option.value }));
-                    }}
+                    onClick={() => onUpdateDraft(prev => ({ ...prev, textTransition: option.value }))}
                   >
                     {option.label}
                   </SegmentedControlItem>
                 ))}
               </SegmentedControl>
-              <Field label={`Duração (${draft.textTransitionMs} ms)`}>
-                <Slider
-                  min={80}
-                  max={1000}
-                  step={20}
-                  disabled={draft.textTransition === 'none'}
-                  value={[draft.textTransitionMs]}
-                  onValueChange={([value]) => {
-                    if (value !== undefined) onUpdateDraft(prev => ({ ...prev, textTransitionMs: value }));
-                  }}
-                />
-              </Field>
-            </div>
-
-            <div className="flex flex-col gap-2.5">
-              <Label uppercase tone="muted" size="caption">
-                PPTX, PDF & Imagens
-              </Label>
-              <SegmentedControl layout="grid" columns={3} tone="recessed">
+            ) : (
+              <SegmentedControl size="sm" tone="recessed">
                 {MEDIA_OPTIONS.map(option => (
                   <SegmentedControlItem
                     key={option.value}
                     size="sm"
                     active={draft.mediaTransition === option.value}
-                    onClick={() => {
-                      previewProfile.value = 'MEDIA';
-                      onUpdateDraft(prev => ({ ...prev, mediaTransition: option.value }));
-                    }}
+                    onClick={() => onUpdateDraft(prev => ({ ...prev, mediaTransition: option.value }))}
                   >
                     {option.label}
                   </SegmentedControlItem>
                 ))}
               </SegmentedControl>
-              <Field label={`Duração (${draft.mediaTransitionMs} ms)`}>
-                <Slider
-                  min={80}
-                  max={1000}
-                  step={20}
-                  disabled={draft.mediaTransition === 'none'}
-                  value={[draft.mediaTransitionMs]}
-                  onValueChange={([value]) => {
-                    if (value !== undefined) onUpdateDraft(prev => ({ ...prev, mediaTransitionMs: value }));
-                  }}
-                />
-              </Field>
+            )}
+
+            <div className="flex min-w-52 flex-1 items-center gap-3 sm:max-w-72">
+              <Label size="caption" tone="muted" className="shrink-0">
+                Duração
+              </Label>
+              <Slider
+                className="flex-1"
+                min={80}
+                max={1000}
+                step={20}
+                disabled={activePreset === 'none'}
+                value={[activeDuration]}
+                onValueChange={([value]) => {
+                  if (value === undefined) return;
+                  onUpdateDraft(prev =>
+                    isText ? { ...prev, textTransitionMs: value } : { ...prev, mediaTransitionMs: value },
+                  );
+                }}
+              />
+              <span className="w-12 shrink-0 text-right font-mono text-2xs tabular-nums text-subtle-foreground">
+                {activeDuration} ms
+              </span>
             </div>
           </div>
-        </ScrollArea>
+        </div>
       </Surface>
     </div>
   );
