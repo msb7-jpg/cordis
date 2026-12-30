@@ -1,6 +1,6 @@
 /**
  * @module slices/shader-studio/ui/components/ShaderPresetRail
- * @description Faixa horizontal de presets em proporção 16:9 reutilizando `MediaThumbCard` sem ícones redundantes.
+ * @description Faixa horizontal de presets em proporção 16:9 com miniaturas estáticas reais WebGL (`MediaThumbCard`).
  */
 
 import { Label } from '@ui/components/ui/label';
@@ -8,6 +8,7 @@ import { MediaThumbCard } from '@ui/components/ui/media-thumb-card';
 import { ScrollArea } from '@ui/components/ui/scroll-area';
 import type { ShaderFamily, ShaderPreset } from '../../contracts/shader-studio-contracts';
 import { SHADER_PRESETS } from '../engine/shader-presets';
+import { useShaderThumbnails } from '../hooks/useShaderThumbnails';
 
 interface ShaderPresetRailProps {
   activePresetId: string;
@@ -42,21 +43,24 @@ const PRESET_SWATCH_CLASSES: Record<string, string> = {
 };
 
 /**
- * Exibe cards de preset em 16:9 numa faixa horizontal rolável com barra inferior translúcida (`MediaThumbCard`).
+ * Exibe cards de preset em 16:9 numa faixa horizontal rolável com captura estática real WebGL e barra translúcida.
  *
  * @param props - Propriedades da faixa de presets.
  * @returns Elemento JSX da faixa horizontal de presets.
  */
 export function ShaderPresetRail({ activePresetId, onSelectPreset }: ShaderPresetRailProps) {
+  const thumbnails = useShaderThumbnails();
+
   return (
-    <div className="flex w-full shrink-0 flex-col gap-2">
+    <div className="flex w-full min-w-0 shrink-0 flex-col gap-2">
       <Label uppercase tone="muted" size="caption">
         Presets
       </Label>
-      <ScrollArea orientation="horizontal" className="w-full">
+      <ScrollArea orientation="horizontal" className="w-full min-w-0">
         <div className="flex flex-row gap-2.5 pb-2.5">
           {SHADER_PRESETS.map(preset => {
             const isSelected = preset.id === activePresetId;
+            const thumbUrl = thumbnails[preset.id];
             const swatchClass = PRESET_SWATCH_CLASSES[preset.id] ?? 'bg-elevated';
 
             return (
@@ -65,7 +69,13 @@ export function ShaderPresetRail({ activePresetId, onSelectPreset }: ShaderPrese
                 variant={isSelected ? 'selected' : 'default'}
                 aspectRatio="16/9"
                 className="w-36 shrink-0"
-                preview={<div className={`h-full w-full ${swatchClass}`} aria-hidden="true" />}
+                preview={
+                  thumbUrl ? (
+                    <img src={thumbUrl} alt="" className="h-full w-full object-cover" draggable={false} />
+                  ) : (
+                    <div className={`h-full w-full ${swatchClass}`} aria-hidden="true" />
+                  )
+                }
                 title={preset.name}
                 meta={FAMILY_LABELS[preset.family]}
                 onClick={() => onSelectPreset(preset)}

@@ -27,13 +27,13 @@ export function ShaderStudioModal({ isOpen, onClose, globalTheme = null }: Shade
   const studio = useShaderStudioController(isOpen);
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="2xl" height="auto" align="top" testId="shader-studio-modal">
+    <Modal isOpen={isOpen} onClose={onClose} size="2xl" height="fixed-xl" align="top" testId="shader-studio-modal">
       <ModalHeader icon={<Aperture className="h-4 w-4" />} title="Estúdio de Fundos Animados" onClose={onClose} />
 
       <ModalBody padding="none" scrollable={false}>
         <div className="flex h-full min-h-0">
-          <Surface tone="canvas" padding="lg" className="min-h-0 min-w-0 flex-1">
-            <div className="flex h-full min-h-0 flex-col gap-4">
+          <Surface tone="canvas" padding="md" className="min-h-0 min-w-0 flex-1 overflow-hidden">
+            <div className="flex h-full min-h-0 min-w-0 flex-col gap-3">
               <ShaderCanvasStage
                 canvasRef={studio.canvasRef}
                 showTextOverlay={studio.showTextOverlay.value}
@@ -45,7 +45,7 @@ export function ShaderStudioModal({ isOpen, onClose, globalTheme = null }: Shade
               <ShaderPresetRail activePresetId={studio.preset.value.id} onSelectPreset={studio.selectPreset} />
             </div>
           </Surface>
-          <Surface tone="base" border="left" padding="lg" className="shrink-0">
+          <Surface tone="base" border="left" padding="md" className="flex h-full min-h-0 shrink-0 flex-col">
             <ShaderControlsPanel
               state={{
                 preset: studio.preset.value,

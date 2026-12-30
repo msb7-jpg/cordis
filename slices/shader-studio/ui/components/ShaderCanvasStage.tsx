@@ -71,42 +71,44 @@ export function ShaderCanvasStage({
   const scrimOpacity = showTextOverlay ? Math.max(0.75, Math.min(1, scrimIntensity + 0.35)) : scrimIntensity;
 
   return (
-    <Surface
-      ref={previewWrapperRef}
-      tone="well"
-      border="all"
-      radius="lg"
-      overflow="hidden"
-      className="relative aspect-video w-full shrink-0"
-    >
-      {webglError ? (
-        <Surface tone="canvas" padding="lg" className="flex h-full w-full items-center justify-center">
-          <span className="text-center text-xs text-destructive-foreground">{webglError}</span>
-        </Surface>
-      ) : (
-        <canvas ref={canvasRef} className="block h-full w-full" />
-      )}
+    <div className="flex min-h-0 min-w-0 flex-1 items-center justify-center">
+      <Surface
+        ref={previewWrapperRef}
+        tone="well"
+        border="all"
+        radius="lg"
+        overflow="hidden"
+        className="relative aspect-video max-h-full w-full max-w-full"
+      >
+        {webglError ? (
+          <Surface tone="canvas" padding="lg" className="flex h-full w-full items-center justify-center">
+            <span className="text-center text-xs text-destructive-foreground">{webglError}</span>
+          </Surface>
+        ) : (
+          <canvas ref={canvasRef} className="block h-full w-full" />
+        )}
 
-      {!webglError && scrimOpacity > 0 && (
-        <div
-          aria-hidden="true"
-          className="projector-legibility-scrim pointer-events-none absolute inset-0 z-20"
-          style={{ '--scrim-opacity': scrimOpacity } as CSSProperties}
-        />
-      )}
+        {!webglError && scrimOpacity > 0 && (
+          <div
+            aria-hidden="true"
+            className="projector-legibility-scrim pointer-events-none absolute inset-0 z-20"
+            style={{ '--scrim-opacity': scrimOpacity } as CSSProperties}
+          />
+        )}
 
-      {showTextOverlay && !webglError && (
-        <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden">
-          <div className="projector-scaled-stage" style={{ '--preview-scale': previewScale } as CSSProperties}>
-            <ForegroundTextDisplay
-              foreground={sampleForeground}
-              mode={mode}
-              config={effectiveConfig}
-              isPreview={false}
-            />
+        {showTextOverlay && !webglError && (
+          <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden">
+            <div className="projector-scaled-stage" style={{ '--preview-scale': previewScale } as CSSProperties}>
+              <ForegroundTextDisplay
+                foreground={sampleForeground}
+                mode={mode}
+                config={effectiveConfig}
+                isPreview={false}
+              />
+            </div>
           </div>
-        </div>
-      )}
-    </Surface>
+        )}
+      </Surface>
+    </div>
   );
 }
