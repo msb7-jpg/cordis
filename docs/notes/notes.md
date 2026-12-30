@@ -87,3 +87,18 @@ frozen_slide_projection_card_1.tsx and pls not that not all transitions may make
 - [ ] **Media Grid cards (`MediaGridCard`)** — mark a fullscreen `IMAGE` or `VIDEO` card when that media item is the frozen output.
 - [ ] **PPTX / Slide Decks (`PptxFilesPanel` / deck workspace)** — mark the frozen presentation card or individual slide thumbnail.
 - [ ] **Remote `Culto` & `Bíblia` tabs** — mirror the same frozen indicator on mobile lists when browsing away from `Saída`.
+
+---
+
+## Próximos ajustes & Investigações (pós `v0.5.0-beta.8`)
+
+- [ ] **Redesign da aba `Transições` em `Tema da Projeção` (mesmo padrão do Estúdio de Fundos):**
+  - Reorganizar em 2 colunas com mais ênfase na prévia: palco esquerdo amplo (`tone="canvas"`, proporção `16:9` real com `useProjectorPreview` + fundo/tema ativo) e painel direito sólido (`tone="base" border="left"`) com os controles de **Letras, Bíblia & Texto**, **PPTX, PDF & Imagens** e botão **Testar transição**.
+  - Garantir enquadramento responsivo sem corte em telas menores (`1280×720`).
+
+- [ ] **Investigação: melhor exploração, visualização e seleção de fundos nas músicas:**
+  - Hoje há muitos fundos disponíveis e o seletor atual dificulta visualizar, comparar e escolher rapidamente.
+  - Investigar alternativas: modal/gaveta dedicada ou grade visual `16:9` ampla (`MediaThumbCard`), busca/filtros (por tipo imagem/vídeo, pasta ou cor/origem), miniaturas rápidas em cache, prévia ao passar o mouse ou com letra real sobreposta (`ForegroundTextDisplay`) antes de aplicar na música.
+
+- [ ] **Bug: fundo `.webm` não aparece na faixa inferior de slides (`LiveSlideStrip`):**
+  - Testado com um fundo `.webm` exportado do Estúdio de Fundos (`Coluna Esmeralda & Ciano`): ele aparece corretamente no card de preview ao vivo no canto superior direito, mas os cards da faixa inferior (`LiveSlideStrip`) ficam sem a miniatura do fundo (provavelmente falta poster/thumbnail gerado para `.webm` ou URL do poster não resolvida na faixa).
