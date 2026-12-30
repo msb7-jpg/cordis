@@ -3,7 +3,9 @@
  * @description Aba de edição visual lado a lado de músicas com pré-visualização 16:9 em tempo real.
  */
 
-import { Music } from '@ui/components/ui/icons';
+import { useSignal } from '@preact/signals-react';
+import { Ban, Film, Image, Music } from '@ui/components/ui/icons';
+import { Button } from '@ui/components/ui/button';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { Input } from '@ui/components/ui/input';
 import { Field, Label } from '@ui/components/ui/label';
@@ -13,7 +15,7 @@ import { Textarea } from '@ui/components/ui/textarea';
 import { SlidePreviewCard } from '@slices/navigation/ui/components/SlidePreviewCard';
 import { getMediaThumbUrl } from '@slices/media/ui/services/media-urls';
 import type { SongEditorFormActions, SongEditorFormData } from '../types/song-editor-types';
-import { SongBackgroundCarousel } from './SongBackgroundCarousel';
+import { SongBackgroundPickerModal } from './SongBackgroundPickerModal';
 
 /**
  * Propriedades da aba de edição visual de músicas.
@@ -28,9 +30,21 @@ interface SongEditorTabProps {
  * Editor de letra e metadados com grade de pré-visualização de slides 16:9.
  */
 export function SongEditorTab({ data, actions }: SongEditorTabProps) {
+  const isBgPickerOpen = useSignal(false);
   const { title, artist, rawLyrics, selectedBgId, defaultThemeBgId, mediaItems, liveSlides, selectedMediaBg } = data;
   const { onChangeTitle, onChangeArtist, onChangeLyrics, onChangeSelectedBgId } = actions;
   const previewBgId = selectedMediaBg && selectedMediaBg.type !== 'AUDIO' ? selectedMediaBg.id : defaultThemeBgId;
+  const selectedBgLabel = selectedMediaBg
+    ? selectedMediaBg.name
+    : defaultThemeBgId
+      ? 'Padrão do Tema'
+      : 'Sem fundo próprio';
+  const selectedBgMeta = selectedMediaBg
+    ? `${selectedMediaBg.type === 'VIDEO' ? 'Vídeo em loop' : 'Imagem'}${selectedMediaBg.folder ? ` · ${selectedMediaBg.folder}` : ''}`
+    : defaultThemeBgId
+      ? 'Usa o fundo global de louvor'
+      : 'Nenhum fundo associado';
+
   return (
     <div className="grid h-full min-h-0 flex-1 grid-cols-1 lg:grid-cols-12">
       <div className="flex min-h-0 flex-col gap-3 px-5 pt-2 pb-4 lg:col-span-5">
@@ -55,12 +69,50 @@ export function SongEditorTab({ data, actions }: SongEditorTabProps) {
           label="Fundo Associado (Opcional)"
           hint={mediaItems.length === 0 ? 'Adicione fundos em Tema → Fundo Padrão Global (Louvor).' : undefined}
         >
-          <SongBackgroundCarousel
-            mediaItems={mediaItems}
-            selectedBgId={selectedBgId}
-            defaultThemeBgId={defaultThemeBgId}
-            onSelectBgId={onChangeSelectedBgId}
-          />
+          <Surface tone="well" border="all" radius="lg" padding="xs" gap="md" className="flex items-center">
+            <Surface
+              tone="canvas"
+              radius="md"
+              overflow="hidden"
+              className="relative flex aspect-video w-20 shrink-0 items-center justify-center"
+            >
+              {previewBgId ? (
+                <img
+                  src={getMediaThumbUrl(previewBgId)}
+                  alt={selectedBgLabel}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <Ban className="h-4 w-4 text-subtle-foreground" />
+              )}
+              {selectedMediaBg?.type === 'VIDEO' && (
+                <Surface
+                  tone="scrim-soft"
+                  radius="full"
+                  padding="2xs"
+                  className="absolute right-1 bottom-1 inline-flex items-center justify-center"
+                >
+                  <Film className="h-2.5 w-2.5 text-foreground-strong" />
+                </Surface>
+              )}
+            </Surface>
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="truncate text-xs font-medium text-foreground-soft">{selectedBgLabel}</span>
+              <span className="truncate text-2xs text-muted-foreground">{selectedBgMeta}</span>
+            </div>
+            <Button
+              size="xs"
+              variant="secondary"
+              onClick={() => {
+                isBgPickerOpen.value = true;
+              }}
+            >
+              <Image className="h-3.5 w-3.5" />
+              <span>Escolher</span>
+            </Button>
+          </Surface>
         </Field>
 
         <div className="flex min-h-0 flex-1 flex-col gap-1.5">
@@ -109,6 +161,20 @@ export function SongEditorTab({ data, actions }: SongEditorTabProps) {
           )}
         </div>
       </Surface>
+
+      {isBgPickerOpen.value && (
+        <SongBackgroundPickerModal
+          isOpen
+          mediaItems={mediaItems}
+          selectedBgId={selectedBgId}
+          defaultThemeBgId={defaultThemeBgId}
+          previewLines={liveSlides[0]}
+          onClose={() => {
+            isBgPickerOpen.value = false;
+          }}
+          onSelectBgId={onChangeSelectedBgId}
+        />
+      )}
     </div>
   );
 }

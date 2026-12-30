@@ -1,12 +1,12 @@
 /**
  * @module slices/songs/ui/__tests__/song-background-carousel.test
- * @description Testes interativos (`happy-dom`) para o carrossel visual de fundos e limpeza no editor de músicas.
+ * @description Testes interativos (`happy-dom`) para a grade de fundos de música e limpeza no editor de músicas.
  */
 
 import { describe, expect, it, mock } from 'bun:test';
 import type { MediaItem } from '@slices/media/contracts/media-contracts';
 import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
-import { SongBackgroundCarousel } from '../components/SongBackgroundCarousel';
+import { SongBackgroundPickerGrid } from '../components/SongBackgroundPickerGrid';
 import { buildEditorSongPayload } from '../utils/song-importer-helpers';
 
 const sampleMediaItems: MediaItem[] = [
@@ -32,27 +32,34 @@ const sampleMediaItems: MediaItem[] = [
   },
 ];
 
-describe('SongBackgroundCarousel', () => {
-  it('seleciona mídia e limpa para Nenhum ao clicar nos cartões do carrossel', async () => {
-    const onSelectBgId = mock((_bgId: string) => undefined);
+describe('SongBackgroundPickerGrid', () => {
+  it('seleciona mídia e limpa para Sem fundo próprio ao clicar nos cartões da grade', async () => {
+    const onSelect = mock((_bgId: string) => undefined);
+    const onConfirm = mock((_bgId: string) => undefined);
 
     await renderInHappyDom(
-      <SongBackgroundCarousel mediaItems={sampleMediaItems} selectedBgId="bg-worship-1" onSelectBgId={onSelectBgId} />,
+      <SongBackgroundPickerGrid
+        items={sampleMediaItems}
+        draftBgId="bg-worship-1"
+        defaultThemeBgId={null}
+        defaultLabel="Sem fundo próprio"
+        onSelect={onSelect}
+        onConfirm={onConfirm}
+      />,
       ({ container, click }) => {
-        expect(container.querySelector('[data-testid="song-bg-carousel"]')).not.toBeNull();
         expect(container.querySelector('[aria-selected="true"]')?.textContent).toContain('Céu Azul Loop');
 
         const options = Array.from(container.querySelectorAll('[role="option"]'));
         const mountainsOption = options.find(option => option.textContent?.includes('Montanhas'));
-        const noneOption = options.find(option => option.textContent?.includes('Nenhum'));
+        const noneOption = options.find(option => option.textContent?.includes('Sem fundo próprio'));
         expect(mountainsOption?.textContent).toContain('Montanhas');
-        expect(noneOption?.textContent).toContain('Nenhum');
+        expect(noneOption?.textContent).toContain('Sem fundo próprio');
 
         click(mountainsOption!);
-        expect(onSelectBgId).toHaveBeenCalledWith('bg-worship-2');
+        expect(onSelect).toHaveBeenCalledWith('bg-worship-2');
 
         click(noneOption!);
-        expect(onSelectBgId).toHaveBeenCalledWith('');
+        expect(onSelect).toHaveBeenCalledWith('');
       },
     );
   });
