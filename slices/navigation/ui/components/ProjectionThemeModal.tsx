@@ -51,7 +51,7 @@ export function ProjectionThemeModal({ isOpen, onClose, globalTheme }: Projectio
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="xl" height="fixed-lg" align="top" testId="projection-theme-modal">
+    <Modal isOpen={isOpen} onClose={onClose} size="2xl" height="fixed-xl" align="top" testId="projection-theme-modal">
       <ModalHeader
         icon={<Paintbrush className="h-4 w-4" />}
         title="Tema da Projeção"
