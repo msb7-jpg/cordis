@@ -73,7 +73,7 @@ export function ThemeTransitionsSection({ draft, onUpdateDraft }: ThemeTransitio
             <Label uppercase tone="muted" size="caption">
               Letras, Bíblia & Texto
             </Label>
-            <SegmentedControl size="sm" tone="recessed" className="flex-wrap">
+            <SegmentedControl layout="grid" columns={3} tone="recessed">
               {TEXT_OPTIONS.map(option => (
                 <SegmentedControlItem
                   key={option.value}
@@ -106,7 +106,7 @@ export function ThemeTransitionsSection({ draft, onUpdateDraft }: ThemeTransitio
             <Label uppercase tone="muted" size="caption">
               PPTX, PDF & Imagens
             </Label>
-            <SegmentedControl size="sm" tone="recessed" className="flex-wrap">
+            <SegmentedControl layout="grid" columns={3} tone="recessed">
               {MEDIA_OPTIONS.map(option => (
                 <SegmentedControlItem
                   key={option.value}
