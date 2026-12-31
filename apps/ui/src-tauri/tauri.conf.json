@@ -41,6 +41,7 @@
     },
     "linux": {
       "deb": {
+        "compression": "xz",
         "recommends": [
           "gstreamer1.0-libav",
           "gstreamer1.0-plugins-good",
