@@ -58,19 +58,6 @@ function buildOperationEntries(
   actions: OperatorTopBarToolActions['operation'],
   status: Pick<OperatorTopBarStatus, 'isBibleActive' | 'availableUpdateVersion'>,
 ): ToolsMenuEntry[] {
-  const stageEntries: ToolsMenuEntry[] = actions.onOpenStageControl
-    ? [
-        createEntry('stage', <Tv className={iconClass} />, 'Palco & Recados', () =>
-          actions.onOpenStageControl?.('stage'),
-        ),
-        createEntry('timer', <Timer className={iconClass} />, 'Cronômetros & Contagem', () =>
-          actions.onOpenStageControl?.('timer'),
-        ),
-        createEntry('alerts', <Bell className={iconClass} />, 'Alertas na Tela', () =>
-          actions.onOpenStageControl?.('alerts'),
-        ),
-      ]
-    : [];
   return [
     createEntry(
       'bible-open',
@@ -80,7 +67,9 @@ function buildOperationEntries(
       status.isBibleActive,
     ),
     createEntry('theme', <Paintbrush className={iconClass} />, 'Tema da Projeção', actions.onOpenTheme),
-    ...stageEntries,
+    createEntry('stage', <Tv className={iconClass} />, 'Palco & Recados', actions.onOpenStageModal),
+    createEntry('timer', <Timer className={iconClass} />, 'Cronômetros & Contagem', actions.onOpenTimerModal),
+    createEntry('alerts', <Bell className={iconClass} />, 'Alertas na Tela', actions.onOpenAlertsModal),
     createEntry('pptx', <Presentation className={iconClass} />, 'Apresentações (PPTX / PDF)', actions.onOpenPptxModal),
     createEntry(
       'bible',

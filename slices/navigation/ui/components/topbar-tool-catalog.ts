@@ -51,8 +51,7 @@ export const TOPBAR_TOOL_CATALOG: readonly TopBarToolCatalogEntry[] = [
     label: 'Palco & Recados',
     shortLabel: 'Palco',
     icon: Tv,
-    resolveAction: tools =>
-      tools.operation.onOpenStageControl ? () => tools.operation.onOpenStageControl?.('stage') : undefined,
+    resolveAction: tools => tools.operation.onOpenStageModal,
     isActive: status => Boolean(status.hasActivePastorMessage),
   },
   {
@@ -60,8 +59,7 @@ export const TOPBAR_TOOL_CATALOG: readonly TopBarToolCatalogEntry[] = [
     label: 'Cronômetros & Contagem',
     shortLabel: 'Timer',
     icon: Timer,
-    resolveAction: tools =>
-      tools.operation.onOpenStageControl ? () => tools.operation.onOpenStageControl?.('timer') : undefined,
+    resolveAction: tools => tools.operation.onOpenTimerModal,
     isActive: status => Boolean(status.hasRunningTimer),
   },
   {
@@ -69,8 +67,7 @@ export const TOPBAR_TOOL_CATALOG: readonly TopBarToolCatalogEntry[] = [
     label: 'Alertas na Tela',
     shortLabel: 'Alertas',
     icon: Bell,
-    resolveAction: tools =>
-      tools.operation.onOpenStageControl ? () => tools.operation.onOpenStageControl?.('alerts') : undefined,
+    resolveAction: tools => tools.operation.onOpenAlertsModal,
     isActive: status => Boolean(status.hasActiveAlert),
   },
   {

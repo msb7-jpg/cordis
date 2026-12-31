@@ -102,7 +102,7 @@ export function SongHistoryModal({ isOpen, onClose, onSelectSong }: SongHistoryM
                         </div>
                       </div>
                       <div className="flex shrink-0 items-center gap-2">
-                        <Badge variant="secondary">{stat.playCount}x executada</Badge>
+                        <Badge variant="secondary">{stat.playCount}x</Badge>
                         {onSelectSong && (
                           <Button
                             size="sm"

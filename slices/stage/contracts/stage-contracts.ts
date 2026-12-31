@@ -66,11 +66,6 @@ const StageTimerModeSchema = z.enum(['DURATION', 'TARGET_TIME']);
 export type StageTimerMode = z.infer<typeof StageTimerModeSchema>;
 
 /**
- * Aba contextual exibida no modal de controle de palco, cronômetros e alertas.
- */
-export type StageModalTab = 'stage' | 'timer' | 'alerts';
-
-/**
  * Normaliza horários no formato H:mm, HH:mm, H:mm:ss ou HH:mm:ss para HH:mm (ou HH:mm:ss).
  *
  * @param rawTime - Horário digitado pelo operador (ex: "7:30", "07:30", "19:30:00").

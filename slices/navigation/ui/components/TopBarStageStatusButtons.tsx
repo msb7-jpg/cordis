@@ -5,13 +5,14 @@
 
 import { Bell, Timer, Tv } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
-import type { StageModalTab } from '@slices/stage/contracts/stage-contracts';
 
 interface TopBarStageStatusButtonsProps {
   hasRunningTimer: boolean;
   hasActivePastorMessage: boolean;
   hasActiveAlert: boolean;
-  onOpenStageControl?: (tab?: StageModalTab) => void;
+  onOpenStageModal?: () => void;
+  onOpenTimerModal?: () => void;
+  onOpenAlertsModal?: () => void;
 }
 
 /**
@@ -21,41 +22,36 @@ export function TopBarStageStatusButtons({
   hasRunningTimer,
   hasActivePastorMessage,
   hasActiveAlert,
-  onOpenStageControl,
+  onOpenStageModal,
+  onOpenTimerModal,
+  onOpenAlertsModal,
 }: TopBarStageStatusButtonsProps) {
-  if (!onOpenStageControl) return null;
-
   return (
     <>
-      {hasRunningTimer && (
+      {hasRunningTimer && onOpenTimerModal && (
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => onOpenStageControl('timer')}
+          onClick={onOpenTimerModal}
           title="Cronômetro em andamento — clique para controlar"
         >
           <Timer className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
           <span className="hidden xl:inline">Cronômetro</span>
         </Button>
       )}
-      {hasActivePastorMessage && (
+      {hasActivePastorMessage && onOpenStageModal && (
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => onOpenStageControl('stage')}
+          onClick={onOpenStageModal}
           title="Recado ativo no palco — clique para gerenciar"
         >
           <Tv className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
           <span className="hidden xl:inline">Recado</span>
         </Button>
       )}
-      {hasActiveAlert && (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => onOpenStageControl('alerts')}
-          title="Alerta ativo — clique para gerenciar"
-        >
+      {hasActiveAlert && onOpenAlertsModal && (
+        <Button variant="ghost" size="sm" onClick={onOpenAlertsModal} title="Alerta ativo — clique para gerenciar">
           <Bell className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
           <span className="hidden xl:inline">Alerta</span>
         </Button>

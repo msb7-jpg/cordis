@@ -4,7 +4,6 @@
  */
 
 import type { ScreenState } from '@cordis/core';
-import type { StageModalTab } from '@slices/stage/contracts/stage-contracts';
 
 /** Status operacional e alertas exibidos na barra superior. */
 export interface OperatorTopBarStatus {
@@ -35,7 +34,9 @@ interface OperatorTopBarOperationActions {
   onOpenMonitorConfig?: () => void;
   onOpenBible?: () => void;
   onOpenTheme?: () => void;
-  onOpenStageControl?: (tab?: StageModalTab) => void;
+  onOpenStageModal?: () => void;
+  onOpenTimerModal?: () => void;
+  onOpenAlertsModal?: () => void;
   onOpenPptxModal?: () => void;
   onOpenBibleDownloads?: () => void;
   onOpenRemotePairing?: () => void;

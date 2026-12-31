@@ -140,8 +140,29 @@ test.describe('Cordis Commercial Product & UI/UX Suite', () => {
     // Abre Modal de Tema Global via Ferramentas (FEAT-013)
     await page.getByRole('button', { name: /Ferramentas/i }).click();
     await page.getByRole('menuitem', { name: /Tema da Projeção/i }).click();
-    await expect(page.getByTestId('projection-theme-modal')).toBeVisible();
-    await page.getByRole('button', { name: 'Fechar' }).click();
+    const themeModal = page.getByTestId('projection-theme-modal');
+    await expect(themeModal).toBeVisible();
+    await expect(themeModal.getByRole('button', { name: 'Fundos', exact: true })).toBeVisible();
+    await expect(themeModal.getByRole('button', { name: 'Tipografia', exact: true })).toBeVisible();
+    await expect(themeModal.getByRole('button', { name: 'Transições' })).toHaveCount(0);
+    await expect(themeModal.getByRole('button', { name: 'Criar Fundo' })).toHaveCount(0);
+    await expect(themeModal.getByText('Presets:')).toHaveCount(0);
+    await themeModal.getByRole('button', { name: 'Fechar' }).click();
+
+    // Abre modais independentes de Palco & Recados, Cronômetros e Alertas sem abas cruzadas
+    for (const [menuPattern, testId, forbiddenLabel] of [
+      [/Palco & Recados/i, 'stage-message-modal', 'Contagem (Minutos)'],
+      [/Cronômetros & Contagem/i, 'timer-control-modal', 'Categoria / Rótulo'],
+      [/Alertas na Tela/i, 'alerts-control-modal', 'Recado ao Pastor'],
+    ] as const) {
+      await page.getByRole('button', { name: /Ferramentas/i }).click();
+      await page.getByRole('menuitem', { name: menuPattern }).click();
+      const modal = page.getByTestId(testId);
+      await expect(modal).toBeVisible();
+      await expect(modal.getByText(forbiddenLabel)).toHaveCount(0);
+      await page.keyboard.press('Escape');
+      await expect(modal).toHaveCount(0);
+    }
 
     // Abre menu Ferramentas -> Diagnóstico / Sobre
     await page.getByRole('button', { name: /Ferramentas/i }).click();
