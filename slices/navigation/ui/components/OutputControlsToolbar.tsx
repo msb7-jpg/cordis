@@ -22,28 +22,24 @@ const OUTPUT_CONTROLS = [
     label: 'Blackout',
     kbd: 'F1',
     icon: EyeOff,
-    className: 'w-32',
   },
   {
     id: 'clearText',
     label: 'Ocultar Letra',
     kbd: 'F2',
     icon: LyricsOff,
-    className: 'w-40',
   },
   {
     id: 'showWallpaper',
     label: 'Papel de Parede',
     kbd: 'F3',
     icon: ImageIcon,
-    className: 'w-40',
   },
   {
     id: 'freeze',
     label: 'Congelar',
     kbd: 'F4',
     icon: Snowflake,
-    className: 'w-32',
   },
 ] as const;
 
@@ -52,10 +48,11 @@ const OUTPUT_CONTROLS = [
  */
 export function OutputControlsToolbar({ outputControl, onToggleOutputControl }: OutputControlsToolbarProps) {
   return (
-    <div data-tour="output-controls" className="inline-flex flex-wrap items-center gap-1.5">
+    <div data-tour="output-controls" className="@container inline-flex flex-1 min-w-0 items-center justify-end gap-1">
       {OUTPUT_CONTROLS.map(control => {
         const Icon = control.icon;
         const isActive = outputControl[control.id];
+        const tooltipText = `${control.label} (${control.kbd})`;
 
         return (
           <Button
@@ -65,11 +62,13 @@ export function OutputControlsToolbar({ outputControl, onToggleOutputControl }: 
             pressed={isActive}
             onClick={() => onToggleOutputControl(control.id)}
             aria-pressed={isActive}
-            className={`${control.className} justify-center whitespace-nowrap`}
+            aria-label={tooltipText}
+            title={tooltipText}
+            className="shrink-0 justify-center whitespace-nowrap"
           >
             <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-            <span>{control.label}</span>
-            <Kbd variant="recessed" size="xs" aria-hidden="true">
+            <span className="hidden @[540px]:inline">{control.label}</span>
+            <Kbd variant="recessed" size="xs" aria-hidden="true" className="hidden @[540px]:inline-flex">
               {control.kbd}
             </Kbd>
           </Button>

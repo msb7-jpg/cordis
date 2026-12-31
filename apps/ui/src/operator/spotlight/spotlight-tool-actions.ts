@@ -45,7 +45,6 @@ function createToolEntry(
 }
 
 function buildOperationToolEntries(operation: SpotlightToolActions['operation']): Array<SpotlightToolEntry | null> {
-  const openStage = operation.onOpenStageControl;
   return [
     createToolEntry(
       'monitor',
@@ -74,21 +73,21 @@ function buildOperationToolEntries(operation: SpotlightToolActions['operation'])
       'Palco & Recados',
       Tv,
       ['palco', 'stage', 'recado', 'pastor', 'pulpito'],
-      openStage ? () => openStage('stage') : undefined,
+      operation.onOpenStageModal,
     ),
     createToolEntry(
       'timer',
       'Cronômetros & Contagem',
       Timer,
       ['cronometro', 'timer', 'contagem', 'relogio'],
-      openStage ? () => openStage('timer') : undefined,
+      operation.onOpenTimerModal,
     ),
     createToolEntry(
       'alerts',
       'Alertas na Tela',
       Bell,
       ['alerta', 'aviso', 'bercario', 'veiculo'],
-      openStage ? () => openStage('alerts') : undefined,
+      operation.onOpenAlertsModal,
     ),
     createToolEntry(
       'pptx',

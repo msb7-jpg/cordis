@@ -7,6 +7,7 @@ import { AlertCircle, RefreshCw, Upload } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';
 import { EmptyState } from '@ui/components/ui/empty-state';
+import { LibraryGrid } from '@ui/components/ui/library-grid';
 import { Skeleton } from '@ui/components/ui/skeleton';
 import { Surface } from '@ui/components/ui/surface';
 import { RECOMMENDED_VIDEO_FORMAT_HINT } from '../../contracts/media-contracts';
@@ -46,19 +47,18 @@ export function MediaGridStatusView({ mode, selectedType, onRetry, onImportClick
     }
 
     return (
-      <div
+      <LibraryGrid
         data-no-marquee="true"
         data-testid="media-grid-skeleton"
         aria-busy="true"
         aria-label="Carregando mídias"
-        className="grid grid-cols-2 gap-2"
       >
         {SKELETON_SLOTS.map(slot => (
           <Card key={slot} variant="default" padding="none" className="overflow-hidden">
             <Skeleton className="h-20 w-full" />
           </Card>
         ))}
-      </div>
+      </LibraryGrid>
     );
   }
 

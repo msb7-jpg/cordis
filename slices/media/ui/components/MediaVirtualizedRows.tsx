@@ -3,6 +3,7 @@
  * @description Grade virtualizada unificada de 2 colunas (pastas e arquivos juntos, sem espaço vazio) com animação suave.
  */
 
+import { LibraryGrid } from '@ui/components/ui/library-grid';
 import { LayoutGridItem } from '@ui/components/ui/motion/layout-grid-item';
 import type { MediaItem } from '../../contracts/media-contracts';
 import { collectMediaFolderPreviews, type MediaGridFilterType } from '../hooks/media-grid-helpers';
@@ -40,7 +41,7 @@ export function MediaVirtualizedRows({ totalSize, virtualItems, gridRows, folder
       {virtualItems.map(virtualRow => {
         const pair = gridRows[virtualRow.index] ?? [];
         return (
-          <div
+          <LibraryGrid
             key={virtualRow.index}
             style={{
               position: 'absolute',
@@ -49,7 +50,7 @@ export function MediaVirtualizedRows({ totalSize, virtualItems, gridRows, folder
               width: '100%',
               transform: `translateY(${virtualRow.start}px)`,
             }}
-            className="grid grid-cols-2 gap-2 pb-2"
+            padding="bottom-sm"
           >
             {pair.map(cell => {
               if (cell.kind === 'folder') {
@@ -94,7 +95,7 @@ export function MediaVirtualizedRows({ totalSize, virtualItems, gridRows, folder
                 </LayoutGridItem>
               );
             })}
-          </div>
+          </LibraryGrid>
         );
       })}
     </div>
