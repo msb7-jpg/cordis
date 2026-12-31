@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help dev build test test-e2e check typecheck format format-check lint analyze storybook storybook-build win-app win-tauri-dev win-tauri-build prepare-win-bundle win-exe prepare-linux-bundle linux-bundle tauri-dev tauri-build
+.PHONY: help dev build test test-e2e check typecheck format format-check lint analyze storybook storybook-build watch-workflow win-app win-tauri-dev win-tauri-build prepare-win-bundle win-exe prepare-linux-bundle linux-bundle tauri-dev tauri-build
 
 UI_DIR := apps/ui
 
@@ -42,6 +42,9 @@ lint: ## Executa ESLint (id-length, max-lines, boundaries, signals, component-ex
 
 analyze: ## Executa Fallow (dead-code, dupes, cyclomatic/cognitive health)
 	bun run analyze
+
+watch-workflow: ## Acompanha o workflow release-desktop.yml via gh CLI ate finalizar
+	./scripts/watch-workflow.sh $(ARGS)
 
 check: ## Executa todos os gates mecanicos (tsc, biome, eslint, fallow, bun test)
 	bun run typecheck
