@@ -1,11 +1,6 @@
 /**
  * @module slices/navigation/daemon/routes/display-router
- * @description Roteador REST para os renderizadores de Broadcast, Stage e Remote.
- *
- * ## Responsabilidades:
- * - Servir o HTML base para o overlay de broadcast (`/broadcast`).
- * - Servir o HTML base para o monitor de palco (`/stage`).
- * - Servir o HTML base para o púlpito do pregador (`/remote/preacher`).
+ * @description Roteador REST para configurações de Broadcast, Projetor, Tema Global e fontes do sistema (`/api/navigation/*`).
  */
 
 import { jsonResponse } from '../../../../apps/daemon/src/api/context';
@@ -13,31 +8,6 @@ import type { ApiContext } from '../../../../apps/daemon/src/api/context';
 import { listSystemFonts } from '../system-fonts';
 
 type DisplayApiHandler = (request: Request, context: ApiContext) => Promise<Response>;
-
-const serveStaticHtml = (title: string): Response => {
-  return new Response(
-    `
-    <!DOCTYPE html>
-    <html lang="en">
-      <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>${title}</title>
-        <style>
-          body { margin: 0; background-color: transparent; }
-        </style>
-      </head>
-      <body>
-        <div id="root"></div>
-        <script type="module" src="/src/main.tsx"></script>
-      </body>
-    </html>
-  `,
-    {
-      headers: { 'Content-Type': 'text/html' },
-    },
-  );
-};
 
 const REFRESH_QUERY_TRUE = 'true' as const;
 
@@ -86,14 +56,9 @@ const DISPLAY_API_ROUTES: Record<string, DisplayApiHandler> = {
   },
 };
 
-const STATIC_DISPLAY_PAGES: Record<string, string> = {
-  '/broadcast': 'Cordis Broadcast',
-  '/stage': 'Cordis Stage Monitor',
-  '/remote/preacher': 'Cordis Preacher Remote',
-};
-
 /**
- * Processa requisições HTTP para os renderizadores de display.
+ * Processa requisições HTTP direcionadas a `/api/navigation/*`.
+ * Páginas de display (`/broadcast`, `/stage`, `/remote/*`) são servidas por `handleStaticAssets`.
  *
  * @param request - A requisição HTTP de entrada.
  * @param targetUrl - O objeto URL da requisição.
@@ -107,18 +72,13 @@ export async function handleDisplayRoutes(
 ): Promise<Response | null> {
   const pathname = targetUrl.pathname;
 
-  if (pathname.startsWith('/api/navigation')) {
-    const handler = DISPLAY_API_ROUTES[`${request.method} ${pathname}`];
-    if (handler) {
-      return handler(request, context);
-    }
-    return jsonResponse({ ok: false, error: 'Rota de navegação não encontrada' }, 404);
+  if (!pathname.startsWith('/api/navigation')) {
+    return null;
   }
 
-  const pageTitle = STATIC_DISPLAY_PAGES[pathname];
-  if (pageTitle) {
-    return serveStaticHtml(pageTitle);
+  const handler = DISPLAY_API_ROUTES[`${request.method} ${pathname}`];
+  if (handler) {
+    return handler(request, context);
   }
-
-  return null;
+  return jsonResponse({ ok: false, error: 'Rota de navegação não encontrada' }, 404);
 }

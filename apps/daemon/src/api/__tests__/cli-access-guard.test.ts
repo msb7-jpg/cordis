@@ -138,7 +138,15 @@ describe('cli-access-guard', () => {
     const shortNonceRes = authorizeSharedMutation(shortNonceReq, createMockServer('127.0.0.1'), createMockContext());
     expect(shortNonceRes?.status).toBe(403);
     const shortNonceJson = await shortNonceRes?.json();
-    expect(shortNonceJson?.code).toBe(CliErrorCode.CLI_DISABLED);
+    expect(shortNonceJson?.code).toBe(CliErrorCode.UI_SESSION_INVALID);
+
+    const noSessionReq = new Request('http://127.0.0.1:4040/api/stage/alert', {
+      method: 'POST',
+    });
+    const noSessionRes = authorizeSharedMutation(noSessionReq, createMockServer('127.0.0.1'), createMockContext());
+    expect(noSessionRes?.status).toBe(403);
+    const noSessionJson = await noSessionRes?.json();
+    expect(noSessionJson?.code).toBe(CliErrorCode.CLI_DISABLED);
 
     const preacherReq = new Request('http://192.168.1.50:4040/api/stage/alert', {
       method: 'POST',
