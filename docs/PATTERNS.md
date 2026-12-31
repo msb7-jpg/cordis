@@ -58,7 +58,7 @@ Cordis uses a **Vertical Slice (Full-Stack Slice)** monorepo layout:
 
 ## 3. Network, Validation & Persistence Patterns
 
-- **Strict JSON + Zod v4 (Zero YAML):** All persisted documents (`culto.json`, `automation.json`, `keybindings.json`, `media-playlists.json`, `data/pptx-decks.json`, `data/remote-config.json`, `*-settings.json`) are JSON validated with Zod v4 schemas in `slices/<domain>/contracts/`.
+- **Strict JSON / JSONC + Zod v4 (Zero YAML):** Operational persisted documents (`culto.json`, `automation.json`, `media-playlists.json`, `data/pptx-decks.json`, `data/remote-config.json`, `*-settings.json`) are strict JSON validated with Zod v4 schemas in `slices/<domain>/contracts/`. User-editable `settings.json` and `keybindings.json` support JSONC (`//` comments and trailing commas via `jsonc-parser`), still validated strictly with Zod v4.
 - **Typed HTTP Client & TanStack Query v5:** All HTTP requests go through `slices/<domain>/ui/services/*-service.ts` wrapping `httpClient` (Ky + Zod `unwrapAndParse`). Read endpoints use `queryOptions` + hierarchical query keys; mutations invalidate affected keys in `onSuccess`.
 - **SQLite WAL + FTS5 (`apps/daemon/src/db/db-client.ts`):** Indexed searchable collections (`songs`, `songs_fts`, `bibles`, `bible_verses_fts`) run with `PRAGMA journal_mode = WAL` and transactional multi-table writes.
 - **Atomic JSON Writes & Path Safety:** Write to `.tmp` then `renameSync` (unlinking `.tmp` on failure). Sanitize user-supplied paths with root-prefix containment guards and `decodeURIComponent` on URL params.
@@ -86,7 +86,7 @@ All repository documentation follows this canonical layout (single source of tru
 
 | Location | Naming Pattern | Purpose |
 | --- | --- | --- |
-| `docs/<UPPER_SNAKE_CASE>.md` | `ARCHITECTURE.md`, `BUSINESS_RULES.md`, `FLOWS.md`, `PATTERNS.md`, `DESIGN.md`, `DECISIONS.md` | Living canonical system docs |
+| `docs/<UPPER_SNAKE_CASE>.md` | `ARCHITECTURE.md`, `BUSINESS_RULES.md`, `FLOWS.md`, `PATTERNS.md`, `DESIGN.md`, `DECISIONS.md`, `RECURRING_ISSUES.md` | Living canonical system docs |
 | `docs/adr/<NNNN>-<kebab-case>.md` | `0001-vertical-slice-bun-monorepo.md` | Milestone Architecture Decision Records |
 | `docs/plans/<kebab-case>.md` | `engineering-gates-transfer.md` | Pre-code feature specs |
 | `docs/audits/<kebab-case>.md` | `rules-reality-map.md` | System & rule audits |

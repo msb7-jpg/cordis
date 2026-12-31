@@ -14,7 +14,8 @@ description: "Padrões arquiteturais e invariantes para o frontend (React 19, Pr
 
 ## Rede e Dados
 - **Serviços HTTP:** Toda requisição passa por `slices/<dominio>/ui/services/*-service.ts` usando `httpClient` (`@ui/core/network/http-client`).
-- **TanStack Query v5:** Leitura via `queryOptions` tipadas com chaves hierárquicas (`query-keys.ts`); mutações invalidam chaves em `onSuccess`. Sempre passe `signal` para cancelamento.
+- **TanStack Query v5:** Leitura via `queryOptions` tipadas com chaves hierárquicas (`query-keys.ts`). Use atualizações otimistas síncronas em `onMutate` (com rollback em `onError`) para ações rápidas/reordenação (ex.: passo de versículo, drag-and-drop); use invalidação de chaves em `onSuccess` para mutações CRUD comuns. Sempre passe `signal` para cancelamento.
+- **Paridade Desktop ↔ Mobile & Prevenção:** Reutilize builders puros em `slices/<dominio>/contracts/` e `<ProjectorScreen isPreview />` conforme [`docs/notes/remote-desktop-parity-rules.md`](../../docs/notes/remote-desktop-parity-rules.md). Ao mexer em DnD, Tauri release, miniaturas/lixeira ou barras em `1024px`, consulte [`docs/RECURRING_ISSUES.md`](../../docs/RECURRING_ISSUES.md).
 
 ## Design System & Componentes
 - **Primitivas Obrigatórias:** Importe componentes e ícones de `@ui/components/ui/*`. Proibidas tags HTML nativas (`<button>`, `<input>`, etc.) e containers com cromo arbitrário fora da biblioteca base.
