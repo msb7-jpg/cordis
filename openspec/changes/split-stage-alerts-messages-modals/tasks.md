@@ -2,14 +2,14 @@
 
 ## 1. Create Three Standalone Stage Modals
 
-- [ ] 1.1 Create `StageMessageModal.tsx`, `TimerControlModal.tsx`, and `AlertsControlModal.tsx` in `slices/stage/ui/components/` wrapping `StageTabPanel`, `TimerTabPanel`, and `AlertsTabPanel` directly without any shared `SegmentedControl` tab switcher; delete `StageControlModal.tsx` and verify each file is well under 200 lines
-- [ ] 1.2 Add unit tests in `slices/stage/ui/__tests__/` confirming each standalone modal renders only its own controls and no cross-modal tab switcher; verify with `bun test slices/stage`
+- [x] 1.1 Create `StageMessageModal.tsx`, `TimerControlModal.tsx`, and `AlertsControlModal.tsx` in `slices/stage/ui/components/` wrapping `StageTabPanel`, `TimerTabPanel`, and `AlertsTabPanel` directly without any shared `SegmentedControl` tab switcher; delete `StageControlModal.tsx` and verify each file is well under 200 lines
+- [x] 1.2 Add unit tests in `slices/stage/ui/__tests__/` confirming each standalone modal renders only its own controls and no cross-modal tab switcher; verify with `bun test slices/stage`
 
 ## 2. Rewire Operator State & All Entry Points
 
-- [ ] 2.1 Replace `isStageControlOpen` / `openStageControl(tab)` in `apps/ui/src/operator/hooks/useOperatorModalsAndLiturgy.ts` (extracting a small helper if needed to stay `<= 200` lines) and `OperatorModalsStack.tsx` with three explicit modal states/openers (`openStageModal`, `openTimerModal`, `openAlertsModal`); verify `OperatorModalsStack` mounts all three dialogs cleanly
-- [ ] 2.2 Update `apps/ui/src/operator/spotlight/operator-tool-actions.ts`, `spotlight-tool-actions.ts`, `slices/navigation/ui/components/topbar-tools-entries.tsx`, `topbar-tool-catalog.ts`, and `TopBarStageStatusButtons.tsx` to invoke the three distinct openers directly; verify no callers remain for `openStageControl` or `StageControlModal` via `rg`
-- [ ] 2.3 Remove dead `StageModalTab` from `slices/stage/contracts/stage-contracts.ts` if zero references remain; verify with `bun run analyze`
+- [x] 2.1 Replace `isStageControlOpen` / `openStageControl(tab)` in `apps/ui/src/operator/hooks/useOperatorModalsAndLiturgy.ts` (extracting a small helper if needed to stay `<= 200` lines) and `OperatorModalsStack.tsx` with three explicit modal states/openers (`openStageModal`, `openTimerModal`, `openAlertsModal`); verify `OperatorModalsStack` mounts all three dialogs cleanly
+- [x] 2.2 Update `apps/ui/src/operator/spotlight/operator-tool-actions.ts`, `spotlight-tool-actions.ts`, `slices/navigation/ui/components/topbar-tools-entries.tsx`, `topbar-tool-catalog.ts`, and `TopBarStageStatusButtons.tsx` to invoke the three distinct openers directly; verify no callers remain for `openStageControl` or `StageControlModal` via `rg`
+- [x] 2.3 Remove dead `StageModalTab` from `slices/stage/contracts/stage-contracts.ts` if zero references remain; verify with `bun run analyze`
 
 ## 3. Documentation & Full Verification
 
