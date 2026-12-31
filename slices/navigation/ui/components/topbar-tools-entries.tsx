@@ -8,7 +8,6 @@ import {
   Activity,
   Bell,
   BookOpen,
-  Braces,
   FileArchive,
   HelpCircle,
   Keyboard,
@@ -89,7 +88,6 @@ function buildOperationEntries(
  */
 function buildSystemEntries(actions: OperatorTopBarToolActions['system']): ToolsMenuEntry[] {
   return [
-    createEntry('settings', <Braces className={iconClass} />, 'Configurações (JSON)', actions.onOpenSettings),
     createEntry('keymap', <Keyboard className={iconClass} />, 'Atalhos de Teclado', actions.onOpenKeymap),
     createEntry('automation', <Workflow className={iconClass} />, 'Automações & OBS Studio', actions.onOpenAutomation),
     createEntry('cli', <Terminal className={iconClass} />, 'Linha de Comando (CLI)', actions.onOpenCli),

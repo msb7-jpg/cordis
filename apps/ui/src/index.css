@@ -388,41 +388,6 @@ html[data-reduce-motion="true"] .glass-liquid {
   border-color: var(--color-border-focus) !important;
 }
 
-/* Monaco inline Error Lens decorations (outside @layer to override view-line styling) */
-.monaco-editor .cordis-error-lens-line-error {
-  background-color: rgba(239, 68, 68, 0.09);
-}
-
-.monaco-editor .cordis-error-lens-line-warning {
-  background-color: rgba(245, 158, 11, 0.09);
-}
-
-.monaco-editor .cordis-error-lens-text-error {
-  color: var(--color-destructive-foreground);
-  opacity: 0.92;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-style: italic;
-  line-height: 21px;
-  padding-left: 1.5rem;
-  white-space: nowrap;
-  pointer-events: none;
-  user-select: none;
-}
-
-.monaco-editor .cordis-error-lens-text-warning {
-  color: var(--color-warning-foreground);
-  opacity: 0.92;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-style: italic;
-  line-height: 21px;
-  padding-left: 1.5rem;
-  white-space: nowrap;
-  pointer-events: none;
-  user-select: none;
-}
-
 /* Obsidian Smoke modal specular rim & studio elevation */
 .modal-specular-shell {
   box-shadow:

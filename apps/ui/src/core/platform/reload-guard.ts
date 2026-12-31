@@ -46,7 +46,7 @@ function isReloadShortcut(event: KeyboardEvent): boolean {
 
 function isInsideEditorOrInput(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) return false;
-  return Boolean(target.closest('.monaco-editor, input, textarea, [contenteditable="true"]'));
+  return Boolean(target.closest('input, textarea, [contenteditable="true"]'));
 }
 
 function isBlockedBrowserAccelerator(event: KeyboardEvent): boolean {

@@ -23,7 +23,8 @@ describe('SettingsRepository (settings.json JSONC)', () => {
       expect(settings.topbar.slots).toEqual(DEFAULT_TOPBAR_SLOTS);
       expect(settings.media.previewStartMuted).toBe(true);
       expect(settings.bible.defaultVersion).toBe('ACF');
-      expect(settings.editor.errorLens).toBe(true);
+      expect(settings.performance.reduceMotionUi).toBe(false);
+      expect('editor' in settings).toBe(false);
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }
@@ -110,13 +111,41 @@ describe('SettingsRepository (settings.json JSONC)', () => {
     expect(schema.properties.version.const).toBe(1);
     expect(schema.properties.topbar.properties.slots.maxItems).toBe(MAX_TOPBAR_SLOTS);
     expect(schema.properties.topbar.properties.slots.uniqueItems).toBe(true);
-    expect(schema.properties.topbar.properties.slots.items.enum).toContain('settings');
+    expect(schema.properties.topbar.properties.slots.items.enum).not.toContain('settings');
     expect(schema.properties.theme).toBeDefined();
     expect(schema.properties.projector).toBeDefined();
     expect(schema.properties.broadcast).toBeDefined();
     expect(schema.properties.bible).toBeDefined();
     expect(schema.properties.stage).toBeDefined();
-    expect(schema.properties.editor).toBeDefined();
+    expect(schema.properties.editor).toBeUndefined();
+    expect(schema.properties.performance).toBeDefined();
+  });
+
+  it('ignora chaves legadas removidas (editor, transições e slot settings) ao carregar settings.json', () => {
+    const tempDir = mkdtempSync(join(tmpdir(), 'cordis-settings-legacy-'));
+    const filePath = join(tempDir, 'settings.json');
+    try {
+      writeFileSync(
+        filePath,
+        JSON.stringify({
+          version: 1,
+          topbar: { slots: ['bible', 'settings', 'timer'] },
+          editor: { fontSize: 16, tabSize: 4, autoFormatOnPaste: false, errorLens: false },
+          performance: { reduceMotionUi: true, disableProjectorTransitions: true },
+          projector: { textTransition: 'blur', textTransitionMs: 300, mediaTransition: 'cube', mediaTransitionMs: 400 },
+        }),
+        'utf-8',
+      );
+      const loaded = new SettingsRepository(filePath).getSettings();
+      expect(loaded.topbar.slots).toEqual(['bible', 'timer']);
+      expect(loaded.performance.reduceMotionUi).toBe(true);
+      expect('editor' in loaded).toBe(false);
+      expect('disableProjectorTransitions' in loaded.performance).toBe(false);
+      expect('textTransition' in loaded.projector).toBe(false);
+      expect('mediaTransition' in loaded.projector).toBe(false);
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
   });
 
   it('expõe GET /api/settings/schema, /template e /raw pelo router', async () => {
@@ -143,6 +172,7 @@ describe('SettingsRepository (settings.json JSONC)', () => {
       const rawSaveRes = await handleSettingsRoutes(rawSaveReq, new URL(rawSaveReq.url), context);
       expect(rawSaveRes?.status).toBe(200);
       expect(settingsRepo.getRawText()).toContain('// comentário');
+      expect(settingsRepo.getSettings().topbar.slots).toEqual(['bible']);
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }

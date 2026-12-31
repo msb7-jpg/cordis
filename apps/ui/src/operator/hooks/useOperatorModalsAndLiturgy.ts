@@ -64,7 +64,6 @@ function useOperatorModalSignals() {
     isCliModalOpen: useSignal(false),
     isHolyricsImportOpen: useSignal(false),
     isThemeModalOpen: useSignal(false),
-    isSettingsOpen: useSignal(false),
   };
 }
 
@@ -83,11 +82,7 @@ export function useOperatorModalsAndLiturgy(options: UseOperatorModalsAndLiturgy
 
   useOperatorShortcuts({
     isSpotlightOpen: options.isSpotlightOpen,
-    isModalOpen:
-      options.isBibleStudioOpen ||
-      modalSignals.isAutomationOpen.value ||
-      modalSignals.isKeymapOpen.value ||
-      modalSignals.isSettingsOpen.value,
+    isModalOpen: options.isBibleStudioOpen || modalSignals.isAutomationOpen.value || modalSignals.isKeymapOpen.value,
     onToggleSpotlight: () => options.setIsSpotlightOpen(!options.isSpotlightOpen),
     onOpenBible: () => options.setIsBibleStudioOpen(!options.isBibleStudioOpen),
     onNavNext: () => options.dispatch({ type: 'NAV_NEXT' }),
@@ -101,12 +96,7 @@ export function useOperatorModalsAndLiturgy(options: UseOperatorModalsAndLiturgy
     onClearScreen: () => options.dispatch({ type: 'CLEAR_SCREEN' }),
   });
 
-  useWorkspaceEnterShortcut(
-    options,
-    modalSignals.isBibleDownloadsOpen,
-    modalSignals.isPptxOpen,
-    modalSignals.isSettingsOpen,
-  );
+  useWorkspaceEnterShortcut(options, modalSignals.isBibleDownloadsOpen, modalSignals.isPptxOpen);
 
   const handleImportLiturgy = async (file: File) => {
     try {
@@ -179,20 +169,18 @@ function useWorkspaceEnterShortcut(
   options: UseOperatorModalsAndLiturgyOptions,
   isBibleDownloadsOpen: { value: boolean },
   isPptxOpen: { value: boolean },
-  isSettingsOpen: { value: boolean },
 ) {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== ENTER_KEY) return;
-      const isBlockingModalOpen =
-        options.isBibleStudioOpen || isBibleDownloadsOpen.value || isPptxOpen.value || isSettingsOpen.value;
+      const isBlockingModalOpen = options.isBibleStudioOpen || isBibleDownloadsOpen.value || isPptxOpen.value;
       if (isBlockingModalOpen || isEditableOrDialogTarget(event.target)) return;
       event.preventDefault();
       options.handleProjectWorkspaceCurrent();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [options, isBibleDownloadsOpen, isPptxOpen, isSettingsOpen]);
+  }, [options, isBibleDownloadsOpen, isPptxOpen]);
 }
 
 function useLiturgyMutations() {

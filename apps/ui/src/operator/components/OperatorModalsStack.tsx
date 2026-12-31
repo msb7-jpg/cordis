@@ -3,7 +3,6 @@
  * @description Pilha consolidada de modais secundários e diagnósticos do console do operador.
  */
 
-import { useSignal } from '@preact/signals-react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { ActionCommand, ScreenState } from '@cordis/core';
 import { DeferredModalMount } from '@ui/components/ui/modal';
@@ -60,7 +59,6 @@ export function OperatorModalsStack({
   updater,
   modals,
 }: OperatorModalsStackProps) {
-  const settingsInitialTab = useSignal<'settings' | 'keymap'>('settings');
   const queryClient = useQueryClient();
   useAutoPresentSecondary(projectorConfig.autoPresentOnSecondary, projectorConfig.targetMonitorId);
   const spotlightTools = buildOperatorToolActions(controller, modals);
@@ -97,14 +95,7 @@ export function OperatorModalsStack({
         />
       </DeferredModalMount>
       <DeferredModalMount isOpen={modals.isKeymapOpen.value}>
-        <KeymapModal
-          isOpen={modals.isKeymapOpen.value}
-          onClose={() => (modals.isKeymapOpen.value = false)}
-          onEditKeybindings={() => {
-            settingsInitialTab.value = 'keymap';
-            modals.isSettingsOpen.value = true;
-          }}
-        />
+        <KeymapModal isOpen={modals.isKeymapOpen.value} onClose={() => (modals.isKeymapOpen.value = false)} />
       </DeferredModalMount>
       <OperatorStageModals stageState={stageState} modals={modals} />
       <DeferredModalMount isOpen={modals.isRemotePairingOpen.value}>
@@ -175,13 +166,7 @@ export function OperatorModalsStack({
           }}
         />
       </DeferredModalMount>
-      <OperatorUtilityModals
-        state={state}
-        connected={connected}
-        updater={updater}
-        modals={modals}
-        settingsInitialTab={settingsInitialTab}
-      />
+      <OperatorUtilityModals state={state} connected={connected} updater={updater} modals={modals} />
     </>
   );
 }

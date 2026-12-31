@@ -51,12 +51,12 @@ Each slice encapsulates `contracts/` (Zod v4 schemas), `daemon/` (persistence & 
 | `pptx` | Native OpenXML metadata extraction, convert-once rasterization (`PowerPoint COM` / `LibreOffice + PDF rasterizer`), HTTP slide serving (`/api/pptx/slides/:deckId/:slideIndex`, `/capabilities`, `/rerender`), deck folders | Filesystem (`assets/media/files/` & `.renders/`) + JSON (`data/pptx-decks.json`) |
 | `hitems` | Legacy `.hly` / quick alert & notice items | Filesystem (`data/alerts.hly`) |
 | `holyrics-import` | Guided Holyrics migration scanner & selective importer (`.hbac`, `.zip`, `database.db`, `*.hly`, `history.json`, `.bib`, media) showing `importable` / `partial` / `unsupported` items | In-memory scan staging + target slice repositories |
-| `navigation` | Output controls (Blackout/Clear Text/Freeze), bottom `LiveSlideStrip`, themes, monitor config, diagnostics, opt-in CLI control (`CliAccessModal`, `/api/cli/config`), editable top bar slots (`TopBarToolSlots`), unified JSONC `settings.json` (`/api/settings`, `/raw`, `/template`, `/schema`) and lazy Monaco tabbed modal (`SettingsModal`: `settings.json` + `keybindings.json`) | JSONC (`settings.json`) + FSM |
+| `navigation` | Output controls (Blackout/Clear Text/Freeze), bottom `LiveSlideStrip`, themes, monitor config, diagnostics, opt-in CLI control (`CliAccessModal`, `/api/cli/config`), editable top bar slots (`TopBarToolSlots`), and internal JSONC `settings.json` (`/api/settings`, `/raw`, `/template`, `/schema`) | JSONC (`settings.json`) + FSM |
 | `stage` | Stage display clock, timers, preacher alerts, stage theme | FSM + Daemon state |
 | `broadcast` | Broadcast lower-third configuration and rendering contracts | FSM + JSON |
 | `remote` | LAN QR pairing, role-scoped tokens (Operator / Preacher), remote views | JSON (`data/remote-config.json`) |
 | `automation` | Visual DAG node editor (`@xyflow/react`) and OBS/Lumikit SHOW (`ACTION_LUMIKIT`: scenes, RLE icons, blackout)/HTTP/toast (`NOTIFY_OPERATOR` → `OPERATOR_TOAST` WS) runner | JSON (`automation.json`) |
-| `keymap` | Customizable global keyboard shortcuts and chord matcher (`/api/keymap`, `/raw`, `/schema`, `/reset`) | JSONC (`keybindings.json`) |
+| `keymap` | Global keyboard shortcuts reference (`KeymapModal`, read-only) and chord matcher (daemon routes `/api/keymap`, `/raw`, `/schema`, `/reset` kept for CLI/internal persistence) | JSONC (`keybindings.json`) |
 | `trash` | Recoverable soft-delete backups (`MEDIA`, `DECK`, `FLOW`) injected into `ApiContext.trashRepo` | Filesystem (`.trash/`) + JSON (`data/trash.json`) |
 
 ---

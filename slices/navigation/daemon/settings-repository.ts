@@ -76,7 +76,7 @@ function buildPatchEdits(patch: CordisSettingsPatch): Array<{ path: JSONPath; va
   pushSection('liveStrip', patch.liveStrip);
   pushSection('stage', patch.stage);
   pushSection('media', patch.media);
-  pushSection('editor', patch.editor);
+  pushSection('performance', patch.performance);
   return entries;
 }
 

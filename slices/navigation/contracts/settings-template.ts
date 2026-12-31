@@ -22,7 +22,7 @@ const SECTION_DESCRIPTIONS: Record<string, string> = {
   liveStrip: 'Estado e zoom iniciais da faixa inferior de slides ao vivo.',
   stage: 'Preferências padrão do monitor de palco, cronômetro e alertas.',
   media: 'Regras de segurança para pré-visualização de vídeos e áudios.',
-  editor: 'Preferências do editor JSONC integrado (Monaco).',
+  performance: 'Preferências de desempenho e redução de movimento na interface.',
 };
 
 /**
@@ -75,7 +75,6 @@ export function buildCordisSettingsTemplate(seed: CordisSettings = DEFAULT_CORDI
     topbar: seed.topbar,
     theme: seed.theme,
     bible: seed.bible,
-    editor: seed.editor,
   };
 
   const activeJsonLines = JSON.stringify(active, null, 2).split('\n');

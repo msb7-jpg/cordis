@@ -47,13 +47,6 @@ installReloadGuard({
 
 function RootMotionBoundary({ children }: { children: React.ReactNode }) {
   const reduceMotionUi = Boolean(useSettingsSelect(settings => settings.performance.reduceMotionUi).data);
-  const disableProjectorTx = Boolean(
-    useSettingsSelect(settings => settings.performance.disableProjectorTransitions).data,
-  );
-  if (typeof document !== 'undefined') {
-    if (disableProjectorTx) document.documentElement.dataset.disableProjectorTransitions = 'true';
-    else delete document.documentElement.dataset.disableProjectorTransitions;
-  }
   return <MotionProvider reduceMotion={reduceMotionUi}>{children}</MotionProvider>;
 }
 

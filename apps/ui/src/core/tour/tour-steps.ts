@@ -152,7 +152,7 @@ export const OPERATOR_TOUR_STEPS: readonly TourStep[] = [
     title: 'Ferramentas · Configurações & Sistema',
     category: 'Módulo 2 · Ajustes',
     description:
-      '• Configurações (JSON) e Atalhos de Teclado personalizáveis\n• Automações & OBS Studio: fluxos e integração de transmissão\n• Linha de Comando (CLI) para automação avançada\n• Importar do Holyrics, Lixeira (restauração), Diagnóstico / Sobre e este Guia da Interface.',
+      '• Atalhos de Teclado: consulta rápida de comandos\n• Automações & OBS Studio: fluxos e integração de transmissão\n• Linha de Comando (CLI) para automação avançada\n• Importar do Holyrics, Lixeira (restauração), Diagnóstico / Sobre e este Guia da Interface.',
     icon: 'palette',
     targetSelector: '[data-tour="tools-menu"]',
     placement: 'left',

@@ -1,11 +1,10 @@
 /**
  * @module slices/keymap/ui/hooks/useKeymapModal
- * @description Headless controller para o modal de consulta e restauração de atalhos de teclado.
+ * @description Headless controller somente leitura para o modal de consulta de atalhos de teclado.
  */
 
 import { useEffect } from 'react';
 import { useComputed, useSignal } from '@preact/signals-react';
-import { toast } from '@ui/components/ui/sonner';
 import type { Keybinding } from '../../contracts/keymap-contracts';
 import { DEFAULT_KEYMAP_CONFIG } from '../../contracts/keymap-contracts';
 import { keymapService } from '../services/keymap-service';
@@ -13,11 +12,30 @@ import { keymapService } from '../services/keymap-service';
 const ESCAPE_KEY = 'Escape' as const;
 
 /**
- * Gerencia carregamento, filtro, atalho Escape e restauração de fábrica para `KeymapModal`.
+ * Filtra uma lista de atalhos pela descrição, combinação de teclas ou identificador da ação.
+ *
+ * @param bindings - Lista de atalhos registrados.
+ * @param query - Termo pesquisado pelo operador.
+ * @returns Atalhos correspondentes ao filtro.
+ */
+export function filterKeybindings(bindings: Keybinding[], query: string): Keybinding[] {
+  const normalized = query.toLowerCase().trim();
+  if (!normalized) return bindings;
+
+  return bindings.filter(
+    item =>
+      item.description.toLowerCase().includes(normalized) ||
+      item.combo.toLowerCase().includes(normalized) ||
+      item.action.toLowerCase().includes(normalized),
+  );
+}
+
+/**
+ * Gerencia carregamento, filtro e atalho Escape para `KeymapModal`.
  *
  * @param isOpen - Indica se o modal está aberto.
  * @param onClose - Callback para fechar o modal.
- * @returns Estado reativo e manipuladores do modal de atalhos.
+ * @returns Estado reativo e manipuladores de busca do modal de atalhos.
  */
 export function useKeymapModal(isOpen: boolean, onClose: () => void) {
   const bindings = useSignal<Keybinding[]>(DEFAULT_KEYMAP_CONFIG.bindings);
@@ -56,31 +74,7 @@ export function useKeymapModal(isOpen: boolean, onClose: () => void) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  const filteredBindings = useComputed(() => {
-    const query = searchQuery.value.toLowerCase().trim();
-    if (!query) return bindings.value;
-
-    return bindings.value.filter(
-      item =>
-        item.description.toLowerCase().includes(query) ||
-        item.combo.toLowerCase().includes(query) ||
-        item.action.toLowerCase().includes(query),
-    );
-  });
-
-  const handleReset = async () => {
-    try {
-      const config = await keymapService.resetKeymap();
-      if (config?.bindings) {
-        bindings.value = config.bindings;
-        toast.success('Atalhos restaurados para o padrão.');
-      }
-    } catch (error) {
-      toast.error('Falha ao restaurar atalhos', {
-        description: error instanceof Error ? error.message : 'Verifique a conexão com o daemon.',
-      });
-    }
-  };
+  const filteredBindings = useComputed(() => filterKeybindings(bindings.value, searchQuery.value));
 
   return {
     searchQuery: searchQuery.value,
@@ -89,6 +83,5 @@ export function useKeymapModal(isOpen: boolean, onClose: () => void) {
     },
     isApple: isApple.value,
     filteredBindings: filteredBindings.value,
-    handleReset,
   };
 }

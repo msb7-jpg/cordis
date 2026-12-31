@@ -7,7 +7,6 @@ import {
   Activity,
   Bell,
   BookOpen,
-  Braces,
   FileArchive,
   Keyboard,
   Monitor,
@@ -115,13 +114,6 @@ function buildOperationToolEntries(operation: SpotlightToolActions['operation'])
 
 function buildSystemToolEntries(system: SpotlightToolActions['system']): Array<SpotlightToolEntry | null> {
   return [
-    createToolEntry(
-      'settings',
-      'Configurações (JSON)',
-      Braces,
-      ['settings', 'configuracoes', 'config', 'json', 'preferencias', 'topbar', 'slots', 'editor'],
-      system.onOpenSettings,
-    ),
     createToolEntry(
       'keymap',
       'Atalhos de Teclado',
