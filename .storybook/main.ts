@@ -1,16 +1,17 @@
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import type { StorybookConfig } from '@storybook/react-vite';
-import react from '@vitejs/plugin-react';
-import tailwindcss from '@tailwindcss/vite';
 import glsl from 'vite-plugin-glsl';
 
 const rootDir = path.resolve(import.meta.dirname, '..');
+const uiRequire = createRequire(path.resolve(rootDir, 'apps/ui/package.json'));
 
 const config: StorybookConfig = {
   stories: [
     '../apps/ui/src/components/ui/**/*.stories.@(ts|tsx)',
     '../slices/*/ui/**/*.stories.@(ts|tsx)',
     '../apps/ui/src/operator/**/*.stories.@(ts|tsx)',
+    '../tools/webgl-backgrounds/**/*.stories.@(ts|tsx)',
   ],
   addons: ['@storybook/addon-a11y'],
   framework: {
@@ -34,6 +35,10 @@ const config: StorybookConfig = {
         '@ui': path.resolve(rootDir, 'apps/ui/src'),
       },
     };
+    const [{ default: react }, { default: tailwindcss }] = await Promise.all([
+      import(uiRequire.resolve('@vitejs/plugin-react')),
+      import(uiRequire.resolve('@tailwindcss/vite')),
+    ]);
     viteConfig.plugins = [
       ...(viteConfig.plugins ?? []),
       react({

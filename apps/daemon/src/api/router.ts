@@ -12,7 +12,6 @@ import { handleMediaRoutes } from '@slices/media';
 import { handleDisplayRoutes, handleSettingsRoutes } from '@slices/navigation';
 import { handlePptxRoutes } from '@slices/pptx';
 import { handleRemoteRoutes } from '@slices/remote';
-import { handleShaderStudioRoutes } from '@slices/shader-studio';
 import { handleSongsRoute } from '@slices/songs/daemon/routes/songs-router';
 import { handleVagalumeRoute } from '@slices/songs/daemon/routes/vagalume-router';
 import { handleStageRoutes } from '@slices/stage';
@@ -63,7 +62,6 @@ const SLICE_ROUTE_HANDLERS: readonly SliceRouteHandler[] = [
   handleHolyricsImportRoutes,
   handleKeymapRoutes,
   handleTrashRoutes,
-  handleShaderStudioRoutes,
   handleMediaRoutes,
 ];
 

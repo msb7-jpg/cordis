@@ -1,9 +1,9 @@
 /**
- * @module slices/shader-studio/ui/engine/shader-thumbnail-cache
+ * @module tools/webgl-backgrounds/engine/shader-thumbnail-cache
  * @description Gera e mantém em cache miniaturas estáticas `16:9` renderizadas via WebGL offscreen único (sem manter contextos extras vivos).
  */
 
-import type { ShaderPreset } from '../../contracts/shader-studio-contracts';
+import type { ShaderPreset } from '../contracts/shader-studio-contracts';
 import { SHADER_PRESETS } from './shader-presets';
 import { WebGlShaderEngine } from './webgl-shader-engine';
 

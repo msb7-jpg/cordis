@@ -1,5 +1,5 @@
 /**
- * @module slices/shader-studio/ui/components/ShaderCanvasStage
+ * @module tools/webgl-backgrounds/components/ShaderCanvasStage
  * @description Palco 16:9 flush do Estúdio de Fundos com canvas WebGL único e prévia 1920x1080 escalada fiel ao telão (`ForegroundTextDisplay`).
  */
 

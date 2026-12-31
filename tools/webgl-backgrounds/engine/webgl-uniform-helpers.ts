@@ -1,9 +1,9 @@
 /**
- * @module slices/shader-studio/ui/engine/webgl-uniform-helpers
+ * @module tools/webgl-backgrounds/engine/webgl-uniform-helpers
  * @description Tabelas de nomes de uniforms e aplicadores GLSL para os motores `volumetric`, `chromatic-flame` e `organic-gradient`.
  */
 
-import type { ShaderFamily, ShaderPreset } from '../../contracts/shader-studio-contracts';
+import type { ShaderFamily, ShaderPreset } from '../contracts/shader-studio-contracts';
 
 /** Nomes de uniforms esperados por cada família de shader GLSL. */
 export const FAMILY_UNIFORMS: Record<ShaderFamily, readonly string[]> = {
@@ -68,6 +68,7 @@ type UniformMap = Record<string, WebGLUniformLocation | null>;
 
 const DEFAULT_FLAME = {
   riseSpeed: 0.62,
+  turbulence: 0.85,
   textureDetail: 0.88,
   silkiness: 0.72,
   wind: 0.02,
@@ -76,6 +77,7 @@ const DEFAULT_FLAME = {
   spread: 0.16,
   height: 0.72,
   floorY: 0.28,
+  density: 1.06,
   coreHeat: 0.98,
   floorReflect: 1.02,
   colTip: [1.0, 0.494, 0.094] as [number, number, number],
@@ -170,7 +172,7 @@ export function applyFlameUniforms(
   setFloats(ctx, uniforms, [
     ['u_time', shaderTime],
     ['u_riseSpeed', flame.riseSpeed],
-    ['u_turbulence', preset.fog],
+    ['u_turbulence', flame.turbulence],
     ['u_textureDetail', flame.textureDetail],
     ['u_silkiness', flame.silkiness],
     ['u_wind', flame.wind],
@@ -179,7 +181,7 @@ export function applyFlameUniforms(
     ['u_spread', flame.spread],
     ['u_height', flame.height],
     ['u_floorY', flame.floorY],
-    ['u_density', preset.intensity],
+    ['u_density', flame.density],
     ['u_coreHeat', flame.coreHeat],
     ['u_floorReflect', flame.floorReflect],
     ['u_colorShift', flame.colorShift],

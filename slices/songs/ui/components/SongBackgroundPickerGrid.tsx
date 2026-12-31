@@ -4,6 +4,7 @@
  */
 
 import type { MediaItem } from '@slices/media/contracts/media-contracts';
+import { MediaVideoThumb } from '@slices/media/ui/components/MediaVideoThumb';
 import { getMediaThumbUrl } from '@slices/media/ui/services/media-urls';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { Ban, Film, Image } from '@ui/components/ui/icons';
@@ -74,13 +75,17 @@ export function SongBackgroundPickerGrid({
               onDoubleClick={() => onConfirm(media.id)}
               topRight={media.type === 'VIDEO' ? <Film className="h-3 w-3 text-foreground-strong" /> : undefined}
               preview={
-                <img
-                  src={getMediaThumbUrl(media.id)}
-                  alt={media.name}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover"
-                />
+                media.type === 'VIDEO' ? (
+                  <MediaVideoThumb mediaId={media.id} alt={media.name} />
+                ) : (
+                  <img
+                    src={getMediaThumbUrl(media.id)}
+                    alt={media.name}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover"
+                  />
+                )
               }
             />
           );

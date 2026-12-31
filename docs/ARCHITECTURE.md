@@ -35,6 +35,7 @@ flowchart LR
 | `apps/daemon` | Bun HTTP server (`:4040`), WebSocket hub, SQLite client, CLI (`cordis`) | Bun |
 | `apps/ui` | Operator Console, Projector, Stage, Remotes (Vite + React 19 + Tauri v2) | Browser / Tauri |
 | `apps/broadcast` | Standalone transparent lower-third / OBS Browser Source overlay (`:5174`) | Browser / OBS |
+| `tools/webgl-backgrounds` | Developer-only WebGL shader library (`chromatic-flame`, `volumetric`, `organic-gradient`), per-family Storybook stories with native uniform Controls, and `bun run backgrounds:render` Playwright `.webm` + `.jpg` exporter (excluded from shipped app builds) | Dev / Storybook / Bun |
 
 ---
 

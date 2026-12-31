@@ -1,5 +1,5 @@
 /**
- * @module slices/shader-studio/contracts/shader-studio-contracts
+ * @module tools/webgl-backgrounds/contracts/shader-studio-contracts
  * @description Contratos Zod v4 para famílias, presets fiéis aos motores de referência e exportação `.webm`.
  */
 
@@ -68,10 +68,3 @@ const ShaderPresetSchema = z.object({
 
 /** Preset completo de fundo animado GLSL. */
 export type ShaderPreset = z.infer<typeof ShaderPresetSchema>;
-
-/** Payload enviado para salvar um vídeo `.webm` renderizado na pasta de fundos. */
-export const SaveWebmPayloadSchema = z.object({
-  filename: z.string().min(1).max(120),
-  scope: z.enum(['WORSHIP_BG', 'BIBLE_BG']).default('WORSHIP_BG'),
-  videoBase64: z.string().min(1),
-});

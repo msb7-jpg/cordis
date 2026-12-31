@@ -1,5 +1,5 @@
 /**
- * @module slices/shader-studio/ui/engine/webgl-shader-engine
+ * @module tools/webgl-backgrounds/engine/webgl-shader-engine
  * @description Motor WebGL fiel aos originais (`volumetric.frag`, `chromatic-flame.frag` e `organic-gradient.frag`) sem recompilar shaders.
  */
 
@@ -7,7 +7,7 @@ import vertSource from '../shaders/fullscreen.vert';
 import volumetricFrag from '../shaders/volumetric/volumetric.frag';
 import flameFrag from '../shaders/chromatic-flame/chromatic-flame.frag';
 import organicFrag from '../shaders/organic-gradient/organic-gradient.frag';
-import type { ShaderFamily, ShaderPreset } from '../../contracts/shader-studio-contracts';
+import type { ShaderFamily, ShaderPreset } from '../contracts/shader-studio-contracts';
 import {
   applyFlameUniforms,
   applyOrganicUniforms,

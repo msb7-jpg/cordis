@@ -1,9 +1,9 @@
 /**
- * @module slices/shader-studio/ui/engine/flame-presets
+ * @module tools/webgl-backgrounds/engine/flame-presets
  * @description Presets fiéis do motor `chromatic-flame` (Chama Cromática 3D-simplex).
  */
 
-import type { ShaderPreset } from '../../contracts/shader-studio-contracts';
+import type { ShaderPreset } from '../contracts/shader-studio-contracts';
 
 const DEFAULT_FLAME_BASE = {
   riseSpeed: 0.62,
