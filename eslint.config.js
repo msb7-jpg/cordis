@@ -429,6 +429,34 @@ const dynamicRenderersOverrideConfig = {
   },
 };
 
+const storiesOverrideConfig = {
+  files: ['**/*.stories.ts', '**/*.stories.tsx'],
+  rules: {
+    'id-length': 'off',
+    'max-lines': 'off',
+    'jsdoc/require-jsdoc': 'off',
+    'jsdoc/require-param': 'off',
+    'jsdoc/require-param-description': 'off',
+    'jsdoc/require-returns': 'off',
+    'jsdoc/require-returns-description': 'off',
+    'jsdoc/require-description': 'off',
+    'tsdoc/syntax': 'off',
+    'no-restricted-imports': 'off',
+    'component-exports/only-component-and-props': 'off',
+    'component-exports/max-component-props': 'off',
+    'no-untyped-string-comparison/no-untyped-string-comparison': 'off',
+    'shadcn/no-restyle': 'off',
+    'shadcn/no-raw-colors': 'off',
+    'shadcn/no-arbitrary-values': 'off',
+    'shadcn/no-inline-styles': 'off',
+    'shadcn/no-unknown-classes': 'off',
+    'shadcn/require-static-classes': 'off',
+    'ui-primitives/no-native-controls': 'off',
+    'ui-primitives/no-interactive-non-semantic': 'off',
+    'ui-primitives/no-styled-surface-div': 'off',
+  },
+};
+
 export default defineConfig([
   ignoresConfig,
   js.configs.recommended,
@@ -442,4 +470,5 @@ export default defineConfig([
   dynamicRenderersOverrideConfig,
   uiPrimitivesOverrideConfig,
   testsOverrideConfig,
+  storiesOverrideConfig,
 ]);

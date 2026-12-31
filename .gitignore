@@ -47,6 +47,7 @@ coverage/
 playwright-report/
 test-results/
 .playwright-mcp/
+storybook-static/
 
 # Dados e estado gerados em runtime pelos apps e testes
 Holyrics/
