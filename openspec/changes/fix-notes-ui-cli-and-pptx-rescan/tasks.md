@@ -33,7 +33,7 @@
 ## 7. Verificação integrada
 
 - [x] 7.1 Executar `make check` e confirmar que `tsc --noEmit`, `biome format`, `eslint`, `fallow` e `bun test` passam com exit code `0` e sem novos warnings.
-- [ ] 7.2 Executar `make test-e2e` ou validar manualmente no app (com um `.pptx` real sem miniatura em `assets/media/files/`) que os slides existentes são reprocessados e exibem miniaturas em grade de 2 colunas, que a barra `F1`–`F4` não quebra linha, que o cronômetro liga sem erro de CLI, que o sub-modal do OBS reseta ao fechar `Automações`, que o scroll do `+ Adicionar Nó` vai até o fim e que o drop do explorador de arquivos faz upload.
+- [x] 7.2 Executar `make test-e2e` ou validar manualmente no app (com um `.pptx` real sem miniatura em `assets/media/files/`) que os slides existentes são reprocessados e exibem miniaturas em grade de 2 colunas, que a barra `F1`–`F4` não quebra linha, que o cronômetro liga sem erro de CLI, que o sub-modal do OBS reseta ao fechar `Automações`, que o scroll do `+ Adicionar Nó` vai até o fim e que o drop do explorador de arquivos faz upload.
 
 ## Workflow follow-up
 

@@ -30,7 +30,8 @@
     "analyze": "bun x fallow --only dead-code,dupes,health",
     "hooks:install": "git config core.hooksPath .githooks",
     "storybook": "bun x storybook dev -p 6006 --no-open",
-    "build-storybook": "bun x storybook build -o storybook-static"
+    "build-storybook": "bun x storybook build -o storybook-static",
+    "backgrounds:render": "bun run tools/webgl-backgrounds/render-webm.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

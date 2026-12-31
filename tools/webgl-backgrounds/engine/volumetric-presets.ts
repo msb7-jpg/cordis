@@ -1,9 +1,9 @@
 /**
- * @module slices/shader-studio/ui/engine/volumetric-presets
+ * @module tools/webgl-backgrounds/engine/volumetric-presets
  * @description Os 12 presets fiéis do motor `volumetric` (Huly/Aurora/Cruz/Ceia) + Gradiente Santuário.
  */
 
-import type { ShaderPreset } from '../../contracts/shader-studio-contracts';
+import type { ShaderPreset } from '../contracts/shader-studio-contracts';
 
 /** Presets das famílias `volumetric` e `organic-gradient`. */
 export const VOLUMETRIC_PRESETS: readonly ShaderPreset[] = [

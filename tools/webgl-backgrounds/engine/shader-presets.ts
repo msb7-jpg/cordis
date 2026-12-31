@@ -1,9 +1,9 @@
 /**
- * @module slices/shader-studio/ui/engine/shader-presets
+ * @module tools/webgl-backgrounds/engine/shader-presets
  * @description Catálogo unificado de presets do Estúdio de Fundos e utilitários de conversão RGB/HEX.
  */
 
-import type { ShaderPreset } from '../../contracts/shader-studio-contracts';
+import type { ShaderPreset } from '../contracts/shader-studio-contracts';
 import { FLAME_PRESETS } from './flame-presets';
 import { VOLUMETRIC_PRESETS } from './volumetric-presets';
 
