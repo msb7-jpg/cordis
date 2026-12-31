@@ -11,7 +11,7 @@
  * ## Comunicação e Fronteiras:
  * - **Dispara:** Comandos de controle de cronômetro e alertas para o `apps/daemon`.
  * - **Consome:** `ScreenState` do `@cordis/core` e `LiveStageState` via WebSocket.
- * - **Exporta para UI:** Rota web `/stage`, `LowerThirdOverlay` e `StageControlModal`.
+ * - **Exporta para UI:** Rota web `/stage`, `LowerThirdOverlay`, `StageMessageModal`, `TimerControlModal` e `AlertsControlModal`.
  */
 
 export type { LiveStageState } from './contracts/stage-contracts';

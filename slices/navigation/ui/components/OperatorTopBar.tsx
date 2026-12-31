@@ -160,7 +160,9 @@ export function OperatorTopBar({ status, event, tools }: OperatorTopBarProps) {
           hasRunningTimer={Boolean(status.hasRunningTimer)}
           hasActivePastorMessage={Boolean(status.hasActivePastorMessage)}
           hasActiveAlert={Boolean(status.hasActiveAlert)}
-          onOpenStageControl={tools.operation.onOpenStageControl}
+          onOpenStageModal={tools.operation.onOpenStageModal}
+          onOpenTimerModal={tools.operation.onOpenTimerModal}
+          onOpenAlertsModal={tools.operation.onOpenAlertsModal}
         />
         <TopBarToolsMenu status={status} actions={tools} />
         <WindowControls />

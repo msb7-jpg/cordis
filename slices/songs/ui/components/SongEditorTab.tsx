@@ -100,7 +100,7 @@ export function SongEditorTab({ data, actions, onOpenBgPicker }: SongEditorTabPr
               <span className="truncate text-xs font-medium text-foreground-soft">{selectedBgLabel}</span>
               <span className="truncate text-2xs text-muted-foreground">{selectedBgMeta}</span>
             </div>
-            <Button size="xs" variant="secondary" onClick={onOpenBgPicker}>
+            <Button size="xs" variant="ghost" onClick={onOpenBgPicker}>
               <Image className="h-3.5 w-3.5" />
               <span>Escolher</span>
             </Button>
