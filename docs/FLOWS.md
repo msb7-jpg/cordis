@@ -46,7 +46,8 @@
 
 ## 3. Liturgy Schedule (`Roteiro Litúrgico`) Flow
 
-1. Operator adds songs, Bible passages, media, or PPTX items to the **Roteiro** (`culto.json` via `PUT /api/liturgy`).
+1. Operator adds songs, Bible passages, media, or PPTX items to the **Roteiro** (`culto.json` via `PUT /api/liturgy`). Dragging an internal item (`Letras`, `Imagens`, `Vídeos`, `Áudio`, `Arquivos`) onto the **Roteiro** tab drops it directly and switches to `Roteiro` **after** drop (without auto-switching mid-drag and unmounting the HTML5 drag source); external OS file drags still auto-switch on hover.
+2. In **Diagnóstico & Sobre o Cordis** (`DiagnosticsModal`), `Abrir pasta de logs` and `Inspecionar` use standardized icons alongside `CopyButton`, desktop errors surface via toast instead of silent `.catch(() => {})`, and `Inspecionar` checks Tauri's `is_devtools_available` command so production builds without `devtools` disable the button with an explanation.
 2. Reordering or clicking an item in `LiturgyScheduleColumn` focuses it in the Workspace or projects it directly.
 3. ReturnStack (`PUSH_INTERRUPT` / `POP_RETURN`) allows interrupting a liturgy item with an urgent notice or verse and returning to the exact previous slide.
 4. **Service Notes (`Anotação de Culto`):** Right-clicking the Roteiro and selecting **Anotação de Culto** opens `LiturgyNoteModal` to create a `TEXT` item (blank lines split multiple slides). Clicking a `TEXT` item opens `TextNoteWorkspacePanel` in the center Workspace (focus/double-click project with `mode: 'TEXT'`, `Editar`, or `Enviar ao Palco`). `QuickTextModal` also supports optional *"Adicionar também ao Roteiro"*.

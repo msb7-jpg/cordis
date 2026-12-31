@@ -75,10 +75,10 @@ async function ensureThumbnail(
         ]);
       }
       if (mediaType === 'VIDEO') {
-        return runThumbCommand(ffmpegBinary, [
+        const buildFfmpegArgs = (seekSeconds: string) => [
           '-y',
           '-ss',
-          '1',
+          seekSeconds,
           '-i',
           sourcePath,
           '-frames:v',
@@ -88,7 +88,10 @@ async function ensureThumbnail(
           '-q:v',
           '5',
           thumbPath,
-        ]);
+        ];
+        const firstAttempt = await runThumbCommand(ffmpegBinary, buildFfmpegArgs('1'));
+        if (firstAttempt && existsSync(thumbPath)) return true;
+        return runThumbCommand(ffmpegBinary, buildFfmpegArgs('0'));
       }
       return false;
     })().finally(() => {

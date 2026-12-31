@@ -98,7 +98,7 @@ export function MediaThumbCard({
           padding="px-xs"
           className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex h-6 items-center"
         >
-          <span className="flex min-w-0 items-baseline gap-1">
+          <span className={meta?.startsWith('.') ? 'flex min-w-0 items-baseline' : 'flex min-w-0 items-baseline gap-1'}>
             <span className="min-w-0 truncate text-caption font-medium leading-none text-foreground-strong">
               {title}
             </span>
