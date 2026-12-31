@@ -20,6 +20,7 @@ import { MediaRepository } from '@slices/media';
 import { MediaPlayerStateRepository } from '@slices/media/daemon/media-player-state-repository';
 import { CliConfigRepository, DisplayRepository, SettingsRepository } from '@slices/navigation';
 import { PptxRepository } from '@slices/pptx';
+import { triggerStartupPptxSync } from '@slices/pptx/daemon/routes/pptx-router';
 import { RemoteAuthManager } from '@slices/remote';
 import type { Song } from '@slices/songs';
 import { SongHistoryRepository, SongRepository, VagalumeClient } from '@slices/songs';
@@ -59,9 +60,7 @@ const displayRepo = new DisplayRepository(paths.displaySettingsPath, settingsRep
 const cliConfigRepo = new CliConfigRepository(paths.cliConfigPath, settingsRepo);
 const operatorSessionNonce = crypto.randomUUID();
 const stageEngine = new StageEngine(settingsRepo.getSettings().stage);
-settingsRepo.subscribe(updated => {
-  stageEngine.applyDefaults(updated.stage);
-});
+settingsRepo.subscribe(updated => stageEngine.applyDefaults(updated.stage));
 const remoteAuth = new RemoteAuthManager(PORT, uiPort, paths.remoteConfigPath);
 const pptxRepo = new PptxRepository(paths.pptxDecksPath, paths.pptxFilesDir);
 const trashRepo = new TrashRepository(paths.dataDir);
@@ -135,3 +134,4 @@ wsHandler.bindFsm(server);
 bindFsmLifecycle({ fsm, songRepo, songHistoryRepo, dagRunner, logger });
 bindRuntimeState(paths.dataDir, server.port ?? PORT);
 logger.info({ port: server.port ?? PORT, url: `http://localhost:${server.port ?? PORT}` }, 'Daemon Cordis ativo');
+triggerStartupPptxSync(pptxRepo);
