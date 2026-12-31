@@ -44,7 +44,6 @@ interface OperatorTopBarOperationActions {
 
 /** Ações de configuração, importação e diagnóstico exibidas no grupo Sistema. */
 interface OperatorTopBarSystemActions {
-  onOpenSettings?: () => void;
   onOpenKeymap?: () => void;
   onOpenAutomation?: () => void;
   onOpenCli?: () => void;

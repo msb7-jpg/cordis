@@ -39,11 +39,7 @@ const MODAL_BLOCKED_ACTIONS: ReadonlySet<KeyActionId> = new Set([
 function isEditableTarget(target: EventTarget | null): boolean {
   const element = target as HTMLElement | null;
   if (!element) return false;
-  return (
-    EDITABLE_TAG_NAMES.has(element.tagName) ||
-    Boolean(element.isContentEditable) ||
-    Boolean(element.closest?.('.monaco-editor'))
-  );
+  return EDITABLE_TAG_NAMES.has(element.tagName) || Boolean(element.isContentEditable);
 }
 
 const OVERLAY_SELECTOR = '[role="dialog"], [role="alertdialog"], [role="menu"], [data-radix-popper-content-wrapper]';

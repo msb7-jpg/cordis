@@ -1,6 +1,6 @@
 /**
  * @module slices/navigation/ui/queries/settings-queries
- * @description Query options e hooks TanStack Query v5 para `settings.json` (JSONC) e schema.
+ * @description Query options e hooks TanStack Query v5 para `settings.json` (JSONC).
  */
 
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -15,8 +15,6 @@ import { settingsService } from '../services/settings-service';
 const settingsKeys = {
   all: ['settings'] as const,
   global: () => [...settingsKeys.all, 'global'] as const,
-  raw: () => [...settingsKeys.all, 'raw'] as const,
-  schema: () => [...settingsKeys.all, 'schema'] as const,
 };
 
 /**
@@ -52,48 +50,14 @@ export function useSettingsSelect<TSelected>(selector: (settings: CordisSettings
   });
 }
 
-/**
- * Lê o texto JSONC bruto de `settings.json` para edição fiel com comentários no Monaco.
- *
- * @param enabled - Controla quando buscar o conteúdo (ex.: modal aberto).
- * @returns Query contendo o texto bruto JSONC.
- */
-export function useSettingsRawQuery(enabled: boolean) {
-  return useQuery(
-    queryOptions<string>({
-      queryKey: settingsKeys.raw(),
-      queryFn: ({ signal }) => settingsService.getRawSettings(signal),
-      enabled,
-      staleTime: 0,
-    }),
-  );
-}
-
-/**
- * Obtém o JSON Schema de `settings.json` servido pelo daemon para autocomplete e diagnóstico no editor.
- *
- * @param enabled - Controla quando a busca do schema deve ser disparada (ex.: modal aberto).
- * @returns Query contendo o JSON Schema Draft 2020-12.
- */
-export function useSettingsSchemaQuery(enabled: boolean) {
-  return useQuery(
-    queryOptions<Record<string, unknown>>({
-      queryKey: settingsKeys.schema(),
-      queryFn: ({ signal }) => settingsService.getSettingsSchema(signal),
-      enabled,
-      staleTime: Infinity,
-    }),
-  );
-}
-
 function mergeSettingsPatch(current: CordisSettings, patch: CordisSettingsPatch): CordisSettings {
   return {
     ...current,
     topbar: patch.topbar ? { ...current.topbar, ...patch.topbar } : current.topbar,
     liveStrip: patch.liveStrip ? { ...current.liveStrip, ...patch.liveStrip } : current.liveStrip,
-    editor: patch.editor ? { ...current.editor, ...patch.editor } : current.editor,
     cli: patch.cli ? { ...current.cli, ...patch.cli } : current.cli,
     bible: patch.bible ? { ...current.bible, ...patch.bible } : current.bible,
+    performance: patch.performance ? { ...current.performance, ...patch.performance } : current.performance,
   };
 }
 
@@ -129,24 +93,6 @@ export function useUpdateSettingsMutation() {
           queryClient.setQueryData(settingsKeys.global(), updated);
         }
       }
-      void queryClient.invalidateQueries({ queryKey: settingsKeys.raw() });
-    },
-  });
-}
-
-/**
- * Mutação para salvar o conteúdo JSONC bruto de `settings.json` a partir do editor Monaco.
- *
- * @returns Mutação TanStack Query.
- */
-export function useSaveRawSettingsMutation() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (content: string) => settingsService.saveRawSettings(content),
-    onSuccess: result => {
-      queryClient.setQueryData(settingsKeys.global(), result.settings);
-      queryClient.setQueryData(settingsKeys.raw(), result.content);
-      void queryClient.invalidateQueries({ queryKey: ['cli'] });
     },
   });
 }

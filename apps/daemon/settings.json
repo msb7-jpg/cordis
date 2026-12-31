@@ -37,12 +37,6 @@
     "defaultVersion": "ACF",
     "defaultDualVersion": null
   },
-  "editor": {
-    "fontSize": 13,
-    "tabSize": 2,
-    "autoFormatOnPaste": true,
-    "errorLens": true
-  },
   "cli": {
     "enabled": false,
     "autoStart": false
@@ -68,11 +62,12 @@
     "maxLinesPerSlide": 4,
     "videoCrossfadeDurationMs": 200,
     "calibration": {
-      "offsetX": 0,
-      "offsetY": 0,
+      "offsetX": 5,
+      "offsetY": -10,
       "scaleX": 1,
       "scaleY": 1
-    }
+    },
+    "autoPresentOnSecondary": true
   },
   "broadcast": {
     "lowerThirdStyle": "classic",

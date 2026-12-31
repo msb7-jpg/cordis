@@ -17,6 +17,8 @@ import {
 /** Limite máximo de atalhos simultâneos exibidos nos slots editáveis da barra superior. */
 export const MAX_TOPBAR_SLOTS = 5;
 
+const LEGACY_SETTINGS_TOOL_ID = 'settings' as const;
+
 /** Identificadores tipados das ferramentas fixáveis na barra superior. */
 const TopBarToolIdSchema = z.enum([
   'bible',
@@ -29,7 +31,6 @@ const TopBarToolIdSchema = z.enum([
   'trash',
   'remote',
   'cli',
-  'settings',
 ]);
 
 /** Identificador de uma ferramenta fixável nos slots da barra superior. */
@@ -38,13 +39,21 @@ export type TopBarToolId = z.infer<typeof TopBarToolIdSchema>;
 /** Atalhos padrão exibidos na barra superior no primeiro boot. */
 export const DEFAULT_TOPBAR_SLOTS: TopBarToolId[] = ['bible', 'automations', 'stage'];
 
+function stripLegacyTopBarToolIds(rawValue: unknown): unknown {
+  if (!Array.isArray(rawValue)) return rawValue;
+  return rawValue.filter(item => item !== LEGACY_SETTINGS_TOOL_ID);
+}
+
 /** Configurações da barra superior do console do operador. */
 const TopBarSettingsSchema = z.object({
-  slots: z
-    .array(TopBarToolIdSchema)
-    .max(MAX_TOPBAR_SLOTS)
-    .refine(items => new Set(items).size === items.length, { message: 'Os slots não podem conter itens duplicados.' })
-    .default(DEFAULT_TOPBAR_SLOTS),
+  slots: z.preprocess(
+    stripLegacyTopBarToolIds,
+    z
+      .array(TopBarToolIdSchema)
+      .max(MAX_TOPBAR_SLOTS)
+      .refine(items => new Set(items).size === items.length, { message: 'Os slots não podem conter itens duplicados.' })
+      .default(DEFAULT_TOPBAR_SLOTS),
+  ),
 });
 
 /** Preferências padrão da Bíblia Sagrada. */
@@ -95,18 +104,9 @@ const MediaSettingsSchema = z.object({
   previewStartMuted: z.boolean().default(true),
 });
 
-/** Preferências do editor JSONC integrado (Monaco). */
-const EditorSettingsSchema = z.object({
-  fontSize: z.number().int().min(10).max(24).default(13),
-  tabSize: z.number().int().min(2).max(8).default(2),
-  autoFormatOnPaste: z.boolean().default(true),
-  errorLens: z.boolean().default(true),
-});
-
 /** Preferências de desempenho e animações para hardware modesto. */
 const PerformanceSettingsSchema = z.object({
   reduceMotionUi: z.boolean().default(false),
-  disableProjectorTransitions: z.boolean().default(false),
 });
 
 /** Esquema raiz unificado do arquivo global `settings.json` (JSONC). */
@@ -125,8 +125,7 @@ export const CordisSettingsSchema = z.object({
     alerts: { style: 'classic', position: 'bottom', durationSeconds: 15 },
   }),
   media: MediaSettingsSchema.default({ previewStartMuted: true }),
-  editor: EditorSettingsSchema.default({ fontSize: 13, tabSize: 2, autoFormatOnPaste: true, errorLens: true }),
-  performance: PerformanceSettingsSchema.default({ reduceMotionUi: false, disableProjectorTransitions: false }),
+  performance: PerformanceSettingsSchema.default({ reduceMotionUi: false }),
 });
 
 /** Configuração global validada do Cordis. */
@@ -149,7 +148,6 @@ export const CordisSettingsPatchSchema = z.object({
     })
     .optional(),
   media: MediaSettingsSchema.partial().optional(),
-  editor: EditorSettingsSchema.partial().optional(),
   performance: PerformanceSettingsSchema.partial().optional(),
 });
 
@@ -177,8 +175,7 @@ export const DEFAULT_CORDIS_SETTINGS: CordisSettings = {
     alerts: { style: 'classic', position: 'bottom', durationSeconds: 15 },
   },
   media: { previewStartMuted: true },
-  editor: { fontSize: 13, tabSize: 2, autoFormatOnPaste: true, errorLens: true },
-  performance: { reduceMotionUi: false, disableProjectorTransitions: false },
+  performance: { reduceMotionUi: false },
 };
 
 /** Resultado estruturado do parsing e validação Zod de um arquivo JSONC. */

@@ -6,7 +6,6 @@
 import {
   Bell,
   BookOpen,
-  Braces,
   FileArchive,
   Paintbrush,
   QrCode,
@@ -104,13 +103,6 @@ export const TOPBAR_TOOL_CATALOG: readonly TopBarToolCatalogEntry[] = [
     shortLabel: 'CLI',
     icon: Terminal,
     resolveAction: tools => tools.system.onOpenCli,
-  },
-  {
-    id: 'settings',
-    label: 'Configurações (JSON)',
-    shortLabel: 'Config (JSON)',
-    icon: Braces,
-    resolveAction: tools => tools.system.onOpenSettings,
   },
 ];
 
