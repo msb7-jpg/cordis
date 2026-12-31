@@ -32,9 +32,9 @@ import { bindFsmLifecycle } from './fsm-lifecycle';
 import { resolveRuntimePaths } from './runtime-paths';
 import { bindRuntimeState } from './runtime-state';
 import { seedDefaultBackgrounds } from './seed-backgrounds';
-import type { WebSocketData } from './ws/ws-handler';
-import { createWebSocketHandler } from './ws/ws-handler';
+import { createWebSocketHandler, type WebSocketData } from './ws/ws-handler';
 
+await (await import('./cli')).runCliIfRequested(Bun.argv.slice(2));
 const logger = createLogger('daemon');
 const PORT = parseInt(process.env.PORT || '4040', 10);
 const paths = resolveRuntimePaths();
