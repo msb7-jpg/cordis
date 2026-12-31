@@ -1,7 +1,7 @@
 # Spec: Animated Backgrounds Studio (WebGL / GLSL + `.webm` Export)
 
 > **Status:** Approved — implementation in progress.
-> **Origin:** [`docs/notes/notes.md`](../notes/notes.md), `chromatic_flame_projection_studio.html`, `cordis_motor_webgl_de_fundos_volum_tricos.html`, and `docs/notes/integrating_modular_glsl_shaders_in_react_vite.md`.
+> **Origin:** [`docs/notes/notes.md`](../notes/notes.md), `chromatic_flame_projection_studio.html`, and `cordis_motor_webgl_de_fundos_volum_tricos.html`.
 
 ---
 

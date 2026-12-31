@@ -21,3 +21,4 @@ Each folder maps to a validation layer from `validators.md`, numbered in recomme
 | `06-resilience/` | 6. Resilience | `docs/audits/resilience-audit.md`, Resilience fixes & tests |
 | `07-performance/` | 7. Performance & Scale | `docs/audits/performance-audit.md`, Optimizations & caps |
 | `08-observability/` | 8. Observability | `docs/audits/observability-audit.md`, Logging & telemetry |
+| `09-docs/` | 9. Docs & Microcopy | `01-human-writing.md` (plain-language UX & docs review) |
