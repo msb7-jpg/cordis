@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help dev build test test-e2e check typecheck format format-check lint analyze win-app win-tauri-dev win-tauri-build prepare-win-bundle win-exe prepare-linux-bundle linux-bundle tauri-dev tauri-build
+.PHONY: help dev build test test-e2e check typecheck format format-check lint analyze storybook storybook-build win-app win-tauri-dev win-tauri-build prepare-win-bundle win-exe prepare-linux-bundle linux-bundle tauri-dev tauri-build
 
 UI_DIR := apps/ui
 
@@ -49,6 +49,12 @@ check: ## Executa todos os gates mecanicos (tsc, biome, eslint, fallow, bun test
 	bun run lint
 	bun run analyze
 	CI=true bun test
+
+storybook: ## Inicia o Storybook em modo desenvolvimento (:6006)
+	bun run storybook
+
+storybook-build: ## Gera o build estatico do Storybook em storybook-static/
+	bun run build-storybook
 
 win-app: ## [Windows] Sobe Daemon + UI no WSL e abre janela desktop limpa via Edge (--app)
 	@echo "Iniciando Daemon + UI no WSL e abrindo janela nativa no Windows..."
