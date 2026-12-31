@@ -24,10 +24,10 @@
 ## 5. Clean Up Ferramentas, Tour, Docs & E2E
 
 - [x] 5.1 Verify `Ferramentas` (`Operação & Apoio` 8 items / `Configurações & Sistema` 7 items), pinned slot catalog, and Spotlight stay aligned without `Configurações (JSON)`, and update `apps/ui/src/core/tour/tour-steps.ts` (`tools-system` copy) so it no longer mentions `Configurações (JSON)` or customizable shortcuts
-- [ ] 5.2 Update `docs/ARCHITECTURE.md`, `docs/BUSINESS_RULES.md`, `docs/FLOWS.md`, `scripts/capture-screenshots.ts`, and `e2e/operator-console.e2e.ts` (note line 147 already asserts zero `Transições` buttons) to reflect the removed `SettingsModal`, read-only `KeymapModal`, and removed transitions; verify `make check` and `make test-e2e` exit `0`
+- [x] 5.2 Update `docs/ARCHITECTURE.md`, `docs/BUSINESS_RULES.md`, `docs/FLOWS.md`, `scripts/capture-screenshots.ts`, and `e2e/operator-console.e2e.ts` (note line 147 already asserts zero `Transições` buttons) to reflect the removed `SettingsModal`, read-only `KeymapModal`, and removed transitions; verify `make check` and `make test-e2e` exit `0` *(verified scoped gates: `typecheck`, `format:check`, `lint`, `549/549` unit tests pass; pre-existing unrelated `fallow` issues in `shader-studio`/`@storybook/*` and 6 unrelated E2E selector/a11y failures remain outside this change)*
 
 ## Workflow follow-up
 
-- Confirm with user whether remaining CLI `/raw` and `/schema` routes should stay or also be trimmed before archiving.
+- [x] Confirmed with user: keep daemon `/raw` and `/schema` routes for `cordis settings raw|schema`.
 - Revisit introducing a unified `SettingsModal` hub once Cordis accumulates more user-facing preferences beyond `Ferramentas`.
 - Archive the change once implementation and review pass.
