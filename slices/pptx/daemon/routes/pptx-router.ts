@@ -9,7 +9,7 @@ import type { ApiContext } from '../../../../apps/daemon/src/api/context';
 import { extractPdfFromBuffer, extractPptxFromBuffer } from '../pptx-extractor';
 import { detectPptxRenderCapabilities } from '../pptx-engine-detector';
 import { renderPdfToSlideImages, renderPptxToSlideImages } from '../pptx-renderer';
-import { scanDiskForUntrackedDecks } from '../pptx-disk-scanner';
+import { syncPptxLibraryFromDisk } from '../pptx-disk-scanner';
 import { buildSlideImageUrl, prepareDeckRenderDir, resolveRenderedSlideFile } from '../pptx-render-storage';
 import type { PptxRepository } from '../pptx-repository';
 import { PptxPresentationSchema, type PptxPresentation, type PptxSlide } from '../../contracts/pptx-contracts';
@@ -250,11 +250,17 @@ async function handleDeleteBatch(request: Request, _targetUrl: URL, pptxRepo: Pp
   }
 }
 
+/**
+ * Dispara varredura e re-renderização não-bloqueante dos decks `.pptx`/`.pdf` no startup do daemon.
+ *
+ * @param pptxRepo - Repositório de apresentações PPTX/PDF.
+ */
+export function triggerStartupPptxSync(pptxRepo: PptxRepository): void {
+  void syncPptxLibraryFromDisk(pptxRepo, deck => renderDeckSlidesInPlace(pptxRepo, deck));
+}
+
 async function handleRescan(_request: Request, _targetUrl: URL, pptxRepo: PptxRepository): Promise<Response> {
-  const newDecks = scanDiskForUntrackedDecks(pptxRepo);
-  for (const deck of newDecks) {
-    await renderDeckSlidesInPlace(pptxRepo, deck);
-  }
+  await syncPptxLibraryFromDisk(pptxRepo, deck => renderDeckSlidesInPlace(pptxRepo, deck));
   return jsonResponse({ ok: true, data: { decks: pptxRepo.listAll(), folders: pptxRepo.listFolders() } });
 }
 
