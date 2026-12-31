@@ -3,7 +3,7 @@
  * @description Compila UI, Broadcast e o sidecar Bun (`cordis-daemon`) para Windows ou Linux x64, preparando `src-tauri/{binaries,resources}`.
  */
 
-import { chmodSync, cpSync, existsSync, mkdirSync, rmSync, statSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const MONOREPO_ROOT = resolve(import.meta.dir, '..');
@@ -29,7 +29,7 @@ const TARGET_SPECS: Record<BundleTarget, TargetSpec> = {
   [BUNDLE_TARGET.WIN_X64]: {
     bunTarget: 'bun-windows-x64',
     sidecarFilename: 'cordis-daemon-x86_64-pc-windows-msvc.exe',
-    cliFilename: 'cordis.exe',
+    cliFilename: 'cordis.cmd',
     executable: false,
   },
   [BUNDLE_TARGET.LINUX_X64]: {
@@ -129,21 +129,11 @@ function main(): void {
   }
 
   const cliOutfile = join(RESOURCES_DIR, 'cli', spec.cliFilename);
-  runChecked(
-    [
-      'bun',
-      'build',
-      '--compile',
-      `--target=${spec.bunTarget}`,
-      '--define',
-      'process.env.NODE_ENV=\'"production"\'',
-      join(MONOREPO_ROOT, 'apps', 'daemon', 'src', 'cli.ts'),
-      '--outfile',
-      cliOutfile,
-    ],
-    `Compilando CLI ${spec.bunTarget} ${spec.cliFilename} via bun build --compile`,
-    target,
-  );
+  const cliWrapper =
+    target === BUNDLE_TARGET.WIN_X64
+      ? '@echo off\r\n"%~dp0..\\..\\cordis-daemon.exe" --cli %*\r\n'
+      : '#!/usr/bin/env sh\nDIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"\nexec "$DIR/../../cordis-daemon" --cli "$@"\n';
+  writeFileSync(cliOutfile, cliWrapper, 'utf8');
 
   if (spec.executable) {
     chmodSync(cliOutfile, 0o755);
