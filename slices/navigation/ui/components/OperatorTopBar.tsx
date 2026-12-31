@@ -43,21 +43,25 @@ function TopBarUpdateButton({
   if (!availableUpdateVersion || !onOpenUpdate) return null;
   return (
     <Button variant="positive" size="default" onClick={onOpenUpdate} title="Nova atualização disponível">
-      <Download className="h-3.5 w-3.5" />
-      <span>Atualização</span>
+      <Download className="h-3.5 w-3.5 shrink-0" />
+      <span className="hidden xl:inline">Atualização</span>
     </Button>
   );
 }
 
 function TopBarSearchCenter({ onOpenSpotlight }: { onOpenSpotlight: () => void }) {
   return (
-    <div data-tour="search-center" className="flex max-w-lg flex-1 items-center justify-center gap-2">
+    <div
+      data-tour="search-center"
+      data-testid="topbar-search-center"
+      className="flex w-full min-w-0 max-w-lg flex-1 items-center justify-center gap-2"
+    >
       <Button variant="secondary" size="default" onClick={onOpenSpotlight} className="min-w-0 flex-1 justify-between">
         <span className="flex min-w-0 items-center gap-2 truncate">
           <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
           <span className="truncate text-muted-foreground">Buscar louvor, versículo ou mídia...</span>
         </span>
-        <KbdGroup className="ml-2 hidden shrink-0 lg:inline-flex">
+        <KbdGroup className="ml-2 hidden shrink-0 xl:inline-flex">
           <Kbd variant="recessed" size="xs">
             Ctrl
           </Kbd>
@@ -96,7 +100,7 @@ export function OperatorTopBar({ status, event, tools }: OperatorTopBarProps) {
       gap="md"
       data-tauri-drag-region
       className={cn(
-        'relative grid h-12 grid-cols-[minmax(0,1fr)_minmax(180px,auto)_minmax(0,1fr)] items-center select-none',
+        'relative grid h-12 grid-cols-[minmax(0,1fr)_minmax(180px,1fr)_auto] items-center select-none xl:grid-cols-[minmax(0,1fr)_minmax(220px,auto)_minmax(0,1fr)]',
         elevateHeaderForTour ? 'z-50' : 'z-30',
       )}
     >
@@ -134,7 +138,11 @@ export function OperatorTopBar({ status, event, tools }: OperatorTopBarProps) {
 
       <TopBarSearchCenter onOpenSpotlight={tools.onOpenSpotlight} />
 
-      <div data-tauri-drag-region className="flex shrink-0 items-center justify-end gap-2">
+      <div
+        data-tauri-drag-region
+        data-testid="topbar-right-controls"
+        className="flex min-w-0 shrink-0 items-center justify-end gap-2"
+      >
         <TopBarUpdateButton
           availableUpdateVersion={status.availableUpdateVersion ?? null}
           onOpenUpdate={tools.onOpenUpdate}

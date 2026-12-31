@@ -88,7 +88,9 @@ export function MediaVirtualizedRows({ totalSize, virtualItems, gridRows, folder
               }
               return (
                 <LayoutGridItem key={cell.item.id} layoutKey={`media-item:${cell.item.id}`}>
-                  <MediaGridCard item={cell.item} />
+                  <div className="pt-2" data-testid="media-grid-item-slot">
+                    <MediaGridCard item={cell.item} />
+                  </div>
                 </LayoutGridItem>
               );
             })}

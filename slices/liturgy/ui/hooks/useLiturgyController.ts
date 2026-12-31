@@ -13,7 +13,14 @@ import {
   useRemoveLiturgyItemMutation,
   useUpdateLiturgyTitleMutation,
 } from '../queries/liturgy-queries';
+import { isInternalCordisDrag } from '@slices/media/ui/components/media-grid-card-helpers';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
+import {
+  createCountdownLiturgyItem,
+  insertLiturgyBatch,
+  moveLiturgyItemByIndex,
+  moveLiturgyItemRelative,
+} from '../utils/liturgy-controller-helpers';
 import { parseDroppedBatch, parseDroppedCordisItem, parseSourceDragIndex } from '../utils/liturgy-drop-parser';
 import { confirmAddLiturgyBatch, confirmAddLiturgyItem } from '../utils/liturgy-duplicate-guard';
 
@@ -54,7 +61,8 @@ export function useLiturgyController() {
 
   const handleDragOver = (event: React.DragEvent, index?: number) => {
     event.preventDefault();
-    event.dataTransfer.dropEffect = 'move';
+    const isExternalCopy = draggedIndex.value === null && isInternalCordisDrag(event.dataTransfer);
+    event.dataTransfer.dropEffect = isExternalCopy ? 'copy' : 'move';
     dropTargetIndex.value = typeof index === 'number' ? index : (liturgy?.items.length ?? 0);
   };
 
@@ -65,11 +73,7 @@ export function useLiturgyController() {
 
   const insertBatchItems = (newItems: LiturgyItem[], dropIndex?: number) => {
     if (liturgy) {
-      const nextItems = [...liturgy.items];
-      const targetIndex =
-        typeof dropIndex === 'number' && dropIndex >= 0 && dropIndex <= nextItems.length ? dropIndex : nextItems.length;
-      nextItems.splice(targetIndex, 0, ...newItems);
-      saveLiturgy({ ...liturgy, items: nextItems });
+      saveLiturgy({ ...liturgy, items: insertLiturgyBatch(liturgy.items, newItems, dropIndex) });
       return;
     }
     for (const [offset, droppedItem] of newItems.entries()) {
@@ -101,12 +105,8 @@ export function useLiturgyController() {
   const reorderDroppedItem = (sourceIndex: number | null, dropIndex?: number) => {
     if (sourceIndex === null || !liturgy || liturgy.items.length === 0) return;
     const targetIndex = typeof dropIndex === 'number' ? dropIndex : liturgy.items.length - 1;
-    if (sourceIndex === targetIndex || sourceIndex >= liturgy.items.length) return;
-    const items = [...liturgy.items];
-    const [moved] = items.splice(sourceIndex, 1);
-    if (!moved) return;
-    items.splice(targetIndex, 0, moved);
-    reorderLiturgy(items.map(item => item.id));
+    const nextItems = moveLiturgyItemByIndex(liturgy.items, sourceIndex, targetIndex);
+    if (nextItems) reorderLiturgy(nextItems.map(item => item.id));
   };
 
   const handleDrop = (event: React.DragEvent, dropIndex?: number) => {
@@ -125,15 +125,7 @@ export function useLiturgyController() {
   };
 
   const handleAddCountdown = () => {
-    addItem({
-      item: {
-        id: `item-countdown-${Date.now()}`,
-        type: 'COUNTDOWN',
-        title: 'Contagem Regressiva (5 min)',
-        targetDurationSeconds: 300,
-        description: 'Início do culto',
-      },
-    });
+    addItem({ item: createCountdownLiturgyItem() });
   };
 
   const handleSaveNoteItem = (noteItem: LiturgyTextItem) => {
@@ -147,14 +139,8 @@ export function useLiturgyController() {
 
   const handleMoveItemRelative = (target: LiturgyItem, delta: -1 | 1) => {
     if (!liturgy) return;
-    const items = [...liturgy.items];
-    const currentIndex = items.findIndex(entry => entry.id === target.id);
-    const nextIndex = currentIndex + delta;
-    if (currentIndex < 0 || nextIndex < 0 || nextIndex >= items.length) return;
-    const [moved] = items.splice(currentIndex, 1);
-    if (!moved) return;
-    items.splice(nextIndex, 0, moved);
-    reorderLiturgy(items.map(entry => entry.id));
+    const nextItems = moveLiturgyItemRelative(liturgy.items, target.id, delta);
+    if (nextItems) reorderLiturgy(nextItems.map(entry => entry.id));
   };
 
   const handleAddCustomItem = (item: LiturgyItem, insertIndex?: number) => {

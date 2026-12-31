@@ -12,6 +12,7 @@ import type { PptxPresentation } from '@slices/pptx/contracts/pptx-contracts';
 import { pptxService, encodeFileToBase64 } from '@slices/pptx/ui/services/pptx-service';
 import { renderPdfFileToPresentation } from '@slices/pptx/ui/utils/pdf-renderer';
 import { mediaService } from '@slices/media/ui/services/media-service';
+import { isInternalCordisDrag } from '@slices/media/ui/components/media-grid-card-helpers';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
 
 /**
@@ -76,8 +77,11 @@ export function useLeftColumnTabs(onAddCustomItem: (item: LiturgyItem) => void) 
 
   const handleRoteiroTabDragOver = (event: React.DragEvent) => {
     event.preventDefault();
+    const isInternal = isInternalCordisDrag(event.dataTransfer);
+    event.dataTransfer.dropEffect = 'copy';
     isRoteiroDropHover.value = true;
-    if (activeTab.value !== 'ROTEIRO' && roteiroHoverTimerRef.current === null) {
+    // Never auto-switch tabs mid-drag for internal Cordis items, as unmounting the drag source cancels HTML5 DnD.
+    if (!isInternal && activeTab.value !== 'ROTEIRO' && roteiroHoverTimerRef.current === null) {
       roteiroHoverTimerRef.current = window.setTimeout(() => {
         selectTab('ROTEIRO');
         roteiroHoverTimerRef.current = null;

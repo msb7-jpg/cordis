@@ -11,9 +11,9 @@ import { MediaThumbCard } from '@ui/components/ui/media-thumb-card';
 import type { MediaItem } from '../../contracts/media-contracts';
 import { preloadMediaImage } from '../services/media-aspect-cache';
 import { getMediaThumbUrl } from '../services/media-urls';
-import { useVideoThumbnailFallback } from '../hooks/useVideoThumbnailFallback';
 import { useMediaGridContext } from '../context/MediaGridContext';
 import { isMediaItemActive, handleMediaCardDragStart, splitDisplayFileName } from './media-grid-card-helpers';
+import { MediaVideoThumb } from './MediaVideoThumb';
 
 /** Propriedades de um card de mídia na grade virtualizada. */
 interface MediaGridCardProps {
@@ -21,12 +21,10 @@ interface MediaGridCardProps {
 }
 
 function MediaThumb({ item }: { item: MediaItem }) {
-  const hasError = useSignal(false);
   const isLoaded = useSignal(false);
   const thumbUrl = getMediaThumbUrl(item.id);
-  const fallbackThumbUrl = useVideoThumbnailFallback(item.id, item.type === 'VIDEO', hasError.value);
 
-  if (item.type === 'IMAGE' || (item.type === 'VIDEO' && !hasError.value)) {
+  if (item.type === 'IMAGE') {
     return (
       <img
         src={thumbUrl}
@@ -38,31 +36,13 @@ function MediaThumb({ item }: { item: MediaItem }) {
         onLoad={() => {
           isLoaded.value = true;
         }}
-        onError={() => {
-          hasError.value = true;
-        }}
-        className="h-full w-full object-cover opacity-0 transition-opacity duration-150 data-[loaded=true]:opacity-100"
-      />
-    );
-  }
-
-  if (item.type === 'VIDEO' && fallbackThumbUrl) {
-    return (
-      <img
-        src={fallbackThumbUrl}
-        alt={item.name}
-        draggable={false}
-        data-loaded={isLoaded.value ? 'true' : 'false'}
-        onLoad={() => {
-          isLoaded.value = true;
-        }}
         className="h-full w-full object-cover opacity-0 transition-opacity duration-150 data-[loaded=true]:opacity-100"
       />
     );
   }
 
   if (item.type === 'VIDEO') {
-    return <Film className="h-5 w-5 text-muted-foreground" />;
+    return <MediaVideoThumb mediaId={item.id} alt={item.name} />;
   }
 
   return <Music className="h-5 w-5 text-muted-foreground" />;

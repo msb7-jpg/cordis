@@ -72,6 +72,11 @@ fn write_text_file(path: String, content: String) -> Result<(), String> {
 }
 
 #[tauri::command]
+fn is_devtools_available() -> bool {
+    cfg!(any(debug_assertions, feature = "devtools"))
+}
+
+#[tauri::command]
 fn open_devtools(app_handle: tauri::AppHandle) -> Result<(), String> {
     #[cfg(any(debug_assertions, feature = "devtools"))]
     {
@@ -79,9 +84,13 @@ fn open_devtools(app_handle: tauri::AppHandle) -> Result<(), String> {
             main_win.open_devtools();
             return Ok(());
         }
+        return Err("Janela principal não encontrada.".to_string());
     }
-    let _ = app_handle;
-    Ok(())
+    #[cfg(not(any(debug_assertions, feature = "devtools")))]
+    {
+        let _ = app_handle;
+        Err("DevTools indisponível nesta build de produção.".to_string())
+    }
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -102,6 +111,7 @@ pub fn run() {
             retry_boot,
             close_app,
             write_text_file,
+            is_devtools_available,
             open_devtools,
             logging::open_logs_folder,
             monitors::list_monitor_names,
