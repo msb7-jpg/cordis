@@ -4,6 +4,7 @@
  */
 
 import { useSignal } from '@preact/signals-react';
+import { LibraryGrid } from '@ui/components/ui/library-grid';
 import { MarqueeSelectionBox } from '@ui/components/ui/marquee-selection-box';
 import { LayoutGridItem } from '@ui/components/ui/motion/layout-grid-item';
 import { PresencePanel, type PresenceDirection } from '@ui/components/ui/motion/presence-primitives';
@@ -120,7 +121,7 @@ export function PptxFilesPanel({
                 onImportClick={controller.openFilePicker}
               />
             ) : (
-              <div className="@container grid grid-cols-1 gap-2 @[280px]:grid-cols-2">
+              <LibraryGrid>
                 {!controller.searchQuery &&
                   controller.immediateChildFolders.map(folderPath => {
                     const folderName = folderPath.split('/').pop() || folderPath;
@@ -177,7 +178,7 @@ export function PptxFilesPanel({
                     />
                   </LayoutGridItem>
                 ))}
-              </div>
+              </LibraryGrid>
             )}
           </PresencePanel>
           <MarqueeSelectionBox rect={controller.marqueeRect} />

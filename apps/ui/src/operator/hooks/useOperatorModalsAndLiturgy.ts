@@ -16,7 +16,7 @@ import {
 } from '@slices/liturgy/ui/queries/liturgy-queries';
 import { useMultiMonitor } from '@slices/navigation/ui/hooks/useMultiMonitor';
 import type { Song } from '@slices/songs/contracts/song-contracts';
-import type { StageControlModalProps } from '@slices/stage/ui/components/StageControlModal';
+import { useStageModalStates } from './useStageModalStates';
 import type { MediaProjectInput } from './operator-projection-helpers';
 import {
   createEmptyLiturgy,
@@ -25,8 +25,6 @@ import {
   projectRoteiroItem,
   upsertTextNoteInLiturgy,
 } from './liturgy-action-helpers';
-
-type StageModalTab = NonNullable<StageControlModalProps['initialTab']>;
 
 const ENTER_KEY = 'Enter' as const;
 const EDITABLE_TAGS: ReadonlySet<string> = new Set(['INPUT', 'TEXTAREA']);
@@ -53,8 +51,6 @@ function useOperatorModalSignals() {
     isMonitorConfigOpen: useSignal(false),
     isAutomationOpen: useSignal(false),
     isKeymapOpen: useSignal(false),
-    isStageControlOpen: useSignal(false),
-    stageControlTab: useSignal<StageModalTab>('stage'),
     isRemotePairingOpen: useSignal(false),
     isPptxOpen: useSignal(false),
     isBibleDownloadsOpen: useSignal(false),
@@ -82,6 +78,7 @@ export function useOperatorModalsAndLiturgy(options: UseOperatorModalsAndLiturgy
   const { currentLiturgy, updateLiturgyTitle, saveLiturgy } = useLiturgyMutations();
   const { monitors, openProjectorWindow } = useMultiMonitor();
   const modalSignals = useOperatorModalSignals();
+  const stageModals = useStageModalStates();
   const selectedLiturgyItemId = useSignal<string | null>(null);
 
   useOperatorShortcuts({
@@ -149,10 +146,7 @@ export function useOperatorModalsAndLiturgy(options: UseOperatorModalsAndLiturgy
     monitors,
     openProjectorWindow,
     ...modalSignals,
-    openStageControl: (tab: StageModalTab = 'stage') => {
-      modalSignals.stageControlTab.value = tab;
-      modalSignals.isStageControlOpen.value = true;
-    },
+    ...stageModals,
     openSongImporter: (song: Song | null = null) => {
       modalSignals.songBeingEdited.value = song;
       modalSignals.isSongImporterOpen.value = true;

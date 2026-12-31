@@ -1,4 +1,4 @@
-import { useEffect, type HTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useId, useState, type HTMLAttributes, type ReactNode } from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { AnimatePresence, m } from 'motion/react';
 import { X } from '@ui/components/ui/icons';
@@ -7,10 +7,67 @@ import { Button } from './button';
 import { OVERLAY_OFFSET_PX, STUDIO_TRANSITION } from './motion/tokens';
 
 const ESCAPE_KEYS = new Set(['Escape']);
+const DEFAULT_MODAL_UNMOUNT_DELAY_MS = 260;
+
+const openModalStack: string[] = [];
+
+function pushModalToStack(modalId: string): void {
+  const existingIndex = openModalStack.indexOf(modalId);
+  if (existingIndex !== -1) {
+    openModalStack.splice(existingIndex, 1);
+  }
+  openModalStack.push(modalId);
+}
+
+function removeModalFromStack(modalId: string): void {
+  const existingIndex = openModalStack.indexOf(modalId);
+  if (existingIndex !== -1) {
+    openModalStack.splice(existingIndex, 1);
+  }
+}
+
+function isTopOfModalStack(modalId: string): boolean {
+  return openModalStack[openModalStack.length - 1] === modalId;
+}
 
 function hasOpenNestedPopup(): boolean {
   if (typeof document === 'undefined') return false;
   return Boolean(document.querySelector('[data-radix-popper-content-wrapper], [role="menu"]'));
+}
+
+export interface DeferredModalMountProps {
+  isOpen: boolean;
+  unmountDelayMs?: number;
+  children: ReactNode;
+}
+
+/**
+ * Mantém um modal montado durante sua animação de saída e o desmonta logo após,
+ * garantindo reset automático de todo estado efêmero interno ao reabrir.
+ */
+export function DeferredModalMount({
+  isOpen,
+  unmountDelayMs = DEFAULT_MODAL_UNMOUNT_DELAY_MS,
+  children,
+}: DeferredModalMountProps) {
+  const [shouldRender, setShouldRender] = useState(isOpen);
+
+  if (isOpen && !shouldRender) {
+    setShouldRender(true);
+  }
+
+  useEffect(() => {
+    if (isOpen) return;
+    const timer = window.setTimeout(() => {
+      setShouldRender(false);
+    }, unmountDelayMs);
+    return () => window.clearTimeout(timer);
+  }, [isOpen, unmountDelayMs]);
+
+  if (!isOpen && !shouldRender) {
+    return null;
+  }
+  return <>{children}</>;
 }
 
 export const modalDialogVariants = cva(
@@ -73,16 +130,25 @@ export function Modal({
   className,
   children,
 }: ModalProps) {
+  const modalId = useId();
+
+  useEffect(() => {
+    if (!isOpen) return;
+    pushModalToStack(modalId);
+    return () => removeModalFromStack(modalId);
+  }, [isOpen, modalId]);
+
   useEffect(() => {
     if (!isOpen || !closeOnEscape) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (!ESCAPE_KEYS.has(event.key)) return;
+      if (!isTopOfModalStack(modalId)) return;
       if (hasOpenNestedPopup()) return;
       onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, closeOnEscape, onClose]);
+  }, [isOpen, closeOnEscape, modalId, onClose]);
 
   const isTopAligned = align === 'top';
 

@@ -33,7 +33,9 @@ export function buildOperatorToolActions(
       onOpenTheme: () => {
         modals.isThemeModalOpen.value = true;
       },
-      onOpenStageControl: modals.openStageControl,
+      onOpenStageModal: modals.openStageModal,
+      onOpenTimerModal: modals.openTimerModal,
+      onOpenAlertsModal: modals.openAlertsModal,
       onOpenPptxModal: () => {
         modals.isPptxOpen.value = true;
       },

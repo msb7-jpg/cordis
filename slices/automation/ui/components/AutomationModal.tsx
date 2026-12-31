@@ -75,7 +75,7 @@ function AutomationModalHeaderActions(props: {
  */
 export function AutomationModal({ isOpen, onClose }: AutomationModalProps) {
   const isFlowsDrawerOpen = useSignal(false);
-  const modal = useAutomationModal(isOpen, onClose);
+  const modal = useAutomationModal(isOpen);
   const { graph, obsConnected, obsStatus, lumikitStatus, activeTab, activeFlowId, flows, history } = modal;
   const activeFlow = flows.find(flow => flow.id === activeFlowId) ?? flows[0];
   const defaultHost: string = 'localhost';

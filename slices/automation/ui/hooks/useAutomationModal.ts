@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect } from 'react';
 import { useComputed, useSignal } from '@preact/signals-react';
-import { confirmDialog, dialogStore, promptDialog } from '@ui/core/dialog/dialog-store';
+import { confirmDialog, promptDialog } from '@ui/core/dialog/dialog-store';
 import { toast } from '@ui/components/ui/sonner';
 import type {
   AutomationFlow,
@@ -22,7 +22,7 @@ import {
   type TestTriggerResponse,
 } from '../services/automation-service';
 
-const ESCAPE_KEY = 'Escape' as const;
+const DEFAULT_FLOW_ID = 'default' as const;
 
 function resolveFlows(currentGraph: AutomationGraph): AutomationFlow[] {
   return currentGraph.flows && currentGraph.flows.length > 0
@@ -34,10 +34,9 @@ function resolveFlows(currentGraph: AutomationGraph): AutomationFlow[] {
  * Gerencia carregamento de grafo, fluxos múltiplos sem closure stale, histórico e atalho Escape.
  *
  * @param isOpen - Indica se o modal de automações está aberto.
- * @param onClose - Callback para fechar o modal.
  * @returns Estado reativo e manipuladores para `AutomationModal`.
  */
-export function useAutomationModal(isOpen: boolean, onClose: () => void) {
+export function useAutomationModal(isOpen: boolean) {
   const graph = useSignal<AutomationGraph>(DEFAULT_AUTOMATION_GRAPH);
   const obsStatus = useSignal<ObsStatusPayload>({ connected: false, host: 'localhost', port: 4455 });
   const lumikitStatus = useSignal<LumikitStatusPayload>({ connected: false, host: 'localhost', port: 5000 });
@@ -71,7 +70,7 @@ export function useAutomationModal(isOpen: boolean, onClose: () => void) {
         graph.value = payload.graph;
         obsStatus.value = payload.obsStatus;
         if (payload.lumikitStatus) lumikitStatus.value = payload.lumikitStatus;
-        activeFlowId.value = resolveFlows(payload.graph)[0]?.id ?? 'default';
+        activeFlowId.value = resolveFlows(payload.graph)[0]?.id ?? DEFAULT_FLOW_ID;
       })
       .catch(() => undefined)
       .finally(() => {
@@ -79,16 +78,6 @@ export function useAutomationModal(isOpen: boolean, onClose: () => void) {
       });
     loadHistory();
   }, [isOpen, graph, obsStatus, lumikitStatus, loading, activeFlowId, loadHistory]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === ESCAPE_KEY && !dialogStore.isOpen() && !isObsConfigOpen.value && !isLumikitConfigOpen.value)
-        onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, isObsConfigOpen, isLumikitConfigOpen, onClose]);
 
   const handleSaveGraph = async (updatedGraph: AutomationGraph) => {
     const withFlows: AutomationGraph = {
