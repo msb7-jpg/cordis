@@ -1,0 +1,32 @@
+# Tasks
+
+## 1. Remove Editor & Transition Contract Fields
+
+- [ ] 1.1 Remove `EditorSettingsSchema` (`fontSize`, `tabSize`, `autoFormatOnPaste`, `errorLens`) and `disableProjectorTransitions` from `slices/navigation/contracts/settings-contracts.ts` while tolerating unknown legacy keys on read; verify with `bun test slices/navigation`
+- [ ] 1.2 Remove `TextSlideTransitionSchema`, `MediaSlideTransitionSchema`, `textTransition`, `textTransitionMs`, `mediaTransition`, and `mediaTransitionMs` from `slices/navigation/contracts/projector-contracts.ts`, `mergeProjectorWithTheme`, and `apps/daemon/settings.json`; verify `bun test slices/navigation` passes and legacy JSON loads without crashing
+- [ ] 1.3 Audit CLI consumers (`apps/daemon/src/cli/settings-commands.ts`, `apps/daemon/src/cli/system-commands.ts`) and keep daemon `SettingsRepository`/`KeymapRepository` JSONC persistence and CLI-used routes intact; verify daemon tests pass with `bun test apps/daemon slices/keymap`
+
+## 2. Remove Monaco Editor & Build VS Code–Style Settings Modal
+
+- [ ] 2.1 Remove `monaco-editor` from `apps/ui/package.json` via `bun remove monaco-editor`, delete `apps/ui/src/components/ui/json-editor.tsx`, remove Monaco module declaration from `apps/ui/src/vite-env.d.ts`, remove `.monaco-editor` styles in `apps/ui/src/index.css`, and remove `.monaco-editor` checks in `reload-guard.ts` and `useKeybindings.ts`; verify `bun run check` reports zero broken references
+- [ ] 2.2 Remove UI-only raw/schema/reset hooks (`useSettingsRawQuery`, `useSettingsSchemaQuery`, `useKeymapRawQuery`, `useKeymapSchemaQuery`, `useSaveRawKeymapMutation`, `useResetKeymapMutation`) from `slices/navigation/ui/queries/settings-queries.ts` and `slices/keymap/ui/queries/keymap-queries.ts` (and unused service helpers); verify zero dead exports via `bun run analyze`
+- [ ] 2.3 Replace `slices/navigation/ui/components/SettingsModal.tsx` and `useSettingsModalController.ts` with a VS Code–style `fixed-lg` modal (left category sidebar + searchable right pane with native Cordis controls for active app/performance/bible/live-strip/topbar settings) persisting via `useUpdateSettingsMutation`; add unit tests verifying search filtering and persistence (`bun test slices/navigation`)
+
+## 3. Convert KeymapModal to Pure Read-Only Shortcuts Reference
+
+- [ ] 3.1 Remove `Editar atalhos (JSON)` button, reset button, and any `SettingsModal` jump from `slices/keymap/ui/components/KeymapModal.tsx` and `useKeymapModal.ts`, polish VS Code–style category grouping and formatted keycaps, and keep runtime `useLoadedKeybindings`/`useOperatorShortcuts` untouched; verify via unit tests that search works and no edit controls render
+
+## 4. Remove Visual Slide Transitions
+
+- [ ] 4.1 Remove the `Transições` tab from `slices/navigation/ui/components/ProjectionThemeModal.tsx`, delete `ThemeTransitionsSection.tsx`, `apps/ui/src/components/ui/motion/slide-transition-stage.tsx`, `slices/navigation/ui/hooks/useSlideTransitionMeta.ts`, and `slices/navigation/ui/__tests__/use-slide-transition-meta.test.tsx`; verify no remaining imports exist via `rg` and `bun run check`
+- [ ] 4.2 Remove `<SlideTransitionStage>` wrapper and `data-disable-projector-transitions` reads/writes from `slices/navigation/ui/components/ProjectorStageLayers.tsx` and `apps/ui/src/main.tsx` while keeping `reduceMotionUi` wired to `MotionProvider` and leaving pure FSM `applySlideTransition` untouched; verify `bun test packages/core slices/navigation`
+
+## 5. Separate Operations vs Settings in Navigation & Update Docs/E2E
+
+- [ ] 5.1 Rename `Configurações (JSON)` to `Configurações` and cleanly separate day-to-day operational tools from settings/system actions in `slices/navigation/ui/components/topbar-tools-entries.tsx`, `topbar-tool-catalog.ts`, `apps/ui/src/operator/spotlight/operator-tool-actions.ts`, and `spotlight-tool-actions.ts`; verify labels and groups match across `Ferramentas`, pinned slots, and Spotlight
+- [ ] 5.2 Update `docs/ARCHITECTURE.md`, `docs/BUSINESS_RULES.md`, `docs/FLOWS.md`, `scripts/capture-screenshots.ts`, and `e2e/operator-console.e2e.ts` to reflect the new Settings modal, read-only Keymap modal, and removed transitions; verify `make check` and `make test-e2e` exit `0`
+
+## Workflow follow-up
+
+- Confirm with user whether remaining CLI `/raw` and `/schema` routes should stay or also be trimmed before archiving.
+- Archive the change once implementation and review pass.
