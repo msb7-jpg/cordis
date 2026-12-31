@@ -20,7 +20,7 @@ const meta = {
   },
   decorators: [
     Story => (
-      <div className="h-64 w-96 flex items-center justify-center">
+      <div className="flex h-64 w-96 items-stretch">
         <Story />
       </div>
     ),
