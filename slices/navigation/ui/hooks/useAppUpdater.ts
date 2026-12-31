@@ -32,7 +32,7 @@ interface TauriInternalsWindow {
  */
 export function isTauriDesktopRuntime(): boolean {
   if (typeof window === 'undefined') return false;
-  return '__TAURI_INTERNALS__' in window;
+  return Boolean((window as unknown as TauriInternalsWindow).__TAURI_INTERNALS__);
 }
 
 async function prepareDaemonForUpdate(): Promise<void> {

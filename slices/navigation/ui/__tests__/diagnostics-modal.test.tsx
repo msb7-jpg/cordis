@@ -15,6 +15,7 @@ describe('DiagnosticsModal', () => {
     const targetWindow = window as unknown as {
       __TAURI_INTERNALS__?: { invoke: (cmd: string) => Promise<unknown> };
     };
+    const hadInternals = Object.prototype.hasOwnProperty.call(targetWindow, '__TAURI_INTERNALS__');
     const previousInternals = targetWindow.__TAURI_INTERNALS__;
     targetWindow.__TAURI_INTERNALS__ = {
       invoke: async (cmd: string) => {
@@ -55,7 +56,11 @@ describe('DiagnosticsModal', () => {
         },
       );
     } finally {
-      targetWindow.__TAURI_INTERNALS__ = previousInternals;
+      if (hadInternals) {
+        targetWindow.__TAURI_INTERNALS__ = previousInternals;
+      } else {
+        delete targetWindow.__TAURI_INTERNALS__;
+      }
     }
   });
 });
