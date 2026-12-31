@@ -180,11 +180,23 @@ export function authorizeSharedMutation(
   serverInstance: Server<unknown> | undefined,
   context: ApiContext,
 ): Response | null {
-  if (isLoopbackRequest(request, serverInstance) && hasValidOperatorSession(request, context)) {
+  const isLoopback = isLoopbackRequest(request, serverInstance);
+  const providedSessionHeader = request.headers.get(OPERATOR_SESSION_HEADER);
+  if (isLoopback && hasValidOperatorSession(request, context)) {
     return null;
   }
   if (hasValidOperatorRemoteToken(request, context)) {
     return null;
+  }
+  if (isLoopback && providedSessionHeader !== null) {
+    return jsonResponse(
+      {
+        ok: false,
+        code: CliErrorCode.UI_SESSION_INVALID,
+        error: 'Sessão do operador expirada ou inválida. Aguarde a reconexão e tente novamente.',
+      },
+      403,
+    );
   }
   return authorizeCliMutation(request, serverInstance, context);
 }
