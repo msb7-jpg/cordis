@@ -42,6 +42,15 @@
     "core:window:allow-set-size",
     "core:window:allow-available-monitors",
     "dialog:default",
-    "updater:default"
+    "updater:default",
+    "allow-prepare-app-update",
+    "allow-retry-boot",
+    "allow-close-app",
+    "allow-write-text-file",
+    "allow-is-devtools-available",
+    "allow-open-devtools",
+    "allow-open-logs-folder",
+    "allow-list-monitor-names",
+    "allow-show-projector-on-secondary"
   ]
 }
