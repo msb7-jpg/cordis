@@ -315,6 +315,26 @@ const componentExportsConfig = {
   },
 };
 
+const hooksFileNamingConfig = {
+  files: ['slices/*/ui/hooks/**/*.ts', 'apps/ui/src/**/hooks/**/*.ts', 'apps/broadcast/src/hooks/**/*.ts'],
+  plugins: {
+    'component-exports': componentExports,
+  },
+  rules: {
+    'component-exports/hooks-file-naming': 'error',
+  },
+};
+
+const sliceComponentsStructureConfig = {
+  files: ['slices/*/ui/components/*.ts', 'slices/*/ui/components/**/*.tsx'],
+  plugins: {
+    'component-exports': componentExports,
+  },
+  rules: {
+    'component-exports/components-file-structure': 'error',
+  },
+};
+
 const uiPrimitivesOverrideConfig = {
   files: ['apps/ui/src/components/ui/**', 'apps/ui/src/main.tsx', 'apps/broadcast/src/main.tsx'],
   rules: {
@@ -466,6 +486,8 @@ export default defineConfig([
   hooksAndStoresConfig,
   orchestratorsConfig,
   componentExportsConfig,
+  hooksFileNamingConfig,
+  sliceComponentsStructureConfig,
   dynamicRenderersOverrideConfig,
   uiPrimitivesOverrideConfig,
   testsOverrideConfig,

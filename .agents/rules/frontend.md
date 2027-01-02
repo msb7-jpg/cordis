@@ -22,4 +22,4 @@ description: "Padrões arquiteturais e invariantes para o frontend (React 19, Pr
 - **Tokens Semânticos:** Use classes `@theme` (`apps/ui/src/index.css`).
 - **Flex/Grid:** Sempre adicione `min-w-0` em filhos de `flex-1` e CSS Grid contendo texto truncado ou tabelas.
 - **Tamanho Máximo:** <= 200 linhas por módulo UI, <= 120 linhas para orquestradores (`OperatorView.tsx`, etc.). Delegue lógica para `use<Dominio>Controller.ts`.
-- **Exports:** Componentes React `.tsx` exportam exclusivamente o componente e sua interface de props.
+- **Exports & Estrutura:** Componentes React `.tsx` em slices usam `PascalCase.tsx` e exportam exclusivamente o componente e sua interface de props. Slices com > 8 componentes organizam `ui/components/` em subpastas temáticas; arquivos `.ts` não-componente vivem em `ui/utils/`. Pastas `hooks/` aceitam apenas `use*.ts` (`use[A-Z]` ou `use-`). Stories vivem em `__stories__/` (espelhando `__tests__/`).
