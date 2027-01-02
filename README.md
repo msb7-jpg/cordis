@@ -36,15 +36,16 @@
 
 Escolha a última versão para instalação padrão ou uma versão específica abaixo.
 
-### Última versão (`v0.5.0-beta.13`)
+### Última versão (`v0.5.0-beta.14`)
 
-- **Windows 10 / 11 (x64):** [Baixar instalador (`Cordis_0.5.0-beta.12_x64-setup.exe`)](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.13/Cordis_0.5.0-beta.12_x64-setup.exe)
-- **Linux Debian / Ubuntu (x64):** [Baixar pacote `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.13/Cordis_0.5.0-beta.12_amd64.deb)
-- **Linux Universal (x64):** [Baixar `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.13/Cordis_0.5.0-beta.12_amd64.AppImage)
+- **Windows 10 / 11 (x64):** [Baixar instalador (`Cordis_0.5.0-beta.14_x64-setup.exe`)](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.14/Cordis_0.5.0-beta.14_x64-setup.exe)
+- **Linux Debian / Ubuntu (x64):** [Baixar pacote `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.14/Cordis_0.5.0-beta.14_amd64.deb)
+- **Linux Universal (x64):** [Baixar `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.14/Cordis_0.5.0-beta.14_amd64.AppImage)
 
 <details>
 <summary>Versões específicas</summary>
 
+- **v0.5.0-beta.14:** [Página da release](https://github.com/msb7-jpg/cordis/releases/tag/v0.5.0-beta.14) · [Windows `.exe`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.14/Cordis_0.5.0-beta.14_x64-setup.exe) · [Linux `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.14/Cordis_0.5.0-beta.14_amd64.deb) · [Linux `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.14/Cordis_0.5.0-beta.14_amd64.AppImage)
 - **v0.5.0-beta.13:** [Página da release](https://github.com/msb7-jpg/cordis/releases/tag/v0.5.0-beta.13) · [Windows `.exe`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.13/Cordis_0.5.0-beta.12_x64-setup.exe) · [Linux `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.13/Cordis_0.5.0-beta.12_amd64.deb) · [Linux `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.13/Cordis_0.5.0-beta.12_amd64.AppImage)
 - **v0.5.0-beta.12:** [Página da release](https://github.com/msb7-jpg/cordis/releases/tag/v0.5.0-beta.12) · [Windows `.exe`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.12/Cordis_0.5.0-beta.12_x64-setup.exe) · [Linux `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.12/Cordis_0.5.0-beta.12_amd64.deb) · [Linux `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.12/Cordis_0.5.0-beta.12_amd64.AppImage)
 - **v0.5.0-beta.9:** [Página da release](https://github.com/msb7-jpg/cordis/releases/tag/v0.5.0-beta.9) · [Windows `.exe`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.9/Cordis_0.5.0-beta.9_x64-setup.exe) · [Linux `.deb`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.9/Cordis_0.5.0-beta.9_amd64.deb) · [Linux `.AppImage`](https://github.com/msb7-jpg/cordis/releases/download/v0.5.0-beta.9/Cordis_0.5.0-beta.9_amd64.AppImage)
