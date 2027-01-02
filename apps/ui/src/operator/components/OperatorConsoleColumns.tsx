@@ -116,7 +116,6 @@ export function OperatorConsoleColumns({
             }}
             onOpenProjectorWindow={modals.openProjectorWindow}
             onToggleOutputControl={target => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target })}
-            onClearScreen={() => dispatch({ type: 'CLEAR_SCREEN' })}
           />
         </ResizablePanel>
       </ResizablePanelGroup>

@@ -70,7 +70,7 @@
 ### BR-OPS-04: Bottom Live Slide Strip (`LiveSlideStrip`) & Output Controls Placement
 - `LiveSlideStrip` (`slices/navigation/ui/components/LiveSlideStrip.tsx`) **always mirrors the Live projection** (`state.foreground.slides`), never the center Workspace, allowing the operator to prepare another item while controlling the live slides.
 - It renders **only** for slide-based modes (`SONG`, `BIBLE`, `PPTX`, `TEXT`) and returns `null` in `EMPTY`, `MEDIA`, and `COUNTDOWN` (except during the interface tour demo step).
-- Single-clicking any thumbnail dispatches `NAV_GOTO` immediately. Controls are kept lean (`Anterior`, `Próximo`, `ESC Sair`, zoom `- / +`, and `Minimizar / Expandir`), while the compact `OutputControlsToolbar` (`secondary`/`sm` buttons with icon + always-visible `Kbd` badges: `F1 Blackout`, `F2 Ocultar Letra`, `F3 Papel de Parede`, `F4 Congelar`, plus `Sair ESC` when live) lives directly beneath the 16:9 preview card in `OutputMonitorPanel`.
+- Single-clicking any thumbnail dispatches `NAV_GOTO` immediately. Controls are kept lean (`Anterior`, `Próximo`, `ESC Sair`, zoom `- / +`, and `Minimizar / Expandir`), while `OutputControlsToolbar` (`secondary`/`default` `h-8` buttons with icon + always-visible `Kbd size="sm"` badges: `F1 Blackout` in `destructive` when active, `F2 Ocultar Letra`, `F3 Papel de Parede`, `F4 Congelar`; 4 columns when wide, 2×2 grid when narrow) lives directly beneath the 16:9 preview card in `OutputMonitorPanel`. `ESC Sair` stays exclusively in `LiveSlideStrip` (no duplicate button in `OutputControlsToolbar`).
 - Zoom index and minimized state persist in `localStorage` (`cordis-live-strip-zoom`, `cordis-live-strip-minimized`).
 
 ---

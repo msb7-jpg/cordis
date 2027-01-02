@@ -38,7 +38,6 @@ interface OutputMonitorPanelProps {
   onCloseThemeModal?: () => void;
   onOpenProjectorWindow?: (targetMonitorId?: string) => void;
   onToggleOutputControl?: (target: 'blackout' | 'clearText' | 'showWallpaper' | 'freeze') => void;
-  onClearScreen?: () => void;
 }
 
 const TOUR_DEMO_PREVIEW_LINES = ['Bem-vindo ao Cordis', 'Teste os botões F1 a F4 abaixo'] as const;
@@ -80,7 +79,6 @@ export function OutputMonitorPanel({
   onCloseThemeModal,
   onOpenProjectorWindow,
   onToggleOutputControl,
-  onClearScreen,
 }: OutputMonitorPanelProps) {
   const isOutputControlsTourStep =
     tourStore.isOpen.value && (tourStore.currentStep.value?.id as string | undefined) === OUTPUT_CONTROLS_TOUR_STEP_ID;
@@ -147,9 +145,7 @@ export function OutputMonitorPanel({
             {onToggleOutputControl && (
               <OutputControlsToolbar
                 outputControl={state.outputControl}
-                isLive={state.mode !== 'EMPTY'}
                 onToggleOutputControl={onToggleOutputControl}
-                onClearScreen={onClearScreen}
               />
             )}
           </div>
