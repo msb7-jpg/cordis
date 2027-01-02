@@ -23,7 +23,7 @@ import {
   type MediaGridCardActionHandlers,
   type MediaGridContextValue,
 } from '../../context/MediaGridContext';
-import { isInternalCordisDrag } from '../../utils/media-grid-card-helpers';
+import { isInternalCordisDrag } from '@ui/core/utils/drag-and-file-helpers';
 import {
   resolveStatusMode,
   createGridOverlayActions,

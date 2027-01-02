@@ -8,7 +8,7 @@ import type { ActionCommand, ScreenState } from '@cordis/core';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
 import { buildBiblePresentationSlides } from '@slices/bible/contracts/bible-slide-helpers';
 import { BibleSearchExplorer } from '@slices/bible/ui/components/search/BibleSearchExplorer';
-import { FrozenIndicatorIcon } from '@slices/navigation/ui/components/live-strip/FrozenIndicatorIcon';
+import { FrozenIndicatorIcon } from '@ui/components/ui/frozen-indicator-icon';
 import { useFrozenSnapshot } from '@slices/navigation/ui/store/frozen-snapshot-store';
 import { LiveIndicator } from '@ui/components/ui/live-indicator';
 

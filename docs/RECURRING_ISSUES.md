@@ -26,7 +26,7 @@
 ### 2.1 HTML5 DnD vs Pointer Events & Mid-Drag Source Unmount `[UNDOCUMENTED]` `[REVIEW / MANUAL]`
 - **Failure pattern:** Dragging items (e.g. a song into `Roteiro`) breaks when HTML5 DnD conflicts with pointer capture/auto-tab switching or when the source card unmounts mid-drag (`useLeftColumnTabs.ts`, `isInternalCordisDrag`).
 - **Checklist:**
-  - Identify internal drags explicitly (`isInternalCordisDrag` helper in `slices/media/ui/components/media-grid-card-helpers.ts`) so OS file drops and internal drags never collide.
+  - Identify internal drags explicitly (`isInternalCordisDrag` helper in `apps/ui/src/core/utils/drag-and-file-helpers.ts`) so OS file drops and internal drags never collide.
   - Keep the drag source mounted (or preserve transfer state outside the unmounting list) until `dragend` fires — never swap/unmount the dragged tab/row synchronously on `dragenter`/`dragover`.
   - Don't mix pointer-capture handlers (marquee selection, hold-to-zoom) with native `draggable` on the same element without explicit target gating.
   - Verify real drag behavior end-to-end in the desktop app, not just unit-mocked events.

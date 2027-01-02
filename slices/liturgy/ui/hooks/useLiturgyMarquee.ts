@@ -4,7 +4,7 @@
  */
 
 import { useRef } from 'react';
-import { useMarqueeSelection } from '@slices/media/ui/hooks/useMarqueeSelection';
+import { useMarqueeSelection } from '@ui/core/hooks/useMarqueeSelection';
 import { confirmDialog } from '@ui/core/dialog/dialog-store';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
 

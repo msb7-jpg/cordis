@@ -27,7 +27,7 @@ import {
   resolveLiveLiturgyItemId,
   resolveLiveNaturalKey,
 } from '@slices/liturgy/ui/utils/liturgy-live-matcher';
-import { FrozenIndicatorIcon } from '@slices/navigation/ui/components/live-strip/FrozenIndicatorIcon';
+import { FrozenIndicatorIcon } from '@ui/components/ui/frozen-indicator-icon';
 import { isFrozenLiturgyItem, useFrozenSnapshot } from '@slices/navigation/ui/store/frozen-snapshot-store';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
 import {

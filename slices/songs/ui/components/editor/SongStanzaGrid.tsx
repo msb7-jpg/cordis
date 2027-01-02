@@ -3,7 +3,7 @@
  * @description Grid central minimalista de estrofes da música selecionada na Coluna Central do Operador (FEAT-014).
  */
 
-import { FrozenIndicatorIcon } from '@slices/navigation/ui/components/live-strip/FrozenIndicatorIcon';
+import { FrozenIndicatorIcon } from '@ui/components/ui/frozen-indicator-icon';
 import { useFrozenSnapshot } from '@slices/navigation/ui/store/frozen-snapshot-store';
 import { Button } from '@ui/components/ui/button';
 import { Card } from '@ui/components/ui/card';

@@ -5,7 +5,7 @@
 
 import { Card } from '@ui/components/ui/card';
 import { Surface } from '@ui/components/ui/surface';
-import { FrozenIndicatorIcon } from './FrozenIndicatorIcon';
+import { FrozenIndicatorIcon } from '@ui/components/ui/frozen-indicator-icon';
 
 /**
  * Propriedades do card padronizado de pré-visualização de slide 16:9.

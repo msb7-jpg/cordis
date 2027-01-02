@@ -12,7 +12,7 @@ import { ScrollArea } from '@ui/components/ui/scroll-area';
 import { Surface } from '@ui/components/ui/surface';
 import type { PptxPresentation } from '../../../contracts/pptx-contracts';
 import { PptxFilesContextMenu } from './PptxFilesContextMenu';
-import { isInternalCordisDrag } from '@slices/media/ui/utils/media-grid-card-helpers';
+import { isInternalCordisDrag } from '@ui/core/utils/drag-and-file-helpers';
 import { usePptxFilesController } from '../../hooks/usePptxFilesController';
 import { PptxFilesToolbar } from './PptxFilesToolbar';
 import { PptxDeckRow } from '../deck/PptxDeckRow';

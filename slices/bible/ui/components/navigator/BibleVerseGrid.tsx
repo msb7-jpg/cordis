@@ -3,7 +3,7 @@
  * @description Grid enxuto de versículos de uma leitura do Roteiro com suporte a intervalo X–Y e Tela Dividida (Dual Version).
  */
 
-import { FrozenIndicatorIcon } from '@slices/navigation/ui/components/live-strip/FrozenIndicatorIcon';
+import { FrozenIndicatorIcon } from '@ui/components/ui/frozen-indicator-icon';
 import { useFrozenSnapshot } from '@slices/navigation/ui/store/frozen-snapshot-store';
 import { Card } from '@ui/components/ui/card';
 import { SlidingHighlight, SlidingHighlightScope } from '@ui/components/ui/motion/SlidingHighlight';

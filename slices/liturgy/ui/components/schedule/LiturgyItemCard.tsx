@@ -4,7 +4,7 @@
  */
 
 import { Music, BookOpen, Film, FileText, Clock, Presentation } from '@ui/components/ui/icons';
-import { FrozenIndicatorIcon } from '@slices/navigation/ui/components/live-strip/FrozenIndicatorIcon';
+import { FrozenIndicatorIcon } from '@ui/components/ui/frozen-indicator-icon';
 import { isFrozenLiturgyItem, useFrozenSnapshot } from '@slices/navigation/ui/store/frozen-snapshot-store';
 import { Card } from '@ui/components/ui/card';
 import { ReorderDragHandle } from '@ui/components/ui/motion/reorder-list';

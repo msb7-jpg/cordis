@@ -5,14 +5,15 @@
 
 import { useSignal } from '@preact/signals-react';
 import { Film, Image, Music } from '@ui/components/ui/icons';
-import { FrozenIndicatorIcon } from '@slices/navigation/ui/components/live-strip/FrozenIndicatorIcon';
+import { FrozenIndicatorIcon } from '@ui/components/ui/frozen-indicator-icon';
 import { isFrozenMediaItem, useFrozenSnapshot } from '@slices/navigation/ui/store/frozen-snapshot-store';
 import { MediaThumbCard } from '@ui/components/ui/media-thumb-card';
 import type { MediaItem } from '../../../contracts/media-contracts';
 import { preloadMediaImage } from '../../services/media-aspect-cache';
 import { getMediaThumbUrl } from '../../services/media-urls';
 import { useMediaGridContext } from '../../context/MediaGridContext';
-import { isMediaItemActive, handleMediaCardDragStart, splitDisplayFileName } from '../../utils/media-grid-card-helpers';
+import { splitDisplayFileName } from '@ui/core/utils/drag-and-file-helpers';
+import { isMediaItemActive, handleMediaCardDragStart } from '../../utils/media-grid-card-helpers';
 import { MediaVideoThumb } from '../preview/MediaVideoThumb';
 
 /** Propriedades de um card de mídia na grade virtualizada. */

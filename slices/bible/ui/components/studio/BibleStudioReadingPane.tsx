@@ -4,7 +4,7 @@
  */
 
 import { BookOpen } from '@ui/components/ui/icons';
-import { FrozenIndicatorIcon } from '@slices/navigation/ui/components/live-strip/FrozenIndicatorIcon';
+import { FrozenIndicatorIcon } from '@ui/components/ui/frozen-indicator-icon';
 import { useFrozenSnapshot } from '@slices/navigation/ui/store/frozen-snapshot-store';
 import { Card } from '@ui/components/ui/card';
 import { EmptyState } from '@ui/components/ui/empty-state';

@@ -13,7 +13,7 @@ import {
   useRemoveLiturgyItemMutation,
   useUpdateLiturgyTitleMutation,
 } from '../queries/liturgy-queries';
-import { isInternalCordisDrag } from '@slices/media/ui/utils/media-grid-card-helpers';
+import { isInternalCordisDrag } from '@ui/core/utils/drag-and-file-helpers';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
 import {
   createCountdownLiturgyItem,

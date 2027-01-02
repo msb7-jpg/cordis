@@ -11,10 +11,10 @@ Before creating any UI component, hook, helper, or formatter:
 5. **Check [`docs/RECURRING_ISSUES.md`](docs/RECURRING_ISSUES.md)** when touching DnD, Tauri release builds, thumbnails/trash, TopBar layout, or desktop↔mobile parity.
 
 ### Compact Reuse Index
-- **UI Primitives (`apps/ui/src/components/ui/`):** `CopyButton` (`copy-button.tsx`), `StatefulButton` (`stateful-button.tsx`), `MediaThumbCard` (`media-thumb-card.tsx`), `AspectFitFrame` (`aspect-fit-frame.tsx`), `RefreshButton`, `Modal`, `SegmentedControl`, `Switch`, `ScrollArea`, `EmptyState`, `Skeleton`, `Tooltip`, `ContextMenu`, `PopoverMenuPresence`.
+- **UI Primitives (`apps/ui/src/components/ui/`):** `CopyButton` (`copy-button.tsx`), `StatefulButton` (`stateful-button.tsx`), `MediaThumbCard` (`media-thumb-card.tsx`), `AspectFitFrame` (`aspect-fit-frame.tsx`), `FrozenIndicatorIcon` (`frozen-indicator-icon.tsx`), `RefreshButton`, `Modal`, `SegmentedControl`, `Switch`, `ScrollArea`, `EmptyState`, `Skeleton`, `Tooltip`, `ContextMenu`, `PopoverMenuPresence`.
 - **Icons:** `@ui/components/ui/icons` only (`AdaptedIcon` locks `strokeWidth={1.5}` — never pass `strokeWidth` overrides; `Sparkles` is banned).
 - **Motion Primitives (`apps/ui/src/components/ui/motion/`):** `MotionProvider`, `PresencePanel`, `BlurReveal`, `CollapsibleRegion`, `OverlayPresence`, `RetainedOverlay`, `AnimatedHeight`.
-- **Canonical Domain Components & Helpers:** `ProjectorScreen` (`slices/navigation/ui/components/projector/ProjectorScreen.tsx` — always use `<ProjectorScreen isPreview />` for slide previews), `formatSingleVerseReference` / `buildBiblePresentationSlides` (`slices/bible/contracts/bible-slide-helpers.ts`), `isInternalCordisDrag` (`slices/media/ui/utils/media-grid-card-helpers.ts`).
+- **Canonical Domain Components & Helpers:** `ProjectorScreen` (`slices/navigation/ui/components/projector/ProjectorScreen.tsx` — always use `<ProjectorScreen isPreview />` for slide previews), `formatSingleVerseReference` / `buildBiblePresentationSlides` (`slices/bible/contracts/bible-slide-helpers.ts`), `isInternalCordisDrag` / `splitDisplayFileName` (`apps/ui/src/core/utils/drag-and-file-helpers.ts`), `useMarqueeSelection` (`apps/ui/src/core/hooks/useMarqueeSelection.ts`).
 - **Hooks:** `@reactuses/core` (`useDebounce`, `useEventListener`, `useToggle`), `CordisWebSocketStore` / `mediaPlaybackStore` via `useSyncExternalStore`.
 
 ## 2. Vertical Slice & Boundary Discipline

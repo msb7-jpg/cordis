@@ -26,9 +26,12 @@ Cordis uses a **Vertical Slice (Full-Stack Slice)** monorepo layout:
     └── index.ts            # Public slice boundary with TSDoc header
 ```
 
-### Boundary Rules (Enforced by `eslint-plugin-boundaries`)
+### Boundary Rules (Enforced by `eslint-plugin-boundaries` & `component-exports`)
 - **Thin Orchestrators (`<= 120` lines):** Entrypoints (`apps/daemon/src/index.ts`, `apps/daemon/src/api/router.ts`, `apps/ui/src/App.tsx`, `OperatorView.tsx`, `apps/broadcast/src/App.tsx`) compose dependencies and delegate routing/logic.
 - **Strict Layer Isolation:** `core` ↛ `slices`/`apps`; `contracts` ↛ `daemon`/`ui`/`apps`; `daemon` ↛ `ui`/`broadcast`; `ui`/`broadcast` ↛ `daemon`; `apps/ui/src/components/ui` ↛ `slices/*/ui`/`operator`.
+- **Cross-Slice UI Guard:** New cross-slice imports into `slices/<other>/ui/(components|hooks|store)/**` are blocked by `eslint-plugin-boundaries` (only existing Phase-B allowlisted couplings remain while `navigation` is split). Promote shared UI primitives to `@ui/components/ui/` and shared hooks/utils to `@ui/core/`.
+- **Cohesive Feature Subfolders:** Slices with `> 8` components group `ui/components/` into semantic feature subfolders (e.g., `canvas/`, `nodes/`, `grid/`, `projector/`). Loose `.ts` files are forbidden at the root of `slices/*/ui/components/` (`component-exports/components-file-structure`).
+- **Naming & Directories:** Slice `.tsx` components must use `PascalCase.tsx`. Every file inside `hooks/` must start with `use[A-Z]` or `use-` (`component-exports/hooks-file-naming`); pure helpers, renderers, and actions live in `utils/`. Storybook stories live in `__stories__/` (mirroring `__tests__/`).
 - **No Barrel Re-Exports (`export * from`):** Named exports only. Import React components directly from their concrete `.tsx` file.
 - **Read-Only Legacy Reference:** Any legacy Holyrics extraction folders (`holyrics-source`) are strictly read-only.
 

@@ -4,7 +4,7 @@
  */
 
 import { Surface } from '@ui/components/ui/surface';
-import { isInternalCordisDrag } from '@slices/media/ui/utils/media-grid-card-helpers';
+import { isInternalCordisDrag } from '@ui/core/utils/drag-and-file-helpers';
 import { LiturgyContextMenu } from './LiturgyContextMenu';
 import { LiturgyNoteModal } from '../notes/LiturgyNoteModal';
 import { QuickTextModal } from '../notes/QuickTextModal';

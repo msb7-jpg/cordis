@@ -51,7 +51,8 @@ const baseConfig = {
       { type: 'core', pattern: 'packages/core/src/**' },
       { type: 'slice-contracts', pattern: 'slices/*/contracts/**' },
       { type: 'slice-daemon', pattern: 'slices/*/daemon/**' },
-      { type: 'slice-ui', pattern: 'slices/*/ui/**' },
+      { type: 'slice-ui-internal', pattern: 'slices/([^/]+)/ui/(components|hooks|store)/**', capture: ['slice'] },
+      { type: 'slice-ui', pattern: 'slices/([^/]+)/ui/**', capture: ['slice'] },
       { type: 'app-daemon', pattern: 'apps/daemon/src/**' },
       { type: 'app-ui-primitives', pattern: 'apps/ui/src/components/ui/**' },
       { type: 'app-ui-core', pattern: 'apps/ui/src/core/**' },
@@ -126,7 +127,15 @@ const baseConfig = {
             disallow: {
               to: {
                 element: {
-                  type: ['slice-contracts', 'slice-daemon', 'slice-ui', 'app-daemon', 'app-ui', 'app-broadcast'],
+                  type: [
+                    'slice-contracts',
+                    'slice-daemon',
+                    'slice-ui',
+                    'slice-ui-internal',
+                    'app-daemon',
+                    'app-ui',
+                    'app-broadcast',
+                  ],
                 },
               },
             },
@@ -137,7 +146,14 @@ const baseConfig = {
             disallow: {
               to: {
                 element: {
-                  type: ['slice-daemon', 'slice-ui', 'app-daemon', 'app-ui', 'app-broadcast'],
+                  type: [
+                    'slice-daemon',
+                    'slice-ui',
+                    'slice-ui-internal',
+                    'app-daemon',
+                    'app-ui',
+                    'app-broadcast',
+                  ],
                 },
               },
             },
@@ -145,18 +161,109 @@ const baseConfig = {
           },
           {
             from: { element: { type: ['slice-daemon', 'app-daemon'] } },
-            disallow: { to: { element: { type: ['slice-ui', 'app-ui', 'app-broadcast'] } } },
+            disallow: {
+              to: { element: { type: ['slice-ui', 'slice-ui-internal', 'app-ui', 'app-broadcast'] } },
+            },
             message: 'Daemon modules must not import UI or broadcast modules.',
           },
           {
-            from: { element: { type: ['slice-ui', 'app-ui', 'app-broadcast'] } },
+            from: { element: { type: ['slice-ui', 'slice-ui-internal', 'app-ui', 'app-broadcast'] } },
             disallow: { to: { element: { type: ['slice-daemon', 'app-daemon'] } } },
             message: 'UI and broadcast modules must not import daemon modules.',
           },
           {
             from: { element: { type: 'app-ui-primitives' } },
-            disallow: { to: { element: { type: ['slice-ui', 'app-ui'] } } },
+            disallow: { to: { element: { type: ['slice-ui', 'slice-ui-internal', 'app-ui'] } } },
             message: 'Shared UI primitives must not import slice UI or app operator modules.',
+          },
+          // Temporary Phase-A cross-slice UI deep-import guard: blocks all NEW cross-slice imports
+          // into ui/(components|hooks|store)/** while existing Fase-B couplings are migrated.
+          {
+            from: {
+              element: {
+                type: ['slice-ui', 'slice-ui-internal'],
+                captured: { slice: '!navigation' },
+              },
+            },
+            disallow: {
+              to: {
+                element: {
+                  type: 'slice-ui-internal',
+                  captured: { slice: 'navigation' },
+                },
+              },
+            },
+            allow: {
+              to: {
+                element: {
+                  path: [
+                    'slices/navigation/ui/store/frozen-snapshot-store.ts',
+                    'slices/navigation/ui/components/live-strip/SlidePreviewCard.tsx',
+                    'slices/navigation/ui/components/projector/ProjectorScreen.tsx',
+                    'slices/navigation/ui/components/projector/FrostBorderOverlay.tsx',
+                    'slices/navigation/ui/components/projector/PreviewAmbientGlow.tsx',
+                    'slices/navigation/ui/components/system-modals/BroadcastStyleModal.tsx',
+                    'slices/navigation/ui/hooks/useFrozenSlideTracker.ts',
+                  ],
+                },
+              },
+            },
+            message:
+              'New cross-slice imports into navigation/ui/(components|hooks|store)/** are disallowed. Promote shared UI to @ui/components/ui/ or use contracts/public facades.',
+          },
+          {
+            from: {
+              element: {
+                type: ['slice-ui', 'slice-ui-internal'],
+                captured: { slice: '!media' },
+              },
+            },
+            disallow: {
+              to: {
+                element: {
+                  type: 'slice-ui-internal',
+                  captured: { slice: 'media' },
+                },
+              },
+            },
+            allow: {
+              to: {
+                element: {
+                  path: [
+                    'slices/media/ui/components/grid/MediaGridPanel.tsx',
+                    'slices/media/ui/components/grid/FolderPreviewCard.tsx',
+                    'slices/media/ui/components/grid/LibrarySelectionBar.tsx',
+                    'slices/media/ui/components/grid/MediaFolderBreadcrumbs.tsx',
+                    'slices/media/ui/components/context-menu/MediaContextMenu.tsx',
+                    'slices/media/ui/components/player/UnifiedMediaPlayerPanel.tsx',
+                    'slices/media/ui/components/preview/MediaVideoThumb.tsx',
+                    'slices/media/ui/store/media-playback-store.ts',
+                  ],
+                },
+              },
+            },
+            message:
+              'New cross-slice imports into media/ui/(components|hooks|store)/** are disallowed. Promote shared UI to @ui/components/ui/ or @ui/core/.',
+          },
+          {
+            from: {
+              element: {
+                type: ['slice-ui', 'slice-ui-internal'],
+                captured: {
+                  slice: ['automation', 'holyrics-import', 'keymap', 'trash', 'songs', 'bible', 'pptx', 'stage', 'media'],
+                },
+              },
+            },
+            disallow: {
+              to: {
+                element: {
+                  type: 'slice-ui-internal',
+                  captured: { slice: ['automation', 'holyrics-import', 'keymap', 'trash'] },
+                },
+              },
+            },
+            message:
+              'Cross-slice imports into another slice ui/(components|hooks|store)/** are disallowed. Promote shared UI to @ui/components/ui/ or @ui/core/.',
           },
         ],
       },

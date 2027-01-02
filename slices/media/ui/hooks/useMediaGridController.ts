@@ -9,7 +9,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { BackgroundLayer } from '@cordis/core';
 import type { MediaItem } from '../../contracts/media-contracts';
 import { mediaQueryKeys, useMediaCatalogQuery } from '../queries/media-queries';
-import { useMarqueeSelection } from './useMarqueeSelection';
+import { useMarqueeSelection } from '@ui/core/hooks/useMarqueeSelection';
 import type { MediaContextMenuMode } from '../types/media-context-menu-types';
 import {
   chunkMediaRows,

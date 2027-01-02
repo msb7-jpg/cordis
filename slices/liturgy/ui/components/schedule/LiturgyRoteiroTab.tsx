@@ -8,7 +8,7 @@ import { Calendar } from '@ui/components/ui/icons';
 import { Card } from '@ui/components/ui/card';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { Label } from '@ui/components/ui/label';
-import { isInternalCordisDrag } from '@slices/media/ui/utils/media-grid-card-helpers';
+import { isInternalCordisDrag } from '@ui/core/utils/drag-and-file-helpers';
 import { MarqueeSelectionBox } from '@ui/components/ui/marquee-selection-box';
 import { ReorderList, ReorderListItem } from '@ui/components/ui/motion/reorder-list';
 import { ScrollArea } from '@ui/components/ui/scroll-area';

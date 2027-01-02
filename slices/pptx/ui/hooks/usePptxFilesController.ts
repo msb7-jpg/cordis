@@ -17,7 +17,7 @@ import { confirmDialog } from '@ui/core/dialog/dialog-store';
 import type { PptxPresentation } from '../../contracts/pptx-contracts';
 import { pptxService } from '../services/pptx-service';
 import { pptxQueryKeys, usePptxCatalogQuery } from '../queries/pptx-queries';
-import { useMarqueeSelection } from '@slices/media/ui/hooks/useMarqueeSelection';
+import { useMarqueeSelection } from '@ui/core/hooks/useMarqueeSelection';
 import type { MediaContextMenuMode } from '@slices/media/ui/types/media-context-menu-types';
 import {
   computeImmediateChildFolders,
