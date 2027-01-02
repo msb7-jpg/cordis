@@ -59,6 +59,22 @@
         2. **Feedback de Progresso em Tempo Real:** Emitir eventos via WebSocket do daemon (`PPTX_RENDER_PROGRESS` com `{ deckId, currentSlide, totalSlides, queueRemaining }`) ou barra de progresso no topo da aba de Arquivos (ex: *"Renderizando apresentação 3 de 44..."*).
         3. **Ação de Re-renderização em Lote:** Adicionar botão na toolbar de Arquivos para "Re-renderizar Pendentes" / "Reprocessar Tudo", permitindo reprocessar todo o acervo com feedback transparente.
 
+- [ ] **Atalho `Ctrl + A` para seleção total na grade de Arquivos e Mídias**
+    - **Sintoma:** Ao navegar na aba de Arquivos (`PptxFilesPanel`) ou Mídias (`MediaGridPanel`), pressionar `Ctrl + A` (ou `Cmd + A`) não seleciona todos os itens da pasta/grade atual, obrigando o usuário a selecionar item por item manualmente.
+    - **Correção:** Implementar manipulador de teclado escopado no painel da biblioteca que, ao detectar `(e.ctrlKey || e.metaKey) && e.key === 'a'`, adicione todos os IDs filtrados/visíveis ao `selectedIds` do controller, prevenindo a seleção de texto padrão do navegador.
+
+- [ ] **Bloqueio de atalho nativo `Ctrl + J` (vazamento da tela de Downloads do WebView2)**
+    - **Sintoma:** No Windows (Tauri/WebView2), pressionar `Ctrl + J` dispara o atalho interno do Chromium que abre o gerenciador de downloads do navegador sobre a interface do Cordis, quebrando a imersão de app desktop.
+    - **Correção:** Interceptar `Ctrl + J` / `Cmd + J` no listener global de keydown (`event.preventDefault()`) e assegurar que aceleradores nativos desnecessários do Chromium/WebView2 estejam bloqueados.
+
+- [ ] **Melhorar contraste e clareza do indicador visual de itens selecionados nos cards (`PptxDeckRow` / `MediaGridCard`)**
+    - **Sintoma:** O usuário não consegue distinguir com facilidade quais itens estão selecionados na grade. O feedback visual atual (variação leve de tom na superfície do card) é sutil demais e passa despercebido.
+    - **Melhorias Necessárias:**
+        - Adicionar um anel de destaque visível e contrastante no estado selecionado (`ring-2 ring-accent border-accent`).
+        - Incluir um indicador explícito de seleção (ex: checkbox ou checkmark preenchido no canto superior direito do card quando ativo).
+        - Exibir contador de seleção em destaque na barra de ferramentas da biblioteca (ex: *"X itens selecionados"*) com botão para limpar seleção.
+
+
 
 - [ ] **Ocultar botão `Inspecionar` (DevTools) quando indisponível (`DiagnosticsModal.tsx`)**
     - **Sintoma:** No modal "Diagnóstico & Sobre o Cordis", o botão `>_ Inspecionar` aparece visível porém desabilitado em builds de produção, exibindo o tooltip *"DevTools indisponível nesta build de produção"*.
