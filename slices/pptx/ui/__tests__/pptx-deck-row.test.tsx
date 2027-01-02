@@ -95,4 +95,45 @@ describe('PptxDeckRow', () => {
       },
     );
   });
+
+  it('exibe badge de renderização com progresso de slides quando renderState é rendering', async () => {
+    await renderInHappyDom(
+      <PptxDeckRow
+        deck={mockDeck}
+        isDeckSelected={false}
+        renderState="rendering"
+        slideProgress={{ current: 4, total: 12 }}
+        selectedIds={new Set()}
+        filteredDecks={[mockDeck]}
+        isMarqueeActive={false}
+        onItemClick={() => ({ handledAsMultiSelect: false })}
+        onOpenContextMenu={() => undefined}
+      />,
+      ({ container }) => {
+        const badge = container.querySelector('[data-testid="pptx-deck-rendering-badge"]');
+        expect(badge).not.toBeNull();
+        expect(badge?.textContent).toContain('4/12');
+      },
+    );
+  });
+
+  it('exibe badge "Na fila" quando renderState é queued', async () => {
+    await renderInHappyDom(
+      <PptxDeckRow
+        deck={mockDeck}
+        isDeckSelected={false}
+        renderState="queued"
+        selectedIds={new Set()}
+        filteredDecks={[mockDeck]}
+        isMarqueeActive={false}
+        onItemClick={() => ({ handledAsMultiSelect: false })}
+        onOpenContextMenu={() => undefined}
+      />,
+      ({ container }) => {
+        const badge = container.querySelector('[data-testid="pptx-deck-queued-badge"]');
+        expect(badge).not.toBeNull();
+        expect(badge?.textContent).toContain('Na fila');
+      },
+    );
+  });
 });

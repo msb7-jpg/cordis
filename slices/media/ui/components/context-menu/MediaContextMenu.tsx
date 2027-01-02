@@ -33,6 +33,7 @@ function renderCanvasSection({ target, actions }: MediaContextMenuProps) {
       onOpenLocalFolder={actions.canvas.onOpenLocalFolder}
       onImportFiles={actions.canvas.onImportFiles}
       onRescan={actions.canvas.onRescan}
+      onRerenderAll={actions.canvas.onRerenderAll}
     />
   );
 }

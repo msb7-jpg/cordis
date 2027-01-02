@@ -21,6 +21,7 @@ import {
   type ProjectorDisplayConfig,
 } from '../../../contracts/projector-contracts';
 import { OutputControlsToolbar } from './OutputControlsToolbar';
+import { BackgroundTaskStatusHint } from './BackgroundTaskStatusHint';
 import { PreviewAmbientGlow } from '../projector/PreviewAmbientGlow';
 import { ProjectorScreen } from '../projector/ProjectorScreen';
 import { ProjectionThemeModal } from '../theme-studio/ProjectionThemeModal';
@@ -179,8 +180,11 @@ export function OutputMonitorPanel({
                         : 'Aguardando projeção'}
                   </span>
                 </span>
-                <span className="shrink-0 font-mono tabular-nums">
-                  {projectorConfig.resolution.width}×{projectorConfig.resolution.height}
+                <span className="flex shrink-0 items-center gap-2">
+                  <BackgroundTaskStatusHint />
+                  <span className="font-mono tabular-nums">
+                    {projectorConfig.resolution.width}×{projectorConfig.resolution.height}
+                  </span>
                 </span>
               </div>
             </Surface>

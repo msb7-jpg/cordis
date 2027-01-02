@@ -13,7 +13,6 @@ import { Surface } from '@ui/components/ui/surface';
 import { LibrarySelectionBar } from '@slices/media/ui/components/grid/LibrarySelectionBar';
 import { MediaFolderBreadcrumbs } from '@slices/media/ui/components/grid/MediaFolderBreadcrumbs';
 import type { PptxFilesToolbarActions, PptxFilesToolbarState } from '../../types/pptx-files-types';
-import { PptxBatchRerenderMenu } from './PptxBatchRerenderMenu';
 
 /** Propriedades da barra de ferramentas do painel de arquivos PPTX/PDF. */
 interface PptxFilesToolbarProps {
@@ -59,7 +58,7 @@ export function PptxFilesToolbar({ state, actions }: PptxFilesToolbarProps) {
               title="Nova Pasta"
               aria-label="Nova Pasta"
             >
-              <FolderPlus className="h-3.5 w-3.5" strokeWidth={1.75} />
+              <FolderPlus className="h-3.5 w-3.5" />
             </Button>
             <Button
               variant="secondary"
@@ -68,7 +67,7 @@ export function PptxFilesToolbar({ state, actions }: PptxFilesToolbarProps) {
               title="Abrir Pasta Local no Explorador do Computador"
               aria-label="Abrir Pasta Local"
             >
-              <FolderOpen className="h-3.5 w-3.5" strokeWidth={1.75} />
+              <FolderOpen className="h-3.5 w-3.5" />
             </Button>
             <RefreshButton
               variant="secondary"
@@ -77,7 +76,6 @@ export function PptxFilesToolbar({ state, actions }: PptxFilesToolbarProps) {
               title="Atualizar / Reescanear Pasta"
               aria-label="Atualizar Pasta"
             />
-            <PptxBatchRerenderMenu />
 
             <FileInput
               ref={fileInputRef}
@@ -100,7 +98,7 @@ export function PptxFilesToolbar({ state, actions }: PptxFilesToolbarProps) {
               title="Importar arquivos .pptx ou .pdf"
               className="shrink-0"
             >
-              <Upload className="h-3 w-3" strokeWidth={1.75} />
+              <Upload className="h-3 w-3" />
               <span className="hidden @[340px]:inline">Importar</span>
             </StatefulButton>
           </div>

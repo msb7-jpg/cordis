@@ -3,20 +3,22 @@
  * @description Card visual de apresentação PPTX/PDF padronizado com a grade de mídias (miniatura do slide 1, badge e drag-and-drop).
  */
 
-import { useSignal } from '@preact/signals-react';
 import { FrozenIndicatorIcon } from '@ui/components/ui/frozen-indicator-icon';
 import { isFrozenPptxDeck, useFrozenSnapshot } from '@slices/navigation/ui/store/frozen-snapshot-store';
 import { Card } from '@ui/components/ui/card';
-import { AlertTriangle, Check, GalleryVerticalEnd, Loader2, Presentation } from '@ui/components/ui/icons';
+import { AlertTriangle, Check, GalleryVerticalEnd, Presentation } from '@ui/components/ui/icons';
 import { Surface } from '@ui/components/ui/surface';
 import { splitDisplayFileName } from '@ui/core/utils/drag-and-file-helpers';
 import type { PptxPresentation } from '../../../contracts/pptx-contracts';
+import type { PptxDeckRenderState, PptxSlideProgress } from '../../types/pptx-files-types';
+import { PptxDeckCover } from './PptxDeckCover';
 
 /** Propriedades do card visual de apresentação PPTX/PDF. */
 interface PptxDeckRowProps {
   deck: PptxPresentation;
   isDeckSelected: boolean;
-  isRerendering?: boolean;
+  renderState?: PptxDeckRenderState;
+  slideProgress?: PptxSlideProgress;
   selectedIds: Set<string>;
   filteredDecks: PptxPresentation[];
   isMarqueeActive: boolean;
@@ -24,38 +26,6 @@ interface PptxDeckRowProps {
   onSelectDeck?: (deck: PptxPresentation) => void;
   onProjectDeck?: (deck: PptxPresentation) => void;
   onOpenContextMenu: (posX: number, posY: number, isBatch: boolean) => void;
-}
-
-function DeckCoverThumb({ deck, isRerendering }: { deck: PptxPresentation; isRerendering: boolean }) {
-  const isLoaded = useSignal(false);
-  const hasError = useSignal(false);
-  const coverUrl = deck.slides[0]?.imageUrl;
-
-  if (isRerendering) {
-    return <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />;
-  }
-
-  if (coverUrl && !hasError.value) {
-    return (
-      <img
-        src={coverUrl}
-        alt={deck.title}
-        draggable={false}
-        loading="lazy"
-        decoding="async"
-        data-loaded={isLoaded.value ? 'true' : 'false'}
-        onLoad={() => {
-          isLoaded.value = true;
-        }}
-        onError={() => {
-          hasError.value = true;
-        }}
-        className="h-full w-full object-cover opacity-0 transition-opacity duration-150 data-[loaded=true]:opacity-100"
-      />
-    );
-  }
-
-  return <Presentation className="h-5 w-5 text-muted-foreground" />;
 }
 
 const FALLBACK_BADGE_TOOLTIP =
@@ -67,7 +37,8 @@ const FALLBACK_BADGE_TOOLTIP =
 export function PptxDeckRow({
   deck,
   isDeckSelected,
-  isRerendering = false,
+  renderState = 'idle',
+  slideProgress,
   selectedIds,
   filteredDecks,
   isMarqueeActive,
@@ -143,7 +114,12 @@ export function PptxDeckRow({
       className="group relative flex flex-col overflow-hidden"
     >
       <Surface tone="canvas" overflow="hidden" className="relative flex h-20 w-full items-center justify-center">
-        <DeckCoverThumb key={deck.slides[0]?.imageUrl ?? 'none'} deck={deck} isRerendering={isRerendering} />
+        <PptxDeckCover
+          key={deck.slides[0]?.imageUrl ?? 'none'}
+          deck={deck}
+          renderState={renderState}
+          slideProgress={slideProgress}
+        />
 
         <Surface
           tone="canvas-subtle"
@@ -206,7 +182,7 @@ export function PptxDeckRow({
             aria-label={slidesTooltip}
             className="inline-flex shrink-0 items-center gap-0.5 text-2xs font-medium leading-none tabular-nums text-muted-foreground"
           >
-            <GalleryVerticalEnd className="h-2.5 w-2.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <GalleryVerticalEnd className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
             <span>{slidesCount}</span>
           </span>
         </Surface>

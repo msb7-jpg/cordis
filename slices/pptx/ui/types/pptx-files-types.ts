@@ -32,3 +32,12 @@ export interface PptxFilesToolbarActions {
   onRescan: () => void;
   onClearSelection: () => void;
 }
+
+/** Estado visual de renderização individual do card PPTX/PDF. */
+export type PptxDeckRenderState = 'idle' | 'queued' | 'rendering';
+
+/** Progresso de slides do deck atualmente em renderização. */
+export interface PptxSlideProgress {
+  current: number;
+  total: number;
+}

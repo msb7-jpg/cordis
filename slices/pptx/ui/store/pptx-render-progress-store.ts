@@ -22,14 +22,18 @@ let currentProgress: PptxRenderProgress = IDLE_PROGRESS;
 const listeners = new Set<() => void>();
 let isSubscribedToWs = false;
 
+function notifyListeners(): void {
+  for (const listener of listeners) {
+    listener();
+  }
+}
+
 function ensureWsSubscription(): void {
   if (isSubscribedToWs) return;
   isSubscribedToWs = true;
   wsStore.subscribePptxRenderProgress(nextProgress => {
     currentProgress = nextProgress;
-    for (const listener of listeners) {
-      listener();
-    }
+    notifyListeners();
   });
 }
 
@@ -48,5 +52,16 @@ export const pptxRenderProgressStore = {
   getSnapshot(): PptxRenderProgress {
     ensureWsSubscription();
     return currentProgress;
+  },
+
+  /**
+   * Hidrata o snapshot de progresso manualmente (ex.: resposta imediata do auto-sync no reload).
+   *
+   * @param nextProgress - Snapshot retornado pelo daemon.
+   */
+  setProgressSnapshot(nextProgress: PptxRenderProgress): void {
+    ensureWsSubscription();
+    currentProgress = nextProgress;
+    notifyListeners();
   },
 };

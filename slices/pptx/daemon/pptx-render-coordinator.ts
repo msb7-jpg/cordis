@@ -51,23 +51,35 @@ const coordinatorState: CoordinatorState = {
   publisher: null,
 };
 
+function buildProgressSnapshot(status: PptxRenderProgress['status'], error?: string): PptxRenderProgress {
+  return PptxRenderProgressSchema.parse({
+    status,
+    activeDeckId: coordinatorState.activeDeckId,
+    activeDeckTitle: coordinatorState.activeDeckTitle,
+    currentSlide: coordinatorState.currentSlide,
+    totalSlides: coordinatorState.totalSlides,
+    completedDecks: coordinatorState.completedDecks,
+    totalDecks: coordinatorState.totalDecks,
+    queueRemaining: coordinatorState.queuedDeckIds.length,
+    queuedDeckIds: [...coordinatorState.queuedDeckIds],
+    ...(error ? { error } : {}),
+  });
+}
+
 function emitProgress(status: PptxRenderProgress['status'], error?: string): void {
   const publisher = coordinatorState.publisher;
   if (!publisher) return;
-  publisher(
-    PptxRenderProgressSchema.parse({
-      status,
-      activeDeckId: coordinatorState.activeDeckId,
-      activeDeckTitle: coordinatorState.activeDeckTitle,
-      currentSlide: coordinatorState.currentSlide,
-      totalSlides: coordinatorState.totalSlides,
-      completedDecks: coordinatorState.completedDecks,
-      totalDecks: coordinatorState.totalDecks,
-      queueRemaining: coordinatorState.queuedDeckIds.length,
-      queuedDeckIds: [...coordinatorState.queuedDeckIds],
-      ...(error ? { error } : {}),
-    }),
-  );
+  publisher(buildProgressSnapshot(status, error));
+}
+
+/**
+ * Retorna um snapshot imediato do progresso atual da fila de renderização PPTX/PDF.
+ *
+ * @returns Estado atual (`rendering` quando há deck ativo ou fila pendente, senão `idle`).
+ */
+export function getPptxRenderProgressSnapshot(): PptxRenderProgress {
+  const isBusy = coordinatorState.activeDeckId !== null || coordinatorState.queuedDeckIds.length > 0;
+  return buildProgressSnapshot(isBusy ? 'rendering' : 'idle');
 }
 
 function countRenderedImages(directory: string): number {

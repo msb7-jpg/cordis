@@ -3,7 +3,7 @@
  * @description Seções de ações de espaço vazio (canvas) e pasta do menu de contexto de mídias.
  */
 
-import { FolderPlus, FolderOpen, Upload, RefreshCw, Trash2, Pencil } from '@ui/components/ui/icons';
+import { FolderPlus, FolderOpen, Upload, RefreshCw, Trash2, Pencil, Layers } from '@ui/components/ui/icons';
 import { ContextMenuItem } from '@ui/components/ui/context-menu';
 
 /** Propriedades da seção de ações no espaço vazio (canvas) do menu de contexto. */
@@ -14,6 +14,7 @@ interface MediaContextCanvasSectionProps {
   onOpenLocalFolder: (folder?: string) => void;
   onImportFiles: () => void;
   onRescan: () => void;
+  onRerenderAll?: () => void;
 }
 
 /**
@@ -26,11 +27,12 @@ export function MediaContextCanvasSection({
   onOpenLocalFolder,
   onImportFiles,
   onRescan,
+  onRerenderAll,
 }: MediaContextCanvasSectionProps) {
   return (
     <>
       <ContextMenuItem
-        icon={<FolderPlus className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />}
+        icon={<FolderPlus className="h-3.5 w-3.5 text-muted-foreground" />}
         onClick={() => {
           onClose();
           onCreateFolder();
@@ -39,16 +41,16 @@ export function MediaContextCanvasSection({
         Nova Pasta (+ Pasta)
       </ContextMenuItem>
       <ContextMenuItem
-        icon={<FolderOpen className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />}
+        icon={<FolderOpen className="h-3.5 w-3.5 text-muted-foreground" />}
         onClick={() => {
           onClose();
           onOpenLocalFolder(currentFolder || undefined);
         }}
       >
-        Abrir Pasta Local no Explorador do SO
+        Abrir Pasta Local
       </ContextMenuItem>
       <ContextMenuItem
-        icon={<Upload className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />}
+        icon={<Upload className="h-3.5 w-3.5 text-muted-foreground" />}
         onClick={() => {
           onClose();
           onImportFiles();
@@ -57,7 +59,7 @@ export function MediaContextCanvasSection({
         Importar Arquivos
       </ContextMenuItem>
       <ContextMenuItem
-        icon={<RefreshCw className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />}
+        icon={<RefreshCw className="h-3.5 w-3.5 text-muted-foreground" />}
         onClick={() => {
           onClose();
           onRescan();
@@ -65,6 +67,17 @@ export function MediaContextCanvasSection({
       >
         Reescanear Diretório
       </ContextMenuItem>
+      {onRerenderAll && (
+        <ContextMenuItem
+          icon={<Layers className="h-3.5 w-3.5 text-muted-foreground" />}
+          onClick={() => {
+            onClose();
+            onRerenderAll();
+          }}
+        >
+          Reprocessar Tudo
+        </ContextMenuItem>
+      )}
     </>
   );
 }
@@ -91,13 +104,13 @@ export function MediaContextFolderSection({
   return (
     <>
       <ContextMenuItem
-        icon={<FolderOpen className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.75} />}
+        icon={<FolderOpen className="h-3.5 w-3.5 text-muted-foreground" />}
         onClick={() => {
           onClose();
           onOpenLocalFolder(folderPath);
         }}
       >
-        Abrir Pasta no Explorador do SO
+        Abrir Pasta Local
       </ContextMenuItem>
       {onRenameFolder && (
         <ContextMenuItem

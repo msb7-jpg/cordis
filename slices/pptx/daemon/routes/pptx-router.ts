@@ -11,6 +11,7 @@ import { extractPdfFromBuffer, extractPptxFromBuffer } from '../pptx-extractor';
 import { detectPptxRenderCapabilities } from '../pptx-engine-detector';
 import {
   enqueuePptxBatchRerender,
+  getPptxRenderProgressSnapshot,
   renderDeckSlidesCoordinated,
   setPptxRenderProgressPublisher,
 } from '../pptx-render-coordinator';
@@ -255,6 +256,7 @@ async function handleRescan(_request: Request, _targetUrl: URL, pptxRepo: PptxRe
       folders: pptxRepo.listFolders(),
       queuedIds: queued.queuedIds,
       total: queued.total,
+      progress: getPptxRenderProgressSnapshot(),
     },
   });
 }

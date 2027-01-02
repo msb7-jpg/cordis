@@ -10,6 +10,7 @@ import {
   PptxRenderCapabilitiesSchema,
   type PptxPresentation,
   type PptxRenderCapabilities,
+  type PptxRenderProgress,
 } from '../../contracts/pptx-contracts';
 
 const RENDER_REQUEST_TIMEOUT_MS = 60_000;
@@ -198,7 +199,13 @@ export const pptxService = {
    *
    * @returns Decks e pastas atualizados.
    */
-  async rescan(): Promise<{ decks: PptxPresentation[]; folders: string[]; queuedIds?: string[]; total?: number }> {
+  async rescan(): Promise<{
+    decks: PptxPresentation[];
+    folders: string[];
+    queuedIds?: string[];
+    total?: number;
+    progress?: PptxRenderProgress;
+  }> {
     return httpClient.post('/api/pptx/rescan', {});
   },
 

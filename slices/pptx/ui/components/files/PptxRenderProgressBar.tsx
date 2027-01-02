@@ -22,6 +22,9 @@ export function PptxRenderProgressBar() {
       ? ` · Slide ${Math.min(progress.currentSlide, progress.totalSlides)}/${progress.totalSlides}`
       : '';
   const deckTitle = progress.activeDeckTitle ? ` — ${progress.activeDeckTitle}` : '';
+  const slideFraction =
+    progress.totalSlides > 0 ? Math.min(progress.currentSlide, progress.totalSlides) / progress.totalSlides : 0;
+  const continuousProgress = Math.min(progress.totalDecks, progress.completedDecks + slideFraction);
   const statusText = `Renderizando ${deckIndex} de ${progress.totalDecks}${slideLabel}${deckTitle}`;
 
   return (
@@ -39,7 +42,7 @@ export function PptxRenderProgressBar() {
           <span className="min-w-0 truncate tabular-nums">{statusText}</span>
         </div>
         <Progress
-          value={progress.completedDecks}
+          value={continuousProgress}
           max={Math.max(progress.totalDecks, 1)}
           ariaLabel="Progresso de renderização das apresentações"
         />

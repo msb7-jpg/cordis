@@ -68,7 +68,7 @@ test.describe('Cordis Commercial Product & UI/UX Suite', () => {
     const mediaMenu = page.getByTestId('media-context-menu');
     await expect(mediaMenu).toBeVisible();
     await expect(mediaMenu.getByText('Nova Pasta (+ Pasta)')).toBeVisible();
-    await expect(mediaMenu.getByText('Abrir Pasta Local no Explorador do SO')).toBeVisible();
+    await expect(mediaMenu.getByText('Abrir Pasta Local')).toBeVisible();
     await page.mouse.click(5, 5);
 
     // Volta para Roteiro, confirma remoção do botão Adicionar (FEAT-015) e testa menu de contexto

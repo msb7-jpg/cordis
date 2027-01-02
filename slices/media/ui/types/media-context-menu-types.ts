@@ -26,6 +26,7 @@ interface MediaContextCanvasActions {
   onOpenLocalFolder: (folder?: string) => void;
   onImportFiles: () => void;
   onRescan: () => void;
+  onRerenderAll?: () => void;
 }
 
 /** Ações de movimentação e exclusão em lote para múltiplos itens selecionados. */
