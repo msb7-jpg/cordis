@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from 'bun:test';
 import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
-import { StageHeader } from '../components/StageHeader';
+import { StageHeader } from '../components/shell/StageHeader';
 
 describe('StageHeader', () => {
   it('oculta cronômetro quando nenhuma apresentação está ativa (sem 30:00 parado)', async () => {

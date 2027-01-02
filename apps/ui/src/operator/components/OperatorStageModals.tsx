@@ -5,9 +5,9 @@
 
 import { DeferredModalMount } from '@ui/components/ui/modal';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
-import { AlertsControlModal } from '@slices/stage/ui/components/AlertsControlModal';
-import { StageMessageModal } from '@slices/stage/ui/components/StageMessageModal';
-import { TimerControlModal } from '@slices/stage/ui/components/TimerControlModal';
+import { AlertsControlModal } from '@slices/stage/ui/components/alerts/AlertsControlModal';
+import { StageMessageModal } from '@slices/stage/ui/components/alerts/StageMessageModal';
+import { TimerControlModal } from '@slices/stage/ui/components/timer/TimerControlModal';
 import type { useOperatorModalsAndLiturgy } from '../hooks/useOperatorModalsAndLiturgy';
 
 /** Propriedades do grupo de modais de palco. */

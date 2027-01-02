@@ -9,7 +9,7 @@ import { renderInHappyDom, withHappyDomGlobals } from '@ui/core/testing/happy-do
 
 describe('BibleSearchExplorer', () => {
   it('renderiza corretamente nas variantes desktop e mobile com campo de busca interativo', async () => {
-    const { BibleSearchExplorer } = await withHappyDomGlobals(() => import('../components/BibleSearchExplorer'));
+    const { BibleSearchExplorer } = await withHappyDomGlobals(() => import('../components/search/BibleSearchExplorer'));
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     });

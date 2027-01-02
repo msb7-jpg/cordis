@@ -4,9 +4,9 @@
  */
 
 import type { ActionCommand, ScreenState } from '@cordis/core';
-import { LiturgyScheduleColumn } from '@slices/liturgy/ui/components/LiturgyScheduleColumn';
+import { LiturgyScheduleColumn } from '@slices/liturgy/ui/components/schedule/LiturgyScheduleColumn';
 import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigation/contracts/projector-contracts';
-import { OutputMonitorPanel } from '@slices/navigation/ui/components/OutputMonitorPanel';
+import { OutputMonitorPanel } from '@slices/navigation/ui/components/live-strip/OutputMonitorPanel';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@ui/components/ui/resizable';
 import type { useOperatorController } from '../hooks/useOperatorController';

@@ -20,9 +20,9 @@ import { useOperatorToastBridge } from './core/hooks/useOperatorToastBridge';
 import { Toaster } from './components/ui/sonner';
 import { TooltipLayer } from './core/tooltip/TooltipLayer';
 import { TourHost } from './core/tour/TourHost';
-import { StageView } from '@slices/stage/ui/components/StageView';
-import { PreacherRemoteView } from '@slices/remote/ui/components/PreacherRemoteView';
-import { OperatorRemoteView } from '@slices/remote/ui/components/OperatorRemoteView';
+import { StageView } from '@slices/stage/ui/components/shell/StageView';
+import { PreacherRemoteView } from '@slices/remote/ui/components/preacher/PreacherRemoteView';
+import { OperatorRemoteView } from '@slices/remote/ui/components/operator/OperatorRemoteView';
 
 const APP_ROUTE = {
   PROJECTOR: '/projector',

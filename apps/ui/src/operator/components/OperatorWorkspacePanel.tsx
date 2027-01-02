@@ -6,9 +6,9 @@
 import { Loader2 } from '@ui/components/ui/icons';
 import type { ActionCommand, ScreenState } from '@cordis/core';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
-import { BibleWorkspacePanel } from '@slices/bible/ui/components/BibleWorkspacePanel';
-import { TextNoteWorkspacePanel } from '@slices/liturgy/ui/components/TextNoteWorkspacePanel';
-import { SongStanzaGrid } from '@slices/songs/ui/components/SongStanzaGrid';
+import { BibleWorkspacePanel } from '@slices/bible/ui/components/workspace/BibleWorkspacePanel';
+import { TextNoteWorkspacePanel } from '@slices/liturgy/ui/components/notes/TextNoteWorkspacePanel';
+import { SongStanzaGrid } from '@slices/songs/ui/components/editor/SongStanzaGrid';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { PresencePanel } from '@ui/components/ui/motion/presence-primitives';
 import { ScrollArea } from '@ui/components/ui/scroll-area';

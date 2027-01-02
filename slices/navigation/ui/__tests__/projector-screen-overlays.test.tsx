@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'bun:test';
 import { INITIAL_SCREEN_STATE, type ScreenState } from '@cordis/core';
 import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
-import { ProjectorScreen } from '../components/ProjectorScreen';
+import { ProjectorScreen } from '../components/projector/ProjectorScreen';
 
 function buildActiveSongState(overrides: Partial<ScreenState['outputControl']> = {}): ScreenState {
   return {

@@ -4,7 +4,7 @@
 
 import type { ForegroundLayer } from '@cordis/core';
 import type { BroadcastSettings } from '@slices/navigation/contracts/broadcast-contracts';
-import { LowerThirdOverlay } from '@slices/stage/ui/components/LowerThirdOverlay';
+import { LowerThirdOverlay } from '@slices/stage/ui/components/shell/LowerThirdOverlay';
 import { useBroadcastConnector } from './hooks/useBroadcastConnector';
 
 const FONT_WEIGHT_MAP: Record<BroadcastSettings['fontWeight'], number> = {

@@ -412,17 +412,16 @@ const shadcnAndPrimitivesConfig = {
 
 const dynamicRenderersOverrideConfig = {
   files: [
-    'slices/navigation/ui/components/ProjectorScreen.tsx',
-    'slices/navigation/ui/components/BackgroundVideoLoop.tsx',
-    'slices/navigation/ui/components/ForegroundTextDisplay.tsx',
-    'slices/navigation/ui/components/CountdownOverlayDisplay.tsx',
-    'slices/navigation/ui/components/SongCoverDisplay.tsx',
-    'slices/navigation/ui/components/DualBibleColumns.tsx',
-    'slices/navigation/ui/components/LiveSlideThumbCard.tsx',
-    'slices/media/ui/components/MediaVirtualizedRows.tsx',
-    'slices/media/ui/components/WaveformProgressBar.tsx',
-    'slices/media/ui/components/MediaGridPanel.tsx',
-    'slices/pptx/ui/components/PptxFilesPanel.tsx',
+    'slices/navigation/ui/components/projector/ProjectorScreen.tsx',
+    'slices/navigation/ui/components/projector/BackgroundVideoLoop.tsx',
+    'slices/navigation/ui/components/projector/ForegroundTextDisplay.tsx',
+    'slices/navigation/ui/components/projector/CountdownOverlayDisplay.tsx',
+    'slices/navigation/ui/components/projector/SongCoverDisplay.tsx',
+    'slices/navigation/ui/components/projector/DualBibleColumns.tsx',
+    'slices/navigation/ui/components/live-strip/LiveSlideThumbCard.tsx',
+    'slices/media/ui/components/grid/MediaVirtualizedRows.tsx',
+    'slices/media/ui/components/grid/MediaGridPanel.tsx',
+    'slices/pptx/ui/components/files/PptxFilesPanel.tsx',
   ],
   rules: {
     'shadcn/no-inline-styles': 'off',

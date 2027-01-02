@@ -6,7 +6,7 @@
 import { describe, expect, it, mock } from 'bun:test';
 import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
 import type { PptxPresentation } from '../../contracts/pptx-contracts';
-import { PptxDeckRow } from '../components/PptxDeckRow';
+import { PptxDeckRow } from '../components/deck/PptxDeckRow';
 
 const mockDeck: PptxPresentation = {
   id: 'deck-natal',

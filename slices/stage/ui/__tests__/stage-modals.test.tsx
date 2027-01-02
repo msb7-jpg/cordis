@@ -6,9 +6,9 @@
 import { describe, expect, it } from 'bun:test';
 import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
 import { INITIAL_LIVE_STAGE_STATE } from '../../contracts/stage-contracts';
-import { AlertsControlModal } from '../components/AlertsControlModal';
-import { StageMessageModal } from '../components/StageMessageModal';
-import { TimerControlModal } from '../components/TimerControlModal';
+import { AlertsControlModal } from '../components/alerts/AlertsControlModal';
+import { StageMessageModal } from '../components/alerts/StageMessageModal';
+import { TimerControlModal } from '../components/timer/TimerControlModal';
 
 describe('Standalone stage control modals', () => {
   it('StageMessageModal renderiza apenas controles de palco e recados sem abas cruzadas', async () => {

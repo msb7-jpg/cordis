@@ -104,7 +104,7 @@ describe('remote-liturgy-projector', () => {
   it('renderiza LiveIndicator e botões icon-only de cronômetro na aba Culto móvel', async () => {
     setSkipAnimations(true);
     const { OperatorRemoteLiturgyTab } = await withHappyDomGlobals(
-      () => import('../components/OperatorRemoteLiturgyTab'),
+      () => import('../components/operator/OperatorRemoteLiturgyTab'),
     );
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const liturgy: LiturgyFile = {

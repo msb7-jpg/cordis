@@ -6,7 +6,7 @@
 import { describe, expect, it, mock } from 'bun:test';
 import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
-import { LiturgyContextMenu } from '../components/LiturgyContextMenu';
+import { LiturgyContextMenu } from '../components/schedule/LiturgyContextMenu';
 import type { LiturgyMenuActions } from '../types/liturgy-context-menu-types';
 import { parseDroppedCordisItem } from '../utils/liturgy-drop-parser';
 import { findDuplicateLiturgyItem } from '../utils/liturgy-duplicate-guard';

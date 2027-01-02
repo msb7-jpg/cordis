@@ -7,7 +7,7 @@ import { act, useRef } from 'react';
 import { describe, expect, it, mock } from 'bun:test';
 import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
 import { useMarqueeSelection } from '../hooks/useMarqueeSelection';
-import { LibrarySelectionBar } from '../components/LibrarySelectionBar';
+import { LibrarySelectionBar } from '../components/grid/LibrarySelectionBar';
 
 function MarqueeHarness({
   orderedIds,

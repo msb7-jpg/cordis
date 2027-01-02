@@ -6,9 +6,9 @@
 import type { ScreenState } from '@cordis/core';
 import { DeferredModalMount } from '@ui/components/ui/modal';
 import { HolyricsImportModal } from '@slices/holyrics-import/ui/components/HolyricsImportModal';
-import { LiturgyNoteModal } from '@slices/liturgy/ui/components/LiturgyNoteModal';
-import { CliAccessModal } from '@slices/navigation/ui/components/CliAccessModal';
-import { DiagnosticsModal } from '@slices/navigation/ui/components/DiagnosticsModal';
+import { LiturgyNoteModal } from '@slices/liturgy/ui/components/notes/LiturgyNoteModal';
+import { CliAccessModal } from '@slices/navigation/ui/components/system-modals/CliAccessModal';
+import { DiagnosticsModal } from '@slices/navigation/ui/components/system-modals/DiagnosticsModal';
 import type { useAppUpdater } from '@slices/navigation/ui/hooks/useAppUpdater';
 import { TrashModal } from '@slices/trash/ui/components/TrashModal';
 import type { useOperatorModalsAndLiturgy } from '../hooks/useOperatorModalsAndLiturgy';

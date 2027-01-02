@@ -6,11 +6,11 @@
 import { describe, expect, it, mock } from 'bun:test';
 import { ReactFlowProvider } from '@xyflow/react';
 import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
-import { AutomationHistoryPanel } from '../components/AutomationHistoryPanel';
-import { AutomationAddNodeMenu } from '../components/AutomationAddNodeMenu';
+import { AutomationHistoryPanel } from '../components/history/AutomationHistoryPanel';
+import { AutomationAddNodeMenu } from '../components/canvas/AutomationAddNodeMenu';
 import { filterNodePaletteGroups } from '../utils/automation-node-palette';
-import { AutomationCanvasToolbar } from '../components/AutomationCanvasToolbar';
-import { ActionNode } from '../components/ActionNode';
+import { AutomationCanvasToolbar } from '../components/canvas/AutomationCanvasToolbar';
+import { ActionNode } from '../components/nodes/ActionNode';
 import { formatCompactError } from '../utils/automation-error-formatter';
 
 describe('Automation UI (interatividade, labels & history trace)', () => {

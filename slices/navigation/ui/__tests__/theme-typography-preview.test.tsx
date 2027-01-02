@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'bun:test';
 import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
 import { DEFAULT_GLOBAL_THEME } from '../../contracts/projector-contracts';
-import { ThemeTypographyPreview } from '../components/ThemeTypographyPreview';
+import { ThemeTypographyPreview } from '../components/theme-studio/ThemeTypographyPreview';
 
 describe('ThemeTypographyPreview', () => {
   it('renderiza badge 16:9, presets de densidade e guia de margem segura ativo por padrão', async () => {

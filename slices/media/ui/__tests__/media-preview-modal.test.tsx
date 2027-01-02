@@ -7,7 +7,7 @@ import { describe, expect, it } from 'bun:test';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
 import type { MediaItem } from '../../contracts/media-contracts';
-import { MediaPreviewModal } from '../components/MediaPreviewModal';
+import { MediaPreviewModal } from '../components/preview/MediaPreviewModal';
 
 function renderPreview(item: MediaItem, onAssert: Parameters<typeof renderInHappyDom>[1]) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });

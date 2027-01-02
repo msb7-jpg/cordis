@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'bun:test';
 import type { ForegroundLayer } from '@cordis/core';
 import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
-import { ForegroundTextDisplay } from '../components/ForegroundTextDisplay';
+import { ForegroundTextDisplay } from '../components/projector/ForegroundTextDisplay';
 
 describe('ForegroundTextDisplay', () => {
   it('renderiza a Capa da música centralizada com título imponente e artista quando reference for CAPA', async () => {

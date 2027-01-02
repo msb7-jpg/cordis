@@ -6,7 +6,7 @@
 import { describe, expect, it, mock } from 'bun:test';
 import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
 import type { SongSearchResult } from '../../contracts/song-contracts';
-import { SongSearchList } from '../components/SongSearchList';
+import { SongSearchList } from '../components/editor/SongSearchList';
 
 const mockSongs: SongSearchResult[] = [
   {

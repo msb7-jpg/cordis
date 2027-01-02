@@ -7,8 +7,8 @@ import { describe, expect, it, mock } from 'bun:test';
 import { INITIAL_SCREEN_STATE, type ActionCommand, type ScreenState } from '@cordis/core';
 import { INITIAL_LIVE_STAGE_STATE } from '@slices/stage/contracts/stage-contracts';
 import { renderInHappyDom, withHappyDomGlobals } from '@ui/core/testing/happy-dom-harness';
-import { SlideStageCarousel } from '../components/SlideStageCarousel';
-import { PreacherRemoteView } from '../components/PreacherRemoteView';
+import { SlideStageCarousel } from '../components/preacher/SlideStageCarousel';
+import { PreacherRemoteView } from '../components/preacher/PreacherRemoteView';
 
 describe('SlideStageCarousel', () => {
   it('renderiza carrossel com peek quando há múltiplos slides em projeção', async () => {
@@ -106,7 +106,7 @@ describe('Mobile remote views (Phase 4)', () => {
   });
 
   it('OperatorRemoteView despacha TOGGLE_OUTPUT_CONTROL ao clicar em Blackout, Ocultar letra e Congelar', async () => {
-    const { OperatorRemoteView } = await withHappyDomGlobals(() => import('../components/OperatorRemoteView'));
+    const { OperatorRemoteView } = await withHappyDomGlobals(() => import('../components/operator/OperatorRemoteView'));
     const dispatch = mock((_command: ActionCommand) => undefined);
 
     await renderInHappyDom(

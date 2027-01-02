@@ -6,9 +6,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import type { ActionCommand, ScreenState } from '@cordis/core';
 import { DeferredModalMount } from '@ui/components/ui/modal';
-import { BibleDownloadModal } from '@slices/bible/ui/components/BibleDownloadModal';
-import { BibleStudioModal } from '@slices/bible/ui/components/BibleStudioModal';
-import { AutomationModal } from '@slices/automation/ui/components/AutomationModal';
+import { BibleDownloadModal } from '@slices/bible/ui/components/workspace/BibleDownloadModal';
+import { BibleStudioModal } from '@slices/bible/ui/components/studio/BibleStudioModal';
+import { AutomationModal } from '@slices/automation/ui/components/canvas/AutomationModal';
 import { KeymapModal } from '@slices/keymap/ui/components/KeymapModal';
 import {
   DEFAULT_PROJECTOR_CONFIG,
@@ -16,13 +16,13 @@ import {
   type ProjectorDisplayConfig,
 } from '@slices/navigation/contracts/projector-contracts';
 import { extractMediaIdFromSrc } from '@slices/media/ui/services/media-urls';
-import { MonitorConfigModal } from '@slices/navigation/ui/components/MonitorConfigModal';
+import { MonitorConfigModal } from '@slices/navigation/ui/components/system-modals/MonitorConfigModal';
 import type { useAppUpdater } from '@slices/navigation/ui/hooks/useAppUpdater';
 import { useAutoPresentSecondary } from '@slices/navigation/ui/hooks/useMultiMonitor';
-import { PptxDeckModal } from '@slices/pptx/ui/components/PptxDeckModal';
-import { RemotePairingModal } from '@slices/remote/ui/components/RemotePairingModal';
-import { SongHistoryModal } from '@slices/songs/ui/components/SongHistoryModal';
-import { SongImporterModal } from '@slices/songs/ui/components/SongImporterModal';
+import { PptxDeckModal } from '@slices/pptx/ui/components/deck/PptxDeckModal';
+import { RemotePairingModal } from '@slices/remote/ui/components/server/RemotePairingModal';
+import { SongHistoryModal } from '@slices/songs/ui/components/editor/SongHistoryModal';
+import { SongImporterModal } from '@slices/songs/ui/components/importer/SongImporterModal';
 import { songKeys } from '@slices/songs/ui/queries/songs-query-keys';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
 import type { useOperatorController } from '../hooks/useOperatorController';

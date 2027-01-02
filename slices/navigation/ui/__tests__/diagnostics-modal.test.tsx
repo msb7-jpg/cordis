@@ -8,7 +8,7 @@ import { describe, expect, it } from 'bun:test';
 import { INITIAL_SCREEN_STATE } from '@cordis/core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
-import { DiagnosticsModal } from '../components/DiagnosticsModal';
+import { DiagnosticsModal } from '../components/system-modals/DiagnosticsModal';
 
 const desktopUpdater = {
   isDesktopApp: true,

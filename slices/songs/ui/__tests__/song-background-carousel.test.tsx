@@ -6,7 +6,7 @@
 import { describe, expect, it, mock } from 'bun:test';
 import type { MediaItem } from '@slices/media/contracts/media-contracts';
 import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
-import { SongBackgroundPickerGrid } from '../components/SongBackgroundPickerGrid';
+import { SongBackgroundPickerGrid } from '../components/backgrounds/SongBackgroundPickerGrid';
 import { buildEditorSongPayload } from '../utils/song-importer-helpers';
 
 const sampleMediaItems: MediaItem[] = [

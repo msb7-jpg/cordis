@@ -9,7 +9,7 @@ import {
   mergeProjectorWithTheme,
   type GlobalThemeConfig,
 } from '@slices/navigation/contracts/projector-contracts';
-import { ForegroundTextDisplay } from '@slices/navigation/ui/components/ForegroundTextDisplay';
+import { ForegroundTextDisplay } from '@slices/navigation/ui/components/projector/ForegroundTextDisplay';
 import { useProjectorPreview } from '@slices/navigation/ui/hooks/useProjectorPreview';
 import type { CSSProperties, RefObject } from 'react';
 import { Surface } from '@ui/components/ui/surface';

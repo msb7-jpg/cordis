@@ -7,7 +7,7 @@ import { describe, expect, it } from 'bun:test';
 import { createRef } from 'react';
 import type { MediaItem } from '@slices/media/contracts/media-contracts';
 import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
-import { ThemeBackgroundPicker } from '../components/ThemeBackgroundPicker';
+import { ThemeBackgroundPicker } from '../components/theme-studio/ThemeBackgroundPicker';
 
 const SAMPLE_VIDEO_ITEM: MediaItem = {
   id: 'vid-bg-1',

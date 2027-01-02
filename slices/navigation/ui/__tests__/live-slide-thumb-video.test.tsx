@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'bun:test';
 import { DEFAULT_PROJECTOR_CONFIG } from '../../contracts/projector-contracts';
 import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
-import { LiveSlideThumbCard } from '../components/LiveSlideThumbCard';
+import { LiveSlideThumbCard } from '../components/live-strip/LiveSlideThumbCard';
 
 describe('LiveSlideThumbCard video background thumbnails', () => {
   it('renderiza img apontando para /api/media/thumb/:id para fundos de vídeo (.webm)', async () => {

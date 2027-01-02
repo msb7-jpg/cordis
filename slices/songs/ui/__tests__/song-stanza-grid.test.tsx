@@ -6,7 +6,7 @@
 import { describe, expect, it, mock } from 'bun:test';
 import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
 import type { Song } from '../../contracts/song-contracts';
-import { SongStanzaGrid } from '../components/SongStanzaGrid';
+import { SongStanzaGrid } from '../components/editor/SongStanzaGrid';
 
 const mockSong: Song = {
   id: 'song-maranata',

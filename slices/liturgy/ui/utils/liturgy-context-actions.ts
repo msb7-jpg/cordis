@@ -20,7 +20,7 @@ import {
   type IconComponent,
 } from '@ui/components/ui/icons';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
-import type { LiturgyContextMenuProps } from '../components/LiturgyContextMenu';
+import type { LiturgyContextMenuProps } from '../components/schedule/LiturgyContextMenu';
 
 /**
  * Representa uma entrada clicável no menu de contexto da liturgia.

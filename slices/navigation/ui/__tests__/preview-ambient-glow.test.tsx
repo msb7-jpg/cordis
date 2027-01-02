@@ -8,7 +8,7 @@ import { INITIAL_SCREEN_STATE, type ScreenState } from '@cordis/core';
 import { MotionProvider, setSkipAnimations } from '@ui/components/ui/motion/MotionProvider';
 import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
 import { DEFAULT_GLOBAL_THEME, type GlobalThemeConfig } from '../../contracts/projector-contracts';
-import { PreviewAmbientGlow } from '../components/PreviewAmbientGlow';
+import { PreviewAmbientGlow } from '../components/projector/PreviewAmbientGlow';
 import { resolveAmbientGlowState } from '../utils/ambient-glow-resolver';
 
 const THEME_WITH_WALLPAPER: GlobalThemeConfig = {

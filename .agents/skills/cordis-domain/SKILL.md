@@ -39,20 +39,20 @@ Organizado em 3 colunas da esquerda para a direita: **Preparar ➔ Operar ➔ Mo
 
 | Região / Função | Componente Principal | Caminho Canônico |
 |---|---|---|
-| Topo | `OperatorTopBar` | `slices/navigation/ui/components/OperatorTopBar.tsx` |
+| Topo | `OperatorTopBar` | `slices/navigation/ui/components/topbar/OperatorTopBar.tsx` |
 | Busca Global | `SpotlightDialog` | `apps/ui/src/operator/components/SpotlightDialog.tsx` |
-| Coluna 1 (Roteiro) | `LiturgyScheduleColumn` | `slices/liturgy/ui/components/LiturgyScheduleColumn.tsx` |
-| Coluna 1 (Mídias) | `MediaGridPanel` | `slices/media/ui/components/MediaGridPanel.tsx` |
-| Coluna 1 (PPTX/PDF) | `PptxFilesPanel` | `slices/pptx/ui/components/PptxFilesPanel.tsx` |
-| Workspace (Músicas) | `SongStanzaGrid` | `slices/songs/ui/components/SongStanzaGrid.tsx` |
-| Workspace (Bíblia) | `BibleVerseGrid` | `slices/bible/ui/components/BibleVerseGrid.tsx` |
-| Workspace (Bíblia Studio F7) | `BibleStudioModal` | `slices/bible/ui/components/BibleStudioModal.tsx` |
-| Coluna 3 (Painel Monitor) | `OutputMonitorPanel` | `slices/navigation/ui/components/OutputMonitorPanel.tsx` |
-| Coluna 3 (Controles) | `OutputControlsToolbar` | `slices/navigation/ui/components/OutputControlsToolbar.tsx` |
-| Coluna 3 (Player A/V) | `UnifiedMediaPlayerPanel` | `slices/media/ui/components/UnifiedMediaPlayerPanel.tsx` |
-| Dock Inferior | `LiveSlideStrip` | `slices/navigation/ui/components/LiveSlideStrip.tsx` |
-| Telão HDMI | `ProjectorScreen` | `slices/navigation/ui/components/ProjectorScreen.tsx` |
-| Tela de Retorno Palco | `StageView` | `slices/stage/ui/components/StageView.tsx` |
+| Coluna 1 (Roteiro) | `LiturgyScheduleColumn` | `slices/liturgy/ui/components/schedule/LiturgyScheduleColumn.tsx` |
+| Coluna 1 (Mídias) | `MediaGridPanel` | `slices/media/ui/components/grid/MediaGridPanel.tsx` |
+| Coluna 1 (PPTX/PDF) | `PptxFilesPanel` | `slices/pptx/ui/components/files/PptxFilesPanel.tsx` |
+| Workspace (Músicas) | `SongStanzaGrid` | `slices/songs/ui/components/editor/SongStanzaGrid.tsx` |
+| Workspace (Bíblia) | `BibleVerseGrid` | `slices/bible/ui/components/navigator/BibleVerseGrid.tsx` |
+| Workspace (Bíblia Studio F7) | `BibleStudioModal` | `slices/bible/ui/components/studio/BibleStudioModal.tsx` |
+| Coluna 3 (Painel Monitor) | `OutputMonitorPanel` | `slices/navigation/ui/components/live-strip/OutputMonitorPanel.tsx` |
+| Coluna 3 (Controles) | `OutputControlsToolbar` | `slices/navigation/ui/components/live-strip/OutputControlsToolbar.tsx` |
+| Coluna 3 (Player A/V) | `UnifiedMediaPlayerPanel` | `slices/media/ui/components/player/UnifiedMediaPlayerPanel.tsx` |
+| Dock Inferior | `LiveSlideStrip` | `slices/navigation/ui/components/live-strip/LiveSlideStrip.tsx` |
+| Telão HDMI | `ProjectorScreen` | `slices/navigation/ui/components/projector/ProjectorScreen.tsx` |
+| Tela de Retorno Palco | `StageView` | `slices/stage/ui/components/shell/StageView.tsx` |
 | Console Orquestrador | `OperatorView` | `apps/ui/src/operator/OperatorView.tsx` |
 
 ---

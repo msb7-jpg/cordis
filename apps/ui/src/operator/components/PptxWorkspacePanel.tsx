@@ -10,7 +10,7 @@ import type { ActionCommand, SlideItem } from '@cordis/core';
 import type { PptxPresentation } from '@slices/pptx/contracts/pptx-contracts';
 import { pptxService } from '@slices/pptx/ui/services/pptx-service';
 import { pptxQueryKeys } from '@slices/pptx/ui/queries/pptx-queries';
-import { SlidePreviewCard } from '@slices/navigation/ui/components/SlidePreviewCard';
+import { SlidePreviewCard } from '@slices/navigation/ui/components/live-strip/SlidePreviewCard';
 import { isFrozenPptxDeck, useFrozenSnapshot } from '@slices/navigation/ui/store/frozen-snapshot-store';
 import { Button } from '@ui/components/ui/button';
 import { ScrollArea } from '@ui/components/ui/scroll-area';

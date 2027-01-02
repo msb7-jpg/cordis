@@ -5,9 +5,9 @@
 
 import { describe, expect, it } from 'bun:test';
 import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
-import { BackgroundVideoLoop } from '../components/BackgroundVideoLoop';
-import { BlurredFillImage } from '../components/BlurredFillImage';
-import { ForegroundTextDisplay } from '../components/ForegroundTextDisplay';
+import { BackgroundVideoLoop } from '../components/projector/BackgroundVideoLoop';
+import { BlurredFillImage } from '../components/projector/BlurredFillImage';
+import { ForegroundTextDisplay } from '../components/projector/ForegroundTextDisplay';
 
 describe('BlurredFillImage', () => {
   it('renderiza fundo desfocado em object-cover atrás da imagem principal em object-contain', async () => {

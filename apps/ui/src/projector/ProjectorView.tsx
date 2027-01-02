@@ -7,7 +7,7 @@ import { Maximize2 } from '@ui/components/ui/icons';
 import type { ScreenState, ActionCommand } from '@cordis/core';
 import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigation/contracts/projector-contracts';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
-import { ProjectorScreen } from '@slices/navigation/ui/components/ProjectorScreen';
+import { ProjectorScreen } from '@slices/navigation/ui/components/projector/ProjectorScreen';
 import { Button } from '@ui/components/ui/button';
 import { Surface } from '@ui/components/ui/surface';
 import { useProjectorShortcuts } from './hooks/useProjectorShortcuts';

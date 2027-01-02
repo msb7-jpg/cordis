@@ -6,7 +6,7 @@
 import { describe, expect, it, mock } from 'bun:test';
 import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
-import { LiturgyRoteiroTab } from '../components/LiturgyRoteiroTab';
+import { LiturgyRoteiroTab } from '../components/schedule/LiturgyRoteiroTab';
 
 import { parseSourceDragIndex } from '../utils/liturgy-drop-parser';
 
