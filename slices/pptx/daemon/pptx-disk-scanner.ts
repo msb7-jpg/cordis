@@ -7,6 +7,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, extname, join, relative, sep } from 'node:path';
 import { createLogger } from '@cordis/core/logger';
 import type { PptxPresentation } from '../contracts/pptx-contracts';
+import { comparePptxNames } from '../contracts/pptx-sort-helpers';
 import { detectPptxRenderCapabilities } from './pptx-engine-detector';
 import { extractPdfFromBuffer, extractPptxFromBuffer } from './pptx-extractor';
 import { resolveRenderedSlideFile } from './pptx-render-storage';
@@ -26,7 +27,10 @@ function collectDeckFiles(rootDir: string): string[] {
   if (!existsSync(rootDir)) return [];
   const results: string[] = [];
   const walk = (dir: string) => {
-    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const entries = readdirSync(dir, { withFileTypes: true }).sort((first, second) =>
+      comparePptxNames(first.name, second.name),
+    );
+    for (const entry of entries) {
       if (entry.name.startsWith('.')) continue;
       const fullPath = join(dir, entry.name);
       if (entry.isDirectory()) {
@@ -37,7 +41,7 @@ function collectDeckFiles(rootDir: string): string[] {
     }
   };
   walk(rootDir);
-  return results;
+  return results.sort(comparePptxNames);
 }
 
 /** Opções de disponibilidade de motores reais para decisão de re-render. */
@@ -50,12 +54,12 @@ function deckNeedsRerender(deck: PptxPresentation, filesRootDir: string, options
   if (!deck.filePath || !existsSync(deck.filePath)) return false;
   if (!deck.renderedAt) return true;
   if (deck.slides.length === 0) return true;
-  if (deck.slides.some(slide => !slide.imageUrl)) return true;
-  if (!resolveRenderedSlideFile(filesRootDir, deck.id, 0)) return true;
 
   if (deck.renderEngine === TEXT_FALLBACK_ENGINE) {
     return deck.format === PDF_FORMAT ? Boolean(options.hasRealPdfRenderer) : Boolean(options.hasRealPptxRenderer);
   }
+  if (deck.slides.some(slide => !slide.imageUrl)) return true;
+  if (!resolveRenderedSlideFile(filesRootDir, deck.id, 0)) return true;
   return false;
 }
 

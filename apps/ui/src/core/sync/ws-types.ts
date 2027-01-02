@@ -6,6 +6,7 @@
 import type { ScreenState } from '@cordis/core';
 import type { ActionNotifyPayload } from '@slices/automation/contracts/automation-contracts';
 import type { LiturgyFile } from '@slices/liturgy/contracts/liturgy-schema';
+import type { PptxRenderProgress } from '@slices/pptx/contracts/pptx-contracts';
 import type { GlobalThemeConfig, ProjectorDisplayConfig } from '@slices/navigation/contracts/projector-contracts';
 import type { LiveStageState } from '@slices/stage/contracts/stage-contracts';
 
@@ -80,6 +81,11 @@ export type OperatorToastListener = (payload: ActionNotifyPayload) => void;
 export type LiturgyUpdatedListener = (liturgy: LiturgyFile) => void;
 
 /**
+ * Callback notificado quando o progresso da fila de renderização PPTX/PDF é atualizado no daemon.
+ */
+export type PptxRenderProgressListener = (progress: PptxRenderProgress) => void;
+
+/**
  * Envelope de mensagem recebida do servidor WebSocket do daemon.
  */
 export type WsServerMessage =
@@ -115,6 +121,10 @@ export type WsServerMessage =
   | {
       type: 'LITURGY_UPDATED';
       liturgy?: LiturgyFile;
+    }
+  | {
+      type: 'PPTX_RENDER_PROGRESS';
+      progress?: PptxRenderProgress;
     };
 
 const HTTPS_PROTOCOL = 'https:' as const;

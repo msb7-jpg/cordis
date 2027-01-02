@@ -3,9 +3,62 @@
  * @description Armazenamento seguro em disco de slides rasterizados em `assets/media/files/.renders/<deckId>/`.
  */
 
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import type { PptxSlide } from '../contracts/pptx-contracts';
+
+const RM_RETRY_OPTIONS = { recursive: true, force: true, maxRetries: 5, retryDelay: 100 } as const;
+const LOCK_ERROR_CODES = new Set(['EBUSY', 'EPERM', 'EACCES']);
+
+function isLockIoError(error: unknown): boolean {
+  const code = (error as NodeJS.ErrnoException | null)?.code;
+  if (code && LOCK_ERROR_CODES.has(code)) return true;
+  const message = error instanceof Error ? error.message : String(error);
+  return /EBUSY|EPERM|EACCES|resource busy|locked/i.test(message);
+}
+
+const IO_ERROR_MESSAGES: Partial<Record<string, string>> = {
+  EBUSY:
+    'Os arquivos desta apresentação estão em uso por outro programa (como PowerPoint ou antivírus). Aguarde alguns segundos e tente novamente.',
+  EPERM:
+    'Sem permissão para atualizar os arquivos temporários desta apresentação. Feche programas que estejam usando a pasta e tente novamente.',
+  EACCES:
+    'Sem permissão para atualizar os arquivos temporários desta apresentação. Feche programas que estejam usando a pasta e tente novamente.',
+  ENOENT: 'Arquivo original da apresentação não encontrado em disco.',
+};
+
+/**
+ * Converte erros de sistema de arquivos (`EBUSY`, `EPERM`, `EACCES`, `ENOENT`) em mensagens amigáveis em português.
+ *
+ * @param error - Erro original capturado em I/O.
+ * @param fallback - Mensagem padrão quando o código não é mapeado.
+ * @returns Mensagem segura para exibição ao operador.
+ */
+export function formatPptxIoError(
+  error: unknown,
+  fallback = 'Falha ao processar os arquivos da apresentação.',
+): string {
+  const code = (error as NodeJS.ErrnoException | null)?.code;
+  if (code && IO_ERROR_MESSAGES[code]) {
+    return IO_ERROR_MESSAGES[code]!;
+  }
+  const rawMessage = error instanceof Error ? error.message : String(error);
+  if (/EBUSY|resource busy|locked/i.test(rawMessage)) {
+    return IO_ERROR_MESSAGES.EBUSY!;
+  }
+  return fallback;
+}
+
+function clearDirectoryFilesFallback(directory: string): void {
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const entryPath = join(directory, entry.name);
+    if (entry.isDirectory()) {
+      rmSync(entryPath, RM_RETRY_OPTIONS);
+    } else {
+      unlinkSync(entryPath);
+    }
+  }
+}
 
 const RENDERS_DIR_NAME = '.renders';
 const SAFE_DECK_ID_PATTERN = /^[a-zA-Z0-9_-]+$/;
@@ -81,7 +134,12 @@ export function resolveDeckRenderDir(filesDirectory: string, deckId: string): st
 export function prepareDeckRenderDir(filesDirectory: string, deckId: string): string {
   const deckDir = resolveDeckRenderDir(filesDirectory, deckId);
   if (existsSync(deckDir)) {
-    rmSync(deckDir, { recursive: true, force: true });
+    try {
+      rmSync(deckDir, RM_RETRY_OPTIONS);
+    } catch (error: unknown) {
+      if (!isLockIoError(error)) throw error;
+      clearDirectoryFilesFallback(deckDir);
+    }
   }
   mkdirSync(deckDir, { recursive: true });
   return deckDir;
@@ -97,7 +155,7 @@ export function removeDeckRenderDir(filesDirectory: string, deckId: string): voi
   if (!SAFE_DECK_ID_PATTERN.test(deckId)) return;
   const deckDir = resolveDeckRenderDir(filesDirectory, deckId);
   if (existsSync(deckDir)) {
-    rmSync(deckDir, { recursive: true, force: true });
+    rmSync(deckDir, RM_RETRY_OPTIONS);
   }
 }
 

@@ -198,8 +198,18 @@ export const pptxService = {
    *
    * @returns Decks e pastas atualizados.
    */
-  async rescan(): Promise<{ decks: PptxPresentation[]; folders: string[] }> {
+  async rescan(): Promise<{ decks: PptxPresentation[]; folders: string[]; queuedIds?: string[]; total?: number }> {
     return httpClient.post('/api/pptx/rescan', {});
+  },
+
+  /**
+   * Dispara re-renderização em lote não-bloqueante no daemon (`pending` ou `all`).
+   *
+   * @param mode - `'pending'` para pendentes ou `'all'` para todo o acervo.
+   * @returns IDs enfileirados e total.
+   */
+  async rerenderBatch(mode: 'pending' | 'all'): Promise<{ queuedIds: string[]; total: number }> {
+    return httpClient.post('/api/pptx/rerender-batch', { mode });
   },
 
   /**

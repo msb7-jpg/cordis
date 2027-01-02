@@ -134,13 +134,13 @@
 - Restoring a `MEDIA` item copies the file back to its original path and triggers `mediaRepo.scanMediaDirectory(true)`; restoring a `DECK` or `FLOW` also restores its metadata in `pptx-decks.json` or `automation.json`. The UI restore mutation invalidates `['trash']`, `['media']`, `['pptx']`, and `['automation']`.
 
 ### BR-PPTX-01: Deck Extraction & Storage
-- `.pptx` slides are sorted numerically (`slide1.xml`, `slide2.xml`, ...) and stored with metadata in `data/pptx-decks.json` and binaries in `assets/media/files/` (`pptx-extractor.ts`, `pptx-repository.ts`).
+- `.pptx` slides are sorted numerically (`slide1.xml`, `slide2.xml`, ...) and stored with metadata in `data/pptx-decks.json` and binaries in `assets/media/files/` (`pptx-extractor.ts`, `pptx-repository.ts`). Decks and folders are sorted deterministically in natural `pt-BR` order (`title` → `filename` → `id`) across scanner, repository, and UI.
 - Client PDF ingestion renders pages at scale `[1.0, 2.0]` to JPEG (`0.85`) (`pdf-renderer.ts:21-83`).
 - Root `files/` directory cannot be deleted (`pptx-repository.ts`).
 
 ### BR-PPTX-02: Convert-Once Visual Fidelity & Disk Slide Serving
 - `.pptx` ingestion must NOT replace a slide with a single extracted embedded image (`extractSlideImage` removed); OpenXML extraction provides text metadata (`title`, `textLines`) only.
-- On import or rerender, the daemon serializes conversion (`concurrency = 1`) via `pptx-renderer.ts`: **PowerPoint COM** (read-only, windowless; quits only if daemon created the instance) → **LibreOffice Headless + PDF rasterizer (`mutool`/`pdftoppm`/`gs`)** (isolated temp profile) → explicit **`text_fallback`** warning with UI rerender action.
+- On import or rerender, the daemon serializes conversion (`concurrency = 1`) via `pptx-render-coordinator.ts` + `pptx-renderer.ts`: **PowerPoint COM** (read-only, windowless; quits only if daemon created the instance) → **LibreOffice Headless + PDF rasterizer (`mutool`/`pdftoppm`/`gs`)** (isolated temp profile) → explicit **`text_fallback`** warning with UI rerender action. Directory cleanup (`prepareDeckRenderDir`) runs strictly inside the queue with retries and child-file fallback against Windows `EBUSY` locks, and manual/batch/rescan actions refresh cached capabilities and stream `PPTX_RENDER_PROGRESS` over WebSocket.
 - Rendered PPTX/PDF slide images are persisted on disk under `assets/media/files/.renders/<deckId>/slide-NNN.(png|jpg|webp)` (never as base64 in `pptx-decks.json` or WebSocket payloads) and served via `GET /api/pptx/slides/:deckId/:slideIndex` with immutable caching and strict path containment checks.
 - Dot-prefixed directories (such as `.renders`) are excluded from `PptxRepository.listFolders()`, and deck/folder deletions clean up corresponding render directories.
 

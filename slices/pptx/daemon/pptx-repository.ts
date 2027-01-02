@@ -16,6 +16,7 @@ import {
 import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { z } from 'zod';
 import { PptxPresentationSchema, type PptxPresentation } from '../contracts/pptx-contracts';
+import { comparePptxDecks, comparePptxNames } from '../contracts/pptx-sort-helpers';
 import { persistDataUrlSlidesToDisk, removeDeckRenderDir } from './pptx-render-storage';
 
 /**
@@ -65,7 +66,7 @@ export class PptxRepository {
       }
       const rawContent = readFileSync(this.filePath, 'utf-8');
       const parsed = z.array(PptxPresentationSchema).safeParse(JSON.parse(rawContent));
-      return parsed.success ? parsed.data : [];
+      return parsed.success ? [...parsed.data].sort(comparePptxDecks) : [];
     } catch {
       return [];
     }
@@ -188,7 +189,7 @@ export class PptxRepository {
       }
     };
     walk(root);
-    return folders.sort();
+    return folders.sort(comparePptxNames);
   }
 
   /**

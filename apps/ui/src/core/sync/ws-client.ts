@@ -6,6 +6,7 @@
 import { INITIAL_SCREEN_STATE, type ActionCommand, type ScreenState } from '@cordis/core';
 import type { ActionNotifyPayload } from '@slices/automation/contracts/automation-contracts';
 import type { LiturgyFile } from '@slices/liturgy/contracts/liturgy-schema';
+import type { PptxRenderProgress } from '@slices/pptx/contracts/pptx-contracts';
 import {
   DEFAULT_GLOBAL_THEME,
   DEFAULT_PROJECTOR_CONFIG,
@@ -24,6 +25,7 @@ import {
   type MediaPlaybackStatus,
   type MediaStatusListener,
   type OperatorToastListener,
+  type PptxRenderProgressListener,
   type ProjectorConfigListener,
   type StageStateListener,
   type StateListener,
@@ -72,6 +74,10 @@ export class CordisWebSocketStore {
   private readonly mediaStatusChannel = createChannel<MediaPlaybackStatus>();
   private readonly operatorToastChannel = createChannel<ActionNotifyPayload>();
   private readonly liturgyUpdatedChannel = createChannel<LiturgyFile>();
+  private readonly pptxProgressChannel = createChannel<PptxRenderProgress>();
+
+  public subscribePptxRenderProgress = (listener: PptxRenderProgressListener) =>
+    this.pptxProgressChannel.subscribe(listener);
 
   /**
    * Constrói a instância do WebSocket store com a URL do servidor local.
@@ -192,6 +198,8 @@ export class CordisWebSocketStore {
       this.operatorToastChannel.emit(payload.toast);
     } else if (payload.type === 'LITURGY_UPDATED' && payload.liturgy) {
       this.liturgyUpdatedChannel.emit(payload.liturgy);
+    } else if (payload.type === 'PPTX_RENDER_PROGRESS' && payload.progress) {
+      this.pptxProgressChannel.emit(payload.progress);
     }
   }
 

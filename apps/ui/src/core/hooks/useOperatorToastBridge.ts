@@ -5,6 +5,7 @@
 
 import { useEffect } from 'react';
 import { liturgyKeys } from '@slices/liturgy/ui/queries/liturgy-query-keys';
+import { pptxQueryKeys } from '@slices/pptx/ui/queries/pptx-queries';
 import { toast } from '@ui/components/ui/sonner';
 import { queryClient } from '../query/query-client';
 import { wsStore } from '../sync/ws-client';
@@ -42,10 +43,16 @@ export function useOperatorToastBridge(enabled: boolean): void {
     const unsubscribeLiturgy = wsStore.subscribeLiturgyUpdated(liturgy => {
       queryClient.setQueryData(liturgyKeys.current(), liturgy);
     });
+    const unsubscribePptxProgress = wsStore.subscribePptxRenderProgress(progress => {
+      if (progress.status === 'completed' || progress.status === 'failed') {
+        void queryClient.invalidateQueries({ queryKey: pptxQueryKeys.all });
+      }
+    });
     return () => {
       unsubscribeToast();
       unsubscribeSettings();
       unsubscribeLiturgy();
+      unsubscribePptxProgress();
     };
   }, [enabled]);
 }

@@ -93,6 +93,26 @@ fn open_devtools(app_handle: tauri::AppHandle) -> Result<(), String> {
     }
 }
 
+#[tauri::command]
+fn open_external_url(url: String) -> Result<(), String> {
+    if !url.starts_with("https://")
+        || url.chars().any(|ch| ch.is_control() || matches!(ch, '"' | '\'' | '`' | '$' | '&' | '|' | ';' | '<' | '>'))
+    {
+        return Err("URL externa inválida. Apenas links https:// são permitidos.".to_string());
+    }
+
+    #[cfg(target_os = "windows")]
+    let status = std::process::Command::new("explorer").arg(&url).spawn();
+    #[cfg(target_os = "macos")]
+    let status = std::process::Command::new("open").arg(&url).spawn();
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let status = std::process::Command::new("xdg-open").arg(&url).spawn();
+
+    status
+        .map(|_| ())
+        .map_err(|err| format!("Falha ao abrir link no navegador: {err}"))
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let app = tauri::Builder::default()
@@ -113,6 +133,7 @@ pub fn run() {
             write_text_file,
             is_devtools_available,
             open_devtools,
+            open_external_url,
             logging::open_logs_folder,
             monitors::list_monitor_names,
             monitors::show_projector_on_secondary

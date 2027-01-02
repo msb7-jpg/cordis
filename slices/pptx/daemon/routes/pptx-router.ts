@@ -4,17 +4,27 @@
  */
 
 import { existsSync } from 'node:fs';
+import { createLogger } from '@cordis/core/logger';
 import { CORS_HEADERS, jsonResponse } from '../../../../apps/daemon/src/api/context';
 import type { ApiContext } from '../../../../apps/daemon/src/api/context';
 import { extractPdfFromBuffer, extractPptxFromBuffer } from '../pptx-extractor';
 import { detectPptxRenderCapabilities } from '../pptx-engine-detector';
-import { renderPdfToSlideImages, renderPptxToSlideImages } from '../pptx-renderer';
-import { syncPptxLibraryFromDisk } from '../pptx-disk-scanner';
-import { buildSlideImageUrl, prepareDeckRenderDir, resolveRenderedSlideFile } from '../pptx-render-storage';
+import {
+  enqueuePptxBatchRerender,
+  renderDeckSlidesCoordinated,
+  setPptxRenderProgressPublisher,
+} from '../pptx-render-coordinator';
+import { formatPptxIoError, resolveRenderedSlideFile } from '../pptx-render-storage';
 import type { PptxRepository } from '../pptx-repository';
-import { PptxPresentationSchema, type PptxPresentation, type PptxSlide } from '../../contracts/pptx-contracts';
+import {
+  PptxPresentationSchema,
+  PptxRerenderBatchRequestSchema,
+  type PptxRenderProgress,
+} from '../../contracts/pptx-contracts';
 import { backupPptxExactDelete, backupSingleDeckDelete } from './pptx-trash-backup';
 import { handleOpenFolder, handleRevealFile, handleServeRawDeck } from './pptx-raw-route';
+
+const logger = createLogger('pptx-router');
 
 type HttpMethod = 'GET' | 'POST' | 'DELETE';
 
@@ -30,55 +40,6 @@ type PptxRouteHandler = (request: Request, targetUrl: URL, pptxRepo: PptxReposit
 
 function errorMessage(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;
-}
-
-function mergeRenderedSlides(
-  baseSlides: PptxSlide[],
-  deckId: string,
-  slideCount: number,
-  cacheBust: number,
-): PptxSlide[] {
-  const totalCount = Math.max(baseSlides.length, slideCount);
-  const merged: PptxSlide[] = [];
-  for (let index = 0; index < totalCount; index++) {
-    const existing = baseSlides[index];
-    const hasImage = index < slideCount;
-    merged.push({
-      index,
-      title: existing?.title ?? `Slide ${index + 1}`,
-      textLines: existing?.textLines ?? [`Slide ${index + 1}`],
-      imageUrl: hasImage ? buildSlideImageUrl(deckId, index, cacheBust) : undefined,
-    });
-  }
-  return merged;
-}
-
-async function renderDeckSlidesInPlace(
-  pptxRepo: PptxRepository,
-  presentation: PptxPresentation,
-): Promise<PptxPresentation> {
-  if (!presentation.filePath || !existsSync(presentation.filePath)) {
-    return presentation;
-  }
-  const renderDir = prepareDeckRenderDir(pptxRepo.getFilesDirectory(), presentation.id);
-  const outcome =
-    presentation.format === 'PDF'
-      ? await renderPdfToSlideImages(presentation.filePath, renderDir)
-      : await renderPptxToSlideImages(presentation.filePath, renderDir);
-  const renderedAt = Date.now();
-  const nextSlides =
-    outcome.slideCount > 0
-      ? mergeRenderedSlides(presentation.slides, presentation.id, outcome.slideCount, renderedAt)
-      : presentation.slides.map(slide => ({ ...slide, imageUrl: undefined }));
-
-  const updated: PptxPresentation = {
-    ...presentation,
-    slides: nextSlides,
-    renderEngine: outcome.engine,
-    renderWarning: outcome.warning,
-    renderedAt,
-  };
-  return pptxRepo.savePresentation(updated);
 }
 
 async function handleIngest(request: Request, _targetUrl: URL, pptxRepo: PptxRepository): Promise<Response> {
@@ -118,7 +79,7 @@ async function handleIngest(request: Request, _targetUrl: URL, pptxRepo: PptxRep
     }
 
     const saved = pptxRepo.savePresentation(extracted, rawBytes);
-    const finalDeck = isPdf ? saved : await renderDeckSlidesInPlace(pptxRepo, saved);
+    const finalDeck = isPdf ? saved : await renderDeckSlidesCoordinated(pptxRepo, saved);
     return jsonResponse({ ok: true, data: finalDeck }, 201);
   } catch (error: unknown) {
     return jsonResponse({ ok: false, error: errorMessage(error, 'Falha ao ingerir arquivo PPTX/PDF') }, 400);
@@ -138,15 +99,32 @@ async function handleRerender(request: Request, _targetUrl: URL, pptxRepo: PptxR
     if (!deck.filePath || !existsSync(deck.filePath)) {
       return jsonResponse({ ok: false, error: 'Arquivo original da apresentação não encontrado em disco' }, 404);
     }
-    const rerendered = await renderDeckSlidesInPlace(pptxRepo, deck);
+    const rerendered = await renderDeckSlidesCoordinated(pptxRepo, deck, { forceRefreshCapabilities: true });
     return jsonResponse({ ok: true, data: rerendered });
   } catch (error: unknown) {
-    return jsonResponse({ ok: false, error: errorMessage(error, 'Falha ao re-renderizar apresentação') }, 500);
+    logger.warn({ err: error }, 'Erro no endpoint /api/pptx/rerender');
+    return jsonResponse({ ok: false, error: formatPptxIoError(error, 'Falha ao re-renderizar apresentação.') }, 500);
+  }
+}
+
+async function handleRerenderBatch(request: Request, _targetUrl: URL, pptxRepo: PptxRepository): Promise<Response> {
+  try {
+    const rawBody = await request.json().catch(() => ({}));
+    const parsed = PptxRerenderBatchRequestSchema.safeParse(rawBody);
+    const mode = parsed.success ? parsed.data.mode : 'pending';
+    const queued = await enqueuePptxBatchRerender(pptxRepo, mode);
+    return jsonResponse({ ok: true, data: queued }, 202);
+  } catch (error: unknown) {
+    logger.warn({ err: error }, 'Erro no endpoint /api/pptx/rerender-batch');
+    return jsonResponse(
+      { ok: false, error: formatPptxIoError(error, 'Falha ao iniciar re-renderização em lote.') },
+      500,
+    );
   }
 }
 
 async function handleCapabilities(): Promise<Response> {
-  const capabilities = await detectPptxRenderCapabilities();
+  const capabilities = await detectPptxRenderCapabilities(true);
   return jsonResponse({ ok: true, data: capabilities });
 }
 
@@ -254,14 +232,31 @@ async function handleDeleteBatch(request: Request, _targetUrl: URL, pptxRepo: Pp
  * Dispara varredura e re-renderização não-bloqueante dos decks `.pptx`/`.pdf` no startup do daemon.
  *
  * @param pptxRepo - Repositório de apresentações PPTX/PDF.
+ * @param publishProgress - Publicador opcional de eventos `PPTX_RENDER_PROGRESS` via WebSocket.
  */
-export function triggerStartupPptxSync(pptxRepo: PptxRepository): void {
-  void syncPptxLibraryFromDisk(pptxRepo, deck => renderDeckSlidesInPlace(pptxRepo, deck));
+export function triggerStartupPptxSync(
+  pptxRepo: PptxRepository,
+  publishProgress?: (progress: PptxRenderProgress) => void,
+): void {
+  if (publishProgress) {
+    setPptxRenderProgressPublisher(publishProgress);
+  }
+  void enqueuePptxBatchRerender(pptxRepo, 'pending').catch((error: unknown) => {
+    logger.warn({ err: error }, 'Falha no sync inicial de decks PPTX/PDF');
+  });
 }
 
 async function handleRescan(_request: Request, _targetUrl: URL, pptxRepo: PptxRepository): Promise<Response> {
-  await syncPptxLibraryFromDisk(pptxRepo, deck => renderDeckSlidesInPlace(pptxRepo, deck));
-  return jsonResponse({ ok: true, data: { decks: pptxRepo.listAll(), folders: pptxRepo.listFolders() } });
+  const queued = await enqueuePptxBatchRerender(pptxRepo, 'pending');
+  return jsonResponse({
+    ok: true,
+    data: {
+      decks: pptxRepo.listAll(),
+      folders: pptxRepo.listFolders(),
+      queuedIds: queued.queuedIds,
+      total: queued.total,
+    },
+  });
 }
 
 const EXACT_ROUTES: Record<string, PptxRouteHandler> = {
@@ -269,6 +264,7 @@ const EXACT_ROUTES: Record<string, PptxRouteHandler> = {
   'GET /api/pptx/capabilities': () => handleCapabilities(),
   'POST /api/pptx/ingest': handleIngest,
   'POST /api/pptx/rerender': handleRerender,
+  'POST /api/pptx/rerender-batch': handleRerenderBatch,
   'POST /api/pptx/rename': handleRename,
   'GET /api/pptx/folders': (_req, _url, repo) => jsonResponse({ ok: true, data: repo.listFolders() }),
   'POST /api/pptx/folders': handleCreateFolder,

@@ -68,7 +68,7 @@
 2. **PPTX/PDF Decks (Convert-Once High Fidelity):**
    - Uploading a `.pptx` extracts text metadata via OpenXML and runs serialized convert-once rasterization (`PowerPoint COM` → `LibreOffice Headless + mutool/pdftoppm/gs` → explicit `text_fallback`).
    - Rendered slides (PPTX and client-rendered PDFs) are stored under `assets/media/files/.renders/<deckId>/` and streamed via `GET /api/pptx/slides/:deckId/:slideIndex`.
-   - Fallback decks display an amber warning in `PptxDeckRow` and `PptxWorkspacePanel` with a **Re-renderizar** action (`POST /api/pptx/rerender`), and detected engines are reported in `DiagnosticsModal` (`GET /api/pptx/capabilities`).
+   - Fallback decks display an amber warning badge with accessible tooltip in `PptxDeckRow` and a non-technical banner in `PptxFallbackBanner` with **Como resolver**, **Baixar LibreOffice** (via `openExternalUrl` / Tauri `open_external_url`), and **Re-renderizar** (`POST /api/pptx/rerender`), while `PptxFilesToolbar` provides batch **Re-renderizar Pendentes** / **Reprocessar Tudo** (`POST /api/pptx/rerender-batch`) streaming live `PPTX_RENDER_PROGRESS` updates. Detected engines are reported in `DiagnosticsModal` (`GET /api/pptx/capabilities`, refreshing cache on request).
    - Single-clicking a deck shows slide thumbnails in the center Workspace without changing the live output; double-clicking a deck opens it in the Workspace and immediately projects its first slide (`mode: 'PPTX'`, `slideIndex: 0`), mirroring Holyrics parity (`BR-OPS-01`). Clicking any slide in the Workspace or Live Slide Strip projects it.
 
 ---

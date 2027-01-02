@@ -31,6 +31,7 @@ interface PptxRenderOutcome {
 
 interface RenderPptxOptions {
   timeoutMs?: number;
+  forceRefreshCapabilities?: boolean;
 }
 
 let renderQueueTail: Promise<void> = Promise.resolve();
@@ -247,9 +248,43 @@ async function renderWithLibreOffice(
     return slideCount > 0 ? slideCount : null;
   } finally {
     if (existsSync(tempRoot)) {
-      rmSync(tempRoot, { recursive: true, force: true });
+      rmSync(tempRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
     }
   }
+}
+
+/**
+ * Renderiza `.pptx` sem adquirir a fila global (para uso exclusivo dentro do coordenador já enfileirado).
+ *
+ * @param pptxDiskPath - Caminho absoluto do arquivo `.pptx`.
+ * @param outputDir - Diretório de saída para as imagens PNG.
+ * @param options - Opções de timeout e refresh de capabilities.
+ * @returns Resultado da renderização com motor e contagem de slides.
+ */
+export async function renderPptxToSlideImagesUnlocked(
+  pptxDiskPath: string,
+  outputDir: string,
+  options: RenderPptxOptions = {},
+): Promise<PptxRenderOutcome> {
+  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const capabilities = await detectPptxRenderCapabilities(Boolean(options.forceRefreshCapabilities));
+
+  if (capabilities.powerpointAvailable) {
+    const count = await renderWithPowerPointCom(pptxDiskPath, outputDir, timeoutMs);
+    if (count !== null) {
+      return { engine: 'powerpoint_com', slideCount: count };
+    }
+  }
+
+  if (capabilities.libreofficeAvailable && capabilities.pdfRasterizer !== 'none') {
+    const count = await renderWithLibreOffice(pptxDiskPath, outputDir, capabilities.pdfRasterizer, timeoutMs);
+    if (count !== null) {
+      return { engine: 'libreoffice_pdf', slideCount: count };
+    }
+  }
+
+  logger.warn({ pptxDiskPath, capabilities }, FALLBACK_WARNING);
+  return { engine: 'text_fallback', slideCount: 0, warning: FALLBACK_WARNING };
 }
 
 /**
@@ -257,7 +292,7 @@ async function renderWithLibreOffice(
  *
  * @param pptxDiskPath - Caminho absoluto do arquivo `.pptx` salvo em disco.
  * @param outputDir - Diretório de destino para os arquivos `slide-NNN.png`.
- * @param options - Opções de timeout da conversão.
+ * @param options - Opções de timeout e atualização de capabilities.
  * @returns Motor efetivo utilizado, total de slides exportados e aviso opcional em fallback.
  */
 export async function renderPptxToSlideImages(
@@ -265,43 +300,56 @@ export async function renderPptxToSlideImages(
   outputDir: string,
   options: RenderPptxOptions = {},
 ): Promise<PptxRenderOutcome> {
-  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
-
-  return enqueuePptxRenderTask(async () => {
-    const capabilities = await detectPptxRenderCapabilities();
-
-    if (capabilities.powerpointAvailable) {
-      const count = await renderWithPowerPointCom(pptxDiskPath, outputDir, timeoutMs);
-      if (count !== null) {
-        return { engine: 'powerpoint_com', slideCount: count };
-      }
-    }
-
-    if (capabilities.libreofficeAvailable && capabilities.pdfRasterizer !== 'none') {
-      const count = await renderWithLibreOffice(pptxDiskPath, outputDir, capabilities.pdfRasterizer, timeoutMs);
-      if (count !== null) {
-        return { engine: 'libreoffice_pdf', slideCount: count };
-      }
-    }
-
-    logger.warn({ pptxDiskPath, capabilities }, FALLBACK_WARNING);
-    return {
-      engine: 'text_fallback',
-      slideCount: 0,
-      warning: FALLBACK_WARNING,
-    };
-  });
+  return enqueuePptxRenderTask(() => renderPptxToSlideImagesUnlocked(pptxDiskPath, outputDir, options));
 }
 
 const PDF_FALLBACK_WARNING =
   'Nenhum rasterizador PDF (mutool, pdftoppm ou Ghostscript) disponível no servidor. Abra o arquivo para renderizar via PDF.js.';
 
 /**
+ * Rasteriza `.pdf` sem adquirir a fila global (para uso exclusivo dentro do coordenador já enfileirado).
+ *
+ * @param pdfDiskPath - Caminho absoluto do arquivo `.pdf`.
+ * @param outputDir - Diretório de saída para as imagens PNG.
+ * @param options - Opções de timeout e refresh de capabilities.
+ * @returns Resultado da rasterização com motor e contagem de slides.
+ */
+export async function renderPdfToSlideImagesUnlocked(
+  pdfDiskPath: string,
+  outputDir: string,
+  options: RenderPptxOptions = {},
+): Promise<PptxRenderOutcome> {
+  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const capabilities = await detectPptxRenderCapabilities(Boolean(options.forceRefreshCapabilities));
+  if (capabilities.pdfRasterizer === 'none') {
+    logger.warn({ pdfDiskPath }, PDF_FALLBACK_WARNING);
+    return { engine: 'text_fallback', slideCount: 0, warning: PDF_FALLBACK_WARNING };
+  }
+  mkdirSync(outputDir, { recursive: true });
+  const rasterArgs = buildRasterizerArgs(capabilities.pdfRasterizer, pdfDiskPath, outputDir);
+  if (!rasterArgs) {
+    return { engine: 'text_fallback', slideCount: 0, warning: PDF_FALLBACK_WARNING };
+  }
+  const rasterResult = await runProcessWithTimeout(rasterArgs, timeoutMs);
+  if (rasterResult.timedOut || rasterResult.exitCode !== 0) {
+    logger.warn(
+      { exitCode: rasterResult.exitCode, timedOut: rasterResult.timedOut, stderr: rasterResult.stderr },
+      'Rasterizador PDF direto falhou',
+    );
+    return { engine: 'text_fallback', slideCount: 0, warning: PDF_FALLBACK_WARNING };
+  }
+  const slideCount = normalizeExportedSlides(outputDir, /^page-(\d+)\.png$/i);
+  return slideCount > 0
+    ? { engine: 'libreoffice_pdf', slideCount }
+    : { engine: 'text_fallback', slideCount: 0, warning: PDF_FALLBACK_WARNING };
+}
+
+/**
  * Rasteriza diretamente um arquivo `.pdf` em imagens PNG usando `mutool`, `pdftoppm` ou `gs`.
  *
  * @param pdfDiskPath - Caminho absoluto do arquivo PDF em disco.
  * @param outputDir - Diretório de saída para as imagens PNG.
- * @param options - Opções opcionais de timeout de renderização.
+ * @param options - Opções opcionais de timeout e atualização de capabilities.
  * @returns Resultado com motor utilizado e quantidade de slides gerados.
  */
 export async function renderPdfToSlideImages(
@@ -309,29 +357,5 @@ export async function renderPdfToSlideImages(
   outputDir: string,
   options: RenderPptxOptions = {},
 ): Promise<PptxRenderOutcome> {
-  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
-  return enqueuePptxRenderTask(async () => {
-    const capabilities = await detectPptxRenderCapabilities();
-    if (capabilities.pdfRasterizer === 'none') {
-      logger.warn({ pdfDiskPath }, PDF_FALLBACK_WARNING);
-      return { engine: 'text_fallback', slideCount: 0, warning: PDF_FALLBACK_WARNING };
-    }
-    mkdirSync(outputDir, { recursive: true });
-    const rasterArgs = buildRasterizerArgs(capabilities.pdfRasterizer, pdfDiskPath, outputDir);
-    if (!rasterArgs) {
-      return { engine: 'text_fallback', slideCount: 0, warning: PDF_FALLBACK_WARNING };
-    }
-    const rasterResult = await runProcessWithTimeout(rasterArgs, timeoutMs);
-    if (rasterResult.timedOut || rasterResult.exitCode !== 0) {
-      logger.warn(
-        { exitCode: rasterResult.exitCode, timedOut: rasterResult.timedOut, stderr: rasterResult.stderr },
-        'Rasterizador PDF direto falhou',
-      );
-      return { engine: 'text_fallback', slideCount: 0, warning: PDF_FALLBACK_WARNING };
-    }
-    const slideCount = normalizeExportedSlides(outputDir, /^page-(\d+)\.png$/i);
-    return slideCount > 0
-      ? { engine: 'libreoffice_pdf', slideCount }
-      : { engine: 'text_fallback', slideCount: 0, warning: PDF_FALLBACK_WARNING };
-  });
+  return enqueuePptxRenderTask(() => renderPdfToSlideImagesUnlocked(pdfDiskPath, outputDir, options));
 }

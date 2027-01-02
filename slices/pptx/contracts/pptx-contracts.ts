@@ -58,3 +58,31 @@ export const PptxPresentationSchema = z.object({
 
 /** Tipo inferido de uma apresentação completa (deck de slides). */
 export type PptxPresentation = z.infer<typeof PptxPresentationSchema>;
+
+/** Status de progresso da fila serializada de renderização PPTX/PDF. */
+const PptxRenderStatusSchema = z.enum(['idle', 'rendering', 'completed', 'failed']);
+
+/** Payload em tempo real emitido via WebSocket (`PPTX_RENDER_PROGRESS`). */
+export const PptxRenderProgressSchema = z.object({
+  status: PptxRenderStatusSchema,
+  activeDeckId: z.string().nullable(),
+  activeDeckTitle: z.string().nullable(),
+  currentSlide: z.number().int().min(0),
+  totalSlides: z.number().int().min(0),
+  completedDecks: z.number().int().min(0),
+  totalDecks: z.number().int().min(0),
+  queueRemaining: z.number().int().min(0),
+  queuedDeckIds: z.array(z.string()),
+  error: z.string().optional(),
+});
+
+/** Tipo inferido do evento de progresso de renderização PPTX/PDF. */
+export type PptxRenderProgress = z.infer<typeof PptxRenderProgressSchema>;
+
+/** Modo de re-renderização em lote de apresentações PPTX/PDF. */
+export const PptxRerenderBatchRequestSchema = z.object({
+  mode: z.enum(['pending', 'all']).default('pending'),
+});
+
+/** Tipo inferido da requisição de re-renderização em lote. */
+export type PptxRerenderBatchRequest = z.infer<typeof PptxRerenderBatchRequestSchema>;

@@ -55,8 +55,11 @@ function DeckCoverThumb({ deck, isRerendering }: { deck: PptxPresentation; isRer
     );
   }
 
-  return <Presentation className="h-5 w-5 text-muted-foreground" strokeWidth={1.5} />;
+  return <Presentation className="h-5 w-5 text-muted-foreground" />;
 }
+
+const FALLBACK_BADGE_TOOLTIP =
+  'Renderizado apenas como texto. Instale o LibreOffice gratuito para ver miniaturas e slides com visual fiel.';
 
 /**
  * Renderiza um card interativo com miniatura do primeiro slide, consistente com `MediaGridCard`.
@@ -140,18 +143,26 @@ export function PptxDeckRow({
       className="group relative flex flex-col overflow-hidden"
     >
       <Surface tone="canvas" overflow="hidden" className="relative flex h-20 w-full items-center justify-center">
-        <DeckCoverThumb deck={deck} isRerendering={isRerendering} />
+        <DeckCoverThumb key={deck.slides[0]?.imageUrl ?? 'none'} deck={deck} isRerendering={isRerendering} />
 
         <Surface
           tone="canvas-subtle"
           radius="md"
           padding="xs"
           gap="xs"
-          className="pointer-events-none absolute top-1 left-1 z-10 flex items-center"
-          aria-hidden="true"
+          className="absolute top-1 left-1 z-10 flex items-center"
         >
-          <Presentation className="h-3 w-3 text-foreground" />
-          {isTextFallback && <AlertTriangle className="h-3 w-3 text-warning-foreground" />}
+          <Presentation className="h-3 w-3 text-foreground" aria-hidden="true" />
+          {isTextFallback && (
+            <span
+              title={FALLBACK_BADGE_TOOLTIP}
+              aria-label={FALLBACK_BADGE_TOOLTIP}
+              data-testid="pptx-fallback-badge"
+              className="inline-flex cursor-help items-center"
+            >
+              <AlertTriangle className="h-3 w-3 text-warning-foreground" aria-hidden="true" />
+            </span>
+          )}
         </Surface>
 
         {(isFrozenDeck || isDeckSelected) && (

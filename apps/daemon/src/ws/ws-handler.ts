@@ -150,6 +150,22 @@ export function createWebSocketHandler(params: WebSocketHandlerParams) {
     },
 
     /**
+     * Publica progresso em tempo real da fila de renderização PPTX/PDF (`PPTX_RENDER_PROGRESS`).
+     *
+     * @param progress - Snapshot atual de deck/slide e fila pendente.
+     */
+    publishPptxRenderProgress(progress: unknown) {
+      if (!boundServer) return;
+      boundServer.publish(
+        'screen-state',
+        JSON.stringify({
+          type: 'PPTX_RENDER_PROGRESS',
+          progress,
+        }),
+      );
+    },
+
+    /**
      * Vincula a emissão de novos estados da FSM, StageEngine e DisplayRepository ao pub/sub do Bun.
      *
      * @param serverInstance - Instância ativa do servidor Bun.

@@ -4,6 +4,7 @@
  */
 
 import type { PptxPresentation } from '../../contracts/pptx-contracts';
+import { comparePptxDecks, comparePptxNames } from '../../contracts/pptx-sort-helpers';
 import type { FolderPreviewEntry } from '@slices/media/ui/types/folder-preview-types';
 import { pptxService, encodeFileToBase64 } from '../services/pptx-service';
 import { renderPdfFileToPresentation } from '../utils/pdf-renderer';
@@ -46,7 +47,7 @@ export function computeImmediateChildFolders(folders: string[], currentFolder: s
     const rest = folder.slice(prefix.length);
     if (rest && !rest.includes('/')) children.add(folder);
   }
-  return Array.from(children).sort();
+  return Array.from(children).sort(comparePptxNames);
 }
 
 /**
@@ -63,11 +64,13 @@ export function filterPptxDecks(
   searchQuery: string,
 ): PptxPresentation[] {
   const query = searchQuery.toLowerCase();
-  return decks.filter(deck => {
-    const deckFolder = deck.folder || '';
-    if (!query && deckFolder !== currentFolder) return false;
-    return !query || deck.title.toLowerCase().includes(query) || deck.filename.toLowerCase().includes(query);
-  });
+  return decks
+    .filter(deck => {
+      const deckFolder = deck.folder || '';
+      if (!query && deckFolder !== currentFolder) return false;
+      return !query || deck.title.toLowerCase().includes(query) || deck.filename.toLowerCase().includes(query);
+    })
+    .sort(comparePptxDecks);
 }
 
 /**

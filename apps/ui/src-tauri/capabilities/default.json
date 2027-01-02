@@ -49,6 +49,7 @@
     "allow-write-text-file",
     "allow-is-devtools-available",
     "allow-open-devtools",
+    "allow-open-external-url",
     "allow-open-logs-folder",
     "allow-list-monitor-names",
     "allow-show-projector-on-secondary"

@@ -18,6 +18,9 @@ import { PptxFilesToolbar } from './PptxFilesToolbar';
 import { PptxDeckRow } from './PptxDeckRow';
 import { PptxFilesStatusView } from './PptxFilesStatusView';
 import { PptxPreviewModal } from './PptxPreviewModal';
+import { PptxRenderProgressBar } from './PptxRenderProgressBar';
+import { pptxRenderProgressStore } from '../store/pptx-render-progress-store';
+import { useSyncExternalStore } from 'react';
 import { collectPptxFolderPreviews } from '../hooks/pptx-files-helpers';
 import { FolderPreviewCard } from '@slices/media/ui/components/FolderPreviewCard';
 
@@ -40,6 +43,7 @@ export function PptxFilesPanel({
 }: PptxFilesPanelProps) {
   const { fileInputRef, scrollContainerRef, ...controller } = usePptxFilesController();
   const previewDeck = useSignal<PptxPresentation | null>(null);
+  const renderProgress = useSyncExternalStore(pptxRenderProgressStore.subscribe, pptxRenderProgressStore.getSnapshot);
   const isEmpty = controller.immediateChildFolders.length === 0 && controller.filteredDecks.length === 0;
 
   return (
@@ -79,6 +83,8 @@ export function PptxFilesPanel({
           onClearSelection: controller.clearSelection,
         }}
       />
+
+      <PptxRenderProgressBar />
 
       <ScrollArea
         viewportRef={scrollContainerRef}
@@ -165,7 +171,11 @@ export function PptxFilesPanel({
                     <PptxDeckRow
                       deck={deck}
                       isDeckSelected={controller.isSelected(deck.id)}
-                      isRerendering={controller.rerenderingDeckId === deck.id}
+                      isRerendering={
+                        controller.rerenderingDeckId === deck.id ||
+                        renderProgress.activeDeckId === deck.id ||
+                        renderProgress.queuedDeckIds.includes(deck.id)
+                      }
                       selectedIds={controller.selectedIds}
                       filteredDecks={controller.filteredDecks}
                       isMarqueeActive={controller.isMarqueeActive}

@@ -117,6 +117,17 @@ describe('findDecksNeedingRerender', () => {
 
     const pending = findDecksNeedingRerender(fakeRepo, { hasRealPptxRenderer: true });
     expect(pending.map(deck => deck.id)).toEqual(['deck-no-date', 'deck-fallback']);
+
+    const fallbackNoImages: PptxPresentation = {
+      ...fallbackDeck,
+      id: 'deck-fallback-no-img',
+      slides: [{ index: 0, title: 'S1', textLines: ['S1'] }],
+    };
+    const noEngineRepo = {
+      getFilesDirectory: () => rootDir,
+      listAll: () => [healthyDeck, fallbackNoImages],
+    } as unknown as PptxRepository;
+    expect(findDecksNeedingRerender(noEngineRepo, { hasRealPptxRenderer: false })).toEqual([]);
   });
 });
 

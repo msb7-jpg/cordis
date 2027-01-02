@@ -134,4 +134,4 @@ wsHandler.bindFsm(server);
 bindFsmLifecycle({ fsm, songRepo, songHistoryRepo, dagRunner, logger });
 bindRuntimeState(paths.dataDir, server.port ?? PORT);
 logger.info({ port: server.port ?? PORT, url: `http://localhost:${server.port ?? PORT}` }, 'Daemon Cordis ativo');
-triggerStartupPptxSync(pptxRepo);
+triggerStartupPptxSync(pptxRepo, progress => wsHandler.publishPptxRenderProgress(progress));

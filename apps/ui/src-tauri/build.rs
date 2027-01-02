@@ -7,6 +7,7 @@ fn main() {
             "write_text_file",
             "is_devtools_available",
             "open_devtools",
+            "open_external_url",
             "open_logs_folder",
             "list_monitor_names",
             "show_projector_on_secondary",

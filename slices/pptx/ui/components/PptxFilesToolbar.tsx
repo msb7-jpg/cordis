@@ -13,6 +13,7 @@ import { Surface } from '@ui/components/ui/surface';
 import { LibrarySelectionBar } from '@slices/media/ui/components/LibrarySelectionBar';
 import { MediaFolderBreadcrumbs } from '@slices/media/ui/components/MediaFolderBreadcrumbs';
 import type { PptxFilesToolbarActions, PptxFilesToolbarState } from '../types/pptx-files-types';
+import { PptxBatchRerenderMenu } from './PptxBatchRerenderMenu';
 
 /** Propriedades da barra de ferramentas do painel de arquivos PPTX/PDF. */
 interface PptxFilesToolbarProps {
@@ -72,11 +73,11 @@ export function PptxFilesToolbar({ state, actions }: PptxFilesToolbarProps) {
             <RefreshButton
               variant="secondary"
               size="icon-sm"
-              strokeWidth={1.75}
               onClick={onRescan}
               title="Atualizar / Reescanear Pasta"
               aria-label="Atualizar Pasta"
             />
+            <PptxBatchRerenderMenu />
 
             <FileInput
               ref={fileInputRef}
