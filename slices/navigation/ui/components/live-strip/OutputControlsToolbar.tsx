@@ -33,8 +33,7 @@ export function OutputControlsToolbar({ outputControl, onToggleOutputControl }: 
         {OUTPUT_CONTROLS.map(control => {
           const Icon = control.icon;
           const isActive = outputControl[control.id];
-          const isBlackout = control.id === 'blackout';
-          const variant = isActive ? (isBlackout ? 'destructive-solid' : 'subtle') : 'secondary';
+          const variant = isActive ? 'subtle' : 'secondary';
           const tooltipText = `${control.label} (${control.kbd})`;
 
           return (

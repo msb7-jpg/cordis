@@ -49,7 +49,7 @@ export function BroadcastStyleModal({ isOpen, onClose }: BroadcastStyleModalProp
   const { draft, saveStatus, updateDraft, resetDefaults, saveSettings } = useBroadcastStyleDraft(isOpen);
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="2xl" height="fixed-md" testId="broadcast-style-modal">
+    <Modal isOpen={isOpen} onClose={onClose} size="2xl" height="content" testId="broadcast-style-modal">
       <ModalHeader icon={<Palette className="h-4 w-4" />} title="Estilo das Legendas ao Vivo" onClose={onClose} />
 
       <ModalBody padding="none" className="min-h-0 flex-1 overflow-hidden">
