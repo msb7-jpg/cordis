@@ -46,6 +46,20 @@
       - Usar `rmSync` com retry (`maxRetries: 5`, `retryDelay: 100`) e fallback gracioso de limpeza de arquivos se o diretório raiz estiver bloqueado temporariamente.
       - Sanitizar erros de I/O no endpoint `/api/pptx/rerender` para retornar mensagens amigáveis em português em vez do stack trace cru do Node/Bun.
 
+- [ ] **Feedback em tempo real e re-renderização em lote para apresentações PPTX/PDF**
+    - **Sintoma / Problema de UX:**
+        - Ao clicar no botão "Re-renderizar" (ou ao disparar um rescan após instalar o PowerPoint/LibreOffice), a interface não exibe nenhum feedback em tempo real sobre o progresso: não mostra quantos arquivos estão na fila, qual slide está sendo processado, nem coloca os cards correspondentes na grade em um estado visual de loading/processamento.
+        - O botão de re-renderizar no banner age apenas sobre o arquivo selecionado no momento, dando a impressão de que o sistema "não re-renderizou todos os arquivos de uma vez só", deixando o operador confuso sobre se os outros 40+ arquivos estão sendo processados em segundo plano ou se precisam ser acionados manualmente um a um.
+    - **Diagnóstico Arquitetural:**
+        - O daemon processa arquivos na fila serializada `enqueuePptxRenderTask` com concorrência = 1 (para evitar que múltiplas instâncias do PowerPoint/LibreOffice colidam e travem a CPU do sistema).
+        - No entanto, a UI não recebe eventos em tempo real do progresso da fila: o sync roda silenciosamente no daemon e o frontend só atualiza se invalidar a query do TanStack Query ou recarregar a página.
+        - Não existe ação na UI de "Re-renderizar Todos os Pendentes" nem barra de progresso global.
+    - **Melhorias Necessárias:**
+        1. **Estado de Loading nos Cards (`PptxDeckRow.tsx`):** Exibir spinner / skeleton e badge de processamento nos cards cujos slides estão sendo rasterizados no momento.
+        2. **Feedback de Progresso em Tempo Real:** Emitir eventos via WebSocket do daemon (`PPTX_RENDER_PROGRESS` com `{ deckId, currentSlide, totalSlides, queueRemaining }`) ou barra de progresso no topo da aba de Arquivos (ex: *"Renderizando apresentação 3 de 44..."*).
+        3. **Ação de Re-renderização em Lote:** Adicionar botão na toolbar de Arquivos para "Re-renderizar Pendentes" / "Reprocessar Tudo", permitindo reprocessar todo o acervo com feedback transparente.
+
+
 - [ ] **Ocultar botão `Inspecionar` (DevTools) quando indisponível (`DiagnosticsModal.tsx`)**
     - **Sintoma:** No modal "Diagnóstico & Sobre o Cordis", o botão `>_ Inspecionar` aparece visível porém desabilitado em builds de produção, exibindo o tooltip *"DevTools indisponível nesta build de produção"*.
     - **Correção:** Se o DevTools não estiver disponível no ambiente/build atual (`!isDevtoolsAvailable`), ocultar o botão completamente (`return null`) para não exibir controles mortos que não têm utilidade para o usuário final.
