@@ -37,17 +37,11 @@ export function AspectFitFrame({
       ? 'rounded-xl ring-1 ring-border-strong shadow-2xl shadow-scrim/60 bg-scrim'
       : 'rounded-lg border border-border bg-scrim';
 
-  const stagePadding = bezel === 'studio' ? 'p-4' : '';
-
   return (
     <div
       data-slot="aspect-fit-stage"
       style={{ containerType: 'size', ...style }}
-      className={cn(
-        'relative flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden',
-        stagePadding,
-        className,
-      )}
+      className={cn('relative flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden', className)}
       {...props}
     >
       <div
