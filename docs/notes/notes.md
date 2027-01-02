@@ -5,23 +5,37 @@
 - [ ] **Bordas arredondadas na janela do Linux (AppImage)**
     - Adiado até testar transparência/sombra em um Linux AppImage real (`decorations: false` sem `transparent: true`).
 
-tive o seguinte erro ao ligar o cronometro na tela, notificação de erro -> CLI desativada. Ative em Ferramentas → Linha de Comando (CLI).
-![](cli-disabled-error.png)
+- [ ] **Novo design do modal de Tipografia do Tema da Projeção**
+    - **Referência Visual:**
+      ![](new-tipograpghy-modal.png)
+    - **Especificação de Layout & Funcionalidades:**
+      - **Header:** Ícone de tema + "Tema da Projeção", com tabs segmentadas `[Fundos] [Tipografia]` e botão de fechar `✕`.
+      - **Coluna Esquerda (Prévia da Projeção 16:9):**
+        - Card de preview da projeção ao vivo via `<ProjectorScreen>` com badge `16:9` e texto de amostra (*"Grandioso és Tu, meu Deus / Em todo o tempo fiel"*).
+        - Guias de margem segura pontilhadas com botão toggle `[Guias de margem]`.
+        - Seletor rápido de densidade de texto com botões `[2 linhas] [4 linhas] [Versículo]` para testar a renderização com diferentes volumes de texto.
+      - **Coluna Direita (Controles de Tipografia):**
+        - **Fonte Padrão:** Select/dropdown com fontes instaladas/padrão (`Inter (Padrão)`).
+        - **Grid de 2 colunas:**
+          - *Alinhamento Vertical:* Select (`Superior`, `Centralizado`, `Inferior`).
+          - *Cor do Texto:* Seletor com swatch de cor e código HEX (`#FFFFFF`).
+        - **Tamanho do Texto:** Slider proporcional com indicador percentual (`100%`).
+        - **Margem Segura Padrão:** Slider com indicador percentual (`3%`).
+        - **Peso (Negrito):** `SegmentedControl` com `[Normal] [Semi] [Bold]`.
+      - **Rodapé do Modal:**
+        - Botão ghost à esquerda: `"Restaurar Padrões"`.
+        - Ações à direita: botão `"Fechar"` e botão de destaque/accent `"Salvar Tema Global"`.
 
-nao entendi a causa do erro dado que nao sao independentes? pq a cli atrapalha essa funcao?
+- [ ] **Ordenação não-determinística na lista de arquivos (`PptxFilesPanel`) ao recarregar**
+    - **Sintoma:** Ao recarregar a tela ou reiniciar o app, a listagem dos arquivos/apresentações na aba de Arquivos não mantém uma ordem estável e determinística, alternando entre duas ordenações distintas a cada refresh.
+    - **Causa Provável & Investigação:**
+      - No daemon (`pptx-disk-scanner.ts`), a descoberta de arquivos em disco utiliza `readdirSync` recursivo sem ordenação prévia antes de registrar os decks.
+      - No repositório (`pptx-repository.ts`), a listagem depende da ordem de inserção do array em memória / disco `pptx-decks.json`.
+      - No hook de frontend (`usePptxFilesController.ts`), a ordenação secundária ou agrupamento de pastas pode estar sem critério de desempate explícito.
+    - **Correção Necessária:**
+      - Padronizar ordenação alfabética determinística com `localeCompare` natural (insensível a maiúsculas/minúsculas e acentos) por nome de arquivo/título no backend e garantir estabilidade de chave na UI.
 
-![](responsivity-breaking-in-actions.png)
-aqui embaixo tb ta quebrando, queria um comportamento similar a em media grid actions que fica so o icone e o texto desaparece
 
-![](slide-resolution-off.png) -> basicamente o slide ta ocuoando toda largura, ele deveria seguir o mesmo padrao visual das iamgens, audios e tal, e ele ta ficando em uma linha so, ao inves do layout igual ao dos outros, pq isso ta fazendo
-
-outro bug que achei ja estar resolvido, do estado dos modais nao ser resetado, basicamente acontece por exemplo no modal da tela de automações, e clico no modal nested do obs de configurar, e aperto esc, e dps volto pra tela de automações, o mesmo nested modal vai estar aberto 
-
-![](scroll-not-going-to-end.png) basicamente ele nao mostra o item até o fim qd dou scroll nesse modal das uatomações tb
-
-arrastar um arquivo de outra tela por exemplo meu explorador de rquivos para o media grid actions nao esta funcionando, preicsamos entender o pq para corrigir
-
-notei que a ordem dos itens nos arquivos espeficiamente ao recarregar, nao ta sendo deterministica, ta alterando entre duas ordens
 
 - [ ] **Melhorar UX e clareza para arquivos PPTX em modo Fallback (`text_fallback`)**
     - **Sintoma / Dúvida do Usuário:**
