@@ -109,9 +109,9 @@ export function useProjectionThemeDraft(isOpen: boolean, globalTheme: GlobalThem
     isSaving.value = true;
     try {
       await displayService.saveGlobalTheme(draft.value);
-      toast.success('Tema Global salvo e sincronizado.');
+      toast.success('Tema salvo e sincronizado.');
     } catch (error) {
-      toast.error('Falha ao salvar Tema Global', {
+      toast.error('Falha ao salvar Tema', {
         description: error instanceof Error ? error.message : 'Tente novamente.',
       });
     } finally {
