@@ -10,6 +10,8 @@ import { StatefulButton } from '@ui/components/ui/stateful-button';
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '@ui/components/ui/modal';
 import { PresencePanel } from '@ui/components/ui/motion/presence-primitives';
 import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
+import { Separator } from '@ui/components/ui/separator';
+import { Surface } from '@ui/components/ui/surface';
 import type { GlobalThemeConfig } from '../../contracts/projector-contracts';
 import { useProjectionThemeDraft } from '../hooks/useProjectionThemeDraft';
 import { ThemeBackgroundPicker } from './ThemeBackgroundPicker';
@@ -38,7 +40,11 @@ export function ProjectionThemeModal({ isOpen, onClose, globalTheme }: Projectio
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="2xl" height="fixed-lg" align="top" testId="projection-theme-modal">
       <ModalHeader
-        icon={<Paintbrush className="h-4 w-4" />}
+        icon={
+          <Surface tone="elevated" border="all" radius="md" padding="xs" className="flex items-center justify-center">
+            <Paintbrush className="h-4 w-4" />
+          </Surface>
+        }
         title="Tema da Projeção"
         onClose={onClose}
         actions={
@@ -105,9 +111,14 @@ export function ProjectionThemeModal({ isOpen, onClose, globalTheme }: Projectio
               />
             </div>
           ) : (
-            <div className="flex flex-col gap-5 text-xs">
-              <ThemeTypographyFields draft={draft} onUpdateDraft={updateDraft} />
-              <ThemeTypographyPreview draft={draft} />
+            <div className="grid grid-cols-1 items-stretch gap-6 text-xs lg:grid-cols-[minmax(0,1.25fr)_auto_minmax(0,1fr)] lg:gap-0">
+              <div className="min-w-0 lg:pr-5">
+                <ThemeTypographyPreview draft={draft} />
+              </div>
+              <Separator orientation="vertical" tone="subtle" className="hidden lg:block" />
+              <div className="min-w-0 lg:pl-5">
+                <ThemeTypographyFields draft={draft} onUpdateDraft={updateDraft} />
+              </div>
             </div>
           )}
         </PresencePanel>

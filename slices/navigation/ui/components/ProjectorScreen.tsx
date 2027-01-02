@@ -31,6 +31,8 @@ interface ProjectorScreenProps {
   config?: ProjectorDisplayConfig;
   globalTheme?: GlobalThemeConfig | null;
   isPreview?: boolean;
+  /** Exibe moldura pontilhada indicando a margem segura proporcional à largura do estágio (apenas em preview). */
+  showSafeAreaGuide?: boolean;
 }
 
 /**
@@ -43,6 +45,7 @@ export function ProjectorScreen({
   config = DEFAULT_PROJECTOR_CONFIG,
   globalTheme = null,
   isPreview = false,
+  showSafeAreaGuide = false,
 }: ProjectorScreenProps) {
   const { effectiveState, previewWrapperRef, previewScale } = useProjectorPreview(
     state,
@@ -122,6 +125,17 @@ export function ProjectorScreen({
       >
         {calibratedStage}
       </Surface>
+
+      {showSafeAreaGuide && (
+        <div
+          data-testid="safe-area-guide"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-30"
+          style={{ padding: `${effectiveConfig.safeAreaMarginPercent}%` }}
+        >
+          <Surface tone="transparent" border="dashed" radius="sm" className="h-full w-full" />
+        </div>
+      )}
 
       <FrostBorderOverlay isFrozen={state.outputControl.freeze} />
       <BlackoutOverlay

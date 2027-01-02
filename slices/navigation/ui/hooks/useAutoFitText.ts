@@ -27,6 +27,8 @@ interface UseAutoFitTextOptions {
   letterSpacing?: string;
   paragraphGapPx?: number;
   reservedVerticalPx?: number;
+  /** Família tipográfica ativa; alterações disparam recálculo do tamanho ótimo. */
+  fontFamily?: string;
 }
 
 const LINE_DELIMITER = '\u0000';
@@ -47,6 +49,7 @@ export function useAutoFitText(options: UseAutoFitTextOptions): { fontSize: numb
     letterSpacing = 'normal',
     paragraphGapPx = 8,
     reservedVerticalPx = 0,
+    fontFamily,
   } = options;
 
   const contentKey = content.join(LINE_DELIMITER);
@@ -139,6 +142,7 @@ export function useAutoFitText(options: UseAutoFitTextOptions): { fontSize: numb
     letterSpacing,
     paragraphGapPx,
     reservedVerticalPx,
+    fontFamily,
     fontSize,
     isReady,
     lastGeometry,

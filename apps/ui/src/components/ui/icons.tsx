@@ -103,6 +103,7 @@ import {
   Aperture as RawAperture,
   Flame as RawFlame,
   Square as RawSquare,
+  SquareDashed as RawSquareDashed,
   Terminal as RawTerminal,
   Timer as RawTimer,
   Trash2 as RawTrash2,
@@ -254,6 +255,7 @@ export const Snowflake = adaptIcon(RawSnowflake);
 export const Aperture = adaptIcon(RawAperture);
 export const Flame = adaptIcon(RawFlame);
 export const Square = adaptIcon(RawSquare);
+export const SquareDashed = adaptIcon(RawSquareDashed);
 export const Terminal = adaptIcon(RawTerminal);
 export const Timer = adaptIcon(RawTimer);
 export const Trash2 = adaptIcon(RawTrash2);

@@ -164,6 +164,7 @@ export function ForegroundTextDisplay({
     maxFontSize: layout.maxFontSize,
     lineHeightMultiplier: layout.lineHeightMultiplier,
     letterSpacing: config.letterSpacing,
+    fontFamily: config.fontFamily,
     paragraphGapPx: layout.isSongCover ? 0 : 8,
     reservedVerticalPx: hasReferenceBadge ? (isPreview ? 28 : 56) : 0,
   });

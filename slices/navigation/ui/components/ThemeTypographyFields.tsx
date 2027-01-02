@@ -1,13 +1,16 @@
 /**
  * @module slices/navigation/ui/components/ThemeTypographyFields
- * @description Controles rápidos de tipografia (fonte, tamanho, peso/bold, cor, alinhamento e margem) para o Tema Global.
+ * @description Controles de tipografia empilhados na coluna direita da aba Tipografia do Tema Global.
  */
 
+import { useSignal } from '@preact/signals-react';
 import { ColorInput } from '@ui/components/ui/color-input';
+import { Input } from '@ui/components/ui/input';
 import { Field, Label } from '@ui/components/ui/label';
 import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ui/components/ui/select';
 import { Slider } from '@ui/components/ui/slider';
+import { Surface } from '@ui/components/ui/surface';
 import type { GlobalThemeConfig } from '../../contracts/projector-contracts';
 import { PROJECTION_FONT_FAMILIES } from '../hooks/projector-presets';
 import { useSystemFontsQuery } from '../queries/display-queries';
@@ -16,6 +19,8 @@ interface FontSelectOption {
   label: string;
   value: string;
 }
+
+const HEX_COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
 
 function buildFontOptions(currentValue: string, systemFonts: string[]): FontSelectOption[] {
   const options: FontSelectOption[] = [...PROJECTION_FONT_FAMILIES];
@@ -52,14 +57,16 @@ interface ThemeTypographyFieldsProps {
 }
 
 /**
- * Renderiza controles simples de estilo de texto para projeção (fonte, tamanho, bold, cor, alinhamento e margem).
+ * Renderiza controles empilhados de tipografia (fonte, alinhamento, cor HEX, tamanho, margem e peso).
  */
 export function ThemeTypographyFields({ draft, onUpdateDraft }: ThemeTypographyFieldsProps) {
   const { data: systemFonts = [] } = useSystemFontsQuery();
   const fontOptions = buildFontOptions(draft.fontFamily, systemFonts);
+  const hexInputDraft = useSignal<string | null>(null);
+  const displayedHex = (hexInputDraft.value ?? draft.textColor).toUpperCase();
 
   return (
-    <section className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
+    <section className="flex min-w-0 flex-col gap-5">
       <Field label="Fonte Padrão">
         <Select
           value={draft.fontFamily}
@@ -78,26 +85,62 @@ export function ThemeTypographyFields({ draft, onUpdateDraft }: ThemeTypographyF
         </Select>
       </Field>
 
-      <Field label="Alinhamento Vertical">
-        <Select
-          value={draft.alignment.vertical}
-          onValueChange={nextVertical =>
-            onUpdateDraft(prev => ({
-              ...prev,
-              alignment: { ...prev.alignment, vertical: nextVertical as 'top' | 'center' | 'bottom' },
-            }))
-          }
-        >
-          <SelectTrigger aria-label="Alinhamento Vertical">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="top">Superior</SelectItem>
-            <SelectItem value="center">Centralizado</SelectItem>
-            <SelectItem value="bottom">Inferior</SelectItem>
-          </SelectContent>
-        </Select>
-      </Field>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Field label="Alinhamento Vertical">
+          <Select
+            value={draft.alignment.vertical}
+            onValueChange={nextVertical =>
+              onUpdateDraft(prev => ({
+                ...prev,
+                alignment: { ...prev.alignment, vertical: nextVertical as 'top' | 'center' | 'bottom' },
+              }))
+            }
+          >
+            <SelectTrigger aria-label="Alinhamento Vertical">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="top">Superior</SelectItem>
+              <SelectItem value="center">Centralizado</SelectItem>
+              <SelectItem value="bottom">Inferior</SelectItem>
+            </SelectContent>
+          </Select>
+        </Field>
+
+        <Field label="Cor do Texto">
+          <Surface tone="base" border="all" radius="md" padding="px-xs" gap="xs" className="flex h-8 items-center">
+            <ColorInput
+              size="sm"
+              value={draft.textColor}
+              aria-label="Cor do Texto"
+              onChange={event => {
+                hexInputDraft.value = null;
+                onUpdateDraft(prev => ({ ...prev, textColor: event.target.value.toUpperCase() }));
+              }}
+            />
+            <Input
+              variant="ghost"
+              size="xs"
+              mono
+              value={displayedHex}
+              maxLength={7}
+              aria-label="Código hexadecimal da cor do texto"
+              spellCheck={false}
+              onChange={event => {
+                const raw = event.target.value.toUpperCase();
+                hexInputDraft.value = raw;
+                if (HEX_COLOR_PATTERN.test(raw)) {
+                  onUpdateDraft(prev => ({ ...prev, textColor: raw }));
+                }
+              }}
+              onBlur={() => {
+                hexInputDraft.value = null;
+              }}
+              className="min-w-0 flex-1"
+            />
+          </Surface>
+        </Field>
+      </div>
 
       <div className="flex flex-col gap-1.5">
         <div className="flex justify-between text-caption text-muted-foreground">
@@ -156,17 +199,6 @@ export function ThemeTypographyFields({ draft, onUpdateDraft }: ThemeTypographyF
           ))}
         </SegmentedControl>
       </div>
-
-      <Field label="Cor do Texto">
-        <div className="flex items-center gap-2">
-          <ColorInput
-            value={draft.textColor}
-            aria-label="Cor do Texto"
-            onChange={event => onUpdateDraft(prev => ({ ...prev, textColor: event.target.value }))}
-          />
-          <span className="font-mono text-caption text-foreground-soft">{draft.textColor}</span>
-        </div>
-      </Field>
     </section>
   );
 }
