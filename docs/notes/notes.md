@@ -35,6 +35,30 @@
     - **Correção Necessária:**
       - Padronizar ordenação alfabética determinística com `localeCompare` natural (insensível a maiúsculas/minúsculas e acentos) por nome de arquivo/título no backend e garantir estabilidade de chave na UI.
 
+- [ ] **Resiliência e mensagem amigável para erro EBUSY ao re-renderizar PPTX (`prepareDeckRenderDir`)**
+    - **Sintoma:** Ao clicar em "Re-renderizar" enquanto o processo em segundo plano ou o PowerPoint COM ainda está com arquivos abertos na pasta `.renders/<deckId>`, o app exibe uma faixa vermelha com erro cru de sistema:
+      `EBUSY: resource busy or locked, rm 'C:\Users\...\assets\media\files\.renders\pptx_...'`
+    - **Causa Técnica:**
+      - Em `pptx-router.ts`, a chamada `prepareDeckRenderDir` executava `rmSync` antes de entrar na fila serializada `enqueuePptxRenderTask`. Se um sync de disco já estivesse ativamente gravando PNGs para aquele deck, ocorria colisão direta.
+      - No Windows, apagar um diretório onde processos externos (PowerPoint, antivírus, search indexer) possuem handles abertos falha com `EBUSY`.
+    - **Correção Necessária:**
+      - Executar `prepareDeckRenderDir` exclusivamente de dentro da fila `enqueuePptxRenderTask`.
+      - Usar `rmSync` com retry (`maxRetries: 5`, `retryDelay: 100`) e fallback gracioso de limpeza de arquivos se o diretório raiz estiver bloqueado temporariamente.
+      - Sanitizar erros de I/O no endpoint `/api/pptx/rerender` para retornar mensagens amigáveis em português em vez do stack trace cru do Node/Bun.
+
+- [ ] **Ocultar botão `Inspecionar` (DevTools) quando indisponível (`DiagnosticsModal.tsx`)**
+    - **Sintoma:** No modal "Diagnóstico & Sobre o Cordis", o botão `>_ Inspecionar` aparece visível porém desabilitado em builds de produção, exibindo o tooltip *"DevTools indisponível nesta build de produção"*.
+    - **Correção:** Se o DevTools não estiver disponível no ambiente/build atual (`!isDevtoolsAvailable`), ocultar o botão completamente (`return null`) para não exibir controles mortos que não têm utilidade para o usuário final.
+
+- [ ] **Diretriz de prevenção de erros de ACL no Tauri (`Command ... not allowed by ACL`)**
+    - **Causa Raiz dos Erros de ACL:** No Tauri v2, todo comando Rust invocado via `invoke(...)` precisa estar explicitamente declarado no `AppManifest` (`build.rs`) e permitido no arquivo de permissões (`capabilities/default.json`). Se faltar em um deles, o WebView rejeita a chamada com `Command <nome> not allowed by ACL`.
+    - **Status do erro `open_logs_folder`:** O comando já foi incluído no commit `b6ef47c` junto com o teste automatizado de paridade `slices/navigation/ui/__tests__/tauri-acl.test.ts`. O erro ocorreu na máquina do usuário porque o instalador local é a versão `v0.5.0-beta.12` (gerada um commit antes do fix entrar).
+    - **Prevenção Contínua:**
+      - O teste `tauri-acl.test.ts` roda no CI e impede merges com comandos sem permissão.
+      - Ao adicionar novos comandos desktop ou plugins do Tauri, conferir sempre se a permissão `allow-<command>` foi adicionada a `capabilities/default.json`.
+      - Empacotar na próxima release (`v0.5.0-beta.13`) para atualizar o binário do Windows com o fix de ACL.
+
+
 
 
 - [ ] **Melhorar UX e clareza para arquivos PPTX em modo Fallback (`text_fallback`)**
