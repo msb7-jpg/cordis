@@ -4,7 +4,6 @@
     "apps/ui/src/lib/utils.ts",
     "packages/eslint-plugin-*/**",
     "e2e/**",
-    "docs/notes/prototypes/frozen_slide_projection_card_1.tsx",
     "tools/webgl-backgrounds/**",
     "**/*.stories.tsx",
     ".storybook/**"

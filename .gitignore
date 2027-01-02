@@ -37,6 +37,8 @@ extracted_classes/
 
 # Logs e variáveis de ambiente
 *.log
+*.log.*
+debug-*.log
 .env
 .env.*
 !.env.example
@@ -52,6 +54,7 @@ storybook-static/
 
 # Dados e estado gerados em runtime pelos apps e testes
 Holyrics/
+holyrics-source/
 data/
 apps/daemon/assets/
 apps/daemon/data/
