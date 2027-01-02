@@ -13,5 +13,5 @@
  * - **Exporta:** Contratos e schemas Zod para `liturgy` e interface visual do operador.
  */
 
-export type { HItem } from './contracts/hitem-contracts';
-export { HItemSchema } from './contracts/hitem-contracts';
+export type { HItem, ResolvedSongBackground } from './contracts/hitem-contracts';
+export { HItemSchema, resolveSongBackgroundOverride } from './contracts/hitem-contracts';

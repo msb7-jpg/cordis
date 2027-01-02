@@ -43,7 +43,11 @@ function handleListMedia(_request: Request, targetUrl: URL, context: ApiContext)
   const filteredType = parseMediaCategory(targetUrl.searchParams.get('type'));
   const filteredScope = parseMediaScope(targetUrl.searchParams.get('scope'));
   const query = targetUrl.searchParams.get('q') || undefined;
-  const items = context.mediaRepo.listMedia({ type: filteredType, scope: filteredScope, query });
+  const folder = targetUrl.searchParams.get('folder')?.trim().toLowerCase() || undefined;
+  let items = context.mediaRepo.listMedia({ type: filteredType, scope: filteredScope, query });
+  if (folder) {
+    items = items.filter(item => (item.folder ?? '').toLowerCase() === folder || (item.folder ?? '').toLowerCase().startsWith(`${folder}/`));
+  }
   return jsonResponse({ ok: true, data: items, total: items.length });
 }
 

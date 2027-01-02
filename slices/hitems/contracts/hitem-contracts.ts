@@ -18,6 +18,7 @@ const HItemSongSchema = z.object({
   artist: z.string().optional(),
   arrangement: z.array(z.string()).optional(),
   backgroundOverride: z.string().optional(),
+  backgroundOverrideType: z.enum(['color', 'image', 'video']).optional(),
 });
 
 const HItemBibleSchema = z.object({
@@ -80,3 +81,35 @@ export const HItemSchema = z.discriminatedUnion('type', [
  * Tipo inferido de um item litúrgico polimórfico validado pelo `HItemSchema`.
  */
 export type HItem = z.infer<typeof HItemSchema>;
+
+/**
+ * Camada de fundo resolvida para projeção de um louvor.
+ */
+export type ResolvedSongBackground =
+  | { type: 'color'; source: string }
+  | { type: 'image'; source: string }
+  | { type: 'video'; source: string; loop?: boolean; muted?: boolean };
+
+/**
+ * Resolve o fundo efetivo de um louvor priorizando `backgroundOverride` do roteiro sobre o fundo padrão da música.
+ *
+ * @param override - Fonte opcional definida no item `SONG` do roteiro (URL de mídia ou cor hex).
+ * @param overrideType - Tipo opcional explícito do fundo de override (`color`, `image`, `video`).
+ * @param fallback - Fundo padrão cadastrado na música.
+ * @returns Camada de fundo resolvida ou `undefined` para usar o tema global.
+ */
+export function resolveSongBackgroundOverride(
+  override?: string,
+  overrideType?: 'color' | 'image' | 'video',
+  fallback?: ResolvedSongBackground,
+): ResolvedSongBackground | undefined {
+  const trimmed = override?.trim();
+  if (!trimmed) return fallback;
+  if (overrideType === 'color' || trimmed.startsWith('#')) {
+    return { type: 'color', source: trimmed };
+  }
+  if (overrideType === 'video' || /\.(mp4|webm|mov|mkv)(\?|$)/i.test(trimmed)) {
+    return { type: 'video', source: trimmed, loop: true, muted: true };
+  }
+  return { type: 'image', source: trimmed };
+}

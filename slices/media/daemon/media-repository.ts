@@ -272,7 +272,11 @@ export class MediaRepository {
       const queryLower = options.query.toLowerCase().trim();
       results = results.filter(
         item =>
-          item.name.toLowerCase().includes(queryLower) || item.tags.some(tag => tag.toLowerCase().includes(queryLower)),
+          item.name.toLowerCase().includes(queryLower) ||
+          basename(item.path).toLowerCase().includes(queryLower) ||
+          item.id.toLowerCase().includes(queryLower) ||
+          (item.folder?.toLowerCase().includes(queryLower) ?? false) ||
+          item.tags.some(tag => tag.toLowerCase().includes(queryLower)),
       );
     }
     return results;

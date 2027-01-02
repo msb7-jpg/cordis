@@ -4,6 +4,7 @@
  */
 
 import type { ActionCommand } from '@cordis/core';
+import { resolveSongBackgroundOverride } from '@slices/hitems';
 import { buildBiblePresentationSlides } from '@slices/bible/contracts/bible-slide-helpers';
 import { bibleService } from '@slices/bible/ui/services/bible-service';
 import type { LiturgyItem } from '@slices/liturgy/contracts/liturgy-schema';
@@ -51,7 +52,7 @@ async function projectSongItem(
     type: 'PRESENT_ITEM',
     itemId: song.id,
     mode: 'SONG',
-    background: song.defaultBackground,
+    background: resolveSongBackgroundOverride(item.backgroundOverride, item.backgroundOverrideType, song.defaultBackground),
     foreground: { title: song.title, content: firstSlide.content, slides, slideIndex: 0, totalSlides: slides.length },
   });
   return true;

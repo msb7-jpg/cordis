@@ -21,11 +21,12 @@ export const CLI_COMMAND_GROUPS: readonly CliCommandGroup[] = [
   {
     id: 'liturgy',
     title: 'Montar roteiro do culto',
-    description: 'Cole uma descrição do culto e peça ao agente para buscar músicas, versículos e montar o roteiro.',
+    description:
+      'Cole uma descrição do culto e peça ao agente para buscar músicas, bíblia, mídias e PPTX e montar o roteiro.',
     commands:
-      'cordis song search "Graça"\ncordis bible search "amor"\ncordis liturgy add-note "Aviso: Culto Jovem às 19h"',
+      'cordis song search "Graça"\ncordis media list --q "_azul" --scope WORSHIP_BG\ncordis pptx list --q "Pregação"\ncordis liturgy add-song <songId> --bg <mediaId>\ncordis liturgy add-bible "1 Samuel 7:3-12"\ncordis liturgy show --json',
     agentPrompt:
-      'Use a CLI do Cordis para montar o roteiro do culto a partir da descrição que vou enviar abaixo: pesquise músicas (`cordis song search <termo>`), busque versículos (`cordis bible search <termo>`) e adicione notas ou avisos (`cordis liturgy add-note "<texto>"`). Ao final, confirme o resultado com `cordis liturgy show --json`.',
+      'Use a CLI do Cordis para montar o roteiro do culto de forma silenciosa a partir da descrição abaixo: pesquise músicas (`cordis song search <termo>`), busque mídias/fundos (`cordis media list --q <termo> [--scope WORSHIP_BG] [--type image|video]`) e apresentações (`cordis pptx list --q <termo>`). Adicione itens com `cordis liturgy add-song <songId> [--bg <mediaId>]`, `cordis liturgy add-bible "<ref>" [--version ACF]`, `cordis liturgy add-media <mediaId>`, `cordis liturgy add-pptx <deckId>` e `cordis liturgy add-text "<título>" "<texto>"`. Use `cordis liturgy set-title "<título>"` e confirme ao final com `cordis liturgy show --json`.',
   },
   {
     id: 'automation',

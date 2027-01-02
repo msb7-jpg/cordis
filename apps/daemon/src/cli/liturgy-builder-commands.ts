@@ -1,209 +1,267 @@
 /**
  * @module cordis/daemon/cli/liturgy-builder-commands
- * @description Subcomandos silenciosos do CLI para montagem completa de roteiro (`culto.json`) por agentes de IA.
+ * @description Subcomandos Commander silenciosos para montagem completa do roteiro (`culto.json`) com validação Zod v4.
  */
 
 import { readFileSync } from 'node:fs';
-import type { CliCommandHandler, CliContext } from './client';
-import { exitWithCliError, requestApi } from './client';
+import type { Command } from 'commander';
+import { LiturgyFileSchema } from '@slices/liturgy/contracts/liturgy-schema';
+import { normalizeNoteLines } from '@slices/liturgy/contracts/note-slide-helpers';
+import { exitWithCliError, parseStrictNonNegativeInt, requestApi, resolveCliContext } from './client';
+import { addItemSilently, parseOptionalIndex, resolveBackgroundOption } from './liturgy-builder-helpers';
 
-function readFlag(args: string[], flag: string): string | undefined {
-  const idx = args.indexOf(flag);
-  return idx >= 0 ? args[idx + 1] : undefined;
-}
+const TEXT_CATEGORIES = new Set<string>(['ANNOUNCEMENT', 'PASTORAL_NOTE', 'ALERT', 'FREE_TEXT']);
 
-async function addItemSilently(context: CliContext, item: Record<string, unknown>, label: string): Promise<void> {
-  const result = await requestApi<{ ok: boolean; data: { items?: unknown[] } }>(context, '/api/liturgy/item', {
-    method: 'POST',
-    body: JSON.stringify({ item }),
-  });
-  if (context.isJson) {
-    console.log(JSON.stringify(result));
-  } else {
-    console.log(`Item adicionado ao roteiro: ${label}`);
-  }
-}
-
-export const LITURGY_BUILDER_SUBCOMMANDS: Record<string, CliCommandHandler> = {
-  'set-title': async context => {
-    const title = context.positionals.slice(2).join(' ').trim();
-    if (!title) exitWithCliError(context, 'INVALID_ARGUMENT', 'Uso: cordis liturgy set-title <título>');
-    const result = await requestApi(context, '/api/liturgy/title', {
-      method: 'POST',
-      body: JSON.stringify({ title }),
-    });
-    console.log(context.isJson ? JSON.stringify(result) : `Título do culto atualizado: ${title}`);
-    return true;
-  },
-  clear: async context => {
-    const current = await requestApi<{ ok: boolean; data: { title: string; date?: string } }>(context, '/api/liturgy');
-    const result = await requestApi(context, '/api/liturgy/save', {
-      method: 'POST',
-      body: JSON.stringify({ version: 1, title: current.data.title || 'Culto', date: current.data.date, items: [] }),
-    });
-    console.log(context.isJson ? JSON.stringify(result) : 'Roteiro limpo com sucesso.');
-    return true;
-  },
-  'add-song': async context => {
-    const songId = context.positionals[2];
-    if (!songId) exitWithCliError(context, 'INVALID_ARGUMENT', 'Uso: cordis liturgy add-song <songId>');
-    const song = await requestApi<{ ok: boolean; data: { id: string; title: string; artist?: string } }>(
-      context,
-      `/api/songs/${encodeURIComponent(songId)}`,
-    );
-    await addItemSilently(
-      context,
-      { id: crypto.randomUUID(), type: 'SONG', title: song.data.title, songId: song.data.id, artist: song.data.artist },
-      song.data.title,
-    );
-    return true;
-  },
-  'add-bible': async context => {
-    const args = context.positionals.slice(2);
-    const version = readFlag(args, '--version') ?? 'ACF';
-    const dualVersion = readFlag(args, '--dual');
-    const reference = args
-      .filter(token => !token.startsWith('--') && token !== version && token !== dualVersion)
-      .join(' ')
-      .trim();
-    if (!reference)
-      exitWithCliError(
+function registerLiturgyItemBuilders(liturgy: Command): void {
+  liturgy
+    .command('add-song <songId>')
+    .description('Adiciona um louvor ao roteiro sem projetar ao vivo')
+    .option('--bg <mediaId>', 'Fundo específico (mediaId, cor hex ou URL) para este item no roteiro')
+    .option('--index <posicao>', 'Posição de inserção (0-based)')
+    .action(async (songId: string, options: { bg?: string; index?: string }, cmd: Command) => {
+      const context = resolveCliContext(cmd);
+      const insertIndex = parseOptionalIndex(context, options.index);
+      const song = await requestApi<{ ok: boolean; data: { id: string; title: string; artist?: string } }>(
         context,
-        'INVALID_ARGUMENT',
-        'Uso: cordis liturgy add-bible <referência> [--version ACF] [--dual NVI]',
+        `/api/songs/${encodeURIComponent(songId)}`,
       );
-    await addItemSilently(
-      context,
-      {
-        id: crypto.randomUUID(),
-        type: 'BIBLE',
-        title: reference,
-        reference,
-        version,
-        ...(dualVersion ? { dualVersion } : {}),
-      },
-      reference,
-    );
-    return true;
-  },
-  'add-media': async context => {
-    const mediaId = context.positionals[2];
-    if (!mediaId) exitWithCliError(context, 'INVALID_ARGUMENT', 'Uso: cordis liturgy add-media <mediaId>');
-    const catalog = await requestApi<{
-      ok: boolean;
-      data: { items: Array<{ id: string; name: string; type: 'IMAGE' | 'VIDEO' | 'AUDIO' }> };
-    }>(context, '/api/media');
-    const item = catalog.data.items.find(entry => entry.id === mediaId);
-    if (!item) exitWithCliError(context, 'NOT_FOUND', `Mídia não encontrada: ${mediaId}`);
-    await addItemSilently(
-      context,
-      {
-        id: crypto.randomUUID(),
-        type: 'MEDIA',
-        title: item.name,
-        mediaType: item.type,
-        mediaSrc: `/api/media/stream/${item.id}`,
-      },
-      item.name,
-    );
-    return true;
-  },
-  'add-pptx': async context => {
-    const deckId = context.positionals[2];
-    if (!deckId) exitWithCliError(context, 'INVALID_ARGUMENT', 'Uso: cordis liturgy add-pptx <deckId>');
-    const deck = await requestApi<{ ok: boolean; data: { id: string; title: string; slides: unknown[] } }>(
-      context,
-      `/api/pptx/${encodeURIComponent(deckId)}`,
-    );
-    await addItemSilently(
-      context,
-      {
-        id: crypto.randomUUID(),
-        type: 'PPTX',
-        title: deck.data.title,
-        fileSrc: deck.data.id,
-        slideCount: deck.data.slides.length,
-      },
-      deck.data.title,
-    );
-    return true;
-  },
-  'add-text': async context => {
-    const title = context.positionals[2];
-    const text = context.positionals.slice(3).join(' ').trim();
-    if (!title || !text)
-      exitWithCliError(context, 'INVALID_ARGUMENT', 'Uso: cordis liturgy add-text <título> <conteúdo>');
-    await addItemSilently(
-      context,
-      {
-        id: crypto.randomUUID(),
-        type: 'TEXT',
-        title,
-        lines: text
-          .split(/\n{2,}/)
-          .map(block => block.trim())
-          .filter(Boolean),
-      },
-      title,
-    );
-    return true;
-  },
-  'add-countdown': async context => {
-    const rawSeconds = Number.parseInt(context.positionals[2] ?? '', 10);
-    if (!Number.isFinite(rawSeconds) || rawSeconds <= 0) {
-      exitWithCliError(context, 'INVALID_ARGUMENT', 'Uso: cordis liturgy add-countdown <segundos> [--title "..."]');
-    }
-    const title = readFlag(context.positionals.slice(3), '--title') ?? 'Contagem Regressiva';
-    await addItemSilently(
-      context,
-      { id: crypto.randomUUID(), type: 'COUNTDOWN', title, durationSeconds: rawSeconds },
-      `${title} (${rawSeconds}s)`,
-    );
-    return true;
-  },
-  reorder: async context => {
-    const rawIds = context.positionals[2] ?? '';
-    const itemIds = rawIds
-      .split(',')
-      .map(id => id.trim())
-      .filter(Boolean);
-    if (itemIds.length === 0)
-      exitWithCliError(context, 'INVALID_ARGUMENT', 'Uso: cordis liturgy reorder <id1,id2,...>');
-    const result = await requestApi(context, '/api/liturgy/reorder', {
-      method: 'POST',
-      body: JSON.stringify({ itemIds }),
+      const bgFields = await resolveBackgroundOption(context, options.bg);
+      await addItemSilently(
+        context,
+        {
+          id: crypto.randomUUID(),
+          type: 'SONG',
+          title: song.data.title,
+          songId: song.data.id,
+          artist: song.data.artist,
+          ...bgFields,
+        },
+        song.data.title,
+        insertIndex,
+      );
     });
-    console.log(context.isJson ? JSON.stringify(result) : `Roteiro reordenado (${itemIds.length} itens).`);
-    return true;
-  },
-  save: async context => {
-    const filePath = context.positionals[2];
-    if (!filePath) exitWithCliError(context, 'INVALID_ARGUMENT', 'Uso: cordis liturgy save <arquivo.json>');
-    const payload = readFileSync(filePath, 'utf-8');
-    const result = await requestApi(context, '/api/liturgy/save', { method: 'POST', body: payload });
-    console.log(context.isJson ? JSON.stringify(result) : `Roteiro salvo a partir de ${filePath}`);
-    return true;
-  },
-};
 
-const PPTX_LIST_ACTION = 'list' as const;
+  liturgy
+    .command('add-bible <referencia...>')
+    .description('Valida e adiciona uma leitura bíblica ao roteiro')
+    .option('--version <versao>', 'Tradução bíblica principal', 'ACF')
+    .option('--dual <versao>', 'Segunda tradução para exibição dupla')
+    .option('--index <posicao>', 'Posição de inserção (0-based)')
+    .action(
+      async (refParts: string[], options: { version: string; dual?: string; index?: string }, cmd: Command) => {
+        const context = resolveCliContext(cmd);
+        const insertIndex = parseOptionalIndex(context, options.index);
+        const rawRef = refParts.join(' ').trim();
+        const params = new URLSearchParams({ ref: rawRef, version: options.version });
+        if (options.dual) params.set('dualVersion', options.dual);
+        const lookup = await requestApi<{
+          ok: boolean;
+          data: { reference: string; version: string; dualVersion?: string };
+        }>(context, `/api/bible/lookup?${params.toString()}`);
 
-export const handlePptxCommand: CliCommandHandler = async context => {
-  if (context.secondary !== PPTX_LIST_ACTION) {
-    exitWithCliError(context, 'INVALID_ARGUMENT', 'Uso: cordis pptx list [--folder <pasta>]');
-  }
-  const folder = readFlag(context.positionals.slice(2), '--folder');
-  const result = await requestApi<{
-    ok: boolean;
-    data: Array<{ id: string; title: string; format: string; folder?: string }>;
-  }>(context, '/api/pptx');
-  const filtered = folder ? result.data.filter(deck => deck.folder === folder) : result.data;
-  if (context.isJson) {
-    console.log(JSON.stringify({ ok: true, data: filtered }));
-    return true;
-  }
-  for (const deck of filtered) {
-    console.log(`  [${deck.id}] ${deck.title} (${deck.format})${deck.folder ? ` — ${deck.folder}` : ''}`);
-  }
-  return true;
-};
+        await addItemSilently(
+          context,
+          {
+            id: crypto.randomUUID(),
+            type: 'BIBLE',
+            title: lookup.data.reference,
+            reference: lookup.data.reference,
+            version: lookup.data.version,
+            ...(lookup.data.dualVersion ? { dualVersion: lookup.data.dualVersion } : {}),
+          },
+          lookup.data.reference,
+          insertIndex,
+        );
+      },
+    );
+
+  liturgy
+    .command('add-media <mediaId>')
+    .description('Adiciona uma imagem, vídeo ou áudio do catálogo ao roteiro')
+    .option('--index <posicao>', 'Posição de inserção (0-based)')
+    .action(async (mediaId: string, options: { index?: string }, cmd: Command) => {
+      const context = resolveCliContext(cmd);
+      const insertIndex = parseOptionalIndex(context, options.index);
+      const catalog = await requestApi<{
+        ok: boolean;
+        data: Array<{ id: string; name: string; type: 'IMAGE' | 'VIDEO' | 'AUDIO' }>;
+      }>(context, '/api/media');
+      const item = catalog.data.find(entry => entry.id === mediaId);
+      if (!item) exitWithCliError(context, 'NOT_FOUND', `Mídia não encontrada: ${mediaId}`);
+      await addItemSilently(
+        context,
+        {
+          id: crypto.randomUUID(),
+          type: 'MEDIA',
+          title: item.name,
+          mediaType: item.type,
+          mediaSrc: `/api/media/stream/${encodeURIComponent(item.id)}`,
+        },
+        item.name,
+        insertIndex,
+      );
+    });
+
+  liturgy
+    .command('add-pptx <deckId>')
+    .description('Adiciona uma apresentação PPTX/PDF ao roteiro')
+    .option('--index <posicao>', 'Posição de inserção (0-based)')
+    .action(async (deckId: string, options: { index?: string }, cmd: Command) => {
+      const context = resolveCliContext(cmd);
+      const insertIndex = parseOptionalIndex(context, options.index);
+      const deck = await requestApi<{ ok: boolean; data: { id: string; title: string; slides: unknown[] } }>(
+        context,
+        `/api/pptx/${encodeURIComponent(deckId)}`,
+      );
+      await addItemSilently(
+        context,
+        {
+          id: crypto.randomUUID(),
+          type: 'PPTX',
+          title: deck.data.title,
+          fileSrc: deck.data.id,
+          slidesCount: deck.data.slides.length,
+        },
+        deck.data.title,
+        insertIndex,
+      );
+    });
+
+  liturgy
+    .command('add-text <titulo> <conteudo...>')
+    .description('Adiciona um bloco de texto/aviso ao roteiro sem projetar ao vivo')
+    .option('--category <categoria>', 'ANNOUNCEMENT, PASTORAL_NOTE, ALERT ou FREE_TEXT', 'ANNOUNCEMENT')
+    .option('--index <posicao>', 'Posição de inserção (0-based)')
+    .action(
+      async (
+        title: string,
+        contentParts: string[],
+        options: { category: string; index?: string },
+        cmd: Command,
+      ) => {
+        const context = resolveCliContext(cmd);
+        const insertIndex = parseOptionalIndex(context, options.index);
+        const category = options.category.toUpperCase();
+        if (!TEXT_CATEGORIES.has(category)) {
+          exitWithCliError(
+            context,
+            'INVALID_ARGUMENT',
+            'Categoria inválida. Use ANNOUNCEMENT, PASTORAL_NOTE, ALERT ou FREE_TEXT.',
+          );
+        }
+        const content = normalizeNoteLines(contentParts.join(' '));
+        await addItemSilently(
+          context,
+          {
+            id: crypto.randomUUID(),
+            type: 'TEXT',
+            title,
+            content,
+            category: category as 'ANNOUNCEMENT' | 'PASTORAL_NOTE' | 'ALERT' | 'FREE_TEXT',
+          },
+          title,
+          insertIndex,
+        );
+      },
+    );
+
+  liturgy
+    .command('add-countdown <segundos>')
+    .description('Adiciona uma contagem regressiva ao roteiro')
+    .option('--title <titulo>', 'Título da contagem', 'Contagem Regressiva')
+    .option('--index <posicao>', 'Posição de inserção (0-based)')
+    .action(async (rawSeconds: string, options: { title: string; index?: string }, cmd: Command) => {
+      const context = resolveCliContext(cmd);
+      const insertIndex = parseOptionalIndex(context, options.index);
+      const seconds = parseStrictNonNegativeInt(rawSeconds);
+      if (seconds === null || seconds <= 0) {
+        exitWithCliError(context, 'INVALID_ARGUMENT', 'Informe uma duração inteira > 0 segundos.');
+      }
+      await addItemSilently(
+        context,
+        {
+          id: crypto.randomUUID(),
+          type: 'COUNTDOWN',
+          title: options.title,
+          targetDurationSeconds: seconds,
+        },
+        `${options.title} (${seconds}s)`,
+        insertIndex,
+      );
+    });
+}
+
+/**
+ * Registra os subcomandos silenciosos de montagem do roteiro no grupo `liturgy`.
+ *
+ * @param liturgy - Subcomando `liturgy` do Commander.
+ */
+export function registerLiturgyBuilderCommands(liturgy: Command): void {
+  liturgy
+    .command('set-title <titulo...>')
+    .description('Atualiza o título do culto ativo')
+    .action(async (titleParts: string[], _opts, cmd: Command) => {
+      const context = resolveCliContext(cmd);
+      const title = titleParts.join(' ').trim();
+      const result = await requestApi(context, '/api/liturgy/title', {
+        method: 'POST',
+        body: JSON.stringify({ title }),
+      });
+      console.log(context.isJson ? JSON.stringify(result) : `Título do culto atualizado: ${title}`);
+    });
+
+  liturgy
+    .command('clear')
+    .description('Remove todos os itens do roteiro preservando metadados do culto')
+    .action(async (_opts, cmd: Command) => {
+      const context = resolveCliContext(cmd);
+      const current = await requestApi<{ ok: boolean; data: unknown }>(context, '/api/liturgy/current');
+      const parsed = LiturgyFileSchema.parse(current.data);
+      const result = await requestApi(context, '/api/liturgy/save', {
+        method: 'POST',
+        body: JSON.stringify({ ...parsed, items: [] }),
+      });
+      console.log(context.isJson ? JSON.stringify(result) : 'Roteiro limpo com sucesso.');
+    });
+
+  registerLiturgyItemBuilders(liturgy);
+
+  liturgy
+    .command('reorder <idsCsv>')
+    .description('Reordena os itens do roteiro (IDs separados por vírgula)')
+    .action(async (rawIds: string, _opts, cmd: Command) => {
+      const context = resolveCliContext(cmd);
+      const itemIds = rawIds
+        .split(',')
+        .map(id => id.trim())
+        .filter(Boolean);
+      if (itemIds.length === 0) exitWithCliError(context, 'INVALID_ARGUMENT', 'Informe ao menos um ID.');
+      const result = await requestApi(context, '/api/liturgy/reorder', {
+        method: 'POST',
+        body: JSON.stringify({ itemIds }),
+      });
+      console.log(context.isJson ? JSON.stringify(result) : `Roteiro reordenado (${itemIds.length} itens).`);
+    });
+
+  liturgy
+    .command('save <arquivoJson>')
+    .description('Valida e salva um arquivo culto.json completo')
+    .action(async (filePath: string, _opts, cmd: Command) => {
+      const context = resolveCliContext(cmd);
+      let validated;
+      try {
+        validated = LiturgyFileSchema.parse(JSON.parse(readFileSync(filePath, 'utf-8')));
+      } catch (error: unknown) {
+        exitWithCliError(
+          context,
+          'INVALID_ARGUMENT',
+          error instanceof Error ? error.message : 'Arquivo JSON de roteiro inválido.',
+        );
+      }
+      const result = await requestApi(context, '/api/liturgy/save', {
+        method: 'POST',
+        body: JSON.stringify(validated),
+      });
+      console.log(context.isJson ? JSON.stringify(result) : `Roteiro salvo a partir de ${filePath}`);
+    });
+}

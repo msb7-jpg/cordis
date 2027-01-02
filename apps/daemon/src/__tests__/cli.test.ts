@@ -158,8 +158,10 @@ describe('Cordis Headless CLI (apps/daemon/src/cli.ts)', () => {
     const { stdout, code } = await runCli(['--help']);
     expect(code).toBe(0);
     expect(stdout).toContain('Cordis CLI');
-    expect(stdout).toContain('COMANDOS DIRETOS');
-    expect(stdout).toContain('SUBCOMANDOS POR FATIA');
+    expect(stdout).toContain('Usage:');
+    expect(stdout).toContain('Commands:');
+    expect(stdout).toContain('liturgy');
+    expect(stdout).toContain('pptx');
   });
 
   it('bloqueia cordis --help quando CLI está desativada ou janela do operador fechada', async () => {

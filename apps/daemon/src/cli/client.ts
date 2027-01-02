@@ -1,7 +1,10 @@
 /**
  * @module cordis/daemon/cli/client
- * @description Cliente HTTP, helpers de despacho FSM e texto de ajuda do CLI headless do Cordis.
+ * @description Cliente HTTP, helpers de contexto Commander, despacho FSM e utilitários de erro do CLI headless.
  */
+
+import type { Command } from 'commander';
+import { readRuntimeBaseUrl } from '../runtime-state';
 
 /**
  * Contexto compartilhado pelos manipuladores de comandos do CLI.
@@ -9,100 +12,11 @@
 export interface CliContext {
   baseUrl: string;
   isJson: boolean;
-  positionals: string[];
-  primary: string;
-  secondary: string;
-  tertiary: string;
 }
 
-/**
- * Manipulador assíncrono de um grupo de subcomandos do CLI.
- */
-export type CliCommandHandler = (context: CliContext) => Promise<boolean>;
-
-/**
- * Exibe manual de ajuda do CLI no terminal.
- */
-export function printHelp(): void {
-  console.log(`
-\x1b[1m\x1b[36mCordis CLI\x1b[0m - Controle Headless de Projeção
-
-\x1b[1mUSO:\x1b[0m
-  cordis <categoria|comando> [subcomando] [argumentos...] [opções]
-
-\x1b[1mCOMANDOS DIRETOS (ATALHOS STREAM DECK):\x1b[0m
-  next                           Avança para o próximo slide
-  prev                           Retorna ao slide anterior
-  goto <índice>                  Salta para o slide de índice informado
-  clear                          Limpa o telão (retorna a tela vazia)
-  blackout                       Alterna modo Blackout (tela preta instantânea)
-  clear-text                     Alterna ocultar texto (mantém vídeo de fundo)
-  clear-bg                       Alterna ocultar vídeo (mantém texto legível)
-  freeze                         Alterna congelamento do quadro da projeção
-  status                         Consulta a telemetria do daemon e telão
-
-\x1b[1mSUBCOMANDOS POR FATIA:\x1b[0m
-  \x1b[33mnav\x1b[0m
-    cordis nav next              Avança para o próximo slide
-    cordis nav prev              Retorna ao slide anterior
-    cordis nav goto <índice>     Navega para slide específico
-    cordis nav clear             Limpa o conteúdo do telão
-
-  \x1b[33moutput\x1b[0m
-    cordis output blackout       Alterna tela preta total
-    cordis output clear-text     Alterna ocultação de texto
-    cordis output clear-bg       Alterna fundo preto sólido
-    cordis output freeze         Alterna congelamento de tela
-    cordis output clear          Desativa todos os controles de saída ativos
-
-  \x1b[33msong\x1b[0m
-    cordis song search <termo>   Busca músicas no banco offline FTS5
-    cordis song play <id> [idx]  Projeta uma música pelo ID no slide indicado
-
-  \x1b[33mbible\x1b[0m
-    cordis bible quick <ref>     Busca rápida por referência (ex: "jo 3 16")
-    cordis bible search <termo>  Busca textual no acervo bíblico
-    cordis bible project <v> <l> <c> <versículo>  Projeta versículo específico
-
-  \x1b[33mliturgy\x1b[0m
-    cordis liturgy show          Exibe o roteiro do culto ativo (culto.json)
-    cordis liturgy quick-text <t> Projeta texto livre de emergência imediatamente
-    cordis liturgy add-note <t>  Adiciona nota ao roteiro e projeta imediatamente
-    cordis liturgy remove <id>   Remove um item do roteiro pelo ID
-
-  \x1b[33mautomation\x1b[0m
-    cordis automation list       Lista todos os fluxos de automação configurados
-    cordis automation get <id>   Exibe nós e arestas de um fluxo específico
-    cordis automation run [id]   Executa/testa um fluxo ou gatilho padrão
-    cordis automation logs       Exibe o histórico de execuções (alias: history)
-    cordis automation node <f> <n> Inspeciona configuração e I/O recente de um nó
-    cordis automation status     Exibe o grafo ativo e status do OBS v5
-    cordis automation trigger <t> Dispara gatilho de teste (ex: ON_SLIDE_CHANGE)
-
-  \x1b[33mkeymap\x1b[0m
-    cordis keymap list           Lista todos os atalhos declarativos ativos
-    cordis keymap reset          Restaura atalhos para padrões de fábrica
-
-  \x1b[33mmedia\x1b[0m
-    cordis media list [tipo]     Lista itens de mídia (todos, video, image)
-    cordis media bg <id>         Aplica item como fundo da projeção no telão
-
-  \x1b[33maudio\x1b[0m
-    cordis audio playlists       Lista as playlists litúrgicas de áudio ativas
-
-  \x1b[33mstage\x1b[0m
-    cordis stage alert <texto>   Envia alerta Lower Third para telão/palco
-    cordis stage countdown <seg> Inicia cronômetro regressivo de culto
-    cordis stage message <texto> Envia mensagem privada ao monitor do pastor
-
-  \x1b[33mremote\x1b[0m
-    cordis remote info           Exibe tokens e URLs LAN para pareamento mobile
-
-\x1b[1mOPÇÕES:\x1b[0m
-  -j, --json                     Retorna a saída formatada em JSON estruturado
-  --url <daemonUrl>              URL do daemon Cordis (padrão: http://localhost:4040)
-  -h, --help                     Exibe este manual
-`);
+interface GlobalCliOptions {
+  json?: boolean;
+  url?: string;
 }
 
 interface CliErrorEnvelope {
@@ -114,6 +28,36 @@ interface CliDispatchResponse {
   ok: boolean;
   data: { mode: string; foreground: { slideIndex: number } };
   clientCounts?: { total: number; operator: number; projector: number; stage: number; broadcast: number };
+}
+
+/**
+ * Extrai as opções globais (`--json` e `--url`) a partir de um comando Commander.
+ *
+ * @param command - Instância do subcomando executado pelo Commander.
+ * @returns Contexto normalizado para chamadas HTTP e formatação de saída.
+ */
+export function resolveCliContext(command: Command): CliContext {
+  const globals = command.optsWithGlobals<GlobalCliOptions>();
+  const url = typeof globals.url === 'string' && globals.url.trim() ? globals.url.trim() : readRuntimeBaseUrl();
+  return {
+    baseUrl: url,
+    isJson: Boolean(globals.json),
+  };
+}
+
+/**
+ * Extrai um `CliContext` de fallback a partir dos argumentos brutos quando o parsing falha antes de executar uma action.
+ *
+ * @param rawArgs - Argumentos brutos recebidos pela CLI.
+ * @returns Contexto mínimo para formatação de erros.
+ */
+export function resolveFallbackContext(rawArgs: string[]): CliContext {
+  const urlFlagIdx = rawArgs.indexOf('--url');
+  const rawUrl = urlFlagIdx >= 0 ? rawArgs[urlFlagIdx + 1] : undefined;
+  return {
+    baseUrl: rawUrl && rawUrl.trim() ? rawUrl.trim() : readRuntimeBaseUrl(),
+    isJson: rawArgs.includes('--json') || rawArgs.includes('-j'),
+  };
 }
 
 /**

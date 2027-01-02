@@ -11,6 +11,7 @@ import { KeymapRepository } from '@slices/keymap';
 import { LiturgyRepository } from '@slices/liturgy/daemon/liturgy-repository';
 import { MediaRepository } from '@slices/media';
 import { CliConfigRepository, DisplayRepository } from '@slices/navigation';
+import { PptxRepository } from '@slices/pptx';
 import { RemoteAuthManager } from '@slices/remote';
 import { SongRepository, VagalumeClient } from '@slices/songs';
 import { StageEngine } from '@slices/stage';
@@ -124,8 +125,22 @@ describe('CLI ↔ Daemon Real Integration', () => {
   beforeAll(() => {
     tempDir = mkdtempSync(join(tmpdir(), 'cordis-cli-int-'));
     const mediaDir = join(tempDir, 'media');
-    mkdirSync(join(mediaDir, 'images'), { recursive: true });
+    mkdirSync(join(mediaDir, 'images', 'louvor'), { recursive: true });
     writeFileSync(join(mediaDir, 'images', 'ceu azul.png'), 'png-stub');
+    writeFileSync(join(mediaDir, 'images', 'louvor', 'fundo_azul.png'), 'png-stub');
+
+    const pptxRepo = new PptxRepository(join(tempDir, 'pptx-decks.json'), join(tempDir, 'files'));
+    pptxRepo.savePresentation({
+      id: 'deck-pregacao-1',
+      title: 'Pregação 27/12',
+      filename: 'pregacao_27_12.pptx',
+      format: 'PPTX',
+      folder: 'Culto',
+      slides: [
+        { index: 0, textLines: ['Até aqui nos ajudou o Senhor'] },
+        { index: 1, textLines: ['1 Samuel 7:3-12'] },
+      ],
+    });
 
     fsm = new FsmEngine();
     dbClient = new DbClient(join(tempDir, 'cordis.sqlite'));
@@ -171,6 +186,7 @@ describe('CLI ↔ Daemon Real Integration', () => {
       dagRunner,
       keymapRepo,
       mediaRepo,
+      pptxRepo,
       displayRepo,
       cliConfigRepo,
       operatorSessionNonce: 'int-nonce',
@@ -319,6 +335,145 @@ describe('CLI ↔ Daemon Real Integration', () => {
       operator.socket.close();
       await waitForClientCount(baseUrl, 'operator', 0);
     }
+  });
+
+  it('monta roteiro completo via CLI (música com _azul, bíblia, mídia, texto, contagem, clear e reordenação)', async () => {
+    cliConfigRepo.saveConfig({ enabled: true, autoStart: false });
+    const operator = await openWsClient(`${wsBaseUrl}?type=operator`);
+    try {
+      await waitForClientCount(baseUrl, 'operator', 1);
+
+      const mediaSearch = await runCli(baseUrl, [
+        'media',
+        'list',
+        '--q',
+        '_azul',
+        '--scope',
+        'MEDIA',
+        '--folder',
+        'louvor',
+        '--json',
+      ]);
+      expect(mediaSearch.code).toBe(0);
+      const mediaJson = JSON.parse(mediaSearch.stdout) as { ok: boolean; data: Array<{ id: string; path: string }> };
+      expect(mediaJson.ok).toBe(true);
+      expect(mediaJson.data.length).toBe(1);
+      expect(mediaJson.data[0]?.path.endsWith('fundo_azul.png')).toBe(true);
+      const blueMediaId = mediaJson.data[0]!.id;
+
+      const pptxList = await runCli(baseUrl, ['pptx', 'list', '--q', 'Pregação', '--folder', 'Culto', '--json']);
+      expect(pptxList.code).toBe(0);
+      const pptxListJson = JSON.parse(pptxList.stdout) as { ok: boolean; data: Array<{ id: string }> };
+      expect(pptxListJson.data.map(deck => deck.id)).toEqual(['deck-pregacao-1']);
+
+      expect((await runCli(baseUrl, ['liturgy', 'set-title', 'Culto 27/12', '--json'])).code).toBe(0);
+      expect((await runCli(baseUrl, ['liturgy', 'clear', '--json'])).code).toBe(0);
+
+      const addSongRes = await runCli(baseUrl, ['liturgy', 'add-song', 'song-int-1', '--bg', blueMediaId, '--json']);
+      expect(addSongRes.code).toBe(0);
+      const addSongJson = JSON.parse(addSongRes.stdout) as {
+        addedItem: { id: string; backgroundOverride?: string; backgroundOverrideType?: string };
+      };
+      expect(addSongJson.addedItem.backgroundOverride).toBe(`/api/media/stream/${encodeURIComponent(blueMediaId)}`);
+      expect(addSongJson.addedItem.backgroundOverrideType).toBe('image');
+
+      const addBibleRes = await runCli(baseUrl, [
+        'liturgy',
+        'add-bible',
+        '1 Samuel 7:3-12',
+        '--version',
+        'ACF',
+        '--dual',
+        'NVI',
+        '--json',
+      ]);
+      expect(addBibleRes.code).toBe(0);
+
+      const addMediaRes = await runCli(baseUrl, ['liturgy', 'add-media', blueMediaId, '--json']);
+      expect(addMediaRes.code).toBe(0);
+
+      const addPptxRes = await runCli(baseUrl, ['liturgy', 'add-pptx', 'deck-pregacao-1', '--json']);
+      expect(addPptxRes.code).toBe(0);
+
+      const addTextRes = await runCli(baseUrl, [
+        'liturgy',
+        'add-text',
+        'Avisos',
+        'Culto de ano novo',
+        '--category',
+        'ANNOUNCEMENT',
+        '--index',
+        '0',
+        '--json',
+      ]);
+      expect(addTextRes.code).toBe(0);
+
+      const addCountdownRes = await runCli(baseUrl, [
+        'liturgy',
+        'add-countdown',
+        '180',
+        '--title',
+        'Abertura',
+        '--json',
+      ]);
+      expect(addCountdownRes.code).toBe(0);
+
+      const versionsRes = await runCli(baseUrl, ['bible', 'versions', '--json']);
+      expect(versionsRes.code).toBe(0);
+      const versionsJson = JSON.parse(versionsRes.stdout) as { ok: boolean; data: Array<{ id: string }> };
+      expect(versionsJson.data.some(ver => ver.id === 'ACF')).toBe(true);
+
+      const showRes = await runCli(baseUrl, ['liturgy', 'show', '--json']);
+      expect(showRes.code).toBe(0);
+      const showJson = JSON.parse(showRes.stdout) as {
+        data: {
+          title: string;
+          items: Array<{
+            id: string;
+            type: string;
+            content?: string[];
+            targetDurationSeconds?: number;
+            slidesCount?: number;
+          }>;
+        };
+      };
+      expect(showJson.data.title).toBe('Culto 27/12');
+      expect(showJson.data.items.length).toBe(6);
+      expect(showJson.data.items[0]?.type).toBe('TEXT');
+      expect(showJson.data.items[0]?.content).toEqual(['Culto de ano novo']);
+      expect(showJson.data.items.find(item => item.type === 'COUNTDOWN')?.targetDurationSeconds).toBe(180);
+      expect(showJson.data.items.find(item => item.type === 'PPTX')?.slidesCount).toBe(2);
+
+      const expectedReversed = showJson.data.items.map(item => item.id).reverse();
+      expect((await runCli(baseUrl, ['liturgy', 'reorder', expectedReversed.join(','), '--json'])).code).toBe(0);
+      const afterReorder = JSON.parse((await runCli(baseUrl, ['liturgy', 'show', '--json'])).stdout) as {
+        data: { items: Array<{ id: string }> };
+      };
+      expect(afterReorder.data.items.map(item => item.id)).toEqual(expectedReversed);
+
+      const removedId = expectedReversed[0]!;
+      expect((await runCli(baseUrl, ['liturgy', 'remove', removedId, '--json'])).code).toBe(0);
+      const afterRemove = JSON.parse((await runCli(baseUrl, ['liturgy', 'show', '--json'])).stdout) as {
+        data: { items: Array<{ id: string }> };
+      };
+      expect(afterRemove.data.items.some(item => item.id === removedId)).toBe(false);
+
+      const songHelp = await runCli(baseUrl, ['liturgy', 'add-song', '--help']);
+      expect(songHelp.code).toBe(0);
+      expect(songHelp.stdout).toContain('--bg');
+    } finally {
+      operator.socket.close();
+      await waitForClientCount(baseUrl, 'operator', 0);
+    }
+  });
+
+  it('busca mídia por nome bruto com underscore (ex.: _azul) sem perder o separador', async () => {
+    const rawDir = join(tempDir, 'media', 'images');
+    writeFileSync(join(rawDir, 'fundo_azul.png'), 'png-stub');
+    mediaRepo.scanMediaDirectory(true);
+
+    const found = mediaRepo.listMedia({ query: '_azul' });
+    expect(found.some(item => item.path.endsWith('fundo_azul.png'))).toBe(true);
   });
 
   it('rejeita argumentos inválidos e comandos/flags desconhecidos em JSON', async () => {

@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@cordis/core": "workspace:*",
+    "commander": "^14.0.3",
     "pino": "^10.4.0"
   }
 }

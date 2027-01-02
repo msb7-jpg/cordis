@@ -4,6 +4,7 @@
  */
 
 import type { ActionCommand, SlideItem } from '@cordis/core';
+import { resolveSongBackgroundOverride } from '@slices/hitems';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
 import { buildBiblePresentationSlides } from '@slices/bible/contracts/bible-slide-helpers';
 import type { TextNoteCategory } from '@slices/liturgy/contracts/note-slide-helpers';
@@ -19,7 +20,7 @@ const MEDIA_KIND = {
  * Item atualmente carregado no Workspace central do operador (desacoplado do Live).
  */
 export type WorkspaceItem =
-  | { type: 'SONG'; songId: string }
+  | { type: 'SONG'; songId: string; backgroundOverride?: string; backgroundOverrideType?: 'color' | 'image' | 'video' }
   | {
       type: 'PPTX';
       deckId?: string;
@@ -79,9 +80,16 @@ export function convertPptxDeckSlides(
  *
  * @param song - Música completa carregada.
  * @param stanzaIndex - Índice do slide (0 = capa, 1..N = estrofes).
+ * @param backgroundOverride - Fundo opcional vindo do item `SONG` no roteiro.
+ * @param backgroundOverrideType - Tipo opcional explícito do fundo de override.
  * @returns Comando `ActionCommand` pronto para despacho ou null se o índice for inválido.
  */
-export function buildSongPresentCommand(song: Song, stanzaIndex: number): ActionCommand | null {
+export function buildSongPresentCommand(
+  song: Song,
+  stanzaIndex: number,
+  backgroundOverride?: string,
+  backgroundOverrideType?: 'color' | 'image' | 'video',
+): ActionCommand | null {
   const coverSlide: SlideItem = {
     content: [song.title],
     secondaryContent: song.artist ? [song.artist] : undefined,
@@ -101,7 +109,7 @@ export function buildSongPresentCommand(song: Song, stanzaIndex: number): Action
     type: 'PRESENT_ITEM',
     itemId: song.id,
     mode: 'SONG',
-    background: song.defaultBackground,
+    background: resolveSongBackgroundOverride(backgroundOverride, backgroundOverrideType, song.defaultBackground),
     foreground: {
       title: song.title,
       reference: targetSlide.reference,

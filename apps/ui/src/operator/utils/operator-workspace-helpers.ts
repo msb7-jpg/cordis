@@ -75,7 +75,11 @@ export function resolveWorkspacePresentCommand(
   focusedIndex: number,
 ): ActionCommand | null {
   if (!item) return null;
-  if (item.type === 'SONG') return currentSong ? buildSongPresentCommand(currentSong, focusedIndex) : null;
+  if (item.type === 'SONG') {
+    return currentSong
+      ? buildSongPresentCommand(currentSong, focusedIndex, item.backgroundOverride, item.backgroundOverrideType)
+      : null;
+  }
   if (item.type === 'BIBLE') return item.lookup ? buildBiblePresentCommand(item.lookup, focusedIndex) : null;
   if (item.type === 'TEXT') return buildTextNotePresentCommand(item, focusedIndex);
   return buildPptxPresentCommand(item, focusedIndex);

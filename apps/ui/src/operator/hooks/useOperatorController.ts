@@ -96,7 +96,11 @@ export function useOperatorController(options: UseOperatorControllerOptions) {
     workspaceFocusedIndex.value = 0;
   };
 
-  const handleSelectSong = (songId: string) => setWorkspace({ type: 'SONG', songId }, songId, null);
+  const handleSelectSong = (
+    songId: string,
+    backgroundOverride?: string,
+    backgroundOverrideType?: 'color' | 'image' | 'video',
+  ) => setWorkspace({ type: 'SONG', songId, backgroundOverride, backgroundOverrideType }, songId, null);
   const handleSelectBible = (lookup: BibleLookupResponse, focusVerseIndex = 0) => {
     setWorkspace({ type: 'BIBLE', lookup }, null, lookup);
     workspaceFocusedIndex.value = focusVerseIndex;
@@ -116,8 +120,15 @@ export function useOperatorController(options: UseOperatorControllerOptions) {
   };
 
   const handleProjectSongStanza = useCallback(
-    (song: Song, stanzaIndex: number) => dispatchIfCommand(dispatch, buildSongPresentCommand(song, stanzaIndex)),
-    [dispatch],
+    (song: Song, stanzaIndex: number) => {
+      const currentWs = workspaceItem.value;
+      const override = currentWs?.type === 'SONG' && currentWs.songId === song.id ? currentWs : undefined;
+      dispatchIfCommand(
+        dispatch,
+        buildSongPresentCommand(song, stanzaIndex, override?.backgroundOverride, override?.backgroundOverrideType),
+      );
+    },
+    [dispatch, workspaceItem],
   );
 
   const handleProjectSongById = async (songId: string) => {
@@ -162,7 +173,7 @@ export function useOperatorController(options: UseOperatorControllerOptions) {
   };
 
   const handleSelectLiturgyItem = (item: LiturgyItem) => {
-    if (item.type === 'SONG') handleSelectSong(item.songId);
+    if (item.type === 'SONG') handleSelectSong(item.songId, item.backgroundOverride, item.backgroundOverrideType);
     else if (item.type === 'TEXT') handleSelectTextNote(item);
     else if (item.type === 'BIBLE') {
       loadLiturgyBibleItem(item, (lookup, nextDual) => {

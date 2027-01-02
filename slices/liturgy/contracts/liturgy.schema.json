@@ -30,6 +30,7 @@
           "songId": { "type": "string" },
           "arrangement": { "type": "array", "items": { "type": "string" } },
           "backgroundOverride": { "type": "string" },
+          "backgroundOverrideType": { "type": "string", "enum": ["color", "image", "video"] },
           "reference": { "type": "string" },
           "version": { "type": "string" },
           "dualVersion": { "type": "string" },
