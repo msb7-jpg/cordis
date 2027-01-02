@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { CliCommandRow } from './CliCommandRow';
+import { CliCommandRow } from '../CliCommandRow';
 
 const meta = {
   title: 'Slices/Navigation/CliCommandRow',

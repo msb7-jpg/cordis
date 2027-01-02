@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { SlidePreviewCard } from './SlidePreviewCard';
+import { SlidePreviewCard } from '../SlidePreviewCard';
 
 const meta = {
   title: 'Slices/Navigation/SlidePreviewCard',

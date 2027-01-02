@@ -12,7 +12,7 @@ import { ScrollArea } from '@ui/components/ui/scroll-area';
 import { Skeleton } from '@ui/components/ui/skeleton';
 import { Surface } from '@ui/components/ui/surface';
 import type { BibleSearchResult } from '../../contracts/bible-contracts';
-import { writeBibleDragData } from '../hooks/verse-range-helpers';
+import { writeBibleDragData } from '../utils/verse-range-helpers';
 
 /**
  * Propriedades da lista de resultados textuais (FTS5) no `BibleStudioModal`.

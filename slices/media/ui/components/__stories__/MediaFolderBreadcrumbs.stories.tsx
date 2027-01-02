@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { MediaFolderBreadcrumbs } from './MediaFolderBreadcrumbs';
+import { MediaFolderBreadcrumbs } from '../MediaFolderBreadcrumbs';
 
 const meta = {
   title: 'Slices/Media/MediaFolderBreadcrumbs',

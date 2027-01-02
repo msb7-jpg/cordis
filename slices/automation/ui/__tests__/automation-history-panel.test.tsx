@@ -11,7 +11,7 @@ import { AutomationAddNodeMenu } from '../components/AutomationAddNodeMenu';
 import { filterNodePaletteGroups } from '../utils/automation-node-palette';
 import { AutomationCanvasToolbar } from '../components/AutomationCanvasToolbar';
 import { ActionNode } from '../components/ActionNode';
-import { formatCompactError } from '../hooks/automation-error-formatter';
+import { formatCompactError } from '../utils/automation-error-formatter';
 
 describe('Automation UI (interatividade, labels & history trace)', () => {
   it('renderiza botão consolidado Adicionar Nó com atributos de acessibilidade corretos', async () => {

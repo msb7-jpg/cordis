@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useSignal } from '@preact/signals-react';
-import { Button } from '../button';
-import { BlurReveal, CollapsibleRegion, PresencePanel } from './presence-primitives';
+import { Button } from '../../button';
+import { BlurReveal, CollapsibleRegion, PresencePanel } from '../presence-primitives';
 
 const meta = {
   title: 'UI Motion/PresencePrimitives',

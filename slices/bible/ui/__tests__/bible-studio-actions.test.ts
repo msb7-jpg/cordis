@@ -5,7 +5,7 @@
 
 import { describe, expect, it, mock } from 'bun:test';
 import type { BibleBookSummary, BibleLookupResponse } from '../../contracts/bible-contracts';
-import { buildBibleStudioActions } from '../hooks/bible-studio-actions';
+import { buildBibleStudioActions } from '../utils/bible-studio-actions';
 
 const SAMPLE_BOOK: BibleBookSummary = {
   number: 43,

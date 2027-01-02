@@ -4,8 +4,8 @@
  */
 
 import { useEffect, useRef, type RefObject } from 'react';
-import { generateFrostGeometry, type FrostGeometry } from './frost-crystal-renderer';
-import { drawFrostFrame } from './frost-frame-painter';
+import { generateFrostGeometry, type FrostGeometry } from '../utils/frost-crystal-renderer';
+import { drawFrostFrame } from '../utils/frost-frame-painter';
 
 const MAX_DPR = 2;
 const FREEZE_SPEED = 1.35;

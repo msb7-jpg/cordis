@@ -6,7 +6,7 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from './breadcrumb';
+} from '../breadcrumb';
 
 const meta = {
   title: 'UI Primitives/Breadcrumb',

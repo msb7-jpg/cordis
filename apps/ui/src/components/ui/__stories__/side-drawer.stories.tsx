@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useSignal } from '@preact/signals-react';
-import { Button } from './button';
-import { SideDrawer } from './side-drawer';
+import { Button } from '../button';
+import { SideDrawer } from '../side-drawer';
 
 const meta = {
   title: 'UI Primitives/SideDrawer',

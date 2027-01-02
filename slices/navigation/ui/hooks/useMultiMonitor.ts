@@ -11,7 +11,7 @@ import {
   isTauriRuntime,
   resolveTauriMonitorId,
   type MonitorDeviceInfo,
-} from './monitor-detection';
+} from '../utils/monitor-detection';
 
 export type { MonitorDeviceInfo };
 

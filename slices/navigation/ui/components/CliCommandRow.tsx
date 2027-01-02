@@ -4,7 +4,7 @@
  */
 
 import { CopyButton } from '@ui/components/ui/copy-button';
-import type { CliCommandGroup } from './cli-command-catalog';
+import type { CliCommandGroup } from '../utils/cli-command-catalog';
 
 /**
  * Propriedades da linha de comando da CLI.

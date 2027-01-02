@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Button } from './button';
-import { PopoverMenu } from './popover-menu';
+import { Button } from '../button';
+import { PopoverMenu } from '../popover-menu';
 
 const meta = {
   title: 'UI Primitives/PopoverMenu',

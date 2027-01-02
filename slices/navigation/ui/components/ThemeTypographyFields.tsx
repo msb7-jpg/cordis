@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Slider } from '@ui/components/ui/slider';
 import { Surface } from '@ui/components/ui/surface';
 import type { GlobalThemeConfig } from '../../contracts/projector-contracts';
-import { PROJECTION_FONT_FAMILIES } from '../hooks/projector-presets';
+import { PROJECTION_FONT_FAMILIES } from '../utils/projector-presets';
 import { useSystemFontsQuery } from '../queries/display-queries';
 
 interface FontSelectOption {

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useSignal } from '@preact/signals-react';
-import { TourProgressDots } from './tour-overlay';
+import { TourProgressDots } from '../tour-overlay';
 
 const SAMPLE_STEPS = [
   { id: 'intro', title: 'Introdução' },

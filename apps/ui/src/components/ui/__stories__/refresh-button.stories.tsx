@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { RefreshButton } from './refresh-button';
+import { RefreshButton } from '../refresh-button';
 
 const meta = {
   title: 'UI Primitives/RefreshButton',

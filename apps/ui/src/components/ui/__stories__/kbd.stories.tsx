@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Kbd, KbdGroup } from './kbd';
+import { Kbd, KbdGroup } from '../kbd';
 
 const meta = {
   title: 'UI Primitives/Kbd',

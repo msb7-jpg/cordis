@@ -7,7 +7,7 @@ import type { Signal } from '@preact/signals-react';
 import type { BibleBookSummary, BibleLookupResponse, BibleSuggestResponse } from '../../contracts/bible-contracts';
 import { bibleService } from '../services/bible-service';
 import type { OpenChapterOptions } from './bible-studio-actions';
-import type { useVerseRangeSelection } from './useVerseRangeSelection';
+import type { useVerseRangeSelection } from '../hooks/useVerseRangeSelection';
 import { buildRangeLookup, clampVerseNumber, formatVerseSelectionReference } from './verse-range-helpers';
 
 function applyChapterRangeSelection(

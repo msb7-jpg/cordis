@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from 'bun:test';
 import type { Node } from '@xyflow/react';
-import { resolveFreeNodePosition } from '../hooks/node-collision';
+import { resolveFreeNodePosition } from '../utils/node-collision';
 
 function makeNode(id: string, xPos: number, yPos: number, width = 220, height = 110): Node {
   return {

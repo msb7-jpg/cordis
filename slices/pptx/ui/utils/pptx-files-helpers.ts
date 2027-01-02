@@ -7,7 +7,7 @@ import type { PptxPresentation } from '../../contracts/pptx-contracts';
 import { comparePptxDecks, comparePptxNames } from '../../contracts/pptx-sort-helpers';
 import type { FolderPreviewEntry } from '@slices/media/ui/types/folder-preview-types';
 import { pptxService, encodeFileToBase64 } from '../services/pptx-service';
-import { renderPdfFileToPresentation } from '../utils/pdf-renderer';
+import { renderPdfFileToPresentation } from './pdf-renderer';
 
 type MovePayloadKind = 'PPTX' | 'MEDIA';
 

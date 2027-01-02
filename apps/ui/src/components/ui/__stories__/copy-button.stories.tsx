@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { CopyButton } from './copy-button';
+import { CopyButton } from '../copy-button';
 
 const meta = {
   title: 'UI Primitives/CopyButton',

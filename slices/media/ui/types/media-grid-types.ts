@@ -6,7 +6,7 @@
 import type { RefObject, DragEvent } from 'react';
 import type { MediaItem } from '../../contracts/media-contracts';
 import type { ActiveMediaContextMenu } from '../hooks/useMediaGridController';
-import type { MediaGridFilterType } from '../hooks/media-grid-helpers';
+import type { MediaGridFilterType } from '../utils/media-grid-helpers';
 
 /** Estado agrupado dos overlays flutuantes da grade de mídias. */
 export interface MediaGridOverlaysState {

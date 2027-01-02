@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { PptxFilesStatusView } from './PptxFilesStatusView';
+import { PptxFilesStatusView } from '../PptxFilesStatusView';
 
 const meta = {
   title: 'Slices/PPTX/PptxFilesStatusView',

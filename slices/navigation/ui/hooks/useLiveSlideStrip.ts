@@ -11,7 +11,7 @@ import {
   clampLiveStripZoomIndex,
   DEFAULT_LIVE_STRIP_ZOOM_INDEX,
   LIVE_STRIP_ZOOM_WIDTHS,
-} from './live-slide-strip-helpers';
+} from '../utils/live-slide-strip-helpers';
 
 const MINIMIZED_STORAGE_KEY = 'cordis-live-strip-minimized';
 const ZOOM_STORAGE_KEY = 'cordis-live-strip-zoom';

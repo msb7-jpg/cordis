@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { LiveIndicator } from './live-indicator';
+import { LiveIndicator } from '../live-indicator';
 
 const meta = {
   title: 'UI Primitives/LiveIndicator',

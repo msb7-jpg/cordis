@@ -12,7 +12,7 @@ import type { PptxPresentation } from '@slices/pptx/contracts/pptx-contracts';
 import { pptxService, encodeFileToBase64 } from '@slices/pptx/ui/services/pptx-service';
 import { renderPdfFileToPresentation } from '@slices/pptx/ui/utils/pdf-renderer';
 import { mediaService } from '@slices/media/ui/services/media-service';
-import { isInternalCordisDrag } from '@slices/media/ui/components/media-grid-card-helpers';
+import { isInternalCordisDrag } from '@slices/media/ui/utils/media-grid-card-helpers';
 import type { LiturgyItem } from '../../contracts/liturgy-schema';
 
 /**

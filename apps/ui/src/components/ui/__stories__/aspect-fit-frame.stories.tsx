@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { AspectFitFrame } from './aspect-fit-frame';
+import { AspectFitFrame } from '../aspect-fit-frame';
 
 const meta = {
   title: 'UI Primitives/AspectFitFrame',

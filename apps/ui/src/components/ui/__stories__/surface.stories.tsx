@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Container, Stack, Surface } from './surface';
+import { Container, Stack, Surface } from '../surface';
 
 const meta = {
   title: 'UI Primitives/Surface',

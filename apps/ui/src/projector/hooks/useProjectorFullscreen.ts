@@ -5,7 +5,7 @@
 
 import { useEffect } from 'react';
 import { useSignal } from '@preact/signals-react';
-import { isTauriRuntime } from '@slices/navigation/ui/hooks/monitor-detection';
+import { isTauriRuntime } from '@slices/navigation/ui/utils/monitor-detection';
 
 /**
  * Monitora o estado de tela cheia do navegador e expõe alternância por duplo clique.

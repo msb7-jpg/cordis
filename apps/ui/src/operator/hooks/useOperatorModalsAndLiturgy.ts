@@ -17,14 +17,14 @@ import {
 import { useMultiMonitor } from '@slices/navigation/ui/hooks/useMultiMonitor';
 import type { Song } from '@slices/songs/contracts/song-contracts';
 import { useStageModalStates } from './useStageModalStates';
-import type { MediaProjectInput } from './operator-projection-helpers';
+import type { MediaProjectInput } from '../utils/operator-projection-helpers';
 import {
   createEmptyLiturgy,
   downloadLiturgyFile,
   playRoteiroAudio,
   projectRoteiroItem,
   upsertTextNoteInLiturgy,
-} from './liturgy-action-helpers';
+} from '../utils/liturgy-action-helpers';
 
 const ENTER_KEY = 'Enter' as const;
 const EDITABLE_TAGS: ReadonlySet<string> = new Set(['INPUT', 'TEXTAREA']);

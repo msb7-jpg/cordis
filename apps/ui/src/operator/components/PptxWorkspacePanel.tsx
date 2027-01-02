@@ -15,7 +15,7 @@ import { isFrozenPptxDeck, useFrozenSnapshot } from '@slices/navigation/ui/store
 import { Button } from '@ui/components/ui/button';
 import { ScrollArea } from '@ui/components/ui/scroll-area';
 import { Surface } from '@ui/components/ui/surface';
-import { buildPptxPresentCommand, type WorkspaceItem } from '../hooks/operator-projection-helpers';
+import { buildPptxPresentCommand, type WorkspaceItem } from '../utils/operator-projection-helpers';
 import { PptxFallbackBanner } from './PptxFallbackBanner';
 import { PptxSlideContextMenu } from './PptxSlideContextMenu';
 

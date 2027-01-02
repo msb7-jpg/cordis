@@ -23,7 +23,7 @@ import { MAX_TOPBAR_SLOTS, type TopBarToolId } from '../../contracts/settings-co
 import { useTopBarToolsMenu } from '../hooks/useTopBarMenus';
 import { useSettingsSelect, useUpdateSettingsMutation } from '../queries/settings-queries';
 import type { OperatorTopBarStatus, OperatorTopBarToolActions } from '../types/topbar-types';
-import { TOPBAR_TOOL_CATALOG, TOPBAR_TOOL_MAP } from './topbar-tool-catalog';
+import { TOPBAR_TOOL_CATALOG, TOPBAR_TOOL_MAP } from '../utils/topbar-tool-catalog';
 
 interface TopBarToolSlotsProps {
   status: OperatorTopBarStatus;

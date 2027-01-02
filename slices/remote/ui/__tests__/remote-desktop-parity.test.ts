@@ -10,8 +10,8 @@ import { buildBiblePresentationSlides } from '@slices/bible/contracts/bible-slid
 import { bibleService } from '@slices/bible/ui/services/bible-service';
 import type { Song } from '@slices/songs/contracts/song-contracts';
 import { songsService } from '@slices/songs/ui/services/songs-service';
-import { buildSongPresentCommand } from '@ui/operator/hooks/operator-projection-helpers';
-import { projectRemoteLiturgyItem } from '../components/remote-liturgy-projector';
+import { buildSongPresentCommand } from '@ui/operator/utils/operator-projection-helpers';
+import { projectRemoteLiturgyItem } from '../utils/remote-liturgy-projector';
 
 describe('Desktop ↔ Mobile Remote payload parity', () => {
   it('gera exatamente os mesmos slides de música (CAPA, secondaryContent e estrofes limpas)', async () => {

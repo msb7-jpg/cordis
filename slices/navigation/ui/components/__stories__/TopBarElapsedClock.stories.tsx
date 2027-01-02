@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { TopBarElapsedClock } from './TopBarElapsedClock';
+import { TopBarElapsedClock } from '../TopBarElapsedClock';
 
 const meta = {
   title: 'Slices/Navigation/TopBarElapsedClock',

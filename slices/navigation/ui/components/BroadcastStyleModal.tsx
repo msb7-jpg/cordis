@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@ui/components/ui/separator';
 import { Slider } from '@ui/components/ui/slider';
 import { StatefulButton } from '@ui/components/ui/stateful-button';
-import { PROJECTION_FONT_FAMILIES } from '../hooks/projector-presets';
+import { PROJECTION_FONT_FAMILIES } from '../utils/projector-presets';
 import { useBroadcastStyleDraft } from '../hooks/useBroadcastStyleDraft';
 import { BroadcastStylePreview } from './BroadcastStylePreview';
 

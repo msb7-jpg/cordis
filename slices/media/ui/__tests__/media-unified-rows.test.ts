@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from 'bun:test';
 import type { MediaItem } from '../../contracts/media-contracts';
-import { buildUnifiedMediaRows } from '../components/media-unified-rows';
+import { buildUnifiedMediaRows } from '../utils/media-unified-rows';
 
 const makeItem = (id: string): MediaItem => ({
   id,

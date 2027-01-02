@@ -14,7 +14,7 @@ import type { AutomationGraph, ExecutionTraceStep } from '../../contracts/automa
 import type { ExecutionHistoryItem } from '../services/automation-service';
 import { AutomationHistoryGraphView } from './AutomationHistoryGraphView';
 import { AutomationHistoryInspector } from './AutomationHistoryInspector';
-import { HISTORY_STATUS_LABELS, resolveHistoryStatusBadgeVariant } from './automation-history-helpers';
+import { HISTORY_STATUS_LABELS, resolveHistoryStatusBadgeVariant } from '../utils/automation-history-helpers';
 
 /** Propriedades do painel de histórico de execuções DAG. */
 interface AutomationHistoryPanelProps {

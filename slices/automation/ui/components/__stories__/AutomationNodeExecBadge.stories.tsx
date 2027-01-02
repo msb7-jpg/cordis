@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { AutomationNodeExecBadge } from './AutomationNodeExecBadge';
+import { AutomationNodeExecBadge } from '../AutomationNodeExecBadge';
 
 const meta = {
   title: 'Slices/Automation/AutomationNodeExecBadge',

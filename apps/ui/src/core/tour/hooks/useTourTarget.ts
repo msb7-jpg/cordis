@@ -7,7 +7,12 @@ import { useEffect } from 'react';
 import { useSignal } from '@preact/signals-react';
 import type { TourArrowSide, TourCardPosition, TourSpotlightRect } from '@ui/components/ui/motion/tour-overlay';
 import type { TourStep } from '../tour-steps';
-import { measureElementRect, resolveCardPlacement, type CardDimensions, type ViewportSize } from './tour-placement';
+import {
+  measureElementRect,
+  resolveCardPlacement,
+  type CardDimensions,
+  type ViewportSize,
+} from '../utils/tour-placement';
 
 interface TourPositionResult {
   targetRect: TourSpotlightRect | null;

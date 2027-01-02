@@ -36,7 +36,7 @@ import {
   projectCountdownItem,
   projectRemoteLiturgyItem,
   resumeCountdownItem,
-} from './remote-liturgy-projector';
+} from '../utils/remote-liturgy-projector';
 
 /**
  * Propriedades da aba de roteiro litúrgico móvel.

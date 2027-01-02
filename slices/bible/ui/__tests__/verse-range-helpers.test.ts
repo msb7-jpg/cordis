@@ -10,7 +10,7 @@ import {
   formatVerseSelectionReference,
   normalizeVerseRange,
   resolveBibleDragReference,
-} from '../hooks/verse-range-helpers';
+} from '../utils/verse-range-helpers';
 
 const SAMPLE_CHAPTER: BibleLookupResponse = {
   reference: 'Jó 3:1-3',

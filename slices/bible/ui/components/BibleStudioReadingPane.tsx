@@ -14,7 +14,7 @@ import { Skeleton } from '@ui/components/ui/skeleton';
 import { Surface } from '@ui/components/ui/surface';
 import { useBibleStudioContext } from '../context/BibleStudioContext';
 import { useScrollToSelectedVerse } from '../hooks/useScrollToSelectedVerse';
-import { resolveBibleDragReference, writeBibleDragData } from '../hooks/verse-range-helpers';
+import { resolveBibleDragReference, writeBibleDragData } from '../utils/verse-range-helpers';
 import { BibleStudioChapterToolbar } from './BibleStudioChapterToolbar';
 import { BibleStudioKeywordResults } from './BibleStudioKeywordResults';
 

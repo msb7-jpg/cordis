@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { TimerReadoutCard } from './TimerReadoutCard';
+import { TimerReadoutCard } from '../TimerReadoutCard';
 
 const meta = {
   title: 'Slices/Stage/TimerReadoutCard',

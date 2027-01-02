@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { MediaGridStatusView } from './MediaGridStatusView';
+import { MediaGridStatusView } from '../MediaGridStatusView';
 
 const meta = {
   title: 'Slices/Media/MediaGridStatusView',

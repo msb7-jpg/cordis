@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { BibleShortcutHint } from './BibleShortcutHint';
+import { BibleShortcutHint } from '../BibleShortcutHint';
 
 const meta = {
   title: 'Slices/Bible/BibleShortcutHint',

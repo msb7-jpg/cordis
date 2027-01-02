@@ -9,7 +9,7 @@ import { isFrozenPptxDeck, useFrozenSnapshot } from '@slices/navigation/ui/store
 import { Card } from '@ui/components/ui/card';
 import { AlertTriangle, Check, GalleryVerticalEnd, Loader2, Presentation } from '@ui/components/ui/icons';
 import { Surface } from '@ui/components/ui/surface';
-import { splitDisplayFileName } from '@slices/media/ui/components/media-grid-card-helpers';
+import { splitDisplayFileName } from '@slices/media/ui/utils/media-grid-card-helpers';
 import type { PptxPresentation } from '../../contracts/pptx-contracts';
 
 /** Propriedades do card visual de apresentação PPTX/PDF. */

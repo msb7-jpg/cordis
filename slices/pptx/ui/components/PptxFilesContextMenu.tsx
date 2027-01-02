@@ -5,7 +5,7 @@
 
 import { MediaContextMenu } from '@slices/media/ui/components/MediaContextMenu';
 import type { PptxPresentation } from '../../contracts/pptx-contracts';
-import { buildPptxMenuActions, type PptxPanelController } from './pptx-files-menu-helpers';
+import { buildPptxMenuActions, type PptxPanelController } from '../utils/pptx-files-menu-helpers';
 
 interface PptxFilesContextMenuProps {
   controller: PptxPanelController;

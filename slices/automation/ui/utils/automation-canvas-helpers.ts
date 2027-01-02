@@ -5,7 +5,7 @@
 
 import type { Edge, Node } from '@xyflow/react';
 import type { AutomationGraph, AutomationNode } from '../../contracts/automation-contracts';
-import type { NodeExecutionState } from './useAutomationExecutionPlayback';
+import type { NodeExecutionState } from '../hooks/useAutomationExecutionPlayback';
 import { createNodeTemplate } from './automation-node-template';
 
 export { createNodeTemplate };

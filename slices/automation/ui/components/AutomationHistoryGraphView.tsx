@@ -10,11 +10,11 @@ import { Button } from '@ui/components/ui/button';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { Surface } from '@ui/components/ui/surface';
 import type { AutomationGraph, ExecutionTraceStep } from '../../contracts/automation-contracts';
-import { buildFlowEdges, decoratePlaybackGraph, toFlowNode } from '../hooks/automation-canvas-helpers';
+import { buildFlowEdges, decoratePlaybackGraph, toFlowNode } from '../utils/automation-canvas-helpers';
 import type { NodeExecutionState } from '../hooks/useAutomationExecutionPlayback';
 import type { ExecutionHistoryItem } from '../services/automation-service';
 import { ActionNode } from './ActionNode';
-import { HISTORY_STATUS_LABELS, resolveHistoryStatusBadgeVariant } from './automation-history-helpers';
+import { HISTORY_STATUS_LABELS, resolveHistoryStatusBadgeVariant } from '../utils/automation-history-helpers';
 import { ConditionNode } from './ConditionNode';
 import { TriggerNode } from './TriggerNode';
 

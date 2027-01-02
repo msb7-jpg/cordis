@@ -15,7 +15,7 @@ import { Switch } from '@ui/components/ui/switch';
 import type { CliConfig } from '../../contracts/cli-contracts';
 import { cliAccessStatusQueryOptions, cliKeys } from '../queries/cli-queries';
 import { cliService } from '../services/cli-service';
-import { CLI_COMMAND_GROUPS } from './cli-command-catalog';
+import { CLI_COMMAND_GROUPS } from '../utils/cli-command-catalog';
 import { CliCommandRow } from './CliCommandRow';
 
 /**

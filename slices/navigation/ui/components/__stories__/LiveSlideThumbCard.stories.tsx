@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { DEFAULT_PROJECTOR_CONFIG } from '../../contracts/projector-contracts';
-import { LiveSlideThumbCard } from './LiveSlideThumbCard';
+import { DEFAULT_PROJECTOR_CONFIG } from '../../../contracts/projector-contracts';
+import { LiveSlideThumbCard } from '../LiveSlideThumbCard';
 
 const meta = {
   title: 'Slices/Navigation/LiveSlideThumbCard',

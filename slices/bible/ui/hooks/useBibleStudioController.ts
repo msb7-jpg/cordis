@@ -7,19 +7,19 @@ import type { ScreenState } from '@cordis/core';
 import { useSignal } from '@preact/signals-react';
 import type { BibleLookupResponse } from '../../contracts/bible-contracts';
 import { useBibleBooksQuery, useBibleSuggestQuery, useBibleVersionsQuery } from '../queries/bible-queries';
-import { buildBibleStudioActions } from './bible-studio-actions';
+import { buildBibleStudioActions } from '../utils/bible-studio-actions';
 import {
   createOpenChapterHandler,
   createVersionSetter,
   resolveLookupMeta,
   resolveSuggestViewFields,
-} from './bible-studio-controller-helpers';
+} from '../utils/bible-studio-controller-helpers';
 import {
   filterBooksByTestament,
   resolveLiveVerseNumber,
   type BibleBookDisplayMode,
   type BibleTestamentFilter,
-} from './bible-studio-helpers';
+} from '../utils/bible-studio-helpers';
 import { useBibleStudioEffects } from './useBibleStudioEffects';
 import { useVerseRangeSelection } from './useVerseRangeSelection';
 

@@ -16,7 +16,7 @@ import {
   formatVerseSelectionReference,
   resolveBibleDragReference,
   writeBibleDragData,
-} from '../hooks/verse-range-helpers';
+} from '../utils/verse-range-helpers';
 import { BibleVerseGridHeader } from './BibleVerseGridHeader';
 
 interface BibleVerseGridProps {

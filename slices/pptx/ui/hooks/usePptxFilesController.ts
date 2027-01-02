@@ -12,7 +12,7 @@ import {
   promptCreatePptxFolder,
   promptRenamePptxDeck,
   promptRenamePptxFolder,
-} from './pptx-files-actions';
+} from '../utils/pptx-files-actions';
 import { confirmDialog } from '@ui/core/dialog/dialog-store';
 import type { PptxPresentation } from '../../contracts/pptx-contracts';
 import { pptxService } from '../services/pptx-service';
@@ -24,7 +24,7 @@ import {
   filterPptxDecks,
   ingestSinglePptxFile,
   parsePptxMoveIds,
-} from './pptx-files-helpers';
+} from '../utils/pptx-files-helpers';
 
 /** Estado do menu de contexto do painel de apresentações PPTX/PDF. */
 interface PptxContextMenuState {

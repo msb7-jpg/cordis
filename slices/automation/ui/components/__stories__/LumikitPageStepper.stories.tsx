@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useSignal } from '@preact/signals-react';
-import { LumikitPageStepper } from './LumikitPageStepper';
+import { LumikitPageStepper } from '../LumikitPageStepper';
 
 const meta = {
   title: 'Slices/Automation/LumikitPageStepper',

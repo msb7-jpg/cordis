@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { ConnectionFeedbackBanner } from './ConnectionFeedbackBanner';
+import { ConnectionFeedbackBanner } from '../ConnectionFeedbackBanner';
 
 const meta = {
   title: 'Slices/Automation/ConnectionFeedbackBanner',

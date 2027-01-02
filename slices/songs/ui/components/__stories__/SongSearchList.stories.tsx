@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { SongSearchList } from './SongSearchList';
+import { SongSearchList } from '../SongSearchList';
 
 const meta = {
   title: 'Slices/Songs/SongSearchList',

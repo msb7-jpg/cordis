@@ -12,7 +12,7 @@ import { SearchInput } from '@ui/components/ui/input';
 import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
 import { Surface } from '@ui/components/ui/surface';
 import { RECOMMENDED_VIDEO_FORMAT_HINT } from '../../contracts/media-contracts';
-import { resolveMediaAcceptTypes, type MediaGridFilterType } from '../hooks/media-grid-helpers';
+import { resolveMediaAcceptTypes, type MediaGridFilterType } from '../utils/media-grid-helpers';
 import type { MediaGridToolbarState, MediaGridToolbarActions } from '../types/media-grid-types';
 import { LibrarySelectionBar } from './LibrarySelectionBar';
 import { MediaFolderBreadcrumbs } from './MediaFolderBreadcrumbs';

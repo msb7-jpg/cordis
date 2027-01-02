@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Badge } from './badge';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './table';
+import { Badge } from '../badge';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../table';
 
 const meta = {
   title: 'UI Primitives/Table',

@@ -9,7 +9,7 @@ import { Label } from '@ui/components/ui/label';
 import { ScrollArea } from '@ui/components/ui/scroll-area';
 import { Surface } from '@ui/components/ui/surface';
 import type { BibleBookSummary } from '../../contracts/bible-contracts';
-import type { BibleBookDisplayMode, BibleTestamentFilter } from '../hooks/bible-studio-helpers';
+import type { BibleBookDisplayMode, BibleTestamentFilter } from '../utils/bible-studio-helpers';
 import { useBibleStudioContext } from '../context/BibleStudioContext';
 import { BibleBookGridSection } from './BibleBookGridSection';
 

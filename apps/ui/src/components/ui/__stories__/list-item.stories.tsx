@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Music, Play } from './icons';
-import { Badge } from './badge';
-import { Button } from './button';
-import { ListItem } from './list-item';
+import { Music, Play } from '../icons';
+import { Badge } from '../badge';
+import { Button } from '../button';
+import { ListItem } from '../list-item';
 
 const meta = {
   title: 'UI Primitives/ListItem',

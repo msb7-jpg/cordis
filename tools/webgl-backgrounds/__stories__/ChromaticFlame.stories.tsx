@@ -4,10 +4,10 @@
  */
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { StoryBackgroundPreview } from './components/StoryBackgroundPreview';
-import type { ShaderPreset } from './contracts/shader-studio-contracts';
-import { FLAME_PRESETS } from './engine/flame-presets';
-import { hexToNormalizedRgb, normalizedRgbToHex } from './engine/shader-presets';
+import { StoryBackgroundPreview } from '../components/StoryBackgroundPreview';
+import type { ShaderPreset } from '../contracts/shader-studio-contracts';
+import { FLAME_PRESETS } from '../engine/flame-presets';
+import { hexToNormalizedRgb, normalizedRgbToHex } from '../engine/shader-presets';
 
 interface FlameStoryArgs {
   showTextOverlay: boolean;

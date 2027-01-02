@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { PlayerTransportControls } from './PlayerTransportControls';
+import { PlayerTransportControls } from '../PlayerTransportControls';
 
 const noop = () => undefined;
 

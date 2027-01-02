@@ -6,8 +6,8 @@
 import { useEffect, useRef } from 'react';
 import type { Signal } from '@preact/signals-react';
 import type { BibleBookSummary, BibleLookupResponse } from '../../contracts/bible-contracts';
-import type { OpenChapterOptions } from './bible-studio-actions';
-import { resolveInitialStudioTarget } from './bible-studio-helpers';
+import type { OpenChapterOptions } from '../utils/bible-studio-actions';
+import { resolveInitialStudioTarget } from '../utils/bible-studio-helpers';
 
 const ARROW_LEFT_KEY = 'ArrowLeft' as const;
 const ARROW_RIGHT_KEY = 'ArrowRight' as const;

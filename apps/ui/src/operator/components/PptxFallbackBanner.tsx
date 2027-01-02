@@ -9,7 +9,7 @@ import { Button } from '@ui/components/ui/button';
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '@ui/components/ui/modal';
 import { Surface } from '@ui/components/ui/surface';
 import { openExternalUrl } from '@ui/core/platform/open-external-url';
-import type { WorkspaceItem } from '../hooks/operator-projection-helpers';
+import type { WorkspaceItem } from '../utils/operator-projection-helpers';
 
 const LIBREOFFICE_DOWNLOAD_URL = 'https://www.libreoffice.org/download/download-libreoffice/';
 

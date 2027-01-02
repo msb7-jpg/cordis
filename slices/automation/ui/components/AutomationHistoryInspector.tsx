@@ -7,7 +7,7 @@ import { Badge } from '@ui/components/ui/badge';
 import { EmptyState } from '@ui/components/ui/empty-state';
 import { Surface } from '@ui/components/ui/surface';
 import type { ExecutionTraceStep } from '../../contracts/automation-contracts';
-import { HISTORY_STATUS_LABELS, resolveHistoryStatusBadgeVariant } from './automation-history-helpers';
+import { HISTORY_STATUS_LABELS, resolveHistoryStatusBadgeVariant } from '../utils/automation-history-helpers';
 
 function TraceJsonSection({ title, data }: { title: string; data?: Record<string, unknown> }) {
   if (!data || Object.keys(data).length === 0) return null;

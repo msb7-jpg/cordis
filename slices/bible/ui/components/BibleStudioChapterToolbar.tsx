@@ -10,7 +10,7 @@ import { Label } from '@ui/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ui/components/ui/select';
 import { Surface } from '@ui/components/ui/surface';
 import type { BibleBookSummary, BibleLookupResponse } from '../../contracts/bible-contracts';
-import type { VerseRangeBounds } from '../hooks/verse-range-helpers';
+import type { VerseRangeBounds } from '../utils/verse-range-helpers';
 
 interface BibleStudioChapterToolbarProps {
   lookup: BibleLookupResponse | null;

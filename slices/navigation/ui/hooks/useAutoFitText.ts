@@ -13,7 +13,7 @@ import {
   writeAutoFitCache,
   type AutoFitSpec,
   type MeasureGeometry,
-} from './auto-fit-measure';
+} from '../utils/auto-fit-measure';
 
 /**
  * Opções de configuração para o cálculo automático de tamanho de fonte no telão.

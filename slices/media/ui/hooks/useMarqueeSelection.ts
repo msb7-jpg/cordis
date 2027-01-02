@@ -14,7 +14,7 @@ import {
   MARQUEE_KEY_ACTIONS,
   rectsIntersect,
   toggleSelectionId,
-} from './marquee-selection-helpers';
+} from '../utils/marquee-selection-helpers';
 
 /** Coordenadas e dimensões do retângulo de seleção Marquee. */
 interface MarqueeRect {

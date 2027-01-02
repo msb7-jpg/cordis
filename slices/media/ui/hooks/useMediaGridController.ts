@@ -16,8 +16,12 @@ import {
   computeMediaChildFolders,
   filterMediaCatalog,
   type MediaGridFilterType,
-} from './media-grid-helpers';
-import { createMediaGridActions, deleteMediaBatchWithConfirm, resolveActiveCategory } from './media-grid-actions';
+} from '../utils/media-grid-helpers';
+import {
+  createMediaGridActions,
+  deleteMediaBatchWithConfirm,
+  resolveActiveCategory,
+} from '../utils/media-grid-actions';
 
 /** Estado do menu de contexto ativo na grade de mídias. */
 export interface ActiveMediaContextMenu {

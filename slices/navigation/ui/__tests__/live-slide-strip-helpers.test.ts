@@ -6,7 +6,7 @@ import {
   resolveLiveSlideBadgeLabel,
   resolveStripLiveSlides,
   shouldShowLiveSlideStrip,
-} from '../hooks/live-slide-strip-helpers';
+} from '../utils/live-slide-strip-helpers';
 
 describe('live-slide-strip-helpers', () => {
   it('labels song cover as CAPA and subsequent stanzas starting from 1', () => {

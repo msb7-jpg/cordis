@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { DEFAULT_BROADCAST_SETTINGS } from '../../contracts/broadcast-contracts';
-import { BroadcastStylePreview } from './BroadcastStylePreview';
+import { DEFAULT_BROADCAST_SETTINGS } from '../../../contracts/broadcast-contracts';
+import { BroadcastStylePreview } from '../BroadcastStylePreview';
 
 const meta = {
   title: 'Slices/Navigation/BroadcastStylePreview',

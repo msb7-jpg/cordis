@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { LowerThirdOverlay } from './LowerThirdOverlay';
+import { LowerThirdOverlay } from '../LowerThirdOverlay';
 
 const meta = {
   title: 'Slices/Stage/LowerThirdOverlay',

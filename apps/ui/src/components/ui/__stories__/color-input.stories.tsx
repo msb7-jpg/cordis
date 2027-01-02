@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { ColorInput } from './color-input';
+import { ColorInput } from '../color-input';
 
 const meta = {
   title: 'UI Primitives/ColorInput',

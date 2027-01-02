@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Activity, Film, Image, Snowflake } from './icons';
-import { MediaThumbCard } from './media-thumb-card';
+import { Activity, Film, Image, Snowflake } from '../icons';
+import { MediaThumbCard } from '../media-thumb-card';
 
 const meta = {
   title: 'UI Primitives/MediaThumbCard',

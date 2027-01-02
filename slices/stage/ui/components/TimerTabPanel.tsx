@@ -19,7 +19,7 @@ import {
 } from '../../contracts/stage-contracts';
 import { stageService } from '../services/stage-service';
 import { useLiveCountdown } from '../hooks/useLiveCountdown';
-import { executeTimerDispatch } from '../hooks/timer-actions';
+import { executeTimerDispatch } from '../utils/timer-actions';
 import { StageTabLayout } from './StageTabLayout';
 import { TimerModeInput } from './TimerModeInput';
 import { TimerReadoutCard } from './TimerReadoutCard';

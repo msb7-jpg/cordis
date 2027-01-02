@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Input, SearchInput } from './input';
+import { Input, SearchInput } from '../input';
 
 const meta = {
   title: 'UI Primitives/Input',

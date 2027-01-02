@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { FolderCard } from './folder-card';
+import { FolderCard } from '../folder-card';
 
 const meta = {
   title: 'UI Primitives/FolderCard',

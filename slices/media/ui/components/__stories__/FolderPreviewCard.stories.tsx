@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { FolderPreviewCard } from './FolderPreviewCard';
+import { FolderPreviewCard } from '../FolderPreviewCard';
 
 const meta = {
   title: 'Slices/Media/FolderPreviewCard',

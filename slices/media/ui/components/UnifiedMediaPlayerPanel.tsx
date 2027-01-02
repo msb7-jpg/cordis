@@ -15,7 +15,7 @@ import { formatPlaybackTime } from '../store/media-playback-helpers';
 import { PlayerTransportControls } from './PlayerTransportControls';
 import { PlayerEqualizerDrawer } from './PlayerEqualizerDrawer';
 import { UnifiedPlayerEmptyState } from './UnifiedPlayerEmptyState';
-import { createTransportHandlers, resolvePlayerView } from './unified-player-helpers';
+import { createTransportHandlers, resolvePlayerView } from '../utils/unified-player-helpers';
 
 /** Propriedades do painel unificado de player de mídia. */
 interface UnifiedMediaPlayerPanelProps {

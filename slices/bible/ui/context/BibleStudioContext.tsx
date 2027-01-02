@@ -5,7 +5,7 @@
 
 import { createContext, useContext, type ReactNode } from 'react';
 import type { BibleBookSummary, BibleLookupResponse, BibleSearchResult } from '../../contracts/bible-contracts';
-import type { BibleBookDisplayMode, BibleTestamentFilter } from '../hooks/bible-studio-helpers';
+import type { BibleBookDisplayMode, BibleTestamentFilter } from '../utils/bible-studio-helpers';
 import type { useVerseRangeSelection } from '../hooks/useVerseRangeSelection';
 
 /** Estado de leitura e seleção compartilhado com os painéis do estúdio bíblico. */

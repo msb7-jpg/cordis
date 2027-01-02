@@ -5,7 +5,7 @@
 
 import { useEffect, useRef } from 'react';
 import { useSignal } from '@preact/signals-react';
-import { clampVerseNumber, normalizeVerseRange, type VerseRangeBounds } from './verse-range-helpers';
+import { clampVerseNumber, normalizeVerseRange, type VerseRangeBounds } from '../utils/verse-range-helpers';
 
 /**
  * Gerencia o estado de seleção por clique simples, `Shift+Clique` ou controles `De–Até`.

@@ -10,7 +10,7 @@ import { tourStore } from '@ui/core/tour/tour-store';
 import { cn } from '@ui/lib/utils';
 import { useTopBarToolsMenu } from '../hooks/useTopBarMenus';
 import type { OperatorTopBarStatus, OperatorTopBarToolActions } from '../types/topbar-types';
-import { TopBarToolsMenuSections } from './topbar-tools-entries';
+import { TopBarToolsMenuSections } from './TopBarToolsMenuSections';
 
 /**
  * Propriedades do menu gaveta de ferramentas secundárias do operador.

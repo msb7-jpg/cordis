@@ -7,7 +7,7 @@ import { Field, Label } from '@ui/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ui/components/ui/select';
 import { Switch } from '@ui/components/ui/switch';
 import type { ProjectorDisplayConfig } from '../../contracts/projector-contracts';
-import { RESOLUTION_PRESETS } from '../hooks/projector-presets';
+import { RESOLUTION_PRESETS } from '../utils/projector-presets';
 
 /**
  * Propriedades da seção de resolução do projetor.

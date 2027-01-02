@@ -12,7 +12,7 @@ import type { MediaItem } from '../../contracts/media-contracts';
 import { preloadMediaImage } from '../services/media-aspect-cache';
 import { getMediaThumbUrl } from '../services/media-urls';
 import { useMediaGridContext } from '../context/MediaGridContext';
-import { isMediaItemActive, handleMediaCardDragStart, splitDisplayFileName } from './media-grid-card-helpers';
+import { isMediaItemActive, handleMediaCardDragStart, splitDisplayFileName } from '../utils/media-grid-card-helpers';
 import { MediaVideoThumb } from './MediaVideoThumb';
 
 /** Propriedades de um card de mídia na grade virtualizada. */

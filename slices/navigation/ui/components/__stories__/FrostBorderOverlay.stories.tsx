@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { FrostBorderOverlay } from './FrostBorderOverlay';
+import { FrostBorderOverlay } from '../FrostBorderOverlay';
 
 const meta = {
   title: 'Slices/Navigation/FrostBorderOverlay',

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { BibleVerseGridHeader } from './BibleVerseGridHeader';
+import { BibleVerseGridHeader } from '../BibleVerseGridHeader';
 
 const meta = {
   title: 'Slices/Bible/BibleVerseGridHeader',

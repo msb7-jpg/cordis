@@ -17,7 +17,7 @@ import {
   LIVE_STRIP_ZOOM_WIDTHS,
   hasCoverFirstSlide,
   resolveLiveSlideBadgeLabel,
-} from '../hooks/live-slide-strip-helpers';
+} from '../utils/live-slide-strip-helpers';
 import { LiveSlideStripHeader } from './LiveSlideStripHeader';
 import { LiveSlideThumbCard } from './LiveSlideThumbCard';
 

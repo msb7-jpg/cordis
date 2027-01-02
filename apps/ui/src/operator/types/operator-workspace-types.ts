@@ -7,7 +7,7 @@ import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contract
 import type { LiturgyItem } from '@slices/liturgy/contracts/liturgy-schema';
 import type { PptxPresentation } from '@slices/pptx/contracts/pptx-contracts';
 import type { Song } from '@slices/songs/contracts/song-contracts';
-import type { WorkspaceItem } from '../hooks/operator-projection-helpers';
+import type { WorkspaceItem } from '../utils/operator-projection-helpers';
 
 /**
  * Opções e manipuladores de ações para músicas no workspace.

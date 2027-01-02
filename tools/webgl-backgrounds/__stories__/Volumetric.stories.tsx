@@ -4,9 +4,9 @@
  */
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { StoryBackgroundPreview } from './components/StoryBackgroundPreview';
-import type { ShaderPreset } from './contracts/shader-studio-contracts';
-import { hexToNormalizedRgb, normalizedRgbToHex, SHADER_PRESETS } from './engine/shader-presets';
+import { StoryBackgroundPreview } from '../components/StoryBackgroundPreview';
+import type { ShaderPreset } from '../contracts/shader-studio-contracts';
+import { hexToNormalizedRgb, normalizedRgbToHex, SHADER_PRESETS } from '../engine/shader-presets';
 
 interface VolumetricStoryArgs {
   showTextOverlay: boolean;

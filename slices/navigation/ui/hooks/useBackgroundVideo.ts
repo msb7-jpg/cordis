@@ -6,7 +6,7 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { useSignal } from '@preact/signals-react';
 import type { BackgroundLayer } from '@cordis/core';
-import { attachFullscreenVideoSync, attachPreviewVideoMirror } from './fullscreen-video-sync';
+import { attachFullscreenVideoSync, attachPreviewVideoMirror } from '../utils/fullscreen-video-sync';
 
 /**
  * Identificador do buffer de vídeo ativo no double-buffering.

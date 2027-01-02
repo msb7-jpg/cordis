@@ -5,7 +5,7 @@
 
 import type { ScreenState } from '@cordis/core';
 import type { BibleLookupResponse } from '@slices/bible/contracts/bible-contracts';
-import type { WorkspaceItem } from '../hooks/operator-projection-helpers';
+import type { WorkspaceItem } from '../utils/operator-projection-helpers';
 
 /**
  * Compara o item ativo no Workspace com o identificador projetado na FSM.

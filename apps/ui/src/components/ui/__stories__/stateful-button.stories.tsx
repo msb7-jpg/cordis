@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { StatefulButton } from './stateful-button';
+import { StatefulButton } from '../stateful-button';
 
 const meta = {
   title: 'UI Primitives/StatefulButton',

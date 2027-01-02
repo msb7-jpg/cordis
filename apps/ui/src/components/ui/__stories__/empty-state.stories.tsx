@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { FolderOpen, Plus } from './icons';
-import { Button } from './button';
-import { EmptyState } from './empty-state';
+import { FolderOpen, Plus } from '../icons';
+import { Button } from '../button';
+import { EmptyState } from '../empty-state';
 
 const meta = {
   title: 'UI Primitives/EmptyState',

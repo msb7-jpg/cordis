@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Card } from './card';
-import { LibraryGrid } from './library-grid';
+import { Card } from '../card';
+import { LibraryGrid } from '../library-grid';
 
 const meta: Meta<typeof LibraryGrid> = {
   title: 'UI/LibraryGrid',

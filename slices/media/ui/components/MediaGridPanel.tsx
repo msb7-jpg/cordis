@@ -14,7 +14,7 @@ import { mediaPlaybackStore } from '../store/media-playback-store';
 import { useMediaGridController } from '../hooks/useMediaGridController';
 import { useFixedRowVirtualizer } from '../hooks/useFixedRowVirtualizer';
 import { MediaGridToolbar } from './MediaGridToolbar';
-import { buildUnifiedMediaRows } from './media-unified-rows';
+import { buildUnifiedMediaRows } from '../utils/media-unified-rows';
 import { MediaVirtualizedRows } from './MediaVirtualizedRows';
 import { MediaGridOverlays } from './MediaGridOverlays';
 import { MediaGridStatusView } from './MediaGridStatusView';
@@ -23,13 +23,13 @@ import {
   type MediaGridCardActionHandlers,
   type MediaGridContextValue,
 } from '../context/MediaGridContext';
-import { isInternalCordisDrag } from './media-grid-card-helpers';
+import { isInternalCordisDrag } from '../utils/media-grid-card-helpers';
 import {
   resolveStatusMode,
   createGridOverlayActions,
   createGridToolbarActions,
   createGridToolbarState,
-} from './media-grid-panel-helpers';
+} from '../utils/media-grid-panel-helpers';
 
 /** Propriedades do painel em grade virtualizada de mídias. */
 interface MediaGridPanelProps {

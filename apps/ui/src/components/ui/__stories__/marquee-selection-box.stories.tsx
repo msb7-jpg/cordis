@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { MarqueeSelectionBox } from './marquee-selection-box';
+import { MarqueeSelectionBox } from '../marquee-selection-box';
 
 const meta = {
   title: 'UI Primitives/MarqueeSelectionBox',

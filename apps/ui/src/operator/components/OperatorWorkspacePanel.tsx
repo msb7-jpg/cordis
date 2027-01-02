@@ -13,7 +13,7 @@ import { EmptyState } from '@ui/components/ui/empty-state';
 import { PresencePanel } from '@ui/components/ui/motion/presence-primitives';
 import { ScrollArea } from '@ui/components/ui/scroll-area';
 import { Surface } from '@ui/components/ui/surface';
-import type { WorkspaceItem } from '../hooks/operator-projection-helpers';
+import type { WorkspaceItem } from '../utils/operator-projection-helpers';
 import type {
   WorkspaceBibleOptions,
   WorkspaceSongOptions,

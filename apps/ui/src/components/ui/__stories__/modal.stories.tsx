@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useSignal } from '@preact/signals-react';
-import { Button } from './button';
-import { Modal, ModalBody, ModalFooter, ModalHeader } from './modal';
+import { Button } from '../button';
+import { Modal, ModalBody, ModalFooter, ModalHeader } from '../modal';
 
 const meta = {
   title: 'UI Primitives/Modal',

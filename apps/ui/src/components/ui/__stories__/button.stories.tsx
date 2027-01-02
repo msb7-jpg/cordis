@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Play, Plus, Trash2 } from './icons';
-import { Button } from './button';
+import { Play, Plus, Trash2 } from '../icons';
+import { Button } from '../button';
 
 const meta = {
   title: 'UI Primitives/Button',

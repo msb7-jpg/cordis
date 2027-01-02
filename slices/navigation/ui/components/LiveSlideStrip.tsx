@@ -20,7 +20,7 @@ import {
   resolveLiveSlideBadgeLabel,
   resolveStripLiveSlides,
   shouldShowLiveSlideStrip,
-} from '../hooks/live-slide-strip-helpers';
+} from '../utils/live-slide-strip-helpers';
 import { useFrozenSlideTracker } from '../hooks/useFrozenSlideTracker';
 import { useLiveSlideStrip } from '../hooks/useLiveSlideStrip';
 import { LiveSlideStripHeader } from './LiveSlideStripHeader';

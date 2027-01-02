@@ -18,10 +18,15 @@ import {
 import type { AutomationGraph, AutomationNode } from '../../contracts/automation-contracts';
 import { useAsyncAction } from '@ui/core/hooks/useAsyncAction';
 import type { TestTriggerResponse } from '../services/automation-service';
-import { buildFlowEdges, decoratePlaybackGraph, resolveHandleStroke, toFlowNode } from './automation-canvas-helpers';
-import { runAutomationFlowTest, saveAutomationFlow } from './canvas-actions';
-import { addNodeToList, duplicateNodeInList, removeNodeAndEdges, updateNodeInList } from './canvas-mutations';
-import { resolveNodesAfterDrag } from './node-collision';
+import {
+  buildFlowEdges,
+  decoratePlaybackGraph,
+  resolveHandleStroke,
+  toFlowNode,
+} from '../utils/automation-canvas-helpers';
+import { runAutomationFlowTest, saveAutomationFlow } from '../utils/canvas-actions';
+import { addNodeToList, duplicateNodeInList, removeNodeAndEdges, updateNodeInList } from '../utils/canvas-mutations';
+import { resolveNodesAfterDrag } from '../utils/node-collision';
 import { useAutomationExecutionPlayback } from './useAutomationExecutionPlayback';
 import { useCanvasHistory, useCanvasHistoryShortcuts } from './useCanvasHistory';
 

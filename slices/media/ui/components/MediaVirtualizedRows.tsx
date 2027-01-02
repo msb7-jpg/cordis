@@ -6,12 +6,12 @@
 import { LibraryGrid } from '@ui/components/ui/library-grid';
 import { LayoutGridItem } from '@ui/components/ui/motion/layout-grid-item';
 import type { MediaItem } from '../../contracts/media-contracts';
-import { collectMediaFolderPreviews, type MediaGridFilterType } from '../hooks/media-grid-helpers';
+import { collectMediaFolderPreviews, type MediaGridFilterType } from '../utils/media-grid-helpers';
 import type { VirtualRowItem } from '../hooks/useFixedRowVirtualizer';
 import { FolderPreviewCard } from './FolderPreviewCard';
 import { MediaGridCard } from './MediaGridCard';
 
-import type { MediaGridCell } from './media-unified-rows';
+import type { MediaGridCell } from '../utils/media-unified-rows';
 
 /** Callbacks de interação com células de pasta na grade unificada. */
 interface FolderCellHandlers {

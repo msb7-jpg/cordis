@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { FrozenIndicatorIcon } from './FrozenIndicatorIcon';
+import { FrozenIndicatorIcon } from '../FrozenIndicatorIcon';
 
 const meta = {
   title: 'Slices/Navigation/FrozenIndicatorIcon',

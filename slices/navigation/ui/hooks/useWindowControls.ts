@@ -9,7 +9,7 @@ import { mediaPlaybackStore } from '@slices/media/ui/store/media-playback-store'
 import { confirmDialog } from '@ui/core/dialog/dialog-store';
 import { allowNextUnload } from '@ui/core/platform/reload-guard';
 import { wsStore } from '@ui/core/sync/ws-client';
-import { isTauriRuntime } from './monitor-detection';
+import { isTauriRuntime } from '../utils/monitor-detection';
 
 /**
  * Estado e ações de controle da janela principal quando em execução no Tauri.

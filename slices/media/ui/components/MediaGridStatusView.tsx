@@ -11,7 +11,7 @@ import { LibraryGrid } from '@ui/components/ui/library-grid';
 import { Skeleton } from '@ui/components/ui/skeleton';
 import { Surface } from '@ui/components/ui/surface';
 import { RECOMMENDED_VIDEO_FORMAT_HINT } from '../../contracts/media-contracts';
-import type { MediaGridFilterType } from '../hooks/media-grid-helpers';
+import type { MediaGridFilterType } from '../utils/media-grid-helpers';
 
 /**
  * Propriedades da visualização de status (loading, erro ou vazio) da grade de mídias.

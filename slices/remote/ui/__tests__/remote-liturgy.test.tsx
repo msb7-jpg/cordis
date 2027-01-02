@@ -17,7 +17,7 @@ import {
   projectCountdownItem,
   projectRemoteLiturgyItem,
   resumeCountdownItem,
-} from '../components/remote-liturgy-projector';
+} from '../utils/remote-liturgy-projector';
 
 describe('remote-liturgy-projector', () => {
   afterEach(() => {

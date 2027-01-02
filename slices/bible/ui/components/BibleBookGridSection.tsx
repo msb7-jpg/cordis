@@ -13,7 +13,7 @@ import {
   BIBLE_BOOK_CATEGORIES,
   type BibleBookDisplayMode,
   type BibleTestamentFilter,
-} from '../hooks/bible-studio-helpers';
+} from '../utils/bible-studio-helpers';
 
 interface BibleBookGridSectionProps {
   books: BibleBookSummary[];

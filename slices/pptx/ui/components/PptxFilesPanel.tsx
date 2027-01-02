@@ -12,7 +12,7 @@ import { ScrollArea } from '@ui/components/ui/scroll-area';
 import { Surface } from '@ui/components/ui/surface';
 import type { PptxPresentation } from '../../contracts/pptx-contracts';
 import { PptxFilesContextMenu } from './PptxFilesContextMenu';
-import { isInternalCordisDrag } from '@slices/media/ui/components/media-grid-card-helpers';
+import { isInternalCordisDrag } from '@slices/media/ui/utils/media-grid-card-helpers';
 import { usePptxFilesController } from '../hooks/usePptxFilesController';
 import { PptxFilesToolbar } from './PptxFilesToolbar';
 import { PptxDeckRow } from './PptxDeckRow';
@@ -21,7 +21,7 @@ import { PptxPreviewModal } from './PptxPreviewModal';
 import { PptxRenderProgressBar } from './PptxRenderProgressBar';
 import { pptxRenderProgressStore } from '../store/pptx-render-progress-store';
 import { useSyncExternalStore } from 'react';
-import { collectPptxFolderPreviews } from '../hooks/pptx-files-helpers';
+import { collectPptxFolderPreviews } from '../utils/pptx-files-helpers';
 import { FolderPreviewCard } from '@slices/media/ui/components/FolderPreviewCard';
 
 /** Propriedades do painel de arquivos PPTX e PDF. */

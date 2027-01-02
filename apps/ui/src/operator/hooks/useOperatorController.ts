@@ -24,7 +24,7 @@ import {
   buildTextNotePresentCommand,
   type MediaProjectInput,
   type WorkspaceItem,
-} from './operator-projection-helpers';
+} from '../utils/operator-projection-helpers';
 import {
   addBibleLiturgyItemWithConfirm,
   buildBibleLiturgyItem,
@@ -34,7 +34,7 @@ import {
   reloadBibleWithDualVersion,
   resolveSongForProjection,
   resolveWorkspacePresentCommand,
-} from './operator-workspace-helpers';
+} from '../utils/operator-workspace-helpers';
 
 /** Opções de configuração do controlador principal do operador. */
 interface UseOperatorControllerOptions {

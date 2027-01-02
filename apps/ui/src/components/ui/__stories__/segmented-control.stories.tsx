@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useSignal } from '@preact/signals-react';
-import { SegmentedControl, SegmentedControlItem } from './segmented-control';
+import { SegmentedControl, SegmentedControlItem } from '../segmented-control';
 
 const meta = {
   title: 'UI Primitives/SegmentedControl',
