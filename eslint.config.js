@@ -430,7 +430,7 @@ const dynamicRenderersOverrideConfig = {
 };
 
 const storiesOverrideConfig = {
-  files: ['**/*.stories.ts', '**/*.stories.tsx'],
+  files: ['**/__stories__/**/*.stories.ts', '**/__stories__/**/*.stories.tsx'],
   rules: {
     'id-length': 'off',
     'max-lines': 'off',

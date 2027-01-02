@@ -8,10 +8,10 @@ const uiRequire = createRequire(path.resolve(rootDir, 'apps/ui/package.json'));
 
 const config: StorybookConfig = {
   stories: [
-    '../apps/ui/src/components/ui/**/*.stories.@(ts|tsx)',
-    '../slices/*/ui/**/*.stories.@(ts|tsx)',
-    '../apps/ui/src/operator/**/*.stories.@(ts|tsx)',
-    '../tools/webgl-backgrounds/**/*.stories.@(ts|tsx)',
+    '../apps/ui/src/components/ui/**/__stories__/*.stories.@(ts|tsx)',
+    '../slices/*/ui/**/__stories__/*.stories.@(ts|tsx)',
+    '../apps/ui/src/operator/**/__stories__/*.stories.@(ts|tsx)',
+    '../tools/webgl-backgrounds/**/__stories__/*.stories.@(ts|tsx)',
   ],
   addons: ['@storybook/addon-a11y'],
   framework: {
