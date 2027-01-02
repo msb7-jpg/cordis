@@ -56,7 +56,7 @@ export function DiagnosticsModal({ isOpen, isConnected, state, updater, onClose 
   const { data: pptxCapabilities, isPending: isCheckingPptx } = usePptxCapabilitiesQuery(isOpen);
   const isDesktopApp = Boolean(updater?.isDesktopApp);
 
-  const { data: isDevtoolsAvailable = true } = useQuery({
+  const { data: isDevtoolsAvailable = false } = useQuery({
     queryKey: ['desktop', 'is-devtools-available'],
     enabled: isOpen && isDesktopApp,
     staleTime: Number.POSITIVE_INFINITY,
@@ -158,20 +158,17 @@ export function DiagnosticsModal({ isOpen, isConnected, state, updater, onClose 
                     <FolderOpen className="h-3 w-3 shrink-0" />
                     <span>Abrir pasta de logs</span>
                   </Button>
-                  <Button
-                    size="xs"
-                    variant="ghost"
-                    disabled={!isDevtoolsAvailable}
-                    title={
-                      isDevtoolsAvailable
-                        ? 'Abrir ferramentas de desenvolvedor'
-                        : 'DevTools indisponível nesta build de produção'
-                    }
-                    onClick={() => void invokeDesktopTool('open_devtools')}
-                  >
-                    <Terminal className="h-3 w-3 shrink-0" />
-                    <span>Inspecionar</span>
-                  </Button>
+                  {isDevtoolsAvailable && (
+                    <Button
+                      size="xs"
+                      variant="ghost"
+                      title="Abrir ferramentas de desenvolvedor"
+                      onClick={() => void invokeDesktopTool('open_devtools')}
+                    >
+                      <Terminal className="h-3 w-3 shrink-0" />
+                      <span>Inspecionar</span>
+                    </Button>
+                  )}
                 </>
               )}
               <CopyButton value={diagnosticsSummary} label="Copiar Diagnóstico" copiedLabel="Copiado" size="xs" />

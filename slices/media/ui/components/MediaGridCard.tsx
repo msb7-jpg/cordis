@@ -76,6 +76,7 @@ export function MediaGridCard({ item }: MediaGridCardProps) {
       data-live={isCurrentlyActive ? 'true' : undefined}
       thumbId={item.id}
       variant={cardVariant}
+      selected={isCardSelected}
       draggable
       preview={<MediaThumb item={item} />}
       topLeft={<MediaCardTypeIcon type={item.type} />}

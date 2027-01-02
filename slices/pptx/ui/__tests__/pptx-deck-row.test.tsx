@@ -76,4 +76,23 @@ describe('PptxDeckRow', () => {
       },
     );
   });
+
+  it('exibe badge de checkmark e data-selected quando o deck está selecionado', async () => {
+    await renderInHappyDom(
+      <PptxDeckRow
+        deck={mockDeck}
+        isDeckSelected={true}
+        selectedIds={new Set(['deck-natal'])}
+        filteredDecks={[mockDeck]}
+        isMarqueeActive={false}
+        onItemClick={() => ({ handledAsMultiSelect: false })}
+        onOpenContextMenu={() => undefined}
+      />,
+      ({ container }) => {
+        const card = container.querySelector('[data-selectable-id="deck-natal"]');
+        expect(card?.getAttribute('data-selected')).toBe('true');
+        expect(container.querySelector('[data-testid="pptx-deck-selected-badge"]')).not.toBeNull();
+      },
+    );
+  });
 });

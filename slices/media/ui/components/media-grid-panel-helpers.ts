@@ -64,7 +64,7 @@ export function createGridOverlayActions(
  * @returns Objeto agrupado de ações da barra de ferramentas.
  */
 export function createGridToolbarActions(controller: GridController): MediaGridToolbarActions {
-  const { selectedType, searchQuery, currentFolder, dropTargetFolder, actions } = controller;
+  const { selectedType, searchQuery, currentFolder, dropTargetFolder, marquee, actions } = controller;
   return {
     onSelectType: next => (selectedType.value = next),
     onSearchChange: query => (searchQuery.value = query),
@@ -75,6 +75,7 @@ export function createGridToolbarActions(controller: GridController): MediaGridT
     onCreateFolder: () => void actions.handleCreateFolder(),
     onOpenLocalFolder: () => void actions.handleOpenLocalFolder(),
     onRescan: () => void actions.handleRescan(),
+    onClearSelection: marquee.clearSelection,
   };
 }
 
@@ -94,6 +95,7 @@ export function createGridToolbarState(
     searchQuery: controller.searchQuery.value,
     currentFolder: controller.currentFolder.value,
     immediateChildFoldersCount: controller.immediateChildFolders.length,
+    selectedCount: controller.marquee.selectedIds.size,
     isUploading: controller.isUploading,
     dropTargetFolder: controller.dropTargetFolder.value,
     fileInputRef: controller.fileInputRef,

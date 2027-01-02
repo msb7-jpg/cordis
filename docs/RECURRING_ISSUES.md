@@ -15,7 +15,7 @@
 | 6 | Desktop↔mobile payload & preview parity (`PRESENT_ITEM`, `ProjectorScreen`) | `[PARTIAL]` | `[REVIEW / MANUAL]` | [`docs/notes/remote-desktop-parity-rules.md`](notes/remote-desktop-parity-rules.md), Section 2.6 below |
 | 7 | Bundle-size bloat (heavy deps like Monaco / shader assets) | `[PARTIAL]` | `[REVIEW / MANUAL]` | Section 2.7 below |
 | 8 | HTML5 DnD vs Pointer Events & mid-drag source node unmounting | `[UNDOCUMENTED]` | `[REVIEW / MANUAL]` | Section 2.1 below |
-| 9 | Tauri release-only Cargo feature flags (`devtools`) & silent `.catch(() => {})` | `[UNDOCUMENTED]` | `[REVIEW / MANUAL]` | Section 2.2 below |
+| 9 | Tauri release-only Cargo feature flags (`devtools`), 3-way ACL parity & silent `.catch(() => {})` | `[DOCUMENTED]` | `[ENFORCED: bun test]` | Section 2.2 below, `tauri-acl.test.ts` |
 | 10 | Semantic component duplication, dead `strokeWidth={1.75}` & `@reactuses/core` underuse | `[UNDOCUMENTED]` | `[REVIEW / MANUAL]` | Section 2.3 below, [`docs/audits/component-reusability-report.md`](audits/component-reusability-report.md) |
 | 11 | File / folder / trash / video-poster lifecycle invariants | `[UNDOCUMENTED]` | `[REVIEW / MANUAL]` | Section 2.4 below |
 
@@ -31,10 +31,11 @@
   - Don't mix pointer-capture handlers (marquee selection, hold-to-zoom) with native `draggable` on the same element without explicit target gating.
   - Verify real drag behavior end-to-end in the desktop app, not just unit-mocked events.
 
-### 2.2 Tauri Release-Only Cargo Feature Flags & Silent `.catch(() => {})` `[UNDOCUMENTED]` `[REVIEW / MANUAL]`
-- **Failure pattern:** Release builds diverge from dev builds when Cargo features (`devtools`) are gated differently or API calls swallow errors silently (currently **10** `.catch(() => {})` sites across `apps/`, `slices/`, `packages/`).
+### 2.2 Tauri Release-Only Cargo Feature Flags, 3-Way ACL Parity & Silent `.catch(() => {})` `[DOCUMENTED]` `[ENFORCED: bun test]`
+- **Failure pattern:** Release builds diverge from dev builds when Cargo features (`devtools`) are gated differently, API calls swallow errors silently (currently **10** `.catch(() => {})` sites across `apps/`, `slices/`, `packages/`), or custom Rust commands fail at runtime with `Command <name> not allowed by ACL`.
 - **Checklist:**
   - Verify `#[cfg(feature = "...")]` / `tauri::AppHandle` qualification matches both debug and release builds (see commit `ab31944`).
+  - Maintain strict 3-way Tauri v2 ACL parity whenever adding/renaming a Rust command: register it in `apps/ui/src-tauri/src/lib.rs` (`tauri::generate_handler!`), `apps/ui/src-tauri/build.rs` (`AppManifest::new().commands(...)`), and `apps/ui/src-tauri/capabilities/default.json` (`allow-<kebab-case>`). Enforced automatically by `slices/navigation/ui/__tests__/tauri-acl.test.ts` in `make check`.
   - Never swallow rejected promises with `.catch(() => {})` — log structured errors (`createLogger` in daemon/core) or surface toast/UI feedback in frontend code.
   - Confirm Tauri-only controls degrade cleanly when `isTauri` is `false` (browser / Storybook / E2E).
 
@@ -86,6 +87,5 @@ These are **not yet enforced by `make check`** and are scoped as separate follow
   - `slices/media/ui/hooks/useMarqueeSelection.ts` (231 lines)
   - `slices/navigation/ui/components/TopBarToolSlots.tsx` (220 lines)
   - `slices/liturgy/ui/hooks/useLiturgyController.ts` (219 lines)
-  - `slices/navigation/ui/components/DiagnosticsModal.tsx` (212 lines)
   - `slices/liturgy/ui/components/LiturgyRoteiroTab.tsx` (202 lines)
 - **Optional OpenSpec project constraints:** Add terse cross-cutting constraints (e.g., Windows + Linux targets, Bun-only, docs-sync rule) to `openspec/config.yaml` if you want OpenSpec proposals to inherit them automatically.

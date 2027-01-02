@@ -6,6 +6,15 @@
 import { useEffect, useCallback, useRef } from 'react';
 import type { RefObject } from 'react';
 import { useSignal } from '@preact/signals-react';
+import {
+  buildRangeSelection,
+  hasOpenOverlay,
+  isEditableTarget,
+  isSelectAllShortcut,
+  MARQUEE_KEY_ACTIONS,
+  rectsIntersect,
+  toggleSelectionId,
+} from './marquee-selection-helpers';
 
 /** Coordenadas e dimensões do retângulo de seleção Marquee. */
 interface MarqueeRect {
@@ -23,44 +32,8 @@ interface UseMarqueeSelectionOptions {
   orderedIds: string[];
   /** Callback acionado ao pressionar Delete/Backspace com itens selecionados. */
   onDeleteSelected?: (ids: string[]) => void;
-}
-
-type MarqueeKeyAction = 'escape' | 'delete';
-
-const EDITABLE_TAG_NAMES = new Set(['INPUT', 'TEXTAREA']);
-const MARQUEE_KEY_ACTIONS: Record<string, MarqueeKeyAction> = {
-  Escape: 'escape',
-  Delete: 'delete',
-  Backspace: 'delete',
-};
-
-function rectsIntersect(first: DOMRect, second: { left: number; top: number; right: number; bottom: number }): boolean {
-  return (
-    first.left < second.right && first.right > second.left && first.top < second.bottom && first.bottom > second.top
-  );
-}
-
-function buildRangeSelection(
-  orderedIds: string[],
-  anchorId: string,
-  itemId: string,
-  current: Set<string>,
-  additive: boolean,
-): Set<string> | null {
-  const startIdx = orderedIds.indexOf(anchorId);
-  const endIdx = orderedIds.indexOf(itemId);
-  if (startIdx < 0 || endIdx < 0) return null;
-  const rangeIds = orderedIds.slice(Math.min(startIdx, endIdx), Math.max(startIdx, endIdx) + 1);
-  const next = additive ? new Set(current) : new Set<string>();
-  for (const entryId of rangeIds) next.add(entryId);
-  return next;
-}
-
-function toggleSelectionId(current: Set<string>, itemId: string): Set<string> {
-  const next = new Set(current);
-  if (next.has(itemId)) next.delete(itemId);
-  else next.add(itemId);
-  return next;
+  /** Habilita o atalho `Ctrl/Cmd + A` para selecionar todos os IDs em `orderedIds`. */
+  enableSelectAll?: boolean;
 }
 
 /**
@@ -70,7 +43,7 @@ function toggleSelectionId(current: Set<string>, itemId: string): Set<string> {
  * @returns Estado da seleção múltipla e manipuladores de ponteiro/clique.
  */
 export function useMarqueeSelection(options: UseMarqueeSelectionOptions) {
-  const { containerRef, orderedIds, onDeleteSelected } = options;
+  const { containerRef, orderedIds, onDeleteSelected, enableSelectAll = false } = options;
   const selectedIds = useSignal<Set<string>>(new Set());
   const lastSelectedId = useSignal<string | null>(null);
   const marqueeRect = useSignal<MarqueeRect | null>(null);
@@ -89,6 +62,12 @@ export function useMarqueeSelection(options: UseMarqueeSelectionOptions) {
     },
     [selectedIds, lastSelectedId],
   );
+
+  const selectAll = useCallback(() => {
+    if (orderedIds.length === 0) return;
+    selectedIds.value = new Set(orderedIds);
+    lastSelectedId.value = orderedIds[orderedIds.length - 1] ?? null;
+  }, [orderedIds, selectedIds, lastSelectedId]);
 
   const currentSelection = selectedIds.value;
   const isSelected = useCallback((itemId: string) => currentSelection.has(itemId), [currentSelection]);
@@ -198,12 +177,19 @@ export function useMarqueeSelection(options: UseMarqueeSelectionOptions) {
   useEffect(() => () => dragCleanupRef.current?.(), []);
 
   useEffect(() => {
-    if (currentSelection.size === 0) return;
+    if (!enableSelectAll && currentSelection.size === 0) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null;
-      if ((target?.tagName && EDITABLE_TAG_NAMES.has(target.tagName)) || target?.isContentEditable) return;
+      if (isEditableTarget(event.target)) return;
 
+      if (enableSelectAll && isSelectAllShortcut(event)) {
+        if (hasOpenOverlay() || orderedIds.length === 0) return;
+        event.preventDefault();
+        selectAll();
+        return;
+      }
+
+      if (currentSelection.size === 0) return;
       const keyAction = MARQUEE_KEY_ACTIONS[event.key];
       if (keyAction === 'escape') {
         clearSelection();
@@ -215,7 +201,7 @@ export function useMarqueeSelection(options: UseMarqueeSelectionOptions) {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentSelection, clearSelection, onDeleteSelected]);
+  }, [enableSelectAll, orderedIds, currentSelection, clearSelection, selectAll, onDeleteSelected]);
 
   return {
     selectedIds: currentSelection,
@@ -224,6 +210,7 @@ export function useMarqueeSelection(options: UseMarqueeSelectionOptions) {
     isMarqueeActive: isMarqueeDragging.value || marqueeRect.value !== null,
     clearSelection,
     selectSingle,
+    selectAll,
     isSelected,
     handleItemClick,
     handlePointerDown,

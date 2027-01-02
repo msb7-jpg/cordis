@@ -17,6 +17,7 @@ const RELOAD_LETTER_KEYS: ReadonlySet<string> = new Set(['r']);
 const BLOCKED_BROWSER_KEYS: ReadonlySet<string> = new Set(['F7']);
 const PRINT_KEY = 'p' as const;
 const FIND_KEY = 'f' as const;
+const DOWNLOADS_KEY = 'j' as const;
 
 /** Opções de guarda contra recarregamento acidental da janela do operador. */
 interface ReloadGuardOptions {
@@ -24,6 +25,8 @@ interface ReloadGuardOptions {
   isActive: () => boolean;
   /** Bloqueia `Ctrl+R`/`Cmd+R`/`F5` e delega a confirmação ao diálogo customizado quando verdadeiro. */
   blockShortcuts?: boolean;
+  /** Bloqueia aceleradores nativos do navegador (`Ctrl+J`, `Ctrl+P`, `Ctrl+F`, `F7`) inclusive em sub-apps desktop. */
+  blockBrowserAccelerators?: boolean;
   /** Diálogo customizado exibido ao tentar recarregar via teclado; retorna `true` para prosseguir com reload. */
   onReloadRequest?: () => Promise<boolean>;
   /** Ação de recarregamento executada após confirmação (padrão: `window.location.reload()`). */
@@ -56,7 +59,7 @@ function isBlockedBrowserAccelerator(event: KeyboardEvent): boolean {
   const hasPrimaryModifier = event.ctrlKey || event.metaKey;
   if (!hasPrimaryModifier || event.altKey) return false;
   const lowered = event.key.toLowerCase();
-  if (lowered === PRINT_KEY) return true;
+  if (lowered === PRINT_KEY || lowered === DOWNLOADS_KEY) return true;
   if (lowered === FIND_KEY && !event.shiftKey && !isInsideEditorOrInput(event.target)) return true;
   return false;
 }
@@ -77,27 +80,30 @@ export function allowNextUnload(): void {
  * @returns Função de limpeza que remove os listeners registrados.
  */
 export function installReloadGuard(options: ReloadGuardOptions): () => void {
-  const { isActive, blockShortcuts = false, onReloadRequest, performReload = () => window.location.reload() } = options;
-  if (SUB_APP_PATHS.has(window.location.pathname)) {
-    return () => {};
-  }
+  const {
+    isActive,
+    blockShortcuts = false,
+    blockBrowserAccelerators = blockShortcuts,
+    onReloadRequest,
+    performReload = () => window.location.reload(),
+  } = options;
+  const isSubApp = SUB_APP_PATHS.has(window.location.pathname);
 
   let allowUnload = false;
   let dialogInFlight = false;
 
   const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-    if (allowUnload || bypassNextUnload || !isActive()) return;
+    if (isSubApp || allowUnload || bypassNextUnload || !isActive()) return;
     event.preventDefault();
     event.returnValue = '';
   };
 
   const handleKeyDown = (event: KeyboardEvent) => {
-    if (!blockShortcuts) return;
-    if (isBlockedBrowserAccelerator(event)) {
+    if (blockBrowserAccelerators && isBlockedBrowserAccelerator(event)) {
       event.preventDefault();
       return;
     }
-    if (!isActive() || !isReloadShortcut(event)) return;
+    if (isSubApp || !blockShortcuts || !isActive() || !isReloadShortcut(event)) return;
     event.preventDefault();
     if (!onReloadRequest || dialogInFlight) return;
     dialogInFlight = true;
@@ -112,14 +118,19 @@ export function installReloadGuard(options: ReloadGuardOptions): () => void {
       });
   };
 
-  window.addEventListener('beforeunload', handleBeforeUnload);
-  if (blockShortcuts) {
+  if (!isSubApp) {
+    window.addEventListener('beforeunload', handleBeforeUnload);
+  }
+  const shouldListenKeyDown = blockBrowserAccelerators || (!isSubApp && blockShortcuts);
+  if (shouldListenKeyDown) {
     window.addEventListener('keydown', handleKeyDown, { capture: true });
   }
 
   return () => {
-    window.removeEventListener('beforeunload', handleBeforeUnload);
-    if (blockShortcuts) {
+    if (!isSubApp) {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    }
+    if (shouldListenKeyDown) {
       window.removeEventListener('keydown', handleKeyDown, { capture: true });
     }
   };

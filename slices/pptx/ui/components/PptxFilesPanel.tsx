@@ -62,6 +62,7 @@ export function PptxFilesPanel({
           searchQuery: controller.searchQuery,
           currentFolder: controller.currentFolder,
           immediateChildFoldersCount: controller.immediateChildFolders.length,
+          selectedCount: controller.selectedIds.size,
           isUploading: controller.isUploading,
           dropTargetFolder: controller.dropTargetFolder,
           fileInputRef,
@@ -75,6 +76,7 @@ export function PptxFilesPanel({
           onCreateFolder: () => void controller.handleCreateFolder(),
           onOpenLocalFolder: () => void controller.handleOpenLocalFolder(),
           onRescan: () => void controller.handleRescan(),
+          onClearSelection: controller.clearSelection,
         }}
       />
 

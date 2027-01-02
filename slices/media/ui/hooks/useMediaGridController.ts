@@ -138,6 +138,7 @@ export function useMediaGridController(
   const marquee = useMarqueeSelection({
     containerRef: scrollContainerRef,
     orderedIds: filteredMedia.map(entry => entry.id),
+    enableSelectAll: true,
     onDeleteSelected: ids => {
       void handleBatchDelete(ids).then(marquee.clearSelection);
     },

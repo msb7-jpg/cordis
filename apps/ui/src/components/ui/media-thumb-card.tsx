@@ -5,6 +5,7 @@
 
 import type { ReactNode } from 'react';
 import { Card, type CardProps } from './card';
+import { Check } from './icons';
 import { Surface } from './surface';
 
 /** Propriedades do card reutilizável de miniatura com legenda translúcida no rodapé. */
@@ -19,6 +20,8 @@ export interface MediaThumbCardProps extends Omit<CardProps, 'children' | 'paddi
   topLeft?: ReactNode;
   /** Indicador opcional no canto superior direito (ex.: floco de neve congelado). */
   topRight?: ReactNode;
+  /** Exibe anel de destaque de alto contraste e badge de checkmark no canto superior direito. */
+  selected?: boolean;
   /** Altura da área de preview (`default` = `h-20`). Ignorado quando `aspectRatio` diferente de `'fixed'`. */
   thumbHeight?: 'default' | 'compact';
   /** Proporção da área de preview (`'fixed'` mantém `h-20`/`h-16`; `'16/9'`, `'4/3'` ou `'1/1'` aplicam aspect ratio exato). */
@@ -43,6 +46,7 @@ export function MediaThumbCard({
   meta,
   topLeft,
   topRight,
+  selected = false,
   thumbHeight = 'default',
   aspectRatio = 'fixed',
   thumbId,
@@ -53,12 +57,13 @@ export function MediaThumbCard({
 }: MediaThumbCardProps) {
   const sizeClass =
     aspectRatio !== 'fixed' ? ASPECT_RATIO_CLASSES[aspectRatio] : thumbHeight === 'compact' ? 'h-16' : 'h-20';
-
   return (
     <Card
       variant={variant}
       padding="none"
+      ring={selected ? 'accent' : 'none'}
       interactive={interactive}
+      data-selected={selected ? 'true' : undefined}
       className={`group relative flex flex-col overflow-hidden ${className}`}
       {...cardProps}
     >
@@ -82,15 +87,26 @@ export function MediaThumbCard({
           </Surface>
         )}
 
-        {topRight && (
-          <Surface
-            tone="canvas-subtle"
-            radius="md"
-            padding="xs"
-            className="pointer-events-none absolute top-1 right-1 z-10 flex items-center justify-center"
-          >
-            {topRight}
-          </Surface>
+        {(topRight || selected) && (
+          <div className="pointer-events-none absolute top-1 right-1 z-10 flex items-center gap-1">
+            {topRight && (
+              <Surface tone="canvas-subtle" radius="md" padding="xs" className="flex items-center justify-center">
+                {topRight}
+              </Surface>
+            )}
+            {selected && (
+              <Surface
+                tone="accent-solid"
+                radius="full"
+                padding="2xs"
+                data-testid="media-thumb-selected-badge"
+                aria-hidden="true"
+                className="flex items-center justify-center shadow-sm"
+              >
+                <Check className="h-2.5 w-2.5" />
+              </Surface>
+            )}
+          </div>
         )}
 
         <Surface

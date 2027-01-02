@@ -79,7 +79,6 @@ export function usePptxFilesController() {
 
   const immediateChildFolders = computeImmediateChildFolders(folders, currentFolder.value);
   const filteredDecks = filterPptxDecks(decks, currentFolder.value, searchQuery.value);
-  const orderedDeckIds = filteredDecks.map(deck => deck.id);
 
   const handleDeleteBatch = useCallback(
     async (ids: string[]) => {
@@ -90,7 +89,8 @@ export function usePptxFilesController() {
 
   const marquee = useMarqueeSelection({
     containerRef: scrollContainerRef,
-    orderedIds: orderedDeckIds,
+    orderedIds: filteredDecks.map(deck => deck.id),
+    enableSelectAll: true,
     onDeleteSelected: ids => {
       void handleDeleteBatch(ids).then(marquee.clearSelection);
     },

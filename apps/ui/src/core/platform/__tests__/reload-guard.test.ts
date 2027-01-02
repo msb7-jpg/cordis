@@ -93,8 +93,24 @@ describe('installReloadGuard', () => {
     domWindow!.dispatchEvent(ctrlP);
     expect(ctrlP.defaultPrevented).toBe(true);
 
+    const ctrlJ = new KeyEventCtor('keydown', { key: 'j', ctrlKey: true, cancelable: true });
+    domWindow!.dispatchEvent(ctrlJ);
+    expect(ctrlJ.defaultPrevented).toBe(true);
+
     const keyF7 = new KeyEventCtor('keydown', { key: 'F7', cancelable: true });
     domWindow!.dispatchEvent(keyF7);
     expect(keyF7.defaultPrevented).toBe(true);
+  });
+
+  it('bloqueia Ctrl+J mesmo em sub-apps (/projector) quando blockBrowserAccelerators está ativo', () => {
+    domWindow!.close();
+    domWindow = new Window({ url: 'http://localhost:3000/projector' });
+    Object.defineProperty(globalThis, 'window', { value: domWindow, configurable: true, writable: true });
+
+    cleanup = installReloadGuard({ isActive: () => true, blockShortcuts: false, blockBrowserAccelerators: true });
+    const KeyEventCtor = domWindow.KeyboardEvent;
+    const ctrlJ = new KeyEventCtor('keydown', { key: 'j', ctrlKey: true, cancelable: true });
+    domWindow.dispatchEvent(ctrlJ);
+    expect(ctrlJ.defaultPrevented).toBe(true);
   });
 });

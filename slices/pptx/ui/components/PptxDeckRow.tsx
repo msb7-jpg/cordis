@@ -7,7 +7,7 @@ import { useSignal } from '@preact/signals-react';
 import { FrozenIndicatorIcon } from '@slices/navigation/ui/components/FrozenIndicatorIcon';
 import { isFrozenPptxDeck, useFrozenSnapshot } from '@slices/navigation/ui/store/frozen-snapshot-store';
 import { Card } from '@ui/components/ui/card';
-import { AlertTriangle, GalleryVerticalEnd, Loader2, Presentation } from '@ui/components/ui/icons';
+import { AlertTriangle, Check, GalleryVerticalEnd, Loader2, Presentation } from '@ui/components/ui/icons';
 import { Surface } from '@ui/components/ui/surface';
 import { splitDisplayFileName } from '@slices/media/ui/components/media-grid-card-helpers';
 import type { PptxPresentation } from '../../contracts/pptx-contracts';
@@ -84,7 +84,9 @@ export function PptxDeckRow({
     <Card
       role="group"
       data-selectable-id={deck.id}
+      data-selected={isDeckSelected ? 'true' : undefined}
       variant={isDeckSelected ? 'selected' : 'default'}
+      ring={isDeckSelected ? 'accent' : 'none'}
       padding="none"
       interactive
       draggable
@@ -148,19 +150,30 @@ export function PptxDeckRow({
           className="pointer-events-none absolute top-1 left-1 z-10 flex items-center"
           aria-hidden="true"
         >
-          <Presentation className="h-3 w-3 text-foreground" strokeWidth={1.75} />
-          {isTextFallback && <AlertTriangle className="h-3 w-3 text-warning-foreground" strokeWidth={1.75} />}
+          <Presentation className="h-3 w-3 text-foreground" />
+          {isTextFallback && <AlertTriangle className="h-3 w-3 text-warning-foreground" />}
         </Surface>
 
-        {isFrozenDeck && (
-          <Surface
-            tone="canvas-subtle"
-            radius="md"
-            padding="xs"
-            className="pointer-events-none absolute top-1 right-1 z-10 flex items-center justify-center"
-          >
-            <FrozenIndicatorIcon className="h-3 w-3" />
-          </Surface>
+        {(isFrozenDeck || isDeckSelected) && (
+          <div className="pointer-events-none absolute top-1 right-1 z-10 flex items-center gap-1">
+            {isFrozenDeck && (
+              <Surface tone="canvas-subtle" radius="md" padding="xs" className="flex items-center justify-center">
+                <FrozenIndicatorIcon className="h-3 w-3" />
+              </Surface>
+            )}
+            {isDeckSelected && (
+              <Surface
+                tone="accent-solid"
+                radius="full"
+                padding="2xs"
+                data-testid="pptx-deck-selected-badge"
+                aria-hidden="true"
+                className="flex items-center justify-center"
+              >
+                <Check className="h-2.5 w-2.5" />
+              </Surface>
+            )}
+          </div>
         )}
 
         <Surface

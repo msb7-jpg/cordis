@@ -25,10 +25,13 @@ installNativeContextMenuGuard();
 // Captura falhas assíncronas e erros globais fora do ciclo de render do React
 installGlobalErrorHandlers();
 
-// Protege o operador contra recarregamento acidental durante áudio ou projeção ao vivo
+const isTauriDesktop = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+
+// Protege o operador contra recarregamento acidental e aceleradores nativos do WebView2
 installReloadGuard({
   isActive: () => mediaPlaybackStore.getSnapshot().isAudioPlaying || wsStore.getSnapshot().mode !== 'EMPTY',
   blockShortcuts: Boolean(import.meta.env.PROD),
+  blockBrowserAccelerators: Boolean(import.meta.env.PROD) || isTauriDesktop,
   onReloadRequest: () => {
     const isAudioPlaying = mediaPlaybackStore.getSnapshot().isAudioPlaying;
     const description = isAudioPlaying

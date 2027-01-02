@@ -10,6 +10,7 @@ import { StatefulButton } from '@ui/components/ui/stateful-button';
 import { FileInput } from '@ui/components/ui/file-input';
 import { SearchInput } from '@ui/components/ui/input';
 import { Surface } from '@ui/components/ui/surface';
+import { LibrarySelectionBar } from '@slices/media/ui/components/LibrarySelectionBar';
 import { MediaFolderBreadcrumbs } from '@slices/media/ui/components/MediaFolderBreadcrumbs';
 import type { PptxFilesToolbarActions, PptxFilesToolbarState } from '../types/pptx-files-types';
 
@@ -115,6 +116,8 @@ export function PptxFilesToolbar({ state, actions }: PptxFilesToolbarProps) {
           onFolderDropMove={onFolderDropMove}
         />
       )}
+
+      <LibrarySelectionBar selectedCount={state.selectedCount} onClearSelection={actions.onClearSelection} />
     </>
   );
 }

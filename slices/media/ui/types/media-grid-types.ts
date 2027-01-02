@@ -45,6 +45,7 @@ export interface MediaGridToolbarState {
   searchQuery: string;
   currentFolder: string;
   immediateChildFoldersCount: number;
+  selectedCount: number;
   isUploading: boolean;
   dropTargetFolder: string | null;
   fileInputRef: RefObject<HTMLInputElement | null>;
@@ -61,4 +62,5 @@ export interface MediaGridToolbarActions {
   onCreateFolder: () => void;
   onOpenLocalFolder: () => void;
   onRescan: () => void;
+  onClearSelection: () => void;
 }

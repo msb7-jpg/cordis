@@ -39,6 +39,10 @@ export const cardVariants = cva(
         md: 'gap-3',
         lg: 'gap-4',
       },
+      ring: {
+        none: '',
+        accent: 'ring-2 ring-accent border-accent-strong',
+      },
       interactive: {
         true: 'cursor-pointer hover:bg-elevated/80 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-border-focus',
         false: '',
@@ -59,6 +63,7 @@ export const cardVariants = cva(
       variant: 'default',
       padding: 'sm',
       gap: 'none',
+      ring: 'none',
       interactive: false,
       shadow: 'none',
       dimmed: false,
@@ -76,6 +81,7 @@ export function Card({
   variant,
   padding,
   gap,
+  ring,
   interactive,
   shadow,
   dimmed,
@@ -101,7 +107,7 @@ export function Card({
       tabIndex={isClickable && props.tabIndex === undefined ? 0 : props.tabIndex}
       onClick={onClick}
       onKeyDown={isClickable ? handleKeyDown : onKeyDown}
-      className={cn(cardVariants({ variant, padding, gap, interactive: isClickable, shadow, dimmed }), className)}
+      className={cn(cardVariants({ variant, padding, gap, ring, interactive: isClickable, shadow, dimmed }), className)}
       {...props}
     />
   );

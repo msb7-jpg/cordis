@@ -14,6 +14,7 @@ import { Surface } from '@ui/components/ui/surface';
 import { RECOMMENDED_VIDEO_FORMAT_HINT } from '../../contracts/media-contracts';
 import { resolveMediaAcceptTypes, type MediaGridFilterType } from '../hooks/media-grid-helpers';
 import type { MediaGridToolbarState, MediaGridToolbarActions } from '../types/media-grid-types';
+import { LibrarySelectionBar } from './LibrarySelectionBar';
 import { MediaFolderBreadcrumbs } from './MediaFolderBreadcrumbs';
 
 /** Propriedades da barra de ferramentas da grade de mídias. */
@@ -143,6 +144,8 @@ export function MediaGridToolbar({ state, actions }: MediaGridToolbarProps) {
           onFolderDropMove={actions.onFolderDropMove}
         />
       )}
+
+      <LibrarySelectionBar selectedCount={state.selectedCount} onClearSelection={actions.onClearSelection} />
     </>
   );
 }
