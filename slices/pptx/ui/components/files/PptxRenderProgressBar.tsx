@@ -25,28 +25,33 @@ export function PptxRenderProgressBar() {
   const slideFraction =
     progress.totalSlides > 0 ? Math.min(progress.currentSlide, progress.totalSlides) / progress.totalSlides : 0;
   const continuousProgress = Math.min(progress.totalDecks, progress.completedDecks + slideFraction);
+  const isWaitingFirstSlide = progress.currentSlide === 0;
   const statusText = `Renderizando ${deckIndex} de ${progress.totalDecks}${slideLabel}${deckTitle}`;
 
   return (
     <CollapsibleRegion isOpen={isActive} className="shrink-0">
-      <Surface
-        tone="elevated"
-        border="bottom"
-        padding="x-sm"
-        gap="xs"
-        data-testid="pptx-render-progress-bar"
-        className="flex flex-col"
-      >
-        <div className="flex min-w-0 items-center gap-1.5 text-2xs text-foreground">
-          <Loader2 className="h-3 w-3 shrink-0 animate-spin text-muted-foreground" />
-          <span className="min-w-0 truncate tabular-nums">{statusText}</span>
-        </div>
-        <Progress
-          value={continuousProgress}
-          max={Math.max(progress.totalDecks, 1)}
-          ariaLabel="Progresso de renderização das apresentações"
-        />
-      </Surface>
+      <div className="px-2.5 pt-1.5 pb-0.5">
+        <Surface
+          tone="base-subtle"
+          border="subtle"
+          radius="lg"
+          padding="x-sm"
+          gap="xs"
+          data-testid="pptx-render-progress-bar"
+          className="flex flex-col"
+        >
+          <div className="flex min-w-0 items-center gap-1.5 text-2xs text-foreground">
+            <Loader2 className="h-3 w-3 shrink-0 animate-spin text-muted-foreground" />
+            <span className="min-w-0 truncate tabular-nums">{statusText}</span>
+          </div>
+          <Progress
+            value={continuousProgress}
+            max={Math.max(progress.totalDecks, 1)}
+            indeterminate={isWaitingFirstSlide}
+            ariaLabel="Progresso de renderização das apresentações"
+          />
+        </Surface>
+      </div>
     </CollapsibleRegion>
   );
 }

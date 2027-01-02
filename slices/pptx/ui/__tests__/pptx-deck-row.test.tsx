@@ -96,7 +96,7 @@ describe('PptxDeckRow', () => {
     );
   });
 
-  it('exibe badge de renderização com progresso de slides quando renderState é rendering', async () => {
+  it('exibe overlay shimmer de renderização sem contador numérico quando renderState é rendering', async () => {
     await renderInHappyDom(
       <PptxDeckRow
         deck={mockDeck}
@@ -112,7 +112,8 @@ describe('PptxDeckRow', () => {
       ({ container }) => {
         const badge = container.querySelector('[data-testid="pptx-deck-rendering-badge"]');
         expect(badge).not.toBeNull();
-        expect(badge?.textContent).toContain('4/12');
+        expect(badge?.className).toContain('animate-pulse');
+        expect(badge?.textContent).not.toContain('4/12');
       },
     );
   });

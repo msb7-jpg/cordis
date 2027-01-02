@@ -18,6 +18,7 @@ Act like a rigorous senior engineer: build practical systems that work in produc
 - Full ownership: never keep backwards-compatibility shims, deprecated aliases, or legacy fallbacks for old code/interfaces — update callers directly and delete dead code.
 - NEVER change a business rule or flow between screens without first consulting `docs/BUSINESS_RULES.md` and `docs/FLOWS.md`.
 - When completing any task that changes behavior, update `docs/FLOWS.md`, `docs/BUSINESS_RULES.md`, and the corresponding E2E/unit tests before concluding.
+- When completing a fix or feature tracked in `docs/notes/notes.md`, update `docs/notes/notes.md` in the same diff (remove resolved entries and orphaned screenshots in `docs/notes/`).
 
 ## Architecture & Spec Discipline
 - Follow [`docs/PATTERNS.md`](docs/PATTERNS.md) (including its Documentation Standard), [`docs/BUSINESS_RULES.md`](docs/BUSINESS_RULES.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/DESIGN.md`](docs/DESIGN.md), and [`AGENTS.md`](AGENTS.md).

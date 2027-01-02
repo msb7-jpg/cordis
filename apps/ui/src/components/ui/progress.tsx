@@ -13,6 +13,8 @@ export interface ProgressProps {
   max?: number;
   /** Rótulo acessível opcional para leitores de tela. */
   ariaLabel?: string;
+  /** Indica atividade contínua enquanto ainda não há fração concluída. */
+  indeterminate?: boolean;
   /** Classes adicionais de layout no container externo. */
   className?: string;
 }
@@ -20,10 +22,10 @@ export interface ProgressProps {
 /**
  * Renderiza uma barra de progresso linear horizontal GPU-composited (`scaleX`).
  */
-export function Progress({ value, max = 100, ariaLabel, className }: ProgressProps) {
+export function Progress({ value, max = 100, ariaLabel, indeterminate = false, className }: ProgressProps) {
   const safeMax = max > 0 ? max : 100;
   const clamped = Math.min(safeMax, Math.max(0, value));
-  const ratio = clamped / safeMax;
+  const ratio = indeterminate ? Math.max(clamped / safeMax, 0.18) : clamped / safeMax;
 
   return (
     <div
@@ -37,7 +39,11 @@ export function Progress({ value, max = 100, ariaLabel, className }: ProgressPro
     >
       <div
         data-slot="progress-indicator"
-        className="h-full w-full origin-left rounded-full bg-accent transition-transform duration-150"
+        data-indeterminate={indeterminate ? 'true' : undefined}
+        className={cn(
+          'h-full w-full origin-left rounded-full bg-accent transition-transform duration-200',
+          indeterminate && 'animate-pulse',
+        )}
         style={{ transform: `scaleX(${ratio})` }}
       />
     </div>

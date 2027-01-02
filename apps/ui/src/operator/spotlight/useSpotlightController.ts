@@ -25,7 +25,7 @@ interface UseSpotlightControllerOptions {
   onClose: () => void;
   onSelectSong: (songId: string) => void;
   onSelectBible: (lookup: BibleLookupResponse) => void;
-  onToggleOutputControl?: (target: 'blackout' | 'clearText' | 'freeze') => void;
+  onToggleOutputControl?: (target: 'blackout' | 'clearText' | 'showWallpaper' | 'freeze') => void;
 }
 
 /**
@@ -96,7 +96,7 @@ export function useSpotlightController(options: UseSpotlightControllerOptions) {
     }
   };
 
-  const handleExecuteOutputControl = (target: 'blackout' | 'clearText' | 'freeze') => {
+  const handleExecuteOutputControl = (target: 'blackout' | 'clearText' | 'showWallpaper' | 'freeze') => {
     if (onToggleOutputControl) {
       onToggleOutputControl(target);
     }

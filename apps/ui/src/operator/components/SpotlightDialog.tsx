@@ -26,11 +26,23 @@ interface SpotlightDialogProps {
   onClose: () => void;
   onSelectSong: (songId: string) => void;
   onSelectBible: (lookup: BibleLookupResponse) => void;
-  onToggleOutputControl?: (target: 'blackout' | 'clearText' | 'freeze') => void;
+  onToggleOutputControl?: (target: 'blackout' | 'clearText' | 'showWallpaper' | 'freeze') => void;
   toolActions?: SpotlightToolActionSet;
 }
 
-const QUICK_ACTION_KEYWORDS = ['blackout', 'ocultar', 'congelar', 'tela', 'limpar', 'f1', 'f2', 'f4'] as const;
+const QUICK_ACTION_KEYWORDS = [
+  'blackout',
+  'ocultar',
+  'papel',
+  'wallpaper',
+  'congelar',
+  'tela',
+  'limpar',
+  'f1',
+  'f2',
+  'f3',
+  'f4',
+] as const;
 
 /**
  * Diálogo modal de Command Palette limpo e desacoplado.

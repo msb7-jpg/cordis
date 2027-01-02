@@ -3,15 +3,18 @@
  * @description Banner amigável para apresentações em modo texto com link direto para o LibreOffice e passo a passo.
  */
 
+import { useSyncExternalStore } from 'react';
 import { useSignal } from '@preact/signals-react';
 import { AlertTriangle, ExternalLink, HelpCircle, RefreshCw } from '@ui/components/ui/icons';
 import { Button } from '@ui/components/ui/button';
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '@ui/components/ui/modal';
 import { Surface } from '@ui/components/ui/surface';
 import { openExternalUrl } from '@ui/core/platform/open-external-url';
+import { pptxRenderProgressStore } from '@slices/pptx/ui/store/pptx-render-progress-store';
 import type { WorkspaceItem } from '../utils/operator-projection-helpers';
 
 const LIBREOFFICE_DOWNLOAD_URL = 'https://www.libreoffice.org/download/download-libreoffice/';
+const POWERPOINT_DOWNLOAD_URL = 'https://www.microsoft.com/pt-br/microsoft-365/powerpoint';
 
 /**
  * Propriedades do banner de aviso de fallback PPTX.
@@ -35,6 +38,8 @@ export function PptxFallbackBanner({
   onDismissError,
 }: PptxFallbackBannerProps) {
   const isHelpOpen = useSignal(false);
+  const renderProgress = useSyncExternalStore(pptxRenderProgressStore.subscribe, pptxRenderProgressStore.getSnapshot);
+  const isBusyRendering = isRerendering || renderProgress.status === 'rendering';
   const isFallbackDeck = pptxItem.renderEngine === 'text_fallback';
   if (!isFallbackDeck && !rerenderError) return null;
 
@@ -50,11 +55,10 @@ export function PptxFallbackBanner({
           textSize="caption"
           className="flex flex-wrap items-center justify-between"
         >
-          <div className="flex min-w-0 flex-1 items-start gap-2">
-            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning-foreground" aria-hidden="true" />
-            <span className="min-w-0">
-              Os textos desta apresentação já podem ser projetados normalmente. Para exibir as miniaturas e a arte
-              original dos slides, instale o LibreOffice gratuito ou exporte o arquivo como PDF.
+          <div className="flex min-w-0 flex-1 items-center gap-2">
+            <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-warning-foreground" aria-hidden="true" />
+            <span className="min-w-0 truncate">
+              Sem miniaturas. Instale o PowerPoint ou LibreOffice para exibir os slides originais.
             </span>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-1.5">
@@ -68,14 +72,10 @@ export function PptxFallbackBanner({
               <HelpCircle className="h-3.5 w-3.5 shrink-0" />
               <span>Como resolver</span>
             </Button>
-            <Button variant="secondary" size="sm" onClick={() => void openExternalUrl(LIBREOFFICE_DOWNLOAD_URL)}>
-              <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-              <span>Baixar LibreOffice</span>
-            </Button>
             {pptxItem.deckId && (
-              <Button variant="warning" size="sm" disabled={isRerendering} onClick={onRerender}>
-                <RefreshCw className={isRerendering ? 'h-3 w-3 animate-spin' : 'h-3 w-3'} />
-                <span>Re-renderizar</span>
+              <Button variant="warning" size="sm" disabled={isBusyRendering} onClick={onRerender}>
+                <RefreshCw className={isBusyRendering ? 'h-3 w-3 animate-spin' : 'h-3 w-3'} />
+                <span>{isBusyRendering ? 'Renderizando...' : 'Re-renderizar'}</span>
               </Button>
             )}
           </div>
@@ -128,10 +128,16 @@ export function PptxFallbackBanner({
           </div>
         </ModalBody>
         <ModalFooter className="justify-between">
-          <Button variant="secondary" size="sm" onClick={() => void openExternalUrl(LIBREOFFICE_DOWNLOAD_URL)}>
-            <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-            <span>Baixar LibreOffice</span>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="secondary" size="sm" onClick={() => void openExternalUrl(LIBREOFFICE_DOWNLOAD_URL)}>
+              <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+              <span>LibreOffice (Gratuito)</span>
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => void openExternalUrl(POWERPOINT_DOWNLOAD_URL)}>
+              <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+              <span>Microsoft PowerPoint</span>
+            </Button>
+          </div>
           <Button
             variant="ghost"
             size="sm"

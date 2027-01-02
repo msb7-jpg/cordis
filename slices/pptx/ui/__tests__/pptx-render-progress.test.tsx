@@ -99,6 +99,8 @@ describe('PPTX Render Progress Store & UI', () => {
       expect(bar?.textContent).toContain('Renderizando 1 de 1');
       expect(bar?.textContent).not.toContain('Slide');
       expect(bar?.textContent).not.toContain('NaN');
+      const indicator = container.querySelector<HTMLElement>('[data-slot="progress-indicator"]');
+      expect(indicator?.getAttribute('data-indeterminate')).toBe('true');
     });
   });
 

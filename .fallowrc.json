@@ -5,6 +5,7 @@
     "packages/eslint-plugin-*/**",
     "e2e/**",
     "tools/webgl-backgrounds/**",
+    "scripts/capture-aliasing-comparison.ts",
     "**/*.stories.tsx",
     ".storybook/**"
   ],
@@ -13,6 +14,8 @@
     "@cordis/core",
     "@fontsource-variable/geist",
     "@fontsource-variable/geist-mono",
+    "@storybook/addon-a1y",
+    "@storybook/react-vite",
     "@typescript-eslint/utils",
     "class-variance-authority",
     "clsx",
@@ -21,7 +24,8 @@
     "pino-pretty",
     "radix-ui",
     "react-resizable-panels",
-    "tailwind-merge"
+    "tailwind-merge",
+    "vite-plugin-glsl"
   ],
   "ignoreBinaries": [
     "dbus-send",

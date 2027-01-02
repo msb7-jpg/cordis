@@ -160,6 +160,7 @@ export function renderDeckSlidesCoordinated(
     emitProgress('rendering');
 
     let pollTimer: ReturnType<typeof setInterval> | null = null;
+    const startedAt = Date.now();
     try {
       const renderDir = prepareDeckRenderDir(pptxRepo.getFilesDirectory(), presentation.id);
       pollTimer = setInterval(() => {
@@ -177,6 +178,11 @@ export function renderDeckSlidesCoordinated(
           : await renderPptxToSlideImagesUnlocked(presentation.filePath!, renderDir, renderOptions);
 
       const renderedAt = Date.now();
+      const elapsedMs = renderedAt - startedAt;
+      logger.info(
+        { deckId: presentation.id, engine: outcome.engine, slideCount: outcome.slideCount, elapsedMs },
+        'Renderização PPTX/PDF concluída',
+      );
       const nextSlides =
         outcome.slideCount > 0
           ? mergeRenderedSlides(presentation.slides, presentation.id, outcome.slideCount, renderedAt)

@@ -23,7 +23,10 @@ type PdfRasterizerKind = PptxRenderCapabilities['pdfRasterizer'];
 
 let cachedCapabilities: PptxRenderCapabilities | null = null;
 
-async function runQuickCommand(args: string[], timeoutMs: number): Promise<{ exitCode: number; stdout: string }> {
+async function runQuickCommand(
+  args: string[],
+  timeoutMs: number,
+): Promise<{ exitCode: number; stdout: string; timedOut: boolean }> {
   const proc = Bun.spawn(args, {
     stdout: 'pipe',
     stderr: 'ignore',
@@ -36,7 +39,7 @@ async function runQuickCommand(args: string[], timeoutMs: number): Promise<{ exi
 
   try {
     const [stdout, exitCode] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
-    return { exitCode: timedOut ? -1 : exitCode, stdout: stdout.trim() };
+    return { exitCode: timedOut ? -1 : exitCode, stdout: stdout.trim(), timedOut };
   } finally {
     clearTimeout(timer);
   }
@@ -112,10 +115,21 @@ async function detectPowerPointComAvailability(): Promise<boolean> {
   const powerShell = resolvePowerShellBinary();
   if (!powerShell) return false;
 
+  const probeTimeoutMs = 12_000;
   try {
     const probeScript =
       "if (Test-Path 'Registry::HKEY_CLASSES_ROOT\\PowerPoint.Application') { 'OK' } else { 'MISSING' }";
-    const result = await runQuickCommand([powerShell, '-NoProfile', '-NonInteractive', '-Command', probeScript], 4000);
+    const result = await runQuickCommand(
+      [powerShell, '-NoProfile', '-NonInteractive', '-Command', probeScript],
+      probeTimeoutMs,
+    );
+    if (result.timedOut) {
+      logger.warn(
+        { timeoutMs: probeTimeoutMs, powerShell },
+        'Timeout ao consultar registro do PowerPoint COM via PowerShell',
+      );
+      return false;
+    }
     return result.exitCode === 0 && result.stdout.includes('OK');
   } catch (error: unknown) {
     logger.warn({ err: error }, 'Falha ao consultar registro do PowerPoint COM');

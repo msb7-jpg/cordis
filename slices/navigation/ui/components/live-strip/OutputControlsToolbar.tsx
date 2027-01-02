@@ -34,7 +34,7 @@ export function OutputControlsToolbar({ outputControl, onToggleOutputControl }: 
           const Icon = control.icon;
           const isActive = outputControl[control.id];
           const isBlackout = control.id === 'blackout';
-          const variant = isActive ? (isBlackout ? 'destructive' : 'subtle') : 'secondary';
+          const variant = isActive ? (isBlackout ? 'destructive-solid' : 'subtle') : 'secondary';
           const tooltipText = `${control.label} (${control.kbd})`;
 
           return (
@@ -42,7 +42,7 @@ export function OutputControlsToolbar({ outputControl, onToggleOutputControl }: 
               key={control.id}
               size="default"
               variant={variant}
-              pressed={isActive && !isBlackout}
+              pressed={isActive}
               onClick={() => onToggleOutputControl(control.id)}
               aria-pressed={isActive}
               aria-label={control.label}

@@ -130,9 +130,9 @@ function buildSystemToolEntries(system: SpotlightToolActions['system']): Array<S
     ),
     createToolEntry(
       'cli',
-      'Linha de Comando (CLI)',
+      'Linha de Comando (CLI) — Ligar / Desligar',
       Terminal,
-      ['cli', 'terminal', 'comando', 'agente'],
+      ['cli', 'terminal', 'comando', 'agente', 'ligar', 'desligar', 'ia'],
       system.onOpenCli,
     ),
     createToolEntry(

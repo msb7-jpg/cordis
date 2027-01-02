@@ -95,6 +95,7 @@ export function ProjectorScreen({
             background={wallpaperLayer}
             crossfadeDurationMs={effectiveConfig.videoCrossfadeDurationMs}
             isPreview={isPreview}
+            useBlurFill
             disableMediaTelemetry
           />
           <LowerThirdOverlay alert={resolvedAlert} />

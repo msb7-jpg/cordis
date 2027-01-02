@@ -33,3 +33,4 @@ Scoped checklists live in [`.agents/rules/frontend.md`](.agents/rules/frontend.m
 - **Pure FSM Core:** `packages/core/src/fsm/` is a pure reducer `(ScreenState, ActionCommand) => ScreenState` with zero side effects.
 - **Structured Logging:** Use `createLogger(moduleName)` from `@cordis/core` (Pino) — never `console.log` in daemon/core.
 - **Clean Code & TSDoc:** `id-length >= 3` (exceptions: `_`, `id`, `on`, `cn`, `ky`), valid TSDoc on public symbols, zero `export * from` or untyped string comparisons.
+- **Notes Maintenance:** When completing a fix or feature tracked in `docs/notes/notes.md`, update `docs/notes/notes.md` in the same diff (remove resolved items and orphaned screenshots in `docs/notes/`).

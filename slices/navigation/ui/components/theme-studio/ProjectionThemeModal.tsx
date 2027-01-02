@@ -10,10 +10,10 @@ import { StatefulButton } from '@ui/components/ui/stateful-button';
 import { Modal, ModalBody, ModalFooter, ModalHeader } from '@ui/components/ui/modal';
 import { PresencePanel } from '@ui/components/ui/motion/presence-primitives';
 import { SegmentedControl, SegmentedControlItem } from '@ui/components/ui/segmented-control';
-import { Separator } from '@ui/components/ui/separator';
 import { Surface } from '@ui/components/ui/surface';
 import type { GlobalThemeConfig } from '../../../contracts/projector-contracts';
 import { useProjectionThemeDraft } from '../../hooks/useProjectionThemeDraft';
+import { StudioTwoColumnLayout } from './StudioTwoColumnLayout';
 import { ThemeBackgroundPicker } from './ThemeBackgroundPicker';
 import { ThemeTypographyFields } from './ThemeTypographyFields';
 import { ThemeTypographyPreview } from './ThemeTypographyPreview';
@@ -73,55 +73,52 @@ export function ProjectionThemeModal({ isOpen, onClose, globalTheme }: Projectio
         }
       />
 
-      <ModalBody padding="lg" scrollable>
-        <PresencePanel contentKey={activeTab.value} direction="up" speed="fast" mode="enter-only">
-          {activeTab.value === 'BACKGROUNDS' ? (
-            <div className="flex flex-col gap-6 text-xs">
-              <ThemeBackgroundPicker
-                label="Fundo Padrão (Músicas & Textos)"
-                value={draft.defaultBackground}
-                mediaItems={themeDraft.worshipBackgrounds}
-                allowNoneLabel="Padrão Escuro"
-                uploadInputRef={themeDraft.worshipInputRef}
-                isUploading={themeDraft.isUploadingScope === 'WORSHIP_BG'}
-                onChange={defaultBackground => updateDraft(prev => ({ ...prev, defaultBackground }))}
-                onUploadFiles={files => void themeDraft.uploadBackgrounds(files, 'WORSHIP_BG')}
-                onDeleteItem={itemId => void themeDraft.deleteBackground(itemId, 'WORSHIP_BG')}
-                onOpenFolder={() => void themeDraft.openBackgroundFolder('WORSHIP_BG')}
-              />
+      <ModalBody padding="none" className="min-h-0 flex-1 overflow-hidden">
+        <StudioTwoColumnLayout
+          preview={<ThemeTypographyPreview draft={draft} />}
+          controls={
+            <PresencePanel contentKey={activeTab.value} direction="up" speed="fast" mode="enter-only">
+              {activeTab.value === 'BACKGROUNDS' ? (
+                <div className="flex flex-col gap-6 text-xs">
+                  <ThemeBackgroundPicker
+                    label="Fundo Padrão (Músicas & Textos)"
+                    value={draft.defaultBackground}
+                    mediaItems={themeDraft.worshipBackgrounds}
+                    allowNoneLabel="Padrão Escuro"
+                    uploadInputRef={themeDraft.worshipInputRef}
+                    isUploading={themeDraft.isUploadingScope === 'WORSHIP_BG'}
+                    onChange={defaultBackground => updateDraft(prev => ({ ...prev, defaultBackground }))}
+                    onUploadFiles={files => void themeDraft.uploadBackgrounds(files, 'WORSHIP_BG')}
+                    onDeleteItem={itemId => void themeDraft.deleteBackground(itemId, 'WORSHIP_BG')}
+                    onOpenFolder={() => void themeDraft.openBackgroundFolder('WORSHIP_BG')}
+                  />
 
-              <ThemeBackgroundPicker
-                label="Fundo para Leituras Bíblicas"
-                value={
-                  draft.bibleBackground ?? {
-                    type: 'none',
-                    source: '',
-                    muted: true,
-                    loop: false,
-                  }
-                }
-                mediaItems={themeDraft.bibleBackgrounds}
-                allowNoneLabel="Usar Fundo Padrão"
-                uploadInputRef={themeDraft.bibleInputRef}
-                isUploading={themeDraft.isUploadingScope === 'BIBLE_BG'}
-                onChange={bibleBackground => updateDraft(prev => ({ ...prev, bibleBackground }))}
-                onUploadFiles={files => void themeDraft.uploadBackgrounds(files, 'BIBLE_BG')}
-                onDeleteItem={itemId => void themeDraft.deleteBackground(itemId, 'BIBLE_BG')}
-                onOpenFolder={() => void themeDraft.openBackgroundFolder('BIBLE_BG')}
-              />
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 items-stretch gap-6 text-xs lg:grid-cols-[minmax(0,1.25fr)_auto_minmax(0,1fr)] lg:gap-0">
-              <div className="min-w-0 lg:pr-5">
-                <ThemeTypographyPreview draft={draft} />
-              </div>
-              <Separator orientation="vertical" tone="subtle" className="hidden lg:block" />
-              <div className="min-w-0 lg:pl-5">
+                  <ThemeBackgroundPicker
+                    label="Fundo para Leituras Bíblicas"
+                    value={
+                      draft.bibleBackground ?? {
+                        type: 'none',
+                        source: '',
+                        muted: true,
+                        loop: false,
+                      }
+                    }
+                    mediaItems={themeDraft.bibleBackgrounds}
+                    allowNoneLabel="Usar Fundo Padrão"
+                    uploadInputRef={themeDraft.bibleInputRef}
+                    isUploading={themeDraft.isUploadingScope === 'BIBLE_BG'}
+                    onChange={bibleBackground => updateDraft(prev => ({ ...prev, bibleBackground }))}
+                    onUploadFiles={files => void themeDraft.uploadBackgrounds(files, 'BIBLE_BG')}
+                    onDeleteItem={itemId => void themeDraft.deleteBackground(itemId, 'BIBLE_BG')}
+                    onOpenFolder={() => void themeDraft.openBackgroundFolder('BIBLE_BG')}
+                  />
+                </div>
+              ) : (
                 <ThemeTypographyFields draft={draft} onUpdateDraft={updateDraft} />
-              </div>
-            </div>
-          )}
-        </PresencePanel>
+              )}
+            </PresencePanel>
+          }
+        />
       </ModalBody>
 
       <ModalFooter className="justify-between">

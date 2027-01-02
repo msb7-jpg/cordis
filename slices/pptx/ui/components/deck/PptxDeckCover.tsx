@@ -16,34 +16,19 @@ interface PptxDeckCoverProps {
   slideProgress?: PptxSlideProgress;
 }
 
-function DeckCoverOverlay({
-  renderState,
-  slideProgress,
-}: {
-  renderState: PptxDeckRenderState;
-  slideProgress?: PptxSlideProgress;
-}) {
+function DeckCoverOverlay({ renderState }: { renderState: PptxDeckRenderState; slideProgress?: PptxSlideProgress }) {
   if (renderState === 'idle') return null;
-
-  const slideLabel =
-    renderState === 'rendering' && slideProgress && slideProgress.total > 0
-      ? `${Math.min(slideProgress.current, slideProgress.total)}/${slideProgress.total}`
-      : null;
 
   return (
     <Surface
       tone="scrim-soft"
+      motion={renderState === 'rendering' ? 'pulse' : 'none'}
       data-testid={renderState === 'rendering' ? 'pptx-deck-rendering-badge' : 'pptx-deck-queued-badge'}
       className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"
     >
       <Surface tone="glass-card" radius="md" padding="xs" gap="xs" textSize="2xs" className="flex items-center">
         {renderState === 'rendering' ? (
-          <>
-            <Loader2 className="h-3 w-3 shrink-0 animate-spin text-foreground" aria-hidden="true" />
-            {slideLabel && (
-              <span className="font-medium leading-none tabular-nums text-foreground-strong">{slideLabel}</span>
-            )}
-          </>
+          <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-foreground" aria-hidden="true" />
         ) : (
           <span className="font-medium leading-none text-muted-foreground">Na fila</span>
         )}
