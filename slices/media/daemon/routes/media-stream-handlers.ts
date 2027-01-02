@@ -41,6 +41,13 @@ async function ensureThumbnail(
   cacheDir: string,
   ffmpegBinary: string,
 ): Promise<string | null> {
+  if (mediaType === 'VIDEO') {
+    const sidecarPosterPath = sourcePath.replace(/\.[^.]+$/, '.jpg');
+    if (sidecarPosterPath !== sourcePath && existsSync(sidecarPosterPath)) {
+      return sidecarPosterPath;
+    }
+  }
+
   if (!existsSync(cacheDir)) {
     mkdirSync(cacheDir, { recursive: true });
   }

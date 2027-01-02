@@ -16,6 +16,7 @@ import {
 } from '../contracts/media-contracts';
 
 const logger = createLogger('media-repo');
+const POSTER_SIDECAR_EXTS = new Set<string>(['.jpg']);
 
 const MEDIA_TYPE_BY_EXT: Record<string, MediaType> = {
   '.mp4': 'VIDEO',
@@ -217,8 +218,9 @@ function scanDirectoryIntoCatalog(
     if (targetItems.some(item => item.path === filePath)) continue;
 
     const category = fixedCategory ?? detectedType;
-    const stats = statSync(filePath);
     const fileBaseName = basename(entry.name, fileExt);
+    if (POSTER_SIDECAR_EXTS.has(fileExt) && existsSync(join(dirname(filePath), `${fileBaseName}.webm`))) continue;
+    const stats = statSync(filePath);
     const folder = relative(rootDir, dirname(filePath)).split(sep).join('/').replace(/^\.$/, '');
 
     targetItems.push({

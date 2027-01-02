@@ -10,7 +10,11 @@ import type { ExportResolution, ShaderPreset } from './contracts/shader-studio-c
 import { normalizedRgbToHex, SHADER_PRESETS } from './engine/shader-presets';
 
 const STORYBOOK_STATIC_DIR = resolve(import.meta.dirname, '../../storybook-static');
-const DEFAULT_OUTPUT_DIR = resolve(import.meta.dirname, '../../assets/backgrounds');
+const BUNDLED_BACKGROUNDS_ROOT = resolve(import.meta.dirname, '../../assets/media/backgrounds');
+
+function resolveDefaultOutputDir(scope: 'WORSHIP_BG' | 'BIBLE_BG'): string {
+  return join(BUNDLED_BACKGROUNDS_ROOT, scope === 'BIBLE_BG' ? 'bible' : 'worship');
+}
 
 const STORY_ID_BY_PRESET: Record<string, string> = {
   'flame-ethereal-classic': 'tools-webgl-backgrounds-chromatic-flame--ethereal-classic',
@@ -47,6 +51,7 @@ interface CliOptions {
 }
 
 function parseArgs(argv: readonly string[]): CliOptions {
+  let explicitOutputDir: string | null = null;
   const opts: CliOptions = {
     presetId: 'aurora-emerald',
     resolution: '720p',
@@ -54,7 +59,7 @@ function parseArgs(argv: readonly string[]): CliOptions {
     scope: 'WORSHIP_BG',
     scrimOverride: null,
     bakeScrim: true,
-    outputDir: DEFAULT_OUTPUT_DIR,
+    outputDir: resolveDefaultOutputDir('WORSHIP_BG'),
     storyUrl: null,
     storybookBaseUrl: 'http://localhost:6006',
     rawArgsJson: null,
@@ -81,7 +86,7 @@ function parseArgs(argv: readonly string[]): CliOptions {
     } else if (arg === '--no-scrim') {
       opts.bakeScrim = false;
     } else if (arg === '--out' && next) {
-      opts.outputDir = resolve(next);
+      explicitOutputDir = resolve(next);
       idx++;
     } else if (arg === '--story-url' && next) {
       opts.storyUrl = next;
@@ -94,6 +99,7 @@ function parseArgs(argv: readonly string[]): CliOptions {
       idx++;
     }
   }
+  opts.outputDir = explicitOutputDir ?? resolveDefaultOutputDir(opts.scope);
   return opts;
 }
 

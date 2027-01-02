@@ -1,6 +1,6 @@
 /**
  * @module cordis/daemon/seed-backgrounds
- * @description Copia fundos padrão empacotados do Cordis para os diretórios vazios de louvor e bíblia no primeiro boot.
+ * @description Sincroniza fundos padrão empacotados do Cordis (incluindo novos `.webm` e posters) para `worship/` e `bible/` no boot.
  */
 
 import { copyFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
@@ -10,7 +10,7 @@ import type { createLogger } from '@cordis/core/logger';
 const BACKGROUND_SCOPES: readonly string[] = ['worship', 'bible'];
 
 /**
- * Popula os diretórios de fundo (`worship` e `bible`) com os assets padrão caso estejam vazios.
+ * Popula os diretórios de fundo (`worship` e `bible`) com assets padrão que ainda não existam no destino.
  *
  * @param seedRootDir - Diretório de origem contendo as subpastas `worship/` e `bible/`.
  * @param targetMediaDir - Diretório gravável `assets/media` do daemon.
@@ -34,18 +34,17 @@ export function seedDefaultBackgrounds(
       mkdirSync(targetDir, { recursive: true });
     }
 
-    const existingFiles = readdirSync(targetDir);
-    if (existingFiles.length > 0) continue;
-
     const seedFiles = readdirSync(sourceDir);
     for (const fileName of seedFiles) {
-      copyFileSync(join(sourceDir, fileName), join(targetDir, fileName));
+      const targetPath = join(targetDir, fileName);
+      if (existsSync(targetPath)) continue;
+      copyFileSync(join(sourceDir, fileName), targetPath);
       copiedCount += 1;
     }
   }
 
   if (copiedCount > 0) {
-    logger.info({ copiedCount, seedRootDir }, 'Fundos padrão do Cordis populados no primeiro boot');
+    logger.info({ copiedCount, seedRootDir }, 'Fundos padrão do Cordis sincronizados no boot');
   }
   return copiedCount;
 }
