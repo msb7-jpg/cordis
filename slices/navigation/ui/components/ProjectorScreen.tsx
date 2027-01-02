@@ -33,6 +33,8 @@ interface ProjectorScreenProps {
   isPreview?: boolean;
   /** Exibe moldura pontilhada indicando a margem segura proporcional à largura do estágio (apenas em preview). */
   showSafeAreaGuide?: boolean;
+  /** Desativa emissão/escuta de telemetria de vídeo (ex.: previews móveis `/remote/*`). */
+  disableMediaTelemetry?: boolean;
 }
 
 /**
@@ -46,6 +48,7 @@ export function ProjectorScreen({
   globalTheme = null,
   isPreview = false,
   showSafeAreaGuide = false,
+  disableMediaTelemetry = false,
 }: ProjectorScreenProps) {
   const { effectiveState, previewWrapperRef, previewScale } = useProjectorPreview(
     state,
@@ -59,8 +62,10 @@ export function ProjectorScreen({
   const effectiveBackground = resolveEffectiveProjectionBackground(background, mode, globalTheme);
   const { offsetX, offsetY, scaleX, scaleY } = effectiveConfig.calibration;
   const wallpaperLayer = resolveEffectiveProjectionBackground(effectiveBackground, 'EMPTY', globalTheme);
+  const isFullscreenVideo = mode === 'MEDIA' && effectiveBackground.type === 'video';
+  const overlayPaused = state.outputControl.blackout || outputControl.showWallpaper;
 
-  const calibratedStage = !isFullyBlackedOut && (
+  const calibratedStage = (!isFullyBlackedOut || isFullscreenVideo) && (
     <div
       style={{
         transform: `translate(${offsetX}px, ${offsetY}px) scale(${scaleX}, ${scaleY})`,
@@ -68,17 +73,7 @@ export function ProjectorScreen({
       }}
       className="relative h-full w-full"
     >
-      {outputControl.showWallpaper ? (
-        <>
-          <BackgroundVideoLoop
-            background={wallpaperLayer}
-            crossfadeDurationMs={effectiveConfig.videoCrossfadeDurationMs}
-            isPreview={isPreview}
-            isFullscreenMedia
-          />
-          <LowerThirdOverlay alert={resolvedAlert} />
-        </>
-      ) : (
+      {(!outputControl.showWallpaper || isFullscreenVideo) && (
         <ProjectorStageLayers
           clearBg={outputControl.clearBg}
           clearText={outputControl.clearText}
@@ -89,7 +84,21 @@ export function ProjectorScreen({
           stageState={stageState}
           resolvedAlert={resolvedAlert}
           isPreview={isPreview}
+          projectedAt={effectiveState.projectedAt}
+          overlayPaused={overlayPaused}
+          disableMediaTelemetry={disableMediaTelemetry}
         />
+      )}
+      {outputControl.showWallpaper && (
+        <div className="absolute inset-0 z-40">
+          <BackgroundVideoLoop
+            background={wallpaperLayer}
+            crossfadeDurationMs={effectiveConfig.videoCrossfadeDurationMs}
+            isPreview={isPreview}
+            disableMediaTelemetry
+          />
+          <LowerThirdOverlay alert={resolvedAlert} />
+        </div>
       )}
     </div>
   );

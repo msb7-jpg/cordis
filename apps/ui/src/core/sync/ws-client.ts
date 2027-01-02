@@ -16,6 +16,7 @@ import {
 import { INITIAL_LIVE_STAGE_STATE, type LiveStageState } from '@slices/stage/contracts/stage-contracts';
 import { setOperatorSessionNonce } from '../network/http-client';
 import {
+  createWsChannel,
   resolveWsUrl,
   type ConnectionListener,
   type GlobalThemeListener,
@@ -34,23 +35,6 @@ import {
 
 export type { MediaPlaybackCommand, MediaPlaybackStatus };
 
-function createChannel<TValue>() {
-  const listeners = new Set<(value: TValue) => void>();
-  return {
-    subscribe: (listener: (value: TValue) => void): (() => void) => {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
-    emit: (value: TValue): void => {
-      for (const listener of listeners) {
-        listener(value);
-      }
-    },
-  };
-}
-
 /**
  * Store external singleton para controle e sincronização de eventos WebSocket.
  */
@@ -65,16 +49,16 @@ export class CordisWebSocketStore {
   private readonly maxRetryDelayMs = 10000;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
 
-  private readonly stateChannel = createChannel<ScreenState>();
-  private readonly stageChannel = createChannel<LiveStageState>();
-  private readonly projectorConfigChannel = createChannel<ProjectorDisplayConfig>();
-  private readonly globalThemeChannel = createChannel<GlobalThemeConfig>();
-  private readonly connectionChannel = createChannel<boolean>();
-  private readonly mediaCommandChannel = createChannel<MediaPlaybackCommand>();
-  private readonly mediaStatusChannel = createChannel<MediaPlaybackStatus>();
-  private readonly operatorToastChannel = createChannel<ActionNotifyPayload>();
-  private readonly liturgyUpdatedChannel = createChannel<LiturgyFile>();
-  private readonly pptxProgressChannel = createChannel<PptxRenderProgress>();
+  private readonly stateChannel = createWsChannel<ScreenState>();
+  private readonly stageChannel = createWsChannel<LiveStageState>();
+  private readonly projectorConfigChannel = createWsChannel<ProjectorDisplayConfig>();
+  private readonly globalThemeChannel = createWsChannel<GlobalThemeConfig>();
+  private readonly connectionChannel = createWsChannel<boolean>();
+  private readonly mediaCommandChannel = createWsChannel<MediaPlaybackCommand>();
+  private readonly mediaStatusChannel = createWsChannel<MediaPlaybackStatus>();
+  private readonly operatorToastChannel = createWsChannel<ActionNotifyPayload>();
+  private readonly liturgyUpdatedChannel = createWsChannel<LiturgyFile>();
+  private readonly pptxProgressChannel = createWsChannel<PptxRenderProgress>();
 
   public subscribePptxRenderProgress = (listener: PptxRenderProgressListener) =>
     this.pptxProgressChannel.subscribe(listener);
@@ -183,23 +167,37 @@ export class CordisWebSocketStore {
   }
 
   private routeServerMessage(payload: WsServerMessage): void {
-    if (payload.type === 'SYNC_STATE' || payload.type === 'STATE_CHANGED') {
-      this.applySyncPayload(payload);
-    } else if (payload.type === 'STAGE_STATE_CHANGED' && payload.stageState) {
-      this.stageState = payload.stageState;
-      this.stageChannel.emit(this.stageState);
-    } else if (payload.type === 'DISPLAY_CONFIG_CHANGED') {
-      this.applyDisplayConfig(payload.projectorConfig, payload.globalTheme);
-    } else if (payload.type === 'MEDIA_PLAYBACK_COMMAND' && payload.command) {
-      this.mediaCommandChannel.emit(payload.command);
-    } else if (payload.type === 'MEDIA_PLAYBACK_STATUS' && payload.status) {
-      this.mediaStatusChannel.emit(payload.status);
-    } else if (payload.type === 'OPERATOR_TOAST' && payload.toast) {
-      this.operatorToastChannel.emit(payload.toast);
-    } else if (payload.type === 'LITURGY_UPDATED' && payload.liturgy) {
-      this.liturgyUpdatedChannel.emit(payload.liturgy);
-    } else if (payload.type === 'PPTX_RENDER_PROGRESS' && payload.progress) {
-      this.pptxProgressChannel.emit(payload.progress);
+    switch (payload.type) {
+      case 'SYNC_STATE':
+      case 'STATE_CHANGED':
+        return this.applySyncPayload(payload);
+      case 'STAGE_STATE_CHANGED':
+        if (payload.stageState) this.stageChannel.emit((this.stageState = payload.stageState));
+        return;
+      case 'DISPLAY_CONFIG_CHANGED':
+        return this.applyDisplayConfig(payload.projectorConfig, payload.globalTheme);
+      default:
+        this.routeEventMessage(payload);
+    }
+  }
+
+  private routeEventMessage(payload: WsServerMessage): void {
+    switch (payload.type) {
+      case 'MEDIA_PLAYBACK_COMMAND':
+        if (payload.command) this.mediaCommandChannel.emit(payload.command);
+        break;
+      case 'MEDIA_PLAYBACK_STATUS':
+        if (payload.status) this.mediaStatusChannel.emit(payload.status);
+        break;
+      case 'OPERATOR_TOAST':
+        if (payload.toast) this.operatorToastChannel.emit(payload.toast);
+        break;
+      case 'LITURGY_UPDATED':
+        if (payload.liturgy) this.liturgyUpdatedChannel.emit(payload.liturgy);
+        break;
+      case 'PPTX_RENDER_PROGRESS':
+        if (payload.progress) this.pptxProgressChannel.emit(payload.progress);
+        break;
     }
   }
 

@@ -78,6 +78,7 @@ export function SlideStageCarousel({
               config={projectorConfig}
               globalTheme={globalTheme}
               isPreview={true}
+              disableMediaTelemetry
             />
           </Surface>
         </div>
@@ -141,6 +142,7 @@ export function SlideStageCarousel({
                       config={projectorConfig}
                       globalTheme={globalTheme}
                       isPreview={true}
+                      disableMediaTelemetry
                     />
                   </Surface>
                 </>

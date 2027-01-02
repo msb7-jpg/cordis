@@ -287,22 +287,6 @@ export async function renderPptxToSlideImagesUnlocked(
   return { engine: 'text_fallback', slideCount: 0, warning: FALLBACK_WARNING };
 }
 
-/**
- * Converte uma apresentação `.pptx` em imagens PNG de alta fidelidade usando o melhor motor local disponível.
- *
- * @param pptxDiskPath - Caminho absoluto do arquivo `.pptx` salvo em disco.
- * @param outputDir - Diretório de destino para os arquivos `slide-NNN.png`.
- * @param options - Opções de timeout e atualização de capabilities.
- * @returns Motor efetivo utilizado, total de slides exportados e aviso opcional em fallback.
- */
-export async function renderPptxToSlideImages(
-  pptxDiskPath: string,
-  outputDir: string,
-  options: RenderPptxOptions = {},
-): Promise<PptxRenderOutcome> {
-  return enqueuePptxRenderTask(() => renderPptxToSlideImagesUnlocked(pptxDiskPath, outputDir, options));
-}
-
 const PDF_FALLBACK_WARNING =
   'Nenhum rasterizador PDF (mutool, pdftoppm ou Ghostscript) disponível no servidor. Abra o arquivo para renderizar via PDF.js.';
 
@@ -342,20 +326,4 @@ export async function renderPdfToSlideImagesUnlocked(
   return slideCount > 0
     ? { engine: 'libreoffice_pdf', slideCount }
     : { engine: 'text_fallback', slideCount: 0, warning: PDF_FALLBACK_WARNING };
-}
-
-/**
- * Rasteriza diretamente um arquivo `.pdf` em imagens PNG usando `mutool`, `pdftoppm` ou `gs`.
- *
- * @param pdfDiskPath - Caminho absoluto do arquivo PDF em disco.
- * @param outputDir - Diretório de saída para as imagens PNG.
- * @param options - Opções opcionais de timeout e atualização de capabilities.
- * @returns Resultado com motor utilizado e quantidade de slides gerados.
- */
-export async function renderPdfToSlideImages(
-  pdfDiskPath: string,
-  outputDir: string,
-  options: RenderPptxOptions = {},
-): Promise<PptxRenderOutcome> {
-  return enqueuePptxRenderTask(() => renderPdfToSlideImagesUnlocked(pdfDiskPath, outputDir, options));
 }

@@ -97,7 +97,7 @@ export const OPERATOR_TOUR_STEPS: readonly TourStep[] = [
     icon: 'monitor-off',
     targetSelector: '[data-tour="output-controls"]',
     secondaryTargetSelector: '[data-testid="output-monitor-canvas"]',
-    placement: 'top',
+    placement: 'left',
     shortcuts: ['F1', 'F2', 'F3', 'F4'],
     allowInteraction: true,
     interactionHint: 'Teste os botões e observe a prévia ao lado',

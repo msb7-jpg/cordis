@@ -55,7 +55,7 @@ export function PptxBatchRerenderMenu() {
         <Layers className="h-3.5 w-3.5" />
       </Button>
 
-      <PopoverMenuPresence isOpen={isOpen.value} align="end" width="md" className="top-full mt-1">
+      <PopoverMenuPresence isOpen={isOpen.value} align="right" width="md" className="top-full mt-1">
         <Button variant="menu" size="menu" onClick={() => void runBatch('pending')}>
           <RotateCcw className="h-3.5 w-3.5 shrink-0" />
           <span>Re-renderizar Pendentes</span>

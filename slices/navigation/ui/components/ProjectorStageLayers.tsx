@@ -23,6 +23,9 @@ interface ProjectorStageLayersProps {
   stageState: LiveStageState | null;
   resolvedAlert: LowerThirdAlert | null;
   isPreview: boolean;
+  projectedAt?: number | null;
+  overlayPaused?: boolean;
+  disableMediaTelemetry?: boolean;
 }
 
 function ProjectorForegroundLayer({
@@ -48,6 +51,26 @@ function ProjectorForegroundLayer({
   );
 }
 
+function resolveStageVisibility(props: ProjectorStageLayersProps) {
+  const isPptxTextFallback = props.mode === 'PPTX' && !props.foreground.imageUrl;
+  const isFullscreenVideo = props.mode === 'MEDIA' && props.effectiveBackground.type === 'video';
+  const showBackground =
+    isFullscreenVideo || (!props.clearBg && (props.mode !== 'PPTX' || (props.clearText && isPptxTextFallback)));
+  const showLegibilityScrim =
+    showBackground &&
+    !props.clearBg &&
+    !props.clearText &&
+    props.mode !== 'MEDIA' &&
+    props.mode !== 'EMPTY' &&
+    props.effectiveBackground.type !== 'color' &&
+    props.foreground.content.length > 0;
+  return {
+    showBackground,
+    showLegibilityScrim,
+    visuallyHidden: isFullscreenVideo && (props.clearBg || Boolean(props.overlayPaused)),
+  };
+}
+
 /**
  * Empilha fundo em loop, scrim radial de leitura, foreground direto e lower-third ativo.
  *
@@ -55,15 +78,7 @@ function ProjectorForegroundLayer({
  * @returns Fragmento React com todas as camadas do telão.
  */
 export function ProjectorStageLayers(props: ProjectorStageLayersProps) {
-  const isPptxTextFallback = props.mode === 'PPTX' && !props.foreground.imageUrl;
-  const showBackground = !props.clearBg && (props.mode !== 'PPTX' || (props.clearText && isPptxTextFallback));
-  const showLegibilityScrim =
-    showBackground &&
-    !props.clearText &&
-    props.mode !== 'MEDIA' &&
-    props.mode !== 'EMPTY' &&
-    props.effectiveBackground.type !== 'color' &&
-    props.foreground.content.length > 0;
+  const { showBackground, showLegibilityScrim, visuallyHidden } = resolveStageVisibility(props);
 
   return (
     <>
@@ -74,6 +89,10 @@ export function ProjectorStageLayers(props: ProjectorStageLayersProps) {
           isPreview={props.isPreview}
           isFullscreenMedia={props.mode === 'MEDIA'}
           useBlurFill={props.mode === 'MEDIA' || props.mode === 'EMPTY'}
+          projectedAt={props.projectedAt}
+          overlayPaused={props.overlayPaused}
+          disableMediaTelemetry={props.disableMediaTelemetry}
+          visuallyHidden={visuallyHidden}
         />
       ) : (
         <Surface tone="scrim" className="absolute inset-0" />

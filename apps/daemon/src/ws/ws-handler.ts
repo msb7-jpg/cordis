@@ -115,7 +115,11 @@ export function createWebSocketHandler(params: WebSocketHandlerParams) {
             }
             fsm.dispatch(parsedData.command);
           } else if (parsedData.type === 'MEDIA_PLAYBACK_COMMAND' || parsedData.type === 'MEDIA_PLAYBACK_STATUS') {
-            socket.publish('screen-state', rawMessage);
+            if (boundServer) {
+              boundServer.publish('screen-state', rawMessage);
+            } else {
+              socket.publish('screen-state', rawMessage);
+            }
           }
         } catch (error) {
           logger.error({ error }, 'Erro ao processar mensagem WebSocket');

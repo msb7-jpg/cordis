@@ -59,6 +59,7 @@ export function UnifiedMediaPlayerPanel({ state, className = '' }: UnifiedMediaP
   const snapshot = useSyncExternalStore(mediaPlaybackStore.subscribe, mediaPlaybackStore.getSnapshot);
   const isEqExpanded = useSignal(false);
   const previousAudioVolume = useSignal(0.8);
+  const draggingTime = useSignal<number | null>(null);
 
   const videoSource = state.background.source;
   const { view, sliderKey, isSeekDisabled } = resolvePlayerView(state, snapshot);
@@ -99,16 +100,22 @@ export function UnifiedMediaPlayerPanel({ state, className = '' }: UnifiedMediaP
               min={0}
               max={Math.max(view.duration, 0.1)}
               step={0.1}
-              value={[Math.min(view.currentTime, view.duration || 0)]}
+              value={[Math.min(draggingTime.value ?? view.currentTime, view.duration || 0)]}
               disabled={isSeekDisabled}
               aria-label={view.isVideoMode ? 'Progresso do vídeo' : 'Progresso do áudio'}
               data-testid="unified-player-progress"
               onValueChange={([nextTime]) => {
+                if (nextTime !== undefined) {
+                  draggingTime.value = nextTime;
+                }
+              }}
+              onValueCommit={([nextTime]) => {
+                draggingTime.value = null;
                 if (nextTime !== undefined) handlers.onSeek(nextTime);
               }}
             />
             <div className="flex min-w-0 justify-between font-mono text-2xs tabular-nums text-muted-foreground">
-              <span>{formatPlaybackTime(view.currentTime)}</span>
+              <span>{formatPlaybackTime(draggingTime.value ?? view.currentTime)}</span>
               <span>{formatPlaybackTime(view.duration)}</span>
             </div>
           </div>

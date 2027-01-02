@@ -21,6 +21,9 @@ interface UseBackgroundVideoOptions {
   crossfadeDurationMs: number;
   isPreview: boolean;
   isFullscreenMedia: boolean;
+  projectedAt?: number | null;
+  overlayPaused?: boolean;
+  disableMediaTelemetry?: boolean;
 }
 
 /**
@@ -56,7 +59,15 @@ function shouldTriggerLoopCrossfade(currentVideo: HTMLVideoElement, isSwapping: 
  * @returns Estado do buffer ativo e referências dos elementos de mídia.
  */
 export function useBackgroundVideo(options: UseBackgroundVideoOptions): BackgroundVideoState {
-  const { background, crossfadeDurationMs, isPreview, isFullscreenMedia } = options;
+  const {
+    background,
+    crossfadeDurationMs,
+    isPreview,
+    isFullscreenMedia,
+    projectedAt = null,
+    overlayPaused = false,
+    disableMediaTelemetry = false,
+  } = options;
   const activeBuffer = useSignal<VideoBufferId>('A');
   const activeBufferRef = useRef<VideoBufferId>('A');
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -67,24 +78,55 @@ export function useBackgroundVideo(options: UseBackgroundVideoOptions): Backgrou
   const isVisibleRef = useRef(true);
 
   useEffect(() => {
-    if (isPreview || !isFullscreenMedia || background.type !== 'video' || !background.source) {
+    if (isPreview || !isFullscreenMedia || disableMediaTelemetry || background.type !== 'video' || !background.source) {
       return;
     }
     const video = fullscreenVideoRef.current;
     if (!video) return;
 
-    return attachFullscreenVideoSync(video, background.source, Boolean(background.muted), Boolean(background.loop));
-  }, [background.loop, background.muted, background.source, background.type, isFullscreenMedia, isPreview]);
+    return attachFullscreenVideoSync(
+      video,
+      background.source,
+      Boolean(background.muted),
+      Boolean(background.loop),
+      overlayPaused,
+    );
+  }, [
+    background.loop,
+    background.muted,
+    background.source,
+    background.type,
+    disableMediaTelemetry,
+    isFullscreenMedia,
+    isPreview,
+    overlayPaused,
+    projectedAt,
+  ]);
 
   useEffect(() => {
-    if (!isPreview || !isFullscreenMedia || background.type !== 'video' || !background.source) {
+    if (
+      !isPreview ||
+      !isFullscreenMedia ||
+      disableMediaTelemetry ||
+      background.type !== 'video' ||
+      !background.source
+    ) {
       return;
     }
     const video = previewVideoRef.current;
     if (!video) return;
 
-    return attachPreviewVideoMirror(video, background.source, Boolean(background.loop));
-  }, [background.loop, background.source, background.type, isFullscreenMedia, isPreview]);
+    return attachPreviewVideoMirror(video, background.source, Boolean(background.loop), overlayPaused);
+  }, [
+    background.loop,
+    background.source,
+    background.type,
+    disableMediaTelemetry,
+    isFullscreenMedia,
+    isPreview,
+    overlayPaused,
+    projectedAt,
+  ]);
 
   useEffect(() => {
     if (background.type !== 'video' || isFullscreenMedia) return;

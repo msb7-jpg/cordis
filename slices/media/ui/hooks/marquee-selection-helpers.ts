@@ -6,13 +6,13 @@
 import { dialogStore } from '@ui/core/dialog/dialog-store';
 
 /** Chave tipada para seleção total na grade de biblioteca (`Ctrl/Cmd + A`). */
-export const SELECT_ALL_KEY = 'a' as const;
+const SELECT_ALL_KEY = 'a' as const;
 
 const EDITABLE_TAG_NAMES: ReadonlySet<string> = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
 const OVERLAY_SELECTOR = '[role="dialog"], [role="alertdialog"], [role="menu"], [data-radix-popper-content-wrapper]';
 
 /** Ação de teclado reconhecida pelo hook de seleção em lote. */
-export type MarqueeKeyAction = 'escape' | 'delete';
+type MarqueeKeyAction = 'escape' | 'delete';
 
 /** Mapeamento de teclas para ações da seleção em lote. */
 export const MARQUEE_KEY_ACTIONS: Partial<Record<string, MarqueeKeyAction>> = {

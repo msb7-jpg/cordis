@@ -5,6 +5,7 @@ import {
   LIVE_STRIP_ZOOM_WIDTHS,
   resolveLiveSlideBadgeLabel,
   resolveStripLiveSlides,
+  shouldShowLiveSlideStrip,
 } from '../hooks/live-slide-strip-helpers';
 
 describe('live-slide-strip-helpers', () => {
@@ -53,6 +54,16 @@ describe('live-slide-strip-helpers', () => {
       foreground: { title: 'Início em breve', content: [], slides: [], slideIndex: 0, totalSlides: 0 },
     };
     expect(resolveStripLiveSlides(countdownState)).toEqual([{ content: ['Início em breve'], reference: 'COUNTDOWN' }]);
+  });
+
+  it('exibe LiveSlideStrip apenas para modos baseados em slides', () => {
+    expect(shouldShowLiveSlideStrip('SONG')).toBe(true);
+    expect(shouldShowLiveSlideStrip('BIBLE')).toBe(true);
+    expect(shouldShowLiveSlideStrip('PPTX')).toBe(true);
+    expect(shouldShowLiveSlideStrip('TEXT')).toBe(true);
+    expect(shouldShowLiveSlideStrip('EMPTY')).toBe(false);
+    expect(shouldShowLiveSlideStrip('MEDIA')).toBe(false);
+    expect(shouldShowLiveSlideStrip('COUNTDOWN')).toBe(false);
   });
 
   it('clamps zoom index within valid preset bounds', () => {

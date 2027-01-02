@@ -83,6 +83,3 @@ export type PptxRenderProgress = z.infer<typeof PptxRenderProgressSchema>;
 export const PptxRerenderBatchRequestSchema = z.object({
   mode: z.enum(['pending', 'all']).default('pending'),
 });
-
-/** Tipo inferido da requisição de re-renderização em lote. */
-export type PptxRerenderBatchRequest = z.infer<typeof PptxRerenderBatchRequestSchema>;

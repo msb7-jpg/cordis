@@ -67,7 +67,7 @@ const SAMPLE_PRESETS: readonly SamplePresetConfig[] = [
 export function ThemeTypographyPreview({ draft }: ThemeTypographyPreviewProps) {
   const activePresetId = useSignal<SamplePresetId>('two-lines');
   const showGuides = useSignal(true);
-  const activePreset = SAMPLE_PRESETS.find(preset => preset.id === activePresetId.value) ?? SAMPLE_PRESETS[0];
+  const activePreset = SAMPLE_PRESETS.find(preset => preset.id === activePresetId.value) ?? SAMPLE_PRESETS[0]!;
 
   const previewState: ScreenState = {
     ...INITIAL_SCREEN_STATE,

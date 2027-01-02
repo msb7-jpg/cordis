@@ -17,6 +17,10 @@ interface BackgroundVideoLoopProps {
   isPreview?: boolean;
   isFullscreenMedia?: boolean;
   useBlurFill?: boolean;
+  projectedAt?: number | null;
+  overlayPaused?: boolean;
+  disableMediaTelemetry?: boolean;
+  visuallyHidden?: boolean;
 }
 
 interface DoubleBufferedVideoProps {
@@ -75,13 +79,22 @@ function DoubleBufferedVideo({
 }
 
 interface PreviewVideoLayerProps {
+  videoKey: string;
   source: string;
   isFullscreenMedia: boolean;
+  visuallyHidden?: boolean;
   containerRef: ReturnType<typeof useBackgroundVideo>['containerRef'];
   previewVideoRef: ReturnType<typeof useBackgroundVideo>['previewVideoRef'];
 }
 
-function PreviewVideoLayer({ source, isFullscreenMedia, containerRef, previewVideoRef }: PreviewVideoLayerProps) {
+function PreviewVideoLayer({
+  videoKey,
+  source,
+  isFullscreenMedia,
+  visuallyHidden = false,
+  containerRef,
+  previewVideoRef,
+}: PreviewVideoLayerProps) {
   return (
     <Surface
       ref={containerRef}
@@ -91,6 +104,7 @@ function PreviewVideoLayer({ source, isFullscreenMedia, containerRef, previewVid
       style={{ transform: 'translateZ(0)', backfaceVisibility: 'hidden' }}
     >
       <video
+        key={videoKey}
         ref={previewVideoRef}
         src={source}
         autoPlay
@@ -98,7 +112,7 @@ function PreviewVideoLayer({ source, isFullscreenMedia, containerRef, previewVid
         muted
         playsInline
         preload="metadata"
-        className={`absolute inset-0 h-full w-full ${isFullscreenMedia ? 'object-contain' : 'object-cover'}`}
+        className={`absolute inset-0 h-full w-full ${isFullscreenMedia ? 'object-contain' : 'object-cover'} ${visuallyHidden ? 'opacity-0' : ''}`}
       />
       {!isFullscreenMedia && <Surface tone="scrim-soft" className="pointer-events-none absolute inset-0 z-20" />}
     </Surface>
@@ -114,13 +128,21 @@ export function BackgroundVideoLoop({
   isPreview = false,
   isFullscreenMedia = false,
   useBlurFill = isFullscreenMedia,
+  projectedAt = null,
+  overlayPaused = false,
+  disableMediaTelemetry = false,
+  visuallyHidden = false,
 }: BackgroundVideoLoopProps) {
   const { activeBuffer, containerRef, previewVideoRef, fullscreenVideoRef, videoRefA, videoRefB } = useBackgroundVideo({
     background,
     crossfadeDurationMs,
     isPreview,
     isFullscreenMedia,
+    projectedAt,
+    overlayPaused,
+    disableMediaTelemetry,
   });
+  const videoKey = `${background.source}::${projectedAt ?? 0}`;
 
   if (background.type === 'color') {
     return (
@@ -153,8 +175,10 @@ export function BackgroundVideoLoop({
   if (isPreview) {
     return (
       <PreviewVideoLayer
+        videoKey={videoKey}
         source={background.source}
         isFullscreenMedia={isFullscreenMedia}
+        visuallyHidden={visuallyHidden}
         containerRef={containerRef}
         previewVideoRef={previewVideoRef}
       />
@@ -165,12 +189,13 @@ export function BackgroundVideoLoop({
     return (
       <Surface ref={containerRef} tone="scrim" overflow="hidden" className="pointer-events-none absolute inset-0">
         <video
+          key={videoKey}
           ref={fullscreenVideoRef}
           src={background.source}
-          autoPlay
+          autoPlay={!overlayPaused}
           playsInline
           preload="auto"
-          className="absolute inset-0 h-full w-full object-contain"
+          className={`absolute inset-0 h-full w-full object-contain ${visuallyHidden ? 'opacity-0' : ''}`}
         />
       </Surface>
     );

@@ -39,6 +39,7 @@ export class MediaPlaybackStore {
   private audioGraph = new WebAudioGraph();
   private persistence = new MediaPlayerPersistenceController();
   private wsBound = false;
+  private lastProjectedVideoKey: string | null = null;
 
   /** Conecta listeners WebSocket e hidrata o último estado persistido uma única vez. */
   public ensureWsListeners(): void {
@@ -46,6 +47,9 @@ export class MediaPlaybackStore {
     this.wsBound = true;
     this.persistence.hydrateOnce(saved => this.applyHydratedState(saved));
     wsStore.subscribeMediaStatus(status => {
+      const screen = wsStore.getSnapshot();
+      if (screen.mode !== 'MEDIA' || screen.background.type !== 'video' || status.source !== screen.background.source)
+        return;
       this.updateSnapshot({ videoStatus: status });
       if (status.isPlaying && !status.muted && this.snapshot.isAudioPlaying) this.pauseAudio();
     });
@@ -220,10 +224,13 @@ export class MediaPlaybackStore {
   };
 
   private handleScreenStateUpdate(nextState: ScreenState): void {
-    if (nextState.mode !== 'MEDIA' || nextState.background.type !== 'video') {
+    const isVideo = nextState.mode === 'MEDIA' && nextState.background.type === 'video';
+    const nextVideoKey = isVideo ? `${nextState.background.source}::${nextState.projectedAt ?? 0}` : null;
+    if (this.lastProjectedVideoKey !== nextVideoKey) {
+      this.lastProjectedVideoKey = nextVideoKey;
       if (this.snapshot.videoStatus !== null) this.updateSnapshot({ videoStatus: null });
-      return;
     }
+    if (!isVideo) return;
     const nextIntro = extractProjectedIntroVideo(nextState, this.snapshot.lastIntroVideo);
     if (nextIntro) {
       this.updateSnapshot({ lastIntroVideo: nextIntro });

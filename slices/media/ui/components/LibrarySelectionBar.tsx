@@ -9,7 +9,7 @@ import { CollapsibleRegion } from '@ui/components/ui/motion/presence-primitives'
 import { Surface } from '@ui/components/ui/surface';
 
 /** Propriedades da barra compacta de contagem de seleção da biblioteca. */
-export interface LibrarySelectionBarProps {
+interface LibrarySelectionBarProps {
   /** Quantidade de itens atualmente selecionados. */
   selectedCount: number;
   /** Limpa a seleção atual. */

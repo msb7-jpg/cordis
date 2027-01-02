@@ -1,68 +1,109 @@
 /**
  * @module slices/navigation/ui/hooks/fullscreen-video-sync
- * @description Sincronização bidirecional de reprodução de vídeo em tela cheia (`mode === 'MEDIA'`) via WebSocket.
+ * @description Sincronização bidirecional autoritativa de vídeo em tela cheia (`mode === 'MEDIA'`) via WebSocket.
  */
 
 import { wsStore, type MediaPlaybackCommand } from '@ui/core/sync/ws-client';
 
-function applySeekCommand(video: HTMLVideoElement, command: MediaPlaybackCommand, publishStatus: () => void): void {
-  if (typeof command.time !== 'number' || !Number.isFinite(command.time)) return;
-  video.currentTime = Math.max(0, command.time);
-  publishStatus();
-}
+const STATUS_RETRY_INTERVAL_MS = 600;
+const STATUS_MAX_RETRIES = 3;
+const ABORT_ERROR_NAMES: ReadonlySet<string> = new Set(['AbortError']);
+const STATUS_EVENTS = [
+  'loadedmetadata',
+  'canplay',
+  'durationchange',
+  'seeked',
+  'play',
+  'playing',
+  'pause',
+  'ended',
+  'volumechange',
+  'error',
+  'stalled',
+  'waiting',
+  'emptied',
+] as const;
 
-function applyVolumeCommand(video: HTMLVideoElement, command: MediaPlaybackCommand, publishStatus: () => void): void {
-  if (typeof command.volume !== 'number') return;
-  video.volume = Math.max(0, Math.min(1, command.volume));
-  if (video.volume > 0 && video.muted) {
-    video.muted = false;
-  }
-  publishStatus();
-}
+type CmdHandler = (video: HTMLVideoElement, command: MediaPlaybackCommand, publishStatus: () => void) => void;
 
-function applyMutedCommand(video: HTMLVideoElement, command: MediaPlaybackCommand, publishStatus: () => void): void {
-  if (typeof command.muted !== 'boolean') return;
-  video.muted = command.muted;
-  publishStatus();
-}
-
-function applyLoopCommand(video: HTMLVideoElement, command: MediaPlaybackCommand, publishStatus: () => void): void {
-  if (typeof command.loop !== 'boolean') return;
-  video.loop = command.loop;
-  publishStatus();
-}
-
-const MEDIA_COMMAND_HANDLERS: Record<
-  MediaPlaybackCommand['action'],
-  (video: HTMLVideoElement, command: MediaPlaybackCommand, publishStatus: () => void) => void
-> = {
-  play: video => {
-    video.play().catch(() => {});
+const MEDIA_COMMAND_HANDLERS: Record<MediaPlaybackCommand['action'], CmdHandler> = {
+  play: (video, _command, publishStatus) => {
+    void video.play().then(publishStatus, publishStatus);
   },
-  pause: video => {
+  pause: (video, _command, publishStatus) => {
     video.pause();
-  },
-  seek: applySeekCommand,
-  setVolume: applyVolumeCommand,
-  setMuted: applyMutedCommand,
-  setLoop: applyLoopCommand,
-  requestStatus: (_video, _command, publishStatus) => {
     publishStatus();
   },
+  seek: (video, command, publishStatus) => {
+    if (typeof command.time !== 'number' || !Number.isFinite(command.time)) return;
+    video.currentTime = Math.max(0, command.time);
+    publishStatus();
+  },
+  setVolume: (video, command, publishStatus) => {
+    if (typeof command.volume !== 'number') return;
+    video.volume = Math.max(0, Math.min(1, command.volume));
+    if (video.volume > 0 && video.muted) video.muted = false;
+    publishStatus();
+  },
+  setMuted: (video, command, publishStatus) => {
+    if (typeof command.muted !== 'boolean') return;
+    video.muted = command.muted;
+    publishStatus();
+  },
+  setLoop: (video, command, publishStatus) => {
+    if (typeof command.loop !== 'boolean') return;
+    video.loop = command.loop;
+    publishStatus();
+  },
+  requestStatus: (_video, _command, publishStatus) => publishStatus(),
 };
 
-function applyMediaCommand(video: HTMLVideoElement, command: MediaPlaybackCommand, publishStatus: () => void): void {
-  const handler = MEDIA_COMMAND_HANDLERS[command.action];
-  handler(video, command, publishStatus);
+function isAbortError(error: unknown): boolean {
+  return error instanceof DOMException && ABORT_ERROR_NAMES.has(error.name);
+}
+
+function isDocumentVisible(): boolean {
+  return typeof document === 'undefined' || document.visibilityState === 'visible';
+}
+
+function buildStatusPayload(video: HTMLVideoElement, source: string, senderRole: 'projector' | 'preview') {
+  return {
+    source,
+    isPlaying: !video.paused && !video.ended,
+    currentTime: Number.isFinite(video.currentTime) ? video.currentTime : 0,
+    duration: Number.isFinite(video.duration) ? video.duration : 0,
+    volume: video.volume,
+    muted: video.muted,
+    loop: video.loop,
+    senderRole,
+  };
+}
+
+function bindVideoEvents(video: HTMLVideoElement, onStatus: () => void): () => void {
+  let lastSentAt = 0;
+  const handleTimeUpdate = () => {
+    const now = Date.now();
+    if (now - lastSentAt >= 200) {
+      lastSentAt = now;
+      onStatus();
+    }
+  };
+  for (const eventName of STATUS_EVENTS) video.addEventListener(eventName, onStatus);
+  video.addEventListener('timeupdate', handleTimeUpdate);
+  return () => {
+    video.removeEventListener('timeupdate', handleTimeUpdate);
+    for (const eventName of STATUS_EVENTS) video.removeEventListener(eventName, onStatus);
+  };
 }
 
 /**
- * Conecta listeners de telemetria e comandos WebSocket a um elemento `<video>` em tela cheia.
+ * Conecta listeners autoritativos de telemetria e comandos WebSocket a um `<video>` em tela cheia no `/projector`.
  *
  * @param video - Elemento HTMLVideoElement em reprodução.
  * @param source - URL/caminho da mídia atual.
  * @param muted - Estado inicial de mudo.
  * @param loop - Estado inicial de repetição.
+ * @param overlayPaused - Quando verdadeiro (`blackout`/`showWallpaper`), mantém montado mas pausado.
  * @returns Função de limpeza para desconectar listeners e inscrição WebSocket.
  */
 export function attachFullscreenVideoSync(
@@ -70,67 +111,38 @@ export function attachFullscreenVideoSync(
   source: string,
   muted: boolean,
   loop: boolean,
+  overlayPaused = false,
 ): () => void {
   video.muted = muted;
   video.loop = loop;
 
   const publishStatus = () => {
-    wsStore.sendMediaPlaybackStatus({
-      source,
-      isPlaying: !video.paused && !video.ended,
-      currentTime: Number.isFinite(video.currentTime) ? video.currentTime : 0,
-      duration: Number.isFinite(video.duration) ? video.duration : 0,
-      volume: video.volume,
-      muted: video.muted,
-      loop: video.loop,
-    });
+    if (!isDocumentVisible()) return;
+    wsStore.sendMediaPlaybackStatus(buildStatusPayload(video, source, 'projector'));
   };
 
-  let lastSentAt = 0;
-  const handleTimeUpdate = () => {
-    const now = Date.now();
-    if (now - lastSentAt >= 200) {
-      lastSentAt = now;
-      publishStatus();
-    }
-  };
+  const unbindEvents = bindVideoEvents(video, publishStatus);
+  if (video.readyState >= 1) publishStatus();
 
-  video.addEventListener('timeupdate', handleTimeUpdate);
-  video.addEventListener('loadedmetadata', publishStatus);
-  video.addEventListener('canplay', publishStatus);
-  video.addEventListener('durationchange', publishStatus);
-  video.addEventListener('seeked', publishStatus);
-  video.addEventListener('play', publishStatus);
-  video.addEventListener('pause', publishStatus);
-  video.addEventListener('ended', publishStatus);
-  video.addEventListener('volumechange', publishStatus);
-
-  if (video.readyState >= 1) {
+  if (overlayPaused) {
+    video.pause();
     publishStatus();
+  } else {
+    void video.play().then(publishStatus, (error: unknown) => {
+      if (isAbortError(error)) return;
+      video.muted = true;
+      void video.play().then(publishStatus, publishStatus);
+    });
   }
 
-  video.play().catch(() => {
-    video.muted = true;
-    video.play().catch(() => {});
-    publishStatus();
-  });
-
-  const unsubscribe = wsStore.subscribeMediaCommands((command: MediaPlaybackCommand) => {
+  const unsubscribe = wsStore.subscribeMediaCommands(command => {
     if (command.source && command.source !== source) return;
-    applyMediaCommand(video, command, publishStatus);
+    MEDIA_COMMAND_HANDLERS[command.action](video, command, publishStatus);
   });
 
   return () => {
     unsubscribe();
-    video.removeEventListener('timeupdate', handleTimeUpdate);
-    video.removeEventListener('loadedmetadata', publishStatus);
-    video.removeEventListener('canplay', publishStatus);
-    video.removeEventListener('durationchange', publishStatus);
-    video.removeEventListener('seeked', publishStatus);
-    video.removeEventListener('play', publishStatus);
-    video.removeEventListener('pause', publishStatus);
-    video.removeEventListener('ended', publishStatus);
-    video.removeEventListener('volumechange', publishStatus);
+    unbindEvents();
   };
 }
 
@@ -141,44 +153,30 @@ export function attachFullscreenVideoSync(
  * @param video - Elemento HTMLVideoElement do preview do operador.
  * @param source - URL/caminho da mídia atual.
  * @param loop - Estado inicial de repetição.
+ * @param overlayPaused - Quando verdadeiro (`blackout`/`showWallpaper`), mantém montado mas pausado.
  * @returns Função de limpeza dos listeners.
  */
-export function attachPreviewVideoMirror(video: HTMLVideoElement, source: string, loop: boolean): () => void {
+export function attachPreviewVideoMirror(
+  video: HTMLVideoElement,
+  source: string,
+  loop: boolean,
+  overlayPaused = false,
+): () => void {
   video.muted = true;
   video.loop = loop;
   let externalStatusSeen = false;
 
   const publishFallbackStatus = () => {
     if (externalStatusSeen) return;
-    wsStore.sendMediaPlaybackStatus({
-      source,
-      isPlaying: !video.paused && !video.ended,
-      currentTime: Number.isFinite(video.currentTime) ? video.currentTime : 0,
-      duration: Number.isFinite(video.duration) ? video.duration : 0,
-      volume: video.volume,
-      muted: video.muted,
-      loop: video.loop,
-    });
-  };
-
-  let lastSentAt = 0;
-  const handleTimeUpdate = () => {
-    const now = Date.now();
-    if (now - lastSentAt >= 200) {
-      lastSentAt = now;
-      publishFallbackStatus();
-    }
+    wsStore.sendMediaPlaybackStatus(buildStatusPayload(video, source, 'preview'));
   };
 
   const unsubscribeStatus = wsStore.subscribeMediaStatus(status => {
-    if (status.source !== source) return;
+    if (status.source !== source || status.senderRole === 'preview') return;
     externalStatusSeen = true;
     video.loop = status.loop;
-    if (status.isPlaying && video.paused) {
-      video.play().catch(() => {});
-    } else if (!status.isPlaying && !video.paused) {
-      video.pause();
-    }
+    if (status.isPlaying && video.paused) void video.play().catch(() => undefined);
+    else if (!status.isPlaying && !video.paused) video.pause();
     if (Number.isFinite(status.currentTime) && Math.abs(video.currentTime - status.currentTime) > 0.75) {
       video.currentTime = Math.max(0, status.currentTime);
     }
@@ -186,30 +184,28 @@ export function attachPreviewVideoMirror(video: HTMLVideoElement, source: string
 
   const unsubscribeCmd = wsStore.subscribeMediaCommands(command => {
     if (command.source && command.source !== source) return;
-    if (command.action === 'play') video.play().catch(() => {});
-    if (command.action === 'pause') video.pause();
-    if (command.action === 'seek' && typeof command.time === 'number' && Number.isFinite(command.time)) {
-      video.currentTime = Math.max(0, command.time);
-    }
-    if (command.action === 'setLoop' && typeof command.loop === 'boolean') {
-      video.loop = command.loop;
-    }
+    if (externalStatusSeen && command.action !== 'requestStatus') return;
+    MEDIA_COMMAND_HANDLERS[command.action](video, command, publishFallbackStatus);
   });
 
-  video.addEventListener('timeupdate', handleTimeUpdate);
-  video.addEventListener('loadedmetadata', publishFallbackStatus);
-  video.addEventListener('canplay', publishFallbackStatus);
-  video.addEventListener('play', publishFallbackStatus);
-  video.addEventListener('pause', publishFallbackStatus);
+  const unbindEvents = bindVideoEvents(video, publishFallbackStatus);
+  if (overlayPaused) {
+    video.pause();
+    publishFallbackStatus();
+  }
+
+  let retries = 0;
   wsStore.sendMediaPlaybackCommand({ action: 'requestStatus', source });
+  const retryTimer = setInterval(() => {
+    if (externalStatusSeen || retries >= STATUS_MAX_RETRIES) return clearInterval(retryTimer);
+    retries += 1;
+    wsStore.sendMediaPlaybackCommand({ action: 'requestStatus', source });
+  }, STATUS_RETRY_INTERVAL_MS);
 
   return () => {
+    clearInterval(retryTimer);
     unsubscribeStatus();
     unsubscribeCmd();
-    video.removeEventListener('timeupdate', handleTimeUpdate);
-    video.removeEventListener('loadedmetadata', publishFallbackStatus);
-    video.removeEventListener('canplay', publishFallbackStatus);
-    video.removeEventListener('play', publishFallbackStatus);
-    video.removeEventListener('pause', publishFallbackStatus);
+    unbindEvents();
   };
 }

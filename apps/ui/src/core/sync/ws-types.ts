@@ -58,6 +58,7 @@ export interface MediaPlaybackStatus {
   volume: number;
   muted: boolean;
   loop: boolean;
+  senderRole?: 'projector' | 'preview';
 }
 
 /**
@@ -84,6 +85,28 @@ export type LiturgyUpdatedListener = (liturgy: LiturgyFile) => void;
  * Callback notificado quando o progresso da fila de renderização PPTX/PDF é atualizado no daemon.
  */
 export type PptxRenderProgressListener = (progress: PptxRenderProgress) => void;
+
+/**
+ * Cria um canal pub/sub mínimo para distribuição de eventos do WebSocket store.
+ *
+ * @returns Objeto com métodos `subscribe` e `emit`.
+ */
+export function createWsChannel<TValue>() {
+  const listeners = new Set<(value: TValue) => void>();
+  return {
+    subscribe: (listener: (value: TValue) => void): (() => void) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    emit: (value: TValue): void => {
+      for (const listener of listeners) {
+        listener(value);
+      }
+    },
+  };
+}
 
 /**
  * Envelope de mensagem recebida do servidor WebSocket do daemon.

@@ -136,39 +136,43 @@ export function LiveSlideThumbCard({
         ) : (
           <>
             <SlideCardBackground background={background} />
-            {showScrim && (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-10"
-                style={{ background: LEGIBILITY_SCRIM }}
-              />
+            {mode !== 'MEDIA' && (
+              <>
+                {showScrim && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 z-10"
+                    style={{ background: LEGIBILITY_SCRIM }}
+                  />
+                )}
+                <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+                  <div
+                    style={{
+                      width: `${stageWidth}px`,
+                      height: `${stageHeight}px`,
+                      transform: `translateZ(0) scale(${scale})`,
+                      transformOrigin: 'top left',
+                      backfaceVisibility: 'hidden',
+                    }}
+                  >
+                    <ForegroundTextDisplay
+                      foreground={{
+                        title,
+                        content: slide.content,
+                        secondaryContent: slide.secondaryContent,
+                        reference: slide.reference,
+                        secondaryReference: slide.secondaryReference,
+                        slideIndex,
+                        totalSlides: 1,
+                      }}
+                      mode={mode}
+                      config={config}
+                      isPreview={false}
+                    />
+                  </div>
+                </div>
+              </>
             )}
-            <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
-              <div
-                style={{
-                  width: `${stageWidth}px`,
-                  height: `${stageHeight}px`,
-                  transform: `translateZ(0) scale(${scale})`,
-                  transformOrigin: 'top left',
-                  backfaceVisibility: 'hidden',
-                }}
-              >
-                <ForegroundTextDisplay
-                  foreground={{
-                    title,
-                    content: slide.content,
-                    secondaryContent: slide.secondaryContent,
-                    reference: slide.reference,
-                    secondaryReference: slide.secondaryReference,
-                    slideIndex,
-                    totalSlides: 1,
-                  }}
-                  mode={mode}
-                  config={config}
-                  isPreview={false}
-                />
-              </div>
-            </div>
           </>
         )}
       </Surface>

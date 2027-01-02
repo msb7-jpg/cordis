@@ -3,8 +3,6 @@
  * @description Tipos e agrupamentos de estado e ações da faixa inferior de slides ao vivo.
  */
 
-import type { OutputControlMask } from '@cordis/core';
-
 /** Estado de navegação e exibição do cabeçalho da faixa de slides ao vivo. */
 export interface LiveSlideStripNavState {
   title: string;
@@ -13,7 +11,6 @@ export interface LiveSlideStripNavState {
   isMinimized: boolean;
   canZoomIn: boolean;
   canZoomOut: boolean;
-  outputControl: OutputControlMask;
 }
 
 /** Ações operacionais disparadas a partir do cabeçalho da faixa de slides. */
@@ -24,5 +21,4 @@ export interface LiveSlideStripNavActions {
   onNext: () => void;
   onClearScreen: () => void;
   onToggleMinimized: () => void;
-  onToggleOutputControl: (target: 'blackout' | 'clearText' | 'showWallpaper' | 'freeze') => void;
 }

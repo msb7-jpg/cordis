@@ -3,7 +3,19 @@
  * @description Funções puras de resolução de slides, rótulos e presets de zoom da faixa inferior ao vivo.
  */
 
-import type { ScreenState, SlideItem } from '@cordis/core';
+import type { MasterMode, ScreenState, SlideItem } from '@cordis/core';
+
+const SLIDE_STRIP_MODES: ReadonlySet<MasterMode> = new Set(['SONG', 'BIBLE', 'PPTX', 'TEXT']);
+
+/**
+ * Indica se o modo ativo é baseado em lâminas sequenciais e deve exibir a faixa inferior `LiveSlideStrip`.
+ *
+ * @param mode - Modo mestre atual da FSM.
+ * @returns Verdadeiro apenas para `SONG`, `BIBLE`, `PPTX` e `TEXT`.
+ */
+export function shouldShowLiveSlideStrip(mode: MasterMode): boolean {
+  return SLIDE_STRIP_MODES.has(mode);
+}
 
 /**
  * Larguras em pixels disponíveis para os cards 16:9 da faixa inferior de slides ao vivo.

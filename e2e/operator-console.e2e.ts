@@ -129,8 +129,8 @@ test.describe('Cordis Commercial Product & UI/UX Suite', () => {
     }
     const topPaneOverflowStyle = await outputTopPane.evaluate(element => getComputedStyle(element).overflow);
     expect(topPaneOverflowStyle).toBe('hidden');
-    const liveStrip = page.getByTestId('live-slide-strip');
-    await expect(liveStrip.getByRole('button', { name: /Blackout/i })).toBeVisible();
+    const outputControls = page.getByTestId('output-controls-toolbar');
+    await expect(outputControls.getByRole('button', { name: 'Blackout' })).toBeVisible();
 
     // Abre Modal de Configuração de Monitores & Projetor (FEAT-010)
     await page.getByTestId('monitor-config-button').click();
@@ -182,7 +182,7 @@ test.describe('Cordis Commercial Product & UI/UX Suite', () => {
     });
 
     const strip = page.getByTestId('live-slide-strip');
-    await expect(strip).toBeVisible();
+    await expect(strip).toHaveCount(0);
 
     // Troca entre todas as abas de mídia/arquivos sem erros (espera explícita pelo estado selecionado)
     for (const tabLabel of ['Imagens', 'Vídeos', 'Áudio', 'Arquivos']) {
@@ -194,11 +194,12 @@ test.describe('Cordis Commercial Product & UI/UX Suite', () => {
     // Projeta uma música (duplo clique no card de capa) -> faixa expande com controles enxutos
     const centerWorkspace = page.locator('section').nth(1);
     await centerWorkspace.getByTestId('song-cover-card').dblclick();
+    await expect(strip).toBeVisible();
     await expect(strip).toHaveAttribute('data-mode', 'SONG');
     await expect(strip.getByRole('button', { name: 'Slide anterior' })).toBeVisible();
     await expect(strip.getByRole('button', { name: 'Próximo slide' })).toBeVisible();
     await expect(strip.getByRole('button', { name: /Sair/i })).toBeVisible();
-    await expect(strip.getByRole('button', { name: 'Blackout' })).toBeVisible();
+    await expect(page.getByTestId('output-controls-toolbar').getByRole('button', { name: 'Blackout' })).toBeVisible();
 
     // Clique simples no slide 1 da faixa inferior atualiza projeção ao vivo
     const secondThumb = strip.locator('[data-live-slide-index="1"]');
@@ -212,9 +213,9 @@ test.describe('Cordis Commercial Product & UI/UX Suite', () => {
     await strip.getByRole('button', { name: 'Expandir faixa de slides' }).click();
     await expect(strip.locator('[data-live-slide-index="0"]')).toBeVisible();
 
-    // ESC Sair recolhe a faixa para o modo vazio
+    // ESC Sair oculta a faixa ao retornar para EMPTY
     await strip.getByRole('button', { name: /Sair/i }).click();
-    await expect(strip).toHaveAttribute('data-mode', 'empty');
+    await expect(strip).toHaveCount(0);
     expect(consoleErrors).toEqual([]);
   });
 });

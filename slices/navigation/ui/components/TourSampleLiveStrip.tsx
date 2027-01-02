@@ -60,7 +60,7 @@ interface TourSampleLiveStripProps {
  * @param props - Estado atual, tema global, configuração do projetor e dispatch dos controles F1–F4.
  * @returns Faixa inferior de demonstração fiel ao modo ao vivo.
  */
-export function TourSampleLiveStrip({ state, projectorConfig, globalTheme, dispatch }: TourSampleLiveStripProps) {
+export function TourSampleLiveStrip({ state, projectorConfig, globalTheme }: TourSampleLiveStripProps) {
   const slideIndexSignal = useSignal(0);
   const zoomIndexSignal = useSignal(DEFAULT_LIVE_STRIP_ZOOM_INDEX);
 
@@ -90,7 +90,6 @@ export function TourSampleLiveStrip({ state, projectorConfig, globalTheme, dispa
           isMinimized: false,
           canZoomIn: zoomIndexSignal.value < LIVE_STRIP_ZOOM_WIDTHS.length - 1,
           canZoomOut: zoomIndexSignal.value > 0,
-          outputControl: state.outputControl,
         }}
         actions={{
           onZoomIn: () => {
@@ -109,7 +108,6 @@ export function TourSampleLiveStrip({ state, projectorConfig, globalTheme, dispa
             slideIndexSignal.value = 0;
           },
           onToggleMinimized: () => undefined,
-          onToggleOutputControl: target => dispatch({ type: 'TOGGLE_OUTPUT_CONTROL', target }),
         }}
       />
 

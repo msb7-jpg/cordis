@@ -50,7 +50,7 @@ function sanitizePlaybackNumber(rawValue: number | undefined, strictPositive = f
 }
 
 function deriveVideoViewModel(state: ScreenState, snapshot: MediaPlaybackSnapshot): UnifiedPlayerViewModel {
-  const videoStatus = snapshot.videoStatus;
+  const videoStatus = snapshot.videoStatus?.source === state.background.source ? snapshot.videoStatus : null;
   const videoMuted = videoStatus?.muted ?? Boolean(state.background.muted);
   return {
     isVideoProjected: true,

@@ -20,6 +20,7 @@ import {
   type GlobalThemeConfig,
   type ProjectorDisplayConfig,
 } from '../../contracts/projector-contracts';
+import { OutputControlsToolbar } from './OutputControlsToolbar';
 import { PreviewAmbientGlow } from './PreviewAmbientGlow';
 import { ProjectorScreen } from './ProjectorScreen';
 import { ProjectionThemeModal } from './ProjectionThemeModal';
@@ -35,7 +36,8 @@ interface OutputMonitorPanelProps {
   isThemeModalOpen?: boolean;
   onCloseThemeModal?: () => void;
   onOpenProjectorWindow?: (targetMonitorId?: string) => void;
-  onToggleFreeze?: () => void;
+  onToggleOutputControl?: (target: 'blackout' | 'clearText' | 'showWallpaper' | 'freeze') => void;
+  onClearScreen?: () => void;
 }
 
 const TOUR_DEMO_PREVIEW_LINES = ['Bem-vindo ao Cordis', 'Teste os botões F1 a F4 abaixo'] as const;
@@ -76,7 +78,8 @@ export function OutputMonitorPanel({
   isThemeModalOpen = false,
   onCloseThemeModal,
   onOpenProjectorWindow,
-  onToggleFreeze,
+  onToggleOutputControl,
+  onClearScreen,
 }: OutputMonitorPanelProps) {
   const isOutputControlsTourStep =
     tourStore.isOpen.value && (tourStore.currentStep.value?.id as string | undefined) === OUTPUT_CONTROLS_TOUR_STEP_ID;
@@ -117,8 +120,11 @@ export function OutputMonitorPanel({
                 globalTheme={previewGlobalTheme}
                 isPreview={true}
               />
-              {onToggleFreeze && (
-                <FreezeToggleOverlay isFrozen={previewState.outputControl.freeze} onToggle={onToggleFreeze} />
+              {onToggleOutputControl && (
+                <FreezeToggleOverlay
+                  isFrozen={previewState.outputControl.freeze}
+                  onToggle={() => onToggleOutputControl('freeze')}
+                />
               )}
               <div className="pointer-events-none absolute inset-0 z-20 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
                 <Surface tone="scrim-soft" className="absolute inset-0" />
@@ -132,11 +138,19 @@ export function OutputMonitorPanel({
                     aria-label="Abrir Telão"
                     title="Abrir janela externa de projeção para o monitor configurado"
                   >
-                    <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    <ExternalLink className="h-3.5 w-3.5" />
                   </Button>
                 </div>
               )}
             </AspectFitFrame>
+            {onToggleOutputControl && (
+              <OutputControlsToolbar
+                outputControl={state.outputControl}
+                isLive={state.mode !== 'EMPTY'}
+                onToggleOutputControl={onToggleOutputControl}
+                onClearScreen={onClearScreen}
+              />
+            )}
           </div>
         </ResizablePanel>
         <ResizableHandle />

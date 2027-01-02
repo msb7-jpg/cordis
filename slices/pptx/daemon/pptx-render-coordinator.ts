@@ -5,7 +5,12 @@
 
 import { existsSync, readdirSync } from 'node:fs';
 import { createLogger } from '@cordis/core/logger';
-import type { PptxPresentation, PptxRenderProgress, PptxSlide } from '../contracts/pptx-contracts';
+import {
+  PptxRenderProgressSchema,
+  type PptxPresentation,
+  type PptxRenderProgress,
+  type PptxSlide,
+} from '../contracts/pptx-contracts';
 import { detectPptxRenderCapabilities } from './pptx-engine-detector';
 import { findDecksNeedingRerender, scanDiskForUntrackedDecks } from './pptx-disk-scanner';
 import {
@@ -49,18 +54,20 @@ const coordinatorState: CoordinatorState = {
 function emitProgress(status: PptxRenderProgress['status'], error?: string): void {
   const publisher = coordinatorState.publisher;
   if (!publisher) return;
-  publisher({
-    status,
-    activeDeckId: coordinatorState.activeDeckId,
-    activeDeckTitle: coordinatorState.activeDeckTitle,
-    currentSlide: coordinatorState.currentSlide,
-    totalSlides: coordinatorState.totalSlides,
-    completedDecks: coordinatorState.completedDecks,
-    totalDecks: coordinatorState.totalDecks,
-    queueRemaining: coordinatorState.queuedDeckIds.length,
-    queuedDeckIds: [...coordinatorState.queuedDeckIds],
-    ...(error ? { error } : {}),
-  });
+  publisher(
+    PptxRenderProgressSchema.parse({
+      status,
+      activeDeckId: coordinatorState.activeDeckId,
+      activeDeckTitle: coordinatorState.activeDeckTitle,
+      currentSlide: coordinatorState.currentSlide,
+      totalSlides: coordinatorState.totalSlides,
+      completedDecks: coordinatorState.completedDecks,
+      totalDecks: coordinatorState.totalDecks,
+      queueRemaining: coordinatorState.queuedDeckIds.length,
+      queuedDeckIds: [...coordinatorState.queuedDeckIds],
+      ...(error ? { error } : {}),
+    }),
+  );
 }
 
 function countRenderedImages(directory: string): number {

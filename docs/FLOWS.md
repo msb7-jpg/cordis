@@ -21,9 +21,10 @@
    - For `PPTX` image slides (`foreground.imageUrl`), **Ocultar Letra** preserves the slide artwork (Holyrics `F9` parity); for `text_fallback` PPTX decks, it hides text and restores the effective background instead of turning black. Solid black is exclusive to **Blackout**.
    - Active output control highlights exclusively with neutral/emerald studio indicators and immediately updates Projector, Stage, and Broadcast views.
 4. **Bottom Live Slide Strip (`LiveSlideStrip`):**
-   - Starts compact (`data-mode="empty"`) when nothing is live.
-   - Expands automatically whenever any mode is live, mirroring `state.foreground.slides` independently of the center Workspace.
+   - Hidden (`return null`) in non-slide modes (`EMPTY`, `MEDIA`, and `COUNTDOWN`).
+   - Renders automatically whenever a slide-based mode is live (`SONG`, `BIBLE`, `PPTX`, `TEXT`), mirroring `state.foreground.slides` independently of the center Workspace.
    - Single-clicking any 16:9 thumbnail dispatches `NAV_GOTO`; `Anterior`/`Próximo` navigate live slides; `ESC Sair` dispatches `CLEAR_SCREEN`; zoom (`-`/`+`) and `Minimizar`/`Expandir` persist in `localStorage`.
+   - Icon-only output controls (`F1–F4` plus `Sair (ESC)` when live) stay anchored directly beneath the 16:9 preview card in `OutputMonitorPanel`.
 5. **ESC Stop-Presentation Hierarchy & Auto-Present on Secondary Monitor (Holyrics Parity):**
    - Pressing `Escape` always dismisses the topmost overlay first (Radix Select/Popover/Menu, Spotlight, Lightbox, or Modal) without stopping projection. With no overlay open, pressing `Escape` in either `OperatorView` or `/projector` dispatches `CLEAR_SCREEN`, keeping the projector window open on the configured wallpaper.
    - In Tauri desktop builds, when `autoPresentOnSecondary` is enabled (default `true`) and a secondary display is detected, the `projector` window opens fullscreen on that display showing `globalTheme.wallpaper` without stealing focus from the operator console. Monitor labels prefer OS EDID friendly names with graceful fallback.

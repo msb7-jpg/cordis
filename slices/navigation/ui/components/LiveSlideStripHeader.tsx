@@ -9,7 +9,6 @@ import { Kbd } from '@ui/components/ui/kbd';
 import { LiveIndicator } from '@ui/components/ui/live-indicator';
 import { Surface } from '@ui/components/ui/surface';
 import type { LiveSlideStripNavActions, LiveSlideStripNavState } from '../types/live-slide-strip-types';
-import { OutputControlsToolbar } from './OutputControlsToolbar';
 
 /**
  * Propriedades do cabeçalho da faixa inferior de slides ao vivo.
@@ -23,8 +22,8 @@ interface LiveSlideStripHeaderProps {
  * Barra superior enxuta da faixa inferior com navegação rápida e recolhimento persistido.
  */
 export function LiveSlideStripHeader({ state, actions }: LiveSlideStripHeaderProps) {
-  const { title, slideIndex, totalSlides, isMinimized, canZoomIn, canZoomOut, outputControl } = state;
-  const { onZoomIn, onZoomOut, onPrev, onNext, onClearScreen, onToggleMinimized, onToggleOutputControl } = actions;
+  const { title, slideIndex, totalSlides, isMinimized, canZoomIn, canZoomOut } = state;
+  const { onZoomIn, onZoomOut, onPrev, onNext, onClearScreen, onToggleMinimized } = actions;
   const canNavigate = totalSlides > 1;
   const displayIndex = totalSlides > 0 ? Math.min(slideIndex + 1, totalSlides) : 1;
   const displayTotal = Math.max(totalSlides, 1);
@@ -47,8 +46,6 @@ export function LiveSlideStripHeader({ state, actions }: LiveSlideStripHeaderPro
       </div>
 
       <div className="flex shrink-0 items-center justify-center gap-1.5">
-        <OutputControlsToolbar outputControl={outputControl} onToggleOutputControl={onToggleOutputControl} />
-
         <Button
           variant="ghost"
           size="sm"
