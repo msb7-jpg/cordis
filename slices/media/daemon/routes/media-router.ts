@@ -79,7 +79,10 @@ function handleMediaThumbRoute(
   }
   const mediaId = decodeURIComponent(pathname.replace('/api/media/thumb/', ''));
   if (method === 'GET') {
-    return handleMediaThumbRequest(mediaId, context);
+    const TINY_PARAM = 'tiny' as const;
+    const rawSize = new URL(request.url).searchParams.get('size');
+    const thumbSize = rawSize === TINY_PARAM ? 'tiny' : 'default';
+    return handleMediaThumbRequest(mediaId, context, thumbSize);
   }
   if (method === 'POST') {
     return handleMediaThumbUpload(request, mediaId, context);

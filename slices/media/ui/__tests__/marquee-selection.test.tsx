@@ -7,6 +7,7 @@ import { act, useRef } from 'react';
 import { describe, expect, it, mock } from 'bun:test';
 import { renderInHappyDom } from '@ui/core/testing/happy-dom-harness';
 import { useMarqueeSelection } from '@ui/core/hooks/useMarqueeSelection';
+import { shouldIgnoreMarqueeStart } from '@ui/core/utils/marquee-selection-helpers';
 import { LibrarySelectionBar } from '../components/grid/LibrarySelectionBar';
 
 function MarqueeHarness({
@@ -104,5 +105,27 @@ describe('useMarqueeSelection (Ctrl/Cmd+A) & LibrarySelectionBar', () => {
         expect(onClear).toHaveBeenCalledTimes(1);
       },
     );
+  });
+
+  it('ignora início de marquee em touch, scrollbar e thumb do ScrollArea', () => {
+    const container = document.createElement('div');
+    const thumb = document.createElement('div');
+    thumb.setAttribute('data-slot', 'scroll-area-thumb');
+    container.appendChild(thumb);
+
+    const makeEvent = (overrides: Partial<React.PointerEvent<HTMLElement>>) =>
+      ({
+        button: 0,
+        pointerType: 'mouse',
+        clientX: 10,
+        clientY: 10,
+        target: container,
+        ...overrides,
+      }) as React.PointerEvent<HTMLElement>;
+
+    expect(shouldIgnoreMarqueeStart(makeEvent({ pointerType: 'touch' }), container)).toBe(true);
+    expect(shouldIgnoreMarqueeStart(makeEvent({ target: thumb }), container)).toBe(true);
+    expect(shouldIgnoreMarqueeStart(makeEvent({ button: 2 }), container)).toBe(true);
+    expect(shouldIgnoreMarqueeStart(makeEvent({}), container)).toBe(false);
   });
 });

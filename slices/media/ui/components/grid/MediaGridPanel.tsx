@@ -12,7 +12,7 @@ import { ScrollArea } from '@ui/components/ui/scroll-area';
 import { Surface } from '@ui/components/ui/surface';
 import { mediaPlaybackStore } from '../../store/media-playback-store';
 import { useMediaGridController } from '../../hooks/useMediaGridController';
-import { useFixedRowVirtualizer } from '../../hooks/useFixedRowVirtualizer';
+import { useFixedRowVirtualizer } from '@ui/core/hooks/useFixedRowVirtualizer';
 import { MediaGridToolbar } from './MediaGridToolbar';
 import { buildUnifiedMediaRows } from '../../utils/media-unified-rows';
 import { MediaVirtualizedRows } from './MediaVirtualizedRows';
@@ -82,7 +82,7 @@ export function MediaGridPanel({
   const { totalSize, virtualItems } = useFixedRowVirtualizer(
     gridRows.length,
     VIRTUAL_ROW_ESTIMATE_PX,
-    6,
+    3,
     scrollContainerRef,
   );
   const statusMode = resolveStatusMode(

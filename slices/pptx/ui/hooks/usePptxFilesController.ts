@@ -27,7 +27,7 @@ import {
 } from '../utils/pptx-files-helpers';
 
 /** Estado do menu de contexto do painel de apresentações PPTX/PDF. */
-interface PptxContextMenuState {
+export interface PptxContextMenuState {
   mode: MediaContextMenuMode;
   posX: number;
   posY: number;

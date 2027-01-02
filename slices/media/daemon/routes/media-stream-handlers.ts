@@ -1,114 +1,19 @@
 /**
  * @module slices/media/daemon/routes/media-stream-handlers
- * @description Manipuladores de streaming HTTP com Range e geração de miniaturas em cache para mídias locais.
+ * @description Manipuladores de streaming HTTP com Range e entrega de miniaturas em cache (`default` e `tiny`).
  */
 
-import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { jsonResponse, type ApiContext } from '../../../../apps/daemon/src/api/context';
-import type { MediaType } from '../../contracts/media-contracts';
+import { ensureThumbnail, sanitizeThumbId, type MediaThumbSize } from './media-thumb-jobs';
 
 const DEFAULT_THUMB_CACHE_DIR = join(process.cwd(), '.cordis-cache', 'thumbs');
 const ALLOWED_THUMB_MIME_PREFIXES: readonly string[] = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_THUMB_UPLOAD_BYTES = 512 * 1024;
-const inflightThumbJobs = new Map<string, Promise<boolean>>();
 
 function resolveThumbCacheDir(context: ApiContext): string {
   return context.thumbCacheDir ?? DEFAULT_THUMB_CACHE_DIR;
-}
-
-function sanitizeThumbId(mediaId: string): string {
-  return mediaId.replace(/[^a-zA-Z0-9_-]/g, '_');
-}
-
-function runThumbCommand(cmd: string, args: string[]): Promise<boolean> {
-  return new Promise(resolve => {
-    try {
-      const child = spawn(cmd, args, { stdio: 'ignore' });
-      child.on('error', () => resolve(false));
-      child.on('close', code => resolve(code === 0));
-    } catch {
-      resolve(false);
-    }
-  });
-}
-
-async function ensureThumbnail(
-  mediaId: string,
-  sourcePath: string,
-  mediaType: MediaType,
-  cacheDir: string,
-  ffmpegBinary: string,
-): Promise<string | null> {
-  if (mediaType === 'VIDEO') {
-    const sidecarPosterPath = sourcePath.replace(/\.[^.]+$/, '.jpg');
-    if (sidecarPosterPath !== sourcePath && existsSync(sidecarPosterPath)) {
-      return sidecarPosterPath;
-    }
-  }
-
-  if (!existsSync(cacheDir)) {
-    mkdirSync(cacheDir, { recursive: true });
-  }
-  const safeId = sanitizeThumbId(mediaId);
-  const thumbPath = join(cacheDir, `${safeId}.jpg`);
-
-  if (existsSync(thumbPath)) {
-    const srcMtime = statSync(sourcePath).mtimeMs;
-    const thumbMtime = statSync(thumbPath).mtimeMs;
-    if (thumbMtime >= srcMtime) {
-      return thumbPath;
-    }
-  }
-
-  let job = inflightThumbJobs.get(safeId);
-  if (!job) {
-    job = (async () => {
-      if (mediaType === 'IMAGE') {
-        return runThumbCommand('convert', [
-          `${sourcePath}[0]`,
-          '-auto-orient',
-          '-thumbnail',
-          '480x270^',
-          '-gravity',
-          'center',
-          '-extent',
-          '480x270',
-          '-strip',
-          '-quality',
-          '75',
-          thumbPath,
-        ]);
-      }
-      if (mediaType === 'VIDEO') {
-        const buildFfmpegArgs = (seekSeconds: string) => [
-          '-y',
-          '-ss',
-          seekSeconds,
-          '-i',
-          sourcePath,
-          '-frames:v',
-          '1',
-          '-vf',
-          'scale=480:-1',
-          '-q:v',
-          '5',
-          thumbPath,
-        ];
-        const firstAttempt = await runThumbCommand(ffmpegBinary, buildFfmpegArgs('1'));
-        if (firstAttempt && existsSync(thumbPath)) return true;
-        return runThumbCommand(ffmpegBinary, buildFfmpegArgs('0'));
-      }
-      return false;
-    })().finally(() => {
-      inflightThumbJobs.delete(safeId);
-    });
-    inflightThumbJobs.set(safeId, job);
-  }
-
-  const succeeded = await job;
-  return succeeded && existsSync(thumbPath) ? thumbPath : null;
 }
 
 /**
@@ -167,13 +72,18 @@ export async function handleMediaThumbUpload(
 }
 
 /**
- * Serve miniatura JPEG leve em cache para uma imagem ou vídeo local.
+ * Serve miniatura JPEG leve em cache (`default` 480x270 ou `tiny` 32x18 para blur-up).
  *
  * @param mediaId - Identificador da mídia solicitada.
  * @param context - Contexto de dependências do daemon.
+ * @param size - Variante desejada (`default` ou `tiny`).
  * @returns Resposta HTTP com imagem JPEG, fallback ou 204/404.
  */
-export async function handleMediaThumbRequest(mediaId: string, context: ApiContext): Promise<Response> {
+export async function handleMediaThumbRequest(
+  mediaId: string,
+  context: ApiContext,
+  size: MediaThumbSize = 'default',
+): Promise<Response> {
   const mediaItem = context.mediaRepo.getMediaById(mediaId);
   if (!mediaItem || !existsSync(mediaItem.path)) {
     return jsonResponse({ ok: false, error: 'Arquivo de mídia não encontrado' }, 404);
@@ -188,6 +98,7 @@ export async function handleMediaThumbRequest(mediaId: string, context: ApiConte
     mediaItem.type,
     resolveThumbCacheDir(context),
     context.ffmpegBinaryPath ?? 'ffmpeg',
+    size,
   );
   if (thumbPath) {
     return new Response(Bun.file(thumbPath), {

@@ -1,17 +1,32 @@
 /**
  * @module ui/components/ui/media-thumb-card
- * @description Card reutilizável de miniatura com barra inferior translúcida (`glass-card`) para mídias, apresentações e presets visuais.
+ * @description Card reutilizável de miniatura com preview progressivo (blur-up) e barra inferior translúcida (`glass-card`).
  */
 
+import { useSignal } from '@preact/signals-react';
 import type { ReactNode } from 'react';
 import { Card, type CardProps } from './card';
 import { Check } from './icons';
 import { Surface } from './surface';
 
+/** Configuração de carregamento progressivo (blur-up) para miniaturas de imagem. */
+export interface MediaThumbProgressiveImage {
+  /** URL da miniatura principal em resolução normal. */
+  src: string;
+  /** URL opcional de micro-miniatura exibida desfocada enquanto `src` carrega. */
+  placeholderSrc?: string;
+  /** Texto alternativo acessível da imagem. */
+  alt: string;
+  /** Classes adicionais aplicadas à imagem principal. */
+  className?: string;
+}
+
 /** Propriedades do card reutilizável de miniatura com legenda translúcida no rodapé. */
 export interface MediaThumbCardProps extends Omit<CardProps, 'children' | 'padding'> {
-  /** Conteúdo visual principal (imagem, vídeo, swatch gradiente ou ícone). */
-  preview: ReactNode;
+  /** Conteúdo visual principal (vídeo, swatch gradiente, ícone ou fallback quando `progressiveImage` falha). */
+  preview?: ReactNode;
+  /** Configuração opcional de imagem com preview blur-up progressivo. */
+  progressiveImage?: MediaThumbProgressiveImage;
   /** Título exibido na barra inferior translúcida. */
   title: string;
   /** Sufixo discreto opcional exibido ao lado do título (ex.: extensão `.jpg` ou família do shader). */
@@ -37,11 +52,46 @@ const ASPECT_RATIO_CLASSES: Record<NonNullable<MediaThumbCardProps['aspectRatio'
   '1/1': 'aspect-square',
 };
 
+function ProgressiveThumbLayers({ image, onError }: { image: MediaThumbProgressiveImage; onError: () => void }) {
+  const isLoaded = useSignal(false);
+
+  return (
+    <>
+      {image.placeholderSrc && (
+        <img
+          src={image.placeholderSrc}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          decoding="async"
+          data-testid="media-thumb-blur-placeholder"
+          data-loaded={isLoaded.value ? 'true' : 'false'}
+          className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover blur-md transition-opacity duration-200 data-[loaded=true]:opacity-0"
+        />
+      )}
+      <img
+        src={image.src}
+        alt={image.alt}
+        draggable={false}
+        loading="lazy"
+        decoding="async"
+        data-loaded={isLoaded.value ? 'true' : 'false'}
+        onLoad={() => {
+          isLoaded.value = true;
+        }}
+        onError={onError}
+        className={`relative h-full w-full object-cover opacity-0 transition-opacity duration-200 data-[loaded=true]:opacity-100 ${image.className ?? ''}`}
+      />
+    </>
+  );
+}
+
 /**
- * Shell padronizado de card visual com preview de borda a borda e rodapé `glass-card`.
+ * Shell padronizado de card visual com preview blur-up progressivo e rodapé `glass-card`.
  */
 export function MediaThumbCard({
   preview,
+  progressiveImage,
   title,
   meta,
   topLeft,
@@ -55,8 +105,11 @@ export function MediaThumbCard({
   className = '',
   ...cardProps
 }: MediaThumbCardProps) {
+  const hasImageError = useSignal(false);
   const sizeClass =
     aspectRatio !== 'fixed' ? ASPECT_RATIO_CLASSES[aspectRatio] : thumbHeight === 'compact' ? 'h-16' : 'h-20';
+  const showProgressive = Boolean(progressiveImage) && !hasImageError.value;
+
   return (
     <Card
       variant={variant}
@@ -68,12 +121,21 @@ export function MediaThumbCard({
       {...cardProps}
     >
       <Surface
-        tone="canvas"
+        tone={showProgressive ? 'well' : 'canvas'}
         overflow="hidden"
         data-media-thumb={thumbId}
         className={`relative flex ${sizeClass} w-full items-center justify-center`}
       >
-        {preview}
+        {showProgressive && progressiveImage ? (
+          <ProgressiveThumbLayers
+            image={progressiveImage}
+            onError={() => {
+              hasImageError.value = true;
+            }}
+          />
+        ) : (
+          preview
+        )}
 
         {topLeft && (
           <Surface

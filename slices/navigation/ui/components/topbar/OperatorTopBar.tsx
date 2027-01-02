@@ -77,9 +77,15 @@ function TopBarSearchCenter({ onOpenSpotlight }: { onOpenSpotlight: () => void }
 function TopBarConnectionBadge({ isConnected }: { isConnected: boolean }) {
   if (isConnected) return null;
   return (
-    <Badge variant="warning" size="sm" title="Reconectando ao serviço de projeção em segundo plano">
-      <WifiOff className="h-3 w-3 animate-pulse" />
-      <span>Reconectando...</span>
+    <Badge
+      variant="warning"
+      size="sm"
+      role="status"
+      aria-live="polite"
+      title="Reconectando ao serviço de projeção em segundo plano"
+    >
+      <WifiOff className="h-3 w-3 shrink-0 animate-pulse" aria-hidden="true" />
+      <span className="hidden md:inline">Reconectando...</span>
     </Badge>
   );
 }
@@ -118,7 +124,21 @@ export function OperatorTopBar({ status, event, tools }: OperatorTopBarProps) {
           data-tauri-drag-region
           className="flex shrink-0 items-center gap-2 text-xs font-semibold tracking-tight text-foreground"
         >
-          <img src="/favicon.svg?v=2" alt="" className="pointer-events-none h-6 w-6 shrink-0 rounded-md" />
+          <svg
+            viewBox="0 0 32 32"
+            shapeRendering="geometricPrecision"
+            className="pointer-events-none h-6 w-6 shrink-0"
+            role="img"
+            aria-label="Cordis"
+            data-slot="topbar-brand-mark"
+          >
+            <rect x="0" y="0" width="32" height="32" rx="8" className="fill-surface" />
+            <polygon points="16,5 27,25 5,25" className="fill-foreground-secondary" />
+            <polygon points="16,5 27,25 16,25" className="fill-foreground" />
+            <polygon points="16,11 22,22 10,22" className="fill-surface" />
+            <polygon points="16,14 12,22 16,22" className="fill-warning-soft" />
+            <polygon points="16,14 20,22 16,22" className="fill-warning" />
+          </svg>
           <span className="pointer-events-none hidden font-medium text-foreground-soft sm:inline">Cordis</span>
         </div>
 
@@ -132,8 +152,6 @@ export function OperatorTopBar({ status, event, tools }: OperatorTopBarProps) {
         <div className="hidden lg:flex">
           <TopBarToolSlots status={status} tools={tools} />
         </div>
-
-        <TopBarConnectionBadge isConnected={isConnected} />
       </div>
 
       <TopBarSearchCenter onOpenSpotlight={tools.onOpenSpotlight} />
@@ -143,6 +161,7 @@ export function OperatorTopBar({ status, event, tools }: OperatorTopBarProps) {
         data-testid="topbar-right-controls"
         className="flex min-w-0 shrink-0 items-center justify-end gap-2"
       >
+        <TopBarConnectionBadge isConnected={isConnected} />
         <TopBarUpdateButton
           availableUpdateVersion={status.availableUpdateVersion ?? null}
           onOpenUpdate={tools.onOpenUpdate}

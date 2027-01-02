@@ -33,8 +33,9 @@ interface BroadcastWsMessage {
 function resolveBroadcastWsUrl(): string {
   if (typeof window !== 'undefined' && window.location?.hostname) {
     const protocol = window.location.protocol === HTTPS_PROTOCOL ? 'wss:' : 'ws:';
+    const daemonPort = (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_DAEMON_PORT || '4040';
     const isViteDevPort = VITE_DEV_PORTS.has(window.location.port);
-    const host = isViteDevPort ? `${window.location.hostname}:4040` : window.location.host;
+    const host = isViteDevPort ? `${window.location.hostname}:${daemonPort}` : window.location.host;
     return `${protocol}//${host}/ws?type=broadcast`;
   }
   return 'ws://localhost:4040/ws?type=broadcast';

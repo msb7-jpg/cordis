@@ -10,6 +10,34 @@ const SELECT_ALL_KEY = 'a' as const;
 
 const EDITABLE_TAG_NAMES: ReadonlySet<string> = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
 const OVERLAY_SELECTOR = '[role="dialog"], [role="alertdialog"], [role="menu"], [data-radix-popper-content-wrapper]';
+const MARQUEE_IGNORE_SELECTOR =
+  '[data-selectable-id], button, input, [data-no-marquee], [data-slot="scroll-area-scrollbar"], [data-slot="scroll-area-thumb"], [role="scrollbar"]';
+const TOUCH_POINTER_TYPE: string = 'touch';
+
+/**
+ * Determina se um `pointerdown` deve ser ignorado pelo gesto de seleção Marquee
+ * (touch, botão não-esquerdo, controles/cards ou barra/gutter de rolagem).
+ *
+ * @param event - Evento de ponteiro recebido no contêiner rolável.
+ * @param container - Elemento rolável monitorado pelo Marquee.
+ * @returns Verdadeiro quando o gesto não deve iniciar seleção Marquee.
+ */
+export function shouldIgnoreMarqueeStart(event: React.PointerEvent<HTMLElement>, container: HTMLElement): boolean {
+  if (event.button !== 0) return true;
+  if (event.pointerType === TOUCH_POINTER_TYPE) return true;
+
+  const target = event.target as HTMLElement | null;
+  if (target?.closest(MARQUEE_IGNORE_SELECTOR)) return true;
+
+  if (container.clientWidth > 0 && container.clientHeight > 0) {
+    const rect = container.getBoundingClientRect();
+    if (event.clientX >= rect.left + container.clientWidth || event.clientY >= rect.top + container.clientHeight) {
+      return true;
+    }
+  }
+
+  return false;
+}
 
 /** Ação de teclado reconhecida pelo hook de seleção em lote. */
 type MarqueeKeyAction = 'escape' | 'delete';

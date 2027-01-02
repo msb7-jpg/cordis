@@ -194,9 +194,11 @@ html[data-reduce-motion="true"] .glass-liquid {
 }
 
 @layer components {
-  /* Smooth native anti-aliasing for Lucide icons (Hex studio feel) */
-  svg.lucide {
-    shape-rendering: auto;
+  /* Smooth native anti-aliasing for Lucide icons and custom SVG marks */
+  svg.lucide,
+  svg[data-slot="icon"],
+  svg[data-slot="topbar-brand-mark"] {
+    shape-rendering: geometricPrecision;
   }
 
   /* Reusable S1 Smoke Glass surface (Opção C — faithful to .glass-card-bar for tooltips, toasts, floating bars) */

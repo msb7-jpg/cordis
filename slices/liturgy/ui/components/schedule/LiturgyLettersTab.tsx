@@ -10,6 +10,7 @@ import { PresencePanel, type PresenceDirection } from '@ui/components/ui/motion/
 import { ScrollArea } from '@ui/components/ui/scroll-area';
 import { Surface } from '@ui/components/ui/surface';
 import { SongSearchList } from '@slices/songs/ui/components/editor/SongSearchList';
+import { useScrollViewportRef } from '@ui/core/hooks/useScrollViewportRef';
 import { useLiturgyTabContext } from '../../context/LiturgyTabContext';
 
 /**
@@ -24,6 +25,7 @@ interface LiturgyLettersTabProps {
  * Renderiza o buscador instantâneo de músicas e referências bíblicas com atalhos de histórico e importação.
  */
 export function LiturgyLettersTab({ liveSongId = null, contentDirection = 'none' }: LiturgyLettersTabProps) {
+  const scrollContainerRef = useScrollViewportRef();
   const { songs } = useLiturgyTabContext();
   const {
     songs: songList = [],
@@ -78,19 +80,18 @@ export function LiturgyLettersTab({ liveSongId = null, contentDirection = 'none'
         </div>
       </Surface>
 
-      <ScrollArea className="flex flex-1 min-h-0 flex-col">
+      <ScrollArea viewportRef={scrollContainerRef} className="flex flex-1 min-h-0 flex-col">
         <div className="p-2.5 text-xs">
           <PresencePanel contentKey="LETRAS" direction={contentDirection} distance={12} speed="fast" mode="enter-only">
-            <div className="flex flex-col gap-1.5">
-              <SongSearchList
-                songs={songList}
-                isLoading={isLoadingSongs}
-                selectedSongId={selectedSongId}
-                liveSongId={liveSongId}
-                onSelectSong={songId => onSelectSong?.(songId)}
-                onProjectSong={onProjectSong}
-              />
-            </div>
+            <SongSearchList
+              songs={songList}
+              isLoading={isLoadingSongs}
+              selectedSongId={selectedSongId}
+              liveSongId={liveSongId}
+              scrollContainerRef={scrollContainerRef}
+              onSelectSong={songId => onSelectSong?.(songId)}
+              onProjectSong={onProjectSong}
+            />
           </PresencePanel>
         </div>
       </ScrollArea>

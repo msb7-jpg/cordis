@@ -13,6 +13,7 @@ import {
   isSelectAllShortcut,
   MARQUEE_KEY_ACTIONS,
   rectsIntersect,
+  shouldIgnoreMarqueeStart,
   toggleSelectionId,
 } from '../utils/marquee-selection-helpers';
 
@@ -98,12 +99,8 @@ export function useMarqueeSelection(options: UseMarqueeSelectionOptions) {
 
   const handlePointerDown = useCallback(
     (event: React.PointerEvent<HTMLElement>) => {
-      if (event.button !== 0) return;
       const container = containerRef.current;
-      if (!container) return;
-
-      const target = event.target as HTMLElement | null;
-      if (target?.closest('[data-selectable-id], button, input, [data-no-marquee]')) return;
+      if (!container || shouldIgnoreMarqueeStart(event, container)) return;
 
       dragCleanupRef.current?.();
       dragCleanupRef.current = null;
@@ -113,6 +110,18 @@ export function useMarqueeSelection(options: UseMarqueeSelectionOptions) {
       const additive = event.ctrlKey || event.metaKey;
       const initialSelection = additive ? new Set(selectedIds.value) : new Set<string>();
       let hasStartedDragging = false;
+
+      const cleanupListeners = () => {
+        window.removeEventListener('pointermove', handlePointerMove);
+        window.removeEventListener('pointerup', handlePointerUp);
+        container.removeEventListener('scroll', handleContainerScroll);
+        dragCleanupRef.current = null;
+      };
+
+      const handleContainerScroll = () => {
+        if (hasStartedDragging) return;
+        cleanupListeners();
+      };
 
       const handlePointerMove = (moveEvent: PointerEvent) => {
         if (
@@ -159,17 +168,13 @@ export function useMarqueeSelection(options: UseMarqueeSelectionOptions) {
         if (!hasStartedDragging && !additive) clearSelection();
         marqueeRect.value = null;
         isMarqueeDragging.value = false;
-        window.removeEventListener('pointermove', handlePointerMove);
-        window.removeEventListener('pointerup', handlePointerUp);
-        dragCleanupRef.current = null;
+        cleanupListeners();
       };
 
       window.addEventListener('pointermove', handlePointerMove);
       window.addEventListener('pointerup', handlePointerUp);
-      dragCleanupRef.current = () => {
-        window.removeEventListener('pointermove', handlePointerMove);
-        window.removeEventListener('pointerup', handlePointerUp);
-      };
+      container.addEventListener('scroll', handleContainerScroll, { passive: true });
+      dragCleanupRef.current = cleanupListeners;
     },
     [containerRef, selectedIds, clearSelection, isMarqueeDragging, marqueeRect],
   );

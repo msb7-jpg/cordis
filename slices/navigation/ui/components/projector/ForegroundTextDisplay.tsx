@@ -37,8 +37,7 @@ interface ForegroundTextDisplayProps {
   isPreview?: boolean;
 }
 
-function resolveMaxFontSize(isPreview: boolean, isDualBible: boolean, isSongCover: boolean): number {
-  if (isPreview) return isSongCover ? 28 : 24;
+function resolveMaxFontSize(isDualBible: boolean, isSongCover: boolean): number {
   if (isDualBible) return 64;
   return isSongCover ? 96 : 86;
 }
@@ -49,7 +48,6 @@ interface StandardTextContentProps {
   reference?: string;
   scaledFontSize: number;
   config: ProjectorDisplayConfig;
-  isPreview: boolean;
   isReady: boolean;
 }
 
@@ -68,11 +66,10 @@ function StandardTextContent({
   reference,
   scaledFontSize,
   config,
-  isPreview,
   isReady,
 }: StandardTextContentProps) {
   const refParts = mode === 'BIBLE' && reference ? parseBibleReferenceParts(reference) : null;
-  const refFontSize = Math.max(isPreview ? 9 : 18, Math.round(scaledFontSize * 0.36));
+  const refFontSize = Math.max(18, Math.round(scaledFontSize * 0.36));
 
   const weightClass =
     config.fontWeight === 'normal' ? 'font-normal' : config.fontWeight === 'bold' ? 'font-bold' : 'font-semibold';
@@ -102,7 +99,7 @@ function StandardTextContent({
 
       {refParts && (
         <div
-          className={`${isPreview ? 'mt-3' : 'mt-8'} inline-flex items-baseline gap-3 uppercase tracking-widest`}
+          className="mt-8 inline-flex items-baseline gap-3 uppercase tracking-widest"
           style={{
             fontSize: `${refFontSize}px`,
             color: config.textColor,
@@ -119,7 +116,7 @@ function StandardTextContent({
   );
 }
 
-function resolveForegroundLayout(foreground: ForegroundLayer, mode: MasterMode, isPreview: boolean) {
+function resolveForegroundLayout(foreground: ForegroundLayer, mode: MasterMode) {
   const cleanLines = sanitizeSlideLines(foreground.content);
   const cleanSecondaryLines = foreground.secondaryContent ? sanitizeSlideLines(foreground.secondaryContent) : [];
   const isDualBible = mode === 'BIBLE' && cleanSecondaryLines.length > 0;
@@ -128,8 +125,8 @@ function resolveForegroundLayout(foreground: ForegroundLayer, mode: MasterMode, 
     isDualBible && cleanSecondaryLines.join(' ').length > cleanLines.join(' ').length
       ? cleanSecondaryLines
       : cleanLines;
-  const maxFontSize = resolveMaxFontSize(isPreview, isDualBible, isSongCover);
-  const minFontSize = isPreview ? 8 : 22;
+  const maxFontSize = resolveMaxFontSize(isDualBible, isSongCover);
+  const minFontSize = 22;
   const lineHeightMultiplier = isSongCover ? 1.2 : 1.3;
   const showSlideCounter = foreground.totalSlides > 1 && (isSongCover || mode === 'SONG' || mode === 'PPTX');
 
@@ -153,9 +150,9 @@ export function ForegroundTextDisplay({
   foreground,
   mode,
   config = DEFAULT_PROJECTOR_CONFIG,
-  isPreview = false,
+  isPreview: _isPreview = false,
 }: ForegroundTextDisplayProps) {
-  const layout = resolveForegroundLayout(foreground, mode, isPreview);
+  const layout = resolveForegroundLayout(foreground, mode);
 
   const hasReferenceBadge = mode === 'BIBLE' && Boolean(foreground.reference);
   const { containerRef, fontSize, isReady } = useAutoFitContainer({
@@ -166,7 +163,7 @@ export function ForegroundTextDisplay({
     letterSpacing: config.letterSpacing,
     fontFamily: config.fontFamily,
     paragraphGapPx: layout.isSongCover ? 0 : 8,
-    reservedVerticalPx: hasReferenceBadge ? (isPreview ? 28 : 56) : 0,
+    reservedVerticalPx: hasReferenceBadge ? 56 : 0,
   });
 
   if (foreground.imageUrl) {
@@ -179,7 +176,7 @@ export function ForegroundTextDisplay({
 
   if (layout.cleanLines.length === 0) return null;
 
-  const scaledFontSize = Math.max(isPreview ? 8 : 16, Math.round(fontSize * (config.fontSizeScale ?? 1)));
+  const scaledFontSize = Math.max(16, Math.round(fontSize * (config.fontSizeScale ?? 1)));
 
   return (
     <div
@@ -197,7 +194,6 @@ export function ForegroundTextDisplay({
           cleanSecondaryLines={layout.cleanSecondaryLines}
           scaledFontSize={scaledFontSize}
           config={config}
-          isPreview={isPreview}
           isReady={isReady}
         />
       ) : layout.isDualBible ? (
@@ -217,7 +213,6 @@ export function ForegroundTextDisplay({
           reference={foreground.reference}
           scaledFontSize={scaledFontSize}
           config={config}
-          isPreview={isPreview}
           isReady={isReady}
         />
       )}

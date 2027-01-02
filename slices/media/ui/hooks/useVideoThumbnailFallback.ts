@@ -55,6 +55,8 @@ function drawCoverFrame(canvas: HTMLCanvasElement, video: HTMLVideoElement): voi
     cropY = (video.videoHeight - cropHeight) / 2;
   }
 
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(video, cropX, cropY, cropWidth, cropHeight, 0, 0, THUMB_WIDTH, THUMB_HEIGHT);
 }
 

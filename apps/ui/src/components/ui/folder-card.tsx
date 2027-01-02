@@ -105,6 +105,7 @@ export function FolderCard({
                   className={cn(
                     'absolute flex h-17 items-center justify-center overflow-hidden rounded-md border border-border-strong bg-surface shadow-md',
                     'transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
+                    'transform-gpu backface-hidden [outline:1px_solid_transparent]',
                     idx === stackCount - 1 ? 'z-20' : 'z-10',
                     slotClasses[idx] ?? '',
                   )}

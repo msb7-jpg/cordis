@@ -10,7 +10,7 @@
   "scripts": {
     "dev:daemon": "bun run --filter @cordis/daemon dev",
     "dev:ui": "bun run --filter @cordis/ui dev",
-    "dev": "bun run --filter \"@cordis/*\" --parallel dev",
+    "dev": "./scripts/dev.sh",
     "tauri:dev": "bun run --filter @cordis/daemon dev & bun run --filter @cordis/ui tauri:dev",
     "tauri:build": "bun run --filter @cordis/ui tauri:build",
     "prepare:win": "bun run scripts/prepare-desktop-bundle.ts --target=win-x64",

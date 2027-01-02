@@ -1,52 +1,23 @@
 /**
  * @module slices/media/ui/components/MediaGridCard
- * @description Card individual de mídia (imagem, vídeo ou áudio) com miniatura lazy, drag-and-drop e ações rápidas.
+ * @description Card individual de mídia (imagem, vídeo ou áudio) com blur-up progressivo, drag-and-drop e ações rápidas.
  */
 
-import { useSignal } from '@preact/signals-react';
-import { Film, Image, Music } from '@ui/components/ui/icons';
 import { FrozenIndicatorIcon } from '@ui/components/ui/frozen-indicator-icon';
-import { isFrozenMediaItem, useFrozenSnapshot } from '@slices/navigation/ui/store/frozen-snapshot-store';
+import { Film, Image, Music } from '@ui/components/ui/icons';
 import { MediaThumbCard } from '@ui/components/ui/media-thumb-card';
-import type { MediaItem } from '../../../contracts/media-contracts';
-import { preloadMediaImage } from '../../services/media-aspect-cache';
-import { getMediaThumbUrl } from '../../services/media-urls';
-import { useMediaGridContext } from '../../context/MediaGridContext';
+import { isFrozenMediaItem, useFrozenSnapshot } from '@slices/navigation/ui/store/frozen-snapshot-store';
 import { splitDisplayFileName } from '@ui/core/utils/drag-and-file-helpers';
-import { isMediaItemActive, handleMediaCardDragStart } from '../../utils/media-grid-card-helpers';
+import type { MediaItem } from '../../../contracts/media-contracts';
+import { useMediaGridContext } from '../../context/MediaGridContext';
+import { preloadMediaImage } from '../../services/media-aspect-cache';
+import { getMediaThumbUrl, getMediaTinyThumbUrl } from '../../services/media-urls';
+import { handleMediaCardDragStart, isMediaItemActive } from '../../utils/media-grid-card-helpers';
 import { MediaVideoThumb } from '../preview/MediaVideoThumb';
 
 /** Propriedades de um card de mídia na grade virtualizada. */
 interface MediaGridCardProps {
   item: MediaItem;
-}
-
-function MediaThumb({ item }: { item: MediaItem }) {
-  const isLoaded = useSignal(false);
-  const thumbUrl = getMediaThumbUrl(item.id);
-
-  if (item.type === 'IMAGE') {
-    return (
-      <img
-        src={thumbUrl}
-        alt={item.name}
-        draggable={false}
-        loading="lazy"
-        decoding="async"
-        data-loaded={isLoaded.value ? 'true' : 'false'}
-        onLoad={() => {
-          isLoaded.value = true;
-        }}
-        className="h-full w-full object-cover opacity-0 transition-opacity duration-150 data-[loaded=true]:opacity-100"
-      />
-    );
-  }
-
-  if (item.type === 'VIDEO') {
-    return <MediaVideoThumb mediaId={item.id} alt={item.name} />;
-  }
-
-  return <Music className="h-5 w-5 text-muted-foreground" />;
 }
 
 function MediaCardTypeIcon({ type }: { type: MediaItem['type'] }) {
@@ -70,6 +41,24 @@ export function MediaGridCard({ item }: MediaGridCardProps) {
   const cardVariant = isCurrentlyActive ? 'positive' : isCardSelected ? 'selected' : 'default';
   const { stem, extension } = splitDisplayFileName(item.name, item.path);
 
+  const progressiveImage =
+    item.type === 'IMAGE'
+      ? {
+          src: getMediaThumbUrl(item.id),
+          placeholderSrc: getMediaTinyThumbUrl(item.id),
+          alt: item.name,
+        }
+      : undefined;
+
+  const fallbackPreview =
+    item.type === 'VIDEO' ? (
+      <MediaVideoThumb mediaId={item.id} alt={item.name} />
+    ) : item.type === 'AUDIO' ? (
+      <Music className="h-5 w-5 text-muted-foreground" />
+    ) : (
+      <Image className="h-5 w-5 text-muted-foreground" />
+    );
+
   return (
     <MediaThumbCard
       role="group"
@@ -79,7 +68,8 @@ export function MediaGridCard({ item }: MediaGridCardProps) {
       variant={cardVariant}
       selected={isCardSelected}
       draggable
-      preview={<MediaThumb item={item} />}
+      progressiveImage={progressiveImage}
+      preview={fallbackPreview}
       topLeft={<MediaCardTypeIcon type={item.type} />}
       topRight={isFrozenCard ? <FrozenIndicatorIcon className="h-3 w-3" /> : undefined}
       title={stem}

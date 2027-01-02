@@ -23,4 +23,26 @@ describe('MediaThumbCard alignment and spacing', () => {
       expect(footerRow?.className).toContain('gap-1');
     });
   });
+
+  it('exibe placeholder desfocado enquanto a imagem principal não termina de carregar', async () => {
+    await renderInHappyDom(
+      <MediaThumbCard
+        title="foto-culto"
+        meta=".jpg"
+        progressiveImage={{
+          src: 'http://localhost:4040/api/media/thumb/m1',
+          placeholderSrc: 'http://localhost:4040/api/media/thumb/m1?size=tiny',
+          alt: 'Foto do culto',
+        }}
+        preview={<span data-testid="thumb-fallback">fallback</span>}
+      />,
+      ({ container }) => {
+        const placeholder = container.querySelector('[data-testid="media-thumb-blur-placeholder"]');
+        const mainImg = container.querySelector('img[alt="Foto do culto"]');
+        expect(placeholder).not.toBeNull();
+        expect(mainImg).not.toBeNull();
+        expect(mainImg?.getAttribute('data-loaded')).toBe('false');
+      },
+    );
+  });
 });

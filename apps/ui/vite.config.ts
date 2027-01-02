@@ -37,7 +37,7 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       '/api': {
-        target: 'http://localhost:4040',
+        target: process.env.VITE_DAEMON_URL || 'http://localhost:4040',
         changeOrigin: true,
       },
     },

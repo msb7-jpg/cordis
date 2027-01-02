@@ -167,7 +167,10 @@ export function resolveWsUrl(clientType: 'operator' | 'broadcast' = 'operator'):
       return `ws://127.0.0.1:4040/ws?type=${clientType}`;
     }
     const protocol = window.location.protocol === HTTPS_PROTOCOL ? 'wss:' : 'ws:';
-    const host = VITE_DEV_PORTS.has(window.location.port) ? `${window.location.hostname}:4040` : window.location.host;
+    const daemonPort = (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_DAEMON_PORT || '4040';
+    const host = VITE_DEV_PORTS.has(window.location.port)
+      ? `${window.location.hostname}:${daemonPort}`
+      : window.location.host;
     return `${protocol}//${host}/ws?type=${clientType}`;
   }
   return `ws://localhost:4040/ws?type=${clientType}`;

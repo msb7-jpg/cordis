@@ -1,5 +1,20 @@
 # Notas e Pendências do Cordis
 
+![](loading-button-files.png) queria padronizar isso com oq fizemos em ![](selected-items.png) para ter essa mesma aparencia e entender como conciliar os dois como em -> ![](concile-both.png)
+
+![](general-desing-issue.png) alem disso esse design de forma geral, o botao na fila, a loading bar, podia ter melhor animação e alguma coisa dando mais a impressão, de animação alem disso, pq eu nao posso ja ver os slides processados? q medida que são analisados? por fim to sentindo uma demora grande, vamo dar uma analisada nisso, outro ponto do design geral eh que em cima de cada card ele mostra 0/12, 0/1, etc oq nao eh tao legal tb pq enfim acredito q isso seja pra incicar o item processado atualmente, oq nao faz mt sentido, gosto mais daquelas ideias do card inteiro meio que animado como em carregamento e tal, precisamos pensar nisso
+
+![](install-libre.png) pq nao mostra instalando o windows? apenas o libre? alem disso  o texto segue muito grande pro usuario comum, ja tem mta coisa no dialog e alem disso qd ja tem uma renderização, o botao de re renderizar nao trava
+
+
+- terminar de aplicar o design do dialog do theme assim como foi feito no gemini, que tem a aba de fundos e tipografia e a imagem permanece do preview na esquerda e oq muda eh apenas o lado direito, sendo a seleção de fundos em um, e as configurações da fonte em outro
+
+melhorar tb o de aplicar configurações da legenda, por exemplo eu preciso scrollar pra aplicar e subir pra visualizar, opacidade do fundo nao da pra ver nada pq nao tem nada no fundo literalmente, entao pdoeriamos reutilizar um componente como no design acima uma vez feito
+
+tinhamos feito uma feature de expandir a imagem nao compativel com mesma resolucao do monitor colocando fundo desfocado da mesma nas partes que sobram, mas ao apertar f3, ele ta expandindo a imagem ao inves de se manter fiel a versão padroa, pq isso acontece? 
+alem disso o botao f1 do blackout nao era pra ser vermelho ao estar ativado
+
+- expandir a command pallete para nao so abas mas ações possivels tb como sla ligar / desligar a cli
 ## Ajustes & Investigações em Aberto
 
 - [ ] **Bordas arredondadas na janela do Linux (AppImage)**

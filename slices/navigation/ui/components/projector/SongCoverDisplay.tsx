@@ -13,7 +13,6 @@ interface SongCoverDisplayProps {
   cleanSecondaryLines: string[];
   scaledFontSize: number;
   config: ProjectorDisplayConfig;
-  isPreview: boolean;
   isReady?: boolean;
 }
 
@@ -25,7 +24,6 @@ export function SongCoverDisplay({
   cleanSecondaryLines,
   scaledFontSize,
   config,
-  isPreview,
   isReady = true,
 }: SongCoverDisplayProps) {
   return (
@@ -45,9 +43,7 @@ export function SongCoverDisplay({
       </h1>
       {cleanSecondaryLines.length > 0 && (
         <p
-          className={`font-medium tracking-wide text-accent-soft ${
-            isPreview ? 'mt-1.5 text-caption' : 'mt-4 text-2xl md:text-3xl'
-          }`}
+          className="mt-4 font-medium tracking-wide text-accent-soft text-2xl md:text-3xl"
           style={{
             textShadow: config.textShadow,
             letterSpacing: '0.05em',

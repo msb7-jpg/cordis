@@ -26,6 +26,16 @@ export function getMediaThumbUrl(mediaId: string): string {
 }
 
 /**
+ * Constrói a URL absoluta da micro-miniatura (`32x18`) usada no efeito blur-up progressivo.
+ *
+ * @param mediaId - Identificador do item de mídia.
+ * @returns URL completa da micro-miniatura.
+ */
+export function getMediaTinyThumbUrl(mediaId: string): string {
+  return `${resolveApiBaseUrl()}/api/media/thumb/${encodeURIComponent(mediaId)}?size=tiny`;
+}
+
+/**
  * Extrai o `mediaId` decodificado a partir de uma URL ou caminho `/api/media/stream/:id`.
  *
  * @param mediaSrc - Caminho ou URL armazenada em um item de roteiro.

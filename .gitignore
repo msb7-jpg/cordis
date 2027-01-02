@@ -25,6 +25,7 @@ dist-release/
 extracted_classes/
 
 # Arquivos e diretórios temporários ou de IDEs
+runtime.json
 .idea/
 .vscode/
 *.swp
